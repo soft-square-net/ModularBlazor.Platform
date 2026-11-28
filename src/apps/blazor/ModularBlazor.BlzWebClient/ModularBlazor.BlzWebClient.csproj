@@ -68,6 +68,39 @@
     <Exec Command="npm run build" WorkingDirectory="$(MSBuildProjectDirectory)/node-app" />
   </Target>
 
+  <!-- ================================================================ public site stylesheets -->
+
+  <!-- The pages the Content Designer renders for signed-out readers link these two MudTail stylesheets by plain URL
+       (ContentDesigner:Stylesheets). They are not this app's styles (it gets MudTail from the UI.MudTail module), so a
+       gateway routes the public site's hosts here for them (docs: guides/hosting). Not copied: they are the files
+       UI.MudTail embeds, from the same build. Only these two are served, nothing else of any module. -->
+  <PropertyGroup>
+    <_PublicSiteCssRoot>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)../../../../modules/client/UI.MudTail/wwwroot/css/'))</_PublicSiteCssRoot>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- TargetPath is the address each file is served at. -->
+    <_PublicSiteCss Include="$(_PublicSiteCssRoot)mudtail.min.css" TargetPath="_content/soft.square.net.UI.MudTail/css/mudtail.min.css" />
+    <_PublicSiteCss Include="$(_PublicSiteCssRoot)packs/editorial.min.css" TargetPath="_content/soft.square.net.UI.MudTail/css/packs/editorial.min.css" />
+  </ItemGroup>
+
+  <!-- Declared as static web assets with the module's folder as their content root. A linked Content item would not do:
+       the SDK looks for it under this project's wwwroot, so the dev server (dotnet run) answers 200 with no body. -->
+  <Target Name="DefinePublicSiteStylesheets" Condition="'$(NoBuild)' != 'true'" AfterTargets="ResolveProjectStaticWebAssets">
+    <!-- A missing file would otherwise publish a site with unstyled pages without a word. -->
+    <Error Condition="!Exists('%(_PublicSiteCss.FullPath)')"
+           Text="%(_PublicSiteCss.FullPath) is missing: build modules/client/UI.MudTail/node-app (npm run build)." />
+
+    <DefineStaticWebAssets CandidateAssets="@(_PublicSiteCss)" SourceType="Discovered" SourceId="$(PackageId)"
+                           ContentRoot="$(_PublicSiteCssRoot)" BasePath="$(StaticWebAssetBasePath)">
+      <Output TaskParameter="Assets" ItemName="StaticWebAsset" />
+      <Output TaskParameter="Assets" ItemName="_PublicSiteCssAsset" />
+    </DefineStaticWebAssets>
+    <DefineStaticWebAssetEndpoints CandidateAssets="@(_PublicSiteCssAsset)" ContentTypeMappings="@(StaticWebAssetContentTypeMapping)">
+      <Output TaskParameter="Endpoints" ItemName="StaticWebAssetEndpoint" />
+    </DefineStaticWebAssetEndpoints>
+  </Target>
+
   <!-- Client modules are not part of this app: the WebApi ships them (CoreClientModules, built from modules/client)
        and serves them through api/client-modules; admins upload more on the /client-modules page. -->
 

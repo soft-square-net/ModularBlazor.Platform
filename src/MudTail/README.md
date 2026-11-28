@@ -694,6 +694,8 @@ never classes:
 - **Container queries.** Breakpoints are container queries on the element with `data-mb-page` (640 / 768 / 1024 /
   1280 px). The same CSS therefore lays out the canvas' device frame (itself a `data-mb-page`) and the live site,
   whatever the window's width.
+- **Media.** Inside `data-mb-page`, images, video, audio and iframes are never wider than their block, and an image or
+  video keeps its ratio. The rules have no specificity, so the `aspect` boxes and your own CSS can size media.
 - **RTL and colours.** Every rule is a logical property, so pages mirror in RTL. The scales are `--mb-*` variables on
   the page element, and the colours come from the MudTail palette.
 - **Hidden blocks in the designer.** In the canvas (`data-mb-reveal-hidden` on the frame), hidden blocks stay visible,
