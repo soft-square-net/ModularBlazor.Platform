@@ -69,3 +69,82 @@
 }
 
 .mud-monaco--readonly .mud-monaco__fallback { color: var(--mud-palette-text-secondary); }
+
+// MudMonacoDiff: the diff editor's toolbar (view switch, previous / next change, count), the pane labels, and the
+// plain unified diff it shows while Monaco loads or when it can't. Monaco's own diff colours come from its theme.
+
+.mud-monaco-diff { min-block-size: 200px; }
+
+.mud-monaco-diff__view {
+  display: inline-flex;
+  border: 1px solid var(--mud-palette-lines-inputs);
+  border-radius: var(--mud-default-borderradius, 4px);
+  overflow: hidden;
+  .mud-monaco-diff__button { border-radius: 0; }
+  .mud-monaco-diff__button + .mud-monaco-diff__button { border-inline-start: 1px solid var(--mud-palette-lines-inputs); }
+}
+
+.mud-monaco-diff__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-block-size: 26px;
+  min-inline-size: 26px;
+  justify-content: center;
+  padding-inline: 6px;
+  border: 0;
+  border-radius: var(--mud-default-borderradius, 4px);
+  background: transparent;
+  color: var(--mud-palette-text-primary);
+  font: inherit;
+  cursor: pointer;
+  &:hover { background: rgba(var(--mud-palette-primary-rgb), 0.08); }
+  &:focus-visible { outline: 2px solid var(--mud-palette-primary); outline-offset: -2px; }
+  &[aria-pressed="true"] {
+    background: rgba(var(--mud-palette-primary-rgb), 0.16);
+    color: var(--mud-palette-primary);
+    font-weight: 600;
+  }
+}
+
+.mud-monaco-diff__count { margin-inline-start: auto; }
+
+.mud-monaco-diff__labels {
+  display: flex;
+  flex: none;
+  font-size: 12px;
+  color: var(--mud-palette-text-secondary);
+  border-block-end: 1px solid var(--mud-palette-lines-default);
+  > bdi {
+    flex: 1;
+    padding: 4px 12px;
+    text-align: left; // over a left-to-right pane, whatever the label's own direction
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  > bdi + bdi { border-left: 1px solid var(--mud-palette-lines-default); }
+  .mud-monaco-diff--inline & {
+    > bdi + bdi { border-left: 0; }
+    > bdi:first-child::after { content: " \2192"; }
+  }
+}
+
+.mud-monaco-diff__fallback {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 8px 0;
+  overflow: auto;
+  font: 13px/1.5 ui-monospace, "Cascadia Code", "Cascadia Mono", Consolas, "SF Mono", monospace;
+  &:focus-visible { outline: 2px solid var(--mud-palette-primary); outline-offset: -2px; }
+}
+
+.mud-monaco-diff__line {
+  display: block;
+  padding-inline: 12px;
+  white-space: pre;
+  // Removed / added carry a -/+ sign too, so the change is not told by colour alone.
+  &--removed { background: rgba(var(--mud-palette-error-rgb, 239, 68, 68), 0.14); }
+  &--added { background: rgba(var(--mud-palette-success-rgb, 34, 197, 94), 0.14); }
+}

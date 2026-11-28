@@ -109,7 +109,12 @@ import {
   FileSpreadsheet,
   CircleCheck,
   CircleX,
-  Minus
+  Minus,
+  Minimize2,
+  AppWindow,
+  ChevronUp,
+  Columns2,
+  Rows2,
 } from 'lucide';
 
 const ICON_MAP = {
@@ -225,6 +230,11 @@ const ICON_MAP = {
   success: CircleCheck,
   failed: CircleX,
   minus: Minus,
+  restore: Minimize2,
+  window: AppWindow,
+  chevronUp: ChevronUp,
+  sideBySide: Columns2,
+  inline: Rows2,
 };
 
 /**

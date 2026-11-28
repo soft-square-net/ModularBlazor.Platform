@@ -3,7 +3,7 @@
 //     (Blazor's in the studio): it keeps the model, applies each gesture and re-renders.
 //   - MudMonaco (pack 'monaco'): self-hosted Monaco with a JSON Schema, read-only output and the textarea fallback.
 //   - Style tokens (pack 'editorial'): data-mb-* attributes and container queries.
-import { MudCanvas, MudMonaco, createMudButton, t, getLocale } from 'mudtail';
+import { MudCanvas, MudMonaco, MudMonacoDiff, createMudButton, t, getLocale } from 'mudtail';
 import { componentPage, esc } from './page.js';
 
 // ───────────── Design canvas ─────────────
@@ -486,6 +486,29 @@ function mountFallback(preview) {
   return () => editor.dispose();
 }
 
+const DIFF_ORIGINAL = `{
+  "title": "Budget approved",
+  "titleAr": "إقرار الميزانية",
+  "tags": ["council", "budget"],
+  "status": "draft"
+}`;
+
+const DIFF_MODIFIED = `{
+  "title": "Budget approved after a late vote",
+  "titleAr": "إقرار الميزانية بعد تصويت متأخر",
+  "tags": ["council", "budget", "city"],
+  "status": "published"
+}`;
+
+function mountDiff(preview) {
+  const host = document.createElement('div');
+  host.className = 'cp-monaco cp-monaco--diff';
+  preview.appendChild(host);
+  const diff = new MudMonacoDiff({ original: DIFF_ORIGINAL, modified: DIFF_MODIFIED, language: 'json', originalLabel: t('Version 3'), modifiedLabel: t('Version 4') });
+  host.appendChild(diff.getElement());
+  return () => diff.dispose();
+}
+
 export const MONACO_PAGE = {
   id: 'code-editor', label: 'Code editor', icon: 'code',
   render: () => componentPage({
@@ -509,6 +532,20 @@ export const MONACO_PAGE = {
       description: 'The studio’s Output panel: the responsive HTML, AMP HTML or JSON-LD, read-only. <code>languages</code> limits the picker.',
       mount: mountOutput,
       code: `new MudMonaco({ value: html, language: 'html', readOnly: true, languages: ['html', 'json', 'xml', 'plaintext'] });`,
+    }, {
+      title: 'Diff: two versions, side by side or inline',
+      description: '<code>MudMonacoDiff</code> is Monaco’s diff editor, in the same chunk and theme. Switch between side by side and inline, jump between changes (inside the editor, F7 / Shift+F7 open Monaco’s accessible diff viewer). Monaco’s right-to-left support is limited, so the panes stay left-to-right in Arabic pages: the diff is for JSON and raw text, and a structured, localised diff shows it as its “Raw” tab. Until Monaco loads, and when it can’t, a plain unified diff shows.',
+      mount: mountDiff,
+      code: `
+        const diff = new MudMonacoDiff({
+          original: v3, modified: v4, language: 'json',
+          originalLabel: 'Version 3', modifiedLabel: 'Version 4',
+          inline: false,                 // true: one column
+          readOnly: true,                // false: the modified side can be edited (onChange)
+          onDiff: (changes) => …,        // [{ originalStart, originalEnd, modifiedStart, modifiedEnd }]
+        });
+        host.appendChild(diff.getElement());
+        diff.setInline(true); diff.next(); diff.setTexts(a, b);`,
     }, {
       title: 'The textarea fallback',
       description: '<code>monaco: false</code> keeps the plain editor (it is also what shows while Monaco loads, and offline). Tab inserts two spaces; Escape then Tab leaves the field.',
@@ -543,6 +580,7 @@ export const MONACO_PAGE = {
         ['getValue(), setValue(text)', 'The text (<code>setValue</code> is one undo step and raises no onChange)'],
         ['setLanguage(id), setReadOnly(bool), setSchema(schema)', 'Change them live'],
         ['getProblems(), format()', 'Validation markers; format the document'],
+        ['MudMonacoDiff', 'original, modified, language, inline, readOnly, originalLabel, modifiedLabel, toolbar; setOriginal / setModified / setTexts, setInline, setLanguage, getChanges(), next(), previous()'],
         ['setMonacoWorkerBase(url)', 'Where the workers are: <code>…/js/monaco/</code>. UI.MudTail sets it; a bundler app leaves it unset'],
       ],
     }],

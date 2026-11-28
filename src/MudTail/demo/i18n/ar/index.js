@@ -12,8 +12,9 @@ import imageEditor from './imageEditor.js';
 import plugins from './plugins.js';
 import countdown from './countdown.js';
 import designer from './designer.js';
+import windows from './windows.js';
 
-const parts = [shell, ide, components, forms, site, feedback, tree, statHero, imageEditor, plugins, countdown, designer];
+const parts = [shell, ide, components, forms, site, feedback, tree, statHero, imageEditor, plugins, countdown, designer, windows];
 
 export const messages = Object.assign({}, ...parts.map((p) => p.messages));
 export const patterns = parts.flatMap((p) => p.patterns ?? []);

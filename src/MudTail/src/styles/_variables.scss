@@ -40,6 +40,7 @@
 
   --mud-zindex-appbar: 1100;
   --mud-zindex-drawer: 1200;
+  --mud-zindex-window: 1250; // windows stack in 1251…1299: over the app bar and drawers, under modal dialogs
   --mud-zindex-dialog: 1300;
   --mud-zindex-popover: 1400;
   --mud-zindex-tooltip: 1500;
