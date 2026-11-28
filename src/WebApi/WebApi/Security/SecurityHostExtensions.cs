@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using soft.square.net.WebApi.Contracts.Security;
+using soft.square.net.WebApi.Contracts.WorkItems;
 using soft.square.net.WebApi.Modularity;
 using soft.square.net.WebApi.Tenancy;
 
@@ -53,6 +54,11 @@ public static class SecurityHostExtensions
         services.AddScoped<IAccessScopes, AccessScopes>();
         services.AddScoped<IGrantStore, GrantStore>();
         services.AddSingleton<IPermissionCatalog, PermissionCatalog>();
+        services.AddSingleton<IWorkItemTypeCatalog, WorkItemTypeCatalog>();
+        // Display names of tenant members, from the identity service, asked with the caller's own token.
+        services.AddHttpClient(IdentityServiceUserNames.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(10))
+            .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false });
+        services.AddScoped<IUserNames, IdentityServiceUserNames>();
 
         // Grants live in the tenant store when there is one (migrated with it), otherwise in memory (single local instance).
         if (!string.IsNullOrWhiteSpace(configuration.GetConnectionString(TenancyHostExtensions.StoreConnectionName)))
@@ -87,6 +93,18 @@ public static class SecurityHostExtensions
         app.UseAuthorization();
         return app;
     }
+}
+
+/// <summary>The work-item types declared by every installed module (from this pool's module catalog).</summary>
+internal sealed class WorkItemTypeCatalog(ModuleRuntime runtime) : IWorkItemTypeCatalog
+{
+    public async Task<IReadOnlyList<ModuleWorkItemTypes>> ListAsync(CancellationToken ct = default) =>
+        (await runtime.ListAsync(ct))
+        .Select(s => s.Module)
+        .Where(m => m.WorkItemTypes.Count > 0)
+        .OrderBy(m => m.Id, StringComparer.Ordinal)
+        .Select(m => new ModuleWorkItemTypes(m.Id, m.WorkItemTypes))
+        .ToArray();
 }
 
 /// <summary>Platform permissions plus those declared by every installed module (from the module catalog).</summary>

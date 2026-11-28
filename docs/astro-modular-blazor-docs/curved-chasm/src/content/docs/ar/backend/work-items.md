@@ -15,7 +15,7 @@ sidebar:
 | --- | --- | --- |
 | `WorkItemRef` | `(Module, Type, Id)`، ونصه `module:type:id` | `content:content:42`، `newsroom:post-project:7` |
 | `WorkItemAssignee` | `(Kind, Id)`، و`Kind` هو `User` أو `Shift` أو `Role` أو `Unit` | `WorkItemAssignee.Shift("s-7")`، ونصه `shift:s-7` |
-| `WorkItemSnapshot` | `(Ref, Title, State, Assignee?, DueAt?, UnitId?)` | ما تحتاجه القائمة لعرض العنصر |
+| `WorkItemSnapshot` | `(Ref, Title, State, Assignee?, DueAt?, UnitId?)`، مع `Sequence` اختيارية | ما تحتاجه القائمة لعرض العنصر |
 
 - **`State`** اسم الحالة لدى المالك (`InProgress`، `InReview`). المالك وحده يعطيها معنى.
 - **`Assignee`** فارغ (null) إذا لم يسند العنصر. وفي JSON يكون `{"kind":"shift","id":"s-7"}`.
@@ -30,6 +30,7 @@ sidebar:
 | --- | --- | --- |
 | `{module}.work-item-assigned.v1` | `WorkItemAssigned(Item, PreviousAssignee?)` | `WorkItemEvents.Assigned(module)` |
 | `{module}.work-item-state-changed.v1` | `WorkItemStateChanged(Item, PreviousState)` | `WorkItemEvents.StateChanged(module)` |
+| `{module}.work-item-removed.v1` | `WorkItemRemoved(Ref)`، مع `Reason` و`Sequence` اختياريتين | `WorkItemEvents.Removed(module)` |
 
 النشر، في `SaveChanges` نفسه الذي يحمل التغيير:
 
@@ -70,4 +71,5 @@ public sealed class MyWorkHandler(MyWorkDbContext db) : IIntegrationEventHandler
 
 هذه السجلات عقود للمنصة لا أنواع وحدات، فيجوز للوحدات أن تتشاركها. أما أحداث الوحدة الأخرى فتبقى بسجلاتها الخاصة.
 
-واجهة "عملي" عبر الوحدات مخطط لها في مرحلة لاحقة، وهذا العقد هو ما ستقرؤه.
+تقرأ الوحدة الأساسية [`mywork`](/ar/backend/my-work/) هذا العقد: تحتفظ بقائمة كل شخص عبر الوحدات. وتعلن الوحدة في بيانها
+صفحات أنواعها وحالاتها المغلقة، وتنشر `work-item-removed` عند حذف عنصر أو أرشفته.

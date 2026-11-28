@@ -1,0 +1,352 @@
+using System.Net;
+using System.Net.Http.Json;
+using System.Text;
+using System.Text.Json;
+using System.Threading.Channels;
+using Microsoft.AspNetCore.Http.Connections;
+using Microsoft.AspNetCore.SignalR.Client;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.IdentityModel.JsonWebTokens;
+using Microsoft.IdentityModel.Tokens;
+using soft.square.net.WebApi.Contracts.Live;
+using soft.square.net.WebApi.Contracts.Messaging;
+using soft.square.net.WebApi.Contracts.Security;
+using soft.square.net.WebApi.Contracts.Tenancy;
+using soft.square.net.WebApi.Contracts.WorkItems;
+
+namespace soft.square.net.WebApi.IntegrationTests;
+
+/// <summary>
+/// The "mywork" core module as the host ships it: events arrive over RabbitMQ, the list is read over HTTP with a signed
+/// token, and live messages come through the hub. The events are published as another module's outbox would send them;
+/// the "evt-publisher" fixture module declares the work-item type "order" (a page, one closed state). Every test has its
+/// own users, so they share the database.
+/// </summary>
+[Collection(nameof(EventsCollection))]
+public sealed class MyWorkTests(EventsInfrastructure infrastructure) : IAsyncLifetime
+{
+    private const string Module = "evt-publisher";
+    private static readonly byte[] Key = Encoding.UTF8.GetBytes("my-work-tests-signing-key-0123456789-abcdef");
+    private const string Issuer = "my-work-tests";
+    private static readonly DateTimeOffset Start = DateTimeOffset.UtcNow.AddHours(-1);
+
+    private Replica _replica = null!;
+
+    public async ValueTask InitializeAsync()
+    {
+        _replica = infrastructure.StartReplica(settings: new()
+        {
+            ["Authentication:Schemes:Bearer:ValidIssuer"] = Issuer,
+            ["Authentication:Schemes:Bearer:ValidAudiences:0"] = Issuer,
+            ["Authentication:Schemes:Bearer:SigningKeys:0:Issuer"] = Issuer,
+            ["Authentication:Schemes:Bearer:SigningKeys:0:Value"] = Convert.ToBase64String(Key),
+        });
+        await infrastructure.WaitForModulesAsync();
+        await infrastructure.WaitForTableAsync("mywork.work_items");
+    }
+
+    public async ValueTask DisposeAsync() => await _replica.DisposeAsync();
+
+    [Fact]
+    public async Task An_assigned_item_is_listed_with_the_page_and_closed_states_its_module_declares()
+    {
+        var user = NewUser();
+        var item = new WorkItemRef(Module, "order", "a/1 b");
+        var due = new DateTimeOffset(2027, 1, 2, 10, 0, 0, TimeSpan.FromHours(3)); // not UTC, as a module may send it
+
+        await AssignedAsync(Snapshot(item, "Open", WorkItemAssignee.User(user), due), null, Start);
+
+        var list = await WaitForAsync(user, l => l.Items.Count == 1);
+        var listed = list.Items[0];
+        listed.Item.ShouldBe(item);
+        listed.Title.ShouldBe("Title a/1 b");
+        listed.State.ShouldBe("Open");
+        listed.Closed.ShouldBeFalse();
+        listed.Page.ShouldBe("orders/a%2F1%20b");
+        listed.DueAt.ShouldBe(due);
+        listed.Assignee.ShouldBe(WorkItemAssignee.User(user));
+
+        await StateAsync(Snapshot(item, "Done", WorkItemAssignee.User(user)), "Open", Start.AddMinutes(1));
+        await WaitForAsync(user, l => l.Total == 0);
+        var all = await ListAsync(user, includeClosed: true);
+        all.Items.Single().Closed.ShouldBeTrue();
+
+        (await ListAsync(NewUser(), includeClosed: true)).Total.ShouldBe(0); // nobody else's
+    }
+
+    [Fact]
+    public async Task A_type_no_module_declares_is_listed_open_and_without_a_page()
+    {
+        var user = NewUser();
+        await StateAsync(new WorkItemSnapshot(new WorkItemRef("older", "thing", "1"), "Old", "Done", WorkItemAssignee.User(user), null, null),
+            "Open", Start);
+
+        var item = (await WaitForAsync(user, l => l.Items.Count == 1)).Items[0];
+        item.Page.ShouldBeNull();
+        item.Closed.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task Late_duplicate_and_out_of_order_events_do_not_bring_back_an_old_state()
+    {
+        var (first, second) = (NewUser(), NewUser());
+        var item = new WorkItemRef(Module, "order", Guid.NewGuid().ToString("n"));
+
+        // The newer event first: the item went to the second user.
+        await AssignedAsync(Snapshot(item, "Review", WorkItemAssignee.User(second)), WorkItemAssignee.User(first), Start.AddMinutes(2));
+        await WaitForAsync(second, l => l.Items.Count == 1);
+
+        var late = Envelope(WorkItemEvents.Assigned(Module), new WorkItemAssigned(Snapshot(item, "Open", WorkItemAssignee.User(first)), null),
+            item, Start.AddMinutes(1));
+        await PublishAsync(late);
+        await PublishAsync(late); // delivered twice
+        await HandledAsync(late.Id);
+        (await ListAsync(first, includeClosed: true)).Total.ShouldBe(0);
+        (await ListAsync(second)).Items.Single().State.ShouldBe("Review");
+
+        // Removed, then an older event: it stays removed. Something newer (a restore) brings it back.
+        await RemovedAsync(item, Start.AddMinutes(4));
+        await WaitForAsync(second, l => l.Total == 0, includeClosed: true);
+        var older = await StateAsync(Snapshot(item, "Open", WorkItemAssignee.User(second)), "Review", Start.AddMinutes(3));
+        await HandledAsync(older);
+        (await ListAsync(second, includeClosed: true)).Total.ShouldBe(0);
+
+        await StateAsync(Snapshot(item, "Open", WorkItemAssignee.User(second)), "Archived", Start.AddMinutes(5));
+        await WaitForAsync(second, l => l.Items.Count == 1);
+    }
+
+    [Fact]
+    public async Task A_removal_that_arrives_before_the_item_still_wins_over_the_older_event()
+    {
+        var user = NewUser();
+        var item = new WorkItemRef(Module, "order", Guid.NewGuid().ToString("n"));
+
+        await HandledAsync(await RemovedAsync(item, Start.AddMinutes(2)));
+        await HandledAsync(await AssignedAsync(Snapshot(item, "Open", WorkItemAssignee.User(user)), null, Start.AddMinutes(1)));
+
+        (await ListAsync(user, includeClosed: true)).Total.ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task A_sequence_orders_events_whatever_the_publishers_clocks_say()
+    {
+        var user = NewUser();
+        var item = new WorkItemRef(Module, "order", Guid.NewGuid().ToString("n"));
+
+        await HandledAsync(await StateAsync(Snapshot(item, "Second", WorkItemAssignee.User(user)) with { Sequence = 2 }, "First", Start));
+        // An older version from a replica whose clock runs ahead.
+        await HandledAsync(await StateAsync(Snapshot(item, "First", WorkItemAssignee.User(user)) with { Sequence = 1 }, "None", Start.AddMinutes(9)));
+
+        (await ListAsync(user)).Items.Single().State.ShouldBe("Second");
+    }
+
+    [Fact]
+    public async Task A_module_cannot_write_another_modules_items()
+    {
+        var user = NewUser();
+        var item = new WorkItemRef(Module, "order", Guid.NewGuid().ToString("n"));
+        var forged = Envelope(WorkItemEvents.Assigned("other"), new WorkItemAssigned(Snapshot(item, "Open", WorkItemAssignee.User(user)), null),
+            item, Start);
+
+        await PublishAsync(forged);
+        await HandledAsync(forged.Id);
+
+        (await ListAsync(user, includeClosed: true)).Total.ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task Shift_items_are_the_callers_only_while_their_own_grant_of_the_shift_is_active()
+    {
+        var (working, left, outsider) = (NewUser(), NewUser(), NewUser());
+        var shift = Random.Shared.Next(1000, int.MaxValue).ToString();
+        var now = DateTimeOffset.UtcNow;
+        await GrantAsync(new NewGrant(working, "content.author", AccessScope.Tenant, now.AddHours(-1), now.AddHours(1)), GrantSources.Shift(shift));
+        await GrantAsync(new NewGrant(left, "content.author", AccessScope.Tenant, now.AddHours(-2), now.AddHours(-1)), GrantSources.Shift(shift + "0"));
+        await GrantAsync(new NewGrant(outsider, "content.author", AccessScope.Tenant), GrantSources.Standing);
+
+        await using var live = await ConnectAsync(working);
+        var item = new WorkItemRef(Module, "order", Guid.NewGuid().ToString("n"));
+        await AssignedAsync(Snapshot(item, "Open", WorkItemAssignee.Shift(shift)), null, Start);
+
+        var list = await WaitForAsync(working, l => l.Items.Count == 1);
+        list.ShiftIds.ShouldBe([shift]);
+        list.Items[0].Assignee.ShouldBe(WorkItemAssignee.Shift(shift));
+        (await live.NextAsync()).ShouldContain(item.ToString());
+
+        (await ListAsync(left, includeClosed: true)).Total.ShouldBe(0);
+        // Nothing the client sends counts as a shift.
+        (await ListAsync(outsider, includeClosed: true, extra: $"&shiftId={shift}&shiftIds={shift}")).Total.ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task Role_and_unit_assignments_are_not_listed()
+    {
+        var user = NewUser();
+        var item = new WorkItemRef(Module, "order", Guid.NewGuid().ToString("n"));
+        await GrantAsync(new NewGrant(user, "content.author", AccessScope.Of("unit", "desk")), GrantSources.Standing);
+
+        await HandledAsync(await AssignedAsync(Snapshot(item, "Open", WorkItemAssignee.Unit("desk")), null, Start));
+        await HandledAsync(await AssignedAsync(Snapshot(item, "Open", WorkItemAssignee.Role("content.author")), null, Start.AddMinutes(1)));
+
+        (await ListAsync(user, includeClosed: true)).Total.ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task Both_the_new_and_the_previous_assignee_hear_of_the_change_and_so_does_a_check_in()
+    {
+        var (before, after) = (NewUser(), NewUser());
+        await using var first = await ConnectAsync(before);
+        await using var second = await ConnectAsync(after);
+        var item = new WorkItemRef(Module, "order", Guid.NewGuid().ToString("n"));
+
+        await AssignedAsync(Snapshot(item, "Open", WorkItemAssignee.User(before)), null, Start);
+        (await first.NextAsync()).ShouldContain(item.ToString());
+
+        await AssignedAsync(Snapshot(item, "Open", WorkItemAssignee.User(after)), WorkItemAssignee.User(before), Start.AddMinutes(1));
+        (await first.NextAsync()).ShouldContain(item.ToString());
+        (await second.NextAsync()).ShouldContain(item.ToString());
+
+        await PublishAsync(Envelope("shifts.checked-in.v1", new { shiftId = 7, userId = after }, "shift:7", Start, "shifts"));
+        (await second.NextAsync()).ShouldBe("{}");
+    }
+
+    [Fact]
+    public async Task The_list_needs_a_signed_in_caller()
+    {
+        using var client = _replica.CreateClient();
+        client.DefaultRequestHeaders.Add("X-Tenant", "acme");
+
+        (await client.GetAsync("/api/my-work")).StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+    }
+
+    // ---------------------------------------------------------------- helpers
+
+    private static string NewUser() => "user-" + Guid.NewGuid().ToString("n");
+
+    private static WorkItemSnapshot Snapshot(WorkItemRef item, string state, WorkItemAssignee? assignee, DateTimeOffset? due = null) =>
+        new(item, "Title " + item.Id, state, assignee, due, null);
+
+    private static IntegrationEnvelope Envelope(string type, object data, WorkItemRef item, DateTimeOffset at) =>
+        Envelope(type, data, item.ToString(), at, WorkItemEvents.ModuleOf(type)!);
+
+    private static IntegrationEnvelope Envelope(string type, object data, string subject, DateTimeOffset at, string source) =>
+        new(Guid.CreateVersion7(), type, "acme", subject, at, Guid.NewGuid().ToString("n"), source,
+            JsonSerializer.SerializeToElement(data, data.GetType(), IntegrationEnvelope.JsonOptions));
+
+    private Task PublishAsync(IntegrationEnvelope envelope) =>
+        _replica.Services.GetRequiredService<IBrokerPublisher>().PublishAsync(
+            new IntegrationMessage(envelope.Id, envelope.Type, envelope.TenantId, envelope.ToUtf8Bytes()), CancellationToken.None);
+
+    private async Task<Guid> SendAsync(IntegrationEnvelope envelope)
+    {
+        await PublishAsync(envelope);
+        return envelope.Id;
+    }
+
+    private Task<Guid> AssignedAsync(WorkItemSnapshot item, WorkItemAssignee? previous, DateTimeOffset at) =>
+        SendAsync(Envelope(WorkItemEvents.Assigned(item.Ref.Module), new WorkItemAssigned(item, previous), item.Ref, at));
+
+    private Task<Guid> StateAsync(WorkItemSnapshot item, string previous, DateTimeOffset at) =>
+        SendAsync(Envelope(WorkItemEvents.StateChanged(item.Ref.Module), new WorkItemStateChanged(item, previous), item.Ref, at));
+
+    private Task<Guid> RemovedAsync(WorkItemRef item, DateTimeOffset at) =>
+        SendAsync(Envelope(WorkItemEvents.Removed(item.Module), new WorkItemRemoved(item) { Reason = "deleted" }, item, at));
+
+    /// <summary>Waits until the module's inbox has the event, so "nothing changed" is checked after it was handled.</summary>
+    private async Task HandledAsync(Guid eventId) =>
+        await WaitUntilAsync(async () => await infrastructure.ScalarAsync(
+            $"""SELECT count(*) FROM mywork.integration_inbox WHERE "Id" = '{eventId}'""") == 1);
+
+    private async Task GrantAsync(NewGrant grant, string source)
+    {
+        var tenant = _replica.Services.GetRequiredService<ITenantDirectory>().Find("acme")!;
+        await using var scope = _replica.Services.CreateTenantScope(tenant);
+        await scope.ServiceProvider.GetRequiredService<IGrantStore>().AddAsync(grant, source);
+    }
+
+    private static string Token(string user) => new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
+    {
+        Issuer = Issuer,
+        Audience = Issuer,
+        Claims = new Dictionary<string, object> { ["sub"] = user, ["tenant"] = "acme" },
+        Expires = DateTime.UtcNow.AddHours(1),
+        SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(Key), SecurityAlgorithms.HmacSha256)
+    });
+
+    private async Task<MyWork> ListAsync(string user, bool includeClosed = false, string extra = "")
+    {
+        using var client = _replica.CreateClient();
+        client.DefaultRequestHeaders.Authorization = new("Bearer", Token(user));
+        using var response = await client.GetAsync($"/api/my-work?includeClosed={(includeClosed ? "true" : "false")}{extra}");
+        response.StatusCode.ShouldBe(HttpStatusCode.OK, await response.Content.ReadAsStringAsync());
+        return (await response.Content.ReadFromJsonAsync<MyWork>(IntegrationEnvelope.JsonOptions))!;
+    }
+
+    private async Task<MyWork> WaitForAsync(string user, Func<MyWork, bool> done, bool includeClosed = false)
+    {
+        MyWork list = null!;
+        await WaitUntilAsync(async () => done(list = await ListAsync(user, includeClosed)));
+        return list;
+    }
+
+    private static async Task WaitUntilAsync(Func<Task<bool>> done)
+    {
+        var deadline = DateTime.UtcNow.AddSeconds(45);
+        while (!await done())
+        {
+            if (DateTime.UtcNow > deadline) throw new TimeoutException("The expected state did not arrive in time.");
+            await Task.Delay(200);
+        }
+    }
+
+    private async Task<LiveListener> ConnectAsync(string user)
+    {
+        var connection = new HubConnectionBuilder()
+            .WithUrl(new Uri(_replica.Server.BaseAddress, LiveHubMethods.Path), options =>
+            {
+                // The hub takes WebSockets only; the test server has its own WebSocket client.
+                options.Transports = HttpTransportType.WebSockets;
+                options.SkipNegotiation = true;
+                options.WebSocketFactory = async (context, ct) =>
+                {
+                    var uri = new UriBuilder(context.Uri) { Scheme = "ws", Query = "access_token=" + Token(user) }.Uri;
+                    return await _replica.Server.CreateWebSocketClient().ConnectAsync(uri, ct);
+                };
+            })
+            .Build();
+        var listener = new LiveListener(connection);
+        await connection.StartAsync();
+        var subscribed = await connection.InvokeAsync<LiveSubscribeResult>(LiveHubMethods.Subscribe, LiveTopics.User(user));
+        subscribed.Ok.ShouldBeTrue(subscribed.Error);
+        return listener;
+    }
+
+    private sealed class LiveListener : IAsyncDisposable
+    {
+        private readonly HubConnection _connection;
+        private readonly Channel<LiveEnvelope> _messages = Channel.CreateUnbounded<LiveEnvelope>();
+
+        public LiveListener(HubConnection connection)
+        {
+            _connection = connection;
+            connection.On<LiveEnvelope>(LiveHubMethods.Message, m => _messages.Writer.TryWrite(m));
+        }
+
+        /// <summary>The payload of the next message.</summary>
+        public async Task<string> NextAsync()
+        {
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(45));
+            var message = await _messages.Reader.ReadAsync(timeout.Token);
+            message.Type.ShouldBe("my-work.changed");
+            return message.Payload!.Value.GetRawText();
+        }
+
+        public ValueTask DisposeAsync() => _connection.DisposeAsync();
+    }
+
+    // The API's shape as a client reads it.
+    private sealed record MyWork(List<Listed> Items, int Total, List<string> ShiftIds);
+
+    private sealed record Listed(WorkItemRef Item, string Title, string State, bool Closed, WorkItemAssignee Assignee, DateTimeOffset? DueAt,
+        string? UnitId, string? Page, DateTimeOffset ChangedAt);
+}

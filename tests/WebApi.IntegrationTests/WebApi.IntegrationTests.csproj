@@ -18,6 +18,7 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" PrivateAssets="all" />
     <PackageReference Include="Shouldly" Version="4.3.0" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.3" />
+    <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" Version="10.0.15" />
     <PackageReference Include="Testcontainers.RabbitMq" Version="4.17.0" />
     <PackageReference Include="Testcontainers.PostgreSql" Version="4.17.0" />
   </ItemGroup>
@@ -30,6 +31,8 @@
   <ItemGroup>
     <EventFixtureProject Include="..\EventsFixture.Publisher\EventsFixture.Publisher.csproj" />
     <EventFixtureProject Include="..\EventsFixture.Subscriber\EventsFixture.Subscriber.csproj" />
+    <!-- The real "mywork" core module (MyWorkTests), loaded like the test modules. -->
+    <EventFixtureProject Include="..\..\src\WebApi\Modules\Core\WebApi.Modules.Core.MyWork\WebApi.Modules.Core.MyWork.csproj" />
     <ProjectReference Include="@(EventFixtureProject)" ReferenceOutputAssembly="false" Private="false" />
   </ItemGroup>
 

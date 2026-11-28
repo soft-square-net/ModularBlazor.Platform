@@ -34,6 +34,9 @@ public sealed record MemberInvited(string UserId, string Status, bool NewAccount
 public sealed record MemberStatusChanged(string UserId, string Tenant, string Status, int RevokedAuthorizations);
 public sealed record MemberRemoved(string UserId, string Tenant, bool Removed, int RevokedAuthorizations);
 
+/// <summary>A member as the other members of the tenant see them.</summary>
+public sealed record MemberName(string UserId, string DisplayName);
+
 /// <summary>A membership rule refused the change; <see cref="ToResult"/> is the HTTP answer.</summary>
 public sealed class MembershipException(int statusCode, string error, string message, string? userId = null) : Exception(message)
 {
@@ -77,6 +80,36 @@ public sealed class Memberships(IdentityDb db, UserManager<ApplicationUser> user
 
     public async Task<MemberDetails?> GetAsync(string tenant, string userId, CancellationToken ct) =>
         await Query(tenant).Where(x => x.Membership.UserId == userId).FirstOrDefaultAsync(ct) is { } row ? ToDetails(row) : null;
+
+    /// <summary>
+    /// What members of <paramref name="tenant"/> see of each other: the tenant profile's display name, else the
+    /// account's. Only people who have joined (active, or suspended after joining): an invitation must not reveal the
+    /// name on an account that may belong to other tenants. An email address or sign-in name is never returned, so a
+    /// member without a display name of their own is left out.
+    /// </summary>
+    public async Task<IReadOnlyList<MemberName>> NamesAsync(string tenant, IReadOnlyCollection<string> userIds, CancellationToken ct)
+    {
+        var ids = userIds.ToArray();
+        var rows = await Query(tenant)
+            .Where(x => ids.Contains(x.Membership.UserId)
+                && (x.Membership.Status == MembershipStatus.Active
+                    || (x.Membership.Status == MembershipStatus.Suspended && x.Membership.JoinedAt != null)))
+            .ToListAsync(ct);
+        var names = new List<MemberName>();
+        foreach (var row in rows)
+        {
+            var name = new[] { row.Profile?.DisplayName, row.User.DisplayName }
+                .Select(Clean)
+                .FirstOrDefault(n => n is not null && !n.Contains('@')
+                    && !string.Equals(n, row.User.UserName, StringComparison.OrdinalIgnoreCase));
+            if (name is not null) names.Add(new MemberName(row.Membership.UserId, name));
+        }
+        return names;
+    }
+
+    /// <summary>The caller's side of <see cref="NamesAsync"/>: only active members see the tenant's names.</summary>
+    public Task<bool> IsActiveMemberAsync(string tenant, string userId, CancellationToken ct) =>
+        db.TenantMemberships.AnyAsync(m => m.TenantId == tenant && m.UserId == userId && m.Status == MembershipStatus.Active, ct);
 
     /// <summary>
     /// Invites an account into the tenant (status Invited until the user accepts on /Account/Invitations). An unknown

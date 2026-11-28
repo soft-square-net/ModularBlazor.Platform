@@ -90,7 +90,8 @@ unloadable and upgradeable.
 
 | Module | Project (`src/WebApi/Modules/Core/`) | Routes |
 |---|---|---|
-| `identity` | `WebApi.Modules.Core.Identity` | `GET /api/identity/me`, `/users`, `/users/{userName}` (users from the module's settings) |
+| `identity` | `WebApi.Modules.Core.Identity` | `GET /api/identity/me`, `/users`, `/users/{userName}` (users from the module's settings); `POST /users/names` ([User names](#user-names)) |
+| `mywork` | `WebApi.Modules.Core.MyWork` | `GET /api/my-work` ([My work](#my-work-modulescorewebapimodulescoremywork)) |
 | `tenancy` | `WebApi.Modules.Core.Tenancy` | `GET /api/tenancy/tenants`, `/tenants/{id}`, `/current`; `POST /tenants` (provisions the tenant's database), `PATCH /tenants/{id}` (rename, hosts, suspend). See [Multi-tenancy](#multi-tenancy). |
 
 - **Packaging:** `WebApi.csproj` builds every `Modules/Core/*/*.csproj` (a `ProjectReference` without the assembly)
@@ -589,6 +590,28 @@ browser ─WebSocket /hubs/live?access_token=… (gateway, no negotiation, no st
   - the client channel catching up after its replica went down and came back.
 
   `tests/ModularBlazor.Client.Tests` covers the re-subscribe and resync logic and the badge (bUnit).
+
+## User names
+
+`POST /api/identity/users/names` and `IUserNames` return display names of the request's tenant members, by id. The host
+(`Security/IdentityServiceUserNames.cs`) forwards the caller's own token to the identity service
+(`POST /api/tenants/{tenant}/user-names`), which allows active members and returns names only; it holds no credential of
+its own. `Auth:UserNames:BaseUrl` overrides `Auth:Authority` as the address. Docs: `backend/user-names.md`.
+
+## My work (`Modules/Core/WebApi.Modules.Core.MyWork`)
+
+A read model per tenant of every module's work-item events (schema `mywork`, all four engines).
+
+- **Mine:** assigned to the caller, or to a shift of which the caller holds an active grant (source `shift:{id}`). Role and
+  unit assignees are not listed.
+- **Order:** an event changes a row only when newer (`Sequence` when both have one, else `OccurredAt`); removed rows stay as
+  tombstones.
+- **Module contract:** `ModuleManifest.WorkItemTypes` (page pattern, closed states) and `{module}.work-item-removed.v1`.
+  `IWorkItemTypeCatalog` reads the pool's own module catalog.
+- **Live:** `my-work.changed` on `user:{id}`, sent after the inbox transaction commits.
+- **Verified** by `tests/WebApi.IntegrationTests/MyWorkTests.cs` (RabbitMQ and PostgreSQL in Docker). The SQL Server, MySQL
+  and Oracle migrations are generated but not run by the tests.
+- Docs: `backend/my-work.md`.
 
 ## Not covered yet
 

@@ -45,10 +45,11 @@ container, swap and broadcast); they differ in how they arrive:
 
 | Module | Project (`Modules/Core/`) | Routes |
 | --- | --- | --- |
-| `identity` 1.1.0 | `WebApi.Modules.Core.Identity` | `GET /api/identity/me` (with permissions), `/users`, `/users/{userName}`; grant admin `GET`/`POST /grants`, `DELETE /grants/{id}`; `GET /permissions` (the permission catalog). See [Authentication: implementation](/backend/auth-implementation/) |
+| `identity` 1.2.0 | `WebApi.Modules.Core.Identity` | `GET /api/identity/me` (with permissions), `/users`, `/users/{userName}`, `POST /users/names`; grant admin `GET`/`POST /grants`, `DELETE /grants/{id}`; `GET /permissions` (the permission catalog). See [Authentication: implementation](/backend/auth-implementation/) |
 | `tenancy` 2.2.0 | `WebApi.Modules.Core.Tenancy` | `GET /api/tenancy/tenants`, `/tenants/{id}`, `/current`; `POST /tenants` (provisions the database), `PATCH /tenants/{id}` (rename, hosts, suspend), `POST /tenants/{id}/activate`, `/suspend`, `/provision` (repair); subscriptions (`GET /subscriptions` report, `/tenants/{id}/subscriptions` add, extend, cancel; informational only). See [Tenancy and tenant data](/backend/tenancy-data/) |
 | `client-modules` 1.0.0 | `WebApi.Modules.Core.ClientModules` | The Blazor client's module catalog: `GET /api/client-modules/manifest`, files, uploads, install, settings, versions. See [The Blazor client for WebApi](/guides/blazor-webapi-client/#client-module-management) |
 | `menus` 1.0.0 | `WebApi.Modules.Core.Menus` | Administrators' changes to the menus, per platform and per tenant: `GET /api/menus` (anyone, with an ETag), `GET`/`PUT /api/menus/admin` (`menus.manage` in the tenant, or `platform.modules.manage`). See [Menus](/guides/menus/) |
+| `mywork` 1.0.0 | `WebApi.Modules.Core.MyWork` | `GET /api/my-work`: the caller's work items across modules. See [My work](/backend/my-work/) |
 
 **Seeding.** On startup, before the first sync, each replica registers every shipped core package under the catalog
 lock, so concurrent replicas seed once:

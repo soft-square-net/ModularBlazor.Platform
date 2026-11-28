@@ -16,7 +16,7 @@ modules ("My work", live updates, reports) can follow every module's items throu
 | --- | --- | --- |
 | `WorkItemRef` | `(Module, Type, Id)`, text `module:type:id` | `content:content:42`, `newsroom:post-project:7` |
 | `WorkItemAssignee` | `(Kind, Id)`, with `Kind` = `User`, `Shift`, `Role` or `Unit` | `WorkItemAssignee.Shift("s-7")`, text `shift:s-7` |
-| `WorkItemSnapshot` | `(Ref, Title, State, Assignee?, DueAt?, UnitId?)` | what a list needs to show the item |
+| `WorkItemSnapshot` | `(Ref, Title, State, Assignee?, DueAt?, UnitId?)`, plus an optional `Sequence` | what a list needs to show the item |
 
 - **`State`** is the owner's state name (`InProgress`, `InReview`). Only the owner gives it a meaning.
 - **`Assignee`** is null when the item is unassigned. In JSON it is `{"kind":"shift","id":"s-7"}`.
@@ -31,6 +31,7 @@ Each module publishes its own event types, with the reference as the subject:
 | --- | --- | --- |
 | `{module}.work-item-assigned.v1` | `WorkItemAssigned(Item, PreviousAssignee?)` | `WorkItemEvents.Assigned(module)` |
 | `{module}.work-item-state-changed.v1` | `WorkItemStateChanged(Item, PreviousState)` | `WorkItemEvents.StateChanged(module)` |
+| `{module}.work-item-removed.v1` | `WorkItemRemoved(Ref)`, plus optional `Reason` and `Sequence` | `WorkItemEvents.Removed(module)` |
 
 Publishing, in the same `SaveChanges` as the change:
 
@@ -72,4 +73,6 @@ publishing module of a work-item event type.
 These records are platform contracts, not module types, so modules may share them. A module's other events still
 use its own records.
 
-The "My work" view across modules is planned for a later phase. This contract is what it will read.
+The core module [`mywork`](/backend/my-work/) reads this contract: it keeps each person's list across modules. A module
+declares its types' pages and closed states in its manifest, and publishes `work-item-removed` when an item is deleted
+or archived.

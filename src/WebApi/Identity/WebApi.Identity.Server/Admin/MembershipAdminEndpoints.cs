@@ -12,6 +12,11 @@ public sealed record MemberView(string UserId, string? Email, string? DisplayNam
     string? InvitedBy, DateTimeOffset InvitedAt, DateTimeOffset? JoinedAt);
 public sealed record TenantSettingsInput(string? DisplayName, bool RequireMfa);
 
+public sealed record MemberNamesInput(IReadOnlyList<string>? Ids)
+{
+    public const int MaxIds = 200;
+}
+
 /// <summary>
 /// Minimal membership admin API, called with a bearer token from this service (audience modular-webapi).
 /// Allowed for the platform role, or for an active tenant-admin member whose token is for the same tenant.
@@ -37,6 +42,35 @@ public static class MembershipAdminEndpoints
         tenants.MapDelete("/members/{userId}", RemoveAsync);
         // Tenant security policy: platform role only.
         tenants.MapPut("/", PutTenantAsync);
+    }
+
+    /// <summary>
+    /// <c>POST /api/tenants/{tenant}/user-names</c>: display names of the tenant's members, for any of its active members
+    /// (token for the same tenant) or a platform admin. The WebApi calls it with its caller's own token. Not an admin
+    /// API: it shares the policy only because that one accepts users' tokens.
+    /// </summary>
+    public static void MapMemberNames(this IEndpointRouteBuilder app) =>
+        app.MapPost("/api/tenants/{tenant}/user-names", NamesAsync)
+            .RequireAuthorization(Policy)
+            .WithTags("Member names");
+
+    private static async Task<IResult> NamesAsync(string tenant, MemberNamesInput input, ClaimsPrincipal caller, Memberships members,
+        CancellationToken ct)
+    {
+        if (!await CanSeeNamesAsync(caller, tenant, members, ct))
+            return Results.Problem("Requires an active membership in this tenant (token for the same tenant).", statusCode: StatusCodes.Status403Forbidden);
+        var ids = (input.Ids ?? []).Where(id => !string.IsNullOrWhiteSpace(id)).Distinct(StringComparer.Ordinal).ToArray();
+        if (ids.Length > MemberNamesInput.MaxIds)
+            return Results.Problem($"At most {MemberNamesInput.MaxIds} ids in one call.", statusCode: StatusCodes.Status400BadRequest);
+        return ids.Length == 0 ? Results.Ok(Array.Empty<MemberName>()) : Results.Ok(await members.NamesAsync(tenant, ids, ct));
+    }
+
+    private static async Task<bool> CanSeeNamesAsync(ClaimsPrincipal caller, string tenant, Memberships members, CancellationToken ct)
+    {
+        if (IsPlatformAdmin(caller)) return true;
+        return caller.GetClaim(Claims.Subject) is { } sub
+            && string.Equals(caller.GetClaim(IdentityClaims.Tenant), tenant, StringComparison.Ordinal)
+            && await members.IsActiveMemberAsync(tenant, sub, ct);
     }
 
     public static void AddMembershipAdmin(this IServiceCollection services)
