@@ -173,6 +173,7 @@ internal sealed partial class ModuleRuntime
                         DesiredState = previous?.DesiredState ?? ModuleState.Installed, // an upgrade keeps the module's state
                         Permissions = manifest.Permissions.ToList(),
                         LiveTopics = manifest.LiveTopics.ToList(),
+                        WorkItemTypes = manifest.WorkItemTypes.ToList(),
                         Lookups = lookups,
                         Subscriptions = manifest.Subscriptions.ToList(),
                         InstalledAt = DateTimeOffset.UtcNow
@@ -423,7 +424,8 @@ internal sealed partial class ModuleRuntime
                     Permissions = manifest.Permissions.ToList(),
                     Lookups = lookups,
                     Subscriptions = manifest.Subscriptions.ToList(),
-                    LiveTopics = manifest.LiveTopics.ToList()
+                    LiveTopics = manifest.LiveTopics.ToList(),
+                    WorkItemTypes = manifest.WorkItemTypes.ToList()
                 };
                 _store.Save(_records.Values);
                 _log.LogInformation("Installed {Kind} module {Id} {Version} ({Mode})", kind.ToLowerInvariant(), manifest.Id, manifest.Version,
@@ -967,6 +969,27 @@ internal sealed partial class ModuleRuntime
             if (!Contracts.Messaging.IntegrationTypes.IsValidPattern(pattern))
                 throw new ModuleException($"Invalid integration event subscription '{pattern}': lowercase words separated by dots, '*' inside a word, '#' as a whole word.");
         ValidateLiveTopics(manifest.LiveTopics);
+        ValidateWorkItemTypes(manifest.WorkItemTypes);
+    }
+
+    /// <summary>
+    /// Work-item types: each declared once, a page (if any) that is a path inside the client app with the item's id in
+    /// it, and no blank closed states.
+    /// </summary>
+    internal static void ValidateWorkItemTypes(IReadOnlyList<Contracts.WorkItems.WorkItemTypeDefinition> types)
+    {
+        foreach (var type in types)
+        {
+            if (type.Type is not { Length: > 0 and <= 64 } || !Contracts.Messaging.IntegrationTypes.IsValidType(type.Type))
+                throw new ModuleException($"Invalid work-item type '{type.Type}': lowercase words of a-z, 0-9, '-' and '_', separated by dots.");
+            if (type.PagePattern is { } pattern && !Contracts.WorkItems.WorkItemTypeDefinition.IsValidPagePattern(pattern))
+                throw new ModuleException($"Invalid page pattern '{pattern}' of work-item type '{type.Type}': a page of the client app without a leading '/', "
+                    + $"containing {Contracts.WorkItems.WorkItemTypeDefinition.IdPlaceholder}, e.g. 'contents/items/{{id}}'.");
+            if (type.ClosedStates is null || type.ClosedStates.Any(string.IsNullOrWhiteSpace))
+                throw new ModuleException($"The work-item type '{type.Type}' has a blank closed state.");
+        }
+        if (types.GroupBy(t => t.Type, StringComparer.Ordinal).FirstOrDefault(g => g.Count() > 1) is { } duplicate)
+            throw new ModuleException($"The work-item type '{duplicate.Key}' is declared more than once.");
     }
 
     /// <summary>

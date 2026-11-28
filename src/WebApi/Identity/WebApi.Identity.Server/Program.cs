@@ -157,6 +157,7 @@ app.UseAuthorization();
 app.MapHealthChecks("/health");
 app.MapConnectEndpoints();
 app.MapMembershipAdmin();
+app.MapMemberNames();
 app.MapServiceAdmin();
 app.MapRazorPages();
 

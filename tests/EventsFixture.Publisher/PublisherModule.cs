@@ -17,7 +17,11 @@ namespace soft.square.net.EventsFixture.Publisher;
 /// <summary>Test module A: places orders and publishes evtest.order-placed.v1 in the same transaction.</summary>
 public sealed class PublisherModule : IRuntimeModule
 {
-    public ModuleManifest Manifest { get; } = new("evt-publisher", "Events publisher (test)", "1.0.0", "evt-publisher");
+    public ModuleManifest Manifest { get; } = new("evt-publisher", "Events publisher (test)", "1.0.0", "evt-publisher")
+    {
+        // For MyWorkTests: what the "mywork" core module reads from a manifest.
+        WorkItemTypes = [new("order") { PagePattern = "orders/{id}", ClosedStates = ["Done"] }]
+    };
 
     public void ConfigureServices(IServiceCollection services, IConfiguration settings)
     {

@@ -79,13 +79,35 @@ public sealed record WorkItemSnapshot(
     string State,
     WorkItemAssignee? Assignee,
     DateTimeOffset? DueAt,
-    string? UnitId);
+    string? UnitId)
+{
+    /// <summary>
+    /// The item's position in its module's history (a number that only grows), when the module has one. A consumer applies
+    /// an event only if it is newer than what it holds: by this number when both have one, else by the time the event
+    /// happened. A module that sets it sets it on every event of the item, removal included.
+    /// </summary>
+    public long? Sequence { get; init; }
+}
 
 /// <summary>Data of <c>{module}.work-item-assigned.v1</c>: the item after the change and the assignee before it.</summary>
 public sealed record WorkItemAssigned(WorkItemSnapshot Item, WorkItemAssignee? PreviousAssignee);
 
 /// <summary>Data of <c>{module}.work-item-state-changed.v1</c>: the item after the change and the state before it.</summary>
 public sealed record WorkItemStateChanged(WorkItemSnapshot Item, string PreviousState);
+
+/// <summary>
+/// Data of <c>{module}.work-item-removed.v1</c>: the item was deleted, archived or otherwise left the module's work, so
+/// consumers drop it from their lists. A newer work-item event of the same item brings it back (a restore).
+/// </summary>
+/// <param name="Ref">The item.</param>
+public sealed record WorkItemRemoved(WorkItemRef Ref)
+{
+    /// <summary>Why, in the module's words (<c>deleted</c>, <c>archived</c>); for logs.</summary>
+    public string? Reason { get; init; }
+
+    /// <summary>See <see cref="WorkItemSnapshot.Sequence"/>.</summary>
+    public long? Sequence { get; init; }
+}
 
 /// <summary>
 /// The work-item integration event types. Each module publishes its own (<c>content.work-item-assigned.v1</c>);
@@ -95,6 +117,7 @@ public static class WorkItemEvents
 {
     public const string AssignedName = "work-item-assigned";
     public const string StateChangedName = "work-item-state-changed";
+    public const string RemovedName = "work-item-removed";
     public const string Version = "v1";
 
     /// <summary>
@@ -105,6 +128,14 @@ public static class WorkItemEvents
 
     /// <summary>Subscription pattern for every module's state changes: <c>#.work-item-state-changed.v1</c>.</summary>
     public const string AnyStateChanged = "#." + StateChangedName + "." + Version;
+
+    /// <summary>Subscription pattern for every module's removals: <c>#.work-item-removed.v1</c>.</summary>
+    public const string AnyRemoved = "#." + RemovedName + "." + Version;
+
+    /// <summary><c>{module}.work-item-removed.v1</c>.</summary>
+    public static string Removed(string module) => TypeOf(module, RemovedName);
+
+    public static bool IsRemoved(string type) => ModuleOf(type, RemovedName) is not null;
 
     /// <summary><c>{module}.work-item-assigned.v1</c>.</summary>
     public static string Assigned(string module) => TypeOf(module, AssignedName);
@@ -117,7 +148,8 @@ public static class WorkItemEvents
     public static bool IsStateChanged(string type) => ModuleOf(type, StateChangedName) is not null;
 
     /// <summary>The publishing module of a work-item event type, or null when <paramref name="type"/> is not one.</summary>
-    public static string? ModuleOf(string type) => ModuleOf(type, AssignedName) ?? ModuleOf(type, StateChangedName);
+    public static string? ModuleOf(string type) =>
+        ModuleOf(type, AssignedName) ?? ModuleOf(type, StateChangedName) ?? ModuleOf(type, RemovedName);
 
     /// <summary>
     /// Adds <c>{module}.work-item-assigned.v1</c> to the module's outbox (sent when its SaveChanges commits); the subject is
@@ -131,6 +163,14 @@ public static class WorkItemEvents
     public static IntegrationEnvelope PublishWorkItemStateChanged(this IIntegrationEvents events, WorkItemSnapshot item,
         string previousState, string? unitPath = null, string? orgId = null) =>
         events.Publish(StateChanged(item.Ref.Module), new WorkItemStateChanged(item, previousState), item.Ref.ToString(), unitPath, orgId);
+
+    /// <summary>
+    /// Adds <c>{module}.work-item-removed.v1</c> to the module's outbox: publish it when an item is deleted or archived,
+    /// in the same save. See <see cref="WorkItemRemoved"/>.
+    /// </summary>
+    public static IntegrationEnvelope PublishWorkItemRemoved(this IIntegrationEvents events, WorkItemRemoved removed,
+        string? unitPath = null, string? orgId = null) =>
+        events.Publish(Removed(removed.Ref.Module), removed, removed.Ref.ToString(), unitPath, orgId);
 
     /// <summary>A module id or a work-item type: lowercase words of a-z, 0-9, '-' and '_', separated by dots.</summary>
     internal static bool IsName(string text) => IntegrationTypes.IsValidType(text);

@@ -18,9 +18,9 @@ namespace soft.square.net.WebApi.Modules.Core.Identity;
 /// </summary>
 public sealed class IdentityModule : IRuntimeModule
 {
-    public ModuleManifest Manifest { get; } = new("identity", "Identity", "1.1.0", "identity")
+    public ModuleManifest Manifest { get; } = new("identity", "Identity", "1.2.0", "identity")
     {
-        Description = "Core module: the current principal with its permissions, the permission catalog and grant admin.",
+        Description = "Core module: the current principal with its permissions, the permission catalog, grant admin and tenant members' display names.",
         DefaultSettings = new Dictionary<string, string?>
         {
             ["Identity:Users:0:UserName"] = "admin",
@@ -103,6 +103,21 @@ public sealed class IdentityEndpoints : ICarterModule
 
         platform.MapGet("/users/{userName}", (string userName, UserDirectory users) =>
             users.Find(userName) is { } user ? Results.Ok(user) : Results.NotFound());
+
+        // Display names of the request's tenant members (tenant required), for pages that hold user ids.
+        app.MapPost("/users/names", async (UserNamesRequest request, IUserNames names, CancellationToken ct) =>
+            {
+                try { return Results.Ok(await names.ResolveAsync(request.Ids ?? [], ct)); }
+                catch (ArgumentException e) { return Results.Problem(e.Message, statusCode: StatusCodes.Status400BadRequest); }
+                catch (UnauthorizedAccessException e) { return Results.Problem(e.Message, statusCode: StatusCodes.Status403Forbidden); }
+                catch (UserNamesUnavailableException e) { return Results.Problem(e.Message, statusCode: StatusCodes.Status503ServiceUnavailable); }
+            })
+            .Produces<IReadOnlyList<UserDisplayName>>()
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status503ServiceUnavailable)
+            .WithSummary($"Display names of members of this tenant, by user id (at most {IUserNames.MaxIds}), for its active members. " +
+                         "Ids that are unknown, not members, or without a display name are absent.");
 
         // Grants of the request's tenant (tenant required). Shift grants are written by the shifts module, not here.
         var grants = app.MapGroup("/grants").RequirePermission(PlatformPermissions.GrantsManage);

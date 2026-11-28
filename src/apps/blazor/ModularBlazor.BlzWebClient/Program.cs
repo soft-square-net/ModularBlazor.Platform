@@ -69,6 +69,8 @@ builder.Services.AddScoped<MenuService>();
 builder.Services.AddScoped<soft.square.net.ModularBlazor.Abstractions.Menus.IMenuService>(sp => sp.GetRequiredService<MenuService>());
 // Dialogs one module opens in another by id (IModuleDialogs), shown by Components/ModuleDialogHost in App.razor.
 builder.Services.AddScoped<soft.square.net.ModularBlazor.Abstractions.Lookups.ILookupService, soft.square.net.ModularBlazor.BlzWebClient.Services.LookupService>();
+// Display names for the user ids module pages hold (identity core module's api/identity/users/names).
+builder.Services.AddScoped<soft.square.net.ModularBlazor.Abstractions.Users.IUserNameService, soft.square.net.ModularBlazor.BlzWebClient.Services.UserNameService>();
 builder.Services.AddScoped<ModuleDialogService>();
 builder.Services.AddScoped<soft.square.net.ModularBlazor.Abstractions.IModuleDialogs>(sp => sp.GetRequiredService<ModuleDialogService>());
 // The layout contract (Abstractions/Shell): page context, module contributions (header actions, docks, context

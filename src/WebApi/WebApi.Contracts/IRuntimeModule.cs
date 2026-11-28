@@ -63,4 +63,11 @@ public sealed record ModuleManifest(string Id, string Name, string Version, stri
     /// is unloaded. Register a handler for each with <c>services.AddIntegrationHandler&lt;T&gt;(pattern)</c>.
     /// </summary>
     public IReadOnlyList<string> Subscriptions { get; init; } = [];
+
+    /// <summary>
+    /// What lists such as "My work" need to know of the module's work items and can't read from their events: each type's
+    /// page in the client and which of its states are closed. Data the host reads at install; see
+    /// <see cref="WorkItems.WorkItemTypeDefinition"/>.
+    /// </summary>
+    public IReadOnlyList<WorkItems.WorkItemTypeDefinition> WorkItemTypes { get; init; } = [];
 }

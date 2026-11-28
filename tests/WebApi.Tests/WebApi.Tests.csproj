@@ -19,11 +19,15 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\WebApi\WebApi\WebApi.csproj" />
+    <!-- The identity service, for its membership rules (Security/MemberNamesTests); aliased: both apps have a global Program. -->
+    <ProjectReference Include="..\..\src\WebApi\Identity\WebApi.Identity.Server\WebApi.Identity.Server.csproj" Aliases="identity" />
     <!-- The Blazor client's live channel and its SignalR transport, against real replicas (Live/LiveEndToEndTests). The
          BlzWebClient app is a WebAssembly executable and cannot be referenced, so its sources are linked. -->
     <ProjectReference Include="..\..\src\ModularBlazor.Abstractions\ModularBlazor.Abstractions.csproj" />
     <Compile Include="..\..\src\apps\blazor\ModularBlazor.BlzWebClient\Services\Live\LiveChannel.cs" Link="Live\Client\LiveChannel.cs" />
     <Compile Include="..\..\src\apps\blazor\ModularBlazor.BlzWebClient\Services\Live\HubLiveTransport.cs" Link="Live\Client\HubLiveTransport.cs" />
+    <!-- The client's user-name cache, linked the same way (Security/UserNameServiceTests). -->
+    <Compile Include="..\..\src\apps\blazor\ModularBlazor.BlzWebClient\Services\UserNameService.cs" Link="Security\Client\UserNameService.cs" />
   </ItemGroup>
 
   <ItemGroup>

@@ -45,7 +45,18 @@ public sealed class EventsInfrastructure : IAsyncLifetime
         try { Directory.Delete(CatalogPath, recursive: true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
     }
 
-    public Replica StartReplica(bool broker = true) => new(this, broker);
+    public Replica StartReplica(bool broker = true, Dictionary<string, string>? settings = null) => new(this, broker, settings);
+
+    /// <summary>Waits until a table ("schema.table") exists in the tenant database.</summary>
+    public async Task WaitForTableAsync(string table)
+    {
+        var deadline = DateTime.UtcNow.AddSeconds(60);
+        while (await ScalarAsync($"SELECT (to_regclass('{table}') IS NOT NULL)::int") == 0)
+        {
+            if (DateTime.UtcNow > deadline) throw new TimeoutException($"The table {table} was not created in time.");
+            await Task.Delay(250);
+        }
+    }
 
     /// <summary>
     /// Waits until both test modules are migrated in the tenant database. Replicas initialize tenants in the background
@@ -99,8 +110,11 @@ public sealed class Replica : WebApplicationFactory<Program>
     private readonly EventsInfrastructure _infrastructure;
     private readonly bool _broker;
 
-    public Replica(EventsInfrastructure infrastructure, bool broker)
+    private readonly Dictionary<string, string> _extra;
+
+    public Replica(EventsInfrastructure infrastructure, bool broker, Dictionary<string, string>? settings = null)
     {
+        _extra = settings ?? [];
         _infrastructure = infrastructure;
         _broker = broker;
         _ = Services; // start now
@@ -127,6 +141,7 @@ public sealed class Replica : WebApplicationFactory<Program>
             ["Logging:LogLevel:soft.square.net.WebApi.Messaging"] = "Information",
         };
         if (!_broker) settings.Remove("ConnectionStrings:broker"); // a single instance: the in-process bus
+        foreach (var (key, value) in _extra) settings[key] = value;
         foreach (var (key, value) in settings) builder.UseSetting(key, value);
     }
 
