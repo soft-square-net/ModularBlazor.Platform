@@ -1,0 +1,209 @@
+// MudTail "earth" style: warm neutrals, teal primary, pill buttons, layered shadows.
+// Opt in with updateTheme({ style: 'earth' }) — it sets data-mud-style="earth" on <html>.
+// Every rule here is scoped to that attribute, so the classic style (the default) is byte-for-byte what it was.
+
+@use "sass:math";
+
+$_levels: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 16, 24;
+
+@function _r($v) { @return math.div(math.round($v * 10), 10); }
+
+// Three stacked shadows per level: a tight contact shadow, a mid shadow and a wide ambient one.
+// Tinted by --mud-shadow-rgb so they follow the palette; deeper in dark mode via --mud-shadow-key / --mud-shadow-amb.
+@function earth-shadow($n) {
+  $wide: calc(var(--mud-shadow-amb) * #{_r(1 + $n * 0.06)});
+  @return var(--mud-shadow-hi),
+    0 #{_r(1 + $n * 0.2)}px #{_r(2 + $n * 0.4)}px rgba(var(--mud-shadow-rgb), var(--mud-shadow-key)),
+    0 #{_r(2 + $n * 0.7)}px #{_r(4 + $n * 1.4)}px #{_r(-1 - $n * 0.25)}px rgba(var(--mud-shadow-rgb), var(--mud-shadow-amb)),
+    0 #{_r(4 + $n * 2.2)}px #{_r(8 + $n * 4.2)}px #{_r(-4 - $n * 0.8)}px rgba(var(--mud-shadow-rgb), $wide);
+}
+
+:root[data-mud-style="earth"] {
+  --mud-palette-primary: #12808a;
+  --mud-palette-primary-rgb: 18, 128, 138;
+  --mud-palette-primary-hover: #0d6a73;
+  --mud-palette-primary-contrast: #ffffff;
+  --mud-palette-secondary: #c8603a;
+  --mud-palette-secondary-rgb: 200, 96, 58;
+  --mud-palette-secondary-hover: #ad4f2d;
+  --mud-palette-secondary-contrast: #ffffff;
+  --mud-palette-error: #c2410c;
+  --mud-palette-error-rgb: 194, 65, 12;
+
+  --mud-palette-background: #fbfaf7;
+  --mud-palette-surface: #ffffff;
+  --mud-palette-surface-rgb: 255, 255, 255;
+  --mud-palette-appbar-background: #ffffff;
+  --mud-palette-drawer-background: #ffffff;
+  --mud-palette-text-primary: #33261d;
+  --mud-palette-text-secondary: #7a6a5c;
+  --mud-palette-text-disabled: #a99d91;
+  --mud-palette-action-default: #7a6a5c;
+  --mud-palette-action-disabled: #d8cfc2;
+  --mud-palette-action-disabled-background: #efe9e1;
+  --mud-palette-lines-default: #ebe5dc;
+  --mud-palette-lines-inputs: #d8cfc2;
+  --mud-palette-divider: #ebe5dc;
+
+  --mud-default-borderradius: 14px;
+  --mud-input-borderradius: 8px;
+  --mud-button-borderradius: 999px;
+  --mud-button-text-transform: none;
+  --mud-button-font-weight: 400;
+  --mud-button-letter-spacing: 0;
+
+  --mud-shadow-rgb: 60, 40, 20;
+  --mud-shadow-key: 0.14;
+  --mud-shadow-amb: 0.08;
+  --mud-shadow-hi: 0 0 #0000;
+
+  @each $n in $_levels {
+    --mud-elevation-#{$n}: #{earth-shadow($n)};
+  }
+}
+
+// The font, except for Arabic-script pages (below).
+:root[data-mud-style="earth"]:not(:is([lang|="ar"], [lang|="fa"], [lang|="ur"], [lang|="ps"], [lang|="ckb"])) {
+  --mud-font-family: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+// Arabic-script pages: IBM Plex Sans Arabic for body text, Noto Kufi Arabic for headings, buttons and tabs.
+// MudTail loads no web fonts; the host adds them (both fall back to Segoe UI / Tahoma when it doesn't):
+//   https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap
+// Letter-spacing stays reset by _typography.scss (it breaks the joins of cursive letters).
+:root[data-mud-style="earth"]:is([lang|="ar"], [lang|="fa"], [lang|="ur"], [lang|="ps"], [lang|="ckb"]) {
+  --mud-font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+  --mud-font-headline: "Noto Kufi Arabic", "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+  --mud-button-text-transform: none;
+  --mud-button-font-weight: 500;
+
+  body { line-height: 1.75; }
+
+  .mud-button-root,
+  .mud-tab,
+  .mud-typography-h1, .mud-typography-h2, .mud-typography-h3,
+  .mud-typography-h4, .mud-typography-h5, .mud-typography-h6,
+  .mud-dialog-title { font-family: var(--mud-font-headline); }
+
+  .mud-button-root { line-height: 1.9; }
+}
+
+:root[data-mud-style="earth"][data-theme="dark"] {
+  --mud-palette-primary: #3fb3bc;
+  --mud-palette-primary-rgb: 63, 179, 188;
+  --mud-palette-primary-hover: #62c4cb;
+  --mud-palette-primary-contrast: #0c1a1c;
+  --mud-palette-secondary: #e0855f;
+  --mud-palette-secondary-rgb: 224, 133, 95;
+  --mud-palette-secondary-hover: #e89a7a;
+  --mud-palette-secondary-contrast: #2a140b;
+
+  --mud-palette-background: #151311;
+  --mud-palette-surface: #211d1a;
+  --mud-palette-surface-rgb: 33, 29, 26;
+  --mud-palette-appbar-background: #211d1a;
+  --mud-palette-drawer-background: #211d1a;
+  --mud-palette-text-primary: #f3ede6;
+  --mud-palette-text-secondary: #a89a8c;
+  --mud-palette-text-disabled: #6f645a;
+  --mud-palette-action-default: #a89a8c;
+  --mud-palette-action-disabled: #4a423b;
+  --mud-palette-action-disabled-background: #2b2622;
+  --mud-palette-lines-default: #332d28;
+  --mud-palette-lines-inputs: #4a423b;
+  --mud-palette-divider: #332d28;
+
+  --mud-shadow-rgb: 0, 0, 0;
+  --mud-shadow-key: 0.5;
+  --mud-shadow-amb: 0.34;
+  // Edge light + a faint ring: on a dark ground a shadow alone doesn't read.
+  --mud-shadow-hi: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 0 0 1px rgba(255, 255, 255, 0.045);
+}
+
+// Elevation: same class names, layered shadows.
+@each $n in $_levels {
+  :root[data-mud-style="earth"] .mud-elevation-#{$n} { box-shadow: var(--mud-elevation-#{$n}) !important; }
+}
+
+:root[data-mud-style="earth"] {
+  // Raised buttons: a shadow tinted by the button's own colour, a lift on hover, a press on click.
+  .mud-button-root {
+    transition:
+      background-color 200ms cubic-bezier(0.4, 0, 0.2, 1),
+      box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1),
+      transform 250ms cubic-bezier(0.34, 1.56, 0.64, 1),
+      border-color 200ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .mud-button-filled {
+    --_btn-rgb: var(--mud-palette-primary-rgb);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.18),
+      0 1px 2px rgba(var(--_btn-rgb), 0.35),
+      0 4px 10px -2px rgba(var(--_btn-rgb), 0.4),
+      0 10px 20px -10px rgba(var(--mud-shadow-rgb), 0.35);
+
+    &:hover {
+      transform: translateY(-1px);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.2),
+        0 2px 4px rgba(var(--_btn-rgb), 0.35),
+        0 8px 18px -4px rgba(var(--_btn-rgb), 0.5),
+        0 18px 32px -14px rgba(var(--mud-shadow-rgb), 0.45);
+    }
+    &:active {
+      transform: translateY(1px) scale(0.985);
+      transition-duration: 80ms;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.18), 0 1px 2px rgba(var(--_btn-rgb), 0.3);
+    }
+
+    &.mud-button-secondary { --_btn-rgb: var(--mud-palette-secondary-rgb); }
+    &.mud-button-error { --_btn-rgb: var(--mud-palette-error-rgb); }
+    &.mud-button-surface {
+      box-shadow: var(--mud-elevation-2);
+      &:hover { box-shadow: var(--mud-elevation-4); }
+      &:active { box-shadow: var(--mud-elevation-1); }
+    }
+  }
+
+  .mud-button-outlined:hover { box-shadow: var(--mud-elevation-1); }
+
+  .mud-button-root:focus-visible { outline: 2px solid var(--mud-palette-primary); outline-offset: 2px; }
+
+  // Surfaces that float pick up the layered shadows too.
+  .mud-dialog { box-shadow: var(--mud-elevation-24); }
+  .mud-tooltip { box-shadow: var(--mud-elevation-8); border-radius: 8px; }
+}
+
+// Dark: tonal surfaces (lighter as they rise), coloured glow on filled buttons, glowing focus.
+:root[data-mud-style="earth"][data-theme="dark"] {
+  .mud-button-filled:not(.mud-button-surface) {
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0));
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.3),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.18),
+      0 0 0 1px rgba(var(--_btn-rgb), 0.55),
+      0 6px 18px -6px rgba(var(--_btn-rgb), 0.75),
+      0 2px 4px rgba(0, 0, 0, 0.5);
+    &:hover {
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.34),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.18),
+        0 0 0 1px rgba(var(--_btn-rgb), 0.7),
+        0 10px 26px -6px rgba(var(--_btn-rgb), 0.9),
+        0 0 28px -6px rgba(var(--_btn-rgb), 0.55),
+        0 2px 4px rgba(0, 0, 0, 0.5);
+    }
+    &:active { box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(var(--_btn-rgb), 0.5), 0 2px 10px -4px rgba(var(--_btn-rgb), 0.6); }
+  }
+  .mud-button-filled.mud-button-surface { background-color: color-mix(in oklab, var(--mud-palette-surface), #fff 6%); }
+  .mud-button-outlined.mud-button-primary:hover { box-shadow: 0 0 0 1px rgba(var(--mud-palette-primary-rgb), 0.6), 0 0 20px -6px rgba(var(--mud-palette-primary-rgb), 0.7); }
+  .mud-button-outlined.mud-button-secondary:hover { box-shadow: 0 0 0 1px rgba(var(--mud-palette-secondary-rgb), 0.6), 0 0 20px -6px rgba(var(--mud-palette-secondary-rgb), 0.7); }
+  .mud-button-root:focus-visible { box-shadow: 0 0 0 5px rgba(var(--mud-palette-primary-rgb), 0.22); }
+  .mud-ripple-span { mix-blend-mode: plus-lighter; }
+  .mud-dialog { background-color: color-mix(in oklab, var(--mud-palette-surface), #fff 4%); border-color: rgba(255, 255, 255, 0.08); }
+  .mud-dialog-overlay { background-color: rgba(0, 0, 0, 0.62); backdrop-filter: blur(6px) saturate(0.8); }
+  @each $n in $_levels {
+    .mud-elevation-#{$n} { background-color: color-mix(in oklab, var(--mud-palette-surface), #fff #{_r($n * 0.45)}%); }
+  }
+}

@@ -29,3 +29,5 @@ deploy/**/certs/
 *.pfx
 aspire.config.json
 **/aspire-output/
+/docs/astro-modular-blazor-docs/documentation.zip
+/src/MudTail/yarn.lock

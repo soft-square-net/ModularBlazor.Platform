@@ -131,6 +131,7 @@ export default defineConfig(({ mode }) => {
         input: {
           index: path.resolve(root, 'demo/index.html'), // framework dashboard
           site: path.resolve(root, 'demo/site.html'), // public-site showcase
+          news: path.resolve(root, 'demo/news.html'), // news home page (MudTail components, Arabic RTL)
           animator: path.resolve(root, 'demo/animator.html'), // GSAP Animator Studio (full screen)
         },
       },
