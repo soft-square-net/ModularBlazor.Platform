@@ -42,9 +42,22 @@ Inject `IUserNameService` in client pages, or `IUserNames` in server code that h
 - Route `/api/my-work` in your gateway to a pool that applies `mywork`, if the gateway routes by module.
 - The list starts empty: it fills from events published once `mywork` runs.
 
+## 5. Removed: the identity module's user directory
+
+`GET /api/identity/users` and `GET /api/identity/users/{userName}` are gone and now answer 404. They gave every
+signed-in caller, of any tenant or none, the users listed in the `identity` module's settings, **with their email
+addresses and roles**. The platform did not call them.
+
+- To show people's names, use [User names](/backend/user-names/): display names only, for active members of the tenant.
+- To manage a tenant's members, use the identity service's admin API (the Identity admin module).
+- The `Identity:Users:*` settings are removed too, with the public types `UserDirectory`, `UserAccount` and
+  `IdentityModuleOptions`. When the host upgrades the core module, it drops the stored values of those settings.
+- If you entered real people there, any signed-in user of a release up to preview.8 could read them.
+
 ## Checklist
 
 - [ ] Platform packages on `1.0.0-preview.9`; build and tests pass.
 - [ ] Work-item modules declare `WorkItemTypes` and publish `work-item-removed`.
 - [ ] Identity service, WebApi and Blazor client run preview.9.
 - [ ] `mywork` is applied by one or more pools.
+- [ ] Nothing of yours calls `GET /api/identity/users` or `/users/{userName}`.

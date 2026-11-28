@@ -80,7 +80,8 @@ The OpenAPI and Scalar endpoints are anonymous and exist in Development, or when
 
 | Module | Endpoints | Permission |
 | --- | --- | --- |
-| `identity` | `GET /api/identity/me` (anonymous; with the caller's permissions when signed in), `/users`, `/users/{userName}` | signed in |
+| `identity` | `GET /api/identity/me` (anonymous; with the caller's permissions when signed in) | none |
+| `identity` | `POST /api/identity/users/names` (display names of the tenant's members; see [User names](/backend/user-names/)) | signed in, active member of the tenant |
 | `identity` | `GET /api/identity/permissions` (catalog), `GET`/`POST /api/identity/grants`, `DELETE /api/identity/grants/{id}` | `access.grants.manage` |
 | `tenancy` | `GET /api/tenancy/tenants`, `/tenants/{id}`, `/current` | signed in |
 | `tenancy` | `POST /api/tenancy/tenants`, `PATCH /api/tenancy/tenants/{id}`, `POST /api/tenancy/tenants/{id}/activate`, `/suspend`, `/provision` | `platform.tenants.manage` |

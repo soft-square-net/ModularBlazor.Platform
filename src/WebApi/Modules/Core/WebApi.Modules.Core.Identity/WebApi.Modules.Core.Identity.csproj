@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Core module "identity": current principal and the user directory. Shared setup in ../Directory.Build.props. -->
+  <!-- Core module "identity": current principal, permissions, grants and member display names. Shared setup in ../Directory.Build.props. -->
 
 </Project>
