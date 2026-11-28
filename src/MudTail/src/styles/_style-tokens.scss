@@ -57,6 +57,12 @@ $mb-breakpoints: (sm: 640px, md: 768px, lg: 1024px, xl: 1280px);
   --mb-tone-inverse-fg: var(--mud-palette-surface);
 }
 
+// Media never outgrows its line, so a 640px image fits a 375px phone; its height follows the width (the width and
+// height attributes still give the ratio before it loads). Zero specificity (:where), so whatever sizes media on
+// purpose wins: the aspect boxes below, and a site's own CSS.
+:where([data-mb-page] :is(img, video, audio, iframe)) { max-inline-size: 100%; }
+:where([data-mb-page] :is(img, video)) { block-size: auto; }
+
 $spacing: (none, sm, md, lg, xl);
 $sizes: (sm, md, lg, xl);
 $levels: (h1, h2, h3, h4, h5, h6);

@@ -112,6 +112,53 @@ Write the production `wwwroot/appsettings.json` (the `Oidc:Authority` and `WebAp
 the image, or mount it at `/usr/share/nginx/html/app/appsettings.json`: a WebAssembly app reads no server-side
 environment.
 
+## Public site stylesheets
+
+The pages the Content Designer renders for signed-out readers link two MudTail stylesheets by plain URL (its
+`ContentDesigner:Stylesheets` default):
+
+```text
+/_content/soft.square.net.UI.MudTail/css/mudtail.min.css
+/_content/soft.square.net.UI.MudTail/css/packs/editorial.min.css
+```
+
+**The Blazor client host serves them**, anonymously, in run mode (`dotnet run`) and in the published nginx image. The
+WebApi does not: it hands MudTail to the app through the client-modules API. The two files are the ones the UI.MudTail
+module embeds, taken from the same build, and nothing else of any module is served this way. This needs a platform
+release after `1.0.0-preview.10`: rebuild and redeploy the client host (and the WebApi, for the studio's canvas). No
+module has to be rebuilt or uploaded again.
+
+On the gateway, send that path on the **site host names** to the client host, before the route that sends everything
+else to the public site:
+
+| Match on the site hosts | Order | To |
+| --- | --- | --- |
+| `/_content/soft.square.net.UI.MudTail/css/{**rest}` | -2 | the Blazor client host: resource `blzwebclient`, its `http` endpoint (`http://localhost:5070` in the lab; port 8080 in the published container) |
+
+Use this narrow path rather than `/_content/{**rest}`: readers need nothing else from the client host, and no other
+client file becomes reachable on a site host. The cluster must point at the client host; the WebApi pools answer 401
+for these paths. The other site-host routes (pages, public files) are listed in Module.Site's README.
+
+```csharp title="With a gateway built by the Aspire app host (siteAssets: a cluster for the blzwebclient endpoint)"
+yarp.AddRoute("/_content/soft.square.net.UI.MudTail/css/{**rest}", siteAssets)
+    .WithMatchHosts(siteHosts)
+    .WithOrder(-2);
+```
+
+If you host the client yourself:
+
+- Under a path such as `/app/` (above), the files are at `/app/_content/…`. Rewrite the site hosts' `/_content/…`
+  to that path, in the gateway or in nginx.
+- Answer **404** for a missing file under `/_content/`, never the app's `index.html`, and keep directory listing off.
+  The image's `deploy/nginx.conf` does both.
+- The file names carry no hash. Let browsers revalidate (`Cache-Control: no-cache` with ETags), so a new release
+  shows at once.
+
+To check a deployment, request both addresses on a site host without signing in: each answers `200` with
+`Content-Type: text/css`.
+
+AMP pages link neither file: their CSS is inside the page.
+
 ## This documentation site
 
 This site is itself an Astro (Starlight) project in `docs/astro-modular-blazor-docs/curved-chasm`:
