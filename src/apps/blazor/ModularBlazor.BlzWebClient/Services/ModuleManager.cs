@@ -157,6 +157,9 @@ public sealed class ModuleManager : IModuleNavigation
     return new ModuleNavItem(title, href, order, titles);
   }
 
+  /// <summary>The signed-in user has a "My work" list: they are signed in to a tenant (MenuService adds its page).</summary>
+  public bool HasWorkList { get; private set; }
+
   /// <summary>This app's own pages (module management) for the roles that may use them; MenuService puts them in the secondary menu.</summary>
   public IReadOnlyList<ModuleNavItem> HostNav => _hostNav;
 
@@ -481,6 +484,8 @@ public sealed class ModuleManager : IModuleNavigation
     _preload.Clear();
     foreach (var entry in incoming.Values.Where(e => string.Equals(e.LoadStrategy, "preload", StringComparison.OrdinalIgnoreCase)))
       _preload.Add(entry.Module.Id);
+
+    HasWorkList = user.Identity?.IsAuthenticated == true && user.FindFirst("tenant") is not null;
 
     _hostNav.Clear();
     if (user.IsInRole(PlatformAdminRole))

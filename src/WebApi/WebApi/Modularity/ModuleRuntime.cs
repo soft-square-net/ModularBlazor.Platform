@@ -987,10 +987,15 @@ internal sealed partial class ModuleRuntime
                     + $"containing {Contracts.WorkItems.WorkItemTypeDefinition.IdPlaceholder}, e.g. 'contents/items/{{id}}'.");
             if (type.ClosedStates is null || type.ClosedStates.Any(string.IsNullOrWhiteSpace))
                 throw new ModuleException($"The work-item type '{type.Type}' has a blank closed state.");
+            if (HasBlank(type.Titles) || type.StateTitles?.Any(s => string.IsNullOrWhiteSpace(s.Key) || s.Value is null || HasBlank(s.Value)) == true)
+                throw new ModuleException($"The work-item type '{type.Type}' has a blank title, language or state.");
         }
         if (types.GroupBy(t => t.Type, StringComparer.Ordinal).FirstOrDefault(g => g.Count() > 1) is { } duplicate)
             throw new ModuleException($"The work-item type '{duplicate.Key}' is declared more than once.");
     }
+
+    private static bool HasBlank(IReadOnlyDictionary<string, string>? titles) =>
+        titles?.Any(t => string.IsNullOrWhiteSpace(t.Key) || string.IsNullOrWhiteSpace(t.Value)) == true;
 
     /// <summary>
     /// Live topic kinds: lowercase (a-z, 0-9, '-'), not the platform's <c>user</c>, each with at least one permission and

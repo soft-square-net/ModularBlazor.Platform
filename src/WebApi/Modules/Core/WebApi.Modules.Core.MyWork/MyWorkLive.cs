@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using soft.square.net.WebApi.Contracts.Live;
 using soft.square.net.WebApi.Contracts.Security;
+using soft.square.net.WebApi.Contracts.Units;
 using soft.square.net.WebApi.Contracts.WorkItems;
 
 namespace soft.square.net.WebApi.Modules.Core.MyWork;
@@ -15,11 +16,11 @@ namespace soft.square.net.WebApi.Modules.Core.MyWork;
 /// Messages are gathered while an event is handled and sent once its transaction commits (never on a rollback), so a
 /// page that reads the list on the message sees the change. Scoped.
 /// </summary>
-public sealed class MyWorkLive(ILiveNotifier notifier, IGrantStore grants, TimeProvider clock, ILogger<MyWorkLive> log)
+public sealed class MyWorkLive(ILiveNotifier notifier, IGrantStore grants, IUnitMemberships memberships, TimeProvider clock, ILogger<MyWorkLive> log)
 {
     /// <summary>
     /// "Read your list again". The payload is <c>{"item":"module:type:id"}</c> for a change of one item, and empty
-    /// (<c>{}</c>) when which items are the person's changed (a shift check-in or check-out).
+    /// (<c>{}</c>) when which items are the person's changed (a shift check-in or check-out, a membership).
     /// </summary>
     public const string MessageType = "my-work.changed";
 
@@ -31,6 +32,11 @@ public sealed class MyWorkLive(ILiveNotifier notifier, IGrantStore grants, TimeP
         {
             if (string.IsNullOrEmpty(assignee.Id)) continue;
             if (assignee.Kind == WorkItemAssigneeKind.User) _pending.Add((assignee.Id, item.ToString()));
+            else if (assignee.Kind == WorkItemAssigneeKind.Unit)
+            {
+                foreach (var userId in await memberships.MembersAsync(assignee.Id, ct))
+                    _pending.Add((userId, item.ToString()));
+            }
             else if (assignee.Kind == WorkItemAssigneeKind.Shift)
             {
                 var now = clock.GetUtcNow();

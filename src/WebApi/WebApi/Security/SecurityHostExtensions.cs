@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using soft.square.net.WebApi.Contracts.Security;
+using soft.square.net.WebApi.Contracts.Units;
 using soft.square.net.WebApi.Contracts.WorkItems;
 using soft.square.net.WebApi.Modularity;
 using soft.square.net.WebApi.Tenancy;
@@ -59,6 +60,10 @@ public static class SecurityHostExtensions
         services.AddHttpClient(IdentityServiceUserNames.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(10))
             .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false });
         services.AddScoped<IUserNames, IdentityServiceUserNames>();
+        // Who belongs to an organization unit, from the loaded module that says (IUnitMembershipSource: Organization).
+        services.AddSingleton<UnitMembershipSources>();
+        services.AddSingleton<IModuleLifecycleObserver>(sp => sp.GetRequiredService<UnitMembershipSources>());
+        services.AddScoped<IUnitMemberships, UnitMemberships>();
 
         // Grants live in the tenant store when there is one (migrated with it), otherwise in memory (single local instance).
         if (!string.IsNullOrWhiteSpace(configuration.GetConnectionString(TenancyHostExtensions.StoreConnectionName)))

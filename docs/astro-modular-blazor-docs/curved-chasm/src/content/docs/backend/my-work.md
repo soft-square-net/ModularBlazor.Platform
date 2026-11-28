@@ -1,13 +1,20 @@
 ---
 title: My work
-description: The mywork core module - one list per person of the work items every module publishes, what counts as mine, what a module declares, and the live message.
+description: The mywork core module and the My work page - one list per person of the work items every module publishes, what counts as mine, unit members, what a module declares, and the live message.
 sidebar:
   order: 17
 ---
 
 The core module `mywork` keeps, per tenant, one list of the [work items](/backend/work-items/) that modules publish. It
-never calls the modules: it reads their events. This release ships the API and the live message. The **My work** page in
-the client comes later.
+never calls the modules: it reads their events. The API and the live message shipped in `1.0.0-preview.9`. Unit items,
+the **My work** page and the state names described below come in the release after it.
+
+## The page
+
+The client app has a **My work** page at `/my-work`, in the main menu of everyone signed in to a tenant. It shows the
+caller's list grouped by state, 50 items a page, with the closed ones when **Include closed** is ticked. A title is a
+link when the owner's module declares a page; the owner's page does its own access check. It reads the list again on the
+live message, after the live connection comes back, and when the user returns to the window.
 
 ## What is in a person's list
 
@@ -16,11 +23,12 @@ An item is yours when its current assignee is:
 - **you** (`WorkItemAssignee.User(yourId)`), or
 - **a shift you are checked in to now**. The server works this out from your own grants: Shifts writes a grant with the
   source `shift:{id}` for each checked-in member, valid from check-in to check-out. A client cannot send shift ids.
+- **a unit you are a member of now** (`WorkItemAssignee.Unit(unitId)`): see [Unit items](#unit-items). Only the
+  assignee counts; an item's `unitId` alone puts it in nobody's list.
 
 Not listed:
 
-- Items assigned to a **role** or a **unit**. The host cannot tell safely who belongs to them. NewsRoom assigns its
-  projects to a unit, so they are in nobody's list for now.
+- Items assigned to a **role**. The host cannot tell safely who holds it.
 - A shift's items for a member whose shift role gives no permission, or on a shift without scopes: Shifts writes no
   grant for them.
 - Items whose events were published before `mywork` was running. There is no backfill: an item appears with its next
@@ -28,6 +36,45 @@ Not listed:
 
 The list shows the item's title, state and due date as the module published them. It is not a permission: the module's
 own page still checks what the person may see and do.
+
+## Unit items
+
+An item assigned to a unit is listed for the unit's **current, direct members**: the membership has started and not
+ended, and it is a membership of that unit itself, not of a unit above or below it. A membership with no position counts.
+A grant on a unit is **not** a membership.
+
+The platform does not know who the members are. A module says so by registering an `IUnitMembershipSource`
+(`soft.square.net.WebApi.Contracts.Units`) in its own services; the Organization module is the one that is meant to.
+
+```csharp
+services.AddScoped<IUnitMembershipSource, MyUnitMemberships>(); // in the module's ConfigureServices
+
+public interface IUnitMembershipSource
+{
+    // Those of unitIds the user is a current direct member of, with the unit's names by language if known.
+    Task<IReadOnlyList<MemberUnit>> MemberOfAsync(string userId, IReadOnlyCollection<string> unitIds, CancellationToken ct);
+
+    // The user ids of the unit's current direct members.
+    Task<IReadOnlyList<string>> MembersAsync(string unitId, CancellationToken ct);
+}
+```
+
+The host resolves it from the module's container for each call, in a scope of the current tenant, and offers it to other
+host code and core modules as `IUnitMemberships`. The unit ids `mywork` asks about are the assignees in its own table,
+which come from modules' events, never from the client. An id is the text the owning module puts in the event, so the
+source must read that form.
+
+Nobody is a member, and unit items are left out of every list, when:
+
+- no loaded module registers a source (Organization is optional);
+- **two** loaded modules register one;
+- the source fails, or does not answer within 10 seconds (logged as a warning).
+
+The source is asked each time a list is read, so a removed member stops seeing the unit's items on the next read, as soon
+as the source knows. The host sees the modules **loaded on the same replica**: load the providing module in every pool
+that applies `mywork`, both for the list and for live messages.
+
+Being listed shows an item's title, state and due date. It gives **no right** to open or change the item.
 
 ## The API
 
@@ -54,12 +101,15 @@ own page still checks what the person may see and do.
     }
   ],
   "total": 1,
-  "shiftIds": []
+  "shiftIds": [],
+  "units": []
 }
 ```
 
-Items are ordered by `changedAt`, newest first. `shiftIds` are the shifts whose items are included. `page` is a path in
-the client app without a leading `/`, or `null`.
+Items are ordered by `changedAt`, newest first. `shiftIds` are the shifts whose items are included. `units` are the
+caller's units whose items are included, each `{ "unitId": "…", "titles": { "en": "…", "ar": "…" } }` (`titles` may be
+`null`). `page` is a path in the client app without a leading `/`, or `null`. An item also has `typeTitles` and
+`stateTitles` (language to text) when its module declares them, else `null`.
 
 ## What a module declares
 
@@ -86,6 +136,21 @@ public ModuleManifest Manifest { get; } = new("newsroom", "NewsRoom", "1.2.0")
   placeholder, and a type declared twice.
 - **`ClosedStates`** are compared exactly (case included). They apply when the list is read, so a new module version
   also covers items listed before it.
+- **`Titles`** and **`StateTitles`** are optional names by language, for the type and for its states:
+
+  ```csharp
+  new("post-project")
+  {
+      Titles = new Dictionary<string, string> { ["en"] = "Post project", ["ar"] = "مشروع منشور" },
+      StateTitles = new Dictionary<string, IReadOnlyDictionary<string, string>>
+      {
+          ["InProduction"] = new Dictionary<string, string> { ["en"] = "In production", ["ar"] = "قيد الإنتاج" }
+      }
+  }
+  ```
+
+  Without them the page makes a readable name from the module's own (`InProduction` and `in-production` become "In
+  production") and translates the common ones itself. They need a host on the release after `1.0.0-preview.9`.
 - A type that is **not declared** (an older module) is still listed, with `page: null` and no closed states.
 - Each pool reads **its own** module catalog. In a deployment with several pools, `page` and `closed` come from the
   catalog of the pool that answers the request, so that catalog must list the owning module.
@@ -120,13 +185,16 @@ another module. An assignee id longer than 200 characters is not stored, and the
 ## Live updates
 
 After a change is committed, the module sends `my-work.changed` on the [live topic](/backend/live-updates/) `user:{id}`
-to whoever had or now has the item. For a shift item, these are the people with an active grant of that shift. Check-in
-and check-out send it to the person.
+to whoever had or now has the item. For a shift item, these are the people with an active grant of that shift; for a unit
+item, the unit's current members. Check-in and check-out send it to the person, and so does Organization's
+`org.membership-changed.v1`.
 
-The payload is `{"item":"module:type:id"}`, or `{}` after a check-in or check-out. Treat it as "read the list again".
+The payload is `{"item":"module:type:id"}`, or `{}` after a check-in, a check-out or a membership change. Treat it as
+"read the list again".
 
-A grant also starts or ends **by the clock** (a shift's end, or its grace time). No message is sent then, so a page
-should also reload when it gets focus.
+A grant or a membership also starts or ends **by the clock** (a shift's end, or its grace time; a membership's dates). No
+message is sent then, so a page should also reload when it gets focus. The same is true when a unit moves out of the
+tenant: no membership event is published for it.
 
 ## Setup
 

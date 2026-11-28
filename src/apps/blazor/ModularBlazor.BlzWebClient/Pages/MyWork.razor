@@ -1,0 +1,337 @@
+@page "/my-work"
+@using System.Globalization
+@using System.Net
+@using System.Net.Http.Json
+@using System.Text.Json
+@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.AspNetCore.Components.WebAssembly.Authentication
+@using soft.square.net.ModularBlazor.Abstractions.Live
+@using soft.square.net.ModularBlazor.Abstractions.Users
+@implements IAsyncDisposable
+@inject IHttpClientFactory HttpClients
+@inject AuthenticationStateProvider Authentication
+@inject IUserNameService UserNames
+@inject ILiveChannel Live
+@inject IJSRuntime JS
+@inject IStringLocalizer<App> L
+
+@*
+  "My work": the caller's own items from every module (GET /api/my-work, the mywork core module), grouped by state. The
+  server decides which items are the caller's: assigned to them, to a shift they are checked in to, or to a unit they are
+  a member of. An item links to its owner's page, which does its own access check. The list is read again on the live
+  message my-work.changed, after a reconnect, and when the user comes back to the window (shift grants and memberships
+  also start and end by the clock, with no message).
+*@
+
+<PageTitle>@L["My work"]</PageTitle>
+
+<div class="mud-container blz-page">
+  <header class="blz-page-header">
+    <div>
+      <h1 class="mud-typography mud-typography-h4">@L["My work"]</h1>
+      <p class="mud-typography mud-typography-body1">
+        @L["Items assigned to you, to a shift you are checked in to, or to a unit you belong to."]
+      </p>
+    </div>
+    <div class="blz-page-actions">
+      <label class="blz-check">
+        <input type="checkbox" checked="@_includeClosed" @onchange="IncludeClosedChangedAsync" disabled="@(_userId is null)" />
+        <span>@L["Include closed"]</span>
+      </label>
+      <button type="button" class="mud-button-root mud-button-outlined mud-button-primary mud-button-medium" @onclick="LoadAsync" disabled="@(_userId is null || _loading)">
+        @L["Refresh"]
+      </button>
+    </div>
+  </header>
+
+  @if (_noTenant)
+  {
+    <section class="mud-paper mud-elevation-1 blz-card">
+      <p class="mud-typography mud-typography-body1">@L["Sign in to an organisation to see your work."]</p>
+    </section>
+  }
+
+  @if (_error is not null)
+  {
+    <p class="mud-typography mud-typography-body2 blz-error" role="alert">@_error</p>
+  }
+
+  @if (_list is { } list)
+  {
+    @if (list.Total == 0)
+    {
+      <section class="mud-paper mud-elevation-1 blz-card">
+        <p class="mud-typography mud-typography-body1">@L["Nothing is waiting for you."]</p>
+      </section>
+    }
+
+    @foreach (var group in _groups)
+    {
+      <section class="mud-paper mud-elevation-1 blz-card" @key="(group.Label, group.Closed)">
+        <h2 class="mud-typography mud-typography-h6">
+          @group.Label <span class="blz-chip">@group.Items.Count</span>
+          @if (group.Closed)
+          {
+            <span class="blz-chip">@L["Closed"]</span>
+          }
+        </h2>
+        <div class="blz-scroll">
+          <table class="blz-versions blz-my-work">
+            <thead>
+              <tr>
+                <th>@L["Title"]</th><th>@L["Kind"]</th><th>@L["Assigned to"]</th><th>@L["Due"]</th><th>@L["Last change"]</th>
+              </tr>
+            </thead>
+            <tbody>
+              @foreach (var item in group.Items)
+              {
+                <tr @key="item.Item">
+                  <td>
+                    @* The title is the owner's text, in whatever language it is written. *@
+                    @if (MyWorkView.SafePage(item.Page) is { } link)
+                    {
+                      <a href="@link" dir="auto">@item.Title</a>
+                    }
+                    else
+                    {
+                      <span dir="auto">@item.Title</span>
+                    }
+                  </td>
+                  <td>@TypeLabel(item)</td>
+                  <td><span dir="auto">@AssigneeLabel(item.Assignee)</span></td>
+                  <td>
+                    @if (item.DueAt is { } due)
+                    {
+                      <span>@When(due)</span>
+                      @if (!item.Closed && due < DateTimeOffset.Now)
+                      {
+                        <span class="blz-chip blz-chip-warning">@L["Overdue"]</span>
+                      }
+                    }
+                    else
+                    {
+                      <span class="blz-muted">—</span>
+                    }
+                  </td>
+                  <td>@When(item.ChangedAt)</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+
+    @if (list.Total > PageSize)
+    {
+      <nav class="blz-row-actions" aria-label="@L["Pages"]">
+        <button type="button" class="mud-button-root mud-button-outlined mud-button-primary mud-button-medium" @onclick="PreviousAsync" disabled="@(_loading || _skip == 0)">@L["Previous"]</button>
+        <span class="mud-typography mud-typography-body2">@L["Page {0} of {1}", _skip / PageSize + 1, (list.Total - 1) / PageSize + 1]</span>
+        <button type="button" class="mud-button-root mud-button-outlined mud-button-primary mud-button-medium" @onclick="NextAsync" disabled="@(_loading || _skip + PageSize >= list.Total)">@L["Next"]</button>
+        <span class="blz-muted">@L["{0} items", list.Total]</span>
+      </nav>
+    }
+  }
+  else if (_loading)
+  {
+    <p class="blz-muted" role="status">@L["Loading…"]</p>
+  }
+</div>
+
+@code {
+  private const int PageSize = 50;
+  private const string ChangedMessage = "my-work.changed";
+  private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+
+  private readonly CancellationTokenSource _gone = new();
+  private string? _userId;
+  private bool _noTenant;
+  private bool _includeClosed;
+  private int _skip;
+  private bool _loading;
+  private int _version;          // of the newest load: an older one's answer is dropped
+  private bool _reloadPending;   // one reload for a burst of messages
+  private string? _error;
+  private MyWorkListDto? _list;
+  private IReadOnlyList<MyWorkGroup> _groups = [];
+  private IReadOnlyDictionary<string, string> _names = new Dictionary<string, string>();
+  private IAsyncDisposable? _subscription;
+  private IJSObjectReference? _module;
+  private IJSObjectReference? _watcher;
+  private DotNetObjectReference<MyWork>? _self;
+
+  private static string Language => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+
+  protected override async Task OnInitializedAsync()
+  {
+    var user = (await Authentication.GetAuthenticationStateAsync()).User;
+    if (user.Identity?.IsAuthenticated != true) return; // App sends a signed-out visitor to sign in
+    if (user.FindFirst("tenant") is null)
+    {
+      _noTenant = true;
+      return;
+    }
+    _userId = user.FindFirst("sub")?.Value;
+    if (_userId is null) return;
+
+    // Subscribe first: a change made while the list is being read is then not missed.
+    try
+    {
+      _subscription = await Live.SubscribeAsync($"user:{_userId}",
+          message => message.Type == ChangedMessage ? ReloadSoonAsync() : Task.CompletedTask,
+          options: new LiveSubscribeOptions { OnResync = _ => ReloadSoonAsync() }, ct: _gone.Token);
+    }
+    catch (Exception e) when (e is LiveSubscriptionException or HttpRequestException)
+    {
+      Console.Error.WriteLine($"My work: no live updates: {e.Message}"); // the page still loads, and reloads on focus
+    }
+    await LoadAsync();
+  }
+
+  protected override async Task OnAfterRenderAsync(bool firstRender)
+  {
+    if (!firstRender) return;
+    try
+    {
+      _self = DotNetObjectReference.Create(this);
+      _module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/refresh-on-return.js");
+      _watcher = await _module.InvokeAsync<IJSObjectReference>("watch", _self);
+    }
+    catch (JSException e)
+    {
+      Console.Error.WriteLine($"My work: cannot watch the window's focus: {e.Message}");
+    }
+  }
+
+  [JSInvokable]
+  public Task OnReturnedAsync() => ReloadSoonAsync();
+
+  private Task ReloadSoonAsync() => InvokeAsync(async () =>
+  {
+    if (_reloadPending || _userId is null || _gone.IsCancellationRequested) return;
+    _reloadPending = true;
+    try { await Task.Delay(250, _gone.Token); }
+    catch (OperationCanceledException) { return; }
+    finally { _reloadPending = false; }
+    await LoadAsync();
+  });
+
+  private async Task LoadAsync()
+  {
+    if (_userId is null || _gone.IsCancellationRequested) return;
+    var version = ++_version;
+    _loading = true;
+    StateHasChanged();
+    try
+    {
+      using var response = await HttpClients.CreateClient(HttpClientNames.WebApi).GetAsync(
+          $"api/my-work?includeClosed={(_includeClosed ? "true" : "false")}&skip={_skip}&take={PageSize}", _gone.Token);
+      if (version != _version) return;
+      if (!response.IsSuccessStatusCode)
+      {
+        // What is shown may no longer be the caller's: a refusal clears it.
+        if (response.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden) Show(null);
+        _error = response.StatusCode == HttpStatusCode.NotFound
+            ? L["My work is not available on this server."]
+            : L["Your work could not be loaded ({0}).", (int)response.StatusCode];
+        return;
+      }
+
+      var list = await response.Content.ReadFromJsonAsync<MyWorkListDto>(Json, _gone.Token);
+      if (version != _version || list is null) return;
+      if (list.Items.Count == 0 && list.Total > 0 && _skip > 0)
+      {
+        _skip = MyWorkView.LastPageSkip(list.Total, PageSize); // items left the last page: show the new last one
+        await LoadAsync();
+        return;
+      }
+
+      var names = await UserNames.ResolveAsync(list.Items.Where(i => i.Assignee.Kind == "user").Select(i => i.Assignee.Id), _gone.Token);
+      if (version != _version) return;
+      _names = names;
+      _error = null;
+      Show(list);
+    }
+    catch (AccessTokenNotAvailableException e)
+    {
+      e.Redirect();
+    }
+    catch (OperationCanceledException) when (_gone.IsCancellationRequested) { }
+    catch (Exception e) when (e is HttpRequestException or JsonException or OperationCanceledException)
+    {
+      if (version == _version) _error = L["Your work could not be loaded. Check the connection and try again."];
+    }
+    finally
+    {
+      if (version == _version && !_gone.IsCancellationRequested)
+      {
+        _loading = false;
+        StateHasChanged();
+      }
+    }
+  }
+
+  private void Show(MyWorkListDto? list)
+  {
+    _list = list;
+    _groups = list is null
+        ? []
+        : MyWorkView.Group(list.Items, i => MyWorkView.Label(i.StateTitles, i.State, Language, Translate));
+  }
+
+  private string Translate(string text) => L[text];
+
+  private string TypeLabel(MyWorkItemDto item) => MyWorkView.Label(item.TypeTitles, item.Item.Type, Language, Translate);
+
+  private string AssigneeLabel(MyWorkAssigneeDto assignee) => assignee.Kind switch
+  {
+    "user" => _names.TryGetValue(assignee.Id, out var name) ? name : L["You"],
+    "shift" => L["Your shift {0}", assignee.Id],
+    "unit" => _list?.Units?.FirstOrDefault(u => u.UnitId == assignee.Id) is { } unit
+        && (MyWorkView.Title(unit.Titles, Language) ?? MyWorkView.Title(unit.Titles, "en")) is { } title
+            ? title
+            : L["Your unit"],
+    _ => assignee.Kind
+  };
+
+  private static string When(DateTimeOffset at) => at.ToLocalTime().ToString("g", CultureInfo.CurrentCulture);
+
+  private async Task IncludeClosedChangedAsync(ChangeEventArgs e)
+  {
+    _includeClosed = e.Value is true;
+    _skip = 0;
+    await LoadAsync();
+  }
+
+  private async Task PreviousAsync()
+  {
+    _skip = Math.Max(0, _skip - PageSize);
+    await LoadAsync();
+  }
+
+  private async Task NextAsync()
+  {
+    _skip += PageSize;
+    await LoadAsync();
+  }
+
+  public async ValueTask DisposeAsync()
+  {
+    await _gone.CancelAsync();
+    if (_subscription is not null) await _subscription.DisposeAsync();
+    try
+    {
+      if (_watcher is not null)
+      {
+        await _watcher.InvokeVoidAsync("dispose");
+        await _watcher.DisposeAsync();
+      }
+      if (_module is not null) await _module.DisposeAsync();
+    }
+    catch (JSException e)
+    {
+      Console.Error.WriteLine($"My work: {e.Message}");
+    }
+    _self?.Dispose();
+  }
+}

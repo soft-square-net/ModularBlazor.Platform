@@ -9,6 +9,7 @@ namespace soft.square.net.ModularBlazor.BlzWebClient.Services;
 /// go with it when it leaves the catalog (deactivated, deleted, no longer for this user). Rebuilt whenever the catalog
 /// changes.
 /// <list type="bullet">
+/// <item>"My work" (Pages/MyWork.razor) is in the main menu of everyone signed in to a tenant.</item>
 /// <item>A module's old single entry (ClientModule NavTitle/NavHref) is a link in the main menu, unless the module
 /// declares a menu of its own.</item>
 /// <item>The app's own admin pages (module management) go in the secondary menu.</item>
@@ -23,6 +24,9 @@ public sealed class MenuService : IMenuService, IDisposable
 {
   /// <summary>The menus admin page (Pages/Menus.razor).</summary>
   public const string AdminPage = "menus";
+
+  /// <summary>The "My work" page (Pages/MyWork.razor).</summary>
+  public const string WorkPage = "my-work";
 
   private readonly ModuleManager _modules;
   private readonly MenuCustomizations _customizations;
@@ -78,6 +82,11 @@ public sealed class MenuService : IMenuService, IDisposable
       else
         items.AddRange(module.Nav.Select((n, i) =>
             new MenuItem($"{module.Id}:nav-{i}", MenuItemKinds.Link, MenuZones.Main, n.Title, n.Href, Order: n.Order, Titles: n.Titles)));
+    }
+    if (_modules.HasWorkList)
+    {
+      var work = ModuleManager.HostNavItem("My work", WorkPage, 5);
+      items.Add(new MenuItem($"host:{WorkPage}", MenuItemKinds.Link, MenuZones.Main, work.Title, work.Href, Order: work.Order, Titles: work.Titles));
     }
     items.AddRange(_modules.HostNav.Select(n =>
         new MenuItem($"host:{n.Href}", MenuItemKinds.Link, MenuZones.Secondary, n.Title, n.Href, Order: n.Order, Titles: n.Titles)));

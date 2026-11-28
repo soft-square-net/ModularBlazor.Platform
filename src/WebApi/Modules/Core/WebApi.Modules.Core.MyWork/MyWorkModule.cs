@@ -14,8 +14,10 @@ namespace soft.square.net.WebApi.Modules.Core.MyWork;
 /// module's types: what a type's page is and which states are closed come from the owner's manifest
 /// (<see cref="ModuleManifest.WorkItemTypes"/>), read when the list is read.</item>
 /// <item><c>GET /api/my-work</c> lists the caller's items: assigned to them, or to a shift they are checked in to, which
-/// it works out from their own grants (never from anything the client sends). Items assigned to a role or a unit are
-/// not listed: the platform cannot tell who belongs to either.</item>
+/// it works out from their own grants, or to a unit they are a current direct member of, which the module that knows the
+/// members says (<see cref="Contracts.Units.IUnitMemberships"/>: Organization; without it unit items are left out). Never
+/// from anything the client sends. Listing an item gives no right to open or change it. Items assigned to a role are not
+/// listed: the platform cannot tell who holds one.</item>
 /// <item>Whoever's list changed gets the live message <see cref="MyWorkLive.MessageType"/> on their <c>user:</c> topic.</item>
 /// </list>
 /// Only events published while the module runs are in the list: it has no way to ask a module for older items.
@@ -28,10 +30,16 @@ public sealed class MyWorkModule : IRuntimeModule
     public const string CheckedIn = "shifts.checked-in.v1";
     public const string CheckedOut = "shifts.checked-out.v1";
 
-    public ModuleManifest Manifest { get; } = new(Id, "My work", "1.0.0", "my-work")
+    /// <summary>
+    /// Organization's membership event, as each deployment republishes it once its replica has the change: the member's
+    /// unit items changed with it (only the user id, <c>subject</c>, is read).
+    /// </summary>
+    public const string MembershipChanged = "org.membership-changed.v1";
+
+    public ModuleManifest Manifest { get; } = new(Id, "My work", "1.1.0", "my-work")
     {
-        Description = "Core module: each person's work items from every module (assigned to them or to a shift they work), kept current from events.",
-        Subscriptions = [WorkItemEvents.AnyAssigned, WorkItemEvents.AnyStateChanged, WorkItemEvents.AnyRemoved, CheckedIn, CheckedOut]
+        Description = "Core module: each person's work items from every module (assigned to them, to a shift they work or to a unit they belong to), kept current from events.",
+        Subscriptions = [WorkItemEvents.AnyAssigned, WorkItemEvents.AnyStateChanged, WorkItemEvents.AnyRemoved, CheckedIn, CheckedOut, MembershipChanged]
     };
 
     public void ConfigureServices(IServiceCollection services, IConfiguration settings)
@@ -46,5 +54,6 @@ public sealed class MyWorkModule : IRuntimeModule
         services.AddIntegrationHandler<WorkItemRemovedHandler>(WorkItemEvents.AnyRemoved);
         services.AddIntegrationHandler<ShiftAttendanceHandler>(CheckedIn);
         services.AddIntegrationHandler<ShiftAttendanceHandler>(CheckedOut);
+        services.AddIntegrationHandler<MembershipHandler>(MembershipChanged);
     }
 }

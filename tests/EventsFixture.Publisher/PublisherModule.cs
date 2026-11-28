@@ -10,6 +10,7 @@ using Microsoft.Extensions.DependencyInjection;
 using soft.square.net.WebApi.Contracts;
 using soft.square.net.WebApi.Contracts.Messaging;
 using soft.square.net.WebApi.Contracts.Tenancy;
+using soft.square.net.WebApi.Contracts.Units;
 using soft.square.net.WebApi.Data;
 
 namespace soft.square.net.EventsFixture.Publisher;
@@ -20,18 +21,53 @@ public sealed class PublisherModule : IRuntimeModule
     public ModuleManifest Manifest { get; } = new("evt-publisher", "Events publisher (test)", "1.0.0", "evt-publisher")
     {
         // For MyWorkTests: what the "mywork" core module reads from a manifest.
-        WorkItemTypes = [new("order") { PagePattern = "orders/{id}", ClosedStates = ["Done"] }]
+        WorkItemTypes =
+        [
+            new("order")
+            {
+                PagePattern = "orders/{id}",
+                ClosedStates = ["Done"],
+                Titles = new Dictionary<string, string> { ["en"] = "Order", ["ar"] = "طلب" },
+                StateTitles = new Dictionary<string, IReadOnlyDictionary<string, string>>
+                {
+                    ["Open"] = new Dictionary<string, string> { ["en"] = "Waiting", ["ar"] = "في الانتظار" }
+                }
+            }
+        ]
     };
 
     public void ConfigureServices(IServiceCollection services, IConfiguration settings)
     {
         services.AddTenantDbContext<PublisherDb>();
+        services.AddScoped<IUnitMembershipSource, TableUnitMemberships>(); // for MyWorkTests, as Organization would
         services.AddIntegrationEvents<PublisherDb>(o =>
         {
             o.SweepInterval = TimeSpan.FromSeconds(1);
             o.SweepDelay = TimeSpan.FromSeconds(1);
         });
     }
+}
+
+/// <summary>
+/// Stands in for Organization: the members are the rows of <c>evt_publisher.unit_members</c>, a table the test that
+/// needs it creates (without it the source fails, and nobody is a member).
+/// </summary>
+public sealed class TableUnitMemberships(PublisherDb db) : IUnitMembershipSource
+{
+    public async Task<IReadOnlyList<MemberUnit>> MemberOfAsync(string userId, IReadOnlyCollection<string> unitIds, CancellationToken ct)
+    {
+        var mine = await db.Database
+            .SqlQuery<string>($"SELECT unit_id AS \"Value\" FROM evt_publisher.unit_members WHERE user_id = {userId}")
+            .ToListAsync(ct);
+        // "everyone" is answered whether asked or not: the host must drop what it did not ask for.
+        return [.. mine.Where(id => unitIds.Contains(id) || id == "everyone")
+            .Select(id => new MemberUnit(id, new Dictionary<string, string> { ["en"] = "Unit " + id }))];
+    }
+
+    public async Task<IReadOnlyList<string>> MembersAsync(string unitId, CancellationToken ct) =>
+        await db.Database
+            .SqlQuery<string>($"SELECT user_id AS \"Value\" FROM evt_publisher.unit_members WHERE unit_id = {unitId}")
+            .ToListAsync(ct);
 }
 
 public sealed class Order
