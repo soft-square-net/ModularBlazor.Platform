@@ -6,9 +6,9 @@ sidebar:
 ---
 
 :::note[Status]
-The Elsa runtime module (repository `ModularBlazor.Module.Elsa`, module `elsa`) runs on **Platform preview.8** in the `workflow` pool. See [Current implementation](#current-implementation).
+The Elsa runtime module (repository `ModularBlazor.Module.Elsa`, module `elsa`) runs in the `workflow` pool. See [Current implementation](#current-implementation).
 
-**Merged:** step 5-0 (preview.8, a playground and a repeatable workflow check; PR #6) and step **E1** (workflows started from integration events, with the newsroom activities; PR #7). **Planned:** E2 (default workflows per post kind and content kind) and E3 (cutover: remove the poller). See [Wave 5](#wave-5-plan).
+**Merged:** the whole of wave 5. Step 5-0 (playground and checks; PR #6), **E1** (workflows started from integration events; PR #7), **E2** (the default workflows `newsroom-post` and `newsroom-content`, handover and a dry run; PR #8), **E3** (the cutover: the old poller is gone; PR #9), and **`newsroom-post` version 2**, which leaves publishing to the desk (PR #10). See [Wave 5](#wave-5-plan).
 :::
 
 ## Recommendation
@@ -75,15 +75,18 @@ There are two architectures in the repository; do not conflate them.
 
 | Piece | Implementation |
 | --- | --- |
-| Manifest | Id and route prefix `elsa`; `HotUnload = false`; permissions `workflow.view`, `workflow.design`, `workflow.run`; settings `Elsa:Schema` (`elsa`), `Elsa:RunMigrations` (`true`), `Elsa:PollInterval` (`00:00:15`), `Elsa:Newsroom:ProjectWorkflow` (the definition that runs approved projects) |
+| Manifest | Id and route prefix `elsa`; `HotUnload = false`; permissions `workflow.view`, `workflow.design`, `workflow.run`; settings `Elsa:Schema` (`elsa`), `Elsa:RunMigrations` (`true`), and the `Elsa:Newsroom:*` settings (see [Settings](#newsroom-settings)). `Elsa:PollInterval`, `Elsa:HandoverLookback` and `Elsa:Newsroom:ProjectWorkflow` no longer exist: NewsRoom's bindings say which workflow runs |
 | Hosting | Elsa runs in **its own service container** (`ElsaEngine`), because Elsa registers keyed services, which runtime modules do not support yet; the host lends it a fixed list of services. `IModulePipeline` runs Elsa's middleware and API (`UseEndpoints(e => e.MapWorkflowsApi())`) in a private pipeline behind `/api/elsa/{**path}`. Tenant activation enters the module's load context, so Elsa's EF migrations assembly is found |
 | Persistence | Elsa workflow management and runtime stores on EF Core PostgreSQL, from `ConnectionStrings:elsa`, schema `elsa`; Elsa runs its own migrations. The event inbox uses schema `elsa_events` (PostgreSQL only) |
 | Tenancy | The platform's tenant is pushed into Elsa for each request; no tenant means no request. Code outside a request goes in through `ElsaEngine.RunInTenantAsync`, which refuses an empty, unknown or inactive tenant (otherwise Elsa would silently store the instance under an empty tenant id). `ElsaPlatformTenantsProvider` lists active tenants from `ITenantDirectory` |
 | Authorization | An anonymous request gets **401** from the module's middleware. `ElsaWorkflowPermissionMiddleware` maps Elsa API calls to host grants, and Elsa's own permissions pass only behind that check. `execute`, `dispatch`, `bulk-dispatch`, `events`, `bookmarks`, `resume` and `tasks` need `workflow.run`; other reads `workflow.view`; other writes `workflow.design`. The full table is in the repository's `src/README.md` |
-| Events (E1) | Elsa subscribes through the platform inbox. `newsroom.project-approved.v1` starts one instance per tenant and project (a deterministic instance id), a kill cancels it, and the other NewsRoom, Content and Shifts events wake waiting activities, which then read the current state |
-| Activities (E1) | `SoftSquare.Newsroom.*`: RouteToUnit, EnsurePostInUnitCategories, WaitForRefiling, AssignInShift, WaitForStage, Deadline, DeskReview, PublishPost, Notify. See [NewsRoom workflows](/modules/newsroom/workflows-and-assignment/#elsa-activities). A module that is down or refuses the service never faults the workflow |
-| Replicas (E1) | Elsa's distributed runtime with PostgreSQL locks, deterministic instance ids, and a per-tenant sweep of overdue timers. It also works around Elsa 3.9.0: a cancel leaves bookmarks and takes no instance lock, and timers outlive the disposed container |
-| Automation (until E3) | `NewsroomAutomationService` (a `BackgroundService`) polls the Content and Shifts APIs as client `elsa-workflows`: auto-assign, publish-due, and the Content handover for each shift in `GET /api/shifts/shifts/ended` (a cursor per tenant in memory, looking back `Elsa:HandoverLookback`, default one day). It no longer checks shifts out; Shifts' clock does. See [Workflow and module integrations](/modules/contents/workflow-and-integrations/#delivery-sequence) |
+| Events | Elsa subscribes through the platform inbox. `newsroom.project-approved.v1` and `project-binding-available.v1` start the **bound** workflow, one instance per tenant and project (a deterministic instance id); `project-reapproved.v1` starts it if the project has none, else wakes the waits; a kill cancels the project's workflows and sub-workflows, then unschedules its post. Other NewsRoom, Content and Shifts events wake waiting activities, which then read the current state |
+| Which workflow | NewsRoom's bindings, per post kind and unit (`GET /api/newsroom/projects/{id}/workflow`), with an optional version. Without a binding nothing starts and NewsRoom reports a setup error; no default is assumed |
+| Default workflows (E2) | `newsroom-post` and `newsroom-content`, in code, under the same id in every tenant. See [Default workflows](#default-workflows) |
+| Activities | `SoftSquare.Newsroom.*`: RouteToUnit, EnsurePostInUnitCategories, WaitForRefiling, ProduceContents, FileContentInUnit, AssignInShift, WorkInShift, WaitForStage, Deadline, DeskReview, PublishPost, WaitForPublication, Notify. See [NewsRoom workflows](/modules/newsroom/workflows-and-assignment/#elsa-activities). A module that is down or refuses the service never faults the workflow: the activity logs a warning and tries again |
+| Dry run (E2) | `POST /api/elsa/newsroom/dry-run { postId, unitId?, definitionId?, definitionVersion? }` (`workflow.design`) lists the steps a workflow would take with the post as things are now, with `problems`. It creates nothing and changes nothing |
+| Replicas | Elsa's distributed runtime with PostgreSQL locks, deterministic instance ids, and a per-tenant sweep of overdue timers. It also works around Elsa 3.9.0: a cancel leaves bookmarks and takes no instance lock, timers outlive the disposed container, and a loop through a waiting activity could end a run early (the newsroom activities keep the mark Elsa loses) |
+| No poller (E3) | The `NewsroomAutomationService` poller and every `/automation/*` call are gone. Content publishes its own due posts and hands reviews back to the queue; Shifts checks shifts out with its clock. Elsa never checks a shift out |
 
 ### Playground
 
@@ -94,16 +97,65 @@ in `acme` and `globex`. Two checks run against it:
 - `playground/check.ps1`: a tenant's workflow (write, wait for an event, write) runs and suspends; the other tenant cannot
   list, read, run, delete or resume it, and a token of one tenant with the other's tenant header gets 403; after every
   process and container restarts on the same volume, the event finishes the instance.
-- `playground/check-newsroom.ps1`: with `Module.NewsRoom` built, one project goes from approval to a published post and
-  a finished instance with no incidents.
+- `playground/check-newsroom.ps1`: with `Module.NewsRoom` built, it approves a proposal with no binding (no workflow
+  starts, NewsRoom reports the setup error, the dry run says why), binds the kind to `newsroom-post`, and follows the
+  post through filing, its content's sub-workflow, a return by the desk and publication. A reviewer's approval publishes
+  nothing, and neither does a schedule taken back: the desk publishes. It also kills a project (its sub-workflow is
+  cancelled), and checks that Content publishes a due post by itself and that a kill unschedules a post.
 
 The playground is not in the solution, and CI does not run it.
 
-### Before deploying E1
+### Default workflows
 
-- Set `Elsa:Newsroom:ProjectWorkflow` to the definition that runs approved projects.
-- Give `elsa-workflows` three tenant-wide grants: `newsroom.workflow`, `org.read` and `dynamicfields.read`. Without the
-  last one, publishing a post answers 503.
+| Definition id | What it does |
+| --- | --- |
+| `newsroom-post` **2** (latest) | Files the post in its Section (a post the Section cannot take waits for the moderator), produces its contents, runs the desk review (a returned post is produced again), then **waits until the desk publishes the post** in Content, now or on a schedule, and tells the author. It never publishes by itself |
+| `newsroom-post` 1 | The same up to the desk review, then **publishes the approved post itself** (a refusal tells the author and goes back to the desk) |
+| `newsroom-content` | Gives a content to the unit its kind is routed to, then has the people on shift there produce it until it is accepted |
+
+- **Which version.** A binding without a version runs the latest published one, so after the upgrade to version 2 a
+  reviewer's approval no longer publishes. Pin the binding to version 1 *before* upgrading to keep the old behaviour. A
+  running instance stays on the version it started with.
+- **Sub-workflows.** **Produce contents** starts one per content, also for contents added later. A content runs the
+  definition bound to its content kind in the unit that produces it, else `newsroom-content`.
+- **A schedule taken back is the desk's.** After an unschedule, `DeskReview` and `PublishPost` neither publish nor
+  schedule the post until a reviewer approves it again (version 1 too).
+- **A released version of a code workflow never changes.** A change is a new class with the next version, registered
+  beside the old ones, because Elsa 3.9.0 resumes a suspended instance on whatever the code builds now.
+
+### Before deploying
+
+- Bind each post kind in NewsRoom (`/newsroom/admin/bindings`). Upgrade Content together with Elsa: Elsa needs a Content
+  that publishes its own due posts, hands reviews back and has `POST /posts/{id}/unschedule`.
+- Give `elsa-workflows`, **in each tenant**, these tenant-wide grants:
+
+  | Permission | Used for |
+  | --- | --- |
+  | `content.unit.assign` | filing a post in its Section and a content in its unit; accepting and assigning where the workflow owns assignment; it also lets the service see posts |
+  | `content.publish` | **Publish post** (version 1, or a `PublishAt`), and unscheduling the post of a killed project |
+  | `shifts.view` | the running shifts and their rotas |
+  | `newsroom.workflow` | reading projects and reporting their states; bindings, routing and workload |
+  | `org.read` | finding a unit's managers when a deadline passes |
+  | `dynamicfields.read` | Content's publish checks the post as the caller; without it, 503 |
+
+  Earlier versions also needed `content.assign`, `content.transfer` and `shifts.manage`: revoke them. Keep
+  `content.assign` only where Content's `WorkflowOwnsAssignment` is off and the workflow assigns contents.
+- **Who assigns.** Turn on Content's `Content:Newsroom:WorkflowOwnsAssignment` and set `Elsa:Newsroom:ReviewerRole` (a
+  shift role that grants `content.review`, such as `editor`) **together**. With only Content's setting on, NewsRoom posts
+  get no reviewer; with only `ReviewerRole`, Content refuses the workflow's accept and assign.
+- **The desk publishes** (version 2): give the desk's shift role `content.publish` and `content.return`; the desk also
+  needs `dynamicfields.read`.
+
+### Newsroom settings
+
+| Setting | Default |
+| --- | --- |
+| `Elsa:Newsroom:ContentRole` (the shift role that produces contents) | `writer` |
+| `Elsa:Newsroom:ManagerDelay` (time for the manager to assign a content by hand) | `00:05:00` |
+| `Elsa:Newsroom:ReviewerRole` | empty |
+| `Elsa:Newsroom:ReviewerDelay` | `00:05:00` |
+| `Elsa:Newsroom:RecheckInterval` (a lost event delays a workflow at most this long) | `00:05:00` |
+| `Elsa:Newsroom:SettleDelay`, `RetryDelay`, `TimerSweepInterval`, `TimerSweepGrace` | 2 s, 30 s, 1 min, 30 s |
 
 ### Secrets and settings
 
@@ -117,16 +169,16 @@ dotnet user-secrets set "Parameters:elsa-client-secret" "<dev-secret>" --project
 
 | Issue | Why it matters | Suggested fix |
 | --- | --- | --- |
-| No default workflow definitions yet | E1 runs the one definition a deployment names; the shift handover still lives in the polling loop | E2: default workflows per post kind and content kind; E3: remove the poller |
 | Definition ids are unique across tenants | Creating, through the API, a definition id another tenant uses answers 500 and changes nothing | Prefix ids with the tenant, or fix the store's key |
-| Untested live paths | NeedsModeration and re-approval, kill, a returned post, scheduled publishing, a refused publish, routing by tag, a second tenant and two pool replicas were not run live; a returned post, scheduled publishing and routing by tag have no test at all | Add them to `check-newsroom.ps1` |
-| The handover cursor is in memory | After a restart, a shift older than `Elsa:HandoverLookback` that was never handed over is not retried | Persist the cursor, or let NewsRoom's workflows own the handover |
-| Both workflow replicas run the poller | Every command is sent twice; correctness relies on idempotent endpoints | Elect one runner (distributed lock in Redis or the database), or let Elsa's scheduler own the timers |
+| Elsa's own waiting activities in loops | A delay or an event activity reached by a backward connection can end a run as Finished without an error (Elsa 3.9.0). The newsroom activities are fixed; authored definitions are not | Test every loop of an authored definition twice |
+| A run that was already waiting after a backward step before the upgrade | It has lost the mark and can still end early later | Not repaired; restart such projects by hand if they stop |
+| No Elsa Studio pane | No Elsa Studio app is hosted; the studio has NewsRoom's **Workflow status** pane, which shows the binding, not a run's progress | Host Elsa Studio, or add a progress view |
+| Not run live | Two pool replicas, a second tenant with NewsRoom, a workflow waiting on its own schedule, posts scheduled before the upgrade | Add them to `check-newsroom.ps1` |
 | The secret injection is hard-coded for the module id `elsa` in `ModuleRuntime` | Any other module that needs a host secret needs a host change, and any package that claims the id `elsa` receives these secrets | A manifest-declared list of required host keys, allowlisted per module id by the operator |
 | `Elsa:PlatformApiBaseUrl` is `http://localhost:5080` in the AppHost | Breaks outside the lab | Use the gateway's service-discovery reference |
 | Typed `HttpClient` held by a singleton hosted service | `HttpClient` handlers are never rotated, so DNS changes are missed | Use `IHttpClientFactory.CreateClient` per cycle |
 
-Relevant code: `src/WebApi.Modules.Elsa.Infrastructure/ElsaModule.cs` and `NewsroomAutomationService.cs` in `ModularBlazor.Module.Elsa`; `src/WebApi/WebApi/Modularity/ModuleRuntime.cs` (secret injection) and `src/Aspire/Hybird/AppHost.cs` (workflow pool) in `ModularBlazor.Platform`.
+Relevant code: `src/WebApi.Modules.Elsa.Infrastructure/ElsaModule.cs` and the module's `src/README.md` (activities, grants, upgrading) in `ModularBlazor.Module.Elsa`; `src/WebApi/WebApi/Modularity/ModuleRuntime.cs` (secret injection) and `src/Aspire/Hybird/AppHost.cs` (workflow pool) in `ModularBlazor.Platform`.
 
 ## Tenant propagation and data isolation
 
@@ -157,8 +209,9 @@ Shift grants are written on the shift's Organization **unit**: `unit:{id}` for t
 
 For the newsroom process:
 
-- When a Shift Manager accepts a submission, Elsa may start the configurable auto-assignment delay (five minutes by default). A manager's assignment wins if accepted before the timer; otherwise Elsa requests automatic assignment from the content/shifts application API. Elsa never accepts a submission on the manager's behalf; it reminds the manager if the submission is still unaccepted.
-- The shift module remains authoritative for the rota and checkout. Its own clock checks members out at end + grace (15 minutes by default) and ends the shift, so grants end even if Elsa is unavailable. Elsa then transfers unfinished work to the incoming queue; for an early manager checkout, the outgoing manager chooses what transfers.
+- **Contents.** `AssignInShift` and `WorkInShift` give the shift manager `ManagerDelay` (five minutes) to assign a content by hand, then assign the least-loaded holder of the role checked in to a running shift of the unit. When the assignee's shift has ended, `WorkInShift` gives the content to someone on a running shift.
+- **Reviews.** With [both assignment settings on](#before-deploying), `DeskReview` waits `ReviewerDelay` after a submission, then accepts the post and assigns the least-loaded checked-in holder of `ReviewerRole`, never the post's owner. With them off, people accept and assign.
+- The shift module remains authoritative for the rota and checkout. Its own clock checks members out at end + grace (15 minutes by default) and ends the shift, so grants end even if Elsa is unavailable. Content then returns a review whose reviewer has had no `content.review` for `ReviewHandoverGrace` (10 minutes) to the queue, and the workflow assigns it again.
 - A Desk user or Shift Manager can return work according to the active tenant/shift/category grants. The content module performs the return and records the state transition.
 - Publishing, scheduled publication, edits after publication, and re-approval remain content-module rules. Any later edit cancels a pending publication schedule, keeps the current live version available, and sends the edited version back for Desk re-approval. Elsa can orchestrate a scheduled action, but cannot bypass the content module's authorization or state checks.
 
@@ -174,14 +227,15 @@ Every command must be **idempotent** and safe under retries and races. For examp
 
 ## Wave 5 plan
 
-Approved on 2026-11-28. 5-0 and E1 are merged; E2 and E3 are planned.
+Approved on 2026-11-28. Every step is merged.
 
 | Step | Content |
 | --- | --- |
 | 5-0 | Platform preview.8 and a playground (PostgreSQL, RabbitMQ, the `workflow` pool, Organization, Shifts, DynamicFields and Content). Done when a trivial workflow runs for one tenant, survives a restart, and another tenant cannot see it. **Merged** (PR #6) |
 | E1 | An integration-event subscriber that starts workflows and resumes bookmarks. Activities: route to unit, `EnsurePostInUnitCategories` (treats `*` as a match), assign in shift, wait for stage, deadline and escalate, Desk review, publish, notify. **Merged** (PR #7) |
-| E2 | A default main workflow per post kind and a sub-workflow per content kind, in code in this module; handover to the next shift; a dry run that lists the steps without side effects. Planned |
-| E3 | Cutover: remove the poller; a paired Content PR removes `/automation/*`, shift-based accept and assign, and `AssignedShiftId`. Planned |
+| E2 | A default main workflow per post kind and a sub-workflow per content kind, in code in this module; handover to the next shift; a dry run that lists the steps without side effects. **Merged** (PR #8) |
+| E3 | Cutover: remove the poller; a paired Content PR (#16) removes `/automation/*`, shift-based accept and assign, and `AssignedShiftId`. **Merged** (PR #9) |
+| Desk publishes | `newsroom-post` 2: the desk publishes or schedules; an unscheduled post stays unpublished until it is approved again; the loop fix. **Merged** (PR #10) |
 
 NewsRoom starts a workflow with the integration event `newsroom.project-approved.v1`, not a direct call, so a stopped workflow pool only delays work. Elsa stays on PostgreSQL only for wave 5. See [NewsRoom](/modules/newsroom/).
 

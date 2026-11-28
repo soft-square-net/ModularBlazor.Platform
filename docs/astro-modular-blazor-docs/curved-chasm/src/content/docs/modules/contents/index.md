@@ -4,8 +4,11 @@ description: Domain boundaries and design for tenant-scoped posts whose type-spe
 ---
 
 > **Status: implemented** in the repository
-> [`ModularBlazor.Module.Content`](https://github.com/soft-square-net/ModularBlazor.Module.Content) (branch `main`,
-> wave 4 C1–C4 and the 3c fixes), on Platform preview.8. `Content.Contracts` 1.0.0-preview.1 is published.
+> [`ModularBlazor.Module.Content`](https://github.com/soft-square-net/ModularBlazor.Module.Content)
+> (branch `main`): wave 4 C1–C4 and the 3c fixes, the wave 5 cutover (E3, PR #16), and wave 6: server-computed post
+> actions, the content item page and the work-item declaration (PRs #17, #18), **New content** (PR #19), **going live**
+> (resolve by address, redirects, unpublish, the published list and publication events, PRs #20, #21) and translated
+> plain bodies (PR #22). It needs Platform **preview.9** or later. `Content.Contracts` 1.0.0-preview.2 is tagged.
 
 The **Contents** module owns the company's editorial posts and the rules that govern them. A post has a stable Contents-owned envelope (tenant, press, category, author, state, revision, scheduling, and publication data) and a versioned document (`content` and `style` JSON plus nested child nodes) whose `content` is meant to be validated against an immutable form version from **Dynamic Fields**. Post forms can define articles, video posts, image posts, document posts, albums, or mixed posts containing ordered paragraph/image/video/document blocks.
 
@@ -23,8 +26,9 @@ This is a domain module, not a generic file store or workflow engine. It can be 
 | Published form definitions, nested payload schemas, reusable fields, and payload validation | Dynamic Fields | It validates versioned payload JSON; it does not own posts or their submitted values. |
 | Org units (Org → Sector → Department → Section), their members and the categories each Section serves | [Organization](/modules/organization/) | Contents stores a post's and a content's unit id and path; it never owns units. |
 | Rota, shift clock, check-in/out, shift grants on unit scopes | [Shifts](/modules/shifts/) | It produces time-bounded grants (from check-in to check-out); it does not own Post data. |
-| Proposals, post projects, routing to a Section | [NewsRoom](/modules/newsroom/) (planned) | It asks Contents to create the draft posts; Contents keeps their state. |
-| Timers, reminders, delayed assignment, scheduled publication, handover orchestration | Elsa | Elsa requests operations from Contents and Shifts APIs; it does not update their databases directly. |
+| Proposals, post projects, routing to a Section | [NewsRoom](/modules/newsroom/) | It asks Contents to create the draft posts; Contents keeps their state. |
+| Workflows, delayed assignment, deadlines, the content sub-workflows | [Elsa](/modules/elsa/) | Elsa requests operations from Contents and Shifts APIs; it does not update their databases directly. Contents publishes its own due posts and hands reviews back with its clock. |
+| The public pages | [Site](/modules/site/), [Readers](/modules/readers/) | They read Contents' anonymous, published-only routes and events. |
 
 Modules communicate through contracts and HTTP APIs. They do not share a `DbContext`, join each other's tables, or take cross-module database dependencies. In an all-in-one deployment, calls may be routed through a local gateway; in a distributed deployment, they use the service routes. The module boundaries stay the same in both modes.
 
@@ -56,7 +60,10 @@ The code (repository `ModularBlazor.Module.Content`, module `content`) already h
 - **A stable public ID.** Every new Post gets a random `PublicId`. Rows that existed before migration `AddPostDocumentAndPublicId` were backfilled with `legacy-{Id}`, the permalink they already had.
 - **A versioned Post document.** `SchemaId` and `SchemaVersion` identify the field contract. `DocumentJson` holds a `PostDocument` with separate `content` and `style` JSON objects and a tree of nested `PostNode` children (see [Post document](/modules/contents/posts/#post-document-implemented)). A new post gets a root of its kind, with `headline` taken from the title; its values are edited with `PUT /posts/{id}/root`.
 - **A published snapshot.** Publishing copies the title, body and document into `PublishedTitle`, `PublishedBody` and `PublishedDocumentJson`. Anonymous readers get only that snapshot from `GET /api/content/public/{publicId}`.
-- **The newsroom workflow**, its permissions, the `Content:Newsroom:WorkflowOwnsAssignment` setting and the automation endpoints Elsa still calls. See [Workflow and module integrations](/modules/contents/workflow-and-integrations/#serviceapi-boundary).
+- **The newsroom workflow**, its permissions and the `Content:Newsroom:WorkflowOwnsAssignment` setting. See [Workflow and module integrations](/modules/contents/workflow-and-integrations/#serviceapi-boundary).
+- **The pages.** **Contents Management** (`/contents`) lists posts and contents ("Assigned to me" or "All I can see"). The **post page** offers only the buttons the server says the caller may use (`actions`), including **New content** (a block the post's kind allows, created attached to the post), **Unschedule**, **Unpublish…** and **Body in {language}**. The **content item page** (`contents/items/{id}`, a stable address other modules link to) shows one item's values, review note, history, pipeline steps and assignment. A refused save reopens the dialog with what was typed.
+- **My work.** The manifest declares the work-item type `content` (page `contents/items/{id}`, closed state `accepted`), and archiving or deleting a content publishes `content.work-item-removed.v1`. See [My work](/backend/my-work/).
+- **Going live.** Published addresses with redirects and "gone", a published list for sitemaps, unpublish and takedown, and the publication events. See [Public permalink](/modules/contents/posts/#public-permalink).
 - **Live updates and a lookup.** The post topic is declared with `LiveTopic.AnyOf("post", ...)` (author plus every permission that can see a post), and the `content.categories` [lookup](/backend/lookups/) lists a press's categories in Arabic and English.
 - **`Content.Contracts`**, the published package (`soft.square.net.Content.Contracts` 1.0.0-preview.1): event types and records, `ContentWorkItems`, `ContentLiveTopic`. The module itself runs on a Platform **preview.8** host.
 - **The browser side**, as two client modules:
@@ -145,8 +152,7 @@ Still planned:
 - Moving `Title`/`Body` into the document. Both are still required columns, and the list views and search depend on them.
 - A service token for the DynamicFields and Organization calls: today they forward the caller's token, so they work
   only on authenticated requests.
-- Removing the shift-based accept and assign, `AssignedShiftId` and `/automation/*` once Elsa's workflows replace the
-  poller (wave 5, E3).
+- Translating a post's `title`, and adding parts to a block (a gallery) from a page.
 
 The complete production model is still a design target. Media and asset lifecycle, audit retention, publication channels, moderation and editorial configuration, and the final API versioning strategy need separate analysis before they are built. Do not infer these features from the starter schema.
 

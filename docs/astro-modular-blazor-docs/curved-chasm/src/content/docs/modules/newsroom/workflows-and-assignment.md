@@ -5,11 +5,9 @@ sidebar:
   order: 3
 ---
 
-:::note[Status: Elsa side built, NewsRoom side planned]
-The **Elsa activities** and the event subscriber are merged (Elsa PR #7, step E1): see [Elsa activities](#elsa-activities).
-NewsRoom's **bindings, routing rules and read model** are step N3 and not built yet; until then Elsa reads them
-through small interfaces, and the deployment names the one project workflow in `Elsa:Newsroom:ProjectWorkflow`. The
-rest of this page is the agreed design.
+:::note[Status: built]
+NewsRoom's bindings, routing rules, workload read model and live boards are merged (N3, PR #3), and so are the Elsa
+activities and default workflows (E1, E2, E3). `Elsa:Newsroom:ProjectWorkflow` no longer exists: bindings decide.
 :::
 
 ## Workflow bindings
@@ -22,13 +20,34 @@ A **WorkflowBinding** maps a kind and a unit to an Elsa workflow definition and 
 | (content kind, unit) | The **sub-workflow** for each content of that kind inside the post |
 
 Bindings are **inherited up the tree**: a binding on a Department applies to its Sections unless a Section has its own.
-A post kind with no binding anywhere up the path is a **setup error**: NewsRoom reports it and nothing is assigned.
+A kind is a DynamicFields field key, matched exactly; there is no binding for "every kind". NewsRoom does not check that
+the definition exists. A binding without a version runs the **latest published** version of the definition.
+
+A post kind with no binding anywhere up the path is a **setup error**: `setupError` on the project says so, and
+`GET /projects/{id}/workflow` answers 409. When such a project gains a binding, NewsRoom publishes
+`newsroom.project-binding-available.v1` and the workflow starts then.
+
+| Method and route (under `/api/newsroom`) | Permission | What it does |
+| --- | --- | --- |
+| `GET /bindings?kindType=&kind=&unitId=` | `newsroom.manage` | The bindings of the units the caller manages |
+| `POST /bindings` `{ kindType, kind, unitId, definitionId, definitionVersion }` | `newsroom.manage` on the unit | Bind |
+| `PUT /bindings/{id}`, `DELETE /bindings/{id}?version=` | `newsroom.manage` on the unit | Change what runs, unbind |
+| `GET /bindings/resolve?kindType=&kind=&unitId=` | `newsroom.workflow` or `newsroom.manage` | What applies on a unit; 409 when nothing |
+| `GET /projects/{id}/workflow` | whoever may see the project | Its main workflow; 409 when nothing |
 
 ## Routing rules
 
-A **RoutingRule** says which unit produces a content kind, for example "videos go to the unit tagged `multimedia`".
-A rule targets a unit tag, a specific unit, or (later) a unit in a linked tenant. Desk and Multimedia are both
-Sections.
+A **RoutingRule** says which unit produces a content kind (`*` for any kind), for example "videos go to the unit
+tagged `multimedia`". A rule targets a specific unit or a unit tag; linked tenants are not supported yet. The kind's own
+rules are tried before the `*` ones, each group by `order`. A tag rule takes the first tagged unit, by path, that serves
+one of the content's categories. Rules are the tenant's as a whole (`newsroom.manage` tenant-wide), and with no rule a
+content stays with the post's Section.
+
+| Method and route | Permission | What it does |
+| --- | --- | --- |
+| `GET`, `POST /routing-rules`, `PUT`, `DELETE /routing-rules/{id}` | `newsroom.manage` tenant-wide | `{ contentKind, unitId or unitTag, order }` |
+| `POST /routing/route` `{ contentKind, categories }` | `newsroom.workflow` or `newsroom.manage` | `{ unitId, unitPath, ruleId }`, all null when no rule leads to a unit |
+| `GET /sections/suggestions?categories=&postKind=&sectionId=` | `newsroom.moderate` | The Sections that could produce a post, best match first |
 
 ## The Section categories rule
 
@@ -53,7 +72,18 @@ Work goes to the people **on duty** in the target unit:
 3. Otherwise it is assigned automatically to the **least-loaded** person on the shift who holds the required role.
    NewsRoom keeps a read model of who is checked in and how many open items each person has, built from
    `shifts.checked-in.v1`, `shifts.checked-out.v1` and the work-item events.
-4. At **handover** (`shifts.handover.v1`, `shifts.ended.v1`), open items move to the next shift of the unit.
+4. At **handover**, `WorkInShift` gives a content whose assignee's shift ended to someone on a running shift. A review
+   is handed back by Content (after `ReviewHandoverGrace`) and assigned again by the workflow.
+
+**The workload read model.** Events have no versions and may arrive late, twice or in any order, so each change is
+applied with the time it happened. A shift whose end never arrives stops counting `NewsRoom:StaleAttendanceHours` after
+its planned end.
+
+| Method and route | Permission | What it does |
+| --- | --- | --- |
+| `POST /workload/query { userIds }` | `newsroom.workflow` or `newsroom.manage` | Open items of up to 200 people |
+| `GET /workload?unitId=` | `newsroom.workflow`, `newsroom.manage` or `newsroom.moderate` on the unit | Who is checked in, least loaded first |
+| `POST /workload/reconcile?prune=` | `newsroom.manage` tenant-wide | Rebuild from Shifts and Content as the caller. Use `prune=true` only as a user who sees every shift and content |
 
 Rights follow attendance. A shift member gets their role's permissions only from **check-in** until **check-out** (or
 the scheduled end plus the grace period). Nobody on a shift has rights without checking in, and check-out revokes their
@@ -61,24 +91,29 @@ live subscriptions at once.
 
 ## Elsa activities
 
-Built in E1 (`SoftSquare.Newsroom.*`). Elsa subscribes to integration events through the platform inbox:
-`newsroom.project-approved.v1` starts one instance per tenant and project, a kill cancels it, and the other NewsRoom,
-Content and Shifts events tell waiting activities to look again. **No wait trusts an event's content or order**: each
-reads the current state, so an early, repeated or lost event changes when the workflow goes on, not what it does.
+Built in E1 and E2 (`SoftSquare.Newsroom.*`). Elsa subscribes to integration events through the platform inbox:
+`newsroom.project-approved.v1` (or `project-binding-available.v1`) starts the bound workflow, one instance per tenant
+and project, a kill cancels it and its sub-workflows, and the other NewsRoom, Content and Shifts events tell waiting
+activities to look again. **No wait trusts an event's content or order**: each reads the current state, so an early,
+repeated or lost event changes when the workflow goes on, not what it does.
 
 | Activity | Does |
 | --- | --- |
 | RouteToUnit | Applies the routing rules to a content kind |
 | EnsurePostInUnitCategories | The categories rule above (treats `*` as a match); on failure, back to the moderator |
 | WaitForRefiling | Waits for the moderator's fix after NeedsModeration |
+| ProduceContents | Starts one sub-workflow per content (also for contents added later) and waits for the post |
+| FileContentInUnit | Puts a content in the unit its kind is routed to |
 | AssignInShift | Manager delay, then least-loaded role holder in the running shift |
+| WorkInShift | As AssignInShift, and gives the work to the next shift when the assignee's shift ends |
 | WaitForStage | Waits for a content work item to reach a stage |
 | Deadline | Timers on a stage, escalating to the shift lead or the unit manager (uses `Elsa.Scheduling`) |
-| DeskReview | Moves the project to ReadyForDesk and waits for the desk's decision |
-| PublishPost | Schedules or publishes the post through Contents |
+| DeskReview | Moves the project to ReadyForDesk; with a reviewer role, accepts and assigns a reviewer; waits for approval or return |
+| PublishPost | Publishes or schedules an approved post (`newsroom-post` 1) |
+| WaitForPublication | Waits until the desk publishes the post (`newsroom-post` 2); never publishes |
 | Notify | Sends a live notification to a user or a unit |
 
-Known gap: a post published outside the workflow does not end a pending AssignInShift, WaitForStage or Deadline.
+A post that is published, by the workflow or by hand, ends the waits above with `ProjectEnded`.
 
 ## Events
 
@@ -89,13 +124,20 @@ Known gap: a post published outside the workflow does not end a pending AssignIn
 | `newsroom.project-approved.v1` | A project has its draft post (once per project); Elsa starts its workflow |
 | `newsroom.project-reapproved.v1` | A moderator fixed a project in NeedsModeration |
 | `newsroom.project-state-changed.v1` | A PostProject changes state |
-| `newsroom.work-item-assigned.v1` | A project is assigned (the shared work-item contract) |
+| `newsroom.project-binding-available.v1` | An approved project that had no binding has one now |
+| `newsroom.project-details-changed.v1` | Its kind, Section or categories changed while its state did not |
+| `newsroom.work-item-assigned.v1` | A project got its Section, or another one (the shared work-item contract) |
+| `newsroom.work-item-state-changed.v1` | A project's state changed; `Sequence` is the project's version |
 
 They use the platform [integration events](/backend/integration-events/) envelope: type, org, tenant, unit path,
 subject and data, written to the outbox in the same save as the change.
 
 ## Live updates
 
-*Planned (N3).* NewsRoom will publish to the unit groups of the [live hub](/backend/live-updates/), so a planning board updates as
-proposals and projects move. Unit messages fan out to the ancestors, so a Department board sees its Sections' work.
-"My work" (phase P6) combines the work-item events of NewsRoom, Contents and the other modules into one list per user.
+Boards are told that something changed, without content: `newsroom.proposal.changed` and `newsroom.project.changed`
+with `{ id, state, version, unitId }`, on `newsroom:board:{unit}` for the unit and every unit above it, and on the
+platform's `unit:{id}` topics. Drafts send nothing. A board is open to `newsroom.moderate`, `newsroom.projects`,
+`newsroom.workflow` or `newsroom.manage` on its unit or above. Delivery is best effort: a page reloads through the API.
+
+[My work](/backend/my-work/) combines the work-item events of NewsRoom, Contents and the other modules into one list per
+person.

@@ -101,25 +101,26 @@ The canonical resource is `/api/content/posts`. `/api/content/articles` and `/ap
 | `GET /posts?view=Mine\|Queue\|Review\|Desk` | signed in | Each view is filtered by the caller's scopes |
 | `GET /posts/{id}` | owner, assignee or a scope that sees it | Otherwise 404 |
 | `GET /kinds` | signed in | The tenant's post kinds (DynamicFields root post fields) with URL prefixes |
-| `POST /posts` | `content.author` | Body `NewPost`: `categoryId`, `categoryIds`, `title`, `body`, `postKind`, optional `document` |
+| `POST /posts` | `content.author` | Body `NewPost`: `categoryId`, `categoryIds`, `title`, `body`, `postKind`, optional `document` and `idempotencyKey` (a repeat by the same user gets the post made first) |
 | `PUT /posts/{id}/root` | depends on state | The values of the post's kind root |
 | `PUT /posts/{id}/categories` | as an edit | `{ version, primaryCategoryId, categoryIds }` |
 | `PUT /posts/{id}/unit`, `PUT /contents/{id}/unit` | `content.unit.assign` | The unit must serve one of the post's categories |
 | `POST /contents/{id}/act` | depends on the stage | A pipeline action (`start`, `submit`, `review`, `accept`, `return`, `reopen`); 422 with `problems` when DynamicFields refuses |
 | `PUT /posts/{id}` | depends on state | Owner, assigned reviewer, or Desk (`content.publish`); body `PostEdit` |
 | `POST /posts/{id}/submit` | owner | `{ version }` |
-| `POST /posts/{id}/accept` | `content.accept` | `{ version, shiftId }` |
-| `POST /posts/{id}/assign` | `content.assign` | `{ version, assigneeId, shiftId }` |
+| `POST /posts/{id}/accept` | `content.accept` | `{ version, shiftId? }`; the shift id is optional and takes no part in any check |
+| `POST /posts/{id}/assign` | `content.assign` | `{ version, assigneeId }`; the assignee must hold `content.review` on the post **now**, through a grant |
 | `POST /posts/{id}/approve` | `content.review` | Assigned reviewer only |
-| `POST /posts/{id}/return` | `content.return` | `{ version, reason }` |
+| `POST /posts/{id}/return` | `content.return` | `{ version, reason }`; on the workflow's posts also the assigned reviewer |
 | `POST /posts/{id}/transfer` | `content.transfer` | `{ version, fromShift }` |
-| `POST /posts/{id}/schedule` | `content.publish` | `{ version, publishAt }` |
+| `POST /posts/{id}/schedule` | `content.publish` | `{ version, publishAt }`; keeps the kind's URL prefix with the post |
+| `POST /posts/{id}/unschedule` | `content.publish` | `{ version }`; the post is Approved again and waits for the Desk |
 | `POST /posts/{id}/publish` | `content.publish` | Plus the self-publish check |
-| `POST /posts/publish-due` | `content.publish` | Publishes every due schedule; called by Elsa |
-| `GET /public/{publicId}` | **anonymous** | Published snapshot only; tenant from host name or `X-Tenant` |
-| `GET /automation/accepted` | `content.assign` | Accepted Posts for Elsa's assignment delay |
-| `POST /automation/accepted/{id}/assign` | `content.assign` | Auto-assign to an eligible editor on shift |
-| `POST /automation/shifts/{shiftId}/handover` | `content.transfer` | Returns unfinished review work to the queue; safe to repeat |
+| `POST /posts/{id}/unpublish` | `content.publish` | `{ version, reason?, note? }`; takes the live version down (`unpublished` or `takedown`) |
+| `POST /posts/publish-due` | tenant-wide `content.publish` | A manual fallback: the module's clock publishes due posts by itself |
+| `GET /public/{publicId}?culture=` | **anonymous** | Published snapshot only; tenant from host name or `X-Tenant` |
+| `GET /public/resolve?prefix=&slug=&culture=` | **anonymous** | `found` (with the snapshot), `moved` (with `location`) or `gone`; 404 when no post ever had the address |
+| `GET /public?page=&pageSize=&prefix=` | **anonymous** | The published posts with an address, for a sitemap |
 
 Errors are problem details: 403 for a missing right, 404 for a Post the caller may not see, 409 for a stale `version`, a concurrent change or a domain rule, 422 when DynamicFields refuses the content, 503 when DynamicFields or Organization cannot be reached.
 
@@ -128,17 +129,23 @@ Errors are problem details: 403 for a missing right, 404 for a Post the caller m
 The setting `Content:Newsroom:WorkflowOwnsAssignment` (default `false`) decides who accepts and assigns:
 
 - `false`: the shift's manager and Desk, as in the table above.
-- `true`: post accept, assign, transfer, return and content assign need **`content.unit.assign`** instead, which only the workflow's service identity holds. People get 403; the domain rules are unchanged.
+- `true`: on the **workflow's work** (a post with a running NewsRoom project, and its contents), post accept, assign, transfer and content assign need **`content.unit.assign`** instead, which only the workflow's service identity holds. People get 403. Other posts are still assigned by hand.
+- **Return is the exception**: on the workflow's post, its assigned reviewer (while holding `content.review`) and anyone holding `content.return` may return it too.
+- With `true`, `POST /contents` with a first assignee needs `content.unit.assign`.
 
-The deployment turns it on once NewsRoom bindings exist; installing NewsRoom does not flip it. `/automation/handover` and a first assignee named on `POST /contents` are not covered yet; the wave 5 cutover (E3) closes them.
+The deployment turns it on, together with Elsa's `Elsa:Newsroom:ReviewerRole`, once NewsRoom bindings exist; installing NewsRoom does not flip it.
+
+**What the caller may do.** A single post answers with `actions` (`accept`, `assign`, `return`, `saveCategories`, `editValues`, `submit`, `approve`, `publish`, `schedule`, `unschedule`, `translate`, `addContent`, `unpublish`), and a content with `actions`, `canEdit` and `canAssign`. Each is true when the state allows the step **and** the caller holds the right now. The pages show a button only then; every step is still checked when taken.
+
+**Due posts and handover.** The module's clock (every `Content:ClockInterval`, 15 s, one replica per tenant under a database lock) publishes scheduled posts when they are due, under the URL prefix kept at scheduling, without asking DynamicFields. It also hands a post in review back to the queue (Accepted, no assignee) once its reviewer has had no `content.review` on it for `Content:Newsroom:ReviewHandoverGrace` (10 minutes). Posts scheduled before E3 have no kept prefix: publish or schedule them again by hand.
 
 | Operation | Owner | Expected caller |
 | --- | --- | --- |
 | Create/edit/submit/get/list Post | Contents | Author, assignee, Desk, or authorized reader, checked per scope and state. |
 | Accept, assign, approve, return | Contents | Shift Manager, active Editor, or Desk as appropriate. |
-| Schedule/publish/publish-due | Contents | Desk; Elsa may invoke due processing using a tenant-scoped service grant. |
-| Plan/publish rota, check in/out, read effective shift timers | Shifts | Unit manager (`shifts.manage` on the unit) or the shift lead; Elsa reads the ended list with `shifts.manage`. |
-| Auto-assignment and shift handover commands | Contents | Elsa service after checking persisted deadlines and current shift rules; all commands revalidate. |
+| Schedule/publish/unschedule/unpublish | Contents | Desk (`content.publish`). Due posts are published by Contents' own clock. |
+| Plan/publish rota, check in/out, read effective shift timers | Shifts | Unit manager (`shifts.manage` on the unit) or the shift lead; Elsa reads running shifts with `shifts.view`. |
+| Assignment where the workflow owns it | Contents | Elsa's service identity (`content.unit.assign`); all commands revalidate. Review handover is Contents' own clock. |
 
 The API exposes stable module contracts rather than sharing internal application assemblies. Contents publishes tenant-scoped [integration events](/backend/integration-events/) through the outbox in the same save as each change (`content.post-created.v1`, `work-item-state-changed`, `validation-failed`, ...; records in `Content.Contracts`), and subscribes to `shifts.section-moved.v1` and `org.unit-*.v1`. Events complement commands and do not replace validation at the Contents boundary.
 
@@ -201,11 +208,4 @@ In distributed deployments, all replicas must see durable workflow storage and c
 5. Add retries, idempotency keys, observability, operator recovery views, and an explicit policy for no eligible reviewer or failed publication.
 6. Verify the same module package in all-in-one and dedicated-pool layouts, then verify that disabling/uninstalling optional newsroom modules leaves ERP modules operational.
 
-Since Elsa's step E1, an approved NewsRoom project starts a real Elsa workflow from `newsroom.project-approved.v1` (see [Elsa](/modules/elsa/#current-implementation)). The poller below still runs until the cutover (E3). `NewsroomAutomationService`, a hosted service in the Elsa module, reconciles persisted deadlines through the APIs every `Elsa:PollInterval` (15 seconds by default). For each active tenant it:
-
-1. gets a client-credentials token as `elsa-workflows` and sends `X-Tenant` on every call;
-2. reads `GET /api/content/automation/accepted`, and for each Post whose shift's `autoAssignDelay` (from `GET /api/shifts/shifts/{id}/automation`) has passed, calls `POST /api/content/automation/accepted/{id}/assign`;
-3. calls `POST /api/content/posts/publish-due`;
-4. reads `GET /api/shifts/shifts/ended?since=` (a cursor per tenant, kept in memory, with a five-minute overlap) and calls the Content handover for each ended shift. It no longer checks shifts out: Shifts' clock does that.
-
-This poller is an integration starter, **not the final set of persisted Elsa workflow definitions**. Both workflow-pool replicas run the loop, so every command must stay idempotent; the Content and Shifts endpoints recheck state and version, which makes duplicate calls safe but wasteful. Wave 5 replaces this poller: NewsRoom publishes `newsroom.project-approved.v1`, Elsa starts the workflow bound to the post kind and Section, and the cutover (E3) removes the poller and `/automation/*`. See [NewsRoom workflows](/modules/newsroom/workflows-and-assignment/). See [Elsa](/modules/elsa/#current-implementation) and [Authentication and authorization](/backend/auth-design/) for the original policy and shift decisions.
+Since the wave 5 cutover (Elsa E3 and Content #16), an approved NewsRoom project starts the Elsa workflow bound to its post kind and Section (see [Elsa](/modules/elsa/#default-workflows)). The old `NewsroomAutomationService` poller and Contents' `/automation/*` endpoints are gone: Contents publishes its own due posts and hands reviews back with its clock, and the workflow assigns. See [NewsRoom workflows](/modules/newsroom/workflows-and-assignment/) and [Authentication and authorization](/backend/auth-design/) for the original policy and shift decisions.

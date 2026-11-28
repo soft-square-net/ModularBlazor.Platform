@@ -145,10 +145,11 @@ Tenant (company boundary; resolved by host)
 | `KeywordIds`, `AssetIds` | Planned. Stable references to Keyword concepts and Media assets; each referenced module owns its records. |
 | `OwnerId` | Stable Identity subject who created the Post. Keep it after membership removal for audit; anonymize if account deletion policy requires it. |
 | `State`, `Version` | Current editorial state and optimistic concurrency token. Every accepted state-changing command checks the current version. |
-| `AcceptedAt`, `AcceptedShiftId` | When and in which shift a manager accepted it; starts the configurable auto-assignment delay. Planned to go when Elsa's workflows take over assignment (wave 5, E3). |
-| `AssigneeId`, `AssignedShiftId` | Current reviewer and shift assignment. Assignment does not grant permanent access. `AssignedShiftId` is planned to go in E3. |
+| `AcceptedAt`, `AcceptedShiftId` | When the post was accepted, and the shift that holds its review: Accept records the shift it names, Assign the shift whose grant gives the reviewer `content.review` now; a return, transfer or handover clears it. Shown as "Shift" on the post page. |
+| `AssigneeId` | Current reviewer. Assignment does not grant permanent access. `AssignedShiftId` was removed in E3. |
 | `ScheduledFor`, `PublishedAt` | Scheduled publication and live publication timestamps. |
 | `PublishedTitle`, `PublishedBody`, `PublishedDocumentJson` | The snapshot served by the public permalink while a later revision is reviewed. |
+| Addresses (`post_addresses`) | Every address the live version has (`/{urlPrefix}/{slug}` per slug) and every earlier one, for redirects and "gone". |
 | `History` | Actor, time, action, state, reason/detail, and related shift/assignment references. |
 
 ### Form-defined document content
@@ -181,14 +182,17 @@ Do not store video files or image binaries in the Contents relational database. 
 | Draft / Returned | Author submits | Submitted | Owner and current version match. |
 | Submitted | Shift Manager accepts | Accepted | Active `content.accept` and category coverage; store `AcceptedAt` and shift ID. |
 | Accepted | Manager assigns | InReview | Active `content.assign`; reviewer is eligible on the shift. |
-| Accepted | Elsa assigns after delay | InReview | No manager assignment won first; eligible active Editor exists. |
+| Accepted | Elsa assigns after delay | InReview | With `WorkflowOwnsAssignment` and a reviewer role; never the post's owner. |
 | InReview | Assigned Editor approves | Approved | Same assignee, active review grant, and current version. |
 | Submitted / Accepted / InReview / Approved / Scheduled / AwaitingDeskReapproval | Authorized user returns | Returned | `content.return`; record reason and actor. |
 | Approved / AwaitingDeskReapproval / Scheduled | Desk schedules (or reschedules) | Scheduled | `content.publish`, eligible state, future time, current version. |
 | Approved / AwaitingDeskReapproval | Desk publishes | Published | `content.publish` plus self-publish exception check. |
-| Scheduled | Elsa publishes when due | Published | Same scheduled version remains valid and due. |
+| Scheduled | Contents' clock publishes when due | Published | Same scheduled version remains valid and due; under the prefix kept at scheduling. |
+| Scheduled | Desk unschedules | Approved | `content.publish`; nothing publishes it until the Desk publishes or schedules it. |
+| Published / Approved / Scheduled | Desk unpublishes | AwaitingDeskReapproval | `content.publish`; the live version is taken down, every address answers "gone". |
 | Approved / Scheduled / AwaitingDeskReapproval / Published | Desk edits | AwaitingDeskReapproval | Cancel pending schedule; the previous live snapshot stays public. |
-| InReview | Manager or Elsa hands over | Accepted | `content.transfer`; the assignee is cleared and `TransferredFromShift` recorded. |
+| InReview | Manager hands over | Accepted | `content.transfer`; the assignee is cleared and `TransferredFromShift` recorded. |
+| InReview | Contents' clock hands over | Accepted | The reviewer has had no `content.review` on the post for `ReviewHandoverGrace` (10 min). |
 | Submitted | Manager assigns directly | InReview | Allowed by the current code (skips `Accepted`); see [known gaps](#known-gaps-in-the-starter-code). |
 
 `Accepted` is intentionally separate from `InReview`: it is the manager-accepted queue state during which the configurable assignment delay runs. If no eligible editor exists, the Post remains queued and is surfaced for manager action; Elsa must not invent access or broaden scopes.
@@ -202,7 +206,12 @@ Do not store video files or image binaries in the Contents relational database. 
 - It serves any Post that has been published (`PublishedAt` is set). The live version therefore stays online while a later edit waits for Desk re-approval, is scheduled, or is returned.
 - `legacy-{id}` IDs keep working for rows created before `PublicId` existed.
 
-The response is `PublishedPost`: `id`, `publicId`, `permalink`, `postKind`, `pressId`, `categoryId`, `title`, `body`, `publishedAt`, `schemaId`, `schemaVersion`, `document`, `urlPrefix` and `canonicalPath` (from the stored prefix; no DynamicFields call).
+The response is `PublishedPost`: `id`, `publicId`, `permalink`, `postKind`, `pressId`, `categoryId`, `title`, `body`, `publishedAt`, `schemaId`, `schemaVersion`, `document`, `urlPrefix` and `canonicalPath` (from the live addresses).
+
+- **`?culture=`** serves a translation along the culture chain. A kind without a `body` value in its root can still have its plain body translated: the translation `$root.body`, entered in the post page's **Body in {language}** box. Without one, the body as written.
+- **Resolve by address.** `GET /public/resolve?prefix=&slug=&culture=` answers `found`, `moved` (a redirect to the post's current address) or `gone`; a public site turns these into 200, 301 and 410. A live address always wins: another post cannot take it while this post's live version has it.
+- **Published list.** `GET /public?page=&pageSize=&prefix=` lists the published posts with their addresses and languages, for a sitemap.
+- **Events.** `content.post-published.v1`, `content.post-updated.v1` (`republished`, `translations` or `filing`) and `content.post-unpublished.v1` carry published data only, for a service that keeps a copy of what readers get. They name users by id (`ownerId`, `writerIds`): such a service must resolve them to names and never forward ids.
 
 ## Permission model
 
@@ -213,11 +222,11 @@ Permissions are plain module-defined names; grants live in the host's tenant gra
 | `content.author` | Category or press | Create and submit own Posts. |
 | `content.editor` | Category or press | Standing Editor role, including the agreed self-publish exception. |
 | `content.accept` | Shift-provided unit or category scope | Manager accepts submissions into the shift's queue. |
-| `content.assign` | Shift-provided unit or category scope | Manager assigns Posts; Elsa's service also needs explicitly provisioned tenant-wide automation scope for queue reconciliation. |
-| `content.review` | Shift-provided unit or category scope | Review/edit only assigned Posts during the active shift. |
+| `content.assign` | Shift-provided unit or category scope | Manager assigns Posts and contents. Elsa needs it only where Contents' `WorkflowOwnsAssignment` is off. |
+| `content.review` | Shift-provided unit or category scope | Review/edit only assigned Posts during the active shift. It lets a person see a content item, but the content pipeline's review steps need `content.publish`. |
 | `content.return` | Shift-provided unit or category scope | Desk or Shift Manager returns a Post. |
-| `content.publish` | Shift or standing unit or category scope | Desk approves publication or schedules it. |
-| `content.transfer` | Shift scope; tenant-wide service grant for automation | Handover unfinished Posts safely. |
+| `content.publish` | Shift or standing unit or category scope | Desk publishes, schedules, unschedules or takes a post down; reviews, accepts and returns contents in the default pipeline. |
+| `content.transfer` | Shift scope | Hand unfinished Posts over by hand. |
 | `content.unit.assign` | Tenant (workflow service identity) | Put a post or a content in a unit; with `WorkflowOwnsAssignment` on, also accept, assign, transfer and return. Granted to nobody by default. |
 | `content.manage` | Tenant | Manage presses and categories. |
 
@@ -228,7 +237,8 @@ The host resolves the tenant from trusted context and compares it with token/ten
 | Gap | Effect | Suggested fix |
 | --- | --- | --- |
 | `Assign` also accepts a `Submitted` Post | A manager can skip `Accept`, so `AcceptedAt` and `AcceptedShiftId` stay empty and the assignment delay never starts | Allow `Assign` only from `Accepted`, or document skipping as intended |
-| No unpublish or takedown command | Once published, a snapshot stays public; returning a later edit does not remove it | Add a `content.publish`-guarded takedown that clears `PublishedAt` and records history |
-| `AutoAssign` does not recheck the delay, and answers 403 when no editor is on shift | The delay is enforced only by the caller, and "no eligible editor" looks like a permission failure | Recheck the delay on the server; return 409 or 200 with a "queued" result |
 | Structural document errors are 409 | Clients cannot tell a bad request from a conflict | Map validation failures to 400 or 422 with a problem-details `errors` map |
-| Oracle `Body` is `NVARCHAR2(2000)` | Long bodies fail on Oracle only | Migrate `Body` to `NCLOB` (copy through a new column) |
+| A post's `title` is not translated | The Arabic page shows a translated body under the original title when the kind has no translatable headline | Translate the title like the body |
+| No page adds parts to a block | **New content** lists a gallery but cannot create it | Add part editing to the content item page |
+
+Fixed since the starter code: unpublish and takedown exist (`POST /posts/{id}/unpublish`), the `/automation/*` endpoints are gone, and long bodies, translations and empty bodies save on Oracle (PRs #14 and #15).

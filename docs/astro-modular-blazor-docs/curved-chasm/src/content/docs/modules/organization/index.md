@@ -5,7 +5,7 @@ description: The Organization runtime module. One central service holds customer
 
 > **Status: implemented** in the repository
 > [`ModularBlazor.Module.Organization`](https://github.com/soft-square-net/ModularBlazor.Module.Organization)
-> (branch `main`, version 1.0.0-preview.2), in Clean Architecture layers, with the **Organization** client module in
+> (branch `main`, version 1.0.0-preview.3), in Clean Architecture layers, with the **Organization** client module in
 > Arabic and English. The packages `soft.square.net.Organization.Contracts` and `.Client` 1.0.0-preview.1 are
 > published; the preview.2 tag (with `UnitCategories`, the F1 picker fix and the live grants) is approved and waits
 > for its release run. The central deployment needs **Platform 1.0.0-preview.8**.
@@ -124,6 +124,15 @@ configuration as `Modules:Settings:organization:Organization:ClientSecret`).
   `organization:org:{orgId:N}` sends `org.changed` with `{ type, id }` after each committed change, without a
   sequence. Subscribers need `org.read` on the org root or on the tenant's seed root (or an ancestor of it).
 - Load the module **on the core pool** too: the live hub runs there.
+
+## Unit members in My work
+
+Since 1.0.0-preview.3 (PR #10, Platform preview.10) the module implements the platform's `IUnitMembershipSource`, so an
+item a module assigned to a unit (a NewsRoom project is assigned to its Section) shows in [My work](/backend/my-work/)
+for that unit's **current, direct members**: memberships that have started and not ended, of that unit itself (not
+above or below), with or without a position. Grants do not count. It reads the tenant's replica, so load the module on
+the pool that runs `mywork` (the core pool). A membership that starts or ends by its dates sends no message: the list
+is right at the next load.
 
 See [Live updates](/backend/live-updates/) for the hub.
 

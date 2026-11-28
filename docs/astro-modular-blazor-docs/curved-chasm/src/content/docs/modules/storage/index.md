@@ -8,7 +8,8 @@ description: The storage runtime module. It keeps each tenant's files and folder
 > Platform 1.0.0-preview.7): the API, access lists, the blob stores, the Files page, the recycle bin and previous
 > versions, the sweeper, sharing (with people, links, public folders), the pickers for other modules, the change feed,
 > thumbnails, virus scanning, the Security dialog and the image editor. The explorer's address bar became editable in
-> PR #5. MudTail's explorer is merged in the Platform. Nothing is packed as a bundle yet.
+> PR #5. Behind a gateway, public files redirect to a path (PR #6) and the JSON links can use a configured public base
+> URL (PR #7). MudTail's explorer is merged in the Platform. Nothing is packed as a bundle yet.
 
 **Storage** keeps a tenant's folders and files. The tenant database is the source of truth: the tree, the versions and
 the access lists are rows. The blob store holds only the bytes. What a user may do with an item is decided by the
@@ -91,7 +92,9 @@ Dependencies:
   execute, edit = modify); it needs the `Share` right, and edit also needs `Modify` yourself. *Links*: "anyone with the
   link", read-only, with an optional expiry, password (PBKDF2, sent in the `X-Share-Password` header, never in a URL)
   and download limit; revocable, at most 20 per item. *Public folders*: everything below one has a stable anonymous
-  address, `/api/storage/public/{tenant}/{fileId}/{name}`, for Content's published pages.
+  address, `/api/storage/public/{tenant}/{fileId}/{name}`, for Content's published pages. It redirects to the signed
+  link's **path** (`/api/storage/links/{token}`), so a reader stays on the host they asked (the gateway or the public
+  site); presigned S3 links stay absolute. A site host must route `/api/storage/public/**` and `/api/storage/links/**`.
 - **Virus scanning** (when `Storage:ClamAV:Host` is set): a new upload is *pending* until clamd checked it. Until it is
   clean a file is listed but cannot be downloaded, previewed, linked, shared by a link or served from a public folder.
   An infected file stays quarantined until deleted. The verdict belongs to the blob, so copies and versions share it.
@@ -286,6 +289,7 @@ There are two kinds of settings:
 | `Storage:ChunkSize` | 8 MiB | |
 | `Storage:UploadLifetime` | `1.00:00:00` | |
 | `Storage:DownloadLinkLifetime` | `00:10:00` | |
+| `Storage:PublicBaseUrl` | empty | The address in front of `/api/storage`, for the links handed out in JSON (`/items/{id}/link`, a share link's file link, `thumbnailUrl`) on the local disk. **Set it behind a gateway**, or those links name the pool's internal host: `Modules__Settings__storage__Storage__PublicBaseUrl=https://api.example.com`. `{tenant}` is the ticket's tenant. An unusable value makes the link fail, naming the setting |
 | `Storage:MaxCopyItems` | `10000` | |
 | `Storage:RecycleBinDays` | `30` | Days in the recycle bin before the sweeper purges; 0 keeps everything |
 | `Storage:SweepInterval` | `01:00:00` | How often every active tenant is swept; `00:00:00` turns it off. Safe to run on every replica |
@@ -403,7 +407,8 @@ These are the platform lab's ports, so stop the lab first.
 | 6 | Sharing: share with people (writes access entries), signed links (expiring, revocable, password, download limit), public folders for published Content media | Done |
 | 7 | Integration: `pick-files` and `pick-folder` dialogs for other modules, a `GET /events?after=` outbox feed for Elsa, background thumbnails, a virus-scan hook (ClamAV) | Done |
 
-Later: the editable address bar (PR #5). Storage is on Platform 1.0.0-preview.7 (PR #4).
+Later: the editable address bar (PR #5), the public redirect to a path (PR #6) and `Storage:PublicBaseUrl` (PR #7).
+Storage is on Platform 1.0.0-preview.7 (PR #4).
 
 ## Known issues
 

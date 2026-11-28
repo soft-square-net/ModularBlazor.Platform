@@ -5,9 +5,10 @@ sidebar:
   order: 2
 ---
 
-:::note[Status: built (N1 and N2)]
+:::note[Status: built]
 Proposals, moderation and post projects are merged in
-[`ModularBlazor.Module.NewsRoom`](https://github.com/soft-square-net/ModularBlazor.Module.NewsRoom) (PRs #1 and #2).
+[`ModularBlazor.Module.NewsRoom`](https://github.com/soft-square-net/ModularBlazor.Module.NewsRoom) (PRs #1 and #2,
+with the follow-ups in #5 and #6).
 The routes are under `/api/newsroom`. Every change carries the `version` the caller read, and answers **409** when it
 changed since.
 :::
@@ -137,6 +138,10 @@ stateDiagram-v2
     ReadyForDesk --> Scheduled: schedule
     ReadyForDesk --> Published: publish now
     Scheduled --> Published: time reached
+    Approved --> Scheduled: the post is scheduled
+    InProduction --> Scheduled: the post is scheduled
+    Scheduled --> ReadyForDesk: unscheduled, or edited by the desk
+    Scheduled --> InProduction: the post is returned
     Approved --> Killed
     NeedsModeration --> Killed
     InProduction --> Killed
@@ -153,8 +158,9 @@ stateDiagram-v2
 - **ReadyForDesk**: the desk reviews the whole post. Contents runs DynamicFields `validate` on the post before it can
   be approved, scheduled or published.
 - **Killed** can be reached from any state before Published, by a moderator, with a reason. The post stays in Content.
-  Killing a Scheduled project does **not** cancel Content's schedule (Content has no call for that yet): unschedule or
-  unpublish it there.
+  For a scheduled post, the workflow service (Elsa, with `content.publish`) asks Content to cancel the schedule when it
+  hears of the kill. That is **not guaranteed**: without Elsa, if Content stays unavailable, or if the post falls due
+  first, it is still published. Check the post in Content.
 
 Who moves a project:
 
@@ -165,15 +171,23 @@ Who moves a project:
   next `approvalNumber` (`newsroom.project-reapproved.v1`). The kind cannot change once the post exists. New categories
   are first set on the post in Content; Content refuses them while the post's unit does not serve them, so the workflow
   clears the unit when it asks for moderation.
-- NewsRoom **follows Content**: a published post makes its project Published, a scheduled one Scheduled (from
-  InProduction or ReadyForDesk), and changed categories are copied to the project without changing its state.
+- NewsRoom **follows Content**, whatever order the news arrives in:
+  - a **published** post makes its project Published;
+  - a **scheduled** post makes it Scheduled, from Approved, InProduction or ReadyForDesk, so a project is never open
+    for work while its post is scheduled. A project in NeedsModeration stays there and goes on to Scheduled when the
+    moderator's fix approves it while the post is still scheduled (the `PostScheduled` flag);
+  - a post **taken off the schedule** (unscheduled, or edited by the desk) moves a Scheduled project to ReadyForDesk, a
+    **returned** one to InProduction;
+  - changed categories are copied to the project without changing its state.
+- A published project is final: if Content later **takes the post down**, the project stays Published (nothing in
+  NewsRoom reads `content.post-unpublished.v1` yet).
 
 A project is read by the moderators of its proposal's unit, the workflow, holders of `newsroom.projects` on its Section
 or proposal unit, and the proposal's author. For anyone else it answers **404**.
 
 | Method and route | Permission | What it does |
 | --- | --- | --- |
-| `GET /projects?state=&proposalId=&postId=&unitId=&page=&pageSize=` | any signed-in user | The projects the caller may see, newest first |
+| `GET /projects?state=&proposalId=&postId=&unitId=&page=&pageSize=&recentFirst=` | any signed-in user | The projects the caller may see, newest first; `recentFirst=true` orders by last change |
 | `GET /projects/{id}` | any signed-in user who may see it | One project |
 | `GET /projects/{id}/proposal` | any signed-in user who may see it | The proposal it came from, with its values |
 | `POST /projects/{id}/state` `{ state, approvalNumber, reason }` | `newsroom.workflow` | The workflow's report |
@@ -189,4 +203,8 @@ platform's work-item events. NewsRoom follows `content.post-state-changed.v1`, `
 
 A single story often needs, say, a news post now and a video post later. The moderator approves the proposal once,
 with two lines. Each line becomes its own post and its own project, with its own kind, Section and workflow. The
-projects keep the link to their proposal, so the planning board can show them together.
+projects keep the link to their proposal, and the project board shows each as its own card.
+
+The draft post is asked for with Content's `idempotencyKey`
+(`newsroom:project:{project}:{approval number}:{SHA-256 of the moderator}`), so a repeated request gets the same post.
+Upgrade Content first: an older Content ignores the key, and a retry could make a second post.

@@ -5,22 +5,17 @@ sidebar:
   order: 1
 ---
 
-:::note[Status: partly built]
-NewsRoom is phase **P4** of the newsroom plan, built in wave 5 in the repository
+:::note[Status: built]
+NewsRoom is phase **P4** of the newsroom plan, built in waves 5 and 6 in the repository
 [`ModularBlazor.Module.NewsRoom`](https://github.com/soft-square-net/ModularBlazor.Module.NewsRoom) (Platform
-1.0.0-preview.8).
+1.0.0-preview.9).
 
-- **Merged:** N1, the skeleton and proposals (PR #1), and N2, moderation and post projects (PR #2). Proposals, the
-  moderator's decision, post projects up to publication and the API the workflow uses all exist. The Elsa side (E1) is
-  merged too: an approved project starts a workflow. See [Elsa](/modules/elsa/#wave-5-plan).
-- **Planned:** N3, workflow bindings, routing rules, the read model and live topics; N4, the full client. Today the
-  client has only a "My proposals" page.
-- **Not verified:** no end-to-end run with a live Content, DynamicFields, Organization and identity service. The tests
-  fake their APIs, although Elsa's `check-newsroom.ps1` ran one project from approval to a published post against the
-  real modules.
-
-[Proposals and projects](/modules/newsroom/proposals-and-projects/) describes what is built. [Workflows and
-assignment](/modules/newsroom/workflows-and-assignment/) is still mostly design.
+- **Merged:** N1, proposals (PR #1); N2, moderation and post projects (PR #2); N3, workflow bindings, routing rules,
+  the workload read model and live boards (PR #3); N4, the client pages (PR #4); Content's create-post key and the
+  studio's **Workflow status** pane (PR #5); a project that follows a scheduled post, and "My proposals" only for
+  proposers (PR #6); the **moderation and project boards** and [My work](/backend/my-work/) support (PR #7).
+- The Elsa side is merged too: the default workflows run the projects. See [Elsa](/modules/elsa/#default-workflows).
+- **Not verified:** the boards in the light theme, and a whole run with Elsa and the boards together in a browser.
 :::
 
 The **NewsRoom** module owns the editorial *planning* of a story: the **proposal** a member sends, the **moderation**
@@ -87,7 +82,7 @@ flowchart LR
 | `newsroom.moderate` | Approve, cancel or return proposals, and fix or kill post projects. Held on a unit scope: either standing (a planning-desk position) or from a shift role (only while checked in). The moderator also needs Content's author permission in the post's categories, because Content makes the draft post as them. |
 | `newsroom.projects` | Follow post projects on your Section or proposal unit |
 | `newsroom.workflow` | The workflow service: read projects and their proposals (never drafts) and report project states. Grant it to `elsa-workflows` tenant-wide. |
-| `newsroom.manage` | Edit workflow bindings and routing rules (declared, not used until N3) |
+| `newsroom.manage` | Workflow bindings on its units; tenant-wide, also routing rules and reconciling the workload |
 
 A grant is tenant-wide or on a unit scope (`unit:{id}`), which covers the unit and every unit below it. When
 Organization moves a unit (`org.unit-moved.v1`), the stored unit paths follow.
@@ -100,12 +95,32 @@ Organization moves a unit (`org.unit-moved.v1`), the stored unit paths follow.
 | `NewsRoom:MaxProjectsPerApproval` | How many post projects one approval may make (10) |
 | `NewsRoom:DraftLeaseSeconds` | How long a draft-post request holds its project before another may retry (90) |
 
-## What it replaces
+## Pages in the client
 
-When the workflows take over (Elsa's step E3), three temporary pieces go away:
+The **NewsRoom** menu shows only the entries the caller's permissions allow, in English and Arabic, light and dark.
 
-- Elsa's `NewsroomAutomationService` poller (today it finds ended shifts through `GET /shifts/ended` and calls the
-  Content handover).
-- Content's `/automation/*` endpoints.
-- Content's shift-based Accept and Assign. The setting `Content:Newsroom:WorkflowOwnsAssignment` (default `false`)
-  then becomes `true`, so only the workflow assigns.
+| Page | What it does |
+| --- | --- |
+| `/newsroom/proposals` | **My proposals**, with states and the moderator's note. Only for holders of `newsroom.propose` |
+| `/newsroom/proposals/new`, `/newsroom/proposals/{id}` | The proposal form (`proposal.default`), save draft, submit, delete a draft; problems by field |
+| `/newsroom/queue`, `/newsroom/queue/{id}` | **Moderation queue**, and a proposal as its moderator reads it: approve (1 to 10 posts), return with a note, cancel |
+| `/newsroom/projects`, `/newsroom/projects/{id}` | **Post projects**: state, setup error, draft retry, fix, kill, the link to the post |
+| `/newsroom/moderation-board` | Columns Submitted, Returned, Approved, Cancelled (`newsroom.moderate`) |
+| `/newsroom/project-board` | Columns Approved, In production, Needs moderation, Ready for desk, Scheduled, Published, Killed |
+| `/newsroom/admin/bindings`, `/routing`, `/workload` | Bindings, routing rules and a unit's workload (`newsroom.manage`) |
+
+The **boards** only read: each column is the queue or project list with a state filter, so a board shows exactly what
+that list would show you, 20 cards at a time with **Show more**. A card links to the page where the actions are. Nothing
+is dragged, and no card shows a deadline (neither entity has one). People are named through the platform's user-name
+service, else "Unknown user", never an id.
+
+A project is a [My work](/backend/my-work/) item of type `project` (page `newsroom/projects/{id}`, closed states
+`Published` and `Killed`). It is assigned to its Section, so it shows for the Section's current members when
+Organization provides unit memberships (Platform preview.10).
+
+In the ContentDesigner studio, NewsRoom adds the **Workflow status** pane: the project's state and reason, setup and
+draft errors, the bound workflow and a link to the project. It shows the binding that applies now, not a running
+workflow's progress. A layout saved before the pane existed hides it: use **Reset layout**.
+
+The temporary pieces the workflows replaced (Elsa's poller, Content's `/automation/*` and shift-based accept and
+assign) are gone since Elsa E3 and Content #16.

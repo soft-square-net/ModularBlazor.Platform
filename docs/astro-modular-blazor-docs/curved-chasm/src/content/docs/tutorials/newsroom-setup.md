@@ -290,21 +290,32 @@ The workflow runs as the service client `elsa-workflows`. Grant it, **tenant-wid
 
 | Permission | Why |
 | --- | --- |
-| `content.assign`, `content.transfer`, `content.publish` | assigning work in the shift, handing it over, publishing |
-| `content.unit.assign` | filing a post in its Section and a content in its unit (nobody else holds it) |
-| `shifts.manage` | reading overdue and ended shifts |
+| `content.unit.assign` | filing a post in its Section and a content in its unit; accepting and assigning where the workflow owns assignment (nobody else holds it) |
+| `content.publish` | publishing in `newsroom-post` version 1, and unscheduling the post of a killed project |
+| `shifts.view` | reading the running shifts and their rotas |
 | `newsroom.workflow` | reading projects, reporting their states, bindings, routing and workload |
 | `org.read` | finding a unit's managers when a deadline passes |
-| `dynamicfields.read` | publishing: Content checks the post as the caller |
+| `dynamicfields.read` | Content checks the post as the caller when it publishes |
 
-Also set Elsa's `Elsa:Newsroom:ProjectWorkflow`, and give the ContentDesigner's own service client `newsroom.projects`
-tenant-wide (read only), so the studio can tell whether a post has a project. Set `NewsRoom:ApiBaseUrl` and
-`Content:ApiBaseUrl` to the gateway: until then NewsRoom answers 503 and Content cannot read post kinds or units.
+Before Elsa's E3 it also needed `content.assign`, `content.transfer` and `shifts.manage`: revoke them on an upgraded
+tenant. Keep `content.assign` only while Content's `WorkflowOwnsAssignment` is off.
+
+There is no `Elsa:Newsroom:ProjectWorkflow` any more: the bindings of step 12 say which workflow runs. Give the
+ContentDesigner's own service client `newsroom.projects` tenant-wide (read only), so the studio can tell whether a post
+has a project. Set `NewsRoom:ApiBaseUrl` and `Content:ApiBaseUrl` to the gateway: until then NewsRoom answers 503 and
+Content cannot read post kinds or units.
 
 :::caution[Who assigns work]
 Content's setting `Content:Newsroom:WorkflowOwnsAssignment` is `false` by default: the shift manager accepts and
-assigns by hand. Set it to `true` only once the workflow runs, because then only `content.unit.assign` (the workflow)
-may accept, assign, transfer and return.
+assigns by hand. Turn it on **together with** Elsa's `Elsa:Newsroom:ReviewerRole` (a shift role that grants
+`content.review`, such as `editor`), once the bindings exist. Then, on posts with a running project, only the workflow
+accepts, assigns and transfers; the assigned reviewer and `content.return` holders may still return. With only one of
+the two settings on, NewsRoom posts get no reviewer.
+:::
+
+:::note[Who publishes]
+The default `newsroom-post` is **version 2**: a sub-editor's approval does not publish. The Desk publishes or schedules
+in Content. Pin a binding to version 1 to have the workflow publish approved posts itself.
 :::
 
 ## Who holds what
@@ -315,8 +326,8 @@ may accept, assign, transfer and return.
 | Section head | `manager` on the Section (plans its shifts) | `manager` (lead): accept, assign, transfer, return |
 | Moderator | `planning-desk` on the Department, or none | `moderator`: `newsroom.moderate` |
 | Writer | `content.author` on its categories; `newsroom.propose`, `dynamicfields.read` | `writer`: `content.author`, studio access |
-| Sub-editor | | `editor`: `content.review` |
-| Desk editor | | `desk`: `content.publish`, `content.return` |
+| Sub-editor | `dynamicfields.read` (approving checks the post as them) | `editor`: `content.review` |
+| Desk editor | `dynamicfields.read`; `content.editor` on the categories if they also write or review | `desk`: `content.publish`, `content.return` |
 | `elsa-workflows` | the grants of step 13, tenant-wide | |
 
 Next: [2. The life of a post](/tutorials/post-lifecycle/).

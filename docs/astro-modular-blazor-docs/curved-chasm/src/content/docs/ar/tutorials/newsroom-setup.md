@@ -275,20 +275,30 @@ curl -X POST http://localhost:5080/api/shifts/roles -H "Authorization: Bearer $T
 
 | الصلاحية | لماذا |
 | --- | --- |
-| `content.assign` و`content.transfer` و`content.publish` | الإسناد في المناوبة والتسليم والنشر |
-| `content.unit.assign` | وضع المنشور في قسمه والمحتوى في وحدته (لا يملكها غيره) |
-| `shifts.manage` | قراءة المناوبات المتأخرة والمنتهية |
+| `content.unit.assign` | وضع المنشور في قسمه والمحتوى في وحدته؛ والقبول والإسناد حين يملك سير العمل الإسناد (لا يملكها غيره) |
+| `content.publish` | النشر في `newsroom-post` الإصدار 1، وإلغاء جدولة منشور المشروع الملغى |
+| `shifts.view` | قراءة المناوبات الجارية وجداولها |
 | `newsroom.workflow` | قراءة المشاريع والإبلاغ عن حالاتها، والربط والتوجيه وعبء العمل |
 | `org.read` | إيجاد مديري الوحدة حين يفوت موعد |
-| `dynamicfields.read` | النشر: يفحص المحتوى المنشور باسم المستدعي |
+| `dynamicfields.read` | يفحص المحتوى المنشور باسم المستدعي حين ينشر |
 
-واضبط أيضا `Elsa:Newsroom:ProjectWorkflow`، وامنح عميل خدمة ContentDesigner صلاحية `newsroom.projects` على مستوى المستأجر
+قبل E3 في Elsa كان يحتاج أيضا `content.assign` و`content.transfer` و`shifts.manage`: اسحبها من المستأجر المرقّى. وأبق
+`content.assign` فقط ما دام `WorkflowOwnsAssignment` في المحتوى معطلا.
+
+لم يعد الإعداد `Elsa:Newsroom:ProjectWorkflow` موجودا: روابط الخطوة 12 تحدد سير العمل الذي يعمل. وامنح عميل خدمة ContentDesigner صلاحية `newsroom.projects` على مستوى المستأجر
 (قراءة فقط) ليعرف الاستوديو هل للمنشور مشروع. واضبط `NewsRoom:ApiBaseUrl` و`Content:ApiBaseUrl` على البوابة: حتى ذلك
 تجيب غرفة الأخبار 503 ولا يقرأ المحتوى أنواع المنشورات ولا الوحدات.
 
 :::caution[من يسند العمل]
 الإعداد `Content:Newsroom:WorkflowOwnsAssignment` في المحتوى قيمته `false` افتراضيا: مدير المناوبة يقبل ويسند يدويا.
-اجعله `true` فقط حين يعمل سير العمل، لأن `content.unit.assign` (سير العمل) يصبح وحده من يقبل ويسند وينقل ويعيد.
+فعّله **مع** الإعداد `Elsa:Newsroom:ReviewerRole` في Elsa (دور مناوبة يمنح `content.review` مثل `editor`) بعد وجود الروابط.
+حينها، على المنشورات التي لها مشروع جار، يقبل سير العمل وحده ويسند وينقل؛ ويبقى للمراجع المسند وأصحاب `content.return`
+حق الإعادة. وإن فعّلت أحد الإعدادين وحده لا تحصل منشورات غرفة الأخبار على مراجع.
+:::
+
+:::note[من ينشر]
+`newsroom-post` الافتراضي هو **الإصدار 2**: موافقة المحرر المراجع لا تنشر. ينشر Desk أو يجدول في المحتوى. ثبّت الربط على
+الإصدار 1 ليجعل سير العمل ينشر المنشورات المعتمدة بنفسه.
 :::
 
 ## من يملك ماذا
@@ -299,8 +309,8 @@ curl -X POST http://localhost:5080/api/shifts/roles -H "Authorization: Bearer $T
 | رئيس القسم | `manager` على القسم (يخطط مناوباته) | `manager` (قائد): القبول والإسناد والنقل والإعادة |
 | المشرف | `planning-desk` على الإدارة، أو لا شيء | `moderator`: `newsroom.moderate` |
 | الكاتب | `content.author` على تصنيفاته؛ `newsroom.propose` و`dynamicfields.read` | `writer`: `content.author` ودخول الاستوديو |
-| المحرر المراجع | | `editor`: `content.review` |
-| محرر الديسك | | `desk`: `content.publish` و`content.return` |
+| المحرر المراجع | `dynamicfields.read` (الموافقة تفحص المنشور باسمه) | `editor`: `content.review` |
+| محرر الديسك | `dynamicfields.read`؛ و`content.editor` على التصنيفات إن كان يكتب أو يراجع أيضا | `desk`: `content.publish` و`content.return` |
 | `elsa-workflows` | منح الخطوة 13، على مستوى المستأجر | |
 
 التالي: [2. حياة المنشور](/ar/tutorials/post-lifecycle/).
