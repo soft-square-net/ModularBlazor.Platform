@@ -32,16 +32,25 @@ UseCases, Infrastructure, Web), a generated API client and the `Module.Keywords`
 | `GET /concepts/{id}`, `GET /concepts/{id}/jsonld` | `keywords.read` | A concept with every label; as JSON-LD for a page's `about` or `mentions` |
 | `POST /concepts`, `PUT /concepts/{id}` | `keywords.manage` | Create (a taken slug is a 409); edit with the `version` read (409 when changed) |
 | `POST /concepts/{id}/retire`, `.../restore` | `keywords.manage` | Retire it, or bring it back |
+| `POST /concepts/match` `{ terms (≤ 20), language?, type? }` | `keywords.read` | Turn names into concepts: per term, `exact` and up to 5 `matches` (`id, name, type, slug, score`), best first |
+
+**Matching names** (PR #5) compares each term with every name of the active concepts, in any language, hidden names
+included, on a match key that also ignores case, accents, harakat, tatweel, alef forms, ta marbuta written as ha and a
+leading `ال` (so `قاهره` finds `القاهرة`). An equal name scores 1 (0.9 for a hidden name), a whole-word prefix 0.8, a
+contained whole word 0.7, part of a word 0.5. A person still picks the concepts: Module.Ai uses it to suggest, never to
+tag.
 
 Other client modules choose concepts with the `Module.Keywords/pick-concepts` dialog, through
 [module dialogs](/guides/module-dialogs/):
 
 ```text
-parameters  { multiple?: bool, selected?: ["1"], type?: "Place", language?: "ar", exclude?: ["7"] }
+parameters  { multiple?: bool, selected?: ["1"], type?: "Place", language?: "ar", exclude?: ["7"], suggestions?: ["Cairo"] }
 result      { ids: ["1", "4"], concepts: [{ id, name, type, slug }] }
 ```
 
-It searches in any language and lets a `keywords.manage` user add a missing name as a new concept on the spot. Keep
+It searches in any language and lets a `keywords.manage` user add a missing name as a new concept on the spot.
+`suggestions` (at most 20) show as chips above the results; clicking one searches for it and puts its matched concepts
+first. Keep
 the id and the name: the name is a snapshot for display, the id is the link.
 
 ## Strategy

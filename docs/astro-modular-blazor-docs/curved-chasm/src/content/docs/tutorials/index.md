@@ -13,6 +13,7 @@ page or the API route it uses, and links to the module page that has the full ru
 | [1. Set up a newsroom](/tutorials/newsroom-setup/) | Create the organization, its units and Sections, the press and its categories, the people, their positions and standing rights, the shift roles, and the service accounts |
 | [2. The life of a post](/tutorials/post-lifecycle/) | Follow one creative work (a news story, an article, a video...) from a proposal to the published page, through moderation, the workflow, the shift, the contents' review, the studio and the Desk |
 | [3. A new field and its editor](/tutorials/custom-field/) | Define a field in DynamicFields, set its values, limits and style, connect it to an editor dialog, and see it in the Content Designer |
+| [4. Test the newsroom with a team](/tutorials/testing-team/) | Build a team of real roles and run four scripted tests: a news item from proposal to takedown, a shift and its handover, a user's day up to check-out, and when the Content Designer lets you arrange and publish |
 
 ## Before you start
 
@@ -30,10 +31,11 @@ page or the API route it uses, and links to the module page that has the full ru
   document if you prefer clicking.
 - **Rights.** Nothing in these tutorials goes around the modules' checks. When a call answers 403, the caller is
   missing a permission on the right scope: the [permission summary](/tutorials/newsroom-setup/#who-holds-what) at the
-  end of the first tutorial lists who needs what.
+  end of the first tutorial lists who needs what, and [Roles and permissions](/reference/roles-and-permissions/)
+  explains every source of a right and every module's permissions.
 
 :::note[What is built]
 Everything these tutorials use is merged, except where a step says otherwise. Two things are only designed:
 **conditional visibility** of field values (tutorial 3 shows what to do today), and editing **rich text** in the
-studio. Elsa's cutover (E3), which retires the old poller, is still an open pull request.
+studio.
 :::
