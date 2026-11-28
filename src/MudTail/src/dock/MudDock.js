@@ -402,6 +402,9 @@ export class MudDock {
         const tab = e.button === 1 && e.target.closest('.mud-dock-tab');
         if (tab) { e.preventDefault(); this.model.close(tab.dataset.panelId); }
       }),
+      // The block the user last used gets the accent outline (CSS: .mud-dock-group.is-focused).
+      on(host, 'pointerdown', (e) => this._activateGroup(e.target.closest('.mud-dock-group'))),
+      on(host, 'focusin', (e) => this._activateGroup(e.target.closest('.mud-dock-group'))),
       on(host, 'dblclick', (e) => this._onDoubleClick(e)),
       on(host, 'contextmenu', (e) => {
         const header = e.target.closest('.mud-dock-group__header, .mud-dock-group__toolbar');
@@ -500,6 +503,14 @@ export class MudDock {
   }
 
   // ───────────────────────── splitters & flyout width ─────────────────────────
+
+  /** Marks one block as the active one: it alone gets the outline. */
+  _activateGroup(el) {
+    if (!el || el === this._activeGroupEl) return;
+    this._activeGroupEl?.classList.remove('is-focused');
+    this._activeGroupEl = el;
+    el.classList.add('is-focused');
+  }
 
   _onPointerDown(e) {
     if (e.button !== 0) return;

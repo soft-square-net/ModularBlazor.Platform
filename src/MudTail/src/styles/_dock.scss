@@ -98,6 +98,21 @@ body.mud-dock-resizing-col, body.mud-dock-resizing-col * { cursor: row-resize !i
   border: 1px solid var(--dock-line);
   border-radius: var(--dock-radius);
   overflow: hidden;
+  position: relative;
+
+  // The active block: a full rounded accent outline around the whole panel, tabs included.
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border: 2px solid var(--dock-accent);
+    border-radius: var(--dock-radius);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.12s ease;
+    z-index: 6;
+  }
+  &.is-focused::after { opacity: 1; }
 }
 
 .mud-dock-group__header,
