@@ -271,6 +271,10 @@ curl -X POST http://localhost:5080/api/shifts/roles -H "Authorization: Bearer $T
 
 ## الخطوة 13. حسابات الخدمة
 
+أولا، أعط كل مضيف يشغل `elsa` [مفاتيح المضيف](/ar/modules/elsa/)، ومنها `Elsa__IdentityAuthority` و`Elsa__PlatformApiBaseUrl`
+و`Identity__ElsaClient__ClientSecret`. وليست إعدادات وحدة. فإن نقص أحدها عرضته صفحة **وحدات المضيف** تحت **أخطاء الإعداد** ولا
+يعمل سير عمل غرفة الأخبار.
+
 يعمل سير العمل بعميل الخدمة `elsa-workflows`. امنحه على مستوى المستأجر **في كل مستأجر**:
 
 | الصلاحية | لماذا |

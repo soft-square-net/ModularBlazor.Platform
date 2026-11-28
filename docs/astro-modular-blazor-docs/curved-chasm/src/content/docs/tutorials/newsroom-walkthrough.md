@@ -235,16 +235,17 @@ These were found while testing the demo. Avoid them when you present it, and rep
 
 ## What the demo works around
 
-The scripts hide two open bugs and one gap in the rights. A newsroom that you set up without these steps does **not**
+The scripts hide one open bug and one gap in the rights. A newsroom that you set up without these steps does **not**
 work out of the box.
 
-1. The platform erases two saved settings of the workflow engine (`Elsa:IdentityAuthority` and
-   `Elsa:PlatformApiBaseUrl`), so the app host also sets them as environment variables.
-2. Staff need the `shifts.view` right to see **My shifts** and check in. The seed grants it to the writer, the editor and
+1. Staff need the `shifts.view` right to see **My shifts** and check in. The seed grants it to the writer, the editor and
    the desk, and checks the team in for them.
-3. A unit manager cannot plan shifts with that position alone. The seed gives the manager `org.read` on the whole tenant.
+2. A unit manager cannot plan shifts with that position alone. The seed gives the manager `org.read` on the whole tenant.
 
 When a fix lands, remove its workaround from the scripts and its line from this list.
+
+The app host also sets `Elsa__IdentityAuthority` and `Elsa__PlatformApiBaseUrl`. That is not a workaround: the workflow
+engine's addresses are [host settings](/modules/elsa/#secrets-and-settings), and your own hosts need them too.
 
 The site address says `acme`, the platform's built-in test tenant. The newsroom itself is Harbor City News.
 

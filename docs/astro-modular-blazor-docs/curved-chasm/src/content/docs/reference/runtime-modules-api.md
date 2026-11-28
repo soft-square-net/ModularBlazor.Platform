@@ -23,7 +23,7 @@ token, **403** without the permission. See [Authentication: implementation](/bac
 | `POST /api/admin/modules/{id}/activate` | Desired state `Active`: load, build services, map routes (routes only in `Api` pools) |
 | `POST /api/admin/modules/{id}/deactivate` | Desired state `Inactive`: remove routes; loaded modules stay loaded |
 | `POST /api/admin/modules/{id}/unload` | Desired state `Installed`: remove routes, stop hosted services, dispose services, unload assemblies everywhere. `HotUnload = false`: `409` unless `?deferred=true` |
-| `PUT /api/admin/modules/{id}/settings` | Replace settings (JSON object); replicas that have the module loaded swap to a reconfigured copy (`HotUnload = false`: applied at the next restart) |
+| `PUT /api/admin/modules/{id}/settings` | Replace settings (JSON object); replicas that have the module loaded swap to a reconfigured copy (`HotUnload = false`: applied at the next restart). Module `elsa`: `400` for a [host-only key](/modules/elsa/#secrets-and-settings) |
 | `DELETE /api/admin/modules/{id}` | Unload everywhere, delete the package, remove the registration. `409` for a core module; `HotUnload = false`: `409` unless `?deferred=true` |
 | `GET /api/admin/modules/unloading` | Unloaded or swapped-out copies on this replica whose memory is not freed yet. Runs GC passes first, so the list is accurate when read; listed copies are also re-checked in the background |
 
@@ -40,7 +40,7 @@ Module endpoints are served under `/api/{RoutePrefix}`.
 
 | Field | Meaning |
 | --- | --- |
-| `module` | The catalog record: id, name, version, route prefix, entry assembly, settings, `desiredState`, `installedAt` |
+| `module` | The catalog record: id, name, version, route prefix, entry assembly, settings, `desiredState`, `installedAt`, and `setupProblems`: `{ pool, key, code, message }` for each thing a pool that runs it must fix (`host-key-missing`, `host-key-invalid`, `setting-ignored`; [module `elsa`](/modules/elsa/#secrets-and-settings)) |
 | `pool` | `Modules:Pool` of the replica that answered |
 | `instance` | `machine:process` of that replica |
 | `enabledInPool` | Whether that pool applies this module (`Modules:Enabled`, `Modules:Excluded`) |

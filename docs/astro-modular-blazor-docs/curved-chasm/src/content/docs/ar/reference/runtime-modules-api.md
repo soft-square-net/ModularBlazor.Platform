@@ -22,7 +22,7 @@ sidebar:
 | `POST /api/admin/modules/{id}/activate` | الحالة المرغوبة `Active`: تحميل، وبناء الخدمات، وربط المسارات (المسارات في مجموعات `Api` فقط) |
 | `POST /api/admin/modules/{id}/deactivate` | الحالة المرغوبة `Inactive`: إزالة المسارات؛ وتبقى الوحدات المحملة محملة |
 | `POST /api/admin/modules/{id}/unload` | الحالة المرغوبة `Installed`: إزالة المسارات، والتخلص من الخدمات، وتفريغ التجميعات في كل مكان |
-| `PUT /api/admin/modules/{id}/settings` | استبدال الإعدادات (كائن JSON)؛ وتبدل النسخ التي حملت الوحدة إلى نسخة معاد ضبطها |
+| `PUT /api/admin/modules/{id}/settings` | استبدال الإعدادات (كائن JSON)؛ وتبدل النسخ التي حملت الوحدة إلى نسخة معاد ضبطها. وللوحدة `elsa`: يجيب `400` على مفتاح [خاص بالمضيف](/ar/modules/elsa/) |
 | `DELETE /api/admin/modules/{id}` | التفريغ في كل مكان، وحذف الحزمة، وإزالة التسجيل. و`409` للوحدة الأساسية |
 | `GET /api/admin/modules/unloading` | النسخ المفرغة أو المستبدلة على هذه النسخة التي لم تحرر ذاكرتها بعد. تشغل دورات جمع أولا، فالقائمة دقيقة متى قرئت؛ ويعاد فحص النسخ المدرجة في الخلفية أيضا |
 
@@ -38,7 +38,7 @@ sidebar:
 
 | الحقل | المعنى |
 | --- | --- |
-| `module` | سجل الفهرس: المعرف والاسم والإصدار وبادئة المسار والتجميعة الرئيسية والإعدادات و`desiredState` و`installedAt` |
+| `module` | سجل الفهرس: المعرف والاسم والإصدار وبادئة المسار والتجميعة الرئيسية والإعدادات و`desiredState` و`installedAt` و`setupProblems`: `{ pool, key, code, message }` لكل ما يجب على مجمع يشغلها إصلاحه (`host-key-missing` و`host-key-invalid` و`setting-ignored`؛ [الوحدة `elsa`](/ar/modules/elsa/)) |
 | `pool` | قيمة `Modules:Pool` للنسخة التي أجابت |
 | `instance` | `machine:process` لتلك النسخة |
 | `enabledInPool` | هل تطبق تلك المجموعة هذه الوحدة (`Modules:Enabled`) |
