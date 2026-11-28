@@ -112,7 +112,7 @@ JSON as a segmented control; and values as cards. It was not checked in a browse
 
 ## v2 plan
 
-Agreed on 2026-11-28. Only phase 0 is built.
+Agreed on 2026-11-28. Phase 0, P1a (the dialect and compiler, PR #14) and P1b (the schema engine in compare mode, PR #15) are merged; D1 (below) is in review.
 
 | Phase | Scope | Status |
 | --- | --- | --- |
@@ -133,3 +133,26 @@ What P0 changed:
   Content and NewsRoom refuse on any listed issue. No check produces a warning yet.
 - **Colours are theme tokens only** for now (no hex or inline CSS), because of the Studio's token rendering, AMP and the
   dark theme.
+
+## Dialect versions and indexed values (D1)
+
+D1 lands what P1c needs before the schema engine becomes the default, and reserves the keyword Search maps (PR #16):
+
+- **Dialect per version.** Every published field version records the dialect it compiles to
+  (`field.dialect` = `https://schemas.soft-square.net/dynamicfields/2026-12/dialect`), so a later edition never changes
+  an old version. Versions published before this have none and compile in 2026-12.
+- **Schema cache.** The schema engine keeps compiled versions across requests, keyed by tenant, field, version and
+  dialect, bounded by `DynamicFields:SchemaCacheSize` (default 1000). It belongs to the module, and a test unloads the
+  module in a collectible load context with the engine loaded.
+- **Indexed values.** A sixth vocabulary, `index` (annotation only), served at `/api/dynamicfields/schemas/2026-12/index`.
+  A value marked for Search compiles to:
+
+  ```json
+  "x-index": { "as": "keyword", "name": "author", "facet": true, "sort": true }
+  ```
+
+  `as` is `keyword`, `text`, `number`, `date` or `exists`; `name` defaults to `{fieldKey}.{valueKey}` and is shared across
+  fields (one `author` facet over articles, news and reviews). Text takes keyword, text or exists; rich text only text;
+  numbers number; dates date; Choice, Term, Keyword and Lookup keyword; Asset only exists (all but rich text also
+  exists). A field indexes at most 20 values; a tenant at most `DynamicFields:MaxIndexedNames` names (default 200), and a
+  shared name keeps one type. Search maps each name as `idx.{name}`. The builder's "Find and filter" step comes with P3.
