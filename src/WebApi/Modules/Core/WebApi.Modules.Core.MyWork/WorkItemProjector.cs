@@ -138,6 +138,21 @@ public sealed class WorkItemRemovedHandler(WorkItemProjector projector) : IInteg
         projector.RemoveAsync(envelope, envelope.DataAs<WorkItemRemoved>(), ct);
 }
 
+/// <summary>
+/// A membership started, changed or ended: which unit items are the person's may have changed, so their page reads the
+/// list again. Nothing is stored: who belongs to a unit is asked each time the list is read.
+/// </summary>
+public sealed class MembershipHandler(MyWorkLive live) : IIntegrationEventHandler
+{
+    public Task HandleAsync(IntegrationEnvelope envelope, CancellationToken ct)
+    {
+        if (envelope.Data.ValueKind == JsonValueKind.Object && envelope.Data.TryGetProperty("subject", out var user)
+            && user.ValueKind == JsonValueKind.String && user.GetString() is { Length: > 0 } userId)
+            live.UserChanged(userId);
+        return Task.CompletedTask;
+    }
+}
+
 /// <summary>A check-in or check-out changes which shift items are the person's: their page reads the list again.</summary>
 public sealed class ShiftAttendanceHandler(MyWorkLive live) : IIntegrationEventHandler
 {

@@ -111,6 +111,9 @@ small { color: var(--muted); }
 .blz-page-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
 .blz-inline-control { margin: 0; min-width: 200px; }
 .blz-card { padding: 20px; margin-bottom: 16px; border-radius: var(--mud-default-borderradius, 8px); }
+.blz-check { display: inline-flex; gap: 8px; align-items: center; cursor: pointer; }
+.blz-my-work td:first-child { min-width: 14rem; }
+.blz-my-work td .blz-chip { margin-inline-start: 6px; white-space: nowrap; }
 .blz-muted { color: var(--mud-palette-text-secondary, var(--muted)); }
 .blz-error { color: var(--mud-palette-error, var(--danger)); }
 .blz-block { width: 100%; justify-content: center; }

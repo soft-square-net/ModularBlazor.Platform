@@ -24,6 +24,16 @@ public sealed record WorkItemTypeDefinition(string Type)
     /// </summary>
     public IReadOnlyList<string> ClosedStates { get; init; } = [];
 
+    /// <summary>The type's name by language (<c>en</c>, <c>ar</c>), for lists. Null: lists make a name from <see cref="Type"/>.</summary>
+    public IReadOnlyDictionary<string, string>? Titles { get; init; }
+
+    /// <summary>
+    /// The names of states by language, keyed by the state exactly as the events name it, e.g.
+    /// <c>["InProduction"] = { ["en"] = "In production", ["ar"] = "قيد الإنتاج" }</c>. For a state (or language) left out,
+    /// lists make a readable name from the state's own.
+    /// </summary>
+    public IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>>? StateTitles { get; init; }
+
     /// <summary>The page of one item, or null when the type has none.</summary>
     public string? PageOf(string id) => PagePattern?.Replace(IdPlaceholder, Uri.EscapeDataString(id), StringComparison.Ordinal);
 

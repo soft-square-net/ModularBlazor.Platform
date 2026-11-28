@@ -22,6 +22,7 @@
     <ProjectReference Include="..\..\src\ModularBlazor.Abstractions\ModularBlazor.Abstractions.csproj" />
     <ProjectReference Include="..\..\modules\client\Layouts.Default\Layouts.Default.csproj" />
     <Compile Include="..\..\src\apps\blazor\ModularBlazor.BlzWebClient\Services\Live\LiveChannel.cs" Link="Linked\LiveChannel.cs" />
+    <Compile Include="..\..\src\apps\blazor\ModularBlazor.BlzWebClient\Services\MyWorkView.cs" Link="Linked\MyWorkView.cs" />
   </ItemGroup>
 
   <ItemGroup>

@@ -12,6 +12,7 @@ using soft.square.net.WebApi.Contracts.Live;
 using soft.square.net.WebApi.Contracts.Messaging;
 using soft.square.net.WebApi.Contracts.Security;
 using soft.square.net.WebApi.Contracts.Tenancy;
+using soft.square.net.WebApi.Contracts.Units;
 using soft.square.net.WebApi.Contracts.WorkItems;
 
 namespace soft.square.net.WebApi.IntegrationTests;
@@ -179,16 +180,80 @@ public sealed class MyWorkTests(EventsInfrastructure infrastructure) : IAsyncLif
     }
 
     [Fact]
-    public async Task Role_and_unit_assignments_are_not_listed()
+    public async Task Role_assignments_are_not_listed_and_a_grant_on_a_unit_is_no_membership()
     {
+        await EnsureMembersTableAsync();
         var user = NewUser();
         var item = new WorkItemRef(Module, "order", Guid.NewGuid().ToString("n"));
-        await GrantAsync(new NewGrant(user, "content.author", AccessScope.Of("unit", "desk")), GrantSources.Standing);
+        var desk = "desk-" + Guid.NewGuid().ToString("n");
+        await GrantAsync(new NewGrant(user, "content.author", AccessScope.Of("unit", desk)), GrantSources.Standing);
 
-        await HandledAsync(await AssignedAsync(Snapshot(item, "Open", WorkItemAssignee.Unit("desk")), null, Start));
+        await HandledAsync(await AssignedAsync(Snapshot(item, "Open", WorkItemAssignee.Unit(desk)), null, Start));
+        (await ListAsync(user, includeClosed: true, extra: $"&unitId={desk}&unitIds={desk}")).Total.ShouldBe(0);
+
         await HandledAsync(await AssignedAsync(Snapshot(item, "Open", WorkItemAssignee.Role("content.author")), null, Start.AddMinutes(1)));
-
         (await ListAsync(user, includeClosed: true)).Total.ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task Unit_items_are_listed_for_the_units_current_members_only_and_a_removed_member_loses_them()
+    {
+        await EnsureMembersTableAsync();
+        var (member, other, outsider) = (NewUser(), NewUser(), NewUser());
+        var (desk, elsewhere) = ("desk-" + Guid.NewGuid().ToString("n"), "other-" + Guid.NewGuid().ToString("n"));
+        await JoinAsync(desk, member);
+        await JoinAsync(elsewhere, other);
+        await JoinAsync("everyone", outsider); // a unit no item has: the fixture answers it anyway
+        await using var live = await ConnectAsync(member);
+        var item = new WorkItemRef(Module, "order", Guid.NewGuid().ToString("n"));
+
+        await AssignedAsync(Snapshot(item, "Open", WorkItemAssignee.Unit(desk)), null, Start);
+
+        (await live.NextAsync()).ShouldContain(item.ToString());
+        var list = await WaitForAsync(member, l => l.Items.Count == 1);
+        list.Items[0].Assignee.ShouldBe(WorkItemAssignee.Unit(desk));
+        list.Items[0].TypeTitles!["en"].ShouldBe("Order");
+        list.Items[0].StateTitles!["ar"].ShouldBe("في الانتظار");
+        list.Units.Single().UnitId.ShouldBe(desk);
+        list.Units.Single().Titles!["en"].ShouldBe("Unit " + desk);
+        (await ListAsync(other, includeClosed: true)).Total.ShouldBe(0);
+        var none = await ListAsync(outsider, includeClosed: true);
+        none.Total.ShouldBe(0);
+        none.Units.ShouldBeEmpty();
+
+        // The unit's next change reaches the member too; closed items are left out like any other.
+        await StateAsync(Snapshot(item, "Done", WorkItemAssignee.Unit(desk)), "Open", Start.AddMinutes(1));
+        (await live.NextAsync()).ShouldContain(item.ToString());
+        await WaitForAsync(member, l => l.Total == 0);
+        (await ListAsync(member, includeClosed: true)).Total.ShouldBe(1);
+
+        // Removed from the unit: the next read has nothing, and Organization's event tells the page to read.
+        await infrastructure.ExecuteAsync($"DELETE FROM evt_publisher.unit_members WHERE user_id = '{member}'");
+        await PublishAsync(Envelope("org.membership-changed.v1", new { subject = member, removed = true }, "membership:1", Start, "organization"));
+        (await live.NextAsync()).ShouldBe("{}");
+        (await ListAsync(member, includeClosed: true)).Total.ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task An_item_that_leaves_a_unit_tells_its_members_and_those_of_the_new_one()
+    {
+        await EnsureMembersTableAsync();
+        var (before, after) = (NewUser(), NewUser());
+        var (from, to) = ("from-" + Guid.NewGuid().ToString("n"), "to-" + Guid.NewGuid().ToString("n"));
+        await JoinAsync(from, before);
+        await JoinAsync(to, after);
+        await using var first = await ConnectAsync(before);
+        await using var second = await ConnectAsync(after);
+        var item = new WorkItemRef(Module, "order", Guid.NewGuid().ToString("n"));
+
+        await AssignedAsync(Snapshot(item, "Open", WorkItemAssignee.Unit(from)), null, Start);
+        (await first.NextAsync()).ShouldContain(item.ToString());
+
+        await AssignedAsync(Snapshot(item, "Open", WorkItemAssignee.Unit(to)), WorkItemAssignee.Unit(from), Start.AddMinutes(1));
+        (await first.NextAsync()).ShouldContain(item.ToString());
+        (await second.NextAsync()).ShouldContain(item.ToString());
+        (await ListAsync(before, includeClosed: true)).Total.ShouldBe(0);
+        (await ListAsync(after, includeClosed: true)).Total.ShouldBe(1);
     }
 
     [Fact]
@@ -220,6 +285,12 @@ public sealed class MyWorkTests(EventsInfrastructure infrastructure) : IAsyncLif
     }
 
     // ---------------------------------------------------------------- helpers
+
+    private Task EnsureMembersTableAsync() => infrastructure.ExecuteAsync(
+        "CREATE TABLE IF NOT EXISTS evt_publisher.unit_members (unit_id text NOT NULL, user_id text NOT NULL)");
+
+    private Task JoinAsync(string unit, string user) =>
+        infrastructure.ExecuteAsync($"INSERT INTO evt_publisher.unit_members VALUES ('{unit}', '{user}')");
 
     private static string NewUser() => "user-" + Guid.NewGuid().ToString("n");
 
@@ -345,8 +416,12 @@ public sealed class MyWorkTests(EventsInfrastructure infrastructure) : IAsyncLif
     }
 
     // The API's shape as a client reads it.
-    private sealed record MyWork(List<Listed> Items, int Total, List<string> ShiftIds);
+    private sealed record MyWork(List<Listed> Items, int Total, List<string> ShiftIds, List<MemberUnit> Units);
 
     private sealed record Listed(WorkItemRef Item, string Title, string State, bool Closed, WorkItemAssignee Assignee, DateTimeOffset? DueAt,
-        string? UnitId, string? Page, DateTimeOffset ChangedAt);
+        string? UnitId, string? Page, DateTimeOffset ChangedAt)
+    {
+        public Dictionary<string, string>? TypeTitles { get; init; }
+        public Dictionary<string, string>? StateTitles { get; init; }
+    }
 }
