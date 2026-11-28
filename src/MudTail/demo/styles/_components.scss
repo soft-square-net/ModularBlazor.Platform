@@ -303,3 +303,26 @@
   border-radius: 8px;
   :is(figure, aside, p) { margin: 0; padding: 12px; border-radius: 6px; min-block-size: 64px; }
 }
+
+// Windows page
+.cp-win__row { display: flex; flex-wrap: wrap; gap: 8px; }
+.cp-win__status { margin-block-start: 12px; font-size: 0.875rem; color: var(--mud-palette-text-secondary); }
+.cp-win__slot {
+  margin-block-start: 12px;
+  min-block-size: 44px;
+  padding: 6px;
+  border: 1px dashed var(--mud-palette-lines-inputs);
+  border-radius: var(--mud-default-borderradius, 4px);
+}
+.cp-win__field { display: flex; flex-direction: column; gap: 6px; margin-block-start: 12px; font-size: 0.875rem; }
+.cp-win__textarea {
+  font: inherit;
+  padding: 8px;
+  color: var(--mud-palette-text-primary);
+  background: var(--mud-palette-surface);
+  border: 1px solid var(--mud-palette-lines-inputs);
+  border-radius: var(--mud-default-borderradius, 4px);
+}
+.cp-win__editor { flex: 1; min-block-size: 0; padding: 8px; display: flex; flex-direction: column; }
+.mud-window__body > .mud-monaco-diff { flex: 1; border: 0; border-radius: 0; }
+.cp-monaco--diff { block-size: 360px; }

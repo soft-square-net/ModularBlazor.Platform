@@ -21,7 +21,8 @@ public interface IModuleDialogs
     /// <summary>
     /// Shows the dialog and completes when it closes: with its data when it called <see cref="IDialogReference.Close"/>,
     /// canceled when it was dismissed (its ✕, Escape, the overlay, <see cref="IDialogReference.Cancel"/>, navigation away
-    /// from the page, or <paramref name="cancellationToken"/>).
+    /// from the page, or <paramref name="cancellationToken"/>). With <see cref="DialogOptions.Window"/> it opens as a
+    /// non-modal window instead and completes the same way when the window closes.
     /// </summary>
     /// <exception cref="ModuleDialogException">
     /// No module in the user's catalog provides <paramref name="dialogId"/>, or its module could not be loaded.
@@ -47,6 +48,10 @@ public interface IModuleDialogs
 }
 
 /// <summary>How the host shows a dialog. Unset values come from the dialog's <see cref="ClientDialogAttribute"/>.</summary>
+/// <remarks>
+/// A dialog is modal unless the caller asks for a window (<see cref="Window"/>), or the dialog's attribute says it is
+/// best shown as one (<see cref="ClientDialogAttribute.Window"/>) and the caller did not say otherwise.
+/// </remarks>
 public sealed record DialogOptions
 {
     /// <summary>The title bar's text.</summary>
@@ -58,8 +63,82 @@ public sealed record DialogOptions
     /// <summary>Whether clicking outside the dialog cancels it. Default true.</summary>
     public bool? CloseOnOverlayClick { get; init; }
 
-    /// <summary>Whether Escape cancels it. Default true.</summary>
+    /// <summary>
+    /// Whether Escape cancels it. Default true for a dialog; for a window, false unless set here (Escape belongs to the
+    /// window's content: an editor, a menu).
+    /// </summary>
     public bool? CloseOnEscape { get; init; }
+
+    /// <summary>
+    /// Set to show the dialog as a non-modal MudTail window: it can be moved, resized, minimised to the taskbar and
+    /// maximised, several can be open at once, and the page stays usable. Null (the default) keeps the dialog's own
+    /// choice (<see cref="ClientDialogAttribute.Window"/>), which is a modal dialog unless it says otherwise; use
+    /// <see cref="WindowOptions.Modal"/> to force a modal dialog. <see cref="IModuleDialogs.ShowAsync"/> still completes
+    /// when the window closes; a caller that does not need the result need not await it.
+    /// <code>await Dialogs.ShowAsync("Module.DynamicFields/preview", p, new() { Window = new() { Width = "900px" } });</code>
+    /// </summary>
+    public WindowOptions? Window { get; init; }
+
+    /// <summary>
+    /// The options the host shows a dialog with: the caller's, then the dialog's attribute, then the defaults
+    /// (520px wide; a dialog closes on Escape and on the overlay; a window 640 × 480, closing on Escape only when asked).
+    /// </summary>
+    public static DialogOptions Resolve(DialogOptions? caller, ClientDialogAttribute? info)
+    {
+        var window = caller?.Window switch
+        {
+            { IsModal: true } => null,
+            { } asked => asked,
+            null when info?.Window == true => new WindowOptions(),
+            _ => null,
+        };
+        if (window is not null)
+        {
+            window = window with
+            {
+                Width = window.Width ?? info?.WindowWidth ?? "640px",
+                Height = window.Height ?? info?.WindowHeight ?? "480px",
+            };
+        }
+
+        return new DialogOptions
+        {
+            Title = caller?.Title ?? info?.Title,
+            MaxWidth = caller?.MaxWidth ?? info?.MaxWidth ?? "520px",
+            CloseOnOverlayClick = caller?.CloseOnOverlayClick ?? true,
+            CloseOnEscape = caller?.CloseOnEscape ?? window is null,
+            Window = window,
+        };
+    }
+}
+
+/// <summary>How a dialog shown as a window (<see cref="DialogOptions.Window"/>) looks and behaves.</summary>
+public sealed record WindowOptions
+{
+    /// <summary>The window's width, a CSS length in px, %, vw or vh ("640px" by default, or the dialog's own).</summary>
+    public string? Width { get; init; }
+
+    /// <summary>The window's height ("480px" by default, or the dialog's own).</summary>
+    public string? Height { get; init; }
+
+    /// <summary>Whether it can be resized from its edges. Default true.</summary>
+    public bool Resizable { get; init; } = true;
+
+    /// <summary>Whether it opens maximised.</summary>
+    public bool Maximized { get; init; }
+
+    /// <summary>
+    /// Whether it stays open when the user navigates to another page. Default false: like a dialog, navigation cancels
+    /// it, since the page that asked for it is gone. Set it for windows that stand on their own (a file browser, an
+    /// editor that saves itself); the caller's task still completes when the window closes.
+    /// </summary>
+    public bool StayOpenOnNavigation { get; init; }
+
+    /// <summary>A modal dialog after all, even when the dialog's attribute prefers a window. See <see cref="Modal"/>.</summary>
+    public bool IsModal { get; private init; }
+
+    /// <summary>Pass as <see cref="DialogOptions.Window"/> to show a dialog whose attribute prefers a window as a modal dialog.</summary>
+    public static WindowOptions Modal { get; } = new() { IsModal = true };
 }
 
 /// <summary>How a dialog ended, and the data it returned.</summary>
@@ -114,6 +193,18 @@ public sealed class ClientDialogAttribute(string id) : Attribute
 
     /// <summary>Default maximum width, a CSS length.</summary>
     public string? MaxWidth { get; set; }
+
+    /// <summary>
+    /// Whether the dialog is best shown as a non-modal window (a preview, a file browser, an editor): callers that pass
+    /// no <see cref="DialogOptions.Window"/> get one. Default false: a modal dialog.
+    /// </summary>
+    public bool Window { get; set; }
+
+    /// <summary>The window's default width when shown as one, a CSS length (e.g. "900px").</summary>
+    public string? WindowWidth { get; set; }
+
+    /// <summary>The window's default height when shown as one, a CSS length (e.g. "70vh").</summary>
+    public string? WindowHeight { get; set; }
 
     /// <summary>
     /// What the dialog provides, so callers find it by capability rather than by id

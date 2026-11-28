@@ -7,6 +7,8 @@
   "Access denied": "تم رفض الوصول",
   "Your account does not have access to this module.": "لا يملك حسابك صلاحية الوصول إلى هذه الوحدة.",
   "This dialog failed: {0}": "تعذّر عرض هذا الحوار: {0}",
+  "Minimise": "تصغير",
+  "Maximise": "تكبير",
   "Loading panel…": "جارٍ تحميل اللوحة…",
   "This panel is not available.": "هذه اللوحة غير متاحة.",
   "This panel failed: {0}": "تعذّر عرض هذه اللوحة: {0}",

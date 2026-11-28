@@ -17,7 +17,9 @@ src/                  the library (everything published)
                       details panes, six views, selection, rename, drag and drop) and its parts: MudFileView,
                       MudCommandBar, MudAddressBar, MudContextMenu, and the pure model (sorting, selection, history)
   designer/           MudCanvas: the Content Designer's design surface (geometry.js = the pure gesture rules)
-  monaco/             MudMonaco: the self-hosted Monaco editor (runtime.js = Monaco's modules, languages.js = pure parts)
+  monaco/             MudMonaco: the self-hosted Monaco editor (runtime.js = Monaco's modules, languages.js = pure parts),
+                      MudMonacoDiff (its diff editor) and lineDiff.js (the fallback diff)
+  windows/            The window manager: non-modal windows, the taskbar (model.js = the pure parts)
   locales/            message packs for MudTail's own UI (ar.js: Arabic)
   styles/             SCSS sources (mudtail.scss entry) and the Tailwind preset (tailwind.css)
 demo/                 the showcase; it uses the library only through `mudtail`
@@ -634,6 +636,29 @@ await editor.ready;   // true: Monaco runs; false: the textarea stayed
 - **Blazor.** `create('monaco', host, options, dotNetRef)` raises `OnMudEvent("change" | "language" | "ready", …)`.
   The handle has `getValue`, `setValue`, `setLanguage`, `setReadOnly`, `setSchema`, `getProblems`, `format`, `focus`
   and `dispose`.
+
+### Diff editor (MudMonacoDiff, pack `monaco`)
+
+Monaco's diff editor, in the same chunk and theme: side by side or inline, a toolbar (view switch, previous / next
+change, count), labels over the panes, and a plain unified diff until Monaco runs (and for good when it can't).
+The panes are always left-to-right: Monaco has limited RTL support, so the diff is for JSON and raw text.
+
+```js
+const diff = new MudMonacoDiff({ original, modified, language: 'json', originalLabel: 'v3', modifiedLabel: 'v4' });
+host.appendChild(diff.getElement());
+diff.setInline(true); diff.next(); diff.getChanges();
+```
+
+From Blazor, `create('monacoDiff', host, options, dotNetRef)` raises `OnMudEvent("ready" | "change" | "diff", …)`;
+`MudTailDiffEditor` (ModularBlazor.Abstractions) wraps it.
+
+### Windows (core)
+
+`openWindow(options)` opens a non-modal window: drag, resize, minimise to the taskbar, maximise, a stacking order,
+the keyboard (arrows / Shift+arrows on the title bar, Alt+F6), screen reader roles, RTL mirroring. `MudDialog` stays
+the modal dialog. `getWindowManager().attach(frame, options)` adopts a frame the caller rendered, which is how Blazor's
+`ModuleDialogHost` shows module dialogs as windows (`attachWindow` in the Blazor build); `trapFocus(el)` keeps Tab in a
+modal dialog. See the demo's Windows page.
 
 ### Style tokens (pack `editorial`)
 

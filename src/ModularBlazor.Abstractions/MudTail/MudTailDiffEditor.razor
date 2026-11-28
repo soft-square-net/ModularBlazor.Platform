@@ -1,0 +1,171 @@
+@namespace soft.square.net.ModularBlazor.Abstractions.MudTail
+@using System.Text.Json
+@using Microsoft.AspNetCore.Components.Web
+@using Microsoft.JSInterop
+@implements IAsyncDisposable
+@inject MudTailRuntime MudTail
+
+@*
+  Two versions of a text compared: Monaco's diff editor, side by side or inline, loaded on first use (a plain unified
+  diff shows until then, and for good when Monaco can't load). Rendered by MudTail's runtime from UI.MudTail
+  (moduleHost.get('UI.MudTail').create('monacoDiff', ...)), in the MudTail theme, light and dark.
+
+  <MudTailDiffEditor Original="@v3Json" Modified="@v4Json" Language="json"
+                     OriginalLabel="Version 3" ModifiedLabel="Version 4" Height="420px" />
+
+  Monaco has limited right-to-left support (no bidirectional caret or selection): the panes are always left-to-right,
+  in Arabic pages too, so this is for JSON and raw text. A structured, localised diff is the caller's own view, with
+  this as its "Raw" tab. The toolbar (view switch, previous / next change, change count) is localised and mirrors.
+*@
+
+<div @ref="_host" class="mud-tail-diff" style="block-size:@Height"></div>
+@if (_unavailable)
+{
+  <p class="mud-typography mud-typography-body2" style="color: var(--mud-palette-error)">
+    The diff needs MudTail from the UI.MudTail module, which is not active. Check the module catalog and the browser console.
+  </p>
+}
+
+@code {
+  /// <summary>The older text (always read-only).</summary>
+  [Parameter] public string? Original { get; set; }
+
+  /// <summary>The newer text.</summary>
+  [Parameter] public string? Modified { get; set; }
+
+  /// <summary>json, html, css, scss, javascript, typescript, markdown, xml, yaml, csharp, razor, sql, plaintext.</summary>
+  [Parameter] public string Language { get; set; } = "plaintext";
+
+  /// <summary>True: one column with the removed and added lines; false (default): side by side.</summary>
+  [Parameter] public bool Inline { get; set; }
+
+  /// <summary>Whether the modified side can be edited too (raises <see cref="OnChange"/>). Default true: read-only.</summary>
+  [Parameter] public bool ReadOnly { get; set; } = true;
+
+  /// <summary>The label over the original side, e.g. "Version 3". Default "Original" (localised by MudTail).</summary>
+  [Parameter] public string? OriginalLabel { get; set; }
+
+  /// <summary>The label over the modified side. Default "Modified".</summary>
+  [Parameter] public string? ModifiedLabel { get; set; }
+
+  /// <summary>Whether to show the toolbar (view switch, previous / next change, count). Default true.</summary>
+  [Parameter] public bool Toolbar { get; set; } = true;
+
+  /// <summary>The editor's height, a CSS length. Default "360px"; "100%" fills a sized parent (a window's body).</summary>
+  [Parameter] public string Height { get; set; } = "360px";
+
+  /// <summary>The accessible name of the whole diff. Default "Compare changes" (localised by MudTail).</summary>
+  [Parameter] public string? AriaLabel { get; set; }
+
+  /// <summary>The modified side was edited (only when <see cref="ReadOnly"/> is false), after typing stops.</summary>
+  [Parameter] public EventCallback<string> OnChange { get; set; }
+
+  /// <summary>The diff was computed: how many changed ranges there are.</summary>
+  [Parameter] public EventCallback<int> OnDiff { get; set; }
+
+  private ElementReference _host;
+  private IJSObjectReference? _diff;
+  private DotNetObjectReference<MudTailDiffEditor>? _self;
+  private bool _unavailable;
+  private (string? Original, string? Modified, string Language, bool Inline, bool ReadOnly, string? OriginalLabel, string? ModifiedLabel) _sent;
+
+  /// <summary>Whether Monaco runs (false: the plain fallback, or not created yet).</summary>
+  public bool IsMonaco { get; private set; }
+
+  /// <summary>The modified text as it is now (with the user's edits when it is editable).</summary>
+  public async Task<string> GetModifiedAsync()
+    => _diff is not null ? await _diff.InvokeAsync<string>("getModified") : Modified ?? "";
+
+  /// <summary>Jumps to the next / previous change.</summary>
+  public async Task NextAsync() { if (_diff is not null) await _diff.InvokeVoidAsync("next"); }
+
+  public async Task PreviousAsync() { if (_diff is not null) await _diff.InvokeVoidAsync("previous"); }
+
+  protected override async Task OnAfterRenderAsync(bool firstRender)
+  {
+    if (firstRender)
+    {
+      var runtime = await MudTail.GetAsync();
+      if (runtime is null)
+      {
+        _unavailable = true;
+        StateHasChanged();
+        return;
+      }
+
+      _self = DotNetObjectReference.Create(this);
+      _sent = Current();
+      var options = new Dictionary<string, object?>
+      {
+        ["original"] = Original ?? "",
+        ["modified"] = Modified ?? "",
+        ["language"] = Language,
+        ["inline"] = Inline,
+        ["readOnly"] = ReadOnly,
+        ["toolbar"] = Toolbar,
+      };
+      if (OriginalLabel is not null) options["originalLabel"] = OriginalLabel;
+      if (ModifiedLabel is not null) options["modifiedLabel"] = ModifiedLabel;
+      if (AriaLabel is not null) options["ariaLabel"] = AriaLabel;
+      _diff = await runtime.InvokeAsync<IJSObjectReference>("create", "monacoDiff", _host, options, _self);
+    }
+
+    await PushChangesAsync();
+  }
+
+  private (string?, string?, string, bool, bool, string?, string?) Current()
+    => (Original, Modified, Language, Inline, ReadOnly, OriginalLabel, ModifiedLabel);
+
+  /// <summary>Parameters the parent changed since the last render go to the editor (only what changed).</summary>
+  private async Task PushChangesAsync()
+  {
+    if (_diff is null) return;
+    var now = Current();
+    var sent = _sent;
+    if (now == sent) return;
+    _sent = now;
+    try
+    {
+      if (now.Item1 != sent.Original || now.Item2 != sent.Modified)
+        await _diff.InvokeVoidAsync("setTexts", now.Item1 ?? "", now.Item2 ?? "");
+      if (now.Item3 != sent.Language) await _diff.InvokeVoidAsync("setLanguage", now.Item3);
+      if (now.Item4 != sent.Inline) await _diff.InvokeVoidAsync("setInline", now.Item4);
+      if (now.Item5 != sent.ReadOnly) await _diff.InvokeVoidAsync("setReadOnly", now.Item5);
+      if (now.Item6 != sent.OriginalLabel || now.Item7 != sent.ModifiedLabel)
+        await _diff.InvokeVoidAsync("setLabels", now.Item6, now.Item7);
+    }
+    catch (JSDisconnectedException) { }
+  }
+
+  [JSInvokable]
+  public async Task OnMudEvent(string name, JsonElement payload)
+  {
+    switch (name)
+    {
+      case "ready":
+        IsMonaco = payload.ValueKind == JsonValueKind.True;
+        break;
+      case "change" when payload.ValueKind == JsonValueKind.String:
+        await OnChange.InvokeAsync(payload.GetString() ?? "");
+        break;
+      case "diff" when payload.ValueKind == JsonValueKind.Array:
+        await OnDiff.InvokeAsync(payload.GetArrayLength());
+        break;
+    }
+  }
+
+  public async ValueTask DisposeAsync()
+  {
+    try
+    {
+      if (_diff is not null)
+      {
+        await _diff.InvokeVoidAsync("dispose");
+        await _diff.DisposeAsync();
+      }
+    }
+    catch (JSDisconnectedException) { }
+    catch (JSException) { /* the runtime may already have disposed every handle */ }
+    _self?.Dispose();
+  }
+}

@@ -68,6 +68,8 @@ export { getIconSvg, registerIcons, unregisterIcons, hasIcon } from './core/icon
 // Components
 export { createMudButton } from './components/MudButton.js';
 export { MudDialog } from './components/MudDialog.js';
+// Windows: non-modal, draggable, resizable, minimise / maximise, a taskbar; trapFocus for modal dialogs
+export { openWindow, getWindowManager, trapFocus, MudWindow, MudWindowManager } from './windows/MudWindowManager.js';
 export { MudDrawer } from './components/MudDrawer.js';
 export { MudTabs } from './components/MudTabs.js';
 export { MudAccordion } from './components/MudAccordion.js';

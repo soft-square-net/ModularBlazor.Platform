@@ -111,6 +111,41 @@ types; it reads the result into a record of its own.
 
 A dialog may open another one: they stack, the newest on top, and only the top one takes clicks.
 
+## Open it as a window
+
+A dialog is modal unless the caller asks for a **window**: a non-modal MudTail window the user can drag, resize,
+minimise to the taskbar and maximise, while the page and any other windows stay usable. It is opt-in, so every
+existing call still shows a modal dialog.
+
+```razor
+@code {
+  // A preview beside the form: the caller keeps working while it is open.
+  private Task PreviewAsync() => Dialogs.ShowAsync("Module.DynamicFields/preview", new { kind = "post.news" },
+      new DialogOptions { Window = new WindowOptions { Width = "900px", Height = "70vh" } });
+
+  // Not awaited: the window lives on its own, and survives navigation.
+  private void OpenFiles() => _ = Dialogs.ShowAsync("Module.Storage/file-browser", null,
+      new() { Window = new() { StayOpenOnNavigation = true } });
+}
+```
+
+| | |
+| --- | --- |
+| `DialogOptions.Window` | A `WindowOptions` shows a window; null (the default) keeps the dialog's own choice: modal, unless its `[ClientDialog(Window = true)]` prefers a window |
+| `WindowOptions.Width` / `Height` | CSS lengths in px, %, vw or vh (default `640px` × `480px`, or the dialog's `WindowWidth` / `WindowHeight`) |
+| `WindowOptions.Resizable` / `Maximized` | Default true / false |
+| `WindowOptions.StayOpenOnNavigation` | Default false: navigation cancels it, as for a dialog. Set it for a window that stands on its own |
+| `WindowOptions.Modal` | Forces a modal dialog when the dialog's attribute prefers a window |
+| `CloseOnEscape` | For a window, false unless set: Escape belongs to its content (an editor, a menu) |
+
+`ShowAsync` still completes when the window closes, with the result or canceled, so the same dialog component works
+both ways: it renders `mud-dialog-content` and `mud-dialog-actions`, which fill the window's body. A dialog that is best
+shown as a window says so: `[ClientDialog("Module.Storage/file-browser", Window = true, WindowWidth = "960px")]`.
+
+Many windows may be open at once, each in the taskbar; a modal dialog still opens above all of them. Windows never trap
+the focus; modal dialogs keep Tab inside. The keyboard, the screen reader roles and the RTL behaviour are MudTail's
+([Windows and diffs](/guides/mudtail-windows/)).
+
 ## Find a dialog by capability
 
 Some callers don't care which module provides a dialog, only what it does: "let the user pick an image" works with
@@ -176,4 +211,9 @@ change is still decided by its module's API, as for its pages.
   styles and scripts apply on another module's page.
 - `Components/ModuleDialogHost.razor`, rendered once in `App.razor` outside the Router, shows the open dialogs in
   MudTail's `mud-dialog-*` frame. Each dialog sits in an `ErrorBoundary`, so a failing dialog shows its error instead of
-  breaking the page. Focus moves into a dialog when it opens.
+  breaking the page. Focus moves into a dialog when it opens, and Tab stays inside it (MudTail's `trapFocus`).
+- Windows render in the same component, as `section.mud-window` frames with their own title bar (minimise, maximise,
+  close) and resize handles. On first render the host calls MudTail's `attachWindow(frame, options)` through
+  `MudTailRuntime`: the window manager adds dragging, resizing, the stacking order, the taskbar and the keyboard, and
+  sets only inline styles and `data-state` on the frame, so the markup stays Blazor's. Without UI.MudTail a window
+  still shows, centred, without dragging.

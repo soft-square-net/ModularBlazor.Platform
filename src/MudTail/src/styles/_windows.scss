@@ -1,0 +1,227 @@
+// MudTail windows (src/windows/MudWindowManager.js): non-modal frames over the page, and the taskbar.
+// Colours come from the palette tokens only, so the dark theme needs no rules of its own. Logical properties keep the
+// bar's buttons at the inline end and the taskbar's order mirrored in RTL.
+
+// A wrapper a host may render around its windows (Blazor's ModuleDialogHost): it creates no stacking context, so
+// the windows' own z-index decides their order against the page.
+.mud-window-layer { display: contents; }
+
+.mud-window {
+  position: fixed;
+  z-index: var(--mud-zindex-window, 1250);
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  inline-size: 640px;
+  block-size: 480px;
+  max-inline-size: 100%;
+  max-block-size: calc(100dvh - var(--mud-taskbar-height, 0px));
+  background: var(--mud-palette-surface);
+  color: var(--mud-palette-text-primary);
+  border: 1px solid var(--mud-palette-lines-default);
+  border-radius: var(--mud-default-borderradius, 4px);
+  box-shadow: 0 10px 30px -8px rgba(0, 0, 0, 0.28), 0 2px 6px rgba(0, 0, 0, 0.12);
+  overflow: hidden;
+  outline: none;
+  touch-action: none;
+
+  &[data-active="true"] {
+    border-color: rgba(var(--mud-palette-primary-rgb), 0.55);
+    box-shadow: 0 18px 44px -10px rgba(0, 0, 0, 0.38), 0 2px 8px rgba(0, 0, 0, 0.16);
+  }
+
+  // Before the window manager attached it (or without MudTail's script): centred, at its CSS size.
+  &:not([data-state]) { inset: 0; margin: auto; }
+
+  &[data-state="minimized"] { display: none; }
+
+  // Insets, not 100vw: the viewport units include the scrollbar, and in RTL an over-constrained box drops `left`.
+  &[data-state="maximized"] {
+    left: 0 !important;
+    right: 0 !important;
+    top: 0 !important;
+    bottom: var(--mud-taskbar-height, 0px) !important;
+    width: auto !important;
+    height: auto !important;
+    max-block-size: none;
+    border-radius: 0;
+    border-width: 0;
+    .mud-window__resize { display: none; }
+  }
+
+  &[data-resizable="false"] .mud-window__resize { display: none; }
+
+  &[data-dragging="true"], &[data-resizing="true"] {
+    user-select: none;
+    // An iframe or Monaco under the pointer must not swallow the gesture.
+    .mud-window__body { pointer-events: none; }
+  }
+
+  &[data-opening="true"] { animation: mud-window-in 160ms ease-out; }
+
+  @media (prefers-reduced-motion: reduce) {
+    &[data-opening="true"] { animation: none; }
+  }
+}
+
+@keyframes mud-window-in {
+  from { opacity: 0; transform: scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+
+.mud-window__bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  min-block-size: 40px;
+  padding-inline: 12px 4px;
+  border-block-end: 1px solid var(--mud-palette-lines-default);
+  background: var(--mud-palette-background);
+  cursor: move;
+  user-select: none;
+  touch-action: none;
+
+  .mud-window[data-active="true"] & { background: rgba(var(--mud-palette-primary-rgb), 0.08); }
+  .mud-window[data-state="maximized"] & { cursor: default; }
+
+  &:focus-visible {
+    outline: 2px solid var(--mud-palette-primary);
+    outline-offset: -2px;
+  }
+}
+
+.mud-window__title {
+  flex: 1;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.mud-window__actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-inline-start: auto;
+}
+
+.mud-window__action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 32px;
+  block-size: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--mud-default-borderradius, 4px);
+  background: transparent;
+  color: var(--mud-palette-text-secondary);
+  font: inherit;
+  cursor: pointer;
+
+  &:hover { background: rgba(var(--mud-palette-primary-rgb), 0.12); color: var(--mud-palette-text-primary); }
+  &:focus-visible { outline: 2px solid var(--mud-palette-primary); outline-offset: 1px; }
+  &[data-window-action="close"]:hover { background: var(--mud-palette-error); color: #fff; }
+
+  svg { pointer-events: none; }
+}
+
+// Blazor renders both icons of the maximise button; the state shows one.
+.mud-window__icon-restore { display: none; }
+.mud-window[data-state="maximized"] {
+  .mud-window__icon-maximize { display: none; }
+  .mud-window__icon-restore { display: inline-flex; }
+}
+
+.mud-window__body {
+  position: relative;
+  flex: 1;
+  min-block-size: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+
+  // A module dialog's body and buttons (mud-dialog-content / -actions) look the same in a window.
+  > .mud-dialog-content { flex: 1 1 auto; overflow: auto; }
+}
+
+// Edges and corners: thin invisible strips over the border.
+.mud-window__resize {
+  position: absolute;
+  z-index: 2;
+  touch-action: none;
+  &--n, &--s { inset-inline: 8px; block-size: 6px; cursor: ns-resize; }
+  &--e, &--w { inset-block: 8px; inline-size: 6px; cursor: ew-resize; }
+  &--n { top: 0; }
+  &--s { bottom: 0; }
+  &--e { right: 0; }
+  &--w { left: 0; }
+  &--ne, &--nw, &--se, &--sw { inline-size: 12px; block-size: 12px; }
+  &--ne { top: 0; right: 0; cursor: nesw-resize; }
+  &--sw { bottom: 0; left: 0; cursor: nesw-resize; }
+  &--nw { top: 0; left: 0; cursor: nwse-resize; }
+  &--se { bottom: 0; right: 0; cursor: nwse-resize; }
+}
+
+// ── taskbar ──
+
+.mud-taskbar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-inline-size: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+
+  &[hidden] { display: none; }
+}
+
+.mud-taskbar--floating {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: var(--mud-zindex-window, 1250);
+  block-size: 44px;
+  padding-inline: 8px;
+  background: var(--mud-palette-surface);
+  border-block-start: 1px solid var(--mud-palette-lines-default);
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.mud-taskbar__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  max-inline-size: 200px;
+  block-size: 32px;
+  padding-inline: 10px;
+  border: 1px solid transparent;
+  border-radius: var(--mud-default-borderradius, 4px);
+  background: transparent;
+  color: var(--mud-palette-text-primary);
+  font: inherit;
+  font-size: 0.8125rem;
+  cursor: pointer;
+
+  &:hover { background: rgba(var(--mud-palette-primary-rgb), 0.08); }
+  &:focus-visible { outline: 2px solid var(--mud-palette-primary); outline-offset: 1px; }
+
+  &[data-active="true"] {
+    background: rgba(var(--mud-palette-primary-rgb), 0.14);
+    border-color: rgba(var(--mud-palette-primary-rgb), 0.45);
+  }
+
+  // A minimised window: muted text and a dashed outline (not colour alone).
+  &[data-state="minimized"] {
+    color: var(--mud-palette-text-secondary);
+    border-style: dashed;
+    border-color: var(--mud-palette-lines-inputs);
+  }
+}
+
+.mud-taskbar__icon { display: inline-flex; color: var(--mud-palette-primary); }
+.mud-taskbar__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

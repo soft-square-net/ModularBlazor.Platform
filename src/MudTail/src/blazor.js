@@ -28,6 +28,9 @@ import {
   MudAccordion,
   MudDrawer,
   MudDialog,
+  openWindow,
+  getWindowManager,
+  trapFocus as libTrapFocus,
   MudDataTable,
   toPaginationFilter,
   setDirection,
@@ -473,6 +476,23 @@ const factories = {
     return new MudDrawer({ ...options, onOpen: () => emit('open'), onClose: () => emit('close') });
   },
 
+  /**
+   * A window MudTail builds (non-modal: drag, resize, minimise, maximise, taskbar). The body is options.html (a
+   * Blazor app renders its own frames instead: attachWindow). options: see openWindow; host is ignored.
+   * Events: OnMudEvent("close"), ("focus"), ("state", 'normal' | 'minimized' | 'maximized').
+   */
+  window(_host, options, emit) {
+    const { html, ...rest } = options;
+    const win = openWindow({
+      ...rest,
+      content: html ?? '',
+      onClose: () => { emit('close'); },
+      onFocus: () => emit('focus'),
+      onStateChange: (state) => emit('state', state),
+    });
+    return windowHandle(win);
+  },
+
   dialog(_host, options, emit) {
     // Actions coming from C# carry an id instead of a callback: { id, label, color, variant, keepOpen }.
     const actions = (options?.actions || []).map((a) => ({
@@ -750,7 +770,100 @@ const factories = {
       dispose: () => editor.dispose(),
     };
   },
+
+  /**
+   * A diff editor: Monaco's, side by side or inline, loaded on first use (a plain unified diff until then, and for
+   * good when Monaco fails). options: { original, modified, language?, inline?, readOnly? (default true),
+   * originalLabel?, modifiedLabel?, toolbar?, ignoreTrimWhitespace?, wordWrap?, ariaLabel?, debounce? }
+   * Events: OnMudEvent("ready", true | false); ("change", text) when the modified side is edited (readOnly: false);
+   *         ("diff", changes) once the diff is computed: [{ originalStart, originalEnd, modifiedStart, modifiedEnd }].
+   */
+  async monacoDiff(host, options, emit) {
+    const { MudMonacoDiff } = await load('monaco');
+    const diff = new MudMonacoDiff({
+      ...options,
+      onChange: (text) => emit('change', text),
+      onDiff: (changes) => emit('diff', changes),
+    });
+    mountInto(host, diff.getElement());
+    diff.ready.then((ok) => emit('ready', ok));
+    return {
+      getOriginal: () => diff.getOriginal(),
+      getModified: () => diff.getModified(),
+      setOriginal: (text) => diff.setOriginal(text),
+      setModified: (text) => diff.setModified(text),
+      setTexts: (original, modified) => diff.setTexts(original, modified),
+      setLanguage: (lang) => diff.setLanguage(lang),
+      setInline: (inline) => diff.setInline(!!inline),
+      setReadOnly: (readOnly) => diff.setReadOnly(!!readOnly),
+      setLabels: (original, modified) => diff.setLabels(original ?? null, modified ?? null),
+      getChanges: () => diff.getChanges(),
+      next: () => diff.next(),
+      previous: () => diff.previous(),
+      focus: () => diff.focus(),
+      isMonaco: () => !!diff.diff,
+      dispose: () => diff.dispose(),
+    };
+  },
 };
+
+// ───────────── windows ─────────────
+
+/** What .NET gets for a window: plain methods, no MudWindow internals. */
+function windowHandle(win) {
+  return {
+    focus: () => win.focus(),
+    minimize: () => win.minimize(),
+    maximize: () => win.maximize(),
+    restore: () => win.restore(),
+    toggleMaximize: () => win.toggleMaximize(),
+    setTitle: (title) => win.setTitle(title),
+    getState: () => win.getState(),
+    getRect: () => win.getRect(),
+    moveTo: (x, y) => win.moveTo(x, y),
+    resizeTo: (w, h) => win.resizeTo(w, h),
+    close: () => win.close(),
+    dispose: () => win.dispose(),
+  };
+}
+
+/**
+ * Adds window behaviour (drag, resize, minimise, maximise, focus order, taskbar, keyboard) to a frame Blazor rendered:
+ * section.mud-window with a [data-window-drag] bar, [data-window-title], [data-window-action] buttons and
+ * [data-window-resize] handles (see src/windows/MudWindowManager.js). Only inline styles and data-state /
+ * data-active are set on the frame; its children stay Blazor's.
+ * options: { id?, title, width?, height?, x?, y?, minWidth?, minHeight?, resizable?, minimizable?, maximizable?,
+ *            maximized?, closeOnEscape? }
+ * Events: OnMudEvent("close") from a [data-window-action="close"] button or Escape (closeOnEscape) — .NET then removes
+ * the frame and disposes the handle; ("focus"); ("state", 'normal' | 'minimized' | 'maximized').
+ */
+export function attachWindow(frame, options = {}, dotNetRef = null) {
+  const emit = emitter(dotNetRef);
+  const win = getWindowManager().attach(frame, {
+    ...(options || {}),
+    owned: false,
+    onClose: () => { emit('close'); },
+    onFocus: () => emit('focus'),
+    onStateChange: (state) => emit('state', state),
+  });
+  return track(windowHandle(win));
+}
+
+/** Shows the taskbar in a slot of the layout (an empty element it renders); null: back to the floating bar. */
+export function setWindowTaskbar(slot) {
+  getWindowManager().setTaskbar(slot ?? null);
+}
+
+/** The open windows, back to front: [{ id, title, state }]. */
+export function listWindows() {
+  return getWindowManager().list().map((w) => ({ id: w.id, title: w.getTitle(), state: w.getState() }));
+}
+
+/** Keeps Tab inside a modal dialog's frame (windows never trap the focus). Handle: dispose(). */
+export function trapFocus(element) {
+  const release = libTrapFocus(element);
+  return track({ dispose: release });
+}
 
 /** Puts a button (ElementReference) in or out of its busy state: spinner, disabled, aria-busy. */
 export function buttonLoading(button, loading = true) {
@@ -766,7 +879,7 @@ export function pageLoading(state = true) {
 
 /**
  * Creates a component and returns its handle.
- * @param {'button'|'autocomplete'|'tabs'|'accordion'|'drawer'|'dialog'|'dock'|'datatable'|'progress'|'progressCircular'|'spinner'|'loading'|'tree'|'statCard'|'imageEditor'|'explorer'|'canvas'|'monaco'} name
+ * @param {'button'|'autocomplete'|'tabs'|'accordion'|'drawer'|'dialog'|'dock'|'datatable'|'progress'|'progressCircular'|'spinner'|'loading'|'tree'|'statCard'|'imageEditor'|'explorer'|'canvas'|'monaco'|'monacoDiff'|'window'} name
  * @param {Element|null} host   Blazor ElementReference to render into (ignored for drawer/dialog)
  * @param {object} options      The component's options (see the component's constructor)
  * @param {object|null} dotNetRef DotNetObjectReference that receives OnMudEvent(name, payload)
