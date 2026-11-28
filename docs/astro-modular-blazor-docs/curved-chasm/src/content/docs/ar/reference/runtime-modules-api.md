@@ -68,7 +68,8 @@ sidebar:
 
 | الوحدة | نقاط النهاية | الصلاحية |
 | --- | --- | --- |
-| `identity` | `GET /api/identity/me` (دون دخول؛ ومع صلاحيات المستدعي حين يكون مسجلا)، و`/users`، و`/users/{userName}` | مسجل الدخول |
+| `identity` | `GET /api/identity/me` (دون دخول؛ ومع صلاحيات المستدعي حين يكون مسجلا) | لا شيء |
+| `identity` | `POST /api/identity/users/names` (أسماء العرض لأعضاء المستأجر؛ انظر [أسماء المستخدمين](/ar/backend/user-names/)) | مسجل الدخول، وعضو نشط في المستأجر |
 | `identity` | `GET /api/identity/permissions` (الفهرس)، و`GET`/`POST /api/identity/grants`، و`DELETE /api/identity/grants/{id}` | `access.grants.manage` |
 | `tenancy` | `GET /api/tenancy/tenants`، و`/tenants/{id}`، و`/current` | مسجل الدخول |
 | `tenancy` | `POST /api/tenancy/tenants`، و`PATCH /api/tenancy/tenants/{id}`، و`POST /api/tenancy/tenants/{id}/activate`، و`/suspend`، و`/provision` | `platform.tenants.manage` |

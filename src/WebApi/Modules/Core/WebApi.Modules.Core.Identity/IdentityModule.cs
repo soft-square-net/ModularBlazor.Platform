@@ -5,7 +5,6 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Options;
 using soft.square.net.WebApi.Contracts;
 using soft.square.net.WebApi.Contracts.Security;
 using soft.square.net.WebApi.Contracts.Tenancy;
@@ -13,58 +12,19 @@ using soft.square.net.WebApi.Contracts.Tenancy;
 namespace soft.square.net.WebApi.Modules.Core.Identity;
 
 /// <summary>
-/// Core module "identity" (ships with every WebApi release). First slice: who is calling (<c>/me</c>) and a user
-/// directory held in the module's settings. Persistence (a users table, migrations) comes with the modules schema.
+/// Core module "identity" (ships with every WebApi release): who is calling (<c>/me</c>), the permission catalog, grant
+/// admin and tenant members' display names. It keeps no users: accounts live in the identity service.
 /// </summary>
 public sealed class IdentityModule : IRuntimeModule
 {
     public ModuleManifest Manifest { get; } = new("identity", "Identity", "1.2.0", "identity")
     {
-        Description = "Core module: the current principal with its permissions, the permission catalog, grant admin and tenant members' display names.",
-        DefaultSettings = new Dictionary<string, string?>
-        {
-            ["Identity:Users:0:UserName"] = "admin",
-            ["Identity:Users:0:DisplayName"] = "Administrator",
-            ["Identity:Users:0:Email"] = "admin@example.test",
-            ["Identity:Users:0:Roles:0"] = "admin",
-            ["Identity:Users:1:UserName"] = "editor",
-            ["Identity:Users:1:DisplayName"] = "Editor",
-            ["Identity:Users:1:Email"] = "editor@example.test",
-            ["Identity:Users:1:Roles:0"] = "editor"
-        }
+        Description = "Core module: the current principal with its permissions, the permission catalog, grant admin and tenant members' display names."
     };
 
     public void ConfigureServices(IServiceCollection services, IConfiguration settings)
     {
-        services.Configure<IdentityModuleOptions>(settings.GetSection("Identity"));
-        services.AddSingleton<UserDirectory>();
     }
-}
-
-public sealed class IdentityModuleOptions
-{
-    public List<UserAccount> Users { get; set; } = [];
-}
-
-public sealed class UserAccount
-{
-    public string UserName { get; set; } = "";
-    public string? DisplayName { get; set; }
-    public string? Email { get; set; }
-    public List<string> Roles { get; set; } = [];
-}
-
-/// <summary>Module singleton over the configured users; a settings change reloads the module with the new list.</summary>
-public sealed class UserDirectory(IOptions<IdentityModuleOptions> options)
-{
-    private readonly Dictionary<string, UserAccount> _users = options.Value.Users
-        .Where(u => !string.IsNullOrWhiteSpace(u.UserName))
-        .GroupBy(u => u.UserName, StringComparer.OrdinalIgnoreCase)
-        .ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
-
-    public IReadOnlyCollection<UserAccount> All => _users.Values;
-
-    public UserAccount? Find(string userName) => _users.GetValueOrDefault(userName);
 }
 
 public sealed record CurrentPrincipal(bool IsAuthenticated, string? UserId, string? Name, string? Tenant, string? AuthenticationType,
@@ -97,12 +57,6 @@ public sealed class IdentityEndpoints : ICarterModule
         platform.MapGet("/permissions", (IPermissionCatalog catalog, CancellationToken ct) => catalog.ListAsync(ct))
             .RequirePermission(PlatformPermissions.GrantsManage)
             .WithSummary("The permission catalog: the platform's permissions and those declared by every installed module.");
-
-        // Legacy directory from the module's settings; accounts move to the identity service (see the auth design).
-        platform.MapGet("/users", (UserDirectory users) => users.All);
-
-        platform.MapGet("/users/{userName}", (string userName, UserDirectory users) =>
-            users.Find(userName) is { } user ? Results.Ok(user) : Results.NotFound());
 
         // Display names of the request's tenant members (tenant required), for pages that hold user ids.
         app.MapPost("/users/names", async (UserNamesRequest request, IUserNames names, CancellationToken ct) =>

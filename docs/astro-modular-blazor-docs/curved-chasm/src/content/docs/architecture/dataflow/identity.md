@@ -8,7 +8,7 @@ sidebar:
 Identity has two parts:
 
 - **`identity`**, a core module in every pool, served at `/api/identity`. It answers who the caller is, lists
-  permissions and users, and manages grants.
+  permissions, names tenant members and manages grants. It keeps no users.
 - **The identity service** (`src/WebApi/Identity/WebApi.Identity.Server`), its own process. It is the OpenIddict
   server, with the accounts, tenant memberships and client applications.
 
@@ -21,7 +21,7 @@ flowchart LR
   subgraph Module["identity core module"]
     direction TB
     M1("2.1 /me"):::core
-    M2("2.2 /permissions, /users"):::core
+    M2("2.2 /permissions, /users/names"):::core
     M4("2.3 /grants"):::core
   end
 
@@ -58,7 +58,7 @@ flowchart LR
 | F1 | authorization code + PKCE, refresh | → access token (JWT: sub, tenant, roles), id token, refresh token |
 | F2 | `client_credentials` (`elsa-workflows`, connector, identity-admin clients) | → service access token |
 | F3 | `GET /api/identity/me` (anonymous allowed) | → `CurrentPrincipal(IsAuthenticated, UserId, Name, TenantId, AuthType, Permissions, ClaimItem[])` |
-| F4 | `GET /api/identity/permissions`, `/users`, `/users/{userName}` | → `PermissionDefinition[]`, users |
+| F4 | `GET /api/identity/permissions`; `POST /api/identity/users/names` | → the permission catalog; `UserNamesRequest` (ids) → `UserDisplayName[]` (id, display name) |
 | F5 | `GET/POST /api/identity/grants`, `DELETE grants/{id}` (`access.grants.manage`) | `NewGrant` → `AccessGrant` |
 | F6 | `GET/POST members`, `{userId}/suspend`, `activate`, `DELETE`, `PUT /` | `InviteMember` (email, role, displayName) → members |
 | F7 | `/api/service/tenants/{t}/members`, `sessions`, `/api/service/platform/tenants`, `accounts`, `applications`, `scopes` | `InviteMember`, `UpdateMember`, `TenantPolicyInput`, `AccountRolesInput`, `ApplicationInput` → members, sessions, accounts, applications |

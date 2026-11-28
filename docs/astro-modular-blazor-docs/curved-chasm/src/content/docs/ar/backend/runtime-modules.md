@@ -43,7 +43,7 @@ sidebar:
 
 | الوحدة | المشروع (`Modules/Core/`) | المسارات |
 | --- | --- | --- |
-| `identity` 1.2.0 | `WebApi.Modules.Core.Identity` | `GET /api/identity/me` (مع الصلاحيات)، و`/users`، و`/users/{userName}`، و`POST /users/names`؛ وإدارة المنح `GET`/`POST /grants` و`DELETE /grants/{id}`؛ و`GET /permissions` (فهرس الصلاحيات). انظر [المصادقة: التنفيذ](/ar/backend/auth-implementation/) |
+| `identity` 1.2.0 | `WebApi.Modules.Core.Identity` | `GET /api/identity/me` (مع الصلاحيات)، و`POST /users/names`؛ وإدارة المنح `GET`/`POST /grants` و`DELETE /grants/{id}`؛ و`GET /permissions` (فهرس الصلاحيات). انظر [المصادقة: التنفيذ](/ar/backend/auth-implementation/) |
 | `tenancy` 2.2.0 | `WebApi.Modules.Core.Tenancy` | `GET /api/tenancy/tenants`، و`/tenants/{id}`، و`/current`؛ و`POST /tenants` (يجهز قاعدة البيانات)، و`PATCH /tenants/{id}` (إعادة التسمية، والمضيفون، والتعليق)، و`POST /tenants/{id}/activate` و`/suspend` و`/provision` (إصلاح)؛ والاشتراكات (`GET /subscriptions` تقرير، و`/tenants/{id}/subscriptions` إضافة وتمديد وإلغاء؛ للعلم فقط). انظر [المستأجرون وبياناتهم](/ar/backend/tenancy-data/) |
 | `client-modules` 1.0.0 | `WebApi.Modules.Core.ClientModules` | كتالوج وحدات عميل Blazor: ‏`GET /api/client-modules/manifest`، والملفات، والرفع، والتثبيت، والإعدادات، والإصدارات. انظر [عميل Blazor لـ WebApi](/ar/guides/blazor-webapi-client/) |
 | `menus` 1.0.0 | `WebApi.Modules.Core.Menus` | تغييرات المسؤولين على القوائم، للمنصة ولكل مستأجر: ‏`GET /api/menus` (لأي أحد، مع ETag)، و`GET`/`PUT /api/menus/admin` (‏`menus.manage` في المستأجر، أو `platform.modules.manage`). انظر [القوائم](/ar/guides/menus/) |

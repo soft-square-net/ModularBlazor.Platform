@@ -90,7 +90,7 @@ unloadable and upgradeable.
 
 | Module | Project (`src/WebApi/Modules/Core/`) | Routes |
 |---|---|---|
-| `identity` | `WebApi.Modules.Core.Identity` | `GET /api/identity/me`, `/users`, `/users/{userName}` (users from the module's settings); `POST /users/names` ([User names](#user-names)) |
+| `identity` | `WebApi.Modules.Core.Identity` | `GET /api/identity/me`; `POST /users/names` ([User names](#user-names)); [grants and the permission catalog](#authentication-and-authorization) |
 | `mywork` | `WebApi.Modules.Core.MyWork` | `GET /api/my-work` ([My work](#my-work-modulescorewebapimodulescoremywork)) |
 | `tenancy` | `WebApi.Modules.Core.Tenancy` | `GET /api/tenancy/tenants`, `/tenants/{id}`, `/current`; `POST /tenants` (provisions the tenant's database), `PATCH /tenants/{id}` (rename, hosts, suspend). See [Multi-tenancy](#multi-tenancy). |
 
