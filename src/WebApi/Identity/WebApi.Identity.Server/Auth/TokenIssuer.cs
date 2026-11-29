@@ -26,6 +26,14 @@ public static class IdentityClaims
     public const string AdminScope = "identity.admin";
     /// <summary>This service as a resource server: the audience of <see cref="AdminScope"/> tokens.</summary>
     public const string IdentityAudience = "modular-identity";
+    /// <summary>
+    /// The scope of Elsa Studio's run viewer (client <c>elsa-viewer</c> only). Its tokens are issued for
+    /// <see cref="ElsaViewerAudience"/> alone: the WebApi accepts them on Elsa's own API only (and the Elsa module lets
+    /// them read a run and nothing else), and this service's APIs refuse them.
+    /// </summary>
+    public const string ElsaViewScope = "elsa.view";
+    /// <summary>Keep in step with the WebApi host's <c>RestrictedAudiences</c>.</summary>
+    public const string ElsaViewerAudience = "modular-elsa-viewer";
     /// <summary>Platform roles; tenant roles are memberships and never go into the token.</summary>
     public const string PlatformAdmin = "platform-admin";
     public static readonly string[] PlatformRoles = [PlatformAdmin];
@@ -81,8 +89,9 @@ public sealed class TokenIssuer(IdentityDb db, UserManager<ApplicationUser> user
     /// The identity for an access/identity token: sub, tenant, role (platform roles only), name, email, amr.
     /// Never permissions, presses, categories or shifts.
     /// </summary>
+    /// <param name="viewer">The client is Elsa's run viewer: whatever scopes it asked for, its token is the viewer's.</param>
     public async Task<ClaimsIdentity> CreateIdentityAsync(ApplicationUser user, string? tenantId, IReadOnlyCollection<string> amr,
-        IEnumerable<string> scopes, CancellationToken ct)
+        IEnumerable<string> scopes, CancellationToken ct, bool viewer = false)
     {
         var identity = new ClaimsIdentity(
             authenticationType: TokenValidationParameters.DefaultAuthenticationType,
@@ -105,10 +114,14 @@ public sealed class TokenIssuer(IdentityDb db, UserManager<ApplicationUser> user
         identity.AddClaim(new Claim(IdentityClaims.Amr, JsonSerializer.Serialize(amr), JsonClaimValueTypes.JsonArray));
 
         identity.SetScopes(scopes);
-        identity.SetResources(IdentityClaims.Audience);
+        identity.SetResources(ResourceOf(identity.GetScopes(), viewer));
         identity.SetDestinations(GetDestinations);
         return identity;
     }
+
+    /// <summary>The one audience of a user's access token: never the WebApi's and the viewer's together.</summary>
+    public static string ResourceOf(IReadOnlyCollection<string> scopes, bool viewer) =>
+        viewer || scopes.Contains(IdentityClaims.ElsaViewScope) ? IdentityClaims.ElsaViewerAudience : IdentityClaims.Audience;
 
     public static IReadOnlyCollection<string> ReadAmr(ClaimsPrincipal principal)
     {

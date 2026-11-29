@@ -1,5 +1,6 @@
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
+using soft.square.net.WebApi.Contracts.Decisions;
 using soft.square.net.WebApi.Contracts.Security;
 using soft.square.net.WebApi.Contracts.Units;
 using soft.square.net.WebApi.Contracts.WorkItems;
@@ -9,7 +10,8 @@ namespace soft.square.net.WebApi.Modules.Core.MyWork;
 /// <param name="Item">The item: <c>{"module":…,"type":…,"id":…}</c>.</param>
 /// <param name="State">The owning module's state name.</param>
 /// <param name="Closed">The owner declares the state closed.</param>
-/// <param name="Assignee">The caller, a shift the caller is checked in to, or a unit the caller is a member of.</param>
+/// <param name="Assignee">The caller, a shift the caller is checked in to, a unit the caller is a member of, or (for a
+/// decision task) a shift role the caller holds in the item's unit.</param>
 /// <param name="Page">The item's page in the client app (relative), or null when its module declares none.</param>
 /// <param name="ChangedAt">When the last change the list knows of happened.</param>
 public sealed record MyWorkItem(
@@ -48,7 +50,10 @@ public sealed class MyWorkQuery(MyWorkDb db, IGrantStore grants, IUnitMembership
 
     public async Task<MyWorkList> ListAsync(string userId, bool includeClosed, int skip, int take, CancellationToken ct)
     {
-        var shifts = await ShiftsOfAsync(userId, ct);
+        var now = clock.GetUtcNow();
+        var held = (await grants.ListAsync(userId, null, ct)).Where(g => g.UserId == userId && g.IsActiveAt(now)).ToArray();
+        var shifts = ShiftsOf(held);
+        var roles = ShiftRolesOf(held);
         var types = (await catalog.ListAsync(ct))
             .SelectMany(m => m.Types.Select(t => (m.ModuleId, Definition: t)))
             .ToDictionary(x => (x.ModuleId, x.Definition.Type), x => x.Definition);
@@ -56,12 +61,16 @@ public sealed class MyWorkQuery(MyWorkDb db, IGrantStore grants, IUnitMembership
         var user = nameof(WorkItemAssigneeKind.User).ToLowerInvariant();
         var shift = nameof(WorkItemAssigneeKind.Shift).ToLowerInvariant();
         var unit = nameof(WorkItemAssigneeKind.Unit).ToLowerInvariant();
+        var role = nameof(WorkItemAssigneeKind.Role).ToLowerInvariant();
         var units = await UnitsOfAsync(userId, unit, ct);
         var unitIds = units.Select(u => u.UnitId).ToArray();
         var query = db.Items.AsNoTracking().Where(e => e.RemovedAt == null
             && ((e.AssigneeKind == user && e.AssigneeId == userId)
                 || (e.AssigneeKind == shift && shifts.Contains(e.AssigneeId!))
-                || (e.AssigneeKind == unit && unitIds.Contains(e.AssigneeId!))));
+                || (e.AssigneeKind == unit && unitIds.Contains(e.AssigneeId!))
+                // A decision task for a shift role: only for those holding that role on a running shift of its unit now.
+                || (e.AssigneeKind == role && e.Type == DecisionTasks.WorkItemType && e.UnitId != null
+                    && roles.Contains(e.UnitId + RoleSeparator + e.AssigneeId))));
         if (!includeClosed)
             foreach (var ((module, type), definition) in types)
                 if (definition.ClosedStates.Count > 0)
@@ -104,20 +113,31 @@ public sealed class MyWorkQuery(MyWorkDb db, IGrantStore grants, IUnitMembership
     }
 
     /// <summary>
-    /// The shifts the user works now, from their own grants in the host: Shifts writes a grant with the source
+    /// The shifts the user works now, from their own active grants in the host: Shifts writes a grant with the source
     /// <c>shift:{id}</c> for each checked-in member, valid from check-in to check-out. So a member whose shift role gives
     /// no permission has no grant, and the shift's items are not theirs here.
     /// </summary>
-    private async Task<string[]> ShiftsOfAsync(string userId, CancellationToken ct)
+    private static string[] ShiftsOf(IEnumerable<AccessGrant> active)
     {
         var prefix = GrantSources.Shift("");
-        var now = clock.GetUtcNow();
-        return (await grants.ListAsync(userId, null, ct))
-            .Where(g => g.UserId == userId && g.IsActiveAt(now)
-                && g.Source.Length > prefix.Length && g.Source.StartsWith(prefix, StringComparison.Ordinal))
+        return active.Where(DecisionAccess.IsShiftGrant)
             .Select(g => g.Source[prefix.Length..])
             .Distinct(StringComparer.Ordinal)
             .Order(StringComparer.Ordinal)
+            .ToArray();
+    }
+
+    private const string RoleSeparator = "|";
+
+    /// <summary>"{unit}|{permission}" for each thing the user's running shifts grant them in a unit.</summary>
+    private static string[] ShiftRolesOf(IEnumerable<AccessGrant> active)
+    {
+        const string prefix = DecisionAccess.UnitScopeKind + ":";
+        return active.Where(g => DecisionAccess.IsShiftGrant(g) && g.Scope.StartsWith(prefix, StringComparison.Ordinal))
+            .Select(g => (Unit: g.Scope[prefix.Length..], g.Permission))
+            .Where(g => !g.Unit.Contains(RoleSeparator) && !g.Permission.Contains(RoleSeparator))
+            .Select(g => g.Unit + RoleSeparator + g.Permission)
+            .Distinct(StringComparer.Ordinal)
             .ToArray();
     }
 

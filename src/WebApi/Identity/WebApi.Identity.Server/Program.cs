@@ -76,7 +76,8 @@ builder.Services.AddOpenIddict()
          .AllowClientCredentialsFlow()
          .AllowRefreshTokenFlow();
 
-        o.RegisterScopes(Scopes.OpenId, Scopes.Profile, Scopes.Email, Scopes.OfflineAccess, IdentityClaims.ApiScope, IdentityClaims.AdminScope);
+        o.RegisterScopes(Scopes.OpenId, Scopes.Profile, Scopes.Email, Scopes.OfflineAccess, IdentityClaims.ApiScope, IdentityClaims.AdminScope,
+            IdentityClaims.ElsaViewScope);
         o.RegisterClaims(Claims.Subject, Claims.Name, Claims.Email, Claims.Role, IdentityClaims.Tenant, IdentityClaims.Amr);
 
         o.SetAccessTokenLifetime(options.AccessTokenLifetime)

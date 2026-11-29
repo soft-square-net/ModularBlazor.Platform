@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using soft.square.net.WebApi.Contracts.Decisions;
 using soft.square.net.WebApi.Contracts.Messaging;
 using soft.square.net.WebApi.Contracts.WorkItems;
 
@@ -23,6 +24,8 @@ public sealed class WorkItemProjector(MyWorkDb db, MyWorkLive live, ILogger<Work
         if (!added && !IsNewer(row, at, item.Sequence, removal: false)) return;
 
         var before = AssigneeOf(row);
+        var beforeUnit = row.UnitId;
+        var beforeState = added || row.RemovedAt is not null ? null : row.State;
         var (kind, assigneeId) = Stored(item);
         row.Title = Cut(string.IsNullOrWhiteSpace(item.Title) ? item.Ref.Id : item.Title, WorkItemEntry.MaxTitle); // Oracle: "" is NULL
         row.State = Cut(string.IsNullOrWhiteSpace(item.State) ? "-" : item.State, WorkItemEntry.MaxState);
@@ -35,7 +38,13 @@ public sealed class WorkItemProjector(MyWorkDb db, MyWorkLive live, ILogger<Work
         row.RemovedAt = null;
         row.Revision++;
 
-        await live.ItemChangedAsync(item.Ref, [before, previousAssignee, AssigneeOf(row)], ct);
+        var after = AssigneeOf(row);
+        // The event does not say which unit the previous assignee had: the one held here, else the item's.
+        await live.ItemChangedAsync(item.Ref, [(before, beforeUnit), (previousAssignee, beforeUnit ?? row.UnitId), (after, row.UnitId)], ct);
+        // Told once, when an open decision task becomes someone's, not on every later event of it.
+        if (item.Ref.Type == DecisionTasks.WorkItemType && row.State == DecisionTasks.OpenState &&
+            (beforeState != DecisionTasks.OpenState || before != after || beforeUnit != row.UnitId))
+            await live.DecisionRequestedAsync(item.Ref, row.Title, after, row.UnitId, ct);
     }
 
     public async Task RemoveAsync(IntegrationEnvelope envelope, WorkItemRemoved? removed, CancellationToken ct)
@@ -55,7 +64,7 @@ public sealed class WorkItemProjector(MyWorkDb db, MyWorkLive live, ILogger<Work
         row.RemovedAt = at;
         row.Revision++;
 
-        await live.ItemChangedAsync(removed.Ref, [before], ct);
+        await live.ItemChangedAsync(removed.Ref, [(before, row.UnitId)], ct);
     }
 
     private static bool IsNewer(WorkItemEntry row, DateTimeOffset at, long? sequence, bool removal)
