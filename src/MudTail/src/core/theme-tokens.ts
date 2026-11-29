@@ -25,8 +25,8 @@ export const PALETTE_PRESETS: Record<string, PalettePreset> = {
     tertiary: '#1ec8a5',
     surface: '#ffffff',
     background: '#f8fafc',
-    darkSurface: '#1e1e2d',
-    darkBackground: '#12121e',
+    darkSurface: '#30302e',
+    darkBackground: '#262624',
     accent: '#7950f2',
   },
   materialBlue: {
@@ -479,8 +479,8 @@ export function createCustomPalette(
     tertiary: cleanTertiary,
     surface: '#ffffff',
     background: '#f8fafc',
-    darkSurface: '#1e1e2d',
-    darkBackground: '#12121e',
+    darkSurface: '#30302e',
+    darkBackground: '#262624',
     accent: cleanSecondary,
   };
 }
