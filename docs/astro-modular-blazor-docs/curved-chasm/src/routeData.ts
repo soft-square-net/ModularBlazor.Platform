@@ -33,7 +33,18 @@ export const onRequest = defineRouteMiddleware((context) => {
 		});
 		return repo;
 	});
+
+	// The class pages are English only (src/integrations/class-docs-ar-redirects.mjs): on Arabic pages, link straight
+	// to the English page rather than to its redirect. The tree's Arabic overview is kept.
+	if (prefix) retarget(tree.entries, root, `/${TREE}/`);
 });
+
+function retarget(entries: Entry[], from: string, to: string) {
+	for (const entry of entries) {
+		if (entry.type === 'group') retarget(entry.entries, from, to);
+		else if (entry.href.startsWith(from) && entry.href !== from) entry.href = to + entry.href.slice(from.length);
+	}
+}
 
 /** The path segment (0 = repository, 1 = project) shared by the links in a group. */
 function segment(group: Entry, root: string, index: number): string | undefined {

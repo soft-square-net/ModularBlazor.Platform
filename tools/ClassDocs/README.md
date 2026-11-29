@@ -54,6 +54,8 @@ Keep the Roslyn packages at the version the installed .NET SDK ships (`sdk/<vers
 
 The site's `src/routeData.ts` trims that sidebar group on each page to the current repository and project, so the class tree does not repeat in full in every page's HTML.
 
+The class pages are English only. Starlight still renders an Arabic fallback copy of each one. After the build, `src/integrations/class-docs-ar-redirects.mjs` replaces every copy under `/ar/classes/` with a small redirect to the English page; the Arabic overview `/ar/classes/` is kept. That roughly halves the site's size. On Arabic pages, `routeData.ts` also points the tree's links straight at the English pages.
+
 Analyse one repository at a time if you like. The others keep their committed index, but their **Used by** lists only pick up the new repository's references the next time they are regenerated.
 
 ## Adding a repository
