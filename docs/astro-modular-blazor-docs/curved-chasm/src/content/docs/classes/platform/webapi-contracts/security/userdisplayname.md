@@ -22,10 +22,13 @@ _No other code units._
 
 ## Used by
 
+- [`ActionTests`](/classes/module-readers/webapi-modules-readers-integrationtests/root/actiontests/)
 - [`IdentityEndpoints`](/classes/platform/webapi-modules-core-identity/root/identityendpoints/)
 - [`IdentityServiceUserNamesTests`](/classes/platform/webapi-tests/security/identityserviceusernamestests/)
 - [`IdentityServiceUserNames`](/classes/platform/webapi/security/identityserviceusernames/)
 - [`IUserNames`](/classes/platform/webapi-contracts/security/iusernames/)
+- [`Lab`](/classes/module-readers/webapi-modules-readers-integrationtests/root/lab/)
+- [`SendBreakingHandler`](/classes/module-readers/webapi-modules-readers-usecases/breaking/sendbreakinghandler/)
 
 ## Source code
 
@@ -57,7 +60,7 @@ public sealed record UserDisplayName(string UserId, string DisplayName);
 **Purpose.** A person's name as others in the tenant see it. Nothing else about them.
 
 **Uses:** _none_  
-**Used by:** [`IdentityServiceUserNamesTests.It_asks_the_callers_tenant_with_the_callers_own_token()`](/classes/platform/webapi-tests/security/identityserviceusernamestests/#m-it-asks-the-callers-tenant-with-the-callers-own-token), [`IdentityServiceUserNamesTests.Only_the_ids_asked_for_come_back_and_nothing_but_the_name()`](/classes/platform/webapi-tests/security/identityserviceusernamestests/#m-only-the-ids-asked-for-come-back-and-nothing-but-the-name)
+**Used by:** [`ActionTests.An_address_or_an_id_is_never_sent_as_a_name(string)`](/classes/module-readers/webapi-modules-readers-integrationtests/root/actiontests/#m-an-address-or-an-id-is-never-sent-as-a-name-string), [`IdentityServiceUserNamesTests.It_asks_the_callers_tenant_with_the_callers_own_token()`](/classes/platform/webapi-tests/security/identityserviceusernamestests/#m-it-asks-the-callers-tenant-with-the-callers-own-token), [`IdentityServiceUserNamesTests.Only_the_ids_asked_for_come_back_and_nothing_but_the_name()`](/classes/platform/webapi-tests/security/identityserviceusernamestests/#m-only-the-ids-asked-for-come-back-and-nothing-but-the-name), [`Lab.Lab()`](/classes/module-readers/webapi-modules-readers-integrationtests/root/lab/#m-lab)
 
 **Source:** [UserNames.cs, line 4](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Security/UserNames.cs#L4) · [class source](#source-code)
 
@@ -72,7 +75,7 @@ public sealed record UserDisplayName(string UserId, string DisplayName);
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`IdentityServiceUserNames.ResolveAsync(IReadOnlyCollection<string>, CancellationToken)`](/classes/platform/webapi/security/identityserviceusernames/#m-resolveasync-ireadonlycollection-string-cancellationtoken)
+**Used by:** [`IdentityServiceUserNames.ResolveAsync(IReadOnlyCollection<string>, CancellationToken)`](/classes/platform/webapi/security/identityserviceusernames/#m-resolveasync-ireadonlycollection-string-cancellationtoken), [`SendBreakingHandler.NameAsync(string, CancellationToken)`](/classes/module-readers/webapi-modules-readers-usecases/breaking/sendbreakinghandler/#m-nameasync-string-cancellationtoken)
 
 **Source:** [UserNames.cs, line 4](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Security/UserNames.cs#L4) · [class source](#source-code)
 
@@ -85,7 +88,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`IdentityServiceUserNames.ResolveAsync(IReadOnlyCollection<string>, CancellationToken)`](/classes/platform/webapi/security/identityserviceusernames/#m-resolveasync-ireadonlycollection-string-cancellationtoken)
+**Used by:** [`IdentityServiceUserNames.ResolveAsync(IReadOnlyCollection<string>, CancellationToken)`](/classes/platform/webapi/security/identityserviceusernames/#m-resolveasync-ireadonlycollection-string-cancellationtoken), [`SendBreakingHandler.NameAsync(string, CancellationToken)`](/classes/module-readers/webapi-modules-readers-usecases/breaking/sendbreakinghandler/#m-nameasync-string-cancellationtoken)
 
 **Source:** [UserNames.cs, line 4](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Security/UserNames.cs#L4) · [class source](#source-code)
 

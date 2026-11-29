@@ -25,6 +25,8 @@ Every permission known to the platform: the platform's own and those declared by
 - [`DevGrantSeeder`](/classes/platform/webapi/security/devgrantseeder/)
 - [`IdentityEndpoints`](/classes/platform/webapi-modules-core-identity/root/identityendpoints/)
 - [`PermissionCatalog`](/classes/platform/webapi/security/permissioncatalog/)
+- [`RoleDefinitionHandlersHandle`](/classes/module-shifts/webapi-modules-shifts-unittests/usecases-roles/roledefinitionhandlershandle/)
+- [`RolePermissions`](/classes/module-shifts/webapi-modules-shifts-usecases/roles/rolepermissions/)
 - [`SecurityHostExtensions`](/classes/platform/webapi/security/securityhostextensions/)
 
 ## Source code
@@ -58,7 +60,7 @@ public interface IPermissionCatalog
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`ModulePermissionSet`](/classes/platform/webapi-contracts/security/modulepermissionset/), `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
-**Used by:** [`DevGrantSeeder.EnsureAsync(string, string, string, List<DevGrant>, IPermissionCatalog, IGrantStore, CancellationToken)`](/classes/platform/webapi/security/devgrantseeder/#m-ensureasync-string-string-string-list-devgrant-ipermissioncatalog-igrantstore-cancellationtoken), [`IdentityEndpoints.AddRoutes(IEndpointRouteBuilder)`](/classes/platform/webapi-modules-core-identity/root/identityendpoints/#m-addroutes-iendpointroutebuilder)
+**Used by:** [`DevGrantSeeder.EnsureAsync(string, string, string, List<DevGrant>, IPermissionCatalog, IGrantStore, CancellationToken)`](/classes/platform/webapi/security/devgrantseeder/#m-ensureasync-string-string-string-list-devgrant-ipermissioncatalog-igrantstore-cancellationtoken), [`IdentityEndpoints.AddRoutes(IEndpointRouteBuilder)`](/classes/platform/webapi-modules-core-identity/root/identityendpoints/#m-addroutes-iendpointroutebuilder), [`RoleDefinitionHandlersHandle.RoleDefinitionHandlersHandle()`](/classes/module-shifts/webapi-modules-shifts-unittests/usecases-roles/roledefinitionhandlershandle/#m-roledefinitionhandlershandle), [`RolePermissions.CheckAsync(IEnumerable<string>, CancellationToken)`](/classes/module-shifts/webapi-modules-shifts-usecases/roles/rolepermissions/#m-checkasync-ienumerable-string-cancellationtoken)
 
 **Source:** [Security.cs, line 185](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Security/Security.cs#L185) · [class source](#source-code)
 

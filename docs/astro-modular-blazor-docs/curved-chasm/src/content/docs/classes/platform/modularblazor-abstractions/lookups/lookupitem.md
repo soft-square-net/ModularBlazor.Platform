@@ -24,13 +24,21 @@ This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it 
 
 - [`ContentCategorySourceTests`](/classes/module-organization/module-organization-tests/root/contentcategorysourcetests/)
 - [`ContentCategorySource`](/classes/module-organization/module-organization/model/contentcategorysource/)
+- [`ContentEditorForm`](/classes/module-dynamicfields/module-dynamicfields/dialogs/contenteditorform/)
+- [`ContentEditorState.ValueState`](/classes/module-dynamicfields/module-dynamicfields/dialogs/contenteditorstate-valuestate/)
+- [`ContentEditorState`](/classes/module-dynamicfields/module-dynamicfields/dialogs/contenteditorstate/)
+- [`FormFields`](/classes/module-newsroom/module-newsroom/components/formfields/)
+- [`FormValues.FieldValue`](/classes/module-newsroom/module-newsroom/model/formvalues-fieldvalue/)
+- [`FormValues`](/classes/module-newsroom/module-newsroom/model/formvalues/)
 - [`ILookupService`](/classes/platform/modularblazor-abstractions/lookups/ilookupservice/)
 - [`LookupAutocomplete`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/)
+- [`LookupBindingEditor`](/classes/module-dynamicfields/module-dynamicfields/builder/lookupbindingeditor/)
 - [`LookupCascade.Level`](/classes/platform/modularblazor-abstractions/lookups/lookupcascade-level/)
 - [`LookupCascade`](/classes/platform/modularblazor-abstractions/lookups/lookupcascade/)
 - [`LookupPage`](/classes/platform/modularblazor-abstractions/lookups/lookuppage/)
 - [`LookupPicker`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/)
 - [`LookupService`](/classes/platform/modularblazor-blzwebclient/services/lookupservice/)
+- [`PageLogicTests`](/classes/module-newsroom/module-newsroom-tests/root/pagelogictests/)
 
 ## Source code
 
@@ -70,7 +78,7 @@ public sealed record LookupItem(string Key, string Text)
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`ContentCategorySourceTests.Item(int)`](/classes/module-organization/module-organization-tests/root/contentcategorysourcetests/#m-item-int)
+**Used by:** [`ContentCategorySourceTests.Item(int)`](/classes/module-organization/module-organization-tests/root/contentcategorysourcetests/#m-item-int), [`ContentEditorState.ValueState.ToItem(JsonElement)`](/classes/module-dynamicfields/module-dynamicfields/dialogs/contenteditorstate-valuestate/#m-toitem-jsonelement), [`FormValues.FieldValue.ToItem(JsonElement)`](/classes/module-newsroom/module-newsroom/model/formvalues-fieldvalue/#m-toitem-jsonelement), [`LookupBindingEditor.OnParametersSetAsync()`](/classes/module-dynamicfields/module-dynamicfields/builder/lookupbindingeditor/#m-onparameterssetasync), [`LookupBindingEditor`](/classes/module-dynamicfields/module-dynamicfields/builder/lookupbindingeditor/), [`PageLogicTests.Extra_tenant_fields_are_typed_and_an_unreadable_number_reaches_the_server_as_typed()`](/classes/module-newsroom/module-newsroom-tests/root/pagelogictests/#m-extra-tenant-fields-are-typed-and-an-unreadable-number-reaches-the-server-as-typed)
 
 **Source:** [Lookups.cs, line 7](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Lookups/Lookups.cs#L7) · [class source](#source-code)
 
@@ -111,7 +119,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** The stored value, as a string.
 
 **Uses:** _none_  
-**Used by:** [`ContentCategorySource.ToCategory(LookupItem)`](/classes/module-organization/module-organization/model/contentcategorysource/#m-tocategory-lookupitem), [`LookupAutocomplete.OnAfterRenderAsync(bool)`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/#m-onafterrenderasync-bool), [`LookupAutocomplete`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/), [`LookupCascade.OnParametersSetAsync()`](/classes/platform/modularblazor-abstractions/lookups/lookupcascade/#m-onparameterssetasync), [`LookupCascade.SelectAsync(int, LookupItem)`](/classes/platform/modularblazor-abstractions/lookups/lookupcascade/#m-selectasync-int-lookupitem), [`LookupCascade`](/classes/platform/modularblazor-abstractions/lookups/lookupcascade/), [`LookupPicker.AddFilterAsync()`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/#m-addfilterasync), [`LookupPicker.ToggleAsync(LookupItem)`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/#m-toggleasync-lookupitem), [`LookupPicker`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/)
+**Used by:** [`ContentCategorySource.ToCategory(LookupItem)`](/classes/module-organization/module-organization/model/contentcategorysource/#m-tocategory-lookupitem), [`ContentEditorForm.Pick(ValueState, IReadOnlyList<LookupItem>)`](/classes/module-dynamicfields/module-dynamicfields/dialogs/contenteditorform/#m-pick-valuestate-ireadonlylist-lookupitem), [`ContentEditorForm`](/classes/module-dynamicfields/module-dynamicfields/dialogs/contenteditorform/), [`ContentEditorState.ParentKey(ValueState)`](/classes/module-dynamicfields/module-dynamicfields/dialogs/contenteditorstate/#m-parentkey-valuestate), [`ContentEditorState.ValueState.Node(LookupItem)`](/classes/module-dynamicfields/module-dynamicfields/dialogs/contenteditorstate-valuestate/#m-node-lookupitem), [`FormFields.Pick(FieldValue, IReadOnlyList<LookupItem>)`](/classes/module-newsroom/module-newsroom/components/formfields/#m-pick-fieldvalue-ireadonlylist-lookupitem), [`FormFields`](/classes/module-newsroom/module-newsroom/components/formfields/), [`FormValues.FieldValue.Node(LookupItem)`](/classes/module-newsroom/module-newsroom/model/formvalues-fieldvalue/#m-node-lookupitem), [`FormValues.ParentKey(FieldValue)`](/classes/module-newsroom/module-newsroom/model/formvalues/#m-parentkey-fieldvalue), [`LookupAutocomplete.OnAfterRenderAsync(bool)`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/#m-onafterrenderasync-bool), [`LookupAutocomplete`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/), [`LookupBindingEditor.RootChanged(LookupItem)`](/classes/module-dynamicfields/module-dynamicfields/builder/lookupbindingeditor/#m-rootchanged-lookupitem), [`LookupBindingEditor`](/classes/module-dynamicfields/module-dynamicfields/builder/lookupbindingeditor/), [`LookupCascade.OnParametersSetAsync()`](/classes/platform/modularblazor-abstractions/lookups/lookupcascade/#m-onparameterssetasync), [`LookupCascade.SelectAsync(int, LookupItem)`](/classes/platform/modularblazor-abstractions/lookups/lookupcascade/#m-selectasync-int-lookupitem), [`LookupCascade`](/classes/platform/modularblazor-abstractions/lookups/lookupcascade/), [`LookupPicker.AddFilterAsync()`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/#m-addfilterasync), [`LookupPicker.ToggleAsync(LookupItem)`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/#m-toggleasync-lookupitem), [`LookupPicker`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/)
 
 **Source:** [Lookups.cs, line 7](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Lookups/Lookups.cs#L7) · [class source](#source-code)
 
@@ -137,7 +145,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`ContentCategorySource.ToCategory(LookupItem)`](/classes/module-organization/module-organization/model/contentcategorysource/#m-tocategory-lookupitem), [`LookupAutocomplete.OnAfterRenderAsync(bool)`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/#m-onafterrenderasync-bool), [`LookupAutocomplete`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/), [`LookupPicker.AddFilterAsync()`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/#m-addfilterasync), [`LookupPicker`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/)
+**Used by:** [`ContentCategorySource.ToCategory(LookupItem)`](/classes/module-organization/module-organization/model/contentcategorysource/#m-tocategory-lookupitem), [`ContentEditorState.ValueState.Node(LookupItem)`](/classes/module-dynamicfields/module-dynamicfields/dialogs/contenteditorstate-valuestate/#m-node-lookupitem), [`FormValues.FieldValue.Node(LookupItem)`](/classes/module-newsroom/module-newsroom/model/formvalues-fieldvalue/#m-node-lookupitem), [`LookupAutocomplete.OnAfterRenderAsync(bool)`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/#m-onafterrenderasync-bool), [`LookupAutocomplete`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/), [`LookupPicker.AddFilterAsync()`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/#m-addfilterasync), [`LookupPicker`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/)
 
 **Source:** [Lookups.cs, line 7](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Lookups/Lookups.cs#L7) · [class source](#source-code)
 

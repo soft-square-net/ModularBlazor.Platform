@@ -32,6 +32,7 @@ The module's live topic: `content:post:{id}`. A subscriber gets a small nudge wh
 - [`LivePostPublisher`](/classes/module-content/webapi-modules-content-usecases/live/livepostpublisher/)
 - [`PostFilingHandlers`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postfilinghandlers/)
 - [`PostLiveScopeResolver`](/classes/module-content/webapi-modules-content-usecases/live/postlivescoperesolver/)
+- [`WorkflowReaders`](/classes/module-content/webapi-modules-content-web/workflow/workflowreaders/)
 
 ## Source code
 
@@ -85,7 +86,7 @@ public static class PostLive
 **Purpose.** Who may subscribe: a holder of any one of these. Content has no single "read a post" permission, so they are the authors' (the studio's users) and every one that shows posts the caller neither owns nor works on ([`PostAccess.SeeingPermissions`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/#m-seeingpermissions): the shift manager, the Desk, standing editors, admins, the workflow). Others still get the changes by reading the feed (the studio polls when the hub refuses the topic).
 
 **Uses:** [`ContentPermissions.Author`](/classes/module-content/webapi-modules-content-usecases/root/contentpermissions/#m-author), [`ContentPermissions`](/classes/module-content/webapi-modules-content-usecases/root/contentpermissions/), [`PostAccess.SeeingPermissions`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/#m-seeingpermissions), [`PostAccess`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/)  
-**Used by:** [`PostLive.Topic`](/classes/module-content/webapi-modules-content-usecases/live/postlive/#m-topic)
+**Used by:** [`PostLive.Topic`](/classes/module-content/webapi-modules-content-usecases/live/postlive/#m-topic), [`WorkflowReaders.Permissions`](/classes/module-content/webapi-modules-content-web/workflow/workflowreaders/#m-permissions)
 
 **Source:** [PostLive.cs, line 32](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Live/PostLive.cs#L32) · [class source](#source-code)
 

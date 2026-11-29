@@ -10,7 +10,7 @@ description: "What the caller may do with a Post now (PostDetail.Actions): its s
 `record PostActions`
 
 **Implements:** `System.IEquatable<T>`  
-**Source:** [src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L40-L41)
+**Source:** [src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L42-L43)
 
 ## Purpose
 
@@ -28,12 +28,13 @@ _No other code units._
 - [`PostDetails`](/classes/module-content/webapi-modules-content-usecases/posts/postdetails/)
 - [`PostDetail`](/classes/module-content/webapi-modules-content-usecases/posts/postdetail/)
 - [`PostLiveVersion`](/classes/module-content/webapi-modules-content-unittests/core-postaggregate/postliveversion/)
+- [`RunOwnedPosts`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/runownedposts/)
 - [`WorkflowOwnsAssignment`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/workflowownsassignment/)
 
 ## Source code
 
 <details>
-<summary>Show the source code — <code>PostDetail.cs</code>, lines 40–41 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L40-L41">GitHub</a></summary>
+<summary>Show the source code — <code>PostDetail.cs</code>, lines 42–43 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L42-L43">GitHub</a></summary>
 
 ````csharp
 public sealed record PostActions(bool Accept, bool Assign, bool Return, bool SaveCategories, bool EditValues, bool Submit,
@@ -76,7 +77,7 @@ public sealed record PostActions(bool Accept, bool Assign, bool Return, bool Sav
 **Uses:** _none_  
 **Used by:** [`PostActionsAndShifts.Only(params string[])`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postactionsandshifts/#m-only-params-string), [`PostDetails.ActionsAsync(Post, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts/postdetails/#m-actionsasync-post-cancellationtoken)
 
-**Source:** [PostDetail.cs, lines 40–41](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L40-L41) · [class source](#source-code)
+**Source:** [PostDetail.cs, lines 42–43](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L42-L43) · [class source](#source-code)
 
 ## Properties
 
@@ -89,9 +90,9 @@ public sealed record PostActions(bool Accept, bool Assign, bool Return, bool Sav
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`PostActionsAndShifts.APostInReviewIsNotOfferedForAssignment()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postactionsandshifts/#m-apostinreviewisnotofferedforassignment)
+**Used by:** [`PostActionsAndShifts.APostInReviewIsNotOfferedForAssignment()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postactionsandshifts/#m-apostinreviewisnotofferedforassignment), [`PostDetails.ActionsAsync(Post, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts/postdetails/#m-actionsasync-post-cancellationtoken)
 
-**Source:** [PostDetail.cs, line 40](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L40) · [class source](#source-code)
+**Source:** [PostDetail.cs, line 42](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L42) · [class source](#source-code)
 
 <a id="m-addcontent"></a>
 
@@ -104,7 +105,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`PostActionsAndShifts.AnAuthorWhoMayEditThePostIsOfferedANewContent(bool)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postactionsandshifts/#m-anauthorwhomayeditthepostisofferedanewcontent-bool), [`PostActionsAndShifts.ANewContentNeedsTheEditAndTheAuthorRight(string, params string[])`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postactionsandshifts/#m-anewcontentneedstheeditandtheauthorright-string-params-string)
 
-**Source:** [PostDetail.cs, line 41](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L41) · [class source](#source-code)
+**Source:** [PostDetail.cs, line 43](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L43) · [class source](#source-code)
 
 <a id="m-approve"></a>
 
@@ -115,9 +116,9 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`PostActionsAndShifts.OnlyTheAssignedReviewerOnShiftIsOfferedTheApproval(string, bool, bool)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postactionsandshifts/#m-onlytheassignedrevieweronshiftisofferedtheapproval-string-bool-bool)
+**Used by:** [`PostActionsAndShifts.OnlyTheAssignedReviewerOnShiftIsOfferedTheApproval(string, bool, bool)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postactionsandshifts/#m-onlytheassignedrevieweronshiftisofferedtheapproval-string-bool-bool), [`PostDetails.ActionsAsync(Post, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts/postdetails/#m-actionsasync-post-cancellationtoken)
 
-**Source:** [PostDetail.cs, line 41](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L41) · [class source](#source-code)
+**Source:** [PostDetail.cs, line 43](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L43) · [class source](#source-code)
 
 <a id="m-assign"></a>
 
@@ -128,9 +129,9 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`PostActionsAndShifts.APostInReviewIsNotOfferedForAssignment()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postactionsandshifts/#m-apostinreviewisnotofferedforassignment)
+**Used by:** [`PostActionsAndShifts.APostInReviewIsNotOfferedForAssignment()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postactionsandshifts/#m-apostinreviewisnotofferedforassignment), [`PostDetails.ActionsAsync(Post, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts/postdetails/#m-actionsasync-post-cancellationtoken)
 
-**Source:** [PostDetail.cs, line 40](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L40) · [class source](#source-code)
+**Source:** [PostDetail.cs, line 42](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L42) · [class source](#source-code)
 
 <a id="m-editvalues"></a>
 
@@ -141,9 +142,9 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`PostActionsAndShifts.AnotherUsersDraftIsNotEditable()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postactionsandshifts/#m-anotherusersdraftisnoteditable), [`PostActionsAndShifts.TheOwnerEditsADraftAndASubmissionOnlyWithinTheWindow()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postactionsandshifts/#m-theownereditsadraftandasubmissiononlywithinthewindow)
+**Used by:** [`PostActionsAndShifts.AnotherUsersDraftIsNotEditable()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postactionsandshifts/#m-anotherusersdraftisnoteditable), [`PostActionsAndShifts.TheOwnerEditsADraftAndASubmissionOnlyWithinTheWindow()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postactionsandshifts/#m-theownereditsadraftandasubmissiononlywithinthewindow), [`RunOwnedPosts.ThePageOffersNoManualStepOfARunsPost()`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/runownedposts/#m-thepageoffersnomanualstepofarunspost)
 
-**Source:** [PostDetail.cs, line 40](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L40) · [class source](#source-code)
+**Source:** [PostDetail.cs, line 42](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L42) · [class source](#source-code)
 
 <a id="m-publish"></a>
 
@@ -154,9 +155,9 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`PostActionsAndShifts.AScheduledPostIsAlsoOfferedTheUnscheduling()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postactionsandshifts/#m-ascheduledpostisalsoofferedtheunscheduling), [`PostActionsAndShifts.TheReviewerOnTheDeskNeedsTheEditorRightToPublishButNotToUnschedule()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postactionsandshifts/#m-therevieweronthedeskneedstheeditorrighttopublishbutnottounschedule), [`PostLiveVersion.UnpublishingNeedsThePublishRightOnThePost()`](/classes/module-content/webapi-modules-content-unittests/core-postaggregate/postliveversion/#m-unpublishingneedsthepublishrightonthepost)
+**Used by:** [`PostActionsAndShifts.AScheduledPostIsAlsoOfferedTheUnscheduling()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postactionsandshifts/#m-ascheduledpostisalsoofferedtheunscheduling), [`PostActionsAndShifts.TheReviewerOnTheDeskNeedsTheEditorRightToPublishButNotToUnschedule()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postactionsandshifts/#m-therevieweronthedeskneedstheeditorrighttopublishbutnottounschedule), [`PostDetails.ActionsAsync(Post, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts/postdetails/#m-actionsasync-post-cancellationtoken), [`PostLiveVersion.UnpublishingNeedsThePublishRightOnThePost()`](/classes/module-content/webapi-modules-content-unittests/core-postaggregate/postliveversion/#m-unpublishingneedsthepublishrightonthepost)
 
-**Source:** [PostDetail.cs, line 41](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L41) · [class source](#source-code)
+**Source:** [PostDetail.cs, line 43](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L43) · [class source](#source-code)
 
 <a id="m-return"></a>
 
@@ -167,9 +168,9 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`WorkflowOwnsAssignment.OnTheAssignedReviewerMayReturnTheWorkflowsPost()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/workflowownsassignment/#m-ontheassignedreviewermayreturntheworkflowspost)
+**Used by:** [`PostDetails.ActionsAsync(Post, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts/postdetails/#m-actionsasync-post-cancellationtoken), [`WorkflowOwnsAssignment.OnTheAssignedReviewerMayReturnTheWorkflowsPost()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/workflowownsassignment/#m-ontheassignedreviewermayreturntheworkflowspost)
 
-**Source:** [PostDetail.cs, line 40](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L40) · [class source](#source-code)
+**Source:** [PostDetail.cs, line 42](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L42) · [class source](#source-code)
 
 <a id="m-savecategories"></a>
 
@@ -182,7 +183,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`PostActionsAndShifts.AnotherUsersDraftIsNotEditable()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postactionsandshifts/#m-anotherusersdraftisnoteditable), [`PostActionsAndShifts.TheOwnerEditsADraftAndASubmissionOnlyWithinTheWindow()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postactionsandshifts/#m-theownereditsadraftandasubmissiononlywithinthewindow)
 
-**Source:** [PostDetail.cs, line 40](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L40) · [class source](#source-code)
+**Source:** [PostDetail.cs, line 42](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L42) · [class source](#source-code)
 
 <a id="m-schedule"></a>
 
@@ -193,9 +194,9 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`PostActionsAndShifts.AScheduledPostIsAlsoOfferedTheUnscheduling()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postactionsandshifts/#m-ascheduledpostisalsoofferedtheunscheduling), [`PostActionsAndShifts.TheReviewerOnTheDeskNeedsTheEditorRightToPublishButNotToUnschedule()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postactionsandshifts/#m-therevieweronthedeskneedstheeditorrighttopublishbutnottounschedule)
+**Used by:** [`PostActionsAndShifts.AScheduledPostIsAlsoOfferedTheUnscheduling()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postactionsandshifts/#m-ascheduledpostisalsoofferedtheunscheduling), [`PostActionsAndShifts.TheReviewerOnTheDeskNeedsTheEditorRightToPublishButNotToUnschedule()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postactionsandshifts/#m-therevieweronthedeskneedstheeditorrighttopublishbutnottounschedule), [`PostDetails.ActionsAsync(Post, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts/postdetails/#m-actionsasync-post-cancellationtoken)
 
-**Source:** [PostDetail.cs, line 41](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L41) · [class source](#source-code)
+**Source:** [PostDetail.cs, line 43](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L43) · [class source](#source-code)
 
 <a id="m-submit"></a>
 
@@ -206,9 +207,9 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`PostActionsAndShifts.OnlyTheOwnerIsOfferedTheSubmission(string, bool)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postactionsandshifts/#m-onlytheownerisofferedthesubmission-string-bool)
+**Used by:** [`PostActionsAndShifts.OnlyTheOwnerIsOfferedTheSubmission(string, bool)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postactionsandshifts/#m-onlytheownerisofferedthesubmission-string-bool), [`PostDetails.ActionsAsync(Post, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts/postdetails/#m-actionsasync-post-cancellationtoken), [`RunOwnedPosts.ThePageOffersNoManualStepOfARunsPost()`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/runownedposts/#m-thepageoffersnomanualstepofarunspost)
 
-**Source:** [PostDetail.cs, line 40](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L40) · [class source](#source-code)
+**Source:** [PostDetail.cs, line 42](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L42) · [class source](#source-code)
 
 <a id="m-translate"></a>
 
@@ -221,7 +222,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [PostDetail.cs, line 41](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L41) · [class source](#source-code)
+**Source:** [PostDetail.cs, line 43](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L43) · [class source](#source-code)
 
 <a id="m-unpublish"></a>
 
@@ -234,7 +235,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`PostLiveVersion.UnpublishingNeedsThePublishRightOnThePost()`](/classes/module-content/webapi-modules-content-unittests/core-postaggregate/postliveversion/#m-unpublishingneedsthepublishrightonthepost)
 
-**Source:** [PostDetail.cs, line 41](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L41) · [class source](#source-code)
+**Source:** [PostDetail.cs, line 43](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L43) · [class source](#source-code)
 
 <a id="m-unschedule"></a>
 
@@ -245,7 +246,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`PostActionsAndShifts.AScheduledPostIsAlsoOfferedTheUnscheduling()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postactionsandshifts/#m-ascheduledpostisalsoofferedtheunscheduling), [`PostActionsAndShifts.TheReviewerOnTheDeskNeedsTheEditorRightToPublishButNotToUnschedule()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postactionsandshifts/#m-therevieweronthedeskneedstheeditorrighttopublishbutnottounschedule)
+**Used by:** [`PostActionsAndShifts.AScheduledPostIsAlsoOfferedTheUnscheduling()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postactionsandshifts/#m-ascheduledpostisalsoofferedtheunscheduling), [`PostActionsAndShifts.TheReviewerOnTheDeskNeedsTheEditorRightToPublishButNotToUnschedule()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postactionsandshifts/#m-therevieweronthedeskneedstheeditorrighttopublishbutnottounschedule), [`PostDetails.ActionsAsync(Post, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts/postdetails/#m-actionsasync-post-cancellationtoken)
 
-**Source:** [PostDetail.cs, line 41](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L41) · [class source](#source-code)
+**Source:** [PostDetail.cs, line 43](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L43) · [class source](#source-code)
 

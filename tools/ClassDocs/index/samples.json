@@ -1,0 +1,1553 @@
+{
+  "repo": "Samples",
+  "slug": "samples",
+  "types": [
+    {
+      "id": "T:soft.square.net.Module.Dashboard.Dashboard",
+      "label": "Dashboard",
+      "kind": "class",
+      "project": "Module.Dashboard",
+      "namespace": "soft.square.net.Module.Dashboard",
+      "path": "samples/module-dashboard/root/dashboard",
+      "documented": false
+    },
+    {
+      "id": "T:soft.square.net.Module.Dashboard._Imports",
+      "label": "_Imports",
+      "kind": "class",
+      "project": "Module.Dashboard",
+      "namespace": "soft.square.net.Module.Dashboard",
+      "path": "samples/module-dashboard/root/imports",
+      "documented": false
+    },
+    {
+      "id": "T:soft.square.net.Module.Reports._Imports",
+      "label": "_Imports",
+      "kind": "class",
+      "project": "Module.Reports",
+      "namespace": "soft.square.net.Module.Reports",
+      "path": "samples/module-reports/root/imports",
+      "documented": false
+    },
+    {
+      "id": "T:soft.square.net.Module.Reports.ReportDetail",
+      "label": "ReportDetail",
+      "kind": "class",
+      "project": "Module.Reports",
+      "namespace": "soft.square.net.Module.Reports",
+      "path": "samples/module-reports/root/reportdetail",
+      "documented": false
+    },
+    {
+      "id": "T:soft.square.net.Module.Reports.Reports",
+      "label": "Reports",
+      "kind": "class",
+      "project": "Module.Reports",
+      "namespace": "soft.square.net.Module.Reports",
+      "path": "samples/module-reports/root/reports",
+      "documented": false
+    },
+    {
+      "id": "T:soft.square.net.Module.Reports.Reports.Report",
+      "label": "Reports.Report",
+      "kind": "sealed record",
+      "project": "Module.Reports",
+      "namespace": "soft.square.net.Module.Reports",
+      "path": "samples/module-reports/root/reports-report",
+      "documented": false
+    },
+    {
+      "id": "T:soft.square.net.WebApi.Modules.Greeting.EchoRequest",
+      "label": "EchoRequest",
+      "kind": "sealed record",
+      "project": "WebApi.Modules.Greeting",
+      "namespace": "soft.square.net.WebApi.Modules.Greeting",
+      "path": "samples/webapi-modules-greeting/root/echorequest",
+      "documented": false
+    },
+    {
+      "id": "T:soft.square.net.WebApi.Modules.Greeting.GreetingCounter",
+      "label": "GreetingCounter",
+      "kind": "sealed class",
+      "project": "WebApi.Modules.Greeting",
+      "namespace": "soft.square.net.WebApi.Modules.Greeting",
+      "path": "samples/webapi-modules-greeting/root/greetingcounter",
+      "documented": true
+    },
+    {
+      "id": "T:soft.square.net.WebApi.Modules.Greeting.GreetingEndpoints",
+      "label": "GreetingEndpoints",
+      "kind": "sealed class",
+      "project": "WebApi.Modules.Greeting",
+      "namespace": "soft.square.net.WebApi.Modules.Greeting",
+      "path": "samples/webapi-modules-greeting/root/greetingendpoints",
+      "documented": false
+    },
+    {
+      "id": "T:soft.square.net.WebApi.Modules.Greeting.GreetingModule",
+      "label": "GreetingModule",
+      "kind": "sealed class",
+      "project": "WebApi.Modules.Greeting",
+      "namespace": "soft.square.net.WebApi.Modules.Greeting",
+      "path": "samples/webapi-modules-greeting/root/greetingmodule",
+      "documented": false
+    },
+    {
+      "id": "T:soft.square.net.WebApi.Modules.Greeting.GreetingOptions",
+      "label": "GreetingOptions",
+      "kind": "sealed class",
+      "project": "WebApi.Modules.Greeting",
+      "namespace": "soft.square.net.WebApi.Modules.Greeting",
+      "path": "samples/webapi-modules-greeting/root/greetingoptions",
+      "documented": false
+    },
+    {
+      "id": "T:soft.square.net.WebApi.Modules.Greeting.GreetingResponse",
+      "label": "GreetingResponse",
+      "kind": "sealed record",
+      "project": "WebApi.Modules.Greeting",
+      "namespace": "soft.square.net.WebApi.Modules.Greeting",
+      "path": "samples/webapi-modules-greeting/root/greetingresponse",
+      "documented": false
+    },
+    {
+      "id": "T:soft.square.net.WebApi.Modules.Greeting.GreetingService",
+      "label": "GreetingService",
+      "kind": "sealed class",
+      "project": "WebApi.Modules.Greeting",
+      "namespace": "soft.square.net.WebApi.Modules.Greeting",
+      "path": "samples/webapi-modules-greeting/root/greetingservice",
+      "documented": true
+    },
+    {
+      "id": "T:soft.square.net.WebApi.Modules.Inventory.Application.InventoryService",
+      "label": "InventoryService",
+      "kind": "sealed class",
+      "project": "WebApi.Modules.Inventory.Application",
+      "namespace": "soft.square.net.WebApi.Modules.Inventory.Application",
+      "path": "samples/webapi-modules-inventory-application/root/inventoryservice",
+      "documented": true
+    },
+    {
+      "id": "T:soft.square.net.WebApi.Modules.Inventory.Application.NewStockItem",
+      "label": "NewStockItem",
+      "kind": "sealed record",
+      "project": "WebApi.Modules.Inventory.Application",
+      "namespace": "soft.square.net.WebApi.Modules.Inventory.Application",
+      "path": "samples/webapi-modules-inventory-application/root/newstockitem",
+      "documented": false
+    },
+    {
+      "id": "T:soft.square.net.WebApi.Modules.Inventory.Application.StockItemBySkuSpec",
+      "label": "StockItemBySkuSpec",
+      "kind": "sealed class",
+      "project": "WebApi.Modules.Inventory.Application",
+      "namespace": "soft.square.net.WebApi.Modules.Inventory.Application",
+      "path": "samples/webapi-modules-inventory-application/root/stockitembyskuspec",
+      "documented": true
+    },
+    {
+      "id": "T:soft.square.net.WebApi.Modules.Inventory.Application.StockItemDto",
+      "label": "StockItemDto",
+      "kind": "sealed record",
+      "project": "WebApi.Modules.Inventory.Application",
+      "namespace": "soft.square.net.WebApi.Modules.Inventory.Application",
+      "path": "samples/webapi-modules-inventory-application/root/stockitemdto",
+      "documented": false
+    },
+    {
+      "id": "T:soft.square.net.WebApi.Modules.Inventory.Application.StockListSpec",
+      "label": "StockListSpec",
+      "kind": "sealed class",
+      "project": "WebApi.Modules.Inventory.Application",
+      "namespace": "soft.square.net.WebApi.Modules.Inventory.Application",
+      "path": "samples/webapi-modules-inventory-application/root/stocklistspec",
+      "documented": true
+    },
+    {
+      "id": "T:soft.square.net.WebApi.Modules.Inventory.Domain.StockItem",
+      "label": "StockItem",
+      "kind": "sealed class",
+      "project": "WebApi.Modules.Inventory.Domain",
+      "namespace": "soft.square.net.WebApi.Modules.Inventory.Domain",
+      "path": "samples/webapi-modules-inventory-domain/root/stockitem",
+      "documented": true
+    },
+    {
+      "id": "T:soft.square.net.WebApi.Modules.Inventory.Infrastructure.Adjustment",
+      "label": "Adjustment",
+      "kind": "sealed record",
+      "project": "WebApi.Modules.Inventory.Infrastructure",
+      "namespace": "soft.square.net.WebApi.Modules.Inventory.Infrastructure",
+      "path": "samples/webapi-modules-inventory-infrastructure/root/adjustment",
+      "documented": false
+    },
+    {
+      "id": "T:soft.square.net.WebApi.Modules.Inventory.Infrastructure.InventoryDbContext",
+      "label": "InventoryDbContext",
+      "kind": "sealed class",
+      "project": "WebApi.Modules.Inventory.Infrastructure",
+      "namespace": "soft.square.net.WebApi.Modules.Inventory.Infrastructure",
+      "path": "samples/webapi-modules-inventory-infrastructure/root/inventorydbcontext",
+      "documented": false
+    },
+    {
+      "id": "T:soft.square.net.WebApi.Modules.Inventory.Infrastructure.InventoryDesignTimeFactory",
+      "label": "InventoryDesignTimeFactory",
+      "kind": "sealed class",
+      "project": "WebApi.Modules.Inventory.Infrastructure",
+      "namespace": "soft.square.net.WebApi.Modules.Inventory.Infrastructure",
+      "path": "samples/webapi-modules-inventory-infrastructure/root/inventorydesigntimefactory",
+      "documented": true
+    },
+    {
+      "id": "T:soft.square.net.WebApi.Modules.Inventory.Infrastructure.InventoryEndpoints",
+      "label": "InventoryEndpoints",
+      "kind": "sealed class",
+      "project": "WebApi.Modules.Inventory.Infrastructure",
+      "namespace": "soft.square.net.WebApi.Modules.Inventory.Infrastructure",
+      "path": "samples/webapi-modules-inventory-infrastructure/root/inventoryendpoints",
+      "documented": false
+    },
+    {
+      "id": "T:soft.square.net.WebApi.Modules.Inventory.Infrastructure.InventoryInfo",
+      "label": "InventoryInfo",
+      "kind": "sealed record",
+      "project": "WebApi.Modules.Inventory.Infrastructure",
+      "namespace": "soft.square.net.WebApi.Modules.Inventory.Infrastructure",
+      "path": "samples/webapi-modules-inventory-infrastructure/root/inventoryinfo",
+      "documented": false
+    },
+    {
+      "id": "T:soft.square.net.WebApi.Modules.Inventory.Infrastructure.InventoryModule",
+      "label": "InventoryModule",
+      "kind": "sealed class",
+      "project": "WebApi.Modules.Inventory.Infrastructure",
+      "namespace": "soft.square.net.WebApi.Modules.Inventory.Infrastructure",
+      "path": "samples/webapi-modules-inventory-infrastructure/root/inventorymodule",
+      "documented": true
+    },
+    {
+      "id": "T:soft.square.net.WebApi.Modules.Pulse.EchoBody",
+      "label": "EchoBody",
+      "kind": "sealed record",
+      "project": "WebApi.Modules.Pulse",
+      "namespace": "soft.square.net.WebApi.Modules.Pulse",
+      "path": "samples/webapi-modules-pulse/root/echobody",
+      "documented": false
+    },
+    {
+      "id": "T:soft.square.net.WebApi.Modules.Pulse.PulseEndpoints",
+      "label": "PulseEndpoints",
+      "kind": "sealed class",
+      "project": "WebApi.Modules.Pulse",
+      "namespace": "soft.square.net.WebApi.Modules.Pulse",
+      "path": "samples/webapi-modules-pulse/root/pulseendpoints",
+      "documented": true
+    },
+    {
+      "id": "T:soft.square.net.WebApi.Modules.Pulse.PulseHeaderMiddleware",
+      "label": "PulseHeaderMiddleware",
+      "kind": "sealed class",
+      "project": "WebApi.Modules.Pulse",
+      "namespace": "soft.square.net.WebApi.Modules.Pulse",
+      "path": "samples/webapi-modules-pulse/root/pulseheadermiddleware",
+      "documented": true
+    },
+    {
+      "id": "T:soft.square.net.WebApi.Modules.Pulse.PulseLibrary",
+      "label": "PulseLibrary",
+      "kind": "static class",
+      "project": "WebApi.Modules.Pulse",
+      "namespace": "soft.square.net.WebApi.Modules.Pulse",
+      "path": "samples/webapi-modules-pulse/root/pulselibrary",
+      "documented": true
+    },
+    {
+      "id": "T:soft.square.net.WebApi.Modules.Pulse.PulseModule",
+      "label": "PulseModule",
+      "kind": "sealed class",
+      "project": "WebApi.Modules.Pulse",
+      "namespace": "soft.square.net.WebApi.Modules.Pulse",
+      "path": "samples/webapi-modules-pulse/root/pulsemodule",
+      "documented": true
+    },
+    {
+      "id": "T:soft.square.net.WebApi.Modules.Pulse.PulseOptions",
+      "label": "PulseOptions",
+      "kind": "sealed class",
+      "project": "WebApi.Modules.Pulse",
+      "namespace": "soft.square.net.WebApi.Modules.Pulse",
+      "path": "samples/webapi-modules-pulse/root/pulseoptions",
+      "documented": false
+    },
+    {
+      "id": "T:soft.square.net.WebApi.Modules.Pulse.PulseState",
+      "label": "PulseState",
+      "kind": "sealed class",
+      "project": "WebApi.Modules.Pulse",
+      "namespace": "soft.square.net.WebApi.Modules.Pulse",
+      "path": "samples/webapi-modules-pulse/root/pulsestate",
+      "documented": false
+    },
+    {
+      "id": "T:soft.square.net.WebApi.Modules.Pulse.PulseStatus",
+      "label": "PulseStatus",
+      "kind": "sealed record",
+      "project": "WebApi.Modules.Pulse",
+      "namespace": "soft.square.net.WebApi.Modules.Pulse",
+      "path": "samples/webapi-modules-pulse/root/pulsestatus",
+      "documented": true
+    },
+    {
+      "id": "T:soft.square.net.WebApi.Modules.Pulse.PulseWorker",
+      "label": "PulseWorker",
+      "kind": "sealed class",
+      "project": "WebApi.Modules.Pulse",
+      "namespace": "soft.square.net.WebApi.Modules.Pulse",
+      "path": "samples/webapi-modules-pulse/root/pulseworker",
+      "documented": true
+    },
+    {
+      "id": "T:soft.square.net.WebApi.Modules.Pulse.StartupProbe",
+      "label": "StartupProbe",
+      "kind": "sealed class",
+      "project": "WebApi.Modules.Pulse",
+      "namespace": "soft.square.net.WebApi.Modules.Pulse",
+      "path": "samples/webapi-modules-pulse/root/startupprobe",
+      "documented": false
+    }
+  ],
+  "members": [
+    {
+      "id": "F:soft.square.net.Module.Dashboard.Dashboard._tickets",
+      "label": "_tickets",
+      "typeId": "T:soft.square.net.Module.Dashboard.Dashboard",
+      "anchor": "m-tickets",
+      "documented": false
+    },
+    {
+      "id": "F:soft.square.net.Module.Dashboard.Dashboard.currentUser",
+      "label": "currentUser",
+      "typeId": "T:soft.square.net.Module.Dashboard.Dashboard",
+      "anchor": "m-currentuser",
+      "documented": false
+    },
+    {
+      "id": "M:soft.square.net.Module.Dashboard.Dashboard.OnInitializedAsync",
+      "label": "OnInitializedAsync()",
+      "typeId": "T:soft.square.net.Module.Dashboard.Dashboard",
+      "anchor": "m-oninitializedasync",
+      "documented": false
+    },
+    {
+      "id": "P:soft.square.net.Module.Dashboard.Dashboard.Users",
+      "label": "Users",
+      "typeId": "T:soft.square.net.Module.Dashboard.Dashboard",
+      "anchor": "m-users",
+      "documented": false
+    },
+    {
+      "id": "P:soft.square.net.Module.Reports.ReportDetail.Id",
+      "label": "Id",
+      "typeId": "T:soft.square.net.Module.Reports.ReportDetail",
+      "anchor": "m-id",
+      "documented": false
+    },
+    {
+      "id": "F:soft.square.net.Module.Reports.Reports._reports",
+      "label": "_reports",
+      "typeId": "T:soft.square.net.Module.Reports.Reports",
+      "anchor": "m-reports",
+      "documented": false
+    },
+    {
+      "id": "M:soft.square.net.Module.Reports.Reports.Report.#ctor(System.Int32,System.String,System.String)",
+      "label": "Report(int, string, string)",
+      "typeId": "T:soft.square.net.Module.Reports.Reports.Report",
+      "anchor": "m-report-int-string-string",
+      "documented": false
+    },
+    {
+      "id": "P:soft.square.net.Module.Reports.Reports.Report.Id",
+      "label": "Id",
+      "typeId": "T:soft.square.net.Module.Reports.Reports.Report",
+      "anchor": "m-id",
+      "documented": false
+    },
+    {
+      "id": "P:soft.square.net.Module.Reports.Reports.Report.Title",
+      "label": "Title",
+      "typeId": "T:soft.square.net.Module.Reports.Reports.Report",
+      "anchor": "m-title",
+      "documented": false
+    },
+    {
+      "id": "P:soft.square.net.Module.Reports.Reports.Report.Summary",
+      "label": "Summary",
+      "typeId": "T:soft.square.net.Module.Reports.Reports.Report",
+      "anchor": "m-summary",
+      "documented": false
+    },
+    {
+      "id": "M:soft.square.net.WebApi.Modules.Greeting.EchoRequest.#ctor(System.String)",
+      "label": "EchoRequest(string)",
+      "typeId": "T:soft.square.net.WebApi.Modules.Greeting.EchoRequest",
+      "anchor": "m-echorequest-string",
+      "documented": false
+    },
+    {
+      "id": "P:soft.square.net.WebApi.Modules.Greeting.EchoRequest.Text",
+      "label": "Text",
+      "typeId": "T:soft.square.net.WebApi.Modules.Greeting.EchoRequest",
+      "anchor": "m-text",
+      "documented": false
+    },
+    {
+      "id": "F:soft.square.net.WebApi.Modules.Greeting.GreetingCounter._count",
+      "label": "_count",
+      "typeId": "T:soft.square.net.WebApi.Modules.Greeting.GreetingCounter",
+      "anchor": "m-count",
+      "documented": false
+    },
+    {
+      "id": "M:soft.square.net.WebApi.Modules.Greeting.GreetingCounter.Next",
+      "label": "Next()",
+      "typeId": "T:soft.square.net.WebApi.Modules.Greeting.GreetingCounter",
+      "anchor": "m-next",
+      "documented": false
+    },
+    {
+      "id": "M:soft.square.net.WebApi.Modules.Greeting.GreetingEndpoints.AddRoutes(Microsoft.AspNetCore.Routing.IEndpointRouteBuilder)",
+      "label": "AddRoutes(IEndpointRouteBuilder)",
+      "typeId": "T:soft.square.net.WebApi.Modules.Greeting.GreetingEndpoints",
+      "anchor": "m-addroutes-iendpointroutebuilder",
+      "documented": false
+    },
+    {
+      "id": "P:soft.square.net.WebApi.Modules.Greeting.GreetingModule.Manifest",
+      "label": "Manifest",
+      "typeId": "T:soft.square.net.WebApi.Modules.Greeting.GreetingModule",
+      "anchor": "m-manifest",
+      "documented": false
+    },
+    {
+      "id": "M:soft.square.net.WebApi.Modules.Greeting.GreetingModule.ConfigureServices(Microsoft.Extensions.DependencyInjection.IServiceCollection,Microsoft.Extensions.Configuration.IConfiguration)",
+      "label": "ConfigureServices(IServiceCollection, IConfiguration)",
+      "typeId": "T:soft.square.net.WebApi.Modules.Greeting.GreetingModule",
+      "anchor": "m-configureservices-iservicecollection-iconfiguration",
+      "documented": false
+    },
+    {
+      "id": "P:soft.square.net.WebApi.Modules.Greeting.GreetingOptions.Prefix",
+      "label": "Prefix",
+      "typeId": "T:soft.square.net.WebApi.Modules.Greeting.GreetingOptions",
+      "anchor": "m-prefix",
+      "documented": false
+    },
+    {
+      "id": "M:soft.square.net.WebApi.Modules.Greeting.GreetingResponse.#ctor(System.String,System.Int32,System.String)",
+      "label": "GreetingResponse(string, int, string)",
+      "typeId": "T:soft.square.net.WebApi.Modules.Greeting.GreetingResponse",
+      "anchor": "m-greetingresponse-string-int-string",
+      "documented": false
+    },
+    {
+      "id": "P:soft.square.net.WebApi.Modules.Greeting.GreetingResponse.Message",
+      "label": "Message",
+      "typeId": "T:soft.square.net.WebApi.Modules.Greeting.GreetingResponse",
+      "anchor": "m-message",
+      "documented": false
+    },
+    {
+      "id": "P:soft.square.net.WebApi.Modules.Greeting.GreetingResponse.Count",
+      "label": "Count",
+      "typeId": "T:soft.square.net.WebApi.Modules.Greeting.GreetingResponse",
+      "anchor": "m-count",
+      "documented": false
+    },
+    {
+      "id": "P:soft.square.net.WebApi.Modules.Greeting.GreetingResponse.Loaded",
+      "label": "Loaded",
+      "typeId": "T:soft.square.net.WebApi.Modules.Greeting.GreetingResponse",
+      "anchor": "m-loaded",
+      "documented": false
+    },
+    {
+      "id": "M:soft.square.net.WebApi.Modules.Greeting.GreetingService.#ctor(Microsoft.Extensions.Options.IOptions{soft.square.net.WebApi.Modules.Greeting.GreetingOptions},soft.square.net.WebApi.Modules.Greeting.GreetingCounter,Microsoft.Extensions.Logging.ILogger{soft.square.net.WebApi.Modules.Greeting.GreetingService})",
+      "label": "GreetingService(IOptions\u003CGreetingOptions\u003E, GreetingCounter, ILogger\u003CGreetingService\u003E)",
+      "typeId": "T:soft.square.net.WebApi.Modules.Greeting.GreetingService",
+      "anchor": "m-greetingservice-ioptions-greetingoptions-greetingcounter-ilogger-greetingservice",
+      "documented": true
+    },
+    {
+      "id": "F:soft.square.net.WebApi.Modules.Greeting.GreetingService.LoadedAt",
+      "label": "LoadedAt",
+      "typeId": "T:soft.square.net.WebApi.Modules.Greeting.GreetingService",
+      "anchor": "m-loadedat",
+      "documented": false
+    },
+    {
+      "id": "M:soft.square.net.WebApi.Modules.Greeting.GreetingService.Greet(System.String)",
+      "label": "Greet(string)",
+      "typeId": "T:soft.square.net.WebApi.Modules.Greeting.GreetingService",
+      "anchor": "m-greet-string",
+      "documented": false
+    },
+    {
+      "id": "M:soft.square.net.WebApi.Modules.Inventory.Application.InventoryService.#ctor(soft.square.net.WebApi.SharedKernel.IReadRepository{soft.square.net.WebApi.Modules.Inventory.Domain.StockItem},soft.square.net.WebApi.SharedKernel.IRepository{soft.square.net.WebApi.Modules.Inventory.Domain.StockItem})",
+      "label": "InventoryService(IReadRepository\u003CStockItem\u003E, IRepository\u003CStockItem\u003E)",
+      "typeId": "T:soft.square.net.WebApi.Modules.Inventory.Application.InventoryService",
+      "anchor": "m-inventoryservice-ireadrepository-stockitem-irepository-stockitem",
+      "documented": true
+    },
+    {
+      "id": "M:soft.square.net.WebApi.Modules.Inventory.Application.InventoryService.ListAsync(System.Nullable{System.Int32},System.Threading.CancellationToken)",
+      "label": "ListAsync(int?, CancellationToken)",
+      "typeId": "T:soft.square.net.WebApi.Modules.Inventory.Application.InventoryService",
+      "anchor": "m-listasync-int-cancellationtoken",
+      "documented": false
+    },
+    {
+      "id": "M:soft.square.net.WebApi.Modules.Inventory.Application.InventoryService.CountAsync(System.Threading.CancellationToken)",
+      "label": "CountAsync(CancellationToken)",
+      "typeId": "T:soft.square.net.WebApi.Modules.Inventory.Application.InventoryService",
+      "anchor": "m-countasync-cancellationtoken",
+      "documented": false
+    },
+    {
+      "id": "M:soft.square.net.WebApi.Modules.Inventory.Application.InventoryService.AddAsync(soft.square.net.WebApi.Modules.Inventory.Application.NewStockItem,System.Threading.CancellationToken)",
+      "label": "AddAsync(NewStockItem, CancellationToken)",
+      "typeId": "T:soft.square.net.WebApi.Modules.Inventory.Application.InventoryService",
+      "anchor": "m-addasync-newstockitem-cancellationtoken",
+      "documented": false
+    },
+    {
+      "id": "M:soft.square.net.WebApi.Modules.Inventory.Application.InventoryService.AdjustAsync(System.String,System.Int32,System.Threading.CancellationToken)",
+      "label": "AdjustAsync(string, int, CancellationToken)",
+      "typeId": "T:soft.square.net.WebApi.Modules.Inventory.Application.InventoryService",
+      "anchor": "m-adjustasync-string-int-cancellationtoken",
+      "documented": true
+    },
+    {
+      "id": "M:soft.square.net.WebApi.Modules.Inventory.Application.InventoryService.ToDto(soft.square.net.WebApi.Modules.Inventory.Domain.StockItem)",
+      "label": "ToDto(StockItem)",
+      "typeId": "T:soft.square.net.WebApi.Modules.Inventory.Application.InventoryService",
+      "anchor": "m-todto-stockitem",
+      "documented": false
+    },
+    {
+      "id": "M:soft.square.net.WebApi.Modules.Inventory.Application.NewStockItem.#ctor(System.String,System.String,System.Int32)",
+      "label": "NewStockItem(string, string, int)",
+      "typeId": "T:soft.square.net.WebApi.Modules.Inventory.Application.NewStockItem",
+      "anchor": "m-newstockitem-string-string-int",
+      "documented": false
+    },
+    {
+      "id": "P:soft.square.net.WebApi.Modules.Inventory.Application.NewStockItem.Sku",
+      "label": "Sku",
+      "typeId": "T:soft.square.net.WebApi.Modules.Inventory.Application.NewStockItem",
+      "anchor": "m-sku",
+      "documented": false
+    },
+    {
+      "id": "P:soft.square.net.WebApi.Modules.Inventory.Application.NewStockItem.Name",
+      "label": "Name",
+      "typeId": "T:soft.square.net.WebApi.Modules.Inventory.Application.NewStockItem",
+      "anchor": "m-name",
+      "documented": false
+    },
+    {
+      "id": "P:soft.square.net.WebApi.Modules.Inventory.Application.NewStockItem.Quantity",
+      "label": "Quantity",
+      "typeId": "T:soft.square.net.WebApi.Modules.Inventory.Application.NewStockItem",
+      "anchor": "m-quantity",
+      "documented": false
+    },
+    {
+      "id": "M:soft.square.net.WebApi.Modules.Inventory.Application.StockItemBySkuSpec.#ctor(System.String)",
+      "label": "StockItemBySkuSpec(string)",
+      "typeId": "T:soft.square.net.WebApi.Modules.Inventory.Application.StockItemBySkuSpec",
+      "anchor": "m-stockitembyskuspec-string",
+      "documented": false
+    },
+    {
+      "id": "M:soft.square.net.WebApi.Modules.Inventory.Application.StockItemDto.#ctor(System.Int32,System.String,System.String,System.Int32)",
+      "label": "StockItemDto(int, string, string, int)",
+      "typeId": "T:soft.square.net.WebApi.Modules.Inventory.Application.StockItemDto",
+      "anchor": "m-stockitemdto-int-string-string-int",
+      "documented": false
+    },
+    {
+      "id": "P:soft.square.net.WebApi.Modules.Inventory.Application.StockItemDto.Id",
+      "label": "Id",
+      "typeId": "T:soft.square.net.WebApi.Modules.Inventory.Application.StockItemDto",
+      "anchor": "m-id",
+      "documented": false
+    },
+    {
+      "id": "P:soft.square.net.WebApi.Modules.Inventory.Application.StockItemDto.Sku",
+      "label": "Sku",
+      "typeId": "T:soft.square.net.WebApi.Modules.Inventory.Application.StockItemDto",
+      "anchor": "m-sku",
+      "documented": false
+    },
+    {
+      "id": "P:soft.square.net.WebApi.Modules.Inventory.Application.StockItemDto.Name",
+      "label": "Name",
+      "typeId": "T:soft.square.net.WebApi.Modules.Inventory.Application.StockItemDto",
+      "anchor": "m-name",
+      "documented": false
+    },
+    {
+      "id": "P:soft.square.net.WebApi.Modules.Inventory.Application.StockItemDto.Quantity",
+      "label": "Quantity",
+      "typeId": "T:soft.square.net.WebApi.Modules.Inventory.Application.StockItemDto",
+      "anchor": "m-quantity",
+      "documented": false
+    },
+    {
+      "id": "M:soft.square.net.WebApi.Modules.Inventory.Application.StockListSpec.#ctor(System.Nullable{System.Int32})",
+      "label": "StockListSpec(int?)",
+      "typeId": "T:soft.square.net.WebApi.Modules.Inventory.Application.StockListSpec",
+      "anchor": "m-stocklistspec-int",
+      "documented": false
+    },
+    {
+      "id": "M:soft.square.net.WebApi.Modules.Inventory.Domain.StockItem.#ctor",
+      "label": "StockItem()",
+      "typeId": "T:soft.square.net.WebApi.Modules.Inventory.Domain.StockItem",
+      "anchor": "m-stockitem",
+      "documented": false
+    },
+    {
+      "id": "P:soft.square.net.WebApi.Modules.Inventory.Domain.StockItem.TenantId",
+      "label": "TenantId",
+      "typeId": "T:soft.square.net.WebApi.Modules.Inventory.Domain.StockItem",
+      "anchor": "m-tenantid",
+      "documented": false
+    },
+    {
+      "id": "P:soft.square.net.WebApi.Modules.Inventory.Domain.StockItem.Sku",
+      "label": "Sku",
+      "typeId": "T:soft.square.net.WebApi.Modules.Inventory.Domain.StockItem",
+      "anchor": "m-sku",
+      "documented": false
+    },
+    {
+      "id": "P:soft.square.net.WebApi.Modules.Inventory.Domain.StockItem.Name",
+      "label": "Name",
+      "typeId": "T:soft.square.net.WebApi.Modules.Inventory.Domain.StockItem",
+      "anchor": "m-name",
+      "documented": false
+    },
+    {
+      "id": "P:soft.square.net.WebApi.Modules.Inventory.Domain.StockItem.Quantity",
+      "label": "Quantity",
+      "typeId": "T:soft.square.net.WebApi.Modules.Inventory.Domain.StockItem",
+      "anchor": "m-quantity",
+      "documented": false
+    },
+    {
+      "id": "M:soft.square.net.WebApi.Modules.Inventory.Domain.StockItem.Create(System.String,System.String,System.Int32)",
+      "label": "Create(string, string, int)",
+      "typeId": "T:soft.square.net.WebApi.Modules.Inventory.Domain.StockItem",
+      "anchor": "m-create-string-string-int",
+      "documented": false
+    },
+    {
+      "id": "M:soft.square.net.WebApi.Modules.Inventory.Domain.StockItem.Adjust(System.Int32)",
+      "label": "Adjust(int)",
+      "typeId": "T:soft.square.net.WebApi.Modules.Inventory.Domain.StockItem",
+      "anchor": "m-adjust-int",
+      "documented": true
+    },
+    {
+      "id": "M:soft.square.net.WebApi.Modules.Inventory.Domain.StockItem.Rename(System.String)",
+      "label": "Rename(string)",
+      "typeId": "T:soft.square.net.WebApi.Modules.Inventory.Domain.StockItem",
+      "anchor": "m-rename-string",
+      "documented": false
+    },
+    {
+      "id": "M:soft.square.net.WebApi.Modules.Inventory.Infrastructure.Adjustment.#ctor(System.Int32)",
+      "label": "Adjustment(int)",
+      "typeId": "T:soft.square.net.WebApi.Modules.Inventory.Infrastructure.Adjustment",
+      "anchor": "m-adjustment-int",
+      "documented": false
+    },
+    {
+      "id": "P:soft.square.net.WebApi.Modules.Inventory.Infrastructure.Adjustment.Delta",
+      "label": "Delta",
+      "typeId": "T:soft.square.net.WebApi.Modules.Inventory.Infrastructure.Adjustment",
+      "anchor": "m-delta",
+      "documented": false
+    },
+    {
+      "id": "M:soft.square.net.WebApi.Modules.Inventory.Infrastructure.InventoryDbContext.#ctor(Microsoft.EntityFrameworkCore.DbContextOptions{soft.square.net.WebApi.Modules.Inventory.Infrastructure.InventoryDbContext},soft.square.net.WebApi.Contracts.Tenancy.ITenantContext)",
+      "label": "InventoryDbContext(DbContextOptions\u003CInventoryDbContext\u003E, ITenantContext)",
+      "typeId": "T:soft.square.net.WebApi.Modules.Inventory.Infrastructure.InventoryDbContext",
+      "anchor": "m-inventorydbcontext-dbcontextoptions-inventorydbcontext-itenantcontext",
+      "documented": false
+    },
+    {
+      "id": "P:soft.square.net.WebApi.Modules.Inventory.Infrastructure.InventoryDbContext.Schema",
+      "label": "Schema",
+      "typeId": "T:soft.square.net.WebApi.Modules.Inventory.Infrastructure.InventoryDbContext",
+      "anchor": "m-schema",
+      "documented": false
+    },
+    {
+      "id": "P:soft.square.net.WebApi.Modules.Inventory.Infrastructure.InventoryDbContext.Items",
+      "label": "Items",
+      "typeId": "T:soft.square.net.WebApi.Modules.Inventory.Infrastructure.InventoryDbContext",
+      "anchor": "m-items",
+      "documented": false
+    },
+    {
+      "id": "M:soft.square.net.WebApi.Modules.Inventory.Infrastructure.InventoryDbContext.ConfigureModel(Microsoft.EntityFrameworkCore.ModelBuilder)",
+      "label": "ConfigureModel(ModelBuilder)",
+      "typeId": "T:soft.square.net.WebApi.Modules.Inventory.Infrastructure.InventoryDbContext",
+      "anchor": "m-configuremodel-modelbuilder",
+      "documented": false
+    },
+    {
+      "id": "M:soft.square.net.WebApi.Modules.Inventory.Infrastructure.InventoryDesignTimeFactory.CreateDbContext(System.String[])",
+      "label": "CreateDbContext(string[])",
+      "typeId": "T:soft.square.net.WebApi.Modules.Inventory.Infrastructure.InventoryDesignTimeFactory",
+      "anchor": "m-createdbcontext-string",
+      "documented": false
+    },
+    {
+      "id": "M:soft.square.net.WebApi.Modules.Inventory.Infrastructure.InventoryEndpoints.AddRoutes(Microsoft.AspNetCore.Routing.IEndpointRouteBuilder)",
+      "label": "AddRoutes(IEndpointRouteBuilder)",
+      "typeId": "T:soft.square.net.WebApi.Modules.Inventory.Infrastructure.InventoryEndpoints",
+      "anchor": "m-addroutes-iendpointroutebuilder",
+      "documented": false
+    },
+    {
+      "id": "M:soft.square.net.WebApi.Modules.Inventory.Infrastructure.InventoryEndpoints.Guard(System.Func{System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}})",
+      "label": "Guard(Func\u003CTask\u003CIResult\u003E\u003E)",
+      "typeId": "T:soft.square.net.WebApi.Modules.Inventory.Infrastructure.InventoryEndpoints",
+      "anchor": "m-guard-func-task-iresult",
+      "documented": true
+    },
+    {
+      "id": "M:soft.square.net.WebApi.Modules.Inventory.Infrastructure.InventoryInfo.#ctor(System.String,System.String,System.String,System.String,System.Int32)",
+      "label": "InventoryInfo(string, string, string, string, int)",
+      "typeId": "T:soft.square.net.WebApi.Modules.Inventory.Infrastructure.InventoryInfo",
+      "anchor": "m-inventoryinfo-string-string-string-string-int",
+      "documented": false
+    },
+    {
+      "id": "P:soft.square.net.WebApi.Modules.Inventory.Infrastructure.InventoryInfo.Tenant",
+      "label": "Tenant",
+      "typeId": "T:soft.square.net.WebApi.Modules.Inventory.Infrastructure.InventoryInfo",
+      "anchor": "m-tenant",
+      "documented": false
+    },
+    {
+      "id": "P:soft.square.net.WebApi.Modules.Inventory.Infrastructure.InventoryInfo.ResolvedBy",
+      "label": "ResolvedBy",
+      "typeId": "T:soft.square.net.WebApi.Modules.Inventory.Infrastructure.InventoryInfo",
+      "anchor": "m-resolvedby",
+      "documented": false
+    },
+    {
+      "id": "P:soft.square.net.WebApi.Modules.Inventory.Infrastructure.InventoryInfo.Database",
+      "label": "Database",
+      "typeId": "T:soft.square.net.WebApi.Modules.Inventory.Infrastructure.InventoryInfo",
+      "anchor": "m-database",
+      "documented": false
+    },
+    {
+      "id": "P:soft.square.net.WebApi.Modules.Inventory.Infrastructure.InventoryInfo.Schema",
+      "label": "Schema",
+      "typeId": "T:soft.square.net.WebApi.Modules.Inventory.Infrastructure.InventoryInfo",
+      "anchor": "m-schema",
+      "documented": false
+    },
+    {
+      "id": "P:soft.square.net.WebApi.Modules.Inventory.Infrastructure.InventoryInfo.Items",
+      "label": "Items",
+      "typeId": "T:soft.square.net.WebApi.Modules.Inventory.Infrastructure.InventoryInfo",
+      "anchor": "m-items",
+      "documented": false
+    },
+    {
+      "id": "P:soft.square.net.WebApi.Modules.Inventory.Infrastructure.InventoryModule.Manifest",
+      "label": "Manifest",
+      "typeId": "T:soft.square.net.WebApi.Modules.Inventory.Infrastructure.InventoryModule",
+      "anchor": "m-manifest",
+      "documented": false
+    },
+    {
+      "id": "M:soft.square.net.WebApi.Modules.Inventory.Infrastructure.InventoryModule.ConfigureServices(Microsoft.Extensions.DependencyInjection.IServiceCollection,Microsoft.Extensions.Configuration.IConfiguration)",
+      "label": "ConfigureServices(IServiceCollection, IConfiguration)",
+      "typeId": "T:soft.square.net.WebApi.Modules.Inventory.Infrastructure.InventoryModule",
+      "anchor": "m-configureservices-iservicecollection-iconfiguration",
+      "documented": false
+    },
+    {
+      "id": "M:soft.square.net.WebApi.Modules.Pulse.EchoBody.#ctor(System.String)",
+      "label": "EchoBody(string)",
+      "typeId": "T:soft.square.net.WebApi.Modules.Pulse.EchoBody",
+      "anchor": "m-echobody-string",
+      "documented": false
+    },
+    {
+      "id": "P:soft.square.net.WebApi.Modules.Pulse.EchoBody.Text",
+      "label": "Text",
+      "typeId": "T:soft.square.net.WebApi.Modules.Pulse.EchoBody",
+      "anchor": "m-text",
+      "documented": false
+    },
+    {
+      "id": "M:soft.square.net.WebApi.Modules.Pulse.PulseEndpoints.AddRoutes(Microsoft.AspNetCore.Routing.IEndpointRouteBuilder)",
+      "label": "AddRoutes(IEndpointRouteBuilder)",
+      "typeId": "T:soft.square.net.WebApi.Modules.Pulse.PulseEndpoints",
+      "anchor": "m-addroutes-iendpointroutebuilder",
+      "documented": false
+    },
+    {
+      "id": "M:soft.square.net.WebApi.Modules.Pulse.PulseHeaderMiddleware.#ctor(Microsoft.AspNetCore.Http.RequestDelegate,soft.square.net.WebApi.Modules.Pulse.PulseState)",
+      "label": "PulseHeaderMiddleware(RequestDelegate, PulseState)",
+      "typeId": "T:soft.square.net.WebApi.Modules.Pulse.PulseHeaderMiddleware",
+      "anchor": "m-pulseheadermiddleware-requestdelegate-pulsestate",
+      "documented": true
+    },
+    {
+      "id": "M:soft.square.net.WebApi.Modules.Pulse.PulseHeaderMiddleware.InvokeAsync(Microsoft.AspNetCore.Http.HttpContext)",
+      "label": "InvokeAsync(HttpContext)",
+      "typeId": "T:soft.square.net.WebApi.Modules.Pulse.PulseHeaderMiddleware",
+      "anchor": "m-invokeasync-httpcontext",
+      "documented": false
+    },
+    {
+      "id": "M:soft.square.net.WebApi.Modules.Pulse.PulseLibrary.UsePulseLibrary(Microsoft.AspNetCore.Builder.IApplicationBuilder)",
+      "label": "UsePulseLibrary(IApplicationBuilder)",
+      "typeId": "T:soft.square.net.WebApi.Modules.Pulse.PulseLibrary",
+      "anchor": "m-usepulselibrary-iapplicationbuilder",
+      "documented": false
+    },
+    {
+      "id": "F:soft.square.net.WebApi.Modules.Pulse.PulseModule.AssemblyVersion",
+      "label": "AssemblyVersion",
+      "typeId": "T:soft.square.net.WebApi.Modules.Pulse.PulseModule",
+      "anchor": "m-assemblyversion",
+      "documented": false
+    },
+    {
+      "id": "P:soft.square.net.WebApi.Modules.Pulse.PulseModule.Manifest",
+      "label": "Manifest",
+      "typeId": "T:soft.square.net.WebApi.Modules.Pulse.PulseModule",
+      "anchor": "m-manifest",
+      "documented": false
+    },
+    {
+      "id": "M:soft.square.net.WebApi.Modules.Pulse.PulseModule.ConfigureServices(Microsoft.Extensions.DependencyInjection.IServiceCollection,Microsoft.Extensions.Configuration.IConfiguration)",
+      "label": "ConfigureServices(IServiceCollection, IConfiguration)",
+      "typeId": "T:soft.square.net.WebApi.Modules.Pulse.PulseModule",
+      "anchor": "m-configureservices-iservicecollection-iconfiguration",
+      "documented": false
+    },
+    {
+      "id": "M:soft.square.net.WebApi.Modules.Pulse.PulseModule.ConfigurePipeline(Microsoft.AspNetCore.Builder.IApplicationBuilder)",
+      "label": "ConfigurePipeline(IApplicationBuilder)",
+      "typeId": "T:soft.square.net.WebApi.Modules.Pulse.PulseModule",
+      "anchor": "m-configurepipeline-iapplicationbuilder",
+      "documented": false
+    },
+    {
+      "id": "M:soft.square.net.WebApi.Modules.Pulse.PulseModule.ConfigureEndpoint(Microsoft.AspNetCore.Builder.IEndpointConventionBuilder)",
+      "label": "ConfigureEndpoint(IEndpointConventionBuilder)",
+      "typeId": "T:soft.square.net.WebApi.Modules.Pulse.PulseModule",
+      "anchor": "m-configureendpoint-iendpointconventionbuilder",
+      "documented": false
+    },
+    {
+      "id": "P:soft.square.net.WebApi.Modules.Pulse.PulseOptions.IntervalMs",
+      "label": "IntervalMs",
+      "typeId": "T:soft.square.net.WebApi.Modules.Pulse.PulseOptions",
+      "anchor": "m-intervalms",
+      "documented": false
+    },
+    {
+      "id": "P:soft.square.net.WebApi.Modules.Pulse.PulseOptions.FailOnStart",
+      "label": "FailOnStart",
+      "typeId": "T:soft.square.net.WebApi.Modules.Pulse.PulseOptions",
+      "anchor": "m-failonstart",
+      "documented": false
+    },
+    {
+      "id": "F:soft.square.net.WebApi.Modules.Pulse.PulseState._beats",
+      "label": "_beats",
+      "typeId": "T:soft.square.net.WebApi.Modules.Pulse.PulseState",
+      "anchor": "m-beats",
+      "documented": false
+    },
+    {
+      "id": "P:soft.square.net.WebApi.Modules.Pulse.PulseState.Beats",
+      "label": "Beats",
+      "typeId": "T:soft.square.net.WebApi.Modules.Pulse.PulseState",
+      "anchor": "m-beats-2",
+      "documented": false
+    },
+    {
+      "id": "P:soft.square.net.WebApi.Modules.Pulse.PulseState.StartedAt",
+      "label": "StartedAt",
+      "typeId": "T:soft.square.net.WebApi.Modules.Pulse.PulseState",
+      "anchor": "m-startedat",
+      "documented": false
+    },
+    {
+      "id": "M:soft.square.net.WebApi.Modules.Pulse.PulseState.Beat",
+      "label": "Beat()",
+      "typeId": "T:soft.square.net.WebApi.Modules.Pulse.PulseState",
+      "anchor": "m-beat",
+      "documented": false
+    },
+    {
+      "id": "M:soft.square.net.WebApi.Modules.Pulse.PulseStatus.#ctor(System.Int64,System.DateTimeOffset,System.String)",
+      "label": "PulseStatus(long, DateTimeOffset, string)",
+      "typeId": "T:soft.square.net.WebApi.Modules.Pulse.PulseStatus",
+      "anchor": "m-pulsestatus-long-datetimeoffset-string",
+      "documented": true
+    },
+    {
+      "id": "P:soft.square.net.WebApi.Modules.Pulse.PulseStatus.Beats",
+      "label": "Beats",
+      "typeId": "T:soft.square.net.WebApi.Modules.Pulse.PulseStatus",
+      "anchor": "m-beats",
+      "documented": false
+    },
+    {
+      "id": "P:soft.square.net.WebApi.Modules.Pulse.PulseStatus.StartedAt",
+      "label": "StartedAt",
+      "typeId": "T:soft.square.net.WebApi.Modules.Pulse.PulseStatus",
+      "anchor": "m-startedat",
+      "documented": false
+    },
+    {
+      "id": "P:soft.square.net.WebApi.Modules.Pulse.PulseStatus.Module",
+      "label": "Module",
+      "typeId": "T:soft.square.net.WebApi.Modules.Pulse.PulseStatus",
+      "anchor": "m-module",
+      "documented": false
+    },
+    {
+      "id": "M:soft.square.net.WebApi.Modules.Pulse.PulseWorker.#ctor(soft.square.net.WebApi.Modules.Pulse.PulseState,Microsoft.Extensions.Options.IOptions{soft.square.net.WebApi.Modules.Pulse.PulseOptions},Microsoft.Extensions.Logging.ILogger{soft.square.net.WebApi.Modules.Pulse.PulseWorker})",
+      "label": "PulseWorker(PulseState, IOptions\u003CPulseOptions\u003E, ILogger\u003CPulseWorker\u003E)",
+      "typeId": "T:soft.square.net.WebApi.Modules.Pulse.PulseWorker",
+      "anchor": "m-pulseworker-pulsestate-ioptions-pulseoptions-ilogger-pulseworker",
+      "documented": true
+    },
+    {
+      "id": "M:soft.square.net.WebApi.Modules.Pulse.PulseWorker.ExecuteAsync(System.Threading.CancellationToken)",
+      "label": "ExecuteAsync(CancellationToken)",
+      "typeId": "T:soft.square.net.WebApi.Modules.Pulse.PulseWorker",
+      "anchor": "m-executeasync-cancellationtoken",
+      "documented": false
+    },
+    {
+      "id": "M:soft.square.net.WebApi.Modules.Pulse.StartupProbe.#ctor(Microsoft.Extensions.Options.IOptions{soft.square.net.WebApi.Modules.Pulse.PulseOptions})",
+      "label": "StartupProbe(IOptions\u003CPulseOptions\u003E)",
+      "typeId": "T:soft.square.net.WebApi.Modules.Pulse.StartupProbe",
+      "anchor": "m-startupprobe-ioptions-pulseoptions",
+      "documented": false
+    },
+    {
+      "id": "M:soft.square.net.WebApi.Modules.Pulse.StartupProbe.StartAsync(System.Threading.CancellationToken)",
+      "label": "StartAsync(CancellationToken)",
+      "typeId": "T:soft.square.net.WebApi.Modules.Pulse.StartupProbe",
+      "anchor": "m-startasync-cancellationtoken",
+      "documented": false
+    },
+    {
+      "id": "M:soft.square.net.WebApi.Modules.Pulse.StartupProbe.StopAsync(System.Threading.CancellationToken)",
+      "label": "StopAsync(CancellationToken)",
+      "typeId": "T:soft.square.net.WebApi.Modules.Pulse.StartupProbe",
+      "anchor": "m-stopasync-cancellationtoken",
+      "documented": false
+    }
+  ],
+  "refs": {
+    "F:soft.square.net.Module.Dashboard.Dashboard.currentUser": [
+      "T:soft.square.net.ModularBlazor.Abstractions.Auth.UserInfo"
+    ],
+    "F:soft.square.net.Module.Reports.Reports._reports": [
+      "M:soft.square.net.Module.Reports.Reports.Report.#ctor(System.Int32,System.String,System.String)",
+      "T:soft.square.net.Module.Reports.Reports.Report"
+    ],
+    "F:soft.square.net.WebApi.Modules.Greeting.GreetingService.LoadedAt": [
+      "P:System.DateTimeOffset.UtcNow",
+      "T:System.DateTimeOffset"
+    ],
+    "F:soft.square.net.WebApi.Modules.Pulse.PulseModule.AssemblyVersion": [
+      "M:System.Reflection.Assembly.GetName",
+      "M:System.Version.#ctor(System.Int32,System.Int32,System.Int32)",
+      "P:System.Reflection.AssemblyName.Version",
+      "P:System.Type.Assembly",
+      "T:System.Version",
+      "T:soft.square.net.WebApi.Modules.Pulse.PulseModule"
+    ],
+    "M:soft.square.net.Module.Dashboard.Dashboard.OnInitializedAsync": [
+      "F:soft.square.net.Module.Dashboard.Dashboard.currentUser",
+      "M:soft.square.net.ModularBlazor.Abstractions.Auth.ICurrentUserService.GetUserInfoAsync",
+      "P:soft.square.net.Module.Dashboard.Dashboard.Users",
+      "T:System.Threading.Tasks.Task"
+    ],
+    "M:soft.square.net.WebApi.Modules.Greeting.GreetingCounter.Next": [
+      "F:soft.square.net.WebApi.Modules.Greeting.GreetingCounter._count",
+      "M:System.Threading.Interlocked.Increment(System.Int32@)",
+      "T:System.Threading.Interlocked"
+    ],
+    "M:soft.square.net.WebApi.Modules.Greeting.GreetingEndpoints.AddRoutes(Microsoft.AspNetCore.Routing.IEndpointRouteBuilder)": [
+      "M:Humanizer.InflectorExtensions.Pascalize(System.String)",
+      "M:Microsoft.AspNetCore.Builder.EndpointRouteBuilderExtensions.MapGet(Microsoft.AspNetCore.Routing.IEndpointRouteBuilder,System.String,System.Delegate)",
+      "M:Microsoft.AspNetCore.Builder.EndpointRouteBuilderExtensions.MapGroup(Microsoft.AspNetCore.Routing.IEndpointRouteBuilder,System.String)",
+      "M:Microsoft.AspNetCore.Builder.EndpointRouteBuilderExtensions.MapPost(Microsoft.AspNetCore.Routing.IEndpointRouteBuilder,System.String,System.Delegate)",
+      "M:Microsoft.AspNetCore.Builder.RoutingEndpointConventionBuilderExtensions.WithName\u0060\u00601(\u0060\u00600,System.String)",
+      "M:Microsoft.AspNetCore.Http.OpenApiRouteHandlerBuilderExtensions.Produces\u0060\u00601(Microsoft.AspNetCore.Builder.RouteHandlerBuilder,System.Int32,System.String,System.String[])",
+      "M:Microsoft.AspNetCore.Http.Results.Ok\u0060\u00601(\u0060\u00600)",
+      "M:soft.square.net.WebApi.Contracts.Tenancy.TenantEndpointExtensions.TenantOptional\u0060\u00601(\u0060\u00600)",
+      "M:soft.square.net.WebApi.Modules.Greeting.GreetingService.Greet(System.String)",
+      "P:soft.square.net.WebApi.Modules.Greeting.EchoRequest.Text",
+      "T:Microsoft.AspNetCore.Http.Results",
+      "T:Microsoft.AspNetCore.Routing.IEndpointRouteBuilder",
+      "T:soft.square.net.WebApi.Modules.Greeting.EchoRequest",
+      "T:soft.square.net.WebApi.Modules.Greeting.GreetingService"
+    ],
+    "M:soft.square.net.WebApi.Modules.Greeting.GreetingModule.ConfigureServices(Microsoft.Extensions.DependencyInjection.IServiceCollection,Microsoft.Extensions.Configuration.IConfiguration)": [
+      "M:Microsoft.Extensions.Configuration.IConfiguration.GetSection(System.String)",
+      "M:Microsoft.Extensions.DependencyInjection.OptionsConfigurationServiceCollectionExtensions.Configure\u0060\u00601(Microsoft.Extensions.DependencyInjection.IServiceCollection,Microsoft.Extensions.Configuration.IConfiguration)",
+      "M:Microsoft.Extensions.DependencyInjection.ServiceCollectionServiceExtensions.AddScoped\u0060\u00601(Microsoft.Extensions.DependencyInjection.IServiceCollection)",
+      "M:Microsoft.Extensions.DependencyInjection.ServiceCollectionServiceExtensions.AddSingleton\u0060\u00601(Microsoft.Extensions.DependencyInjection.IServiceCollection)",
+      "T:Microsoft.Extensions.Configuration.IConfiguration",
+      "T:Microsoft.Extensions.DependencyInjection.IServiceCollection",
+      "T:soft.square.net.WebApi.Modules.Greeting.GreetingCounter",
+      "T:soft.square.net.WebApi.Modules.Greeting.GreetingOptions",
+      "T:soft.square.net.WebApi.Modules.Greeting.GreetingService"
+    ],
+    "M:soft.square.net.WebApi.Modules.Greeting.GreetingService.#ctor(Microsoft.Extensions.Options.IOptions{soft.square.net.WebApi.Modules.Greeting.GreetingOptions},soft.square.net.WebApi.Modules.Greeting.GreetingCounter,Microsoft.Extensions.Logging.ILogger{soft.square.net.WebApi.Modules.Greeting.GreetingService})": [
+      "T:Microsoft.Extensions.Logging.ILogger\u00601",
+      "T:Microsoft.Extensions.Options.IOptions\u00601",
+      "T:soft.square.net.WebApi.Modules.Greeting.GreetingCounter",
+      "T:soft.square.net.WebApi.Modules.Greeting.GreetingOptions",
+      "T:soft.square.net.WebApi.Modules.Greeting.GreetingService"
+    ],
+    "M:soft.square.net.WebApi.Modules.Greeting.GreetingService.Greet(System.String)": [
+      "F:Humanizer.LetterCasing.Title",
+      "F:soft.square.net.WebApi.Modules.Greeting.GreetingService.LoadedAt",
+      "M:Humanizer.DateHumanizeExtensions.Humanize(System.DateTimeOffset,System.Nullable{System.DateTimeOffset},System.Globalization.CultureInfo)",
+      "M:Humanizer.StringHumanizeExtensions.Humanize(System.String,Humanizer.LetterCasing)",
+      "M:Microsoft.Extensions.Logging.LoggerExtensions.LogInformation(Microsoft.Extensions.Logging.ILogger,System.String,System.Object[])",
+      "M:soft.square.net.WebApi.Modules.Greeting.GreetingCounter.Next",
+      "M:soft.square.net.WebApi.Modules.Greeting.GreetingResponse.#ctor(System.String,System.Int32,System.String)",
+      "P:Microsoft.Extensions.Options.IOptions\u00601.Value",
+      "P:soft.square.net.WebApi.Modules.Greeting.GreetingOptions.Prefix",
+      "T:Humanizer.LetterCasing",
+      "T:soft.square.net.WebApi.Modules.Greeting.GreetingResponse"
+    ],
+    "M:soft.square.net.WebApi.Modules.Inventory.Application.InventoryService.#ctor(soft.square.net.WebApi.SharedKernel.IReadRepository{soft.square.net.WebApi.Modules.Inventory.Domain.StockItem},soft.square.net.WebApi.SharedKernel.IRepository{soft.square.net.WebApi.Modules.Inventory.Domain.StockItem})": [
+      "T:soft.square.net.WebApi.Modules.Inventory.Domain.StockItem",
+      "T:soft.square.net.WebApi.SharedKernel.IReadRepository\u00601",
+      "T:soft.square.net.WebApi.SharedKernel.IRepository\u00601"
+    ],
+    "M:soft.square.net.WebApi.Modules.Inventory.Application.InventoryService.AddAsync(soft.square.net.WebApi.Modules.Inventory.Application.NewStockItem,System.Threading.CancellationToken)": [
+      "M:Ardalis.Specification.IReadRepositoryBase\u00601.AnyAsync(Ardalis.Specification.ISpecification{\u00600},System.Threading.CancellationToken)",
+      "M:Ardalis.Specification.IRepositoryBase\u00601.AddAsync(\u00600,System.Threading.CancellationToken)",
+      "M:soft.square.net.WebApi.Modules.Inventory.Application.InventoryService.ToDto(soft.square.net.WebApi.Modules.Inventory.Domain.StockItem)",
+      "M:soft.square.net.WebApi.Modules.Inventory.Application.StockItemBySkuSpec.#ctor(System.String)",
+      "M:soft.square.net.WebApi.Modules.Inventory.Domain.StockItem.Create(System.String,System.String,System.Int32)",
+      "M:soft.square.net.WebApi.SharedKernel.DomainException.#ctor(System.String)",
+      "P:soft.square.net.WebApi.Modules.Inventory.Application.NewStockItem.Name",
+      "P:soft.square.net.WebApi.Modules.Inventory.Application.NewStockItem.Quantity",
+      "P:soft.square.net.WebApi.Modules.Inventory.Application.NewStockItem.Sku",
+      "P:soft.square.net.WebApi.Modules.Inventory.Domain.StockItem.Sku",
+      "T:System.Threading.CancellationToken",
+      "T:System.Threading.Tasks.Task\u00601",
+      "T:soft.square.net.WebApi.Modules.Inventory.Application.NewStockItem",
+      "T:soft.square.net.WebApi.Modules.Inventory.Application.StockItemBySkuSpec",
+      "T:soft.square.net.WebApi.Modules.Inventory.Application.StockItemDto",
+      "T:soft.square.net.WebApi.Modules.Inventory.Domain.StockItem",
+      "T:soft.square.net.WebApi.SharedKernel.DomainException"
+    ],
+    "M:soft.square.net.WebApi.Modules.Inventory.Application.InventoryService.AdjustAsync(System.String,System.Int32,System.Threading.CancellationToken)": [
+      "M:Ardalis.Specification.IReadRepositoryBase\u00601.FirstOrDefaultAsync(Ardalis.Specification.ISpecification{\u00600},System.Threading.CancellationToken)",
+      "M:Ardalis.Specification.IRepositoryBase\u00601.UpdateAsync(\u00600,System.Threading.CancellationToken)",
+      "M:soft.square.net.WebApi.Modules.Inventory.Application.InventoryService.ToDto(soft.square.net.WebApi.Modules.Inventory.Domain.StockItem)",
+      "M:soft.square.net.WebApi.Modules.Inventory.Application.StockItemBySkuSpec.#ctor(System.String)",
+      "M:soft.square.net.WebApi.Modules.Inventory.Domain.StockItem.Adjust(System.Int32)",
+      "T:System.Threading.CancellationToken",
+      "T:System.Threading.Tasks.Task\u00601",
+      "T:soft.square.net.WebApi.Modules.Inventory.Application.StockItemBySkuSpec",
+      "T:soft.square.net.WebApi.Modules.Inventory.Application.StockItemDto",
+      "T:soft.square.net.WebApi.Modules.Inventory.Domain.StockItem"
+    ],
+    "M:soft.square.net.WebApi.Modules.Inventory.Application.InventoryService.CountAsync(System.Threading.CancellationToken)": [
+      "M:Ardalis.Specification.IReadRepositoryBase\u00601.CountAsync(System.Threading.CancellationToken)",
+      "T:System.Threading.CancellationToken",
+      "T:System.Threading.Tasks.Task\u00601"
+    ],
+    "M:soft.square.net.WebApi.Modules.Inventory.Application.InventoryService.ListAsync(System.Nullable{System.Int32},System.Threading.CancellationToken)": [
+      "M:Ardalis.Specification.IReadRepositoryBase\u00601.ListAsync\u0060\u00601(Ardalis.Specification.ISpecification{\u00600,\u0060\u00600},System.Threading.CancellationToken)",
+      "M:soft.square.net.WebApi.Modules.Inventory.Application.StockListSpec.#ctor(System.Nullable{System.Int32})",
+      "T:System.Collections.Generic.List\u00601",
+      "T:System.Threading.CancellationToken",
+      "T:System.Threading.Tasks.Task\u00601",
+      "T:soft.square.net.WebApi.Modules.Inventory.Application.StockItemDto",
+      "T:soft.square.net.WebApi.Modules.Inventory.Application.StockListSpec"
+    ],
+    "M:soft.square.net.WebApi.Modules.Inventory.Application.InventoryService.ToDto(soft.square.net.WebApi.Modules.Inventory.Domain.StockItem)": [
+      "M:soft.square.net.WebApi.Modules.Inventory.Application.StockItemDto.#ctor(System.Int32,System.String,System.String,System.Int32)",
+      "P:soft.square.net.WebApi.Modules.Inventory.Domain.StockItem.Name",
+      "P:soft.square.net.WebApi.Modules.Inventory.Domain.StockItem.Quantity",
+      "P:soft.square.net.WebApi.Modules.Inventory.Domain.StockItem.Sku",
+      "P:soft.square.net.WebApi.SharedKernel.EntityBase\u00601.Id",
+      "T:soft.square.net.WebApi.Modules.Inventory.Application.StockItemDto",
+      "T:soft.square.net.WebApi.Modules.Inventory.Domain.StockItem"
+    ],
+    "M:soft.square.net.WebApi.Modules.Inventory.Application.StockItemBySkuSpec.#ctor(System.String)": [
+      "M:Ardalis.Specification.SpecificationBuilderExtensions.Where\u0060\u00601(Ardalis.Specification.ISpecificationBuilder{\u0060\u00600},System.Linq.Expressions.Expression{System.Func{\u0060\u00600,System.Boolean}})",
+      "P:Ardalis.Specification.Specification\u00601.Query",
+      "P:soft.square.net.WebApi.Modules.Inventory.Domain.StockItem.Sku"
+    ],
+    "M:soft.square.net.WebApi.Modules.Inventory.Application.StockListSpec.#ctor(System.Nullable{System.Int32})": [
+      "M:Ardalis.Specification.SpecificationBuilderExtensions.AsNoTracking\u0060\u00602(Ardalis.Specification.ISpecificationBuilder{\u0060\u00600,\u0060\u00601})",
+      "M:Ardalis.Specification.SpecificationBuilderExtensions.OrderBy\u0060\u00602(Ardalis.Specification.ISpecificationBuilder{\u0060\u00600,\u0060\u00601},System.Linq.Expressions.Expression{System.Func{\u0060\u00600,System.Object}})",
+      "M:Ardalis.Specification.SpecificationBuilderExtensions.Select\u0060\u00602(Ardalis.Specification.ISpecificationBuilder{\u0060\u00600,\u0060\u00601},System.Linq.Expressions.Expression{System.Func{\u0060\u00600,\u0060\u00601}})",
+      "M:Ardalis.Specification.SpecificationBuilderExtensions.Where\u0060\u00602(Ardalis.Specification.ISpecificationBuilder{\u0060\u00600,\u0060\u00601},System.Linq.Expressions.Expression{System.Func{\u0060\u00600,System.Boolean}})",
+      "M:soft.square.net.WebApi.Modules.Inventory.Application.StockItemDto.#ctor(System.Int32,System.String,System.String,System.Int32)",
+      "P:Ardalis.Specification.Specification\u00602.Query",
+      "P:soft.square.net.WebApi.Modules.Inventory.Domain.StockItem.Name",
+      "P:soft.square.net.WebApi.Modules.Inventory.Domain.StockItem.Quantity",
+      "P:soft.square.net.WebApi.Modules.Inventory.Domain.StockItem.Sku",
+      "P:soft.square.net.WebApi.SharedKernel.EntityBase\u00601.Id",
+      "T:soft.square.net.WebApi.Modules.Inventory.Application.StockItemDto"
+    ],
+    "M:soft.square.net.WebApi.Modules.Inventory.Domain.StockItem.Adjust(System.Int32)": [
+      "M:soft.square.net.WebApi.SharedKernel.DomainException.#ctor(System.String)",
+      "P:soft.square.net.WebApi.Modules.Inventory.Domain.StockItem.Quantity",
+      "P:soft.square.net.WebApi.Modules.Inventory.Domain.StockItem.Sku",
+      "T:soft.square.net.WebApi.SharedKernel.DomainException"
+    ],
+    "M:soft.square.net.WebApi.Modules.Inventory.Domain.StockItem.Create(System.String,System.String,System.Int32)": [
+      "M:soft.square.net.WebApi.Modules.Inventory.Domain.StockItem.#ctor",
+      "M:soft.square.net.WebApi.SharedKernel.DomainException.#ctor(System.String)",
+      "P:soft.square.net.WebApi.Modules.Inventory.Domain.StockItem.Name",
+      "P:soft.square.net.WebApi.Modules.Inventory.Domain.StockItem.Quantity",
+      "P:soft.square.net.WebApi.Modules.Inventory.Domain.StockItem.Sku",
+      "T:soft.square.net.WebApi.Modules.Inventory.Domain.StockItem",
+      "T:soft.square.net.WebApi.SharedKernel.DomainException"
+    ],
+    "M:soft.square.net.WebApi.Modules.Inventory.Domain.StockItem.Rename(System.String)": [
+      "M:soft.square.net.WebApi.SharedKernel.DomainException.#ctor(System.String)",
+      "P:soft.square.net.WebApi.Modules.Inventory.Domain.StockItem.Name",
+      "T:soft.square.net.WebApi.SharedKernel.DomainException"
+    ],
+    "M:soft.square.net.WebApi.Modules.Inventory.Infrastructure.InventoryDbContext.#ctor(Microsoft.EntityFrameworkCore.DbContextOptions{soft.square.net.WebApi.Modules.Inventory.Infrastructure.InventoryDbContext},soft.square.net.WebApi.Contracts.Tenancy.ITenantContext)": [
+      "T:Microsoft.EntityFrameworkCore.DbContextOptions\u00601",
+      "T:soft.square.net.WebApi.Contracts.Tenancy.ITenantContext",
+      "T:soft.square.net.WebApi.Modules.Inventory.Infrastructure.InventoryDbContext"
+    ],
+    "M:soft.square.net.WebApi.Modules.Inventory.Infrastructure.InventoryDbContext.ConfigureModel(Microsoft.EntityFrameworkCore.ModelBuilder)": [
+      "M:Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder\u00601.HasIndex(System.Linq.Expressions.Expression{System.Func{\u00600,System.Object}})",
+      "M:Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder\u00601.Property\u0060\u00601(System.Linq.Expressions.Expression{System.Func{\u00600,\u0060\u00600}})",
+      "M:Microsoft.EntityFrameworkCore.Metadata.Builders.IndexBuilder\u00601.IsUnique(System.Boolean)",
+      "M:Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder\u00601.HasMaxLength(System.Int32)",
+      "M:Microsoft.EntityFrameworkCore.ModelBuilder.Entity\u0060\u00601(System.Action{Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder{\u0060\u00600}})",
+      "M:Microsoft.EntityFrameworkCore.RelationalEntityTypeBuilderExtensions.ToTable\u0060\u00601(Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder{\u0060\u00600},System.String)",
+      "P:soft.square.net.WebApi.Modules.Inventory.Domain.StockItem.Name",
+      "P:soft.square.net.WebApi.Modules.Inventory.Domain.StockItem.Sku",
+      "P:soft.square.net.WebApi.Modules.Inventory.Domain.StockItem.TenantId",
+      "T:Microsoft.EntityFrameworkCore.ModelBuilder",
+      "T:soft.square.net.WebApi.Modules.Inventory.Domain.StockItem"
+    ],
+    "M:soft.square.net.WebApi.Modules.Inventory.Infrastructure.InventoryDesignTimeFactory.CreateDbContext(System.String[])": [
+      "M:soft.square.net.WebApi.Data.TenantDbDesignTime.Options\u0060\u00601(System.String[])",
+      "M:soft.square.net.WebApi.Modules.Inventory.Infrastructure.InventoryDbContext.#ctor(Microsoft.EntityFrameworkCore.DbContextOptions{soft.square.net.WebApi.Modules.Inventory.Infrastructure.InventoryDbContext},soft.square.net.WebApi.Contracts.Tenancy.ITenantContext)",
+      "P:soft.square.net.WebApi.Data.TenantDbDesignTime.Tenant",
+      "T:soft.square.net.WebApi.Data.TenantDbDesignTime",
+      "T:soft.square.net.WebApi.Modules.Inventory.Infrastructure.InventoryDbContext"
+    ],
+    "M:soft.square.net.WebApi.Modules.Inventory.Infrastructure.InventoryEndpoints.AddRoutes(Microsoft.AspNetCore.Routing.IEndpointRouteBuilder)": [
+      "F:Microsoft.AspNetCore.Http.StatusCodes.Status201Created",
+      "F:Microsoft.AspNetCore.Http.StatusCodes.Status404NotFound",
+      "F:Microsoft.AspNetCore.Http.StatusCodes.Status409Conflict",
+      "M:Microsoft.AspNetCore.Builder.EndpointRouteBuilderExtensions.MapGet(Microsoft.AspNetCore.Routing.IEndpointRouteBuilder,System.String,System.Delegate)",
+      "M:Microsoft.AspNetCore.Builder.EndpointRouteBuilderExtensions.MapPost(Microsoft.AspNetCore.Routing.IEndpointRouteBuilder,System.String,System.Delegate)",
+      "M:Microsoft.AspNetCore.Builder.RoutingEndpointConventionBuilderExtensions.WithName\u0060\u00601(\u0060\u00600,System.String)",
+      "M:Microsoft.AspNetCore.Http.OpenApiRouteHandlerBuilderExtensions.Produces(Microsoft.AspNetCore.Builder.RouteHandlerBuilder,System.Int32,System.Type,System.String,System.String[])",
+      "M:Microsoft.AspNetCore.Http.OpenApiRouteHandlerBuilderExtensions.ProducesProblem(Microsoft.AspNetCore.Builder.RouteHandlerBuilder,System.Int32,System.String)",
+      "M:Microsoft.AspNetCore.Http.OpenApiRouteHandlerBuilderExtensions.Produces\u0060\u00601(Microsoft.AspNetCore.Builder.RouteHandlerBuilder,System.Int32,System.String,System.String[])",
+      "M:Microsoft.AspNetCore.Http.OpenApiRouteHandlerBuilderExtensions.WithSummary\u0060\u00601(\u0060\u00600,System.String)",
+      "M:Microsoft.AspNetCore.Http.Results.Created\u0060\u00601(System.String,\u0060\u00600)",
+      "M:Microsoft.AspNetCore.Http.Results.NotFound(System.Object)",
+      "M:Microsoft.AspNetCore.Http.Results.Ok\u0060\u00601(\u0060\u00600)",
+      "M:Microsoft.EntityFrameworkCore.RelationalDatabaseFacadeExtensions.GetDbConnection(Microsoft.EntityFrameworkCore.Infrastructure.DatabaseFacade)",
+      "M:soft.square.net.WebApi.Modules.Inventory.Application.InventoryService.AddAsync(soft.square.net.WebApi.Modules.Inventory.Application.NewStockItem,System.Threading.CancellationToken)",
+      "M:soft.square.net.WebApi.Modules.Inventory.Application.InventoryService.AdjustAsync(System.String,System.Int32,System.Threading.CancellationToken)",
+      "M:soft.square.net.WebApi.Modules.Inventory.Application.InventoryService.CountAsync(System.Threading.CancellationToken)",
+      "M:soft.square.net.WebApi.Modules.Inventory.Application.InventoryService.ListAsync(System.Nullable{System.Int32},System.Threading.CancellationToken)",
+      "M:soft.square.net.WebApi.Modules.Inventory.Infrastructure.InventoryEndpoints.Guard(System.Func{System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}})",
+      "M:soft.square.net.WebApi.Modules.Inventory.Infrastructure.InventoryInfo.#ctor(System.String,System.String,System.String,System.String,System.Int32)",
+      "P:Microsoft.EntityFrameworkCore.DbContext.Database",
+      "P:System.Data.Common.DbConnection.Database",
+      "P:soft.square.net.WebApi.Contracts.Tenancy.ITenantContext.Required",
+      "P:soft.square.net.WebApi.Contracts.Tenancy.ITenantContext.ResolvedBy",
+      "P:soft.square.net.WebApi.Contracts.Tenancy.TenantInfo.Id",
+      "P:soft.square.net.WebApi.Modules.Inventory.Application.StockItemDto.Sku",
+      "P:soft.square.net.WebApi.Modules.Inventory.Infrastructure.Adjustment.Delta",
+      "T:Microsoft.AspNetCore.Http.Results",
+      "T:Microsoft.AspNetCore.Http.StatusCodes",
+      "T:Microsoft.AspNetCore.Routing.IEndpointRouteBuilder",
+      "T:System.Threading.CancellationToken",
+      "T:soft.square.net.WebApi.Contracts.Tenancy.ITenantContext",
+      "T:soft.square.net.WebApi.Modules.Inventory.Application.InventoryService",
+      "T:soft.square.net.WebApi.Modules.Inventory.Application.NewStockItem",
+      "T:soft.square.net.WebApi.Modules.Inventory.Application.StockItemDto",
+      "T:soft.square.net.WebApi.Modules.Inventory.Infrastructure.Adjustment",
+      "T:soft.square.net.WebApi.Modules.Inventory.Infrastructure.InventoryDbContext",
+      "T:soft.square.net.WebApi.Modules.Inventory.Infrastructure.InventoryInfo"
+    ],
+    "M:soft.square.net.WebApi.Modules.Inventory.Infrastructure.InventoryEndpoints.Guard(System.Func{System.Threading.Tasks.Task{Microsoft.AspNetCore.Http.IResult}})": [
+      "F:Microsoft.AspNetCore.Http.StatusCodes.Status409Conflict",
+      "M:Microsoft.AspNetCore.Http.Results.Problem(System.String,System.String,System.Nullable{System.Int32},System.String,System.String,System.Collections.Generic.IEnumerable{System.Collections.Generic.KeyValuePair{System.String,System.Object}})",
+      "P:System.Exception.Message",
+      "T:Microsoft.AspNetCore.Http.IResult",
+      "T:Microsoft.AspNetCore.Http.Results",
+      "T:Microsoft.AspNetCore.Http.StatusCodes",
+      "T:System.Func\u00601",
+      "T:System.Threading.Tasks.Task\u00601",
+      "T:soft.square.net.WebApi.SharedKernel.DomainException"
+    ],
+    "M:soft.square.net.WebApi.Modules.Inventory.Infrastructure.InventoryModule.ConfigureServices(Microsoft.Extensions.DependencyInjection.IServiceCollection,Microsoft.Extensions.Configuration.IConfiguration)": [
+      "M:Microsoft.Extensions.DependencyInjection.ServiceCollectionServiceExtensions.AddScoped\u0060\u00601(Microsoft.Extensions.DependencyInjection.IServiceCollection)",
+      "M:soft.square.net.WebApi.Data.TenantDbServiceCollectionExtensions.AddTenantDbContext\u0060\u00601(Microsoft.Extensions.DependencyInjection.IServiceCollection)",
+      "T:Microsoft.Extensions.Configuration.IConfiguration",
+      "T:Microsoft.Extensions.DependencyInjection.IServiceCollection",
+      "T:soft.square.net.WebApi.Modules.Inventory.Application.InventoryService",
+      "T:soft.square.net.WebApi.Modules.Inventory.Infrastructure.InventoryDbContext"
+    ],
+    "M:soft.square.net.WebApi.Modules.Pulse.PulseEndpoints.AddRoutes(Microsoft.AspNetCore.Routing.IEndpointRouteBuilder)": [
+      "M:Microsoft.AspNetCore.Builder.AuthorizationEndpointConventionBuilderExtensions.AllowAnonymous\u0060\u00601(\u0060\u00600)",
+      "M:Microsoft.AspNetCore.Builder.EndpointRouteBuilderExtensions.MapGet(Microsoft.AspNetCore.Routing.IEndpointRouteBuilder,System.String,System.Delegate)",
+      "M:Microsoft.AspNetCore.Builder.RoutingEndpointConventionBuilderExtensions.WithName\u0060\u00601(\u0060\u00600,System.String)",
+      "M:soft.square.net.WebApi.Contracts.Tenancy.TenantEndpointExtensions.TenantOptional\u0060\u00601(\u0060\u00600)",
+      "M:soft.square.net.WebApi.Modules.Pulse.PulseStatus.#ctor(System.Int64,System.DateTimeOffset,System.String)",
+      "P:soft.square.net.WebApi.Modules.Pulse.PulseState.Beats",
+      "P:soft.square.net.WebApi.Modules.Pulse.PulseState.StartedAt",
+      "T:Microsoft.AspNetCore.Routing.IEndpointRouteBuilder",
+      "T:soft.square.net.WebApi.Modules.Pulse.PulseState",
+      "T:soft.square.net.WebApi.Modules.Pulse.PulseStatus"
+    ],
+    "M:soft.square.net.WebApi.Modules.Pulse.PulseHeaderMiddleware.#ctor(Microsoft.AspNetCore.Http.RequestDelegate,soft.square.net.WebApi.Modules.Pulse.PulseState)": [
+      "T:Microsoft.AspNetCore.Http.RequestDelegate",
+      "T:soft.square.net.WebApi.Modules.Pulse.PulseState"
+    ],
+    "M:soft.square.net.WebApi.Modules.Pulse.PulseHeaderMiddleware.InvokeAsync(Microsoft.AspNetCore.Http.HttpContext)": [
+      "P:Microsoft.AspNetCore.Http.HttpContext.Response",
+      "P:Microsoft.AspNetCore.Http.HttpResponse.Headers",
+      "P:soft.square.net.WebApi.Modules.Pulse.PulseState.Beats",
+      "T:Microsoft.AspNetCore.Http.HttpContext",
+      "T:System.Threading.Tasks.Task"
+    ],
+    "M:soft.square.net.WebApi.Modules.Pulse.PulseLibrary.UsePulseLibrary(Microsoft.AspNetCore.Builder.IApplicationBuilder)": [
+      "M:Microsoft.AspNetCore.Builder.EndpointRouteBuilderExtensions.MapGet(Microsoft.AspNetCore.Routing.IEndpointRouteBuilder,System.String,System.Delegate)",
+      "M:Microsoft.AspNetCore.Builder.EndpointRouteBuilderExtensions.MapPost(Microsoft.AspNetCore.Routing.IEndpointRouteBuilder,System.String,System.Delegate)",
+      "M:Microsoft.AspNetCore.Builder.EndpointRoutingApplicationBuilderExtensions.UseEndpoints(Microsoft.AspNetCore.Builder.IApplicationBuilder,System.Action{Microsoft.AspNetCore.Routing.IEndpointRouteBuilder})",
+      "M:Microsoft.AspNetCore.Builder.EndpointRoutingApplicationBuilderExtensions.UseRouting(Microsoft.AspNetCore.Builder.IApplicationBuilder)",
+      "M:Microsoft.AspNetCore.Builder.UseExtensions.Use(Microsoft.AspNetCore.Builder.IApplicationBuilder,System.Func{Microsoft.AspNetCore.Http.HttpContext,Microsoft.AspNetCore.Http.RequestDelegate,System.Threading.Tasks.Task})",
+      "M:Microsoft.AspNetCore.Builder.UseMiddlewareExtensions.UseMiddleware\u0060\u00601(Microsoft.AspNetCore.Builder.IApplicationBuilder,System.Object[])",
+      "M:Microsoft.AspNetCore.Http.EndpointHttpContextExtensions.GetEndpoint(Microsoft.AspNetCore.Http.HttpContext)",
+      "M:Microsoft.AspNetCore.Http.HttpResponseWritingExtensions.WriteAsync(Microsoft.AspNetCore.Http.HttpResponse,System.String,System.Threading.CancellationToken)",
+      "M:System.Linq.Enumerable.Select\u0060\u00602(System.Collections.Generic.IEnumerable{\u0060\u00600},System.Func{\u0060\u00600,\u0060\u00601})",
+      "M:System.Linq.Enumerable.ToArray\u0060\u00601(System.Collections.Generic.IEnumerable{\u0060\u00600})",
+      "M:System.Security.Claims.ClaimsPrincipal.FindAll(System.String)",
+      "M:System.Security.Claims.ClaimsPrincipal.FindFirst(System.String)",
+      "P:.Authenticated",
+      "P:.Endpoint",
+      "P:.Name",
+      "P:.Path",
+      "P:.PathBase",
+      "P:.Roles",
+      "P:.Word",
+      "P:Microsoft.AspNetCore.Http.Endpoint.DisplayName",
+      "P:Microsoft.AspNetCore.Http.HttpContext.Request",
+      "P:Microsoft.AspNetCore.Http.HttpContext.Response",
+      "P:Microsoft.AspNetCore.Http.HttpContext.User",
+      "P:Microsoft.AspNetCore.Http.HttpRequest.Path",
+      "P:Microsoft.AspNetCore.Http.HttpRequest.PathBase",
+      "P:Microsoft.AspNetCore.Http.PathString.Value",
+      "P:System.Security.Claims.Claim.Value",
+      "P:System.Security.Claims.ClaimsPrincipal.Identity",
+      "P:System.Security.Principal.IIdentity.IsAuthenticated",
+      "P:System.Security.Principal.IIdentity.Name",
+      "P:soft.square.net.WebApi.Modules.Pulse.EchoBody.Text",
+      "P:soft.square.net.WebApi.Modules.Pulse.PulseState.Beats",
+      "P:soft.square.net.WebApi.Modules.Pulse.PulseState.StartedAt",
+      "T:Microsoft.AspNetCore.Builder.IApplicationBuilder",
+      "T:Microsoft.AspNetCore.Http.HttpContext",
+      "T:soft.square.net.WebApi.Modules.Pulse.EchoBody",
+      "T:soft.square.net.WebApi.Modules.Pulse.PulseHeaderMiddleware",
+      "T:soft.square.net.WebApi.Modules.Pulse.PulseState"
+    ],
+    "M:soft.square.net.WebApi.Modules.Pulse.PulseModule.ConfigureEndpoint(Microsoft.AspNetCore.Builder.IEndpointConventionBuilder)": [
+      "M:soft.square.net.WebApi.Contracts.Tenancy.TenantEndpointExtensions.TenantOptional\u0060\u00601(\u0060\u00600)",
+      "T:Microsoft.AspNetCore.Builder.IEndpointConventionBuilder"
+    ],
+    "M:soft.square.net.WebApi.Modules.Pulse.PulseModule.ConfigurePipeline(Microsoft.AspNetCore.Builder.IApplicationBuilder)": [
+      "M:soft.square.net.WebApi.Modules.Pulse.PulseLibrary.UsePulseLibrary(Microsoft.AspNetCore.Builder.IApplicationBuilder)",
+      "T:Microsoft.AspNetCore.Builder.IApplicationBuilder"
+    ],
+    "M:soft.square.net.WebApi.Modules.Pulse.PulseModule.ConfigureServices(Microsoft.Extensions.DependencyInjection.IServiceCollection,Microsoft.Extensions.Configuration.IConfiguration)": [
+      "M:Microsoft.Extensions.Configuration.IConfiguration.GetSection(System.String)",
+      "M:Microsoft.Extensions.DependencyInjection.OptionsConfigurationServiceCollectionExtensions.Configure\u0060\u00601(Microsoft.Extensions.DependencyInjection.IServiceCollection,Microsoft.Extensions.Configuration.IConfiguration)",
+      "M:Microsoft.Extensions.DependencyInjection.ServiceCollectionHostedServiceExtensions.AddHostedService\u0060\u00601(Microsoft.Extensions.DependencyInjection.IServiceCollection)",
+      "M:Microsoft.Extensions.DependencyInjection.ServiceCollectionServiceExtensions.AddSingleton\u0060\u00601(Microsoft.Extensions.DependencyInjection.IServiceCollection)",
+      "T:Microsoft.Extensions.Configuration.IConfiguration",
+      "T:Microsoft.Extensions.DependencyInjection.IServiceCollection",
+      "T:soft.square.net.WebApi.Modules.Pulse.PulseOptions",
+      "T:soft.square.net.WebApi.Modules.Pulse.PulseState",
+      "T:soft.square.net.WebApi.Modules.Pulse.PulseWorker",
+      "T:soft.square.net.WebApi.Modules.Pulse.StartupProbe"
+    ],
+    "M:soft.square.net.WebApi.Modules.Pulse.PulseState.Beat": [
+      "F:soft.square.net.WebApi.Modules.Pulse.PulseState._beats",
+      "M:System.Threading.Interlocked.Increment(System.Int64@)",
+      "T:System.Threading.Interlocked"
+    ],
+    "M:soft.square.net.WebApi.Modules.Pulse.PulseStatus.#ctor(System.Int64,System.DateTimeOffset,System.String)": [
+      "T:System.DateTimeOffset"
+    ],
+    "M:soft.square.net.WebApi.Modules.Pulse.PulseWorker.#ctor(soft.square.net.WebApi.Modules.Pulse.PulseState,Microsoft.Extensions.Options.IOptions{soft.square.net.WebApi.Modules.Pulse.PulseOptions},Microsoft.Extensions.Logging.ILogger{soft.square.net.WebApi.Modules.Pulse.PulseWorker})": [
+      "T:Microsoft.Extensions.Logging.ILogger\u00601",
+      "T:Microsoft.Extensions.Options.IOptions\u00601",
+      "T:soft.square.net.WebApi.Modules.Pulse.PulseOptions",
+      "T:soft.square.net.WebApi.Modules.Pulse.PulseState",
+      "T:soft.square.net.WebApi.Modules.Pulse.PulseWorker"
+    ],
+    "M:soft.square.net.WebApi.Modules.Pulse.PulseWorker.ExecuteAsync(System.Threading.CancellationToken)": [
+      "M:Microsoft.Extensions.Logging.LoggerExtensions.LogInformation(Microsoft.Extensions.Logging.ILogger,System.String,System.Object[])",
+      "M:System.Math.Max(System.Int32,System.Int32)",
+      "M:System.Threading.PeriodicTimer.#ctor(System.TimeSpan)",
+      "M:System.Threading.PeriodicTimer.WaitForNextTickAsync(System.Threading.CancellationToken)",
+      "M:System.TimeSpan.FromMilliseconds(System.Int64)",
+      "M:soft.square.net.WebApi.Modules.Pulse.PulseState.Beat",
+      "P:Microsoft.Extensions.Options.IOptions\u00601.Value",
+      "P:soft.square.net.WebApi.Modules.Pulse.PulseOptions.IntervalMs",
+      "P:soft.square.net.WebApi.Modules.Pulse.PulseState.Beats",
+      "T:System.Math",
+      "T:System.OperationCanceledException",
+      "T:System.Threading.CancellationToken",
+      "T:System.Threading.PeriodicTimer",
+      "T:System.Threading.Tasks.Task",
+      "T:System.TimeSpan"
+    ],
+    "M:soft.square.net.WebApi.Modules.Pulse.StartupProbe.#ctor(Microsoft.Extensions.Options.IOptions{soft.square.net.WebApi.Modules.Pulse.PulseOptions})": [
+      "T:Microsoft.Extensions.Options.IOptions\u00601",
+      "T:soft.square.net.WebApi.Modules.Pulse.PulseOptions"
+    ],
+    "M:soft.square.net.WebApi.Modules.Pulse.StartupProbe.StartAsync(System.Threading.CancellationToken)": [
+      "M:System.InvalidOperationException.#ctor(System.String)",
+      "P:Microsoft.Extensions.Options.IOptions\u00601.Value",
+      "P:System.Threading.Tasks.Task.CompletedTask",
+      "P:soft.square.net.WebApi.Modules.Pulse.PulseOptions.FailOnStart",
+      "T:System.InvalidOperationException",
+      "T:System.Threading.CancellationToken",
+      "T:System.Threading.Tasks.Task"
+    ],
+    "M:soft.square.net.WebApi.Modules.Pulse.StartupProbe.StopAsync(System.Threading.CancellationToken)": [
+      "P:System.Threading.Tasks.Task.CompletedTask",
+      "T:System.Threading.CancellationToken",
+      "T:System.Threading.Tasks.Task"
+    ],
+    "P:soft.square.net.Module.Dashboard.Dashboard.Users": [
+      "M:Microsoft.AspNetCore.Components.InjectAttribute.#ctor",
+      "T:soft.square.net.ModularBlazor.Abstractions.Auth.ICurrentUserService"
+    ],
+    "P:soft.square.net.Module.Reports.ReportDetail.Id": [
+      "M:Microsoft.AspNetCore.Components.ParameterAttribute.#ctor"
+    ],
+    "P:soft.square.net.WebApi.Modules.Greeting.GreetingModule.Manifest": [
+      "M:System.Collections.Generic.Dictionary\u00602.#ctor",
+      "M:soft.square.net.WebApi.Contracts.ModuleManifest.#ctor(System.String,System.String,System.String,System.String)",
+      "P:soft.square.net.WebApi.Contracts.ModuleManifest.DefaultSettings",
+      "P:soft.square.net.WebApi.Contracts.ModuleManifest.Description",
+      "T:System.Collections.Generic.Dictionary\u00602",
+      "T:soft.square.net.WebApi.Contracts.ModuleManifest"
+    ],
+    "P:soft.square.net.WebApi.Modules.Inventory.Infrastructure.InventoryDbContext.Items": [
+      "M:Microsoft.EntityFrameworkCore.DbContext.Set\u0060\u00601",
+      "T:Microsoft.EntityFrameworkCore.DbSet\u00601",
+      "T:soft.square.net.WebApi.Modules.Inventory.Domain.StockItem"
+    ],
+    "P:soft.square.net.WebApi.Modules.Inventory.Infrastructure.InventoryModule.Manifest": [
+      "M:soft.square.net.WebApi.Contracts.ModuleManifest.#ctor(System.String,System.String,System.String,System.String)",
+      "P:soft.square.net.WebApi.Contracts.ModuleManifest.Description",
+      "T:soft.square.net.WebApi.Contracts.ModuleManifest"
+    ],
+    "P:soft.square.net.WebApi.Modules.Pulse.PulseModule.Manifest": [
+      "F:soft.square.net.WebApi.Modules.Pulse.PulseModule.AssemblyVersion",
+      "M:System.Collections.Generic.Dictionary\u00602.#ctor",
+      "M:soft.square.net.WebApi.Contracts.ModuleManifest.#ctor(System.String,System.String,System.String,System.String)",
+      "P:System.Version.Build",
+      "P:System.Version.Major",
+      "P:System.Version.Minor",
+      "P:soft.square.net.WebApi.Contracts.ModuleManifest.DefaultSettings",
+      "P:soft.square.net.WebApi.Contracts.ModuleManifest.Description",
+      "T:System.Collections.Generic.Dictionary\u00602",
+      "T:soft.square.net.WebApi.Contracts.ModuleManifest"
+    ],
+    "P:soft.square.net.WebApi.Modules.Pulse.PulseState.Beats": [
+      "F:soft.square.net.WebApi.Modules.Pulse.PulseState._beats",
+      "M:System.Threading.Interlocked.Read(System.Int64@)",
+      "T:System.Threading.Interlocked"
+    ],
+    "P:soft.square.net.WebApi.Modules.Pulse.PulseState.StartedAt": [
+      "P:System.DateTimeOffset.UtcNow",
+      "T:System.DateTimeOffset"
+    ],
+    "P:soft.square.net.WebApi.Modules.Pulse.PulseStatus.StartedAt": [
+      "T:System.DateTimeOffset"
+    ],
+    "T:soft.square.net.Module.Dashboard.Dashboard": [
+      "F:Microsoft.AspNetCore.Components.EventCallback.Factory",
+      "F:soft.square.net.Module.Dashboard.Dashboard._tickets",
+      "F:soft.square.net.Module.Dashboard.Dashboard.currentUser",
+      "M:Microsoft.AspNetCore.Components.EventCallbackFactory.Create\u0060\u00601(System.Object,System.Action)",
+      "M:Microsoft.AspNetCore.Components.InjectAttribute.#ctor",
+      "M:Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder.AddAttribute(System.Int32,System.String,System.String)",
+      "M:Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder.AddAttribute\u0060\u00601(System.Int32,System.String,Microsoft.AspNetCore.Components.EventCallback{\u0060\u00600})",
+      "M:Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder.AddComponentParameter(System.Int32,System.String,System.Object)",
+      "M:Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder.AddContent(System.Int32,System.Object)",
+      "M:Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder.AddContent(System.Int32,System.String)",
+      "M:Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder.AddMarkupContent(System.Int32,System.String)",
+      "M:Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder.CloseComponent",
+      "M:Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder.CloseElement",
+      "M:Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder.OpenComponent\u0060\u00601(System.Int32)",
+      "M:Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder.OpenElement(System.Int32,System.String)",
+      "M:Microsoft.AspNetCore.Components.RouteAttribute.#ctor(System.String)",
+      "M:soft.square.net.ModularBlazor.Abstractions.Auth.ICurrentUserService.GetUserInfoAsync",
+      "P:soft.square.net.ModularBlazor.Abstractions.Auth.UserInfo.Name",
+      "P:soft.square.net.ModularBlazor.Abstractions.Shell.PageHeader.Title",
+      "P:soft.square.net.Module.Dashboard.Dashboard.Users",
+      "T:Microsoft.AspNetCore.Components.ComponentBase",
+      "T:Microsoft.AspNetCore.Components.EventCallback",
+      "T:Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder",
+      "T:Microsoft.AspNetCore.Components.Web.MouseEventArgs",
+      "T:System.Threading.Tasks.Task",
+      "T:soft.square.net.ModularBlazor.Abstractions.Auth.ICurrentUserService",
+      "T:soft.square.net.ModularBlazor.Abstractions.Auth.UserInfo",
+      "T:soft.square.net.ModularBlazor.Abstractions.Shell.PageHeader"
+    ],
+    "T:soft.square.net.Module.Reports.ReportDetail": [
+      "M:Microsoft.AspNetCore.Components.CompilerServices.RuntimeHelpers.TypeCheck\u0060\u00601(\u0060\u00600)",
+      "M:Microsoft.AspNetCore.Components.ParameterAttribute.#ctor",
+      "M:Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder.AddComponentParameter(System.Int32,System.String,System.Object)",
+      "M:Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder.AddMarkupContent(System.Int32,System.String)",
+      "M:Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder.CloseComponent",
+      "M:Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder.OpenComponent\u0060\u00601(System.Int32)",
+      "M:Microsoft.AspNetCore.Components.RouteAttribute.#ctor(System.String)",
+      "P:soft.square.net.ModularBlazor.Abstractions.Shell.PageHeader.Title",
+      "P:soft.square.net.Module.Reports.ReportDetail.Id",
+      "T:Microsoft.AspNetCore.Components.CompilerServices.RuntimeHelpers",
+      "T:Microsoft.AspNetCore.Components.ComponentBase",
+      "T:Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder",
+      "T:soft.square.net.ModularBlazor.Abstractions.Shell.PageHeader"
+    ],
+    "T:soft.square.net.Module.Reports.Reports": [
+      "F:soft.square.net.Module.Reports.Reports._reports",
+      "M:Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder.AddAttribute(System.Int32,System.String,System.String)",
+      "M:Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder.AddComponentParameter(System.Int32,System.String,System.Object)",
+      "M:Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder.AddContent(System.Int32,System.String)",
+      "M:Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder.AddMarkupContent(System.Int32,System.String)",
+      "M:Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder.CloseComponent",
+      "M:Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder.CloseElement",
+      "M:Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder.OpenComponent\u0060\u00601(System.Int32)",
+      "M:Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder.OpenElement(System.Int32,System.String)",
+      "M:Microsoft.AspNetCore.Components.RouteAttribute.#ctor(System.String)",
+      "M:soft.square.net.Module.Reports.Reports.Report.#ctor(System.Int32,System.String,System.String)",
+      "P:soft.square.net.ModularBlazor.Abstractions.Shell.PageHeader.Title",
+      "P:soft.square.net.Module.Reports.Reports.Report.Id",
+      "P:soft.square.net.Module.Reports.Reports.Report.Summary",
+      "P:soft.square.net.Module.Reports.Reports.Report.Title",
+      "T:Microsoft.AspNetCore.Components.ComponentBase",
+      "T:Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder",
+      "T:soft.square.net.ModularBlazor.Abstractions.Shell.PageHeader",
+      "T:soft.square.net.Module.Reports.Reports.Report"
+    ],
+    "T:soft.square.net.WebApi.Modules.Greeting.GreetingEndpoints": [
+      "T:Carter.ICarterModule"
+    ],
+    "T:soft.square.net.WebApi.Modules.Greeting.GreetingModule": [
+      "T:soft.square.net.WebApi.Contracts.IRuntimeModule"
+    ],
+    "T:soft.square.net.WebApi.Modules.Greeting.GreetingService": [
+      "T:Microsoft.Extensions.Logging.ILogger\u00601",
+      "T:Microsoft.Extensions.Options.IOptions\u00601",
+      "T:soft.square.net.WebApi.Modules.Greeting.GreetingCounter",
+      "T:soft.square.net.WebApi.Modules.Greeting.GreetingOptions"
+    ],
+    "T:soft.square.net.WebApi.Modules.Inventory.Application.InventoryService": [
+      "T:soft.square.net.WebApi.Modules.Inventory.Domain.StockItem",
+      "T:soft.square.net.WebApi.SharedKernel.IReadRepository\u00601",
+      "T:soft.square.net.WebApi.SharedKernel.IRepository\u00601"
+    ],
+    "T:soft.square.net.WebApi.Modules.Inventory.Application.StockItemBySkuSpec": [
+      "T:Ardalis.Specification.SingleResultSpecification\u00601",
+      "T:soft.square.net.WebApi.Modules.Inventory.Domain.StockItem"
+    ],
+    "T:soft.square.net.WebApi.Modules.Inventory.Application.StockListSpec": [
+      "T:Ardalis.Specification.Specification\u00602",
+      "T:soft.square.net.WebApi.Modules.Inventory.Application.StockItemDto",
+      "T:soft.square.net.WebApi.Modules.Inventory.Domain.StockItem"
+    ],
+    "T:soft.square.net.WebApi.Modules.Inventory.Domain.StockItem": [
+      "T:soft.square.net.WebApi.SharedKernel.AggregateRoot\u00601",
+      "T:soft.square.net.WebApi.SharedKernel.ITenantOwned"
+    ],
+    "T:soft.square.net.WebApi.Modules.Inventory.Infrastructure.InventoryDbContext": [
+      "T:Microsoft.EntityFrameworkCore.DbContextOptions\u00601",
+      "T:soft.square.net.WebApi.Contracts.Tenancy.ITenantContext",
+      "T:soft.square.net.WebApi.Data.TenantDbContext"
+    ],
+    "T:soft.square.net.WebApi.Modules.Inventory.Infrastructure.InventoryDesignTimeFactory": [
+      "T:Microsoft.EntityFrameworkCore.Design.IDesignTimeDbContextFactory\u00601",
+      "T:soft.square.net.WebApi.Modules.Inventory.Infrastructure.InventoryDbContext"
+    ],
+    "T:soft.square.net.WebApi.Modules.Inventory.Infrastructure.InventoryEndpoints": [
+      "T:Carter.ICarterModule"
+    ],
+    "T:soft.square.net.WebApi.Modules.Inventory.Infrastructure.InventoryModule": [
+      "T:soft.square.net.WebApi.Contracts.IRuntimeModule"
+    ],
+    "T:soft.square.net.WebApi.Modules.Pulse.PulseEndpoints": [
+      "T:Carter.ICarterModule"
+    ],
+    "T:soft.square.net.WebApi.Modules.Pulse.PulseHeaderMiddleware": [
+      "T:Microsoft.AspNetCore.Http.RequestDelegate",
+      "T:soft.square.net.WebApi.Modules.Pulse.PulseState"
+    ],
+    "T:soft.square.net.WebApi.Modules.Pulse.PulseModule": [
+      "T:soft.square.net.WebApi.Contracts.IModulePipeline",
+      "T:soft.square.net.WebApi.Contracts.IRuntimeModule"
+    ],
+    "T:soft.square.net.WebApi.Modules.Pulse.PulseStatus": [
+      "T:System.DateTimeOffset"
+    ],
+    "T:soft.square.net.WebApi.Modules.Pulse.PulseWorker": [
+      "T:Microsoft.Extensions.Hosting.BackgroundService",
+      "T:Microsoft.Extensions.Logging.ILogger\u00601",
+      "T:Microsoft.Extensions.Options.IOptions\u00601",
+      "T:soft.square.net.WebApi.Modules.Pulse.PulseOptions",
+      "T:soft.square.net.WebApi.Modules.Pulse.PulseState"
+    ],
+    "T:soft.square.net.WebApi.Modules.Pulse.StartupProbe": [
+      "T:Microsoft.Extensions.Hosting.IHostedService",
+      "T:Microsoft.Extensions.Options.IOptions\u00601",
+      "T:soft.square.net.WebApi.Modules.Pulse.PulseOptions"
+    ]
+  }
+}

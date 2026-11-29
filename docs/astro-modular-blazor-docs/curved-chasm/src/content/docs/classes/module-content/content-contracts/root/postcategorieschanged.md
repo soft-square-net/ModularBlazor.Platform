@@ -10,7 +10,7 @@ description: "Data of content.post-categories-changed.v1: the post's categories 
 `record PostCategoriesChanged`
 
 **Implements:** `System.IEquatable<T>`  
-**Source:** [src/Content.Contracts/ContentEvents.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L101-L102)
+**Source:** [src/Content.Contracts/ContentEvents.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L109-L110)
 
 ## Purpose
 
@@ -23,12 +23,13 @@ Data of `content.post-categories-changed.v1`: the post's categories now (primary
 ## Used by
 
 - [`ContentEventPublisher`](/classes/module-content/webapi-modules-content-usecases/events/contenteventpublisher/)
+- [`PostCategoriesChangedHandler`](/classes/module-newsroom/webapi-modules-newsroom-usecases/events/postcategorieschangedhandler/)
 - [`PostFilingHandlers`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postfilinghandlers/)
 
 ## Source code
 
 <details>
-<summary>Show the source code — <code>ContentEvents.cs</code>, lines 101–102 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L101-L102">GitHub</a></summary>
+<summary>Show the source code — <code>ContentEvents.cs</code>, lines 109–110 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L109-L110">GitHub</a></summary>
 
 ````csharp
 public sealed record PostCategoriesChanged(int PostId, string PublicId, int Version, string PressId, string PrimaryCategoryId,
@@ -65,7 +66,7 @@ public sealed record PostCategoriesChanged(int PostId, string PublicId, int Vers
 **Uses:** `System.Guid`  
 **Used by:** [`ContentEventPublisher.CategoriesChanged(Post, IReadOnlyList<string>)`](/classes/module-content/webapi-modules-content-usecases/events/contenteventpublisher/#m-categorieschanged-post-ireadonlylist-string)
 
-**Source:** [ContentEvents.cs, lines 101–102](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L101-L102) · [class source](#source-code)
+**Source:** [ContentEvents.cs, lines 109–110](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L109-L110) · [class source](#source-code)
 
 ## Properties
 
@@ -78,9 +79,9 @@ public sealed record PostCategoriesChanged(int PostId, string PublicId, int Vers
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`PostCategoriesChangedHandler.HandleAsync(IntegrationEnvelope, CancellationToken)`](/classes/module-newsroom/webapi-modules-newsroom-usecases/events/postcategorieschangedhandler/#m-handleasync-integrationenvelope-cancellationtoken)
 
-**Source:** [ContentEvents.cs, line 102](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L102) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 110](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L110) · [class source](#source-code)
 
 <a id="m-postid"></a>
 
@@ -91,9 +92,9 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`PostCategoriesChangedHandler.HandleAsync(IntegrationEnvelope, CancellationToken)`](/classes/module-newsroom/webapi-modules-newsroom-usecases/events/postcategorieschangedhandler/#m-handleasync-integrationenvelope-cancellationtoken)
 
-**Source:** [ContentEvents.cs, line 101](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L101) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 109](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L109) · [class source](#source-code)
 
 <a id="m-pressid"></a>
 
@@ -106,7 +107,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentEvents.cs, line 101](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L101) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 109](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L109) · [class source](#source-code)
 
 <a id="m-previouscategories"></a>
 
@@ -119,7 +120,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`PostFilingHandlers.TheOwnerFilesADraftInMoreCategoriesOfItsPress()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postfilinghandlers/#m-theownerfilesadraftinmorecategoriesofitspress)
 
-**Source:** [ContentEvents.cs, line 102](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L102) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 110](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L110) · [class source](#source-code)
 
 <a id="m-primarycategoryid"></a>
 
@@ -130,9 +131,9 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`PostFilingHandlers.TheOwnerFilesADraftInMoreCategoriesOfItsPress()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postfilinghandlers/#m-theownerfilesadraftinmorecategoriesofitspress)
+**Used by:** [`PostCategoriesChangedHandler.HandleAsync(IntegrationEnvelope, CancellationToken)`](/classes/module-newsroom/webapi-modules-newsroom-usecases/events/postcategorieschangedhandler/#m-handleasync-integrationenvelope-cancellationtoken), [`PostFilingHandlers.TheOwnerFilesADraftInMoreCategoriesOfItsPress()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postfilinghandlers/#m-theownerfilesadraftinmorecategoriesofitspress)
 
-**Source:** [ContentEvents.cs, line 101](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L101) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 109](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L109) · [class source](#source-code)
 
 <a id="m-publicid"></a>
 
@@ -145,7 +146,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentEvents.cs, line 101](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L101) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 109](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L109) · [class source](#source-code)
 
 <a id="m-unitid"></a>
 
@@ -158,7 +159,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `System.Guid`  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentEvents.cs, line 102](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L102) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 110](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L110) · [class source](#source-code)
 
 <a id="m-unitpath"></a>
 
@@ -171,7 +172,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentEvents.cs, line 102](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L102) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 110](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L110) · [class source](#source-code)
 
 <a id="m-version"></a>
 
@@ -182,7 +183,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`PostCategoriesChangedHandler.HandleAsync(IntegrationEnvelope, CancellationToken)`](/classes/module-newsroom/webapi-modules-newsroom-usecases/events/postcategorieschangedhandler/#m-handleasync-integrationenvelope-cancellationtoken)
 
-**Source:** [ContentEvents.cs, line 101](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L101) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 109](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L109) · [class source](#source-code)
 

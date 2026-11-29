@@ -9,7 +9,7 @@ description: "The clock publishes due scheduled posts."
 
 `class DuePublishing`
 
-**Source:** [src/WebApi.Modules.Content.UseCases/Clock/DuePublishing.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Clock/DuePublishing.cs#L13-L35)
+**Source:** [src/WebApi.Modules.Content.UseCases/Clock/DuePublishing.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Clock/DuePublishing.cs#L13-L37)
 
 ## Purpose
 
@@ -26,6 +26,7 @@ The clock publishes due scheduled posts. It has no caller's token, so it asks Dy
 - [`PostDocument`](/classes/module-content/webapi-modules-content-core/postaggregate/postdocument/)
 - [`Post`](/classes/module-content/webapi-modules-content-core/postaggregate/post/)
 - [`ReviewHandover`](/classes/module-content/webapi-modules-content-usecases/clock/reviewhandover/)
+- [`WorkflowSwitch`](/classes/module-content/webapi-modules-content-usecases/workflow/workflowswitch/)
 - External: `Ardalis.Specification.IReadRepositoryBase<T>`, `Ardalis.Specification.IRepositoryBase<T>`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`
 
 ## Used by
@@ -33,16 +34,18 @@ The clock publishes due scheduled posts. It has no caller's token, so it asks Dy
 - [`ContentClockTicks`](/classes/module-content/webapi-modules-content-integrationtests/data/contentclockticks/)
 - [`ContentClock`](/classes/module-content/webapi-modules-content-infrastructure/clock/contentclock/)
 - [`PostKindHandlers`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postkindhandlers/)
+- [`RunOverPosts`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/runoverposts/)
 - [`ServiceConfigs`](/classes/module-content/webapi-modules-content-web/configurations/serviceconfigs/)
 - [`SharedContentHandlers`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/sharedcontenthandlers/)
 
 ## Source code
 
 <details>
-<summary>Show the source code — <code>DuePublishing.cs</code>, lines 13–35 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Clock/DuePublishing.cs#L13-L35">GitHub</a></summary>
+<summary>Show the source code — <code>DuePublishing.cs</code>, lines 13–37 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Clock/DuePublishing.cs#L13-L37">GitHub</a></summary>
 
 ````csharp
-public sealed class DuePublishing(IReadRepository<Post> reads, IRepository<Post> posts, PostAccess access, PostContents contents)
+public sealed class DuePublishing(IReadRepository<Post> reads, IRepository<Post> posts, PostAccess access, PostContents contents,
+    WorkflowSwitch workflow)
 {
     public const int BatchSize = 200;
 
@@ -59,6 +62,7 @@ public sealed class DuePublishing(IReadRepository<Post> reads, IRepository<Post>
     {
         var post = await posts.FirstOrDefaultAsync(new PostByIdSpec(postId), ct);
         if (post is not { ScheduledUrlPrefix: { } prefix } || !post.IsDue(access.Now)) return false;
+        if (await workflow.OwnsAsync(post, ct)) return false; // its workflow run publishes it
         var document = post.ContentLinks.Count == 0 ? null : await contents.PinnedDocumentAsync(post, ct);
         if (!post.PublishIfDue(ReviewHandover.ClockActor, access.Now, document, prefix)) return false;
         await posts.UpdateAsync(post, ct); // the version is a concurrency token: a racing change wins or loses whole
@@ -73,7 +77,7 @@ public sealed class DuePublishing(IReadRepository<Post> reads, IRepository<Post>
 
 | Member | Kind | Access | Purpose |
 | --- | --- | --- | --- |
-| [`DuePublishing(IReadRepository<Post>, IRepository<Post>, PostAccess, PostContents)`](#m-duepublishing-ireadrepository-post-irepository-post-postaccess-postcontents) | constructor | public | The clock publishes due scheduled posts. |
+| [`DuePublishing(IReadRepository<Post>, IRepository<Post>, PostAccess, PostContents, WorkflowSwitch)`](#m-duepublishing-ireadrepository-post-irepository-post-postaccess-postcontents-workflowswitch) | constructor | public | The clock publishes due scheduled posts. |
 | [`DueAsync(int, CancellationToken)`](#m-dueasync-int-cancellationtoken) | method | public | The next batch of due posts the clock can publish, after this id. |
 | [`DueWithoutPrefixAsync(int, CancellationToken)`](#m-duewithoutprefixasync-int-cancellationtoken) | method | public | The next batch of due posts without a kept URL prefix, after this id. |
 | [`PublishAsync(int, CancellationToken)`](#m-publishasync-int-cancellationtoken) | method | public | Publishes one post if it is still due. |
@@ -81,18 +85,18 @@ public sealed class DuePublishing(IReadRepository<Post> reads, IRepository<Post>
 
 ## Constructors
 
-<a id="m-duepublishing-ireadrepository-post-irepository-post-postaccess-postcontents"></a>
+<a id="m-duepublishing-ireadrepository-post-irepository-post-postaccess-postcontents-workflowswitch"></a>
 
-### `DuePublishing(IReadRepository<Post>, IRepository<Post>, PostAccess, PostContents)`
+### `DuePublishing(IReadRepository<Post>, IRepository<Post>, PostAccess, PostContents, WorkflowSwitch)`
 
-**constructor** · `public DuePublishing(IReadRepository<Post> reads, IRepository<Post> posts, PostAccess access, PostContents contents)`
+**constructor** · `public DuePublishing(IReadRepository<Post> reads, IRepository<Post> posts, PostAccess access, PostContents contents, WorkflowSwitch workflow)`
 
 **Purpose.** The clock publishes due scheduled posts. It has no caller's token, so it asks DynamicFields nothing: each post goes out with its contents at the revisions pinned when it was scheduled, under the URL prefix kept then. A post scheduled before the prefix was kept stays scheduled until someone publishes it, schedules it again or calls `publish-due`.
 
-**Uses:** [`IReadRepository<T>`](/classes/platform/webapi-sharedkernel/root/ireadrepository-t/), [`IRepository<T>`](/classes/platform/webapi-sharedkernel/root/irepository-t/), [`PostAccess`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/), [`PostContents`](/classes/module-content/webapi-modules-content-usecases/contents/postcontents/), [`Post`](/classes/module-content/webapi-modules-content-core/postaggregate/post/)  
-**Used by:** [`ContentClockTicks.Clock(params string[])`](/classes/module-content/webapi-modules-content-integrationtests/data/contentclockticks/#m-clock-params-string), [`PostKindHandlers.Clock()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postkindhandlers/#m-clock), [`SharedContentHandlers.TheClockPublishesTheRevisionsPinnedAtScheduling()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/sharedcontenthandlers/#m-theclockpublishestherevisionspinnedatscheduling)
+**Uses:** [`IReadRepository<T>`](/classes/platform/webapi-sharedkernel/root/ireadrepository-t/), [`IRepository<T>`](/classes/platform/webapi-sharedkernel/root/irepository-t/), [`PostAccess`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/), [`PostContents`](/classes/module-content/webapi-modules-content-usecases/contents/postcontents/), [`Post`](/classes/module-content/webapi-modules-content-core/postaggregate/post/), [`WorkflowSwitch`](/classes/module-content/webapi-modules-content-usecases/workflow/workflowswitch/)  
+**Used by:** [`ContentClockTicks.Clock(params string[])`](/classes/module-content/webapi-modules-content-integrationtests/data/contentclockticks/#m-clock-params-string), [`PostKindHandlers.Clock()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postkindhandlers/#m-clock), [`RunOverPosts.PublishDueAsync(Post)`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/runoverposts/#m-publishdueasync-post), [`SharedContentHandlers.TheClockPublishesTheRevisionsPinnedAtScheduling()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/sharedcontenthandlers/#m-theclockpublishestherevisionspinnedatscheduling)
 
-**Source:** [DuePublishing.cs, line 13](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Clock/DuePublishing.cs#L13) · [class source](#source-code)
+**Source:** [DuePublishing.cs, lines 13–14](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Clock/DuePublishing.cs#L13-L14) · [class source](#source-code)
 
 ## Methods
 
@@ -107,7 +111,7 @@ public sealed class DuePublishing(IReadRepository<Post> reads, IRepository<Post>
 **Uses:** [`DuePostIdsSpec.DuePostIdsSpec(DateTimeOffset, bool, int, int)`](/classes/module-content/webapi-modules-content-core/postaggregate-specifications/duepostidsspec/#m-duepostidsspec-datetimeoffset-bool-int-int), [`DuePostIdsSpec`](/classes/module-content/webapi-modules-content-core/postaggregate-specifications/duepostidsspec/), [`DuePublishing.BatchSize`](/classes/module-content/webapi-modules-content-usecases/clock/duepublishing/#m-batchsize), [`PostAccess.Now`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/#m-now), `Ardalis.Specification.IReadRepositoryBase<T>`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
 **Used by:** [`ContentClock.PublishDueAsync(TenantInfo, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/clock/contentclock/#m-publishdueasync-tenantinfo-cancellationtoken)
 
-**Source:** [DuePublishing.cs, lines 18–19](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Clock/DuePublishing.cs#L18-L19) · [class source](#source-code)
+**Source:** [DuePublishing.cs, lines 19–20](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Clock/DuePublishing.cs#L19-L20) · [class source](#source-code)
 
 <a id="m-duewithoutprefixasync-int-cancellationtoken"></a>
 
@@ -120,7 +124,7 @@ public sealed class DuePublishing(IReadRepository<Post> reads, IRepository<Post>
 **Uses:** [`DuePostIdsSpec.DuePostIdsSpec(DateTimeOffset, bool, int, int)`](/classes/module-content/webapi-modules-content-core/postaggregate-specifications/duepostidsspec/#m-duepostidsspec-datetimeoffset-bool-int-int), [`DuePostIdsSpec`](/classes/module-content/webapi-modules-content-core/postaggregate-specifications/duepostidsspec/), [`DuePublishing.BatchSize`](/classes/module-content/webapi-modules-content-usecases/clock/duepublishing/#m-batchsize), [`PostAccess.Now`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/#m-now), `Ardalis.Specification.IReadRepositoryBase<T>`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
 **Used by:** [`ContentClock.WarnOfUnpublishableAsync(TenantInfo, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/clock/contentclock/#m-warnofunpublishableasync-tenantinfo-cancellationtoken)
 
-**Source:** [DuePublishing.cs, lines 22–23](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Clock/DuePublishing.cs#L22-L23) · [class source](#source-code)
+**Source:** [DuePublishing.cs, lines 23–24](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Clock/DuePublishing.cs#L23-L24) · [class source](#source-code)
 
 <a id="m-publishasync-int-cancellationtoken"></a>
 
@@ -130,10 +134,10 @@ public sealed class DuePublishing(IReadRepository<Post> reads, IRepository<Post>
 
 **Purpose.** Publishes one post if it is still due. The publisher recorded is whoever scheduled it.
 
-**Uses:** [`Post.ContentLinks`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-contentlinks), [`Post.IsDue(DateTimeOffset)`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-isdue-datetimeoffset), [`Post.PublishIfDue(string, DateTimeOffset, PostDocument, string)`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-publishifdue-string-datetimeoffset-postdocument-string), [`Post.ScheduledUrlPrefix`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-scheduledurlprefix), [`PostAccess.Now`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/#m-now), [`PostByIdSpec.PostByIdSpec(int)`](/classes/module-content/webapi-modules-content-core/postaggregate-specifications/postbyidspec/#m-postbyidspec-int), [`PostByIdSpec`](/classes/module-content/webapi-modules-content-core/postaggregate-specifications/postbyidspec/), [`PostContents.PinnedDocumentAsync(Post, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/postcontents/#m-pinneddocumentasync-post-cancellationtoken), [`PostDocument`](/classes/module-content/webapi-modules-content-core/postaggregate/postdocument/), [`Post`](/classes/module-content/webapi-modules-content-core/postaggregate/post/), [`ReviewHandover.ClockActor`](/classes/module-content/webapi-modules-content-usecases/clock/reviewhandover/#m-clockactor), [`ReviewHandover`](/classes/module-content/webapi-modules-content-usecases/clock/reviewhandover/), `Ardalis.Specification.IReadRepositoryBase<T>`, `Ardalis.Specification.IRepositoryBase<T>`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
-**Used by:** [`ContentClock.PublishDueAsync(TenantInfo, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/clock/contentclock/#m-publishdueasync-tenantinfo-cancellationtoken), [`PostKindHandlers.TheClockLeavesAPostScheduledWithoutAKeptPrefix()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postkindhandlers/#m-theclockleavesapostscheduledwithoutakeptprefix), [`PostKindHandlers.TheClockPublishesUnderThePrefixKeptAtSchedulingWithoutAskingDynamicFields()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postkindhandlers/#m-theclockpublishesundertheprefixkeptatschedulingwithoutaskingdynamicfields), [`SharedContentHandlers.TheClockPublishesTheRevisionsPinnedAtScheduling()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/sharedcontenthandlers/#m-theclockpublishestherevisionspinnedatscheduling)
+**Uses:** [`Post.ContentLinks`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-contentlinks), [`Post.IsDue(DateTimeOffset)`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-isdue-datetimeoffset), [`Post.PublishIfDue(string, DateTimeOffset, PostDocument, string)`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-publishifdue-string-datetimeoffset-postdocument-string), [`Post.ScheduledUrlPrefix`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-scheduledurlprefix), [`PostAccess.Now`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/#m-now), [`PostByIdSpec.PostByIdSpec(int)`](/classes/module-content/webapi-modules-content-core/postaggregate-specifications/postbyidspec/#m-postbyidspec-int), [`PostByIdSpec`](/classes/module-content/webapi-modules-content-core/postaggregate-specifications/postbyidspec/), [`PostContents.PinnedDocumentAsync(Post, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/postcontents/#m-pinneddocumentasync-post-cancellationtoken), [`PostDocument`](/classes/module-content/webapi-modules-content-core/postaggregate/postdocument/), [`Post`](/classes/module-content/webapi-modules-content-core/postaggregate/post/), [`ReviewHandover.ClockActor`](/classes/module-content/webapi-modules-content-usecases/clock/reviewhandover/#m-clockactor), [`ReviewHandover`](/classes/module-content/webapi-modules-content-usecases/clock/reviewhandover/), [`WorkflowSwitch.OwnsAsync(Post, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/workflow/workflowswitch/#m-ownsasync-post-cancellationtoken), `Ardalis.Specification.IReadRepositoryBase<T>`, `Ardalis.Specification.IRepositoryBase<T>`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
+**Used by:** [`ContentClock.PublishDueAsync(TenantInfo, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/clock/contentclock/#m-publishdueasync-tenantinfo-cancellationtoken), [`PostKindHandlers.TheClockLeavesAPostScheduledWithoutAKeptPrefix()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postkindhandlers/#m-theclockleavesapostscheduledwithoutakeptprefix), [`PostKindHandlers.TheClockPublishesUnderThePrefixKeptAtSchedulingWithoutAskingDynamicFields()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postkindhandlers/#m-theclockpublishesundertheprefixkeptatschedulingwithoutaskingdynamicfields), [`RunOverPosts.PublishDueAsync(Post)`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/runoverposts/#m-publishdueasync-post), [`SharedContentHandlers.TheClockPublishesTheRevisionsPinnedAtScheduling()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/sharedcontenthandlers/#m-theclockpublishestherevisionspinnedatscheduling)
 
-**Source:** [DuePublishing.cs, lines 26–34](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Clock/DuePublishing.cs#L26-L34) · [class source](#source-code)
+**Source:** [DuePublishing.cs, lines 27–36](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Clock/DuePublishing.cs#L27-L36) · [class source](#source-code)
 
 ## Fields
 
@@ -148,5 +152,5 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`ContentClock.PublishDueAsync(TenantInfo, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/clock/contentclock/#m-publishdueasync-tenantinfo-cancellationtoken), [`ContentClock.WarnOfUnpublishableAsync(TenantInfo, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/clock/contentclock/#m-warnofunpublishableasync-tenantinfo-cancellationtoken), [`DuePublishing.DueAsync(int, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/clock/duepublishing/#m-dueasync-int-cancellationtoken), [`DuePublishing.DueWithoutPrefixAsync(int, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/clock/duepublishing/#m-duewithoutprefixasync-int-cancellationtoken)
 
-**Source:** [DuePublishing.cs, line 15](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Clock/DuePublishing.cs#L15) · [class source](#source-code)
+**Source:** [DuePublishing.cs, line 16](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Clock/DuePublishing.cs#L16) · [class source](#source-code)
 

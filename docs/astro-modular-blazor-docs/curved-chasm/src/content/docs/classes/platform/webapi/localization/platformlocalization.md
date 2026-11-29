@@ -24,7 +24,7 @@ Texts come from each assembly's embedded i18n/{culture}.json (keys are the Engli
 
 ## Used by
 
-- [`Program`](/classes/platform/webapi/global/program/)
+- [`Program`](/classes/readers/readers-samplepublisher/global/program/)
 
 ## Source code
 
@@ -92,7 +92,7 @@ public static class PlatformLocalization
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`EmbeddedJsonStringLocalizerFactory.EmbeddedJsonStringLocalizerFactory(params Assembly[])`](/classes/platform/share-all/localization/embeddedjsonstringlocalizerfactory/#m-embeddedjsonstringlocalizerfactory-params-assembly), [`EmbeddedJsonStringLocalizerFactory`](/classes/platform/share-all/localization/embeddedjsonstringlocalizerfactory/), [`PlatformLocalization.Read(IConfiguration)`](/classes/platform/webapi/localization/platformlocalization/#m-read-iconfiguration), `Microsoft.AspNetCore.Builder.RequestLocalizationOptions`, `Microsoft.AspNetCore.Localization.AcceptLanguageHeaderRequestCultureProvider`, `Microsoft.AspNetCore.Localization.QueryStringRequestCultureProvider`, `Microsoft.AspNetCore.Localization.RequestCulture`, `Microsoft.Extensions.Configuration.IConfiguration`, `Microsoft.Extensions.DependencyInjection.IServiceCollection`, `Microsoft.Extensions.DependencyInjection.OptionsServiceCollectionExtensions`, `Microsoft.Extensions.DependencyInjection.ServiceCollectionServiceExtensions`, `Microsoft.Extensions.Localization.IStringLocalizer<T>`, `Microsoft.Extensions.Localization.IStringLocalizerFactory`, `Microsoft.Extensions.Localization.StringLocalizer<TResourceSource>`, `System.Collections.Generic.List<T>`, `System.Globalization.CultureInfo`, `System.Linq.Enumerable`  
-**Used by:** [`Program.<top-level-statements-entry-point>`](/classes/platform/webapi/global/program/#m-top-level-statements-entry-point), [`Program`](/classes/platform/webapi/global/program/)
+**Used by:** [`Program.<top-level-statements-entry-point>`](/classes/readers/readers-samplepublisher/global/program/#m-top-level-statements-entry-point), [`Program`](/classes/readers/readers-samplepublisher/global/program/)
 
 **Source:** [PlatformLocalization.cs, lines 20–43](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi/Localization/PlatformLocalization.cs#L20-L43) · [class source](#source-code)
 
@@ -118,7 +118,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** `Microsoft.AspNetCore.Builder.ApplicationBuilderExtensions`, `Microsoft.AspNetCore.Builder.IApplicationBuilder`  
-**Used by:** [`Program.<top-level-statements-entry-point>`](/classes/platform/webapi/global/program/#m-top-level-statements-entry-point), [`Program`](/classes/platform/webapi/global/program/)
+**Used by:** [`Program.<top-level-statements-entry-point>`](/classes/readers/readers-samplepublisher/global/program/#m-top-level-statements-entry-point), [`Program`](/classes/readers/readers-samplepublisher/global/program/)
 
 **Source:** [PlatformLocalization.cs, line 45](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi/Localization/PlatformLocalization.cs#L45) · [class source](#source-code)
 

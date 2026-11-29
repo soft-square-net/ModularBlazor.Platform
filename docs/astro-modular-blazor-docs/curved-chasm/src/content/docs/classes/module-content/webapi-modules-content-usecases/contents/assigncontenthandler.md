@@ -10,7 +10,7 @@ description: "sealed class AssignContentHandler in soft.square.net.WebApi.Module
 `class AssignContentHandler`
 
 **Implements:** `Mediator.ICommandHandler<TCommand, TResponse>`  
-**Source:** [src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L150-L161)
+**Source:** [src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L163-L177)
 
 :::caution[Not documented yet]
 This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it serves) and `<note>` (important notes) to the source and regenerate.
@@ -24,7 +24,10 @@ This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it 
 - [`ContentChanges`](/classes/module-content/webapi-modules-content-usecases/contents/contentchanges/)
 - [`ContentDetail`](/classes/module-content/webapi-modules-content-usecases/contents/contentdetail/)
 - [`ContentItem`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/)
-- External: `Ardalis.Result.Result<T>`, `Ardalis.Result.Result`, `Mediator.ICommandHandler<TCommand, TResponse>`, `System.Threading.CancellationToken`, `System.Threading.Tasks.ValueTask<TResult>`
+- [`ContentOptions`](/classes/module-content/webapi-modules-content-usecases/root/contentoptions/)
+- [`IContentStore`](/classes/module-content/webapi-modules-content-usecases/contents/icontentstore/)
+- [`WorkflowSwitch`](/classes/module-content/webapi-modules-content-usecases/workflow/workflowswitch/)
+- External: `Ardalis.Result.Result<T>`, `Ardalis.Result.Result`, `Mediator.ICommandHandler<TCommand, TResponse>`, `Microsoft.Extensions.Options.IOptions<TOptions>`, `System.Threading.CancellationToken`, `System.Threading.Tasks.ValueTask<TResult>`
 
 ## Used by
 
@@ -33,10 +36,11 @@ This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it 
 ## Source code
 
 <details>
-<summary>Show the source code — <code>ContentCommands.cs</code>, lines 150–161 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L150-L161">GitHub</a></summary>
+<summary>Show the source code — <code>ContentCommands.cs</code>, lines 163–177 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L163-L177">GitHub</a></summary>
 
 ````csharp
-public sealed class AssignContentHandler(ContentChanges changes, ContentAccess access, ContentAssignmentRights rights)
+public sealed class AssignContentHandler(ContentChanges changes, ContentAccess access, ContentAssignmentRights rights,
+    WorkflowSwitch workflow, IContentStore store, IOptions<ContentOptions> options)
     : ICommandHandler<AssignContentCommand, Result<ContentDetail>>
 {
     public async ValueTask<Result<ContentDetail>> Handle(AssignContentCommand command, CancellationToken ct) =>
@@ -44,6 +48,8 @@ public sealed class AssignContentHandler(ContentChanges changes, ContentAccess a
         {
             var allowed = await rights.RequireAsync(content, ct);
             if (!allowed.IsSuccess) return allowed;
+            var manual = await ContentAssignmentRights.RequireNotEngineAsync(content, access, workflow, store, options.Value, ct);
+            if (!manual.IsSuccess) return manual;
             content.Assign(access.Me, command.SectionId, command.AssigneeId, access.Now);
             return Result.Success();
         }, ct);
@@ -56,23 +62,23 @@ public sealed class AssignContentHandler(ContentChanges changes, ContentAccess a
 
 | Member | Kind | Access | Purpose |
 | --- | --- | --- | --- |
-| [`AssignContentHandler(ContentChanges, ContentAccess, ContentAssignmentRights)`](#m-assigncontenthandler-contentchanges-contentaccess-contentassignmentrights) | constructor | public | _Not documented yet._ |
+| [`AssignContentHandler(ContentChanges, ContentAccess, ContentAssignmentRights, WorkflowSwitch, IContentStore, IOptions<ContentOptions>)`](#m-assigncontenthandler-contentchanges-contentaccess-contentassignmentrights-workflowswitch-icontentstore-ioptions-contentoptions) | constructor | public | _Not documented yet._ |
 | [`Handle(AssignContentCommand, CancellationToken)`](#m-handle-assigncontentcommand-cancellationtoken) | method | public | _Not documented yet._ |
 
 ## Constructors
 
-<a id="m-assigncontenthandler-contentchanges-contentaccess-contentassignmentrights"></a>
+<a id="m-assigncontenthandler-contentchanges-contentaccess-contentassignmentrights-workflowswitch-icontentstore-ioptions-contentoptions"></a>
 
-### `AssignContentHandler(ContentChanges, ContentAccess, ContentAssignmentRights)`
+### `AssignContentHandler(ContentChanges, ContentAccess, ContentAssignmentRights, WorkflowSwitch, IContentStore, IOptions<ContentOptions>)`
 
-**constructor** · `public AssignContentHandler(ContentChanges changes, ContentAccess access, ContentAssignmentRights rights)`
+**constructor** · `public AssignContentHandler(ContentChanges changes, ContentAccess access, ContentAssignmentRights rights, WorkflowSwitch workflow, IContentStore store, IOptions<ContentOptions> options)`
 
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
-**Uses:** [`ContentAccess`](/classes/module-content/webapi-modules-content-usecases/contents/contentaccess/), [`ContentAssignmentRights`](/classes/module-content/webapi-modules-content-usecases/contents/contentassignmentrights/), [`ContentChanges`](/classes/module-content/webapi-modules-content-usecases/contents/contentchanges/)  
+**Uses:** [`ContentAccess`](/classes/module-content/webapi-modules-content-usecases/contents/contentaccess/), [`ContentAssignmentRights`](/classes/module-content/webapi-modules-content-usecases/contents/contentassignmentrights/), [`ContentChanges`](/classes/module-content/webapi-modules-content-usecases/contents/contentchanges/), [`ContentOptions`](/classes/module-content/webapi-modules-content-usecases/root/contentoptions/), [`IContentStore`](/classes/module-content/webapi-modules-content-usecases/contents/icontentstore/), [`WorkflowSwitch`](/classes/module-content/webapi-modules-content-usecases/workflow/workflowswitch/), `Microsoft.Extensions.Options.IOptions<TOptions>`  
 **Used by:** [`WorkflowOwnsAssignment.TakeAsync(Step, bool, bool, bool)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/workflowownsassignment/#m-takeasync-step-bool-bool-bool)
 
-**Source:** [ContentCommands.cs, line 150](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L150) · [class source](#source-code)
+**Source:** [ContentCommands.cs, lines 163–164](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L163-L164) · [class source](#source-code)
 
 ## Methods
 
@@ -84,8 +90,8 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
-**Uses:** [`AssignContentCommand.AssigneeId`](/classes/module-content/webapi-modules-content-usecases/contents/assigncontentcommand/#m-assigneeid), [`AssignContentCommand.Id`](/classes/module-content/webapi-modules-content-usecases/contents/assigncontentcommand/#m-id), [`AssignContentCommand.SectionId`](/classes/module-content/webapi-modules-content-usecases/contents/assigncontentcommand/#m-sectionid), [`AssignContentCommand.Version`](/classes/module-content/webapi-modules-content-usecases/contents/assigncontentcommand/#m-version), [`AssignContentCommand`](/classes/module-content/webapi-modules-content-usecases/contents/assigncontentcommand/), [`ContentAccess.Me`](/classes/module-content/webapi-modules-content-usecases/contents/contentaccess/#m-me), [`ContentAccess.Now`](/classes/module-content/webapi-modules-content-usecases/contents/contentaccess/#m-now), [`ContentAssignmentRights.RequireAsync(ContentItem, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/contentassignmentrights/#m-requireasync-contentitem-cancellationtoken), [`ContentChanges.ChangeAsync(Guid, int, Func<ContentItem, Task<Result>>, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/contentchanges/#m-changeasync-guid-int-func-contentitem-task-result-cancellationtoken), [`ContentDetail`](/classes/module-content/webapi-modules-content-usecases/contents/contentdetail/), [`ContentItem.Assign(string, string, string, DateTimeOffset)`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-assign-string-string-string-datetimeoffset), `Ardalis.Result.Result<T>`, `Ardalis.Result.Result`, `System.Threading.CancellationToken`, `System.Threading.Tasks.ValueTask<TResult>`  
+**Uses:** [`AssignContentCommand.AssigneeId`](/classes/module-content/webapi-modules-content-usecases/contents/assigncontentcommand/#m-assigneeid), [`AssignContentCommand.Id`](/classes/module-content/webapi-modules-content-usecases/contents/assigncontentcommand/#m-id), [`AssignContentCommand.SectionId`](/classes/module-content/webapi-modules-content-usecases/contents/assigncontentcommand/#m-sectionid), [`AssignContentCommand.Version`](/classes/module-content/webapi-modules-content-usecases/contents/assigncontentcommand/#m-version), [`AssignContentCommand`](/classes/module-content/webapi-modules-content-usecases/contents/assigncontentcommand/), [`ContentAccess.Me`](/classes/module-content/webapi-modules-content-usecases/contents/contentaccess/#m-me), [`ContentAccess.Now`](/classes/module-content/webapi-modules-content-usecases/contents/contentaccess/#m-now), [`ContentAssignmentRights.RequireAsync(ContentItem, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/contentassignmentrights/#m-requireasync-contentitem-cancellationtoken), [`ContentAssignmentRights.RequireNotEngineAsync(ContentItem, ContentAccess, WorkflowSwitch, IContentStore, ContentOptions, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/contentassignmentrights/#m-requirenotengineasync-contentitem-contentaccess-workflowswitch-icontentstore-contentoptions-cancellationtoken), [`ContentAssignmentRights`](/classes/module-content/webapi-modules-content-usecases/contents/contentassignmentrights/), [`ContentChanges.ChangeAsync(Guid, int, Func<ContentItem, Task<Result>>, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/contentchanges/#m-changeasync-guid-int-func-contentitem-task-result-cancellationtoken), [`ContentDetail`](/classes/module-content/webapi-modules-content-usecases/contents/contentdetail/), [`ContentItem.Assign(string, string, string, DateTimeOffset)`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-assign-string-string-string-datetimeoffset), `Ardalis.Result.Result<T>`, `Ardalis.Result.Result`, `Microsoft.Extensions.Options.IOptions<TOptions>`, `System.Threading.CancellationToken`, `System.Threading.Tasks.ValueTask<TResult>`  
 **Used by:** [`WorkflowOwnsAssignment.TakeAsync(Step, bool, bool, bool)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/workflowownsassignment/#m-takeasync-step-bool-bool-bool)
 
-**Source:** [ContentCommands.cs, lines 153–160](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L153-L160) · [class source](#source-code)
+**Source:** [ContentCommands.cs, lines 167–176](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L167-L176) · [class source](#source-code)
 

@@ -9,7 +9,7 @@ description: "Module settings (section Content)."
 
 `class ContentOptions`
 
-**Source:** [src/WebApi.Modules.Content.UseCases/ContentOptions.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/ContentOptions.cs#L4-L36)
+**Source:** [src/WebApi.Modules.Content.UseCases/ContentOptions.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/ContentOptions.cs#L4-L45)
 
 ## Purpose
 
@@ -17,13 +17,18 @@ Module settings (section `Content`).
 
 ## Uses
 
+- [`LockOptions`](/classes/module-content/webapi-modules-content-usecases/root/lockoptions/)
 - [`NewsroomOptions`](/classes/module-content/webapi-modules-content-usecases/root/newsroomoptions/)
+- [`ProcessingOptions`](/classes/module-content/webapi-modules-content-usecases/root/processingoptions/)
+- [`WorkflowOptions`](/classes/module-content/webapi-modules-content-usecases/root/workflowoptions/)
 - External: `System.TimeSpan`
 
 ## Used by
 
+- [`AssignContentHandler`](/classes/module-content/webapi-modules-content-usecases/contents/assigncontenthandler/)
 - [`AssignmentRights`](/classes/module-content/webapi-modules-content-usecases/posts/assignmentrights/)
 - [`ContentActions`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/contentactions/)
+- [`ContentAssignmentRights`](/classes/module-content/webapi-modules-content-usecases/contents/contentassignmentrights/)
 - [`ContentClockTicks`](/classes/module-content/webapi-modules-content-integrationtests/data/contentclockticks/)
 - [`ContentClock`](/classes/module-content/webapi-modules-content-infrastructure/clock/contentclock/)
 - [`CutoverHandlers`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/cutoverhandlers/)
@@ -38,14 +43,20 @@ Module settings (section `Content`).
 - [`PostEditors`](/classes/module-content/webapi-modules-content-usecases/contents/posteditors/)
 - [`PostFixture`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postfixture/)
 - [`PostTranslators`](/classes/module-content/webapi-modules-content-usecases/posts-translate/posttranslators/)
+- [`RefreshContentLockHandler`](/classes/module-content/webapi-modules-content-usecases/contents/refreshcontentlockhandler/)
+- [`ResolveProcessingTimeHandler`](/classes/module-content/webapi-modules-content-usecases/workflow/resolveprocessingtimehandler/)
 - [`ReviewHandover`](/classes/module-content/webapi-modules-content-usecases/clock/reviewhandover/)
+- [`RunReviewerAssignment`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/runreviewerassignment/)
+- [`RunWorkflowCommandHandler`](/classes/module-content/webapi-modules-content-usecases/workflow/runworkflowcommandhandler/)
 - [`ServiceConfigs`](/classes/module-content/webapi-modules-content-web/configurations/serviceconfigs/)
+- [`SetContentUnitHandler`](/classes/module-content/webapi-modules-content-usecases/posts-filing/setcontentunithandler/)
+- [`TakeContentLockHandler`](/classes/module-content/webapi-modules-content-usecases/contents/takecontentlockhandler/)
 - [`WorkflowOwnsAssignment`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/workflowownsassignment/)
 
 ## Source code
 
 <details>
-<summary>Show the source code — <code>ContentOptions.cs</code>, lines 4–36 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/ContentOptions.cs#L4-L36">GitHub</a></summary>
+<summary>Show the source code — <code>ContentOptions.cs</code>, lines 4–45 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/ContentOptions.cs#L4-L45">GitHub</a></summary>
 
 ````csharp
 public sealed class ContentOptions
@@ -80,6 +91,15 @@ public sealed class ContentOptions
 
     /// <summary>The newsroom workflow's settings (section <c>Content:Newsroom</c>).</summary>
     public NewsroomOptions Newsroom { get; set; } = new();
+
+    /// <summary>The workflow commands (section <c>Content:Workflow</c>).</summary>
+    public WorkflowOptions Workflow { get; set; } = new();
+
+    /// <summary>The content locks (section <c>Content:Locks</c>).</summary>
+    public LockOptions Locks { get; set; } = new();
+
+    /// <summary>The processing times (section <c>Content:Processing</c>).</summary>
+    public ProcessingOptions Processing { get; set; } = new();
 }
 ````
 
@@ -92,10 +112,13 @@ public sealed class ContentOptions
 | [`ApiBaseUrl`](#m-apibaseurl) | property | public | The gateway's internal address, where this module calls DynamicFields (`{ApiBaseUrl}/api/dynamicfields/...`) for the post kinds. |
 | [`ClockInterval`](#m-clockinterval) | property | public | How often the module's clock does its timed work (due posts to publish, reviews to hand back). |
 | [`EventDelay`](#m-eventdelay) | property | public | The newest feed events held back from readers (default 2 seconds), so a slower save cannot land behind an id a reader has already passed. |
+| [`Locks`](#m-locks) | property | public | The content locks (section `Content:Locks`). |
 | [`Newsroom`](#m-newsroom) | property | public | The newsroom workflow's settings (section `Content:Newsroom`). |
 | [`OwnerEditWindow`](#m-ownereditwindow) | property | public | How long the owner may keep editing after submitting (until accepted or assigned). |
 | [`PostKindCacheSeconds`](#m-postkindcacheseconds) | property | public | How long the tenant's post kinds (DynamicFields' root post fields) stay cached, in seconds (0: not cached). |
+| [`Processing`](#m-processing) | property | public | The processing times (section `Content:Processing`). |
 | [`UnitCacheSeconds`](#m-unitcacheseconds) | property | public | How long an Organization unit (its path and categories, read from Organization's directory at `{ApiBaseUrl}/api/organization/local/units/...`) stays cached, in seconds (0: not c… |
+| [`Workflow`](#m-workflow) | property | public | The workflow commands (section `Content:Workflow`). |
 
 ## Properties
 
@@ -138,6 +161,19 @@ public sealed class ContentOptions
 
 **Source:** [ContentOptions.cs, line 13](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/ContentOptions.cs#L13) · [class source](#source-code)
 
+<a id="m-locks"></a>
+
+### `Locks`
+
+**property** · `public LockOptions Locks { get; set; }`
+
+**Purpose.** The content locks (section `Content:Locks`).
+
+**Uses:** [`LockOptions`](/classes/module-content/webapi-modules-content-usecases/root/lockoptions/)  
+**Used by:** [`RefreshContentLockHandler.Handle(RefreshContentLockCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/refreshcontentlockhandler/#m-handle-refreshcontentlockcommand-cancellationtoken), [`TakeContentLockHandler.Handle(TakeContentLockCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/takecontentlockhandler/#m-handle-takecontentlockcommand-cancellationtoken)
+
+**Source:** [ContentOptions.cs, line 41](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/ContentOptions.cs#L41) · [class source](#source-code)
+
 <a id="m-newsroom"></a>
 
 ### `Newsroom`
@@ -160,7 +196,7 @@ public sealed class ContentOptions
 **Purpose.** How long the owner may keep editing after submitting (until accepted or assigned). Default 24 hours.
 
 **Uses:** `System.TimeSpan`  
-**Used by:** [`PostActionsAndShifts.TheOwnerEditsADraftAndASubmissionOnlyWithinTheWindow()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postactionsandshifts/#m-theownereditsadraftandasubmissiononlywithinthewindow), [`PostDetails.ToDetail(Post, IReadOnlyDictionary<Guid, ContentItem>, string, PostActions)`](/classes/module-content/webapi-modules-content-usecases/posts/postdetails/#m-todetail-post-ireadonlydictionary-guid-contentitem-string-postactions), [`PostEditors.EditWindow`](/classes/module-content/webapi-modules-content-usecases/contents/posteditors/#m-editwindow), [`PostTranslators.MayTranslateAsync(Post, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts-translate/posttranslators/#m-maytranslateasync-post-cancellationtoken)
+**Used by:** [`PostActionsAndShifts.TheOwnerEditsADraftAndASubmissionOnlyWithinTheWindow()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postactionsandshifts/#m-theownereditsadraftandasubmissiononlywithinthewindow), [`PostDetails.ToDetail(Post, IReadOnlyDictionary<Guid, ContentItem>, IReadOnlyDictionary<Guid, ContentLockDto>, string, PostActions)`](/classes/module-content/webapi-modules-content-usecases/posts/postdetails/#m-todetail-post-ireadonlydictionary-guid-contentitem-ireadonlydictionary-guid-contentlockdto-string-postactions), [`PostEditors.EditWindow`](/classes/module-content/webapi-modules-content-usecases/contents/posteditors/#m-editwindow), [`PostTranslators.MayTranslateAsync(Post, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts-translate/posttranslators/#m-maytranslateasync-post-cancellationtoken), [`RunReviewerAssignment.OnceTheOwnersEditWindowHasClosedNoDecisionIsNeeded()`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/runreviewerassignment/#m-oncetheownerseditwindowhasclosednodecisionisneeded), [`RunWorkflowCommandHandler.MayAssignReviewerAsync(Post, WorkflowDecision, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/workflow/runworkflowcommandhandler/#m-mayassignreviewerasync-post-workflowdecision-cancellationtoken)
 
 **Source:** [ContentOptions.cs, line 7](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/ContentOptions.cs#L7) · [class source](#source-code)
 
@@ -177,6 +213,19 @@ public sealed class ContentOptions
 
 **Source:** [ContentOptions.cs, line 22](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/ContentOptions.cs#L22) · [class source](#source-code)
 
+<a id="m-processing"></a>
+
+### `Processing`
+
+**property** · `public ProcessingOptions Processing { get; set; }`
+
+**Purpose.** The processing times (section `Content:Processing`).
+
+**Uses:** [`ProcessingOptions`](/classes/module-content/webapi-modules-content-usecases/root/processingoptions/)  
+**Used by:** [`ResolveProcessingTimeHandler.Handle(ResolveProcessingTimeQuery, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/workflow/resolveprocessingtimehandler/#m-handle-resolveprocessingtimequery-cancellationtoken)
+
+**Source:** [ContentOptions.cs, line 44](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/ContentOptions.cs#L44) · [class source](#source-code)
+
 <a id="m-unitcacheseconds"></a>
 
 ### `UnitCacheSeconds`
@@ -189,4 +238,17 @@ public sealed class ContentOptions
 **Used by:** [`OrganizationUnitLookup.FindAsync(Guid, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/http/organizationunitlookup/#m-findasync-guid-cancellationtoken)
 
 **Source:** [ContentOptions.cs, line 29](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/ContentOptions.cs#L29) · [class source](#source-code)
+
+<a id="m-workflow"></a>
+
+### `Workflow`
+
+**property** · `public WorkflowOptions Workflow { get; set; }`
+
+**Purpose.** The workflow commands (section `Content:Workflow`).
+
+**Uses:** [`WorkflowOptions`](/classes/module-content/webapi-modules-content-usecases/root/workflowoptions/)  
+**Used by:** [`ContentAssignmentRights.RequireNotEngineAsync(ContentItem, ContentAccess, WorkflowSwitch, IContentStore, ContentOptions, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/contentassignmentrights/#m-requirenotengineasync-contentitem-contentaccess-workflowswitch-icontentstore-contentoptions-cancellationtoken), [`RunWorkflowCommandHandler.Handle(RunWorkflowCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/workflow/runworkflowcommandhandler/#m-handle-runworkflowcommand-cancellationtoken)
+
+**Source:** [ContentOptions.cs, line 38](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/ContentOptions.cs#L38) · [class source](#source-code)
 

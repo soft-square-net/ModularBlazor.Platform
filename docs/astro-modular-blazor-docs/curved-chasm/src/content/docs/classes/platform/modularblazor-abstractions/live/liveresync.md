@@ -22,12 +22,15 @@ A subscription must catch up: fetch the module's feed after `LastSequence` (`?af
 
 ## Used by
 
+- [`HotReloadTests.FakeLive`](/classes/module-contentdesigner/module-contentdesigner-tests/root/hotreloadtests-fakelive/)
 - [`ILiveChannel`](/classes/platform/modularblazor-abstractions/live/ilivechannel/)
 - [`LiveBadgeTests.FakeChannel`](/classes/platform/modularblazor-client-tests/root/livebadgetests-fakechannel/)
 - [`LiveChannelTests`](/classes/platform/modularblazor-client-tests/root/livechanneltests/)
 - [`LiveChannel`](/classes/platform/modularblazor-blzwebclient/services-live/livechannel/)
 - [`LiveEndToEndTests`](/classes/platform/webapi-tests/live/liveendtoendtests/)
 - [`LiveSubscribeOptions`](/classes/platform/modularblazor-abstractions/live/livesubscribeoptions/)
+- [`ShiftLiveTopicsTests.Channel`](/classes/module-shifts/module-shifts-tests/root/shiftlivetopicstests-channel/)
+- [`StudioHotReload`](/classes/module-contentdesigner/module-contentdesigner/studio/studiohotreload/)
 
 ## Source code
 
@@ -60,7 +63,7 @@ public sealed record LiveResync(string Topic, long? LastSequence, LiveResyncReas
 **Purpose.** A subscription must catch up: fetch the module's feed after `LastSequence` (`?after=`), or reload when it is null.
 
 **Uses:** [`LiveResyncReason`](/classes/platform/modularblazor-abstractions/live/liveresyncreason/)  
-**Used by:** [`LiveChannel.RaiseResyncAsync(Subscription, LiveResyncReason, long?)`](/classes/platform/modularblazor-blzwebclient/services-live/livechannel/#m-raiseresyncasync-subscription-liveresyncreason-long), [`LiveChannelTests.A_dropped_connection_reconnects_joins_every_topic_again_and_resyncs_them()`](/classes/platform/modularblazor-client-tests/root/livechanneltests/#m-a-dropped-connection-reconnects-joins-every-topic-again-and-resyncs-them), [`LiveChannelTests.A_subscription_made_offline_joins_when_the_channel_connects_and_catches_up_from_its_sequence()`](/classes/platform/modularblazor-client-tests/root/livechanneltests/#m-a-subscription-made-offline-joins-when-the-channel-connects-and-catches-up-from-its-sequence), [`LiveChannelTests.Duplicates_are_dropped_and_a_gap_resyncs_from_the_last_sequence_seen()`](/classes/platform/modularblazor-client-tests/root/livechanneltests/#m-duplicates-are-dropped-and-a-gap-resyncs-from-the-last-sequence-seen), [`LiveChannelTests.Stopping_goes_offline_and_starting_again_joins_and_resyncs()`](/classes/platform/modularblazor-client-tests/root/livechanneltests/#m-stopping-goes-offline-and-starting-again-joins-and-resyncs), [`LiveEndToEndTests.A_page_receives_messages_across_replicas_and_catches_up_after_the_connection_drops()`](/classes/platform/webapi-tests/live/liveendtoendtests/#m-a-page-receives-messages-across-replicas-and-catches-up-after-the-connection-drops)
+**Used by:** [`HotReloadTests.FakeLive.RaiseAsync(LiveResyncReason)`](/classes/module-contentdesigner/module-contentdesigner-tests/root/hotreloadtests-fakelive/#m-raiseasync-liveresyncreason), [`LiveChannel.RaiseResyncAsync(Subscription, LiveResyncReason, long?)`](/classes/platform/modularblazor-blzwebclient/services-live/livechannel/#m-raiseresyncasync-subscription-liveresyncreason-long), [`LiveChannelTests.A_dropped_connection_reconnects_joins_every_topic_again_and_resyncs_them()`](/classes/platform/modularblazor-client-tests/root/livechanneltests/#m-a-dropped-connection-reconnects-joins-every-topic-again-and-resyncs-them), [`LiveChannelTests.A_subscription_made_offline_joins_when_the_channel_connects_and_catches_up_from_its_sequence()`](/classes/platform/modularblazor-client-tests/root/livechanneltests/#m-a-subscription-made-offline-joins-when-the-channel-connects-and-catches-up-from-its-sequence), [`LiveChannelTests.Duplicates_are_dropped_and_a_gap_resyncs_from_the_last_sequence_seen()`](/classes/platform/modularblazor-client-tests/root/livechanneltests/#m-duplicates-are-dropped-and-a-gap-resyncs-from-the-last-sequence-seen), [`LiveChannelTests.Stopping_goes_offline_and_starting_again_joins_and_resyncs()`](/classes/platform/modularblazor-client-tests/root/livechanneltests/#m-stopping-goes-offline-and-starting-again-joins-and-resyncs), [`LiveEndToEndTests.A_page_receives_messages_across_replicas_and_catches_up_after_the_connection_drops()`](/classes/platform/webapi-tests/live/liveendtoendtests/#m-a-page-receives-messages-across-replicas-and-catches-up-after-the-connection-drops)
 
 **Source:** [ILiveChannel.cs, line 51](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Live/ILiveChannel.cs#L51) · [class source](#source-code)
 

@@ -31,8 +31,13 @@ if (!result.Canceled) { var picked = result.As<PickedShift>(); ... }
 
 ## Used by
 
+- [`AssistantPanel`](/classes/module-ai/module-ai/panels/assistantpanel/)
+- [`ConceptEditor`](/classes/module-keywords/module-keywords/pages/concepteditor/)
+- [`ContentEditorForm`](/classes/module-dynamicfields/module-dynamicfields/dialogs/contenteditorform/)
 - [`ContentPageBase`](/classes/module-content/module-content/root/contentpagebase/)
 - [`DecisionNotices`](/classes/platform/modularblazor-blzwebclient/components/decisionnotices/)
+- [`FieldBuilder`](/classes/module-dynamicfields/module-dynamicfields/pages/fieldbuilder/)
+- [`FormFields`](/classes/module-newsroom/module-newsroom/components/formfields/)
 - [`ModuleDialogService`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice/)
 - [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/)
 - [`PickerDialogExtensions`](/classes/platform/modularblazor-abstractions/root/pickerdialogextensions/)
@@ -40,6 +45,7 @@ if (!result.Canceled) { var picked = result.As<PickedShift>(); ... }
 - [`PickerTests.OldDialogs`](/classes/platform/clientmodules-tests/root/pickertests-olddialogs/)
 - [`PickerTests`](/classes/platform/clientmodules-tests/root/pickertests/)
 - [`PostPage`](/classes/module-content/module-content/pages/postpage/)
+- [`SchemeEditor`](/classes/module-taxonomies/module-taxonomies/pages/schemeeditor/)
 
 ## Source code
 
@@ -127,7 +133,7 @@ public interface IModuleDialogs
 **Purpose.** Whether a module in the signed-in user's catalog may provide this dialog (its module is not loaded for this).
 
 **Uses:** _none_  
-**Used by:** [`ContentPageBase.HasValuesDialog`](/classes/module-content/module-content/root/contentpagebase/#m-hasvaluesdialog), [`PostPage.CanTranslate`](/classes/module-content/module-content/pages/postpage/#m-cantranslate), [`PostPage`](/classes/module-content/module-content/pages/postpage/)
+**Used by:** [`AssistantPanel.CanApply`](/classes/module-ai/module-ai/panels/assistantpanel/#m-canapply), [`AssistantPanel`](/classes/module-ai/module-ai/panels/assistantpanel/), [`ConceptEditor`](/classes/module-keywords/module-keywords/pages/concepteditor/), [`ContentEditorForm.PickerFor(PropertyKind)`](/classes/module-dynamicfields/module-dynamicfields/dialogs/contenteditorform/#m-pickerfor-propertykind), [`ContentEditorForm`](/classes/module-dynamicfields/module-dynamicfields/dialogs/contenteditorform/), [`ContentPageBase.HasValuesDialog`](/classes/module-content/module-content/root/contentpagebase/#m-hasvaluesdialog), [`FormFields.PickerFor(FormProperty)`](/classes/module-newsroom/module-newsroom/components/formfields/#m-pickerfor-formproperty), [`FormFields`](/classes/module-newsroom/module-newsroom/components/formfields/), [`PostPage.CanTranslate`](/classes/module-content/module-content/pages/postpage/#m-cantranslate), [`PostPage`](/classes/module-content/module-content/pages/postpage/), [`SchemeEditor`](/classes/module-taxonomies/module-taxonomies/pages/schemeeditor/)
 
 **Source:** [ModuleDialogs.cs, line 34](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Dialogs/ModuleDialogs.cs#L34) · [class source](#source-code)
 
@@ -144,7 +150,7 @@ public interface IModuleDialogs
 - [`ModuleDialogException`](/classes/platform/modularblazor-abstractions/root/moduledialogexception/) — No module in the user's catalog provides `dialogId`, or its module could not be loaded.
 
 **Uses:** [`DialogOptions`](/classes/platform/modularblazor-abstractions/root/dialogoptions/), [`DialogResult`](/classes/platform/modularblazor-abstractions/root/dialogresult/), `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
-**Used by:** [`ContentPageBase.EditInDialogAsync(ValuesParameters, Func<EditedValues, Task>, Func<Task<bool>>)`](/classes/module-content/module-content/root/contentpagebase/#m-editindialogasync-valuesparameters-func-editedvalues-task-func-task-bool), [`DecisionNotices.OpenAsync(Notice)`](/classes/platform/modularblazor-blzwebclient/components/decisionnotices/#m-openasync-notice), [`DecisionNotices`](/classes/platform/modularblazor-blzwebclient/components/decisionnotices/), [`MyWork.AskAsync(DecisionRef)`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-askasync-decisionref), [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/), [`PickerDialogExtensions.PickAsync(IModuleDialogs, string, PickerParameters, DialogOptions, CancellationToken)`](/classes/platform/modularblazor-abstractions/root/pickerdialogextensions/#m-pickasync-imoduledialogs-string-pickerparameters-dialogoptions-cancellationtoken), [`PostPage.TranslateAsync(string)`](/classes/module-content/module-content/pages/postpage/#m-translateasync-string), [`PostPage`](/classes/module-content/module-content/pages/postpage/)
+**Used by:** [`AssistantPanel.ApplyAsync()`](/classes/module-ai/module-ai/panels/assistantpanel/#m-applyasync), [`AssistantPanel`](/classes/module-ai/module-ai/panels/assistantpanel/), [`ConceptEditor.PickRelatedAsync()`](/classes/module-keywords/module-keywords/pages/concepteditor/#m-pickrelatedasync), [`ConceptEditor`](/classes/module-keywords/module-keywords/pages/concepteditor/), [`ContentEditorForm.PickAsync(ValueState, string)`](/classes/module-dynamicfields/module-dynamicfields/dialogs/contenteditorform/#m-pickasync-valuestate-string), [`ContentEditorForm`](/classes/module-dynamicfields/module-dynamicfields/dialogs/contenteditorform/), [`ContentPageBase.EditInDialogAsync(ValuesParameters, Func<EditedValues, Task>, Func<Task<bool>>)`](/classes/module-content/module-content/root/contentpagebase/#m-editindialogasync-valuesparameters-func-editedvalues-task-func-task-bool), [`DecisionNotices.OpenAsync(Notice)`](/classes/platform/modularblazor-blzwebclient/components/decisionnotices/#m-openasync-notice), [`DecisionNotices`](/classes/platform/modularblazor-blzwebclient/components/decisionnotices/), [`FieldBuilder.TryEditorAsync()`](/classes/module-dynamicfields/module-dynamicfields/pages/fieldbuilder/#m-tryeditorasync), [`FieldBuilder.TryTranslationAsync()`](/classes/module-dynamicfields/module-dynamicfields/pages/fieldbuilder/#m-trytranslationasync), [`FieldBuilder`](/classes/module-dynamicfields/module-dynamicfields/pages/fieldbuilder/), [`FormFields.PickAsync(FieldValue, string)`](/classes/module-newsroom/module-newsroom/components/formfields/#m-pickasync-fieldvalue-string), [`FormFields`](/classes/module-newsroom/module-newsroom/components/formfields/), [`MyWork.AskAsync(DecisionRef)`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-askasync-decisionref), [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/), [`PickerDialogExtensions.PickAsync(IModuleDialogs, string, PickerParameters, DialogOptions, CancellationToken)`](/classes/platform/modularblazor-abstractions/root/pickerdialogextensions/#m-pickasync-imoduledialogs-string-pickerparameters-dialogoptions-cancellationtoken), [`PostPage.TranslateAsync(string)`](/classes/module-content/module-content/pages/postpage/#m-translateasync-string), [`PostPage`](/classes/module-content/module-content/pages/postpage/), [`SchemeEditor.PickConceptAsync()`](/classes/module-taxonomies/module-taxonomies/pages/schemeeditor/#m-pickconceptasync), [`SchemeEditor`](/classes/module-taxonomies/module-taxonomies/pages/schemeeditor/)
 
 **Source:** [ModuleDialogs.cs, lines 30–31](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Dialogs/ModuleDialogs.cs#L30-L31) · [class source](#source-code)
 

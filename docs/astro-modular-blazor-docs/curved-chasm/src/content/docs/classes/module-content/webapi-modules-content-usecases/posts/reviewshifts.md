@@ -27,6 +27,7 @@ Which shift gives a reviewer the review of a post now. This module knows nothing
 
 - [`AssignPostHandler`](/classes/module-content/webapi-modules-content-usecases/posts-assign/assignposthandler/)
 - [`PostFixture`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postfixture/)
+- [`RunWorkflowCommandHandler`](/classes/module-content/webapi-modules-content-usecases/workflow/runworkflowcommandhandler/)
 - [`ServiceConfigs`](/classes/module-content/webapi-modules-content-web/configurations/serviceconfigs/)
 
 ## Source code
@@ -93,7 +94,7 @@ public sealed class ReviewShifts(IGrantStore grants, TimeProvider clock)
 **Purpose.** The shift of the user's active `content.review` grant on these scopes: `preferred` when it is one of them, else the one that started last. Null when no shift gives the review (a standing grant, a platform role).
 
 **Uses:** [`AccessGrant.Covers(IReadOnlyCollection<string>)`](/classes/platform/webapi-contracts/security/accessgrant/#m-covers-ireadonlycollection-string), [`AccessGrant.CreatedAt`](/classes/platform/webapi-contracts/security/accessgrant/#m-createdat), [`AccessGrant.IsActiveAt(DateTimeOffset)`](/classes/platform/webapi-contracts/security/accessgrant/#m-isactiveat-datetimeoffset), [`AccessGrant.Permission`](/classes/platform/webapi-contracts/security/accessgrant/#m-permission), [`AccessGrant.Source`](/classes/platform/webapi-contracts/security/accessgrant/#m-source), [`AccessGrant.ValidFrom`](/classes/platform/webapi-contracts/security/accessgrant/#m-validfrom), [`ContentPermissions.Review`](/classes/module-content/webapi-modules-content-usecases/root/contentpermissions/#m-review), [`ContentPermissions`](/classes/module-content/webapi-modules-content-usecases/root/contentpermissions/), [`IGrantStore.ListAsync(string, string, CancellationToken)`](/classes/platform/webapi-contracts/security/igrantstore/#m-listasync-string-string-cancellationtoken), [`ReviewShifts.ShiftSource`](/classes/module-content/webapi-modules-content-usecases/posts/reviewshifts/#m-shiftsource), `System.Collections.Generic.List<T>`, `System.DateTimeOffset`, `System.Linq.Enumerable`, `System.StringComparison`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`, `System.TimeProvider`  
-**Used by:** [`AssignPostHandler.Handle(AssignPostCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts-assign/assignposthandler/#m-handle-assignpostcommand-cancellationtoken)
+**Used by:** [`AssignPostHandler.Handle(AssignPostCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts-assign/assignposthandler/#m-handle-assignpostcommand-cancellationtoken), [`RunWorkflowCommandHandler.ApplyAsync(Post, WorkflowCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/workflow/runworkflowcommandhandler/#m-applyasync-post-workflowcommand-cancellationtoken)
 
 **Source:** [ReviewShifts.cs, lines 18–28](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/ReviewShifts.cs#L18-L28) · [class source](#source-code)
 

@@ -10,7 +10,7 @@ description: "Publishes the due scheduled posts, each with its contents at the r
 `class PublishDuePostsHandler`
 
 **Implements:** `Mediator.ICommandHandler<TCommand, TResponse>`  
-**Source:** [src/WebApi.Modules.Content.UseCases/Posts/PublishDue/PublishDuePostsHandler.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PublishDue/PublishDuePostsHandler.cs#L14-L36)
+**Source:** [src/WebApi.Modules.Content.UseCases/Posts/PublishDue/PublishDuePostsHandler.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PublishDue/PublishDuePostsHandler.cs#L14-L37)
 
 ## Purpose
 
@@ -30,19 +30,22 @@ Publishes the due scheduled posts, each with its contents at the revisions pinne
 - [`Post`](/classes/module-content/webapi-modules-content-core/postaggregate/post/)
 - [`PublishDuePostsCommand`](/classes/module-content/webapi-modules-content-usecases/posts-publishdue/publishduepostscommand/)
 - [`ResultExtensions`](/classes/module-content/webapi-modules-content-usecases/root/resultextensions/)
+- [`WorkflowSwitch`](/classes/module-content/webapi-modules-content-usecases/workflow/workflowswitch/)
 - External: `Ardalis.Result.Result<T>`, `Ardalis.Result.Result`, `Ardalis.Specification.IReadRepositoryBase<T>`, `Ardalis.Specification.IRepositoryBase<T>`, `Mediator.ICommandHandler<TCommand, TResponse>`, `System.Collections.Generic.List<T>`, `System.Threading.CancellationToken`, `System.Threading.Tasks.ValueTask<TResult>`
 
 ## Used by
 
 - [`PostKindHandlers`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postkindhandlers/)
+- [`RunOverPosts`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/runoverposts/)
 
 ## Source code
 
 <details>
-<summary>Show the source code — <code>PublishDuePostsHandler.cs</code>, lines 14–36 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PublishDue/PublishDuePostsHandler.cs#L14-L36">GitHub</a></summary>
+<summary>Show the source code — <code>PublishDuePostsHandler.cs</code>, lines 14–37 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PublishDue/PublishDuePostsHandler.cs#L14-L37">GitHub</a></summary>
 
 ````csharp
-public sealed class PublishDuePostsHandler(IRepository<Post> posts, PostAccess access, PostContents contents, PostKindRules kinds)
+public sealed class PublishDuePostsHandler(IRepository<Post> posts, PostAccess access, PostContents contents, PostKindRules kinds,
+    WorkflowSwitch workflow)
     : ICommandHandler<PublishDuePostsCommand, Result<IReadOnlyList<int>>>
 {
     public async ValueTask<Result<IReadOnlyList<int>>> Handle(PublishDuePostsCommand command, CancellationToken ct)
@@ -54,7 +57,7 @@ public sealed class PublishDuePostsHandler(IRepository<Post> posts, PostAccess a
         var published = new List<int>();
         foreach (var post in await posts.ListAsync(new DueScheduledSpec(access.Now), ct))
         {
-            if (!post.IsDue(access.Now)) continue;
+            if (!post.IsDue(access.Now) || await workflow.OwnsAsync(post, ct)) continue; // a run publishes its own posts
             var kind = await kinds.ForPublishingAsync(post, ct);
             if (!kind.IsSuccess) continue; // logged by the rules when DynamicFields is down; retried by the next run
             var document = post.ContentLinks.Count == 0 ? null : await contents.PinnedDocumentAsync(post, ct);
@@ -73,23 +76,23 @@ public sealed class PublishDuePostsHandler(IRepository<Post> posts, PostAccess a
 
 | Member | Kind | Access | Purpose |
 | --- | --- | --- | --- |
-| [`PublishDuePostsHandler(IRepository<Post>, PostAccess, PostContents, PostKindRules)`](#m-publishduepostshandler-irepository-post-postaccess-postcontents-postkindrules) | constructor | public | Publishes the due scheduled posts, each with its contents at the revisions pinned when it was scheduled, under its kind's URL prefix. |
+| [`PublishDuePostsHandler(IRepository<Post>, PostAccess, PostContents, PostKindRules, WorkflowSwitch)`](#m-publishduepostshandler-irepository-post-postaccess-postcontents-postkindrules-workflowswitch) | constructor | public | Publishes the due scheduled posts, each with its contents at the revisions pinned when it was scheduled, under its kind's URL prefix. |
 | [`Handle(PublishDuePostsCommand, CancellationToken)`](#m-handle-publishduepostscommand-cancellationtoken) | method | public | _Not documented yet._ |
 
 ## Constructors
 
-<a id="m-publishduepostshandler-irepository-post-postaccess-postcontents-postkindrules"></a>
+<a id="m-publishduepostshandler-irepository-post-postaccess-postcontents-postkindrules-workflowswitch"></a>
 
-### `PublishDuePostsHandler(IRepository<Post>, PostAccess, PostContents, PostKindRules)`
+### `PublishDuePostsHandler(IRepository<Post>, PostAccess, PostContents, PostKindRules, WorkflowSwitch)`
 
-**constructor** · `public PublishDuePostsHandler(IRepository<Post> posts, PostAccess access, PostContents contents, PostKindRules kinds)`
+**constructor** · `public PublishDuePostsHandler(IRepository<Post> posts, PostAccess access, PostContents contents, PostKindRules kinds, WorkflowSwitch workflow)`
 
 **Purpose.** Publishes the due scheduled posts, each with its contents at the revisions pinned when it was scheduled, under its kind's URL prefix. A post whose kind has lost its published root field, or while DynamicFields cannot answer, stays scheduled and is published by a later run. Nothing needs to call this: the module's clock publishes due posts (`Clock.DuePublishing`). It remains for posts the clock can't publish.
 
-**Uses:** [`IRepository<T>`](/classes/platform/webapi-sharedkernel/root/irepository-t/), [`PostAccess`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/), [`PostContents`](/classes/module-content/webapi-modules-content-usecases/contents/postcontents/), [`PostKindRules`](/classes/module-content/webapi-modules-content-usecases/posts-kinds/postkindrules/), [`Post`](/classes/module-content/webapi-modules-content-core/postaggregate/post/)  
-**Used by:** [`PostKindHandlers.ADuePostWhoseKindLostItsFieldStaysScheduled()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postkindhandlers/#m-aduepostwhosekindlostitsfieldstaysscheduled)
+**Uses:** [`IRepository<T>`](/classes/platform/webapi-sharedkernel/root/irepository-t/), [`PostAccess`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/), [`PostContents`](/classes/module-content/webapi-modules-content-usecases/contents/postcontents/), [`PostKindRules`](/classes/module-content/webapi-modules-content-usecases/posts-kinds/postkindrules/), [`Post`](/classes/module-content/webapi-modules-content-core/postaggregate/post/), [`WorkflowSwitch`](/classes/module-content/webapi-modules-content-usecases/workflow/workflowswitch/)  
+**Used by:** [`PostKindHandlers.ADuePostWhoseKindLostItsFieldStaysScheduled()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postkindhandlers/#m-aduepostwhosekindlostitsfieldstaysscheduled), [`RunOverPosts.PublishDueAsync(Post)`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/runoverposts/#m-publishdueasync-post)
 
-**Source:** [PublishDuePostsHandler.cs, line 14](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PublishDue/PublishDuePostsHandler.cs#L14) · [class source](#source-code)
+**Source:** [PublishDuePostsHandler.cs, lines 14–15](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PublishDue/PublishDuePostsHandler.cs#L14-L15) · [class source](#source-code)
 
 ## Methods
 
@@ -101,8 +104,8 @@ public sealed class PublishDuePostsHandler(IRepository<Post> posts, PostAccess a
 
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
-**Uses:** [`ContentPermissions.Publish`](/classes/module-content/webapi-modules-content-usecases/root/contentpermissions/#m-publish), [`ContentPermissions`](/classes/module-content/webapi-modules-content-usecases/root/contentpermissions/), [`DueScheduledSpec.DueScheduledSpec(DateTimeOffset)`](/classes/module-content/webapi-modules-content-core/postaggregate-specifications/duescheduledspec/#m-duescheduledspec-datetimeoffset), [`DueScheduledSpec`](/classes/module-content/webapi-modules-content-core/postaggregate-specifications/duescheduledspec/), [`EntityBase<TId>.Id`](/classes/platform/webapi-sharedkernel/root/entitybase-tid/#m-id), [`Post.ContentLinks`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-contentlinks), [`Post.IsDue(DateTimeOffset)`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-isdue-datetimeoffset), [`Post.PublishIfDue(string, DateTimeOffset, PostDocument, string)`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-publishifdue-string-datetimeoffset-postdocument-string), [`PostAccess.Me`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/#m-me), [`PostAccess.Now`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/#m-now), [`PostAccess.RequireTenantWideAsync(string, string, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/#m-requiretenantwideasync-string-string-cancellationtoken), [`PostContents.PinnedDocumentAsync(Post, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/postcontents/#m-pinneddocumentasync-post-cancellationtoken), [`PostDocument`](/classes/module-content/webapi-modules-content-core/postaggregate/postdocument/), [`PostKindInfo.UrlPrefix`](/classes/module-content/webapi-modules-content-usecases/posts-kinds/postkindinfo/#m-urlprefix), [`PostKindRules.ForPublishingAsync(Post, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts-kinds/postkindrules/#m-forpublishingasync-post-cancellationtoken), [`Post`](/classes/module-content/webapi-modules-content-core/postaggregate/post/), [`PublishDuePostsCommand`](/classes/module-content/webapi-modules-content-usecases/posts-publishdue/publishduepostscommand/), [`ResultExtensions.As<T>(IResult)`](/classes/module-content/webapi-modules-content-usecases/root/resultextensions/#m-as-t-iresult), `Ardalis.Result.Result<T>`, `Ardalis.Result.Result`, `Ardalis.Specification.IReadRepositoryBase<T>`, `Ardalis.Specification.IRepositoryBase<T>`, `System.Collections.Generic.List<T>`, `System.Threading.CancellationToken`, `System.Threading.Tasks.ValueTask<TResult>`  
-**Used by:** [`PostKindHandlers.ADuePostWhoseKindLostItsFieldStaysScheduled()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postkindhandlers/#m-aduepostwhosekindlostitsfieldstaysscheduled)
+**Uses:** [`ContentPermissions.Publish`](/classes/module-content/webapi-modules-content-usecases/root/contentpermissions/#m-publish), [`ContentPermissions`](/classes/module-content/webapi-modules-content-usecases/root/contentpermissions/), [`DueScheduledSpec.DueScheduledSpec(DateTimeOffset)`](/classes/module-content/webapi-modules-content-core/postaggregate-specifications/duescheduledspec/#m-duescheduledspec-datetimeoffset), [`DueScheduledSpec`](/classes/module-content/webapi-modules-content-core/postaggregate-specifications/duescheduledspec/), [`EntityBase<TId>.Id`](/classes/platform/webapi-sharedkernel/root/entitybase-tid/#m-id), [`Post.ContentLinks`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-contentlinks), [`Post.IsDue(DateTimeOffset)`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-isdue-datetimeoffset), [`Post.PublishIfDue(string, DateTimeOffset, PostDocument, string)`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-publishifdue-string-datetimeoffset-postdocument-string), [`PostAccess.Me`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/#m-me), [`PostAccess.Now`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/#m-now), [`PostAccess.RequireTenantWideAsync(string, string, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/#m-requiretenantwideasync-string-string-cancellationtoken), [`PostContents.PinnedDocumentAsync(Post, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/postcontents/#m-pinneddocumentasync-post-cancellationtoken), [`PostDocument`](/classes/module-content/webapi-modules-content-core/postaggregate/postdocument/), [`PostKindInfo.UrlPrefix`](/classes/module-content/webapi-modules-content-usecases/posts-kinds/postkindinfo/#m-urlprefix), [`PostKindRules.ForPublishingAsync(Post, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts-kinds/postkindrules/#m-forpublishingasync-post-cancellationtoken), [`Post`](/classes/module-content/webapi-modules-content-core/postaggregate/post/), [`PublishDuePostsCommand`](/classes/module-content/webapi-modules-content-usecases/posts-publishdue/publishduepostscommand/), [`ResultExtensions.As<T>(IResult)`](/classes/module-content/webapi-modules-content-usecases/root/resultextensions/#m-as-t-iresult), [`WorkflowSwitch.OwnsAsync(Post, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/workflow/workflowswitch/#m-ownsasync-post-cancellationtoken), `Ardalis.Result.Result<T>`, `Ardalis.Result.Result`, `Ardalis.Specification.IReadRepositoryBase<T>`, `Ardalis.Specification.IRepositoryBase<T>`, `System.Collections.Generic.List<T>`, `System.Threading.CancellationToken`, `System.Threading.Tasks.ValueTask<TResult>`  
+**Used by:** [`PostKindHandlers.ADuePostWhoseKindLostItsFieldStaysScheduled()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postkindhandlers/#m-aduepostwhosekindlostitsfieldstaysscheduled), [`RunOverPosts.PublishDueAsync(Post)`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/runoverposts/#m-publishdueasync-post)
 
-**Source:** [PublishDuePostsHandler.cs, lines 17–35](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PublishDue/PublishDuePostsHandler.cs#L17-L35) · [class source](#source-code)
+**Source:** [PublishDuePostsHandler.cs, lines 18–36](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PublishDue/PublishDuePostsHandler.cs#L18-L36) · [class source](#source-code)
 

@@ -24,6 +24,8 @@ The owner submits a draft or returned Post for review.
 ## Used by
 
 - [`PostChangesChangeAsync`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postchangeschangeasync/)
+- [`RunOverPosts`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/runoverposts/)
+- [`RunOwnedPosts`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/runownedposts/)
 - [`SubmitPostHandler`](/classes/module-content/webapi-modules-content-usecases/posts-submit/submitposthandler/)
 - [`Submit`](/classes/module-content/webapi-modules-content-web/posts/submit/)
 
@@ -57,7 +59,7 @@ public sealed record SubmitPostCommand(int Id, int Version) : ICommand<Result<Po
 **Purpose.** The owner submits a draft or returned Post for review.
 
 **Uses:** _none_  
-**Used by:** [`PostChangesChangeAsync.SubmitSavesAndReturnsTheNewVersion()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postchangeschangeasync/#m-submitsavesandreturnsthenewversion), [`Submit.HandleAsync(int, VersionRequest, ISender, CancellationToken)`](/classes/module-content/webapi-modules-content-web/posts/submit/#m-handleasync-int-versionrequest-isender-cancellationtoken)
+**Used by:** [`PostChangesChangeAsync.SubmitSavesAndReturnsTheNewVersion()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postchangeschangeasync/#m-submitsavesandreturnsthenewversion), [`RunOverPosts.Submit(Post)`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/runoverposts/#m-submit-post), [`RunOwnedPosts.Submit(Post)`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/runownedposts/#m-submit-post), [`Submit.HandleAsync(int, VersionRequest, ISender, CancellationToken)`](/classes/module-content/webapi-modules-content-web/posts/submit/#m-handleasync-int-versionrequest-isender-cancellationtoken)
 
 **Source:** [SubmitPostCommand.cs, line 4](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Submit/SubmitPostCommand.cs#L4) · [class source](#source-code)
 

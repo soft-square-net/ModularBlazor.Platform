@@ -10,7 +10,7 @@ description: "Take a pipeline action on a content: Act(contentId, action, expect
 `record ActOnContentCommand`
 
 **Implements:** `Mediator.ICommand<TResponse>`, `System.IEquatable<T>`  
-**Source:** [src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L107)
+**Source:** [src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L108)
 
 ## Purpose
 
@@ -31,7 +31,7 @@ Take a pipeline action on a content: `Act(contentId, action, expectedVersion, no
 ## Source code
 
 <details>
-<summary>Show the source code — <code>ContentCommands.cs</code>, line 107 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L107">GitHub</a></summary>
+<summary>Show the source code — <code>ContentCommands.cs</code>, line 108 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L108">GitHub</a></summary>
 
 ````csharp
 public sealed record ActOnContentCommand(Guid Id, string Action, int Version, string? Note) : ICommand<Result<ContentDetail>>;
@@ -62,7 +62,7 @@ public sealed record ActOnContentCommand(Guid Id, string Action, int Version, st
 **Uses:** `System.Guid`  
 **Used by:** [`Act.Map(IEndpointRouteBuilder)`](/classes/module-content/webapi-modules-content-web/contents/act/#m-map-iendpointroutebuilder), [`SharedContentHandlers.OnlyWhomThePipelineNamesMayAct()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/sharedcontenthandlers/#m-onlywhomthepipelinenamesmayact), [`ValidationAndEvents.AnActionIntoReviewIsCheckedAndRefusedWithItsProblems()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-anactionintoreviewischeckedandrefusedwithitsproblems), [`ValidationAndEvents.AValidActionPublishesTheWorkItemStateChange()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-avalidactionpublishestheworkitemstatechange), [`ValidationAndEvents.AWorkActionIsNotChecked()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-aworkactionisnotchecked), [`ValidationAndEvents.DynamicFieldsDownIs503AndNothingMoves()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-dynamicfieldsdownis503andnothingmoves)
 
-**Source:** [ContentCommands.cs, line 107](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L107) · [class source](#source-code)
+**Source:** [ContentCommands.cs, line 108](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L108) · [class source](#source-code)
 
 ## Properties
 
@@ -77,7 +77,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`ActOnContentHandler.Handle(ActOnContentCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/actoncontenthandler/#m-handle-actoncontentcommand-cancellationtoken)
 
-**Source:** [ContentCommands.cs, line 107](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L107) · [class source](#source-code)
+**Source:** [ContentCommands.cs, line 108](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L108) · [class source](#source-code)
 
 <a id="m-id"></a>
 
@@ -90,7 +90,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `System.Guid`  
 **Used by:** [`ActOnContentHandler.Handle(ActOnContentCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/actoncontenthandler/#m-handle-actoncontentcommand-cancellationtoken)
 
-**Source:** [ContentCommands.cs, line 107](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L107) · [class source](#source-code)
+**Source:** [ContentCommands.cs, line 108](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L108) · [class source](#source-code)
 
 <a id="m-note"></a>
 
@@ -103,7 +103,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`ActOnContentHandler.Handle(ActOnContentCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/actoncontenthandler/#m-handle-actoncontentcommand-cancellationtoken)
 
-**Source:** [ContentCommands.cs, line 107](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L107) · [class source](#source-code)
+**Source:** [ContentCommands.cs, line 108](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L108) · [class source](#source-code)
 
 <a id="m-version"></a>
 
@@ -116,5 +116,5 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`ActOnContentHandler.Handle(ActOnContentCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/actoncontenthandler/#m-handle-actoncontentcommand-cancellationtoken)
 
-**Source:** [ContentCommands.cs, line 107](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L107) · [class source](#source-code)
+**Source:** [ContentCommands.cs, line 108](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L108) · [class source](#source-code)
 

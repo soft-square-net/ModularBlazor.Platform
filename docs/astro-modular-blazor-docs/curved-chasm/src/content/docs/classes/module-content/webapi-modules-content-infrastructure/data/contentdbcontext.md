@@ -10,7 +10,7 @@ description: "The module's tenant data: schema \"content\" in each tenant's data
 `class ContentDbContext`
 
 **Inherits:** [`TenantDbContext`](/classes/platform/webapi-data/root/tenantdbcontext/)  
-**Source:** [src/WebApi.Modules.Content.Infrastructure/Data/ContentDbContext.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentDbContext.cs#L20-L101)
+**Source:** [src/WebApi.Modules.Content.Infrastructure/Data/ContentDbContext.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentDbContext.cs#L21-L105)
 
 ## Purpose
 
@@ -32,7 +32,10 @@ The module's tenant data: schema "content" in each tenant's database. The entity
 - [`PostSlug`](/classes/module-content/webapi-modules-content-core/postaggregate/postslug/)
 - [`Post`](/classes/module-content/webapi-modules-content-core/postaggregate/post/)
 - [`Press`](/classes/module-content/webapi-modules-content-core/pressaggregate/press/)
+- [`SectionProcessingTime`](/classes/module-content/webapi-modules-content-core/workflowaggregate/sectionprocessingtime/)
 - [`TenantDbContext`](/classes/platform/webapi-data/root/tenantdbcontext/)
+- [`WorkflowCommandRecord`](/classes/module-content/webapi-modules-content-core/workflowaggregate/workflowcommandrecord/)
+- [`WorkflowSettings`](/classes/module-content/webapi-modules-content-core/workflowaggregate/workflowsettings/)
 - External: `Microsoft.EntityFrameworkCore.DbContextOptions<TContext>`, `Microsoft.EntityFrameworkCore.DbContextOptionsBuilder`, `Microsoft.EntityFrameworkCore.DbContext`, `Microsoft.EntityFrameworkCore.DbSet<TEntity>`, `Microsoft.EntityFrameworkCore.Infrastructure.DatabaseFacade`, `Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder<TEntity>`, `Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder<TProperty>`, `Microsoft.EntityFrameworkCore.Metadata.IMutableModel`, `Microsoft.EntityFrameworkCore.Metadata.IMutableProperty`, `Microsoft.EntityFrameworkCore.Metadata.IMutableTypeBase`, `Microsoft.EntityFrameworkCore.Metadata.IReadOnlyPropertyBase`, `Microsoft.EntityFrameworkCore.ModelBuilder`, `Microsoft.EntityFrameworkCore.RelationalPropertyBuilderExtensions`, `Microsoft.EntityFrameworkCore.Storage.ValueConversion.DateTimeOffsetToBinaryConverter`, `System.DateTimeOffset`, `System.Linq.Enumerable`, `System.Reflection.Assembly`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`
 
 ## Used by
@@ -53,11 +56,12 @@ The module's tenant data: schema "content" in each tenant's database. The entity
 - [`PostFilingStore`](/classes/module-content/webapi-modules-content-integrationtests/data/postfilingstore/)
 - [`PublishedAddresses`](/classes/module-content/webapi-modules-content-integrationtests/data/publishedaddresses/)
 - [`SharedContentsStore`](/classes/module-content/webapi-modules-content-integrationtests/data/sharedcontentsstore/)
+- [`WorkflowStore`](/classes/module-content/webapi-modules-content-integrationtests/data/workflowstore/)
 
 ## Source code
 
 <details>
-<summary>Show the source code — <code>ContentDbContext.cs</code>, lines 20–101 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentDbContext.cs#L20-L101">GitHub</a></summary>
+<summary>Show the source code — <code>ContentDbContext.cs</code>, lines 21–105 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentDbContext.cs#L21-L105">GitHub</a></summary>
 
 ````csharp
 public sealed class ContentDbContext : TenantDbContext
@@ -107,6 +111,9 @@ public sealed class ContentDbContext : TenantDbContext
     public DbSet<PostCreateKey> PostCreateKeys => Set<PostCreateKey>();
     public DbSet<Pipeline> Pipelines => Set<Pipeline>();
     public DbSet<FeedEntry> Events => Set<FeedEntry>();
+    public DbSet<WorkflowSettings> WorkflowSettings => Set<WorkflowSettings>();
+    public DbSet<WorkflowCommandRecord> WorkflowCommands => Set<WorkflowCommandRecord>();
+    public DbSet<SectionProcessingTime> SectionProcessingTimes => Set<SectionProcessingTime>();
 
     protected override void ConfigureModel(ModelBuilder modelBuilder)
     {
@@ -164,7 +171,10 @@ public sealed class ContentDbContext : TenantDbContext
 | [`PostSlugs`](#m-postslugs) | property | public | _Not documented yet._ |
 | [`Presses`](#m-presses) | property | public | _Not documented yet._ |
 | [`Schema`](#m-schema) | property | protected | _Not documented yet._ |
+| [`SectionProcessingTimes`](#m-sectionprocessingtimes) | property | public | _Not documented yet._ |
 | [`UsesIntegrationEvents`](#m-usesintegrationevents) | property | protected | The platform's integration outbox and inbox: the module publishes `content.*` events and follows `shifts.section-moved.v1` and `org.unit-moved.v1`. |
+| [`WorkflowCommands`](#m-workflowcommands) | property | public | _Not documented yet._ |
+| [`WorkflowSettings`](#m-workflowsettings) | property | public | _Not documented yet._ |
 | [`ConfigureModel(ModelBuilder)`](#m-configuremodel-modelbuilder) | method | protected | _Not documented yet._ |
 | [`OnConfiguring(DbContextOptionsBuilder)`](#m-onconfiguring-dbcontextoptionsbuilder) | method | protected | _Not documented yet._ |
 | [`SaveChangesAsync(bool, CancellationToken)`](#m-savechangesasync-bool-cancellationtoken) | method | public | The platform's save (domain event handlers, then the write), then the live nudges for the feed rows it wrote, once committed (`FeedCommits`). |
@@ -183,7 +193,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentDbContext._feed`](/classes/module-content/webapi-modules-content-infrastructure/data/contentdbcontext/#m-feed), [`ContentDbContext`](/classes/module-content/webapi-modules-content-infrastructure/data/contentdbcontext/), [`FeedCommits.FeedCommits(ContentDbContext)`](/classes/module-content/webapi-modules-content-infrastructure/data/feedcommits/#m-feedcommits-contentdbcontext), [`FeedCommits.Follow()`](/classes/module-content/webapi-modules-content-infrastructure/data/feedcommits/#m-follow), [`FeedCommits`](/classes/module-content/webapi-modules-content-infrastructure/data/feedcommits/), [`ITenantContext`](/classes/platform/webapi-contracts/tenancy/itenantcontext/), `Microsoft.EntityFrameworkCore.DbContextOptions<TContext>`  
 **Used by:** [`ContentDatabase.For(string, ILiveNotifier)`](/classes/module-content/webapi-modules-content-integrationtests/data/contentdatabase/#m-for-string-ilivenotifier), [`ContentDesignTimeFactory.CreateDbContext(string[])`](/classes/module-content/webapi-modules-content-infrastructure/data/contentdesigntimefactory/#m-createdbcontext-string), [`MigrationHarness.Context(string)`](/classes/module-content/webapi-modules-content-migrationtests/root/migrationharness/#m-context-string)
 
-**Source:** [ContentDbContext.cs, lines 24–28](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentDbContext.cs#L24-L28) · [class source](#source-code)
+**Source:** [ContentDbContext.cs, lines 25–29](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentDbContext.cs#L25-L29) · [class source](#source-code)
 
 ## Properties
 
@@ -196,9 +206,9 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`Category`](/classes/module-content/webapi-modules-content-core/categoryaggregate/category/), `Microsoft.EntityFrameworkCore.DbContext`, `Microsoft.EntityFrameworkCore.DbSet<TEntity>`  
-**Used by:** [`CutoverStore.CreateWithKeyAsync(string, string)`](/classes/module-content/webapi-modules-content-integrationtests/data/cutoverstore/#m-createwithkeyasync-string-string), [`MigrationHarness.AddressesAsync(string)`](/classes/module-content/webapi-modules-content-migrationtests/root/migrationharness/#m-addressesasync-string), [`MigrationHarness.AppliesEveryMigrationAndMapsTheKindsBothWays()`](/classes/module-content/webapi-modules-content-migrationtests/root/migrationharness/#m-applieseverymigrationandmapsthekindsbothways), [`MigrationHarness.CutoverAsync(string)`](/classes/module-content/webapi-modules-content-migrationtests/root/migrationharness/#m-cutoverasync-string), [`PostFilingStore.APostReadsBackWithItsCategoriesAndUnitWithoutAnInclude()`](/classes/module-content/webapi-modules-content-integrationtests/data/postfilingstore/#m-apostreadsbackwithitscategoriesandunitwithoutaninclude), [`PostFilingStore.ChangingTheCategoriesRewritesTheRows()`](/classes/module-content/webapi-modules-content-integrationtests/data/postfilingstore/#m-changingthecategoriesrewritestherows), [`PublishedAddresses.ApprovedAsync(string, params (string Culture, string Slug)[])`](/classes/module-content/webapi-modules-content-integrationtests/data/publishedaddresses/#m-approvedasync-string-params-string-culture-string-slug), [`PublishedAddresses.FilingALivePostTellsItsNewCategories()`](/classes/module-content/webapi-modules-content-integrationtests/data/publishedaddresses/#m-filingaliveposttellsitsnewcategories)
+**Used by:** [`CutoverStore.CreateWithKeyAsync(string, string)`](/classes/module-content/webapi-modules-content-integrationtests/data/cutoverstore/#m-createwithkeyasync-string-string), [`MigrationHarness.AddressesAsync(string)`](/classes/module-content/webapi-modules-content-migrationtests/root/migrationharness/#m-addressesasync-string), [`MigrationHarness.AppliesEveryMigrationAndMapsTheKindsBothWays()`](/classes/module-content/webapi-modules-content-migrationtests/root/migrationharness/#m-applieseverymigrationandmapsthekindsbothways), [`MigrationHarness.CutoverAsync(string)`](/classes/module-content/webapi-modules-content-migrationtests/root/migrationharness/#m-cutoverasync-string), [`MigrationHarness.WorkflowAsync(string)`](/classes/module-content/webapi-modules-content-migrationtests/root/migrationharness/#m-workflowasync-string), [`PostFilingStore.APostReadsBackWithItsCategoriesAndUnitWithoutAnInclude()`](/classes/module-content/webapi-modules-content-integrationtests/data/postfilingstore/#m-apostreadsbackwithitscategoriesandunitwithoutaninclude), [`PostFilingStore.ChangingTheCategoriesRewritesTheRows()`](/classes/module-content/webapi-modules-content-integrationtests/data/postfilingstore/#m-changingthecategoriesrewritestherows), [`PublishedAddresses.ApprovedAsync(string, params (string Culture, string Slug)[])`](/classes/module-content/webapi-modules-content-integrationtests/data/publishedaddresses/#m-approvedasync-string-params-string-culture-string-slug), [`PublishedAddresses.FilingALivePostTellsItsNewCategories()`](/classes/module-content/webapi-modules-content-integrationtests/data/publishedaddresses/#m-filingaliveposttellsitsnewcategories)
 
-**Source:** [ContentDbContext.cs, line 56](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentDbContext.cs#L56) · [class source](#source-code)
+**Source:** [ContentDbContext.cs, line 57](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentDbContext.cs#L57) · [class source](#source-code)
 
 <a id="m-contentrevisions"></a>
 
@@ -211,7 +221,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentRevision`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentrevision/), `Microsoft.EntityFrameworkCore.DbContext`, `Microsoft.EntityFrameworkCore.DbSet<TEntity>`  
 **Used by:** [`ContentStore.RevisionAsync(Guid, int, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentstore/#m-revisionasync-guid-int-cancellationtoken), [`ContentStore.WritersAsync(IReadOnlyList<PublishedPin>, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentstore/#m-writersasync-ireadonlylist-publishedpin-cancellationtoken)
 
-**Source:** [ContentDbContext.cs, line 59](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentDbContext.cs#L59) · [class source](#source-code)
+**Source:** [ContentDbContext.cs, line 60](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentDbContext.cs#L60) · [class source](#source-code)
 
 <a id="m-contents"></a>
 
@@ -222,9 +232,9 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`ContentItem`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/), `Microsoft.EntityFrameworkCore.DbContext`, `Microsoft.EntityFrameworkCore.DbSet<TEntity>`  
-**Used by:** [`ContentBackfill.SplitAsync(ContentDbContext, DateTimeOffset, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentbackfill/#m-splitasync-contentdbcontext-datetimeoffset-cancellationtoken), [`ContentStore.Add(ContentItem)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentstore/#m-add-contentitem), [`ContentStore.ContentsAsync(IReadOnlyCollection<Guid>, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentstore/#m-contentsasync-ireadonlycollection-guid-cancellationtoken), [`ContentStore.ContentsInSectionAsync(string, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentstore/#m-contentsinsectionasync-string-cancellationtoken), [`ContentStore.ContentsInUnitTreeAsync(string, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentstore/#m-contentsinunittreeasync-string-cancellationtoken), [`ContentStore.Remove(ContentItem)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentstore/#m-remove-contentitem), [`ContentStore.WritersAsync(IReadOnlyList<PublishedPin>, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentstore/#m-writersasync-ireadonlylist-publishedpin-cancellationtoken), [`IntegrationOutbox.AContentsChangesAreFeedRowsAndIntegrationEventsInOneSave()`](/classes/module-content/webapi-modules-content-integrationtests/data/integrationoutbox/#m-acontentschangesarefeedrowsandintegrationeventsinonesave), [`IntegrationOutbox.ArchivingOrDeletingPublishesTheWorkItemRemovalInTheSameSave(string)`](/classes/module-content/webapi-modules-content-integrationtests/data/integrationoutbox/#m-archivingordeletingpublishestheworkitemremovalinthesamesave-string), [`IntegrationOutbox.ARolledBackTransactionLeavesNoIntegrationEvent()`](/classes/module-content/webapi-modules-content-integrationtests/data/integrationoutbox/#m-arolledbacktransactionleavesnointegrationevent), [`LiveNudges.SeedPostAsync(Category, Guid?)`](/classes/module-content/webapi-modules-content-integrationtests/data/livenudges/#m-seedpostasync-category-guid), [`MigrationHarness.AppliesEveryMigrationAndMapsTheKindsBothWays()`](/classes/module-content/webapi-modules-content-migrationtests/root/migrationharness/#m-applieseverymigrationandmapsthekindsbothways), [`SharedContentsStore.SeedPostAsync(Category, string)`](/classes/module-content/webapi-modules-content-integrationtests/data/sharedcontentsstore/#m-seedpostasync-category-string), [`SharedContentsStore.TheBackfillSplitsStoredPostsOnce()`](/classes/module-content/webapi-modules-content-integrationtests/data/sharedcontentsstore/#m-thebackfillsplitsstoredpostsonce)
+**Used by:** [`ContentBackfill.SplitAsync(ContentDbContext, DateTimeOffset, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentbackfill/#m-splitasync-contentdbcontext-datetimeoffset-cancellationtoken), [`ContentStore.Add(ContentItem)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentstore/#m-add-contentitem), [`ContentStore.ContentsAsync(IReadOnlyCollection<Guid>, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentstore/#m-contentsasync-ireadonlycollection-guid-cancellationtoken), [`ContentStore.ContentsInSectionAsync(string, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentstore/#m-contentsinsectionasync-string-cancellationtoken), [`ContentStore.ContentsInUnitTreeAsync(string, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentstore/#m-contentsinunittreeasync-string-cancellationtoken), [`ContentStore.ExpiredLockIdsAsync(DateTimeOffset, int, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentstore/#m-expiredlockidsasync-datetimeoffset-int-cancellationtoken), [`ContentStore.LockedAsync(CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentstore/#m-lockedasync-cancellationtoken), [`ContentStore.LockedByAsync(string, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentstore/#m-lockedbyasync-string-cancellationtoken), [`ContentStore.LockedByRunAsync(string, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentstore/#m-lockedbyrunasync-string-cancellationtoken), [`ContentStore.Remove(ContentItem)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentstore/#m-remove-contentitem), [`ContentStore.WritersAsync(IReadOnlyList<PublishedPin>, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentstore/#m-writersasync-ireadonlylist-publishedpin-cancellationtoken), [`IntegrationOutbox.AContentsChangesAreFeedRowsAndIntegrationEventsInOneSave()`](/classes/module-content/webapi-modules-content-integrationtests/data/integrationoutbox/#m-acontentschangesarefeedrowsandintegrationeventsinonesave), [`IntegrationOutbox.ArchivingOrDeletingPublishesTheWorkItemRemovalInTheSameSave(string)`](/classes/module-content/webapi-modules-content-integrationtests/data/integrationoutbox/#m-archivingordeletingpublishestheworkitemremovalinthesamesave-string), [`IntegrationOutbox.ARolledBackTransactionLeavesNoIntegrationEvent()`](/classes/module-content/webapi-modules-content-integrationtests/data/integrationoutbox/#m-arolledbacktransactionleavesnointegrationevent), [`LiveNudges.SeedPostAsync(Category, Guid?)`](/classes/module-content/webapi-modules-content-integrationtests/data/livenudges/#m-seedpostasync-category-guid), [`MigrationHarness.AppliesEveryMigrationAndMapsTheKindsBothWays()`](/classes/module-content/webapi-modules-content-migrationtests/root/migrationharness/#m-applieseverymigrationandmapsthekindsbothways), [`MigrationHarness.WorkflowAsync(string)`](/classes/module-content/webapi-modules-content-migrationtests/root/migrationharness/#m-workflowasync-string), [`SharedContentsStore.SeedPostAsync(Category, string)`](/classes/module-content/webapi-modules-content-integrationtests/data/sharedcontentsstore/#m-seedpostasync-category-string), [`SharedContentsStore.TheBackfillSplitsStoredPostsOnce()`](/classes/module-content/webapi-modules-content-integrationtests/data/sharedcontentsstore/#m-thebackfillsplitsstoredpostsonce), [`WorkflowStore.SeedContentAsync()`](/classes/module-content/webapi-modules-content-integrationtests/data/workflowstore/#m-seedcontentasync)
 
-**Source:** [ContentDbContext.cs, line 58](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentDbContext.cs#L58) · [class source](#source-code)
+**Source:** [ContentDbContext.cs, line 59](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentDbContext.cs#L59) · [class source](#source-code)
 
 <a id="m-events"></a>
 
@@ -237,7 +247,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`FeedEntry`](/classes/module-content/webapi-modules-content-core/feedaggregate/feedentry/), `Microsoft.EntityFrameworkCore.DbContext`, `Microsoft.EntityFrameworkCore.DbSet<TEntity>`  
 **Used by:** [`ContentStore.Add(FeedEntry)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentstore/#m-add-feedentry), [`ContentStore.FeedAsync(long, DateTimeOffset, int, int?, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentstore/#m-feedasync-long-datetimeoffset-int-int-cancellationtoken), [`IntegrationOutbox.AContentsChangesAreFeedRowsAndIntegrationEventsInOneSave()`](/classes/module-content/webapi-modules-content-integrationtests/data/integrationoutbox/#m-acontentschangesarefeedrowsandintegrationeventsinonesave), [`LiveNudges.APostEditNudgesThePostAfterTheSave()`](/classes/module-content/webapi-modules-content-integrationtests/data/livenudges/#m-aposteditnudgesthepostafterthesave), [`SharedContentsStore.KnowsWhetherAContentIsUsedAndWhoOwnsASlug()`](/classes/module-content/webapi-modules-content-integrationtests/data/sharedcontentsstore/#m-knowswhetheracontentisusedandwhoownsaslug), [`SharedContentsStore.StoresAPostWithItsContentsInOrder()`](/classes/module-content/webapi-modules-content-integrationtests/data/sharedcontentsstore/#m-storesapostwithitscontentsinorder), [`SharedContentsStore.TheBackfillSplitsStoredPostsOnce()`](/classes/module-content/webapi-modules-content-integrationtests/data/sharedcontentsstore/#m-thebackfillsplitsstoredpostsonce)
 
-**Source:** [ContentDbContext.cs, line 66](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentDbContext.cs#L66) · [class source](#source-code)
+**Source:** [ContentDbContext.cs, line 67](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentDbContext.cs#L67) · [class source](#source-code)
 
 <a id="m-pipelines"></a>
 
@@ -250,7 +260,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`Pipeline`](/classes/module-content/webapi-modules-content-core/pipelineaggregate/pipeline/), `Microsoft.EntityFrameworkCore.DbContext`, `Microsoft.EntityFrameworkCore.DbSet<TEntity>`  
 **Used by:** [`ContentBackfill.SplitAsync(ContentDbContext, DateTimeOffset, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentbackfill/#m-splitasync-contentdbcontext-datetimeoffset-cancellationtoken), [`ContentStore.Add(Pipeline)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentstore/#m-add-pipeline), [`ContentStore.PipelineAsync(CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentstore/#m-pipelineasync-cancellationtoken), [`MigrationHarness.AppliesEveryMigrationAndMapsTheKindsBothWays()`](/classes/module-content/webapi-modules-content-migrationtests/root/migrationharness/#m-applieseverymigrationandmapsthekindsbothways)
 
-**Source:** [ContentDbContext.cs, line 65](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentDbContext.cs#L65) · [class source](#source-code)
+**Source:** [ContentDbContext.cs, line 66](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentDbContext.cs#L66) · [class source](#source-code)
 
 <a id="m-postaddresses"></a>
 
@@ -263,7 +273,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`PostAddress`](/classes/module-content/webapi-modules-content-core/postaggregate/postaddress/), `Microsoft.EntityFrameworkCore.DbContext`, `Microsoft.EntityFrameworkCore.DbSet<TEntity>`  
 **Used by:** [`ContentStore.AddressesWithSlugsAsync(IReadOnlyCollection<string>, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentstore/#m-addresseswithslugsasync-ireadonlycollection-string-cancellationtoken), [`ContentStore.SlugOwnerAsync(string, string, int, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentstore/#m-slugownerasync-string-string-int-cancellationtoken), [`MigrationHarness.AddressesAsync(string)`](/classes/module-content/webapi-modules-content-migrationtests/root/migrationharness/#m-addressesasync-string), [`PublishedAddresses.PostsPublishedBeforeAddressesWereKeptGetTheirLiveOnes()`](/classes/module-content/webapi-modules-content-integrationtests/data/publishedaddresses/#m-postspublishedbeforeaddresseswerekeptgettheirliveones)
 
-**Source:** [ContentDbContext.cs, line 63](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentDbContext.cs#L63) · [class source](#source-code)
+**Source:** [ContentDbContext.cs, line 64](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentDbContext.cs#L64) · [class source](#source-code)
 
 <a id="m-postcategories"></a>
 
@@ -276,7 +286,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`PostCategory`](/classes/module-content/webapi-modules-content-core/postaggregate/postcategory/), `Microsoft.EntityFrameworkCore.DbContext`, `Microsoft.EntityFrameworkCore.DbSet<TEntity>`  
 **Used by:** [`PostFilingStore.ChangingTheCategoriesRewritesTheRows()`](/classes/module-content/webapi-modules-content-integrationtests/data/postfilingstore/#m-changingthecategoriesrewritestherows)
 
-**Source:** [ContentDbContext.cs, line 62](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentDbContext.cs#L62) · [class source](#source-code)
+**Source:** [ContentDbContext.cs, line 63](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentDbContext.cs#L63) · [class source](#source-code)
 
 <a id="m-postcontents"></a>
 
@@ -289,7 +299,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`PostContent`](/classes/module-content/webapi-modules-content-core/postaggregate/postcontent/), `Microsoft.EntityFrameworkCore.DbContext`, `Microsoft.EntityFrameworkCore.DbSet<TEntity>`  
 **Used by:** [`ContentStore.FeedAsync(long, DateTimeOffset, int, int?, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentstore/#m-feedasync-long-datetimeoffset-int-int-cancellationtoken), [`ContentStore.IsUsedAsync(Guid, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentstore/#m-isusedasync-guid-cancellationtoken), [`ContentStore.PostIdsUsingAsync(IReadOnlyCollection<Guid>, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentstore/#m-postidsusingasync-ireadonlycollection-guid-cancellationtoken)
 
-**Source:** [ContentDbContext.cs, line 60](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentDbContext.cs#L60) · [class source](#source-code)
+**Source:** [ContentDbContext.cs, line 61](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentDbContext.cs#L61) · [class source](#source-code)
 
 <a id="m-postcreatekeys"></a>
 
@@ -302,7 +312,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`PostCreateKey`](/classes/module-content/webapi-modules-content-core/postaggregate/postcreatekey/), `Microsoft.EntityFrameworkCore.DbContext`, `Microsoft.EntityFrameworkCore.DbSet<TEntity>`  
 **Used by:** [`ContentStore.Add(PostCreateKey)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentstore/#m-add-postcreatekey), [`ContentStore.CreateKeyAsync(string, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentstore/#m-createkeyasync-string-cancellationtoken)
 
-**Source:** [ContentDbContext.cs, line 64](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentDbContext.cs#L64) · [class source](#source-code)
+**Source:** [ContentDbContext.cs, line 65](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentDbContext.cs#L65) · [class source](#source-code)
 
 <a id="m-posts"></a>
 
@@ -313,9 +323,9 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`Post`](/classes/module-content/webapi-modules-content-core/postaggregate/post/), `Microsoft.EntityFrameworkCore.DbContext`, `Microsoft.EntityFrameworkCore.DbSet<TEntity>`  
-**Used by:** [`ContentBackfill.InitializeAsync(TenantInfo, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentbackfill/#m-initializeasync-tenantinfo-cancellationtoken), [`ContentBackfill.SplitAsync(ContentDbContext, DateTimeOffset, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentbackfill/#m-splitasync-contentdbcontext-datetimeoffset-cancellationtoken), [`ContentBackfill.Unaddressed(ContentDbContext)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentbackfill/#m-unaddressed-contentdbcontext), [`ContentStore.AddressesWithSlugsAsync(IReadOnlyCollection<string>, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentstore/#m-addresseswithslugsasync-ireadonlycollection-string-cancellationtoken), [`ContentStore.IsWorkflowContentAsync(Guid, string, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentstore/#m-isworkflowcontentasync-guid-string-cancellationtoken), [`ContentStore.PostScopesAsync(int, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentstore/#m-postscopesasync-int-cancellationtoken), [`ContentStore.PostsInUnitTreeAsync(string, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentstore/#m-postsinunittreeasync-string-cancellationtoken), [`ContentStore.PostsUsingAsync(Guid, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentstore/#m-postsusingasync-guid-cancellationtoken), [`ContentStore.SlugOwnerAsync(string, string, int, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentstore/#m-slugownerasync-string-string-int-cancellationtoken), [`ContentStore.TrackedPostAsync(int, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentstore/#m-trackedpostasync-int-cancellationtoken), [`LiveNudges.AFailedPublishDoesNotFailTheSave()`](/classes/module-content/webapi-modules-content-integrationtests/data/livenudges/#m-afailedpublishdoesnotfailthesave), [`LiveNudges.ARolledBackSaveSendsNothing()`](/classes/module-content/webapi-modules-content-integrationtests/data/livenudges/#m-arolledbacksavesendsnothing), [`LiveNudges.LoadAsync(ContentDbContext, int)`](/classes/module-content/webapi-modules-content-integrationtests/data/livenudges/#m-loadasync-contentdbcontext-int), [`LiveNudges.SeedPostAsync(Category, Guid?)`](/classes/module-content/webapi-modules-content-integrationtests/data/livenudges/#m-seedpostasync-category-guid), [`MigrationHarness.AppliesEveryMigrationAndMapsTheKindsBothWays()`](/classes/module-content/webapi-modules-content-migrationtests/root/migrationharness/#m-applieseverymigrationandmapsthekindsbothways), [`MigrationHarness.CutoverAsync(string)`](/classes/module-content/webapi-modules-content-migrationtests/root/migrationharness/#m-cutoverasync-string), [`PostFilingStore.ChangingTheCategoriesRewritesTheRows()`](/classes/module-content/webapi-modules-content-integrationtests/data/postfilingstore/#m-changingthecategoriesrewritestherows), [`PostFilingStore.TheListFilterOfAGrantRunsAsSql(string, string)`](/classes/module-content/webapi-modules-content-integrationtests/data/postfilingstore/#m-thelistfilterofagrantrunsassql-string-string), [`PublishedAddresses.ATakedownMakesEveryAddressGoneUntilThePostIsPublishedAgain()`](/classes/module-content/webapi-modules-content-integrationtests/data/publishedaddresses/#m-atakedownmakeseveryaddressgoneuntilthepostispublishedagain), [`SharedContentsStore.EditingAContentRecomposesThePostsThatUseItAndFeedsThem()`](/classes/module-content/webapi-modules-content-integrationtests/data/sharedcontentsstore/#m-editingacontentrecomposesthepoststhatuseitandfeedsthem), [`SharedContentsStore.KnowsWhetherAContentIsUsedAndWhoOwnsASlug()`](/classes/module-content/webapi-modules-content-integrationtests/data/sharedcontentsstore/#m-knowswhetheracontentisusedandwhoownsaslug), [`SharedContentsStore.SeedPostAsync(Category, string)`](/classes/module-content/webapi-modules-content-integrationtests/data/sharedcontentsstore/#m-seedpostasync-category-string), [`SharedContentsStore.TheBackfillSplitsStoredPostsOnce()`](/classes/module-content/webapi-modules-content-integrationtests/data/sharedcontentsstore/#m-thebackfillsplitsstoredpostsonce)
+**Used by:** [`ContentBackfill.InitializeAsync(TenantInfo, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentbackfill/#m-initializeasync-tenantinfo-cancellationtoken), [`ContentBackfill.SplitAsync(ContentDbContext, DateTimeOffset, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentbackfill/#m-splitasync-contentdbcontext-datetimeoffset-cancellationtoken), [`ContentBackfill.Unaddressed(ContentDbContext)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentbackfill/#m-unaddressed-contentdbcontext), [`ContentStore.AddressesWithSlugsAsync(IReadOnlyCollection<string>, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentstore/#m-addresseswithslugsasync-ireadonlycollection-string-cancellationtoken), [`ContentStore.IsRunContentAsync(Guid, string, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentstore/#m-isruncontentasync-guid-string-cancellationtoken), [`ContentStore.IsWorkflowContentAsync(Guid, string, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentstore/#m-isworkflowcontentasync-guid-string-cancellationtoken), [`ContentStore.LockingRunAsync(Guid, string, int?, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentstore/#m-lockingrunasync-guid-string-int-cancellationtoken), [`ContentStore.PostScopesAsync(int, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentstore/#m-postscopesasync-int-cancellationtoken), [`ContentStore.PostsInUnitTreeAsync(string, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentstore/#m-postsinunittreeasync-string-cancellationtoken), [`ContentStore.PostsUsingAsync(Guid, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentstore/#m-postsusingasync-guid-cancellationtoken), [`ContentStore.SlugOwnerAsync(string, string, int, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentstore/#m-slugownerasync-string-string-int-cancellationtoken), [`ContentStore.TrackedPostAsync(int, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentstore/#m-trackedpostasync-int-cancellationtoken), [`LiveNudges.AFailedPublishDoesNotFailTheSave()`](/classes/module-content/webapi-modules-content-integrationtests/data/livenudges/#m-afailedpublishdoesnotfailthesave), [`LiveNudges.ARolledBackSaveSendsNothing()`](/classes/module-content/webapi-modules-content-integrationtests/data/livenudges/#m-arolledbacksavesendsnothing), [`LiveNudges.LoadAsync(ContentDbContext, int)`](/classes/module-content/webapi-modules-content-integrationtests/data/livenudges/#m-loadasync-contentdbcontext-int), [`LiveNudges.SeedPostAsync(Category, Guid?)`](/classes/module-content/webapi-modules-content-integrationtests/data/livenudges/#m-seedpostasync-category-guid), [`MigrationHarness.AppliesEveryMigrationAndMapsTheKindsBothWays()`](/classes/module-content/webapi-modules-content-migrationtests/root/migrationharness/#m-applieseverymigrationandmapsthekindsbothways), [`MigrationHarness.CutoverAsync(string)`](/classes/module-content/webapi-modules-content-migrationtests/root/migrationharness/#m-cutoverasync-string), [`MigrationHarness.WorkflowAsync(string)`](/classes/module-content/webapi-modules-content-migrationtests/root/migrationharness/#m-workflowasync-string), [`PostFilingStore.ChangingTheCategoriesRewritesTheRows()`](/classes/module-content/webapi-modules-content-integrationtests/data/postfilingstore/#m-changingthecategoriesrewritestherows), [`PostFilingStore.TheListFilterOfAGrantRunsAsSql(string, string)`](/classes/module-content/webapi-modules-content-integrationtests/data/postfilingstore/#m-thelistfilterofagrantrunsassql-string-string), [`PublishedAddresses.ATakedownMakesEveryAddressGoneUntilThePostIsPublishedAgain()`](/classes/module-content/webapi-modules-content-integrationtests/data/publishedaddresses/#m-atakedownmakeseveryaddressgoneuntilthepostispublishedagain), [`SharedContentsStore.EditingAContentRecomposesThePostsThatUseItAndFeedsThem()`](/classes/module-content/webapi-modules-content-integrationtests/data/sharedcontentsstore/#m-editingacontentrecomposesthepoststhatuseitandfeedsthem), [`SharedContentsStore.KnowsWhetherAContentIsUsedAndWhoOwnsASlug()`](/classes/module-content/webapi-modules-content-integrationtests/data/sharedcontentsstore/#m-knowswhetheracontentisusedandwhoownsaslug), [`SharedContentsStore.SeedPostAsync(Category, string)`](/classes/module-content/webapi-modules-content-integrationtests/data/sharedcontentsstore/#m-seedpostasync-category-string), [`SharedContentsStore.TheBackfillSplitsStoredPostsOnce()`](/classes/module-content/webapi-modules-content-integrationtests/data/sharedcontentsstore/#m-thebackfillsplitsstoredpostsonce), [`WorkflowStore.SeedPostAsync(Category, string, params ContentItem[])`](/classes/module-content/webapi-modules-content-integrationtests/data/workflowstore/#m-seedpostasync-category-string-params-contentitem)
 
-**Source:** [ContentDbContext.cs, line 57](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentDbContext.cs#L57) · [class source](#source-code)
+**Source:** [ContentDbContext.cs, line 58](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentDbContext.cs#L58) · [class source](#source-code)
 
 <a id="m-postslugs"></a>
 
@@ -328,7 +338,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`PostSlug`](/classes/module-content/webapi-modules-content-core/postaggregate/postslug/), `Microsoft.EntityFrameworkCore.DbContext`, `Microsoft.EntityFrameworkCore.DbSet<TEntity>`  
 **Used by:** [`ContentStore.SlugOwnerAsync(string, string, int, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentstore/#m-slugownerasync-string-string-int-cancellationtoken)
 
-**Source:** [ContentDbContext.cs, line 61](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentDbContext.cs#L61) · [class source](#source-code)
+**Source:** [ContentDbContext.cs, line 62](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentDbContext.cs#L62) · [class source](#source-code)
 
 <a id="m-presses"></a>
 
@@ -341,7 +351,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`Press`](/classes/module-content/webapi-modules-content-core/pressaggregate/press/), `Microsoft.EntityFrameworkCore.DbContext`, `Microsoft.EntityFrameworkCore.DbSet<TEntity>`  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentDbContext.cs, line 55](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentDbContext.cs#L55) · [class source](#source-code)
+**Source:** [ContentDbContext.cs, line 56](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentDbContext.cs#L56) · [class source](#source-code)
 
 <a id="m-schema"></a>
 
@@ -354,7 +364,20 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentDbContext.cs, line 30](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentDbContext.cs#L30) · [class source](#source-code)
+**Source:** [ContentDbContext.cs, line 31](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentDbContext.cs#L31) · [class source](#source-code)
+
+<a id="m-sectionprocessingtimes"></a>
+
+### `SectionProcessingTimes`
+
+**property** · `public DbSet<SectionProcessingTime> SectionProcessingTimes { get; }`
+
+_Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
+
+**Uses:** [`SectionProcessingTime`](/classes/module-content/webapi-modules-content-core/workflowaggregate/sectionprocessingtime/), `Microsoft.EntityFrameworkCore.DbContext`, `Microsoft.EntityFrameworkCore.DbSet<TEntity>`  
+**Used by:** [`ContentStore.Add(SectionProcessingTime)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentstore/#m-add-sectionprocessingtime), [`ContentStore.Remove(SectionProcessingTime)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentstore/#m-remove-sectionprocessingtime), [`ContentStore.SectionTimesAsync(string, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentstore/#m-sectiontimesasync-string-cancellationtoken)
+
+**Source:** [ContentDbContext.cs, line 70](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentDbContext.cs#L70) · [class source](#source-code)
 
 <a id="m-usesintegrationevents"></a>
 
@@ -367,7 +390,33 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentDbContext.cs, line 36](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentDbContext.cs#L36) · [class source](#source-code)
+**Source:** [ContentDbContext.cs, line 37](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentDbContext.cs#L37) · [class source](#source-code)
+
+<a id="m-workflowcommands"></a>
+
+### `WorkflowCommands`
+
+**property** · `public DbSet<WorkflowCommandRecord> WorkflowCommands { get; }`
+
+_Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
+
+**Uses:** [`WorkflowCommandRecord`](/classes/module-content/webapi-modules-content-core/workflowaggregate/workflowcommandrecord/), `Microsoft.EntityFrameworkCore.DbContext`, `Microsoft.EntityFrameworkCore.DbSet<TEntity>`  
+**Used by:** [`ContentStore.CommandAsync(int, string, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentstore/#m-commandasync-int-string-cancellationtoken), [`ContentStore.SaveCommandAsync(WorkflowCommandRecord, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentstore/#m-savecommandasync-workflowcommandrecord-cancellationtoken)
+
+**Source:** [ContentDbContext.cs, line 69](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentDbContext.cs#L69) · [class source](#source-code)
+
+<a id="m-workflowsettings"></a>
+
+### `WorkflowSettings`
+
+**property** · `public DbSet<WorkflowSettings> WorkflowSettings { get; }`
+
+_Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
+
+**Uses:** [`WorkflowSettings`](/classes/module-content/webapi-modules-content-core/workflowaggregate/workflowsettings/), `Microsoft.EntityFrameworkCore.DbContext`, `Microsoft.EntityFrameworkCore.DbSet<TEntity>`  
+**Used by:** [`ContentStore.Add(WorkflowSettings)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentstore/#m-add-workflowsettings), [`ContentStore.WorkflowSettingsAsync(CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentstore/#m-workflowsettingsasync-cancellationtoken)
+
+**Source:** [ContentDbContext.cs, line 68](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentDbContext.cs#L68) · [class source](#source-code)
 
 ## Methods
 
@@ -382,7 +431,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentItem.ValuesJson`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-valuesjson), [`ContentItem`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/), [`ContentRevision.ValuesJson`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentrevision/#m-valuesjson), [`ContentRevision`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentrevision/), [`Pipeline.DefinitionJson`](/classes/module-content/webapi-modules-content-core/pipelineaggregate/pipeline/#m-definitionjson), [`Pipeline`](/classes/module-content/webapi-modules-content-core/pipelineaggregate/pipeline/), [`Post.Body`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-body-2), [`Post.DocumentJson`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-documentjson), [`Post.PublishedBody`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-publishedbody), [`Post.PublishedDocumentJson`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-publisheddocumentjson), [`Post.PublishedPinsJson`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-publishedpinsjson), [`Post.PublishedTranslationsJson`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-publishedtranslationsjson), [`Post.TranslationsJson`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-translationsjson), [`Post`](/classes/module-content/webapi-modules-content-core/postaggregate/post/), `Microsoft.EntityFrameworkCore.DbContext`, `Microsoft.EntityFrameworkCore.Infrastructure.DatabaseFacade`, `Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder<TEntity>`, `Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder<TProperty>`, `Microsoft.EntityFrameworkCore.Metadata.IMutableModel`, `Microsoft.EntityFrameworkCore.Metadata.IMutableProperty`, `Microsoft.EntityFrameworkCore.Metadata.IMutableTypeBase`, `Microsoft.EntityFrameworkCore.Metadata.IReadOnlyPropertyBase`, `Microsoft.EntityFrameworkCore.ModelBuilder`, `Microsoft.EntityFrameworkCore.RelationalPropertyBuilderExtensions`, `Microsoft.EntityFrameworkCore.Storage.ValueConversion.DateTimeOffsetToBinaryConverter`, `System.DateTimeOffset`, `System.Linq.Enumerable`, `System.Reflection.Assembly`  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentDbContext.cs, lines 68–100](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentDbContext.cs#L68-L100) · [class source](#source-code)
+**Source:** [ContentDbContext.cs, lines 72–104](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentDbContext.cs#L72-L104) · [class source](#source-code)
 
 <a id="m-onconfiguring-dbcontextoptionsbuilder"></a>
 
@@ -395,7 +444,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentDbContext._feed`](/classes/module-content/webapi-modules-content-infrastructure/data/contentdbcontext/#m-feed), [`TenantDbContext.OnConfiguring(DbContextOptionsBuilder)`](/classes/platform/webapi-data/root/tenantdbcontext/#m-onconfiguring-dbcontextoptionsbuilder), `Microsoft.EntityFrameworkCore.DbContextOptionsBuilder`  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentDbContext.cs, lines 38–42](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentDbContext.cs#L38-L42) · [class source](#source-code)
+**Source:** [ContentDbContext.cs, lines 39–43](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentDbContext.cs#L39-L43) · [class source](#source-code)
 
 <a id="m-savechangesasync-bool-cancellationtoken"></a>
 
@@ -408,7 +457,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentDbContext._feed`](/classes/module-content/webapi-modules-content-infrastructure/data/contentdbcontext/#m-feed), [`FeedCommits.SavedAsync(bool, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/data/feedcommits/#m-savedasync-bool-cancellationtoken), [`TenantDbContext.SaveChangesAsync(bool, CancellationToken)`](/classes/platform/webapi-data/root/tenantdbcontext/#m-savechangesasync-bool-cancellationtoken), `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentDbContext.cs, lines 48–53](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentDbContext.cs#L48-L53) · [class source](#source-code)
+**Source:** [ContentDbContext.cs, lines 49–54](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentDbContext.cs#L49-L54) · [class source](#source-code)
 
 ## Fields
 
@@ -423,5 +472,5 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`FeedCommits`](/classes/module-content/webapi-modules-content-infrastructure/data/feedcommits/)  
 **Used by:** [`ContentDbContext.ContentDbContext(DbContextOptions<ContentDbContext>, ITenantContext)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentdbcontext/#m-contentdbcontext-dbcontextoptions-contentdbcontext-itenantcontext), [`ContentDbContext.OnConfiguring(DbContextOptionsBuilder)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentdbcontext/#m-onconfiguring-dbcontextoptionsbuilder), [`ContentDbContext.SaveChangesAsync(bool, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentdbcontext/#m-savechangesasync-bool-cancellationtoken)
 
-**Source:** [ContentDbContext.cs, line 22](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentDbContext.cs#L22) · [class source](#source-code)
+**Source:** [ContentDbContext.cs, line 23](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentDbContext.cs#L23) · [class source](#source-code)
 

@@ -10,7 +10,7 @@ description: "Take a content out of the library (Desk, or its creator): posts th
 `record ArchiveContentCommand`
 
 **Implements:** `Mediator.ICommand<TResponse>`, `System.IEquatable<T>`  
-**Source:** [src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L164)
+**Source:** [src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L180)
 
 ## Purpose
 
@@ -29,7 +29,7 @@ Take a content out of the library (Desk, or its creator): posts that use it keep
 ## Source code
 
 <details>
-<summary>Show the source code — <code>ContentCommands.cs</code>, line 164 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L164">GitHub</a></summary>
+<summary>Show the source code — <code>ContentCommands.cs</code>, line 180 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L180">GitHub</a></summary>
 
 ````csharp
 public sealed record ArchiveContentCommand(Guid Id, int Version) : ICommand<Result<ContentDetail>>;
@@ -58,7 +58,7 @@ public sealed record ArchiveContentCommand(Guid Id, int Version) : ICommand<Resu
 **Uses:** `System.Guid`  
 **Used by:** [`Archive.Map(IEndpointRouteBuilder)`](/classes/module-content/webapi-modules-content-web/contents/archive/#m-map-iendpointroutebuilder)
 
-**Source:** [ContentCommands.cs, line 164](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L164) · [class source](#source-code)
+**Source:** [ContentCommands.cs, line 180](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L180) · [class source](#source-code)
 
 ## Properties
 
@@ -73,7 +73,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `System.Guid`  
 **Used by:** [`ArchiveContentHandler.Handle(ArchiveContentCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/archivecontenthandler/#m-handle-archivecontentcommand-cancellationtoken)
 
-**Source:** [ContentCommands.cs, line 164](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L164) · [class source](#source-code)
+**Source:** [ContentCommands.cs, line 180](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L180) · [class source](#source-code)
 
 <a id="m-version"></a>
 
@@ -86,5 +86,5 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`ArchiveContentHandler.Handle(ArchiveContentCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/archivecontenthandler/#m-handle-archivecontentcommand-cancellationtoken)
 
-**Source:** [ContentCommands.cs, line 164](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L164) · [class source](#source-code)
+**Source:** [ContentCommands.cs, line 180](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L180) · [class source](#source-code)
 

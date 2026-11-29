@@ -9,7 +9,7 @@ description: "static class ContentJson in soft.square.net.WebApi.Modules.Content
 
 `class ContentJson`
 
-**Source:** [src/WebApi.Modules.Content.UseCases/Contents/ContentServices.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentServices.cs#L211-L214)
+**Source:** [src/WebApi.Modules.Content.UseCases/Contents/ContentServices.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentServices.cs#L227-L230)
 
 :::caution[Not documented yet]
 This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it serves) and `<note>` (important notes) to the source and regenerate.
@@ -22,11 +22,12 @@ This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it 
 ## Used by
 
 - [`PostDocumentSplit`](/classes/module-content/webapi-modules-content-usecases/contents/postdocumentsplit/)
+- [`RunWorkflowCommandHandler`](/classes/module-content/webapi-modules-content-usecases/workflow/runworkflowcommandhandler/)
 
 ## Source code
 
 <details>
-<summary>Show the source code — <code>ContentServices.cs</code>, lines 211–214 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentServices.cs#L211-L214">GitHub</a></summary>
+<summary>Show the source code — <code>ContentServices.cs</code>, lines 227–230 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentServices.cs#L227-L230">GitHub</a></summary>
 
 ````csharp
 internal static class ContentJson
@@ -54,7 +55,7 @@ internal static class ContentJson
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** `System.Text.Json.JsonSerializerDefaults`, `System.Text.Json.JsonSerializerOptions`  
-**Used by:** [`PostDocumentSplit.Changed(ContentItem, PostNode)`](/classes/module-content/webapi-modules-content-usecases/contents/postdocumentsplit/#m-changed-contentitem-postnode)
+**Used by:** [`PostDocumentSplit.Changed(ContentItem, PostNode)`](/classes/module-content/webapi-modules-content-usecases/contents/postdocumentsplit/#m-changed-contentitem-postnode), [`RunWorkflowCommandHandler.Handle(RunWorkflowCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/workflow/runworkflowcommandhandler/#m-handle-runworkflowcommand-cancellationtoken)
 
-**Source:** [ContentServices.cs, line 213](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentServices.cs#L213) · [class source](#source-code)
+**Source:** [ContentServices.cs, line 229](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentServices.cs#L229) · [class source](#source-code)
 

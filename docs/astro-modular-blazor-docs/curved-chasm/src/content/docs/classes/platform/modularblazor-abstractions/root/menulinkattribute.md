@@ -28,7 +28,10 @@ A link the module adds to a menu, read from its metadata when it is uploaded (no
 
 ## Used by
 
+- [`TextsAndStylesTests`](/classes/module-newsroom/module-newsroom-tests/root/textsandstylestests/)
 - [`TextsAndStylesTests`](/classes/module-organization/module-organization-tests/root/textsandstylestests/)
+- [`TextsAndStylesTests`](/classes/module-readers/module-readers-tests/root/textsandstylestests/)
+- [`TextsAndStylesTests`](/classes/module-shifts/module-shifts-tests/root/textsandstylestests/)
 
 ## Source code
 
@@ -145,7 +148,7 @@ public sealed class MenuLinkAttribute(string id, string title, string href) : At
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`TextsAndStylesTests.My_proposals_is_in_the_menu_only_for_those_who_can_propose()`](/classes/module-newsroom/module-newsroom-tests/root/textsandstylestests/#m-my-proposals-is-in-the-menu-only-for-those-who-can-propose), [`TextsAndStylesTests.No_menu_link_is_marked_on_another_links_page()`](/classes/module-newsroom/module-newsroom-tests/root/textsandstylestests/#m-no-menu-link-is-marked-on-another-links-page), [`TextsAndStylesTests.The_menu_follows_the_permissions_and_marks_one_link_at_a_time()`](/classes/module-readers/module-readers-tests/root/textsandstylestests/#m-the-menu-follows-the-permissions-and-marks-one-link-at-a-time)
 
 **Source:** [Attributes.cs, line 81](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Attributes.cs#L81) · [class source](#source-code)
 
@@ -210,7 +213,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** Permissions (any one of them) the user needs to see the link, e.g. "content.posts.review". None: everyone who gets the module. The server leaves the entry out of the user's menu; the page's API still checks for itself.
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`TextsAndStylesTests.My_proposals_is_in_the_menu_only_for_those_who_can_propose()`](/classes/module-newsroom/module-newsroom-tests/root/textsandstylestests/#m-my-proposals-is-in-the-menu-only-for-those-who-can-propose), [`TextsAndStylesTests.The_menu_follows_the_permissions_and_marks_one_link_at_a_time()`](/classes/module-readers/module-readers-tests/root/textsandstylestests/#m-the-menu-follows-the-permissions-and-marks-one-link-at-a-time)
 
 **Source:** [Attributes.cs, line 106](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Attributes.cs#L106) · [class source](#source-code)
 
@@ -223,7 +226,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`TextsAndStylesTests.Keys()`](/classes/module-organization/module-organization-tests/root/textsandstylestests/#m-keys)
+**Used by:** [`TextsAndStylesTests.Keys()`](/classes/module-newsroom/module-newsroom-tests/root/textsandstylestests/#m-keys), [`TextsAndStylesTests.Keys()`](/classes/module-organization/module-organization-tests/root/textsandstylestests/#m-keys), [`TextsAndStylesTests.Keys()`](/classes/module-readers/module-readers-tests/root/textsandstylestests/#m-keys), [`TextsAndStylesTests.Keys()`](/classes/module-shifts/module-shifts-tests/root/textsandstylestests/#m-keys)
 
 **Source:** [Attributes.cs, line 80](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Attributes.cs#L80) · [class source](#source-code)
 

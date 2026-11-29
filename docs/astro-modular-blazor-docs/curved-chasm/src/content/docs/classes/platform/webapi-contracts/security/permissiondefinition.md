@@ -22,18 +22,35 @@ _No other code units._
 
 ## Used by
 
+- [`AiPermissions`](/classes/module-ai/webapi-modules-ai-usecases/root/aipermissions/)
 - [`BrandingModule`](/classes/platform/webapi-modules-core-branding/root/brandingmodule/)
+- [`ContentDesignerPermissions`](/classes/module-contentdesigner/webapi-modules-contentdesigner-usecases/root/contentdesignerpermissions/)
 - [`ContentPermissions`](/classes/module-content/webapi-modules-content-usecases/root/contentpermissions/)
 - [`DevGrantSeeder`](/classes/platform/webapi/security/devgrantseeder/)
+- [`DomainTests`](/classes/module-readers/webapi-modules-readers-unittests/root/domaintests/)
+- [`DynamicFieldsPermissions`](/classes/module-dynamicfields/webapi-modules-dynamicfields-usecases/root/dynamicfieldspermissions/)
+- [`ElsaModule`](/classes/module-elsa/webapi-modules-elsa-infrastructure/root/elsamodule/)
+- [`GetMyAccessHandler`](/classes/module-newsroom/webapi-modules-newsroom-usecases/access/getmyaccesshandler/)
+- [`KeywordsPermissions`](/classes/module-keywords/webapi-modules-keywords-usecases/root/keywordspermissions/)
 - [`LivePostPublisherTests`](/classes/module-content/webapi-modules-content-unittests/live/livepostpublishertests/)
 - [`MenusModule`](/classes/platform/webapi-modules-core-menus/root/menusmodule/)
 - [`ModuleManifest`](/classes/platform/webapi-contracts/root/modulemanifest/)
+- [`ModuleNamePermissions`](/classes/moduletemplate/webapi-modules-modulename-usecases/root/modulenamepermissions/)
 - [`ModulePermissionSet`](/classes/platform/webapi-contracts/security/modulepermissionset/)
 - [`ModuleRecord`](/classes/platform/webapi/modularity/modulerecord/)
 - [`ModuleRuntime`](/classes/platform/webapi/modularity/moduleruntime/)
+- [`NewsRoomPermissions`](/classes/module-newsroom/webapi-modules-newsroom-usecases/root/newsroompermissions/)
 - [`OrganizationPermissions`](/classes/module-organization/webapi-modules-organization-usecases/root/organizationpermissions/)
 - [`PlatformPermissions`](/classes/platform/webapi-contracts/security/platformpermissions/)
 - [`PlatformRolePermissions`](/classes/platform/webapi/security/platformrolepermissions/)
+- [`ReadersPermissions`](/classes/module-readers/webapi-modules-readers-usecases/root/readerspermissions/)
+- [`RoleDefinitionHandlersHandle`](/classes/module-shifts/webapi-modules-shifts-unittests/usecases-roles/roledefinitionhandlershandle/)
+- [`RolePermissions`](/classes/module-shifts/webapi-modules-shifts-usecases/roles/rolepermissions/)
+- [`ShiftPermissions`](/classes/module-shifts/webapi-modules-shifts-usecases/root/shiftpermissions/)
+- [`StoragePermissions`](/classes/module-storage/webapi-modules-storage-usecases/root/storagepermissions/)
+- [`TaxonomiesPermissions`](/classes/module-taxonomies/webapi-modules-taxonomies-usecases/root/taxonomiespermissions/)
+- [`UnloadTests`](/classes/module-readers/webapi-modules-readers-integrationtests/root/unloadtests/)
+- [`WorkflowCommandHandling`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/workflowcommandhandling/)
 
 ## Source code
 
@@ -65,7 +82,7 @@ public sealed record PermissionDefinition(string Name, string? Description = nul
 **Purpose.** A permission a module declares in its manifest (shown in the permission catalog for role admin).
 
 **Uses:** _none_  
-**Used by:** [`BrandingModule.Manifest`](/classes/platform/webapi-modules-core-branding/root/brandingmodule/#m-manifest), [`ContentPermissions.All`](/classes/module-content/webapi-modules-content-usecases/root/contentpermissions/#m-all), [`MenusModule.Manifest`](/classes/platform/webapi-modules-core-menus/root/menusmodule/#m-manifest), [`OrganizationPermissions.All`](/classes/module-organization/webapi-modules-organization-usecases/root/organizationpermissions/#m-all), [`PlatformPermissions.All`](/classes/platform/webapi-contracts/security/platformpermissions/#m-all)
+**Used by:** [`AiPermissions.All`](/classes/module-ai/webapi-modules-ai-usecases/root/aipermissions/#m-all), [`BrandingModule.Manifest`](/classes/platform/webapi-modules-core-branding/root/brandingmodule/#m-manifest), [`ContentDesignerPermissions.All`](/classes/module-contentdesigner/webapi-modules-contentdesigner-usecases/root/contentdesignerpermissions/#m-all), [`ContentPermissions.All`](/classes/module-content/webapi-modules-content-usecases/root/contentpermissions/#m-all), [`DynamicFieldsPermissions.All`](/classes/module-dynamicfields/webapi-modules-dynamicfields-usecases/root/dynamicfieldspermissions/#m-all), [`ElsaModule.Manifest`](/classes/module-elsa/webapi-modules-elsa-infrastructure/root/elsamodule/#m-manifest), [`KeywordsPermissions.All`](/classes/module-keywords/webapi-modules-keywords-usecases/root/keywordspermissions/#m-all), [`MenusModule.Manifest`](/classes/platform/webapi-modules-core-menus/root/menusmodule/#m-manifest), [`ModuleNamePermissions.All`](/classes/moduletemplate/webapi-modules-modulename-usecases/root/modulenamepermissions/#m-all), [`NewsRoomPermissions.All`](/classes/module-newsroom/webapi-modules-newsroom-usecases/root/newsroompermissions/#m-all), [`OrganizationPermissions.All`](/classes/module-organization/webapi-modules-organization-usecases/root/organizationpermissions/#m-all), [`PlatformPermissions.All`](/classes/platform/webapi-contracts/security/platformpermissions/#m-all), [`ReadersPermissions.All`](/classes/module-readers/webapi-modules-readers-usecases/root/readerspermissions/#m-all), [`RoleDefinitionHandlersHandle.RoleDefinitionHandlersHandle()`](/classes/module-shifts/webapi-modules-shifts-unittests/usecases-roles/roledefinitionhandlershandle/#m-roledefinitionhandlershandle), [`ShiftPermissions.All`](/classes/module-shifts/webapi-modules-shifts-usecases/root/shiftpermissions/#m-all), [`StoragePermissions.All`](/classes/module-storage/webapi-modules-storage-usecases/root/storagepermissions/#m-all), [`TaxonomiesPermissions.All`](/classes/module-taxonomies/webapi-modules-taxonomies-usecases/root/taxonomiespermissions/#m-all)
 
 **Source:** [Security.cs, line 48](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Security/Security.cs#L48) · [class source](#source-code)
 
@@ -93,7 +110,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`DevGrantSeeder.EnsureAsync(string, string, string, List<DevGrant>, IPermissionCatalog, IGrantStore, CancellationToken)`](/classes/platform/webapi/security/devgrantseeder/#m-ensureasync-string-string-string-list-devgrant-ipermissioncatalog-igrantstore-cancellationtoken), [`LivePostPublisherTests.TheManifestDeclaresThePostTopicOnce()`](/classes/module-content/webapi-modules-content-unittests/live/livepostpublishertests/#m-themanifestdeclarestheposttopiconce), [`ModuleRuntime.Inspect(string)`](/classes/platform/webapi/modularity/moduleruntime/#m-inspect-string), [`ModuleRuntime.Load(ModuleRecord)`](/classes/platform/webapi/modularity/moduleruntime/#m-load-modulerecord), [`PlatformPermissions.IsPlatform(string)`](/classes/platform/webapi-contracts/security/platformpermissions/#m-isplatform-string), [`PlatformRolePermissions.PlatformRolePermissions(IConfiguration)`](/classes/platform/webapi/security/platformrolepermissions/#m-platformrolepermissions-iconfiguration)
+**Used by:** [`DevGrantSeeder.EnsureAsync(string, string, string, List<DevGrant>, IPermissionCatalog, IGrantStore, CancellationToken)`](/classes/platform/webapi/security/devgrantseeder/#m-ensureasync-string-string-string-list-devgrant-ipermissioncatalog-igrantstore-cancellationtoken), [`DomainTests.Every_permission_is_the_modules_own()`](/classes/module-readers/webapi-modules-readers-unittests/root/domaintests/#m-every-permission-is-the-modules-own), [`GetMyAccessHandler.Handle(GetMyAccessQuery, CancellationToken)`](/classes/module-newsroom/webapi-modules-newsroom-usecases/access/getmyaccesshandler/#m-handle-getmyaccessquery-cancellationtoken), [`LivePostPublisherTests.TheManifestDeclaresThePostTopicOnce()`](/classes/module-content/webapi-modules-content-unittests/live/livepostpublishertests/#m-themanifestdeclarestheposttopiconce), [`ModuleRuntime.Inspect(string)`](/classes/platform/webapi/modularity/moduleruntime/#m-inspect-string), [`ModuleRuntime.Load(ModuleRecord)`](/classes/platform/webapi/modularity/moduleruntime/#m-load-modulerecord), [`PlatformPermissions.IsPlatform(string)`](/classes/platform/webapi-contracts/security/platformpermissions/#m-isplatform-string), [`PlatformRolePermissions.PlatformRolePermissions(IConfiguration)`](/classes/platform/webapi/security/platformrolepermissions/#m-platformrolepermissions-iconfiguration), [`RolePermissions.CheckAsync(IEnumerable<string>, CancellationToken)`](/classes/module-shifts/webapi-modules-shifts-usecases/roles/rolepermissions/#m-checkasync-ienumerable-string-cancellationtoken), [`UnloadTests.LoadConfigureAndUnload()`](/classes/module-readers/webapi-modules-readers-integrationtests/root/unloadtests/#m-loadconfigureandunload), [`WorkflowCommandHandling.OnlyTheEngineSendsCommandsWhateverItsRights()`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/workflowcommandhandling/#m-onlytheenginesendscommandswhateveritsrights), [`WorkflowCommandHandling.TheEnginesOwnRightsNeverStandInForTheDeciders()`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/workflowcommandhandling/#m-theenginesownrightsneverstandinforthedeciders)
 
 **Source:** [Security.cs, line 48](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Security/Security.cs#L48) · [class source](#source-code)
 

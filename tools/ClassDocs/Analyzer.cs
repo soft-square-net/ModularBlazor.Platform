@@ -9,7 +9,7 @@ namespace ClassDocs;
 /// Loads a repository's projects with Roslyn and turns every type declared in their sources into a
 /// <see cref="TypeDoc"/>: XML doc comments, source text and the symbols each type and member uses.
 /// </summary>
-public sealed class Analyzer(RepoConfig repo, string repoRoot, Action<string> log)
+public sealed class Analyzer(RepoConfig repo, string repoRoot, string platformRoot, Action<string> log)
 {
     private static readonly SymbolDisplayFormat TypeLabelFormat = new(
         globalNamespaceStyle: SymbolDisplayGlobalNamespaceStyle.Omitted,
@@ -48,7 +48,10 @@ public sealed class Analyzer(RepoConfig repo, string repoRoot, Action<string> lo
     public async Task<RepoModel> AnalyzeAsync(IReadOnlyList<string> projectFiles)
     {
         var model = new RepoModel { Repo = repo };
-        using var workspace = MSBuildWorkspace.Create(new Dictionary<string, string> { ["Configuration"] = "Debug" });
+        var properties = new Dictionary<string, string> { ["Configuration"] = "Debug" };
+        foreach (var (key, value) in repo.Properties)
+            properties[key] = value.Replace("{platform}", platformRoot.Replace('\\', '/').TrimEnd('/'));
+        using var workspace = MSBuildWorkspace.Create(properties);
 #pragma warning disable CS0618 // WorkspaceFailed is the simplest way to surface load problems.
         workspace.WorkspaceFailed += (_, e) =>
         {

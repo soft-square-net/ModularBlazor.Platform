@@ -31,7 +31,7 @@ This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it 
 
 ## Used by
 
-- [`Program`](/classes/platform/webapi/global/program/)
+- [`Program`](/classes/readers/readers-samplepublisher/global/program/)
 
 ## Source code
 
@@ -125,7 +125,7 @@ public static class RuntimeModulesExtensions
 **Purpose.** Broadcasts module lifecycle changes over RabbitMQ (connection string `connectionName`) so every replica of every pool converges on the shared catalog. Without the connection string the app runs as a single instance and this does nothing.
 
 **Uses:** [`IModuleStateBus`](/classes/platform/webapi/modularity/imodulestatebus/), [`ModuleStateSubscriber`](/classes/platform/webapi/modularity/modulestatesubscriber/), [`RabbitMqModuleStateBus`](/classes/platform/webapi/modularity/rabbitmqmodulestatebus/), `Microsoft.Extensions.Configuration.ConfigurationExtensions`, `Microsoft.Extensions.DependencyInjection.Extensions.ServiceCollectionDescriptorExtensions`, `Microsoft.Extensions.DependencyInjection.ServiceCollectionHostedServiceExtensions`, `Microsoft.Extensions.DependencyInjection.ServiceDescriptor`, `Microsoft.Extensions.Hosting.AspireRabbitMQExtensions`, `Microsoft.Extensions.Hosting.IHostApplicationBuilder`  
-**Used by:** [`Program.<top-level-statements-entry-point>`](/classes/platform/webapi/global/program/#m-top-level-statements-entry-point), [`Program`](/classes/platform/webapi/global/program/)
+**Used by:** [`Program.<top-level-statements-entry-point>`](/classes/readers/readers-samplepublisher/global/program/#m-top-level-statements-entry-point), [`Program`](/classes/readers/readers-samplepublisher/global/program/)
 
 **Source:** [RuntimeModulesExtensions.cs, lines 29–37](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi/Modularity/RuntimeModulesExtensions.cs#L29-L37) · [class source](#source-code)
 
@@ -138,7 +138,7 @@ public static class RuntimeModulesExtensions
 **Purpose.** Registers the runtime module system. Call after the host's own services are registered.
 
 **Uses:** [`HostServices.HostServices(IServiceCollection)`](/classes/platform/webapi/modularity/hostservices/#m-hostservices-iservicecollection), [`HostServices`](/classes/platform/webapi/modularity/hostservices/), [`IModuleStateBus`](/classes/platform/webapi/modularity/imodulestatebus/), [`LocalModuleWatcher`](/classes/platform/webapi/modularity/localmodulewatcher/), [`ModuleEndpointDataSource`](/classes/platform/webapi/modularity/moduleendpointdatasource/), [`ModuleRuntimeOptions`](/classes/platform/webapi/modularity/moduleruntimeoptions/), [`ModuleRuntime`](/classes/platform/webapi/modularity/moduleruntime/), [`NullModuleStateBus`](/classes/platform/webapi/modularity/nullmodulestatebus/), [`RuntimeModulesExtensions.ModuleReconciler`](/classes/platform/webapi/modularity/runtimemodulesextensions-modulereconciler/), `Microsoft.AspNetCore.Mvc.Infrastructure.IActionDescriptorChangeProvider`, `Microsoft.Extensions.Configuration.IConfiguration`, `Microsoft.Extensions.DependencyInjection.Extensions.ServiceCollectionDescriptorExtensions`, `Microsoft.Extensions.DependencyInjection.IServiceCollection`, `Microsoft.Extensions.DependencyInjection.OptionsConfigurationServiceCollectionExtensions`, `Microsoft.Extensions.DependencyInjection.ServiceCollectionHostedServiceExtensions`, `Microsoft.Extensions.DependencyInjection.ServiceCollectionServiceExtensions`, `Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions`  
-**Used by:** [`Program.<top-level-statements-entry-point>`](/classes/platform/webapi/global/program/#m-top-level-statements-entry-point), [`Program`](/classes/platform/webapi/global/program/)
+**Used by:** [`Program.<top-level-statements-entry-point>`](/classes/readers/readers-samplepublisher/global/program/#m-top-level-statements-entry-point), [`Program`](/classes/readers/readers-samplepublisher/global/program/)
 
 **Source:** [RuntimeModulesExtensions.cs, lines 9–22](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi/Modularity/RuntimeModulesExtensions.cs#L9-L22) · [class source](#source-code)
 
@@ -151,7 +151,7 @@ public static class RuntimeModulesExtensions
 **Purpose.** Adds the endpoints of runtime-activated modules to the route table.
 
 **Uses:** [`ModuleEndpointDataSource`](/classes/platform/webapi/modularity/moduleendpointdatasource/), `Microsoft.AspNetCore.Routing.EndpointDataSource`, `Microsoft.AspNetCore.Routing.IEndpointRouteBuilder`, `Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions`  
-**Used by:** [`Program.<top-level-statements-entry-point>`](/classes/platform/webapi/global/program/#m-top-level-statements-entry-point), [`Program`](/classes/platform/webapi/global/program/)
+**Used by:** [`Program.<top-level-statements-entry-point>`](/classes/readers/readers-samplepublisher/global/program/#m-top-level-statements-entry-point), [`Program`](/classes/readers/readers-samplepublisher/global/program/)
 
 **Source:** [RuntimeModulesExtensions.cs, lines 40–49](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi/Modularity/RuntimeModulesExtensions.cs#L40-L49) · [class source](#source-code)
 

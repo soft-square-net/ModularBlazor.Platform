@@ -23,6 +23,7 @@ A filter chip. Op: eq, ne, contains, startsWith, gt, gte, lt, lte, between, in, 
 ## Used by
 
 - [`ContentCategorySourceTests`](/classes/module-organization/module-organization-tests/root/contentcategorysourcetests/)
+- [`ContentEditorForm`](/classes/module-dynamicfields/module-dynamicfields/dialogs/contenteditorform/)
 - [`ILookupService`](/classes/platform/modularblazor-abstractions/lookups/ilookupservice/)
 - [`LookupAutocomplete`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/)
 - [`LookupPicker`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/)
@@ -66,7 +67,7 @@ public sealed record LookupFilter(string Field, string Op, string? Value = null,
 **Purpose.** A filter chip. Op: eq, ne, contains, startsWith, gt, gte, lt, lte, between, in, isEmpty.
 
 **Uses:** _none_  
-**Used by:** [`LookupPicker.AddFilterAsync()`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/#m-addfilterasync), [`LookupPicker`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/)
+**Used by:** [`ContentEditorForm.Filters(LookupBinding)`](/classes/module-dynamicfields/module-dynamicfields/dialogs/contenteditorform/#m-filters-lookupbinding), [`ContentEditorForm`](/classes/module-dynamicfields/module-dynamicfields/dialogs/contenteditorform/), [`LookupPicker.AddFilterAsync()`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/#m-addfilterasync), [`LookupPicker`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/)
 
 **Source:** [Lookups.cs, line 17](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Lookups/Lookups.cs#L17) · [class source](#source-code)
 

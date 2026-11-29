@@ -31,6 +31,7 @@ One lookup over entity `T`. Field names are property names of `T`; they are chec
 - [`InventoryLookups`](/classes/platform/webapi-tests/lookups/inventorylookups/)
 - [`LookupDefinition<T>`](/classes/platform/webapi/lookups/lookupdefinition-t/)
 - [`LookupSet.Builder`](/classes/platform/webapi/lookups/lookupset-builder/)
+- [`ShiftsLookups`](/classes/module-shifts/webapi-modules-shifts-web/root/shiftslookups/)
 
 ## Source code
 
@@ -139,7 +140,7 @@ public interface ILookupDefinitionBuilder<T> where T : class
 **Purpose.** Extra properties sent with each item (`extra`), e.g. for the picker's result columns.
 
 **Uses:** [`ILookupDefinitionBuilder<T>`](/classes/platform/webapi-contracts/lookups/ilookupdefinitionbuilder-t/)  
-**Used by:** [`ContentLookups.Register(ILookupBuilder)`](/classes/module-content/webapi-modules-content-web/lookups/contentlookups/#m-register-ilookupbuilder), [`InventoryLookups.Register(ILookupBuilder)`](/classes/platform/webapi-tests/lookups/inventorylookups/#m-register-ilookupbuilder)
+**Used by:** [`ContentLookups.Register(ILookupBuilder)`](/classes/module-content/webapi-modules-content-web/lookups/contentlookups/#m-register-ilookupbuilder), [`InventoryLookups.Register(ILookupBuilder)`](/classes/platform/webapi-tests/lookups/inventorylookups/#m-register-ilookupbuilder), [`ShiftsLookups.Register(ILookupBuilder)`](/classes/module-shifts/webapi-modules-shifts-web/root/shiftslookups/#m-register-ilookupbuilder)
 
 **Source:** [Lookups.cs, line 89](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Lookups/Lookups.cs#L89) · [class source](#source-code)
 
@@ -152,7 +153,7 @@ public interface ILookupDefinitionBuilder<T> where T : class
 **Purpose.** A property the picker may filter on. The operators come from its type (text: eq, contains, startsWith; number and date: eq, ne, gt, gte, lt, lte, between; bool: eq; any: in, isEmpty). `valueLookup`: the key of the lookup that values are picked from ("inventory.kinds").
 
 **Uses:** [`ILookupDefinitionBuilder<T>`](/classes/platform/webapi-contracts/lookups/ilookupdefinitionbuilder-t/)  
-**Used by:** [`ContentLookups.Register(ILookupBuilder)`](/classes/module-content/webapi-modules-content-web/lookups/contentlookups/#m-register-ilookupbuilder), [`InventoryLookups.Register(ILookupBuilder)`](/classes/platform/webapi-tests/lookups/inventorylookups/#m-register-ilookupbuilder)
+**Used by:** [`ContentLookups.Register(ILookupBuilder)`](/classes/module-content/webapi-modules-content-web/lookups/contentlookups/#m-register-ilookupbuilder), [`InventoryLookups.Register(ILookupBuilder)`](/classes/platform/webapi-tests/lookups/inventorylookups/#m-register-ilookupbuilder), [`ShiftsLookups.Register(ILookupBuilder)`](/classes/module-shifts/webapi-modules-shifts-web/root/shiftslookups/#m-register-ilookupbuilder)
 
 **Source:** [Lookups.cs, line 86](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Lookups/Lookups.cs#L86) · [class source](#source-code)
 
@@ -178,7 +179,7 @@ public interface ILookupDefinitionBuilder<T> where T : class
 **Purpose.** The stored value. Sent as a string; parsed back to the property's type.
 
 **Uses:** [`ILookupDefinitionBuilder<T>`](/classes/platform/webapi-contracts/lookups/ilookupdefinitionbuilder-t/), `System.Func<T, TResult>`, `System.Linq.Expressions.Expression<TDelegate>`  
-**Used by:** [`BrokenLookups.Register(ILookupBuilder)`](/classes/platform/webapi-tests/lookups/brokenlookups/#m-register-ilookupbuilder), [`ContentLookups.Register(ILookupBuilder)`](/classes/module-content/webapi-modules-content-web/lookups/contentlookups/#m-register-ilookupbuilder), [`GuardedLookups.Register(ILookupBuilder)`](/classes/platform/webapi-tests/lookups/guardedlookups/#m-register-ilookupbuilder), [`InventoryLookups.Register(ILookupBuilder)`](/classes/platform/webapi-tests/lookups/inventorylookups/#m-register-ilookupbuilder)
+**Used by:** [`BrokenLookups.Register(ILookupBuilder)`](/classes/platform/webapi-tests/lookups/brokenlookups/#m-register-ilookupbuilder), [`ContentLookups.Register(ILookupBuilder)`](/classes/module-content/webapi-modules-content-web/lookups/contentlookups/#m-register-ilookupbuilder), [`GuardedLookups.Register(ILookupBuilder)`](/classes/platform/webapi-tests/lookups/guardedlookups/#m-register-ilookupbuilder), [`InventoryLookups.Register(ILookupBuilder)`](/classes/platform/webapi-tests/lookups/inventorylookups/#m-register-ilookupbuilder), [`ShiftsLookups.Register(ILookupBuilder)`](/classes/module-shifts/webapi-modules-shifts-web/root/shiftslookups/#m-register-ilookupbuilder)
 
 **Source:** [Lookups.cs, line 39](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Lookups/Lookups.cs#L39) · [class source](#source-code)
 
@@ -191,7 +192,7 @@ public interface ILookupDefinitionBuilder<T> where T : class
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`ILookupDefinitionBuilder<T>`](/classes/platform/webapi-contracts/lookups/ilookupdefinitionbuilder-t/)  
-**Used by:** [`ContentLookups.Register(ILookupBuilder)`](/classes/module-content/webapi-modules-content-web/lookups/contentlookups/#m-register-ilookupbuilder)
+**Used by:** [`ContentLookups.Register(ILookupBuilder)`](/classes/module-content/webapi-modules-content-web/lookups/contentlookups/#m-register-ilookupbuilder), [`ShiftsLookups.Register(ILookupBuilder)`](/classes/module-shifts/webapi-modules-shifts-web/root/shiftslookups/#m-register-ilookupbuilder)
 
 **Source:** [Lookups.cs, line 94](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Lookups/Lookups.cs#L94) · [class source](#source-code)
 
@@ -204,7 +205,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** The order of the list (default: the text).
 
 **Uses:** [`ILookupDefinitionBuilder<T>`](/classes/platform/webapi-contracts/lookups/ilookupdefinitionbuilder-t/), `System.Func<T, TResult>`, `System.Linq.Expressions.Expression<TDelegate>`  
-**Used by:** [`ContentLookups.Register(ILookupBuilder)`](/classes/module-content/webapi-modules-content-web/lookups/contentlookups/#m-register-ilookupbuilder), [`InventoryLookups.Register(ILookupBuilder)`](/classes/platform/webapi-tests/lookups/inventorylookups/#m-register-ilookupbuilder)
+**Used by:** [`ContentLookups.Register(ILookupBuilder)`](/classes/module-content/webapi-modules-content-web/lookups/contentlookups/#m-register-ilookupbuilder), [`InventoryLookups.Register(ILookupBuilder)`](/classes/platform/webapi-tests/lookups/inventorylookups/#m-register-ilookupbuilder), [`ShiftsLookups.Register(ILookupBuilder)`](/classes/module-shifts/webapi-modules-shifts-web/root/shiftslookups/#m-register-ilookupbuilder)
 
 **Source:** [Lookups.cs, line 66](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Lookups/Lookups.cs#L66) · [class source](#source-code)
 
@@ -256,7 +257,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** The string properties free-text search may use (the allowlist; a caller can narrow it with `fields=`, never widen it). Without it, search uses the text.
 
 **Uses:** [`ILookupDefinitionBuilder<T>`](/classes/platform/webapi-contracts/lookups/ilookupdefinitionbuilder-t/)  
-**Used by:** [`ContentLookups.Register(ILookupBuilder)`](/classes/module-content/webapi-modules-content-web/lookups/contentlookups/#m-register-ilookupbuilder), [`InventoryLookups.Register(ILookupBuilder)`](/classes/platform/webapi-tests/lookups/inventorylookups/#m-register-ilookupbuilder)
+**Used by:** [`ContentLookups.Register(ILookupBuilder)`](/classes/module-content/webapi-modules-content-web/lookups/contentlookups/#m-register-ilookupbuilder), [`InventoryLookups.Register(ILookupBuilder)`](/classes/platform/webapi-tests/lookups/inventorylookups/#m-register-ilookupbuilder), [`ShiftsLookups.Register(ILookupBuilder)`](/classes/module-shifts/webapi-modules-shifts-web/root/shiftslookups/#m-register-ilookupbuilder)
 
 **Source:** [Lookups.cs, line 60](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Lookups/Lookups.cs#L60) · [class source](#source-code)
 
@@ -269,7 +270,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** Where the entities come from (default: `DbContext.Set<T>()` of the module's tenant DbContext, untracked). Called per request with the module's request scope.
 
 **Uses:** [`ILookupDefinitionBuilder<T>`](/classes/platform/webapi-contracts/lookups/ilookupdefinitionbuilder-t/), `System.Func<T, TResult>`, `System.IServiceProvider`, `System.Linq.IQueryable<T>`  
-**Used by:** _no references in the documented code_
+**Used by:** [`ShiftsLookups.Register(ILookupBuilder)`](/classes/module-shifts/webapi-modules-shifts-web/root/shiftslookups/#m-register-ilookupbuilder)
 
 **Source:** [Lookups.cs, line 100](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Lookups/Lookups.cs#L100) · [class source](#source-code)
 
@@ -282,7 +283,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** The text people see. An expression, so SQL builds it (and it can be searched and ordered).
 
 **Uses:** [`ILookupDefinitionBuilder<T>`](/classes/platform/webapi-contracts/lookups/ilookupdefinitionbuilder-t/), `System.Func<T, TResult>`, `System.Linq.Expressions.Expression<TDelegate>`  
-**Used by:** [`ContentLookups.Register(ILookupBuilder)`](/classes/module-content/webapi-modules-content-web/lookups/contentlookups/#m-register-ilookupbuilder), [`InventoryLookups.Register(ILookupBuilder)`](/classes/platform/webapi-tests/lookups/inventorylookups/#m-register-ilookupbuilder)
+**Used by:** [`ContentLookups.Register(ILookupBuilder)`](/classes/module-content/webapi-modules-content-web/lookups/contentlookups/#m-register-ilookupbuilder), [`InventoryLookups.Register(ILookupBuilder)`](/classes/platform/webapi-tests/lookups/inventorylookups/#m-register-ilookupbuilder), [`ShiftsLookups.Register(ILookupBuilder)`](/classes/module-shifts/webapi-modules-shifts-web/root/shiftslookups/#m-register-ilookupbuilder)
 
 **Source:** [Lookups.cs, line 42](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Lookups/Lookups.cs#L42) · [class source](#source-code)
 
@@ -321,7 +322,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** A fixed filter, always applied: to search, to queries and to resolving keys.
 
 **Uses:** [`ILookupDefinitionBuilder<T>`](/classes/platform/webapi-contracts/lookups/ilookupdefinitionbuilder-t/), `System.Func<T, TResult>`, `System.Linq.Expressions.Expression<TDelegate>`  
-**Used by:** [`InventoryLookups.Register(ILookupBuilder)`](/classes/platform/webapi-tests/lookups/inventorylookups/#m-register-ilookupbuilder)
+**Used by:** [`InventoryLookups.Register(ILookupBuilder)`](/classes/platform/webapi-tests/lookups/inventorylookups/#m-register-ilookupbuilder), [`ShiftsLookups.Register(ILookupBuilder)`](/classes/module-shifts/webapi-modules-shifts-web/root/shiftslookups/#m-register-ilookupbuilder)
 
 **Source:** [Lookups.cs, line 63](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Lookups/Lookups.cs#L63) · [class source](#source-code)
 

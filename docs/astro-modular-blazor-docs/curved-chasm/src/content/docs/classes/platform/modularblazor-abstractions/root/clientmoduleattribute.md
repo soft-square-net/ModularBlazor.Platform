@@ -22,7 +22,11 @@ The default settings of a client module (or of a module that only provides layou
 
 ## Used by
 
+- [`TextsAndStylesTests`](/classes/module-newsroom/module-newsroom-tests/root/textsandstylestests/)
 - [`TextsAndStylesTests`](/classes/module-organization/module-organization-tests/root/textsandstylestests/)
+- [`TextsAndStylesTests`](/classes/module-readers/module-readers-tests/root/textsandstylestests/)
+- [`TextsAndStylesTests`](/classes/module-shifts/module-shifts-tests/root/textsandstylestests/)
+- [`TranslationTests`](/classes/module-contentdesigner/module-contentdesigner-tests/root/translationtests/)
 
 ## Source code
 
@@ -234,7 +238,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`TextsAndStylesTests.Keys()`](/classes/module-organization/module-organization-tests/root/textsandstylestests/#m-keys)
+**Used by:** [`TextsAndStylesTests.Keys()`](/classes/module-newsroom/module-newsroom-tests/root/textsandstylestests/#m-keys), [`TextsAndStylesTests.Keys()`](/classes/module-organization/module-organization-tests/root/textsandstylestests/#m-keys), [`TextsAndStylesTests.Keys()`](/classes/module-readers/module-readers-tests/root/textsandstylestests/#m-keys), [`TextsAndStylesTests.Keys()`](/classes/module-shifts/module-shifts-tests/root/textsandstylestests/#m-keys), [`TranslationTests.Keys()`](/classes/module-contentdesigner/module-contentdesigner-tests/root/translationtests/#m-keys)
 
 **Source:** [Attributes.cs, line 63](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Attributes.cs#L63) · [class source](#source-code)
 

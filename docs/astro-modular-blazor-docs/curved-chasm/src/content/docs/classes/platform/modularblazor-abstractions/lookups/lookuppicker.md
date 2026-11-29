@@ -36,7 +36,7 @@ _From a code comment:_ Browse a lookup with composed filters and pick one or man
 
 ## Used by
 
-_Not referenced by any documented code unit._
+- [`ContentEditorForm`](/classes/module-dynamicfields/module-dynamicfields/dialogs/contenteditorform/)
 
 ## Source code
 
@@ -431,7 +431,7 @@ _Not referenced by any documented code unit._
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** `Microsoft.AspNetCore.Components.ParameterAttribute`  
-**Used by:** [`LookupPicker`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/)
+**Used by:** [`ContentEditorForm`](/classes/module-dynamicfields/module-dynamicfields/dialogs/contenteditorform/), [`LookupPicker`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/)
 
 **Source:** [LookupPicker.razor, line 160](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Lookups/LookupPicker.razor#L160) · [class source](#source-code)
 
@@ -483,7 +483,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** `Microsoft.AspNetCore.Components.EditorRequiredAttribute`, `Microsoft.AspNetCore.Components.ParameterAttribute`  
-**Used by:** [`LookupPicker.LoadAsync(bool)`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/#m-loadasync-bool), [`LookupPicker.OnParametersSetAsync()`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/#m-onparameterssetasync), [`LookupPicker`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/)
+**Used by:** [`ContentEditorForm`](/classes/module-dynamicfields/module-dynamicfields/dialogs/contenteditorform/), [`LookupPicker.LoadAsync(bool)`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/#m-loadasync-bool), [`LookupPicker.OnParametersSetAsync()`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/#m-onparameterssetasync), [`LookupPicker`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/)
 
 **Source:** [LookupPicker.razor, line 153](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Lookups/LookupPicker.razor#L153) · [class source](#source-code)
 
@@ -509,7 +509,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** `Microsoft.AspNetCore.Components.ParameterAttribute`  
-**Used by:** [`LookupPicker.Full`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/#m-full), [`LookupPicker`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/)
+**Used by:** [`ContentEditorForm`](/classes/module-dynamicfields/module-dynamicfields/dialogs/contenteditorform/), [`LookupPicker.Full`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/#m-full), [`LookupPicker`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/)
 
 **Source:** [LookupPicker.razor, line 155](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Lookups/LookupPicker.razor#L155) · [class source](#source-code)
 
@@ -522,7 +522,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** `Microsoft.AspNetCore.Components.ParameterAttribute`  
-**Used by:** [`LookupPicker.Full`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/#m-full), [`LookupPicker.ToggleAsync(LookupItem)`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/#m-toggleasync-lookupitem), [`LookupPicker`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/)
+**Used by:** [`ContentEditorForm`](/classes/module-dynamicfields/module-dynamicfields/dialogs/contenteditorform/), [`LookupPicker.Full`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/#m-full), [`LookupPicker.ToggleAsync(LookupItem)`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/#m-toggleasync-lookupitem), [`LookupPicker`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/)
 
 **Source:** [LookupPicker.razor, line 154](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Lookups/LookupPicker.razor#L154) · [class source](#source-code)
 
@@ -548,7 +548,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** Locked chips: every query applies them and the user cannot remove them.
 
 **Uses:** [`LookupFilter`](/classes/platform/modularblazor-abstractions/lookups/lookupfilter/), `Microsoft.AspNetCore.Components.ParameterAttribute`  
-**Used by:** [`LookupPicker.LoadAsync(bool)`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/#m-loadasync-bool), [`LookupPicker`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/)
+**Used by:** [`ContentEditorForm`](/classes/module-dynamicfields/module-dynamicfields/dialogs/contenteditorform/), [`LookupPicker.LoadAsync(bool)`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/#m-loadasync-bool), [`LookupPicker`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/)
 
 **Source:** [LookupPicker.razor, line 158](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Lookups/LookupPicker.razor#L158) · [class source](#source-code)
 
@@ -561,7 +561,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`LookupItem`](/classes/platform/modularblazor-abstractions/lookups/lookupitem/), `Microsoft.AspNetCore.Components.ParameterAttribute`  
-**Used by:** [`LookupPicker.Full`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/#m-full), [`LookupPicker.ToggleAsync(LookupItem)`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/#m-toggleasync-lookupitem), [`LookupPicker`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/)
+**Used by:** [`ContentEditorForm`](/classes/module-dynamicfields/module-dynamicfields/dialogs/contenteditorform/), [`LookupPicker.Full`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/#m-full), [`LookupPicker.ToggleAsync(LookupItem)`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/#m-toggleasync-lookupitem), [`LookupPicker`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/)
 
 **Source:** [LookupPicker.razor, line 163](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Lookups/LookupPicker.razor#L163) · [class source](#source-code)
 
@@ -574,7 +574,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`LookupItem`](/classes/platform/modularblazor-abstractions/lookups/lookupitem/), `Microsoft.AspNetCore.Components.EventCallback<TValue>`, `Microsoft.AspNetCore.Components.ParameterAttribute`  
-**Used by:** [`LookupPicker.ToggleAsync(LookupItem)`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/#m-toggleasync-lookupitem), [`LookupPicker`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/)
+**Used by:** [`ContentEditorForm`](/classes/module-dynamicfields/module-dynamicfields/dialogs/contenteditorform/), [`LookupPicker.ToggleAsync(LookupItem)`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/#m-toggleasync-lookupitem), [`LookupPicker`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/)
 
 **Source:** [LookupPicker.razor, line 164](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Lookups/LookupPicker.razor#L164) · [class source](#source-code)
 

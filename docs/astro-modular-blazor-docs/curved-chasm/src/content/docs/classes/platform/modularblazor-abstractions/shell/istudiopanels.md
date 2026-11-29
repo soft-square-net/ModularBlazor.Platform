@@ -24,6 +24,7 @@ The dock panels other modules contribute to a studio ([`DockPanelAttribute`](/cl
 
 - [`ModulePanelHost`](/classes/platform/modularblazor-blzwebclient/components/modulepanelhost/)
 - [`StudioPanelService`](/classes/platform/modularblazor-blzwebclient/services/studiopanelservice/)
+- [`Studio`](/classes/module-contentdesigner/module-contentdesigner/pages/studio/)
 
 ## Source code
 
@@ -81,7 +82,7 @@ public interface IStudioPanels
 **Purpose.** The panels for the studio `studio` in order (`Order`, module id, id). With `contextKeys`: only those whose `ForContext` is empty or holds one of the keys.
 
 **Uses:** [`ShellContribution`](/classes/platform/share-all/root/shellcontribution/)  
-**Used by:** _no references in the documented code_
+**Used by:** [`Studio.MountDockAsync()`](/classes/module-contentdesigner/module-contentdesigner/pages/studio/#m-mountdockasync), [`Studio.OnProblemsWanted()`](/classes/module-contentdesigner/module-contentdesigner/pages/studio/#m-onproblemswanted), [`Studio`](/classes/module-contentdesigner/module-contentdesigner/pages/studio/)
 
 **Source:** [ShellServices.cs, line 39](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Shell/ShellServices.cs#L39) · [class source](#source-code)
 
@@ -96,7 +97,7 @@ public interface IStudioPanels
 **Purpose.** Raised when the list may have changed: sign-in, sign-out, a module loaded, unloaded or replaced.
 
 **Uses:** `System.Action`  
-**Used by:** _no references in the documented code_
+**Used by:** [`Studio.DisposeAsync()`](/classes/module-contentdesigner/module-contentdesigner/pages/studio/#m-disposeasync), [`Studio.OnInitialized()`](/classes/module-contentdesigner/module-contentdesigner/pages/studio/#m-oninitialized), [`Studio`](/classes/module-contentdesigner/module-contentdesigner/pages/studio/)
 
 **Source:** [ShellServices.cs, line 45](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Shell/ShellServices.cs#L45) · [class source](#source-code)
 

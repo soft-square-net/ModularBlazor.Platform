@@ -22,7 +22,9 @@ This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it 
 
 ## Used by
 
-_Not referenced by any documented code unit._
+- [`DecisionEndpoints`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/decisionendpoints/)
+- [`DecisionRuns`](/classes/module-elsa/webapi-modules-elsa-integrationtests/root/decisionruns/)
+- [`DecisionService`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/decisionservice/)
 
 ## Source code
 
@@ -58,7 +60,7 @@ public sealed record DecisionAnswerRequest(string Choice)
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`DecisionRuns.AnswerAsync(string, string, string, JsonElement?, string)`](/classes/module-elsa/webapi-modules-elsa-integrationtests/root/decisionruns/#m-answerasync-string-string-string-jsonelement-string)
 
 **Source:** [DecisionTasks.cs, line 143](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Decisions/DecisionTasks.cs#L143) · [class source](#source-code)
 
@@ -73,7 +75,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** The [`DecisionChoice.Key`](/classes/platform/webapi-contracts/decisions/decisionchoice/#m-key) chosen.
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`DecisionService.AnswerAsync(string, string, string, DecisionAnswerRequest, CancellationToken)`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/decisionservice/#m-answerasync-string-string-string-decisionanswerrequest-cancellationtoken)
 
 **Source:** [DecisionTasks.cs, line 143](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Decisions/DecisionTasks.cs#L143) · [class source](#source-code)
 
@@ -86,7 +88,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** A JSON object with the fields; null or left out when there are none.
 
 **Uses:** `System.Text.Json.JsonElement`  
-**Used by:** _no references in the documented code_
+**Used by:** [`DecisionRuns.AnswerAsync(string, string, string, JsonElement?, string)`](/classes/module-elsa/webapi-modules-elsa-integrationtests/root/decisionruns/#m-answerasync-string-string-string-jsonelement-string), [`DecisionService.AnswerAsync(string, string, string, DecisionAnswerRequest, CancellationToken)`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/decisionservice/#m-answerasync-string-string-string-decisionanswerrequest-cancellationtoken)
 
 **Source:** [DecisionTasks.cs, line 146](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Decisions/DecisionTasks.cs#L146) · [class source](#source-code)
 

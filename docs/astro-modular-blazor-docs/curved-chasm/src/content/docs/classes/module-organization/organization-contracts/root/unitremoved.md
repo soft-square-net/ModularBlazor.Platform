@@ -23,8 +23,12 @@ Data of [`OrgEvents.UnitRemoved`](/classes/module-organization/organization-cont
 ## Used by
 
 - [`FeedEvents`](/classes/module-organization/webapi-modules-organization-usecases/root/feedevents/)
+- [`OrgEventsHandler`](/classes/module-shifts/webapi-modules-shifts-usecases/units/orgeventshandler/)
 - [`OrgUnitEventsHandler`](/classes/module-content/webapi-modules-content-usecases/units/orguniteventshandler/)
+- [`OrgUnits`](/classes/module-shifts/webapi-modules-shifts-unittests/usecases-units/orgunits/)
 - [`ReplicaSync`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/replicasync/)
+- [`ShiftUnitsHandle`](/classes/module-shifts/webapi-modules-shifts-unittests/usecases-shifts/shiftunitshandle/)
+- [`UnitCache`](/classes/module-shifts/webapi-modules-shifts-usecases/units/unitcache/)
 
 ## Source code
 
@@ -57,7 +61,7 @@ public sealed record UnitRemoved(Guid UnitId, Guid OrgId, string Path);
 **Purpose.** Data of [`OrgEvents.UnitRemoved`](/classes/module-organization/organization-contracts/root/orgevents/#m-unitremoved) (a unit is removed only once it has no children and no memberships).
 
 **Uses:** `System.Guid`  
-**Used by:** [`FeedEvents.UnitRemoved(OrgFeed, OrgUnit)`](/classes/module-organization/webapi-modules-organization-usecases/root/feedevents/#m-unitremoved-orgfeed-orgunit)
+**Used by:** [`FeedEvents.UnitRemoved(OrgFeed, OrgUnit)`](/classes/module-organization/webapi-modules-organization-usecases/root/feedevents/#m-unitremoved-orgfeed-orgunit), [`OrgUnits.Removed(Guid, string)`](/classes/module-shifts/webapi-modules-shifts-unittests/usecases-units/orgunits/#m-removed-guid-string), [`ShiftUnitsHandle.ARemovedUnitIsRefused()`](/classes/module-shifts/webapi-modules-shifts-unittests/usecases-shifts/shiftunitshandle/#m-aremovedunitisrefused)
 
 **Source:** [OrgEvents.cs, line 58](https://github.com/soft-square-net/ModularBlazor.Module.Organization/blob/main/src/Organization.Contracts/OrgEvents.cs#L58) · [class source](#source-code)
 
@@ -72,7 +76,7 @@ public sealed record UnitRemoved(Guid UnitId, Guid OrgId, string Path);
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** `System.Guid`  
-**Used by:** _no references in the documented code_
+**Used by:** [`UnitCache.RemoveAsync(UnitRemoved, CancellationToken)`](/classes/module-shifts/webapi-modules-shifts-usecases/units/unitcache/#m-removeasync-unitremoved-cancellationtoken)
 
 **Source:** [OrgEvents.cs, line 58](https://github.com/soft-square-net/ModularBlazor.Module.Organization/blob/main/src/Organization.Contracts/OrgEvents.cs#L58) · [class source](#source-code)
 
@@ -85,7 +89,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`ReplicaSync.ApplyRemove(ReplicaSet, FeedEntryDto, UnitRemoved, Changes, bool)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/replicasync/#m-applyremove-replicaset-feedentrydto-unitremoved-changes-bool)
+**Used by:** [`ReplicaSync.ApplyRemove(ReplicaSet, FeedEntryDto, UnitRemoved, Changes, bool)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/replicasync/#m-applyremove-replicaset-feedentrydto-unitremoved-changes-bool), [`UnitCache.RemoveAsync(UnitRemoved, CancellationToken)`](/classes/module-shifts/webapi-modules-shifts-usecases/units/unitcache/#m-removeasync-unitremoved-cancellationtoken)
 
 **Source:** [OrgEvents.cs, line 58](https://github.com/soft-square-net/ModularBlazor.Module.Organization/blob/main/src/Organization.Contracts/OrgEvents.cs#L58) · [class source](#source-code)
 
@@ -98,7 +102,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** `System.Guid`  
-**Used by:** [`OrgUnitEventsHandler.HandleAsync(IntegrationEnvelope, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/units/orguniteventshandler/#m-handleasync-integrationenvelope-cancellationtoken), [`ReplicaSync.ApplyRemove(ReplicaSet, FeedEntryDto, UnitRemoved, Changes, bool)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/replicasync/#m-applyremove-replicaset-feedentrydto-unitremoved-changes-bool)
+**Used by:** [`OrgUnitEventsHandler.HandleAsync(IntegrationEnvelope, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/units/orguniteventshandler/#m-handleasync-integrationenvelope-cancellationtoken), [`ReplicaSync.ApplyRemove(ReplicaSet, FeedEntryDto, UnitRemoved, Changes, bool)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/replicasync/#m-applyremove-replicaset-feedentrydto-unitremoved-changes-bool), [`UnitCache.RemoveAsync(UnitRemoved, CancellationToken)`](/classes/module-shifts/webapi-modules-shifts-usecases/units/unitcache/#m-removeasync-unitremoved-cancellationtoken)
 
 **Source:** [OrgEvents.cs, line 58](https://github.com/soft-square-net/ModularBlazor.Module.Organization/blob/main/src/Organization.Contracts/OrgEvents.cs#L58) · [class source](#source-code)
 

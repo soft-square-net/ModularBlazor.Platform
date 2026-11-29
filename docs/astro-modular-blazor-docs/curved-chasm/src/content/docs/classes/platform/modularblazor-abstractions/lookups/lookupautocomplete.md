@@ -33,6 +33,9 @@ _From a code comment:_ MudTail's autocomplete over a lookup: the items come from
 
 ## Used by
 
+- [`ContentEditorForm`](/classes/module-dynamicfields/module-dynamicfields/dialogs/contenteditorform/)
+- [`FormFields`](/classes/module-newsroom/module-newsroom/components/formfields/)
+- [`LookupBindingEditor`](/classes/module-dynamicfields/module-dynamicfields/builder/lookupbindingeditor/)
 - [`LookupCascade`](/classes/platform/modularblazor-abstractions/lookups/lookupcascade/)
 - [`LookupPicker`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/)
 
@@ -227,7 +230,7 @@ _From a code comment:_ MudTail's autocomplete over a lookup: the items come from
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** `Microsoft.AspNetCore.Components.ParameterAttribute`  
-**Used by:** [`LookupAutocomplete.OnAfterRenderAsync(bool)`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/#m-onafterrenderasync-bool), [`LookupAutocomplete`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/), [`LookupCascade`](/classes/platform/modularblazor-abstractions/lookups/lookupcascade/)
+**Used by:** [`ContentEditorForm`](/classes/module-dynamicfields/module-dynamicfields/dialogs/contenteditorform/), [`FormFields`](/classes/module-newsroom/module-newsroom/components/formfields/), [`LookupAutocomplete.OnAfterRenderAsync(bool)`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/#m-onafterrenderasync-bool), [`LookupAutocomplete`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/), [`LookupCascade`](/classes/platform/modularblazor-abstractions/lookups/lookupcascade/)
 
 **Source:** [LookupAutocomplete.razor, line 44](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Lookups/LookupAutocomplete.razor#L44) · [class source](#source-code)
 
@@ -240,7 +243,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** Narrows the search fields (a subset of the lookup's own).
 
 **Uses:** `Microsoft.AspNetCore.Components.ParameterAttribute`  
-**Used by:** [`LookupAutocomplete.Search(string, int, int)`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/#m-search-string-int-int), [`LookupAutocomplete`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/)
+**Used by:** [`ContentEditorForm`](/classes/module-dynamicfields/module-dynamicfields/dialogs/contenteditorform/), [`FormFields`](/classes/module-newsroom/module-newsroom/components/formfields/), [`LookupAutocomplete.Search(string, int, int)`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/#m-search-string-int-int), [`LookupAutocomplete`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/)
 
 **Source:** [LookupAutocomplete.razor, line 33](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Lookups/LookupAutocomplete.razor#L33) · [class source](#source-code)
 
@@ -253,7 +256,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** Filters every search applies (e.g. an author's preset filters).
 
 **Uses:** [`LookupFilter`](/classes/platform/modularblazor-abstractions/lookups/lookupfilter/), `Microsoft.AspNetCore.Components.ParameterAttribute`  
-**Used by:** [`LookupAutocomplete.Search(string, int, int)`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/#m-search-string-int-int), [`LookupAutocomplete`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/)
+**Used by:** [`ContentEditorForm`](/classes/module-dynamicfields/module-dynamicfields/dialogs/contenteditorform/), [`LookupAutocomplete.Search(string, int, int)`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/#m-search-string-int-int), [`LookupAutocomplete`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/)
 
 **Source:** [LookupAutocomplete.razor, line 39](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Lookups/LookupAutocomplete.razor#L39) · [class source](#source-code)
 
@@ -279,7 +282,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** The lookup's key: "{prefix}.{name}".
 
 **Uses:** `Microsoft.AspNetCore.Components.EditorRequiredAttribute`, `Microsoft.AspNetCore.Components.ParameterAttribute`  
-**Used by:** [`LookupAutocomplete.Search(string, int, int)`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/#m-search-string-int-int), [`LookupAutocomplete`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/), [`LookupCascade`](/classes/platform/modularblazor-abstractions/lookups/lookupcascade/), [`LookupPicker`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/)
+**Used by:** [`ContentEditorForm`](/classes/module-dynamicfields/module-dynamicfields/dialogs/contenteditorform/), [`FormFields`](/classes/module-newsroom/module-newsroom/components/formfields/), [`LookupAutocomplete.Search(string, int, int)`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/#m-search-string-int-int), [`LookupAutocomplete`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/), [`LookupBindingEditor`](/classes/module-dynamicfields/module-dynamicfields/builder/lookupbindingeditor/), [`LookupCascade`](/classes/platform/modularblazor-abstractions/lookups/lookupcascade/), [`LookupPicker`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/)
 
 **Source:** [LookupAutocomplete.razor, line 27](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Lookups/LookupAutocomplete.razor#L27) · [class source](#source-code)
 
@@ -305,7 +308,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** `Microsoft.AspNetCore.Components.ParameterAttribute`  
-**Used by:** [`LookupAutocomplete.OnAfterRenderAsync(bool)`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/#m-onafterrenderasync-bool), [`LookupAutocomplete`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/), [`LookupCascade`](/classes/platform/modularblazor-abstractions/lookups/lookupcascade/)
+**Used by:** [`ContentEditorForm`](/classes/module-dynamicfields/module-dynamicfields/dialogs/contenteditorform/), [`FormFields`](/classes/module-newsroom/module-newsroom/components/formfields/), [`LookupAutocomplete.OnAfterRenderAsync(bool)`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/#m-onafterrenderasync-bool), [`LookupAutocomplete`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/), [`LookupCascade`](/classes/platform/modularblazor-abstractions/lookups/lookupcascade/)
 
 **Source:** [LookupAutocomplete.razor, line 41](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Lookups/LookupAutocomplete.razor#L41) · [class source](#source-code)
 
@@ -331,7 +334,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** `Microsoft.AspNetCore.Components.ParameterAttribute`  
-**Used by:** [`LookupAutocomplete.OnAfterRenderAsync(bool)`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/#m-onafterrenderasync-bool), [`LookupAutocomplete`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/), [`LookupPicker`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/)
+**Used by:** [`ContentEditorForm`](/classes/module-dynamicfields/module-dynamicfields/dialogs/contenteditorform/), [`FormFields`](/classes/module-newsroom/module-newsroom/components/formfields/), [`LookupAutocomplete.OnAfterRenderAsync(bool)`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/#m-onafterrenderasync-bool), [`LookupAutocomplete`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/), [`LookupPicker`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/)
 
 **Source:** [LookupAutocomplete.razor, line 43](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Lookups/LookupAutocomplete.razor#L43) · [class source](#source-code)
 
@@ -357,7 +360,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** For a dependent or tree lookup: the parent key. Changing it empties the list.
 
 **Uses:** `Microsoft.AspNetCore.Components.ParameterAttribute`  
-**Used by:** [`LookupAutocomplete.OnAfterRenderAsync(bool)`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/#m-onafterrenderasync-bool), [`LookupAutocomplete.Search(string, int, int)`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/#m-search-string-int-int), [`LookupAutocomplete`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/), [`LookupCascade`](/classes/platform/modularblazor-abstractions/lookups/lookupcascade/)
+**Used by:** [`ContentEditorForm`](/classes/module-dynamicfields/module-dynamicfields/dialogs/contenteditorform/), [`FormFields`](/classes/module-newsroom/module-newsroom/components/formfields/), [`LookupAutocomplete.OnAfterRenderAsync(bool)`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/#m-onafterrenderasync-bool), [`LookupAutocomplete.Search(string, int, int)`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/#m-search-string-int-int), [`LookupAutocomplete`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/), [`LookupCascade`](/classes/platform/modularblazor-abstractions/lookups/lookupcascade/)
 
 **Source:** [LookupAutocomplete.razor, line 36](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Lookups/LookupAutocomplete.razor#L36) · [class source](#source-code)
 
@@ -370,7 +373,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** `Microsoft.AspNetCore.Components.ParameterAttribute`  
-**Used by:** [`LookupAutocomplete.OnAfterRenderAsync(bool)`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/#m-onafterrenderasync-bool), [`LookupAutocomplete`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/)
+**Used by:** [`ContentEditorForm`](/classes/module-dynamicfields/module-dynamicfields/dialogs/contenteditorform/), [`LookupAutocomplete.OnAfterRenderAsync(bool)`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/#m-onafterrenderasync-bool), [`LookupAutocomplete`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/), [`LookupBindingEditor`](/classes/module-dynamicfields/module-dynamicfields/builder/lookupbindingeditor/)
 
 **Source:** [LookupAutocomplete.razor, line 30](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Lookups/LookupAutocomplete.razor#L30) · [class source](#source-code)
 
@@ -383,7 +386,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`LookupItem`](/classes/platform/modularblazor-abstractions/lookups/lookupitem/), `Microsoft.AspNetCore.Components.ParameterAttribute`  
-**Used by:** [`LookupAutocomplete.OnAfterRenderAsync(bool)`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/#m-onafterrenderasync-bool), [`LookupAutocomplete`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/), [`LookupCascade`](/classes/platform/modularblazor-abstractions/lookups/lookupcascade/), [`LookupPicker`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/)
+**Used by:** [`ContentEditorForm`](/classes/module-dynamicfields/module-dynamicfields/dialogs/contenteditorform/), [`FormFields`](/classes/module-newsroom/module-newsroom/components/formfields/), [`LookupAutocomplete.OnAfterRenderAsync(bool)`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/#m-onafterrenderasync-bool), [`LookupAutocomplete`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/), [`LookupBindingEditor`](/classes/module-dynamicfields/module-dynamicfields/builder/lookupbindingeditor/), [`LookupCascade`](/classes/platform/modularblazor-abstractions/lookups/lookupcascade/), [`LookupPicker`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/)
 
 **Source:** [LookupAutocomplete.razor, line 46](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Lookups/LookupAutocomplete.razor#L46) · [class source](#source-code)
 
@@ -396,7 +399,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`LookupItem`](/classes/platform/modularblazor-abstractions/lookups/lookupitem/), `Microsoft.AspNetCore.Components.EventCallback<TValue>`, `Microsoft.AspNetCore.Components.ParameterAttribute`  
-**Used by:** [`LookupAutocomplete.OnMudEvent(string, JsonElement)`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/#m-onmudevent-string-jsonelement), [`LookupAutocomplete`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/), [`LookupCascade`](/classes/platform/modularblazor-abstractions/lookups/lookupcascade/), [`LookupPicker`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/)
+**Used by:** [`ContentEditorForm`](/classes/module-dynamicfields/module-dynamicfields/dialogs/contenteditorform/), [`FormFields`](/classes/module-newsroom/module-newsroom/components/formfields/), [`LookupAutocomplete.OnMudEvent(string, JsonElement)`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/#m-onmudevent-string-jsonelement), [`LookupAutocomplete`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/), [`LookupBindingEditor`](/classes/module-dynamicfields/module-dynamicfields/builder/lookupbindingeditor/), [`LookupCascade`](/classes/platform/modularblazor-abstractions/lookups/lookupcascade/), [`LookupPicker`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/)
 
 **Source:** [LookupAutocomplete.razor, line 47](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Lookups/LookupAutocomplete.razor#L47) · [class source](#source-code)
 
@@ -409,7 +412,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`LookupItem`](/classes/platform/modularblazor-abstractions/lookups/lookupitem/), `Microsoft.AspNetCore.Components.ParameterAttribute`  
-**Used by:** [`LookupAutocomplete.OnAfterRenderAsync(bool)`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/#m-onafterrenderasync-bool), [`LookupAutocomplete`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/), [`LookupPicker`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/)
+**Used by:** [`ContentEditorForm`](/classes/module-dynamicfields/module-dynamicfields/dialogs/contenteditorform/), [`FormFields`](/classes/module-newsroom/module-newsroom/components/formfields/), [`LookupAutocomplete.OnAfterRenderAsync(bool)`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/#m-onafterrenderasync-bool), [`LookupAutocomplete`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/), [`LookupPicker`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/)
 
 **Source:** [LookupAutocomplete.razor, line 49](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Lookups/LookupAutocomplete.razor#L49) · [class source](#source-code)
 
@@ -422,7 +425,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`LookupItem`](/classes/platform/modularblazor-abstractions/lookups/lookupitem/), `Microsoft.AspNetCore.Components.EventCallback<TValue>`, `Microsoft.AspNetCore.Components.ParameterAttribute`  
-**Used by:** [`LookupAutocomplete.OnMudEvent(string, JsonElement)`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/#m-onmudevent-string-jsonelement), [`LookupAutocomplete`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/), [`LookupPicker`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/)
+**Used by:** [`ContentEditorForm`](/classes/module-dynamicfields/module-dynamicfields/dialogs/contenteditorform/), [`FormFields`](/classes/module-newsroom/module-newsroom/components/formfields/), [`LookupAutocomplete.OnMudEvent(string, JsonElement)`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/#m-onmudevent-string-jsonelement), [`LookupAutocomplete`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/), [`LookupPicker`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/)
 
 **Source:** [LookupAutocomplete.razor, line 50](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Lookups/LookupAutocomplete.razor#L50) · [class source](#source-code)
 

@@ -10,7 +10,7 @@ description: "sealed class GetContentHandler in soft.square.net.WebApi.Modules.C
 `class GetContentHandler`
 
 **Implements:** `Mediator.IQueryHandler<TQuery, TResponse>`  
-**Source:** [src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L37-L40)
+**Source:** [src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L39-L42)
 
 :::caution[Not documented yet]
 This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it serves) and `<note>` (important notes) to the source and regenerate.
@@ -30,7 +30,7 @@ _Not referenced by any documented code unit._
 ## Source code
 
 <details>
-<summary>Show the source code — <code>ContentQueries.cs</code>, lines 37–40 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L37-L40">GitHub</a></summary>
+<summary>Show the source code — <code>ContentQueries.cs</code>, lines 39–42 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L39-L42">GitHub</a></summary>
 
 ````csharp
 public sealed class GetContentHandler(ContentDetails details) : IQueryHandler<GetContentQuery, Result<ContentDetail>>
@@ -61,7 +61,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentDetails`](/classes/module-content/webapi-modules-content-usecases/contents/contentdetails/)  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentQueries.cs, line 37](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L37) · [class source](#source-code)
+**Source:** [ContentQueries.cs, line 39](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L39) · [class source](#source-code)
 
 ## Methods
 
@@ -76,5 +76,5 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentDetails.GetAsync(Guid, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/contentdetails/#m-getasync-guid-cancellationtoken), [`ContentDetail`](/classes/module-content/webapi-modules-content-usecases/contents/contentdetail/), [`GetContentQuery.Id`](/classes/module-content/webapi-modules-content-usecases/contents/getcontentquery/#m-id), [`GetContentQuery`](/classes/module-content/webapi-modules-content-usecases/contents/getcontentquery/), `Ardalis.Result.Result<T>`, `System.Threading.CancellationToken`, `System.Threading.Tasks.ValueTask<TResult>`  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentQueries.cs, line 39](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L39) · [class source](#source-code)
+**Source:** [ContentQueries.cs, line 41](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L41) · [class source](#source-code)
 

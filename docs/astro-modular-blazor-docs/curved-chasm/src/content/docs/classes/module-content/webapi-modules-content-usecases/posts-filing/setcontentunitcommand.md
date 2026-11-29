@@ -10,7 +10,7 @@ description: "Give a content to an Organization unit, or to none (null)."
 `record SetContentUnitCommand`
 
 **Implements:** `Mediator.ICommand<TResponse>`, `System.IEquatable<T>`  
-**Source:** [src/WebApi.Modules.Content.UseCases/Posts/Filing/PostFiling.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Filing/PostFiling.cs#L94)
+**Source:** [src/WebApi.Modules.Content.UseCases/Posts/Filing/PostFiling.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Filing/PostFiling.cs#L97)
 
 ## Purpose
 
@@ -30,7 +30,7 @@ Give a content to an Organization unit, or to none (null). Only the workflow (`c
 ## Source code
 
 <details>
-<summary>Show the source code — <code>PostFiling.cs</code>, line 94 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Filing/PostFiling.cs#L94">GitHub</a></summary>
+<summary>Show the source code — <code>PostFiling.cs</code>, line 97 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Filing/PostFiling.cs#L97">GitHub</a></summary>
 
 ````csharp
 public sealed record SetContentUnitCommand(Guid Id, int Version, Guid? UnitId) : ICommand<Result<ContentDetail>>;
@@ -60,7 +60,7 @@ public sealed record SetContentUnitCommand(Guid Id, int Version, Guid? UnitId) :
 **Uses:** `System.Guid`  
 **Used by:** [`PostFilingHandlers.TheWorkflowGivesAContentToAUnitThatServesItsCategory()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postfilinghandlers/#m-theworkflowgivesacontenttoaunitthatservesitscategory), [`SetUnit.Map(IEndpointRouteBuilder)`](/classes/module-content/webapi-modules-content-web/contents/setunit/#m-map-iendpointroutebuilder)
 
-**Source:** [PostFiling.cs, line 94](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Filing/PostFiling.cs#L94) · [class source](#source-code)
+**Source:** [PostFiling.cs, line 97](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Filing/PostFiling.cs#L97) · [class source](#source-code)
 
 ## Properties
 
@@ -75,7 +75,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `System.Guid`  
 **Used by:** [`SetContentUnitHandler.Handle(SetContentUnitCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts-filing/setcontentunithandler/#m-handle-setcontentunitcommand-cancellationtoken)
 
-**Source:** [PostFiling.cs, line 94](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Filing/PostFiling.cs#L94) · [class source](#source-code)
+**Source:** [PostFiling.cs, line 97](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Filing/PostFiling.cs#L97) · [class source](#source-code)
 
 <a id="m-unitid"></a>
 
@@ -88,7 +88,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `System.Guid`  
 **Used by:** [`SetContentUnitHandler.Handle(SetContentUnitCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts-filing/setcontentunithandler/#m-handle-setcontentunitcommand-cancellationtoken)
 
-**Source:** [PostFiling.cs, line 94](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Filing/PostFiling.cs#L94) · [class source](#source-code)
+**Source:** [PostFiling.cs, line 97](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Filing/PostFiling.cs#L97) · [class source](#source-code)
 
 <a id="m-version"></a>
 
@@ -101,5 +101,5 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`SetContentUnitHandler.Handle(SetContentUnitCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts-filing/setcontentunithandler/#m-handle-setcontentunitcommand-cancellationtoken)
 
-**Source:** [PostFiling.cs, line 94](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Filing/PostFiling.cs#L94) · [class source](#source-code)
+**Source:** [PostFiling.cs, line 97](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Filing/PostFiling.cs#L97) · [class source](#source-code)
 

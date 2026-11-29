@@ -24,12 +24,20 @@ Runs once for each active tenant after the module is loaded on a replica, and ag
 
 - [`ContentBackfill`](/classes/module-content/webapi-modules-content-infrastructure/data/contentbackfill/)
 - [`ContentClockTenants`](/classes/module-content/webapi-modules-content-infrastructure/clock/contentclocktenants/)
+- [`ElsaModule`](/classes/module-elsa/webapi-modules-elsa-infrastructure/root/elsamodule/)
+- [`ElsaTenantInitializer`](/classes/module-elsa/webapi-modules-elsa-infrastructure/root/elsatenantinitializer/)
+- [`ExportTenants`](/classes/module-readers/webapi-modules-readers-infrastructure/worker/exporttenants/)
 - [`InfrastructureServiceExtensions`](/classes/module-content/webapi-modules-content-infrastructure/root/infrastructureserviceextensions/)
 - [`InfrastructureServiceExtensions`](/classes/module-organization/webapi-modules-organization-infrastructure/root/infrastructureserviceextensions/)
+- [`InfrastructureServiceExtensions`](/classes/module-readers/webapi-modules-readers-infrastructure/root/infrastructureserviceextensions/)
+- [`InfrastructureServiceExtensions`](/classes/module-shifts/webapi-modules-shifts-infrastructure/root/infrastructureserviceextensions/)
 - [`ModuleTenantInitializer`](/classes/platform/webapi/tenancy/moduletenantinitializer/)
 - [`ReplicaInitializer`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/replicainitializer/)
+- [`ShiftClockTenants`](/classes/module-shifts/webapi-modules-shifts-infrastructure/clock/shiftclocktenants/)
+- [`ShiftRolesInitializer`](/classes/module-shifts/webapi-modules-shifts-infrastructure/data/shiftrolesinitializer/)
 - [`TenantDbServiceCollectionExtensions`](/classes/platform/webapi-data/root/tenantdbservicecollectionextensions/)
 - [`TenantMigrationInitializer<TContext>`](/classes/platform/webapi-data/root/tenantmigrationinitializer-tcontext/)
+- [`UnitCacheInitializer`](/classes/module-shifts/webapi-modules-shifts-infrastructure/organization/unitcacheinitializer/)
 
 ## Source code
 

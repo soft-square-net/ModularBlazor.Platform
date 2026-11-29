@@ -18,6 +18,7 @@ Project **WebApi.Modules.Content.Core** in repository [Module.Content](/classes/
 | Type | Kind | Purpose |
 | --- | --- | --- |
 | [`Names`](/classes/module-content/webapi-modules-content-core/common/names/) | static class | Validates the display names of presses and categories. |
+| [`ProcessingTimeRules`](/classes/module-content/webapi-modules-content-core/common/processingtimerules/) | static class | What a processing time may be: whole minutes, at least one, at most a year. |
 | [`Slugs`](/classes/module-content/webapi-modules-content-core/common/slugs/) | static class | Validates the slug ids of presses and categories (they appear in grant scopes). |
 | [`UnitPathRules`](/classes/module-content/webapi-modules-content-core/common/unitpathrules/) | static class | Organization unit paths and scopes as Content stores and checks them. |
 
@@ -27,6 +28,7 @@ Project **WebApi.Modules.Content.Core** in repository [Module.Content](/classes/
 | --- | --- | --- |
 | [`ContentHistoryEntry`](/classes/module-content/webapi-modules-content-core/contentaggregate/contenthistoryentry/) | sealed class | One entry of a content's audit trail: who did what, when, and the stage it led to. |
 | [`ContentItem`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/) | sealed class | One content of the shared library (aggregate root): a paragraph, heading, image, video, gallery, quote, ... |
+| [`ContentLock`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentlock/) | sealed record | A content's lock as it holds now. |
 | [`ContentRevision`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentrevision/) | sealed class | One revision of a content's values (the version history). |
 | [`ContentTitles`](/classes/module-content/webapi-modules-content-core/contentaggregate/contenttitles/) | static class | A content's title for lists, from its values. |
 | [`ContentWorkItemChange`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentworkitemchange/) | enum | What changed about a content as a work item. |
@@ -110,4 +112,12 @@ Project **WebApi.Modules.Content.Core** in repository [Module.Content](/classes/
 | Type | Kind | Purpose |
 | --- | --- | --- |
 | [`Press`](/classes/module-content/webapi-modules-content-core/pressaggregate/press/) | sealed class | A press (newspaper or magazine) of the tenant. |
+
+## soft.square.net.WebApi.Modules.Content.Core.WorkflowAggregate
+
+| Type | Kind | Purpose |
+| --- | --- | --- |
+| [`SectionProcessingTime`](/classes/module-content/webapi-modules-content-core/workflowaggregate/sectionprocessingtime/) | sealed class | How long a section (an Organization unit) of a press gets for a task, in place of the press's own time. |
+| [`WorkflowCommandRecord`](/classes/module-content/webapi-modules-content-core/workflowaggregate/workflowcommandrecord/) | sealed class | A workflow command Content carried out, written in the same save as its change. |
+| [`WorkflowSettings`](/classes/module-content/webapi-modules-content-core/workflowaggregate/workflowsettings/) | sealed class | The tenant's workflow switch (one row per tenant; none means off). |
 

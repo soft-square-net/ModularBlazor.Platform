@@ -9,7 +9,7 @@ description: "The shape of every content change: load it (tracked), check that t
 
 `class ContentChanges`
 
-**Source:** [src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L15-L28)
+**Source:** [src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L16-L29)
 
 ## Purpose
 
@@ -38,7 +38,7 @@ The shape of every content change: load it (tracked), check that the caller sees
 ## Source code
 
 <details>
-<summary>Show the source code — <code>ContentCommands.cs</code>, lines 15–28 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L15-L28">GitHub</a></summary>
+<summary>Show the source code — <code>ContentCommands.cs</code>, lines 16–29 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L16-L29">GitHub</a></summary>
 
 ````csharp
 public sealed class ContentChanges(IContentStore store, ContentAccess access, ContentDetails details)
@@ -79,7 +79,7 @@ public sealed class ContentChanges(IContentStore store, ContentAccess access, Co
 **Uses:** [`ContentAccess`](/classes/module-content/webapi-modules-content-usecases/contents/contentaccess/), [`ContentDetails`](/classes/module-content/webapi-modules-content-usecases/contents/contentdetails/), [`IContentStore`](/classes/module-content/webapi-modules-content-usecases/contents/icontentstore/)  
 **Used by:** [`PostFixture.PostFixture(string)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postfixture/#m-postfixture-string)
 
-**Source:** [ContentCommands.cs, line 15](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L15) · [class source](#source-code)
+**Source:** [ContentCommands.cs, line 16](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L16) · [class source](#source-code)
 
 ## Methods
 
@@ -94,5 +94,5 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentAccess.SeesAsync(ContentItem, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/contentaccess/#m-seesasync-contentitem-cancellationtoken), [`ContentDetails.GetAsync(Guid, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/contentdetails/#m-getasync-guid-cancellationtoken), [`ContentDetails.NotFound(Guid)`](/classes/module-content/webapi-modules-content-usecases/contents/contentdetails/#m-notfound-guid), [`ContentDetails`](/classes/module-content/webapi-modules-content-usecases/contents/contentdetails/), [`ContentDetail`](/classes/module-content/webapi-modules-content-usecases/contents/contentdetail/), [`ContentItem.Version`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-version), [`ContentItem`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/), [`IContentStore.ContentsAsync(IReadOnlyCollection<Guid>, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/icontentstore/#m-contentsasync-ireadonlycollection-guid-cancellationtoken), [`IContentStore.SaveChangesAsync(CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/icontentstore/#m-savechangesasync-cancellationtoken), [`ResultExtensions.As<T>(IResult)`](/classes/module-content/webapi-modules-content-usecases/root/resultextensions/#m-as-t-iresult), `Ardalis.Result.Result<T>`, `Ardalis.Result.Result`, `System.Func<T, TResult>`, `System.Guid`, `System.Linq.Enumerable`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
 **Used by:** [`ActOnContentHandler.Handle(ActOnContentCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/actoncontenthandler/#m-handle-actoncontentcommand-cancellationtoken), [`ArchiveContentHandler.Handle(ArchiveContentCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/archivecontenthandler/#m-handle-archivecontentcommand-cancellationtoken), [`AssignContentHandler.Handle(AssignContentCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/assigncontenthandler/#m-handle-assigncontentcommand-cancellationtoken), [`EditContentHandler.Handle(EditContentCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/editcontenthandler/#m-handle-editcontentcommand-cancellationtoken), [`SetContentUnitHandler.Handle(SetContentUnitCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts-filing/setcontentunithandler/#m-handle-setcontentunitcommand-cancellationtoken)
 
-**Source:** [ContentCommands.cs, lines 17–27](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L17-L27) · [class source](#source-code)
+**Source:** [ContentCommands.cs, lines 18–28](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L18-L28) · [class source](#source-code)
 

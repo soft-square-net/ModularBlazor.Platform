@@ -25,8 +25,11 @@ An entity that collects domain events ([`AggregateRoot<TId>`](/classes/platform/
 - [`ContentItem`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/)
 - [`ContentWorkflow`](/classes/module-content/webapi-modules-content-unittests/core-contentaggregate/contentworkflow/)
 - [`FakeContentStore`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/)
+- [`ItemEvents`](/classes/module-storage/webapi-modules-storage-unittests/core/itemevents/)
+- [`PostProjectTests`](/classes/module-newsroom/webapi-modules-newsroom-unittests/core/postprojecttests/)
 - [`PostSplitMigration`](/classes/module-content/webapi-modules-content-unittests/core-contentaggregate/postsplitmigration/)
 - [`PostWithContents`](/classes/module-content/webapi-modules-content-unittests/core-contentaggregate/postwithcontents/)
+- [`ProposalTests`](/classes/module-newsroom/webapi-modules-newsroom-unittests/core/proposaltests/)
 - [`TenantDbContext`](/classes/platform/webapi-data/root/tenantdbcontext/)
 - [`WorkItemStages`](/classes/module-content/webapi-modules-content-unittests/core-contentaggregate/workitemstages/)
 
@@ -80,7 +83,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** Returns the pending events and forgets them. A method, so EF Core never tries to map it.
 
 **Uses:** [`IDomainEvent`](/classes/platform/webapi-sharedkernel/root/idomainevent/)  
-**Used by:** [`ContentItem.TakeEvents()`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-takeevents), [`ContentWorkflow.Events(ContentItem)`](/classes/module-content/webapi-modules-content-unittests/core-contentaggregate/contentworkflow/#m-events-contentitem), [`FakeContentStore.SaveChangesAsync(CancellationToken)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-savechangesasync-cancellationtoken), [`PostWithContents.AttachingAndDetachingRaiseFeedEvents()`](/classes/module-content/webapi-modules-content-unittests/core-contentaggregate/postwithcontents/#m-attachinganddetachingraisefeedevents), [`TenantDbContext.DispatchDomainEventsAsync(CancellationToken)`](/classes/platform/webapi-data/root/tenantdbcontext/#m-dispatchdomaineventsasync-cancellationtoken), [`WorkItemStages.WorkItems(ContentItem)`](/classes/module-content/webapi-modules-content-unittests/core-contentaggregate/workitemstages/#m-workitems-contentitem)
+**Used by:** [`ContentItem.TakeEvents()`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-takeevents), [`ContentWorkflow.Events(ContentItem)`](/classes/module-content/webapi-modules-content-unittests/core-contentaggregate/contentworkflow/#m-events-contentitem), [`FakeContentStore.SaveChangesAsync(CancellationToken)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-savechangesasync-cancellationtoken), [`ItemEvents.Taken(Item)`](/classes/module-storage/webapi-modules-storage-unittests/core/itemevents/#m-taken-item), [`PostProjectTests.Raised(PostProject)`](/classes/module-newsroom/webapi-modules-newsroom-unittests/core/postprojecttests/#m-raised-postproject), [`PostWithContents.AttachingAndDetachingRaiseFeedEvents()`](/classes/module-content/webapi-modules-content-unittests/core-contentaggregate/postwithcontents/#m-attachinganddetachingraisefeedevents), [`ProposalTests.Raised(Proposal)`](/classes/module-newsroom/webapi-modules-newsroom-unittests/core/proposaltests/#m-raised-proposal), [`TenantDbContext.DispatchDomainEventsAsync(CancellationToken)`](/classes/platform/webapi-data/root/tenantdbcontext/#m-dispatchdomaineventsasync-cancellationtoken), [`WorkItemStages.WorkItems(ContentItem)`](/classes/module-content/webapi-modules-content-unittests/core-contentaggregate/workitemstages/#m-workitems-contentitem)
 
 **Source:** [DomainEvents.cs, line 16](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.SharedKernel/DomainEvents.cs#L16) · [class source](#source-code)
 

@@ -9,7 +9,7 @@ description: "What Post.CheckReviewer(string, bool, DateTimeOffset, TimeSpan) di
 
 `enum ReviewerCheck`
 
-**Source:** [src/WebApi.Modules.Content.Core/PostAggregate/PostState.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/PostAggregate/PostState.cs#L16)
+**Source:** [src/WebApi.Modules.Content.Core/PostAggregate/PostState.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/PostAggregate/PostState.cs#L18)
 
 ## Purpose
 
@@ -31,7 +31,7 @@ _No other code units._
 ## Source code
 
 <details>
-<summary>Show the source code — <code>PostState.cs</code>, line 16 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/PostAggregate/PostState.cs#L16">GitHub</a></summary>
+<summary>Show the source code — <code>PostState.cs</code>, line 18 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/PostAggregate/PostState.cs#L18">GitHub</a></summary>
 
 ````csharp
 public enum ReviewerCheck { Unchanged, Noted, HandedOver }
@@ -60,7 +60,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`ContentClock.HandOverReviewsAsync(TenantInfo, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/clock/contentclock/#m-handoverreviewsasync-tenantinfo-cancellationtoken), [`CutoverHandlers.TheClockHandsBackAReviewOnceTheReviewerHasBeenWithoutTheRightForTheGrace()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/cutoverhandlers/#m-theclockhandsbackareviewoncethereviewerhasbeenwithouttherightforthegrace), [`Post.CheckReviewer(string, bool, DateTimeOffset, TimeSpan)`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-checkreviewer-string-bool-datetimeoffset-timespan), [`PostActionsAndShifts.AfterAHandoverThePostShowsTheNewReviewersShift()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postactionsandshifts/#m-afterahandoverthepostshowsthenewreviewersshift), [`PostWorkflow.AReviewerWhoLosesTheRightIsGivenTheGraceThenLosesTheReview()`](/classes/module-content/webapi-modules-content-unittests/core-postaggregate/postworkflow/#m-areviewerwholosestherightisgiventhegracethenlosesthereview), [`PostWorkflow.WithoutAGraceTheReviewIsHandedOverAtOnce()`](/classes/module-content/webapi-modules-content-unittests/core-postaggregate/postworkflow/#m-withoutagracethereviewishandedoveratonce)
 
-**Source:** [PostState.cs, line 16](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/PostAggregate/PostState.cs#L16) · [class source](#source-code)
+**Source:** [PostState.cs, line 18](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/PostAggregate/PostState.cs#L18) · [class source](#source-code)
 
 <a id="m-noted"></a>
 
@@ -73,7 +73,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`CutoverHandlers.TheClockHandsBackAReviewOnceTheReviewerHasBeenWithoutTheRightForTheGrace()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/cutoverhandlers/#m-theclockhandsbackareviewoncethereviewerhasbeenwithouttherightforthegrace), [`Post.CheckReviewer(string, bool, DateTimeOffset, TimeSpan)`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-checkreviewer-string-bool-datetimeoffset-timespan), [`PostWorkflow.AReviewerWhoGetsTheRightBackKeepsTheReview()`](/classes/module-content/webapi-modules-content-unittests/core-postaggregate/postworkflow/#m-areviewerwhogetstherightbackkeepsthereview), [`PostWorkflow.AReviewerWhoLosesTheRightIsGivenTheGraceThenLosesTheReview()`](/classes/module-content/webapi-modules-content-unittests/core-postaggregate/postworkflow/#m-areviewerwholosestherightisgiventhegracethenlosesthereview)
 
-**Source:** [PostState.cs, line 16](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/PostAggregate/PostState.cs#L16) · [class source](#source-code)
+**Source:** [PostState.cs, line 18](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/PostAggregate/PostState.cs#L18) · [class source](#source-code)
 
 <a id="m-unchanged"></a>
 
@@ -86,5 +86,5 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`CutoverHandlers.TheClockLeavesAReviewerWhoHoldsTheRight()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/cutoverhandlers/#m-theclockleavesareviewerwhoholdstheright), [`Post.CheckReviewer(string, bool, DateTimeOffset, TimeSpan)`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-checkreviewer-string-bool-datetimeoffset-timespan), [`PostWorkflow.AReviewerWhoLosesTheRightIsGivenTheGraceThenLosesTheReview()`](/classes/module-content/webapi-modules-content-unittests/core-postaggregate/postworkflow/#m-areviewerwholosestherightisgiventhegracethenlosesthereview), [`PostWorkflow.OnlyAPostInReviewIsHandedOver()`](/classes/module-content/webapi-modules-content-unittests/core-postaggregate/postworkflow/#m-onlyapostinreviewishandedover), [`ReviewHandover.CheckAsync(int, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/clock/reviewhandover/#m-checkasync-int-cancellationtoken)
 
-**Source:** [PostState.cs, line 16](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/PostAggregate/PostState.cs#L16) · [class source](#source-code)
+**Source:** [PostState.cs, line 18](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/PostAggregate/PostState.cs#L18) · [class source](#source-code)
 

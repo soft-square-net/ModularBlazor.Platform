@@ -24,6 +24,7 @@ Desk schedules the current version for publication; any later edit cancels the s
 ## Used by
 
 - [`PostKindHandlers`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postkindhandlers/)
+- [`RunOverPosts`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/runoverposts/)
 - [`SchedulePostHandler`](/classes/module-content/webapi-modules-content-usecases/posts-schedule/scheduleposthandler/)
 - [`Schedule`](/classes/module-content/webapi-modules-content-web/posts/schedule/)
 - [`SharedContentHandlers`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/sharedcontenthandlers/)
@@ -59,7 +60,7 @@ public sealed record SchedulePostCommand(int Id, int Version, DateTimeOffset Pub
 **Purpose.** Desk schedules the current version for publication; any later edit cancels the schedule.
 
 **Uses:** `System.DateTimeOffset`  
-**Used by:** [`PostKindHandlers.ALegacyKindWithoutAFieldCanBeEditedButNotPublishedOrScheduled()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postkindhandlers/#m-alegacykindwithoutafieldcanbeeditedbutnotpublishedorscheduled), [`PostKindHandlers.TheClockPublishesUnderThePrefixKeptAtSchedulingWithoutAskingDynamicFields()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postkindhandlers/#m-theclockpublishesundertheprefixkeptatschedulingwithoutaskingdynamicfields), [`Schedule.HandleAsync(int, ScheduleRequest, ISender, CancellationToken)`](/classes/module-content/webapi-modules-content-web/posts/schedule/#m-handleasync-int-schedulerequest-isender-cancellationtoken), [`SharedContentHandlers.TheClockPublishesTheRevisionsPinnedAtScheduling()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/sharedcontenthandlers/#m-theclockpublishestherevisionspinnedatscheduling)
+**Used by:** [`PostKindHandlers.ALegacyKindWithoutAFieldCanBeEditedButNotPublishedOrScheduled()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postkindhandlers/#m-alegacykindwithoutafieldcanbeeditedbutnotpublishedorscheduled), [`PostKindHandlers.TheClockPublishesUnderThePrefixKeptAtSchedulingWithoutAskingDynamicFields()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postkindhandlers/#m-theclockpublishesundertheprefixkeptatschedulingwithoutaskingdynamicfields), [`RunOverPosts.Schedule(Post, DateTimeOffset)`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/runoverposts/#m-schedule-post-datetimeoffset), [`Schedule.HandleAsync(int, ScheduleRequest, ISender, CancellationToken)`](/classes/module-content/webapi-modules-content-web/posts/schedule/#m-handleasync-int-schedulerequest-isender-cancellationtoken), [`SharedContentHandlers.TheClockPublishesTheRevisionsPinnedAtScheduling()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/sharedcontenthandlers/#m-theclockpublishestherevisionspinnedatscheduling)
 
 **Source:** [SchedulePostCommand.cs, line 4](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Schedule/SchedulePostCommand.cs#L4) · [class source](#source-code)
 

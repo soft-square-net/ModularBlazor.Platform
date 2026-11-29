@@ -24,6 +24,9 @@ What the current page is showing, for the context panels other modules add ([`Co
 - [`ContextPanel`](/classes/platform/layouts-default/shell/contextpanel/)
 - [`ModulePanelHost`](/classes/platform/modularblazor-blzwebclient/components/modulepanelhost/)
 - [`PageContextService`](/classes/platform/modularblazor-blzwebclient/services/pagecontextservice/)
+- [`StudioPanelBase`](/classes/module-contentdesigner/module-contentdesigner/studio/studiopanelbase/)
+- [`Studio`](/classes/module-contentdesigner/module-contentdesigner/pages/studio/)
+- [`WorkflowStatusPanel`](/classes/module-newsroom/module-newsroom/panels/workflowstatuspanel/)
 
 ## Source code
 
@@ -87,7 +90,7 @@ public interface IPageContext
 **Purpose.** Removes a key (nothing selected any more).
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`Studio.DisposeAsync()`](/classes/module-contentdesigner/module-contentdesigner/pages/studio/#m-disposeasync), [`Studio`](/classes/module-contentdesigner/module-contentdesigner/pages/studio/)
 
 **Source:** [ShellServices.cs, line 76](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Shell/ShellServices.cs#L76) · [class source](#source-code)
 
@@ -100,7 +103,7 @@ public interface IPageContext
 **Purpose.** The value of a key, or null.
 
 **Uses:** _none_  
-**Used by:** [`ContextPanel.ContextOf(ShellContribution)`](/classes/platform/layouts-default/shell/contextpanel/#m-contextof-shellcontribution), [`ContextPanel`](/classes/platform/layouts-default/shell/contextpanel/), [`ModulePanelHost.Context()`](/classes/platform/modularblazor-blzwebclient/components/modulepanelhost/#m-context), [`ModulePanelHost`](/classes/platform/modularblazor-blzwebclient/components/modulepanelhost/)
+**Used by:** [`ContextPanel.ContextOf(ShellContribution)`](/classes/platform/layouts-default/shell/contextpanel/#m-contextof-shellcontribution), [`ContextPanel`](/classes/platform/layouts-default/shell/contextpanel/), [`ModulePanelHost.Context()`](/classes/platform/modularblazor-blzwebclient/components/modulepanelhost/#m-context), [`ModulePanelHost`](/classes/platform/modularblazor-blzwebclient/components/modulepanelhost/), [`Studio.DisposeAsync()`](/classes/module-contentdesigner/module-contentdesigner/pages/studio/#m-disposeasync), [`StudioPanelBase.PostId`](/classes/module-contentdesigner/module-contentdesigner/studio/studiopanelbase/#m-postid), [`Studio`](/classes/module-contentdesigner/module-contentdesigner/pages/studio/), [`WorkflowStatusPanel.FollowAsync()`](/classes/module-newsroom/module-newsroom/panels/workflowstatuspanel/#m-followasync), [`WorkflowStatusPanel`](/classes/module-newsroom/module-newsroom/panels/workflowstatuspanel/)
 
 **Source:** [ShellServices.cs, line 70](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Shell/ShellServices.cs#L70) · [class source](#source-code)
 
@@ -113,7 +116,7 @@ public interface IPageContext
 **Purpose.** Sets (or replaces) a key's value. Keys are "{module}.{entity}", declared as constants by the owning module.
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`Studio.OnParametersSetAsync()`](/classes/module-contentdesigner/module-contentdesigner/pages/studio/#m-onparameterssetasync), [`Studio`](/classes/module-contentdesigner/module-contentdesigner/pages/studio/)
 
 **Source:** [ShellServices.cs, line 73](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Shell/ShellServices.cs#L73) · [class source](#source-code)
 
@@ -128,7 +131,7 @@ public interface IPageContext
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** `System.Action`  
-**Used by:** [`ModulePanelHost.Dispose()`](/classes/platform/modularblazor-blzwebclient/components/modulepanelhost/#m-dispose), [`ModulePanelHost.OnInitialized()`](/classes/platform/modularblazor-blzwebclient/components/modulepanelhost/#m-oninitialized), [`ModulePanelHost`](/classes/platform/modularblazor-blzwebclient/components/modulepanelhost/)
+**Used by:** [`ModulePanelHost.Dispose()`](/classes/platform/modularblazor-blzwebclient/components/modulepanelhost/#m-dispose), [`ModulePanelHost.OnInitialized()`](/classes/platform/modularblazor-blzwebclient/components/modulepanelhost/#m-oninitialized), [`ModulePanelHost`](/classes/platform/modularblazor-blzwebclient/components/modulepanelhost/), [`StudioPanelBase.Dispose()`](/classes/module-contentdesigner/module-contentdesigner/studio/studiopanelbase/#m-dispose), [`StudioPanelBase.OnInitialized()`](/classes/module-contentdesigner/module-contentdesigner/studio/studiopanelbase/#m-oninitialized), [`WorkflowStatusPanel.DisposeAsync()`](/classes/module-newsroom/module-newsroom/panels/workflowstatuspanel/#m-disposeasync), [`WorkflowStatusPanel.OnInitialized()`](/classes/module-newsroom/module-newsroom/panels/workflowstatuspanel/#m-oninitialized), [`WorkflowStatusPanel`](/classes/module-newsroom/module-newsroom/panels/workflowstatuspanel/)
 
 **Source:** [ShellServices.cs, line 78](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Shell/ShellServices.cs#L78) · [class source](#source-code)
 

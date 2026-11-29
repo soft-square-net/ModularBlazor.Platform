@@ -29,12 +29,21 @@ Handles one event type; register it in the module's `ConfigureServices`: `servic
 ## Used by
 
 - [`ContentDatabase`](/classes/module-content/webapi-modules-content-integrationtests/data/contentdatabase/)
+- [`DecidedToOutbox`](/classes/module-newsroom/webapi-modules-newsroom-usecases/events/decidedtooutbox/)
 - [`DomainEventDispatcher`](/classes/platform/webapi-data/root/domaineventdispatcher/)
 - [`FeedEventsToOutbox`](/classes/module-content/webapi-modules-content-usecases/events/feedeventstooutbox/)
 - [`FeedWriter`](/classes/module-content/webapi-modules-content-usecases/contents/feedwriter/)
+- [`ItemEventWriter`](/classes/module-storage/webapi-modules-storage-usecases/events/itemeventwriter/)
 - [`LiveVersionToOutbox`](/classes/module-content/webapi-modules-content-usecases/events/liveversiontooutbox/)
+- [`ProjectAssignedToOutbox`](/classes/module-newsroom/webapi-modules-newsroom-usecases/events/projectassignedtooutbox/)
+- [`ProjectDetailsToOutbox`](/classes/module-newsroom/webapi-modules-newsroom-usecases/events/projectdetailstooutbox/)
+- [`ProjectReadyToOutbox`](/classes/module-newsroom/webapi-modules-newsroom-usecases/events/projectreadytooutbox/)
+- [`ProjectStateToOutbox`](/classes/module-newsroom/webapi-modules-newsroom-usecases/events/projectstatetooutbox/)
 - [`RecomposePostsOnContentChange`](/classes/module-content/webapi-modules-content-usecases/contents/recomposepostsoncontentchange/)
 - [`ServiceConfigs`](/classes/module-content/webapi-modules-content-web/configurations/serviceconfigs/)
+- [`ServiceConfigs`](/classes/module-newsroom/webapi-modules-newsroom-web/configurations/serviceconfigs/)
+- [`ServiceConfigs`](/classes/module-storage/webapi-modules-storage-web/configurations/serviceconfigs/)
+- [`SubmittedToOutbox`](/classes/module-newsroom/webapi-modules-newsroom-usecases/events/submittedtooutbox/)
 - [`WorkItemRemovalsToOutbox`](/classes/module-content/webapi-modules-content-usecases/events/workitemremovalstooutbox/)
 - [`WorkItemsToOutbox`](/classes/module-content/webapi-modules-content-usecases/events/workitemstooutbox/)
 

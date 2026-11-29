@@ -22,6 +22,7 @@ _No other code units._
 
 ## Used by
 
+- [`AssistantPanel`](/classes/module-ai/module-ai/panels/assistantpanel/)
 - [`ILocaleService`](/classes/platform/modularblazor-abstractions/localization/ilocaleservice/)
 - [`LocaleService`](/classes/platform/modularblazor-blzwebclient/services/localeservice/)
 - [`LocaleSwitcher`](/classes/platform/modularblazor-abstractions/localization/localeswitcher/)
@@ -77,7 +78,7 @@ public sealed record LocaleInfo(string Culture, string NativeName, bool IsRightT
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`LocaleService.InitializeAsync()`](/classes/platform/modularblazor-blzwebclient/services/localeservice/#m-initializeasync), [`LocaleService.SetCultureAsync(string)`](/classes/platform/modularblazor-blzwebclient/services/localeservice/#m-setcultureasync-string), [`LocaleSwitcher`](/classes/platform/modularblazor-abstractions/localization/localeswitcher/)
+**Used by:** [`AssistantPanel.OnInitialized()`](/classes/module-ai/module-ai/panels/assistantpanel/#m-oninitialized), [`AssistantPanel`](/classes/module-ai/module-ai/panels/assistantpanel/), [`LocaleService.InitializeAsync()`](/classes/platform/modularblazor-blzwebclient/services/localeservice/#m-initializeasync), [`LocaleService.SetCultureAsync(string)`](/classes/platform/modularblazor-blzwebclient/services/localeservice/#m-setcultureasync-string), [`LocaleSwitcher`](/classes/platform/modularblazor-abstractions/localization/localeswitcher/)
 
 **Source:** [ILocaleService.cs, line 4](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Localization/ILocaleService.cs#L4) · [class source](#source-code)
 

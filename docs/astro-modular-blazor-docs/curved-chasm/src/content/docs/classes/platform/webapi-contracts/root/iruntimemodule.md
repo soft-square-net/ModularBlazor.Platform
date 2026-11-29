@@ -22,17 +22,33 @@ Entry point of a module the host loads at runtime from an uploaded .dll, .zip or
 
 ## Used by
 
+- [`AiModule`](/classes/module-ai/webapi-modules-ai-web/root/aimodule/)
 - [`BrandingModule`](/classes/platform/webapi-modules-core-branding/root/brandingmodule/)
 - [`ClientModulesModule`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulesmodule/)
+- [`ContentDesignerModule`](/classes/module-contentdesigner/webapi-modules-contentdesigner-web/root/contentdesignermodule/)
 - [`ContentModule`](/classes/module-content/webapi-modules-content-web/root/contentmodule/)
+- [`DynamicFieldsModule`](/classes/module-dynamicfields/webapi-modules-dynamicfields-web/root/dynamicfieldsmodule/)
+- [`ElsaModule`](/classes/module-elsa/webapi-modules-elsa-infrastructure/root/elsamodule/)
+- [`GreetingModule`](/classes/samples/webapi-modules-greeting/root/greetingmodule/)
 - [`IdentityModule`](/classes/platform/webapi-modules-core-identity/root/identitymodule/)
+- [`InventoryModule`](/classes/samples/webapi-modules-inventory-infrastructure/root/inventorymodule/)
+- [`KeywordsModule`](/classes/module-keywords/webapi-modules-keywords-web/root/keywordsmodule/)
 - [`MenusModule`](/classes/platform/webapi-modules-core-menus/root/menusmodule/)
+- [`ModuleNameModule`](/classes/moduletemplate/webapi-modules-modulename-web/root/modulenamemodule/)
 - [`ModuleRuntime`](/classes/platform/webapi/modularity/moduleruntime/)
 - [`MyWorkModule`](/classes/platform/webapi-modules-core-mywork/root/myworkmodule/)
+- [`NewsRoomModule`](/classes/module-newsroom/webapi-modules-newsroom-web/root/newsroommodule/)
 - [`OrganizationModule`](/classes/module-organization/webapi-modules-organization-web/root/organizationmodule/)
 - [`PublisherModule`](/classes/platform/eventsfixture-publisher/root/publishermodule/)
+- [`PulseModule`](/classes/samples/webapi-modules-pulse/root/pulsemodule/)
+- [`ReadersModule`](/classes/module-readers/webapi-modules-readers-web/root/readersmodule/)
+- [`ShiftsModule`](/classes/module-shifts/webapi-modules-shifts-web/root/shiftsmodule/)
+- [`SiteModule`](/classes/module-site/webapi-modules-site-web/root/sitemodule/)
+- [`StorageModule`](/classes/module-storage/webapi-modules-storage-web/root/storagemodule/)
 - [`SubscriberModule`](/classes/platform/eventsfixture-subscriber/root/subscribermodule/)
+- [`TaxonomiesModule`](/classes/module-taxonomies/webapi-modules-taxonomies-web/root/taxonomiesmodule/)
 - [`TenancyModule`](/classes/platform/webapi-modules-core-tenancy/root/tenancymodule/)
+- [`UnloadTests`](/classes/module-readers/webapi-modules-readers-integrationtests/root/unloadtests/)
 
 ## Source code
 
@@ -79,7 +95,7 @@ public interface IRuntimeModule
 **Purpose.** Read once at install time and registered in the module store.
 
 **Uses:** [`ModuleManifest`](/classes/platform/webapi-contracts/root/modulemanifest/)  
-**Used by:** [`ModuleRuntime.Inspect(string)`](/classes/platform/webapi/modularity/moduleruntime/#m-inspect-string), [`ModuleRuntime.Load(ModuleRecord)`](/classes/platform/webapi/modularity/moduleruntime/#m-load-modulerecord)
+**Used by:** [`ModuleRuntime.Inspect(string)`](/classes/platform/webapi/modularity/moduleruntime/#m-inspect-string), [`ModuleRuntime.Load(ModuleRecord)`](/classes/platform/webapi/modularity/moduleruntime/#m-load-modulerecord), [`UnloadTests.LoadConfigureAndUnload()`](/classes/module-readers/webapi-modules-readers-integrationtests/root/unloadtests/#m-loadconfigureandunload)
 
 **Source:** [IRuntimeModule.cs, line 14](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/IRuntimeModule.cs#L14) · [class source](#source-code)
 
@@ -100,7 +116,7 @@ public interface IRuntimeModule
 - `settings` — The module's settings: the manifest defaults, overridden by the admin.
 
 **Uses:** `Microsoft.Extensions.Configuration.IConfiguration`, `Microsoft.Extensions.DependencyInjection.IServiceCollection`  
-**Used by:** [`ModuleRuntime.Load(ModuleRecord)`](/classes/platform/webapi/modularity/moduleruntime/#m-load-modulerecord)
+**Used by:** [`ModuleRuntime.Load(ModuleRecord)`](/classes/platform/webapi/modularity/moduleruntime/#m-load-modulerecord), [`UnloadTests.LoadConfigureAndUnload()`](/classes/module-readers/webapi-modules-readers-integrationtests/root/unloadtests/#m-loadconfigureandunload)
 
 **Source:** [IRuntimeModule.cs, line 26](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/IRuntimeModule.cs#L26) · [class source](#source-code)
 

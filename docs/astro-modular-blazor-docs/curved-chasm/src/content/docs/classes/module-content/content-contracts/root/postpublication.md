@@ -10,7 +10,7 @@ description: "Data of content.post-published.v1 and content.post-updated.v1: the
 `record PostPublication`
 
 **Implements:** `System.IEquatable<T>`  
-**Source:** [src/Content.Contracts/ContentEvents.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L160-L164)
+**Source:** [src/Content.Contracts/ContentEvents.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L168-L172)
 
 ## Purpose
 
@@ -50,12 +50,13 @@ Data of `content.post-published.v1` and `content.post-updated.v1`: the live vers
 ## Used by
 
 - [`ContentEventPublisher`](/classes/module-content/webapi-modules-content-usecases/events/contenteventpublisher/)
+- [`PublicationEventTests`](/classes/module-site/webapi-modules-site-integrationtests/data/publicationeventtests/)
 - [`PublishedAddresses`](/classes/module-content/webapi-modules-content-integrationtests/data/publishedaddresses/)
 
 ## Source code
 
 <details>
-<summary>Show the source code — <code>ContentEvents.cs</code>, lines 160–164 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L160-L164">GitHub</a></summary>
+<summary>Show the source code — <code>ContentEvents.cs</code>, lines 168–172 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L168-L172">GitHub</a></summary>
 
 ````csharp
 public sealed record PostPublication(int PostId, string PublicId, int Version, string Change, string PostKind, string Title,
@@ -131,9 +132,9 @@ public sealed record PostPublication(int PostId, string PublicId, int Version, s
 - `WriterIds` — Who made the contents of the live version, and who wrote the revisions it shows.
 
 **Uses:** [`PostAddressRef`](/classes/module-content/content-contracts/root/postaddressref/), `System.DateTimeOffset`, `System.Guid`  
-**Used by:** [`ContentEventPublisher.LiveVersion(PostLiveChanged, IReadOnlyList<PostAddress>, IReadOnlyList<string>)`](/classes/module-content/webapi-modules-content-usecases/events/contenteventpublisher/#m-liveversion-postlivechanged-ireadonlylist-postaddress-ireadonlylist-string)
+**Used by:** [`ContentEventPublisher.LiveVersion(PostLiveChanged, IReadOnlyList<PostAddress>, IReadOnlyList<string>)`](/classes/module-content/webapi-modules-content-usecases/events/contenteventpublisher/#m-liveversion-postlivechanged-ireadonlylist-postaddress-ireadonlylist-string), [`PublicationEventTests.Publication(int)`](/classes/module-site/webapi-modules-site-integrationtests/data/publicationeventtests/#m-publication-int)
 
-**Source:** [ContentEvents.cs, lines 160–164](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L160-L164) · [class source](#source-code)
+**Source:** [ContentEvents.cs, lines 168–172](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L168-L172) · [class source](#source-code)
 
 ## Properties
 
@@ -148,7 +149,7 @@ public sealed record PostPublication(int PostId, string PublicId, int Version, s
 **Uses:** [`PostAddressRef`](/classes/module-content/content-contracts/root/postaddressref/)  
 **Used by:** [`PublishedAddresses.APostWithoutSlugsIsAddressedByItsPublicId()`](/classes/module-content/webapi-modules-content-integrationtests/data/publishedaddresses/#m-apostwithoutslugsisaddressedbyitspublicid), [`PublishedAddresses.APublishedPostResolvesAtEachOfItsAddressesInThatCulture()`](/classes/module-content/webapi-modules-content-integrationtests/data/publishedaddresses/#m-apublishedpostresolvesateachofitsaddressesinthatculture)
 
-**Source:** [ContentEvents.cs, line 162](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L162) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 170](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L170) · [class source](#source-code)
 
 <a id="m-by"></a>
 
@@ -161,7 +162,7 @@ public sealed record PostPublication(int PostId, string PublicId, int Version, s
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentEvents.cs, line 164](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L164) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 172](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L172) · [class source](#source-code)
 
 <a id="m-categories"></a>
 
@@ -174,7 +175,7 @@ public sealed record PostPublication(int PostId, string PublicId, int Version, s
 **Uses:** _none_  
 **Used by:** [`PublishedAddresses.APublishedPostResolvesAtEachOfItsAddressesInThatCulture()`](/classes/module-content/webapi-modules-content-integrationtests/data/publishedaddresses/#m-apublishedpostresolvesateachofitsaddressesinthatculture), [`PublishedAddresses.FilingALivePostTellsItsNewCategories()`](/classes/module-content/webapi-modules-content-integrationtests/data/publishedaddresses/#m-filingaliveposttellsitsnewcategories)
 
-**Source:** [ContentEvents.cs, line 161](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L161) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 169](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L169) · [class source](#source-code)
 
 <a id="m-change"></a>
 
@@ -187,7 +188,7 @@ public sealed record PostPublication(int PostId, string PublicId, int Version, s
 **Uses:** _none_  
 **Used by:** [`PublishedAddresses.ADraftSlugChangesNothingPublicUntilItIsPublishedThenTheOldAddressRedirects()`](/classes/module-content/webapi-modules-content-integrationtests/data/publishedaddresses/#m-adraftslugchangesnothingpublicuntilitispublishedthentheoldaddressredirects), [`PublishedAddresses.ALiveAddressWinsOverAnEarlierPostsRedirectFromIt()`](/classes/module-content/webapi-modules-content-integrationtests/data/publishedaddresses/#m-aliveaddresswinsoveranearlierpostsredirectfromit), [`PublishedAddresses.APublishedPostResolvesAtEachOfItsAddressesInThatCulture()`](/classes/module-content/webapi-modules-content-integrationtests/data/publishedaddresses/#m-apublishedpostresolvesateachofitsaddressesinthatculture), [`PublishedAddresses.FilingALivePostTellsItsNewCategories()`](/classes/module-content/webapi-modules-content-integrationtests/data/publishedaddresses/#m-filingaliveposttellsitsnewcategories)
 
-**Source:** [ContentEvents.cs, line 160](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L160) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 168](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L168) · [class source](#source-code)
 
 <a id="m-languages"></a>
 
@@ -200,7 +201,7 @@ public sealed record PostPublication(int PostId, string PublicId, int Version, s
 **Uses:** _none_  
 **Used by:** [`PublishedAddresses.ALiveAddressWinsOverAnEarlierPostsRedirectFromIt()`](/classes/module-content/webapi-modules-content-integrationtests/data/publishedaddresses/#m-aliveaddresswinsoveranearlierpostsredirectfromit)
 
-**Source:** [ContentEvents.cs, line 163](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L163) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 171](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L171) · [class source](#source-code)
 
 <a id="m-ownerid"></a>
 
@@ -213,7 +214,7 @@ public sealed record PostPublication(int PostId, string PublicId, int Version, s
 **Uses:** _none_  
 **Used by:** [`PublishedAddresses.APublishedPostResolvesAtEachOfItsAddressesInThatCulture()`](/classes/module-content/webapi-modules-content-integrationtests/data/publishedaddresses/#m-apublishedpostresolvesateachofitsaddressesinthatculture)
 
-**Source:** [ContentEvents.cs, line 163](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L163) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 171](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L171) · [class source](#source-code)
 
 <a id="m-permalink"></a>
 
@@ -226,7 +227,7 @@ public sealed record PostPublication(int PostId, string PublicId, int Version, s
 **Uses:** _none_  
 **Used by:** [`PublishedAddresses.APublishedPostResolvesAtEachOfItsAddressesInThatCulture()`](/classes/module-content/webapi-modules-content-integrationtests/data/publishedaddresses/#m-apublishedpostresolvesateachofitsaddressesinthatculture)
 
-**Source:** [ContentEvents.cs, line 162](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L162) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 170](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L170) · [class source](#source-code)
 
 <a id="m-postid"></a>
 
@@ -239,7 +240,7 @@ public sealed record PostPublication(int PostId, string PublicId, int Version, s
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentEvents.cs, line 160](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L160) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 168](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L168) · [class source](#source-code)
 
 <a id="m-postkind"></a>
 
@@ -252,7 +253,7 @@ public sealed record PostPublication(int PostId, string PublicId, int Version, s
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentEvents.cs, line 160](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L160) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 168](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L168) · [class source](#source-code)
 
 <a id="m-pressid"></a>
 
@@ -265,7 +266,7 @@ public sealed record PostPublication(int PostId, string PublicId, int Version, s
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentEvents.cs, line 161](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L161) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 169](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L169) · [class source](#source-code)
 
 <a id="m-primarycategoryid"></a>
 
@@ -278,7 +279,7 @@ public sealed record PostPublication(int PostId, string PublicId, int Version, s
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentEvents.cs, line 161](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L161) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 169](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L169) · [class source](#source-code)
 
 <a id="m-publicid"></a>
 
@@ -291,7 +292,7 @@ public sealed record PostPublication(int PostId, string PublicId, int Version, s
 **Uses:** _none_  
 **Used by:** [`PublishedAddresses.ALiveAddressWinsOverAnEarlierPostsRedirectFromIt()`](/classes/module-content/webapi-modules-content-integrationtests/data/publishedaddresses/#m-aliveaddresswinsoveranearlierpostsredirectfromit), [`PublishedAddresses.APublishedPostResolvesAtEachOfItsAddressesInThatCulture()`](/classes/module-content/webapi-modules-content-integrationtests/data/publishedaddresses/#m-apublishedpostresolvesateachofitsaddressesinthatculture)
 
-**Source:** [ContentEvents.cs, line 160](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L160) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 168](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L168) · [class source](#source-code)
 
 <a id="m-publicpath"></a>
 
@@ -304,7 +305,7 @@ public sealed record PostPublication(int PostId, string PublicId, int Version, s
 **Uses:** _none_  
 **Used by:** [`PublishedAddresses.APublishedPostResolvesAtEachOfItsAddressesInThatCulture()`](/classes/module-content/webapi-modules-content-integrationtests/data/publishedaddresses/#m-apublishedpostresolvesateachofitsaddressesinthatculture)
 
-**Source:** [ContentEvents.cs, line 162](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L162) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 170](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L170) · [class source](#source-code)
 
 <a id="m-publishedat"></a>
 
@@ -317,7 +318,7 @@ public sealed record PostPublication(int PostId, string PublicId, int Version, s
 **Uses:** `System.DateTimeOffset`  
 **Used by:** [`PublishedAddresses.FilingALivePostTellsItsNewCategories()`](/classes/module-content/webapi-modules-content-integrationtests/data/publishedaddresses/#m-filingaliveposttellsitsnewcategories)
 
-**Source:** [ContentEvents.cs, line 164](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L164) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 172](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L172) · [class source](#source-code)
 
 <a id="m-redirectsfrom"></a>
 
@@ -330,7 +331,7 @@ public sealed record PostPublication(int PostId, string PublicId, int Version, s
 **Uses:** [`PostAddressRef`](/classes/module-content/content-contracts/root/postaddressref/)  
 **Used by:** [`PublishedAddresses.ADraftSlugChangesNothingPublicUntilItIsPublishedThenTheOldAddressRedirects()`](/classes/module-content/webapi-modules-content-integrationtests/data/publishedaddresses/#m-adraftslugchangesnothingpublicuntilitispublishedthentheoldaddressredirects), [`PublishedAddresses.ALiveAddressWinsOverAnEarlierPostsRedirectFromIt()`](/classes/module-content/webapi-modules-content-integrationtests/data/publishedaddresses/#m-aliveaddresswinsoveranearlierpostsredirectfromit), [`PublishedAddresses.APublishedPostResolvesAtEachOfItsAddressesInThatCulture()`](/classes/module-content/webapi-modules-content-integrationtests/data/publishedaddresses/#m-apublishedpostresolvesateachofitsaddressesinthatculture)
 
-**Source:** [ContentEvents.cs, line 163](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L163) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 171](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L171) · [class source](#source-code)
 
 <a id="m-title"></a>
 
@@ -343,7 +344,7 @@ public sealed record PostPublication(int PostId, string PublicId, int Version, s
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentEvents.cs, line 160](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L160) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 168](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L168) · [class source](#source-code)
 
 <a id="m-unitid"></a>
 
@@ -356,7 +357,7 @@ public sealed record PostPublication(int PostId, string PublicId, int Version, s
 **Uses:** `System.Guid`  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentEvents.cs, line 161](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L161) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 169](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L169) · [class source](#source-code)
 
 <a id="m-unitpath"></a>
 
@@ -369,7 +370,7 @@ public sealed record PostPublication(int PostId, string PublicId, int Version, s
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentEvents.cs, line 161](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L161) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 169](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L169) · [class source](#source-code)
 
 <a id="m-updatedat"></a>
 
@@ -382,7 +383,7 @@ public sealed record PostPublication(int PostId, string PublicId, int Version, s
 **Uses:** `System.DateTimeOffset`  
 **Used by:** [`PublishedAddresses.FilingALivePostTellsItsNewCategories()`](/classes/module-content/webapi-modules-content-integrationtests/data/publishedaddresses/#m-filingaliveposttellsitsnewcategories)
 
-**Source:** [ContentEvents.cs, line 164](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L164) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 172](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L172) · [class source](#source-code)
 
 <a id="m-urlprefix"></a>
 
@@ -395,7 +396,7 @@ public sealed record PostPublication(int PostId, string PublicId, int Version, s
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentEvents.cs, line 162](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L162) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 170](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L170) · [class source](#source-code)
 
 <a id="m-version"></a>
 
@@ -408,7 +409,7 @@ public sealed record PostPublication(int PostId, string PublicId, int Version, s
 **Uses:** _none_  
 **Used by:** [`PublishedAddresses.Published()`](/classes/module-content/webapi-modules-content-integrationtests/data/publishedaddresses/#m-published), [`PublishedAddresses.Updated()`](/classes/module-content/webapi-modules-content-integrationtests/data/publishedaddresses/#m-updated)
 
-**Source:** [ContentEvents.cs, line 160](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L160) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 168](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L168) · [class source](#source-code)
 
 <a id="m-writerids"></a>
 
@@ -421,5 +422,5 @@ public sealed record PostPublication(int PostId, string PublicId, int Version, s
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentEvents.cs, line 163](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L163) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 171](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L171) · [class source](#source-code)
 

@@ -27,6 +27,7 @@ Whether a user may answer a task **now**. A module asks it with the caller from 
 ## Used by
 
 - [`DecisionAccessTests`](/classes/platform/webapi-tests/decisions/decisionaccesstests/)
+- [`DecisionService`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/decisionservice/)
 - [`MyWorkLive`](/classes/platform/webapi-modules-core-mywork/root/myworklive/)
 - [`MyWorkQuery`](/classes/platform/webapi-modules-core-mywork/root/myworkquery/)
 
@@ -115,7 +116,7 @@ public static class DecisionAccess
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`DecisionAccess.HoldsShiftRole(IEnumerable<AccessGrant>, string, string, string, DateTimeOffset)`](/classes/platform/webapi-contracts/decisions/decisionaccess/#m-holdsshiftrole-ienumerable-accessgrant-string-string-string-datetimeoffset), [`DecisionAssignee.IsValid`](/classes/platform/webapi-contracts/decisions/decisionassignee/#m-isvalid), [`DecisionAssignee.Permission`](/classes/platform/webapi-contracts/decisions/decisionassignee/#m-permission), [`DecisionAssignee.UnitId`](/classes/platform/webapi-contracts/decisions/decisionassignee/#m-unitid), [`DecisionAssignee.UserId`](/classes/platform/webapi-contracts/decisions/decisionassignee/#m-userid), [`DecisionAssignee`](/classes/platform/webapi-contracts/decisions/decisionassignee/), [`IGrantStore.ListAsync(string, string, CancellationToken)`](/classes/platform/webapi-contracts/security/igrantstore/#m-listasync-string-string-cancellationtoken), [`IGrantStore`](/classes/platform/webapi-contracts/security/igrantstore/), `System.DateTimeOffset`, `System.StringComparison`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
-**Used by:** [`DecisionAccessTests.MayAsync(DecisionAssignee, string, params AccessGrant[])`](/classes/platform/webapi-tests/decisions/decisionaccesstests/#m-mayasync-decisionassignee-string-params-accessgrant)
+**Used by:** [`DecisionAccessTests.MayAsync(DecisionAssignee, string, params AccessGrant[])`](/classes/platform/webapi-tests/decisions/decisionaccesstests/#m-mayasync-decisionassignee-string-params-accessgrant), [`DecisionService.MayAnswerAsync(DecisionTaskRow, string, CancellationToken)`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/decisionservice/#m-mayanswerasync-decisiontaskrow-string-cancellationtoken)
 
 **Source:** [DecisionTasks.cs, lines 172–178](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Decisions/DecisionTasks.cs#L172-L178) · [class source](#source-code)
 

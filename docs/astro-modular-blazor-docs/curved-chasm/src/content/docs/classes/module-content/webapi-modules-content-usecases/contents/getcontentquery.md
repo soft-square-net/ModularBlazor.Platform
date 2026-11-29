@@ -10,7 +10,7 @@ description: "One content with its revisions, history and the caller's actions."
 `record GetContentQuery`
 
 **Implements:** `Mediator.IQuery<TResponse>`, `System.IEquatable<T>`  
-**Source:** [src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L35)
+**Source:** [src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L37)
 
 ## Purpose
 
@@ -29,7 +29,7 @@ One content with its revisions, history and the caller's actions.
 ## Source code
 
 <details>
-<summary>Show the source code — <code>ContentQueries.cs</code>, line 35 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L35">GitHub</a></summary>
+<summary>Show the source code — <code>ContentQueries.cs</code>, line 37 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L37">GitHub</a></summary>
 
 ````csharp
 public sealed record GetContentQuery(Guid Id) : IQuery<Result<ContentDetail>>;
@@ -57,7 +57,7 @@ public sealed record GetContentQuery(Guid Id) : IQuery<Result<ContentDetail>>;
 **Uses:** `System.Guid`  
 **Used by:** [`Get.Map(IEndpointRouteBuilder)`](/classes/module-content/webapi-modules-content-web/contents/get/#m-map-iendpointroutebuilder)
 
-**Source:** [ContentQueries.cs, line 35](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L35) · [class source](#source-code)
+**Source:** [ContentQueries.cs, line 37](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L37) · [class source](#source-code)
 
 ## Properties
 
@@ -72,5 +72,5 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `System.Guid`  
 **Used by:** [`GetContentHandler.Handle(GetContentQuery, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/getcontenthandler/#m-handle-getcontentquery-cancellationtoken)
 
-**Source:** [ContentQueries.cs, line 35](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L35) · [class source](#source-code)
+**Source:** [ContentQueries.cs, line 37](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L37) · [class source](#source-code)
 

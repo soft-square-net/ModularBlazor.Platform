@@ -10,7 +10,7 @@ description: "Scheduled Posts whose publish time has come (at most 100 per run).
 `class DueScheduledSpec`
 
 **Inherits:** `Ardalis.Specification.Specification<T>`  
-**Source:** [src/WebApi.Modules.Content.Core/PostAggregate/Specifications/DueScheduledSpec.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/PostAggregate/Specifications/DueScheduledSpec.cs#L4-L7)
+**Source:** [src/WebApi.Modules.Content.Core/PostAggregate/Specifications/DueScheduledSpec.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/PostAggregate/Specifications/DueScheduledSpec.cs#L4-L10)
 
 ## Purpose
 
@@ -24,17 +24,22 @@ Scheduled Posts whose publish time has come (at most 100 per run).
 
 ## Used by
 
+- [`ContentClockTicks`](/classes/module-content/webapi-modules-content-integrationtests/data/contentclockticks/)
+- [`MigrationHarness`](/classes/module-content/webapi-modules-content-migrationtests/root/migrationharness/)
 - [`PublishDuePostsHandler`](/classes/module-content/webapi-modules-content-usecases/posts-publishdue/publishduepostshandler/)
 
 ## Source code
 
 <details>
-<summary>Show the source code — <code>DueScheduledSpec.cs</code>, lines 4–7 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/PostAggregate/Specifications/DueScheduledSpec.cs#L4-L7">GitHub</a></summary>
+<summary>Show the source code — <code>DueScheduledSpec.cs</code>, lines 4–10 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/PostAggregate/Specifications/DueScheduledSpec.cs#L4-L10">GitHub</a></summary>
 
 ````csharp
 public sealed class DueScheduledSpec : Specification<Post>
 {
-    public DueScheduledSpec(DateTimeOffset now) => Query.Where(a => a.State == PostState.Scheduled && a.ScheduledFor <= now).Include(a => a.ContentLinks).Take(100);
+    public DueScheduledSpec(DateTimeOffset now) => Query
+        // A schedule a killed run left is never due on its own: it must not take a place among the hundred.
+        .Where(a => a.State == PostState.Scheduled && a.ScheduledFor <= now && !(a.ScheduledByRun && a.RunKilledAt != null))
+        .Include(a => a.ContentLinks).Take(100);
 }
 ````
 
@@ -56,8 +61,8 @@ public sealed class DueScheduledSpec : Specification<Post>
 
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
-**Uses:** [`Post.ContentLinks`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-contentlinks), [`Post.ScheduledFor`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-scheduledfor), [`Post.State`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-state), [`PostState.Scheduled`](/classes/module-content/webapi-modules-content-core/postaggregate/poststate/#m-scheduled), [`PostState`](/classes/module-content/webapi-modules-content-core/postaggregate/poststate/), `Ardalis.Specification.Specification<T>`, `Ardalis.Specification.SpecificationBuilderExtensions`, `System.DateTimeOffset`  
-**Used by:** [`PublishDuePostsHandler.Handle(PublishDuePostsCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts-publishdue/publishduepostshandler/#m-handle-publishduepostscommand-cancellationtoken)
+**Uses:** [`Post.ContentLinks`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-contentlinks), [`Post.RunKilledAt`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-runkilledat), [`Post.ScheduledByRun`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-scheduledbyrun), [`Post.ScheduledFor`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-scheduledfor), [`Post.State`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-state), [`PostState.Scheduled`](/classes/module-content/webapi-modules-content-core/postaggregate/poststate/#m-scheduled), [`PostState`](/classes/module-content/webapi-modules-content-core/postaggregate/poststate/), `Ardalis.Specification.Specification<T>`, `Ardalis.Specification.SpecificationBuilderExtensions`, `System.DateTimeOffset`  
+**Used by:** [`ContentClockTicks.ATickAndPublishDueLeaveTheScheduleOfAKilledRunAlone()`](/classes/module-content/webapi-modules-content-integrationtests/data/contentclockticks/#m-atickandpublishdueleavethescheduleofakilledrunalone), [`MigrationHarness.WorkflowAsync(string)`](/classes/module-content/webapi-modules-content-migrationtests/root/migrationharness/#m-workflowasync-string), [`PublishDuePostsHandler.Handle(PublishDuePostsCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts-publishdue/publishduepostshandler/#m-handle-publishduepostscommand-cancellationtoken)
 
-**Source:** [DueScheduledSpec.cs, line 6](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/PostAggregate/Specifications/DueScheduledSpec.cs#L6) · [class source](#source-code)
+**Source:** [DueScheduledSpec.cs, lines 6–9](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/PostAggregate/Specifications/DueScheduledSpec.cs#L6-L9) · [class source](#source-code)
 

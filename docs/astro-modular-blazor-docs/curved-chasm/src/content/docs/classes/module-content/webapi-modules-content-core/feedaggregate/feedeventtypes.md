@@ -9,7 +9,7 @@ description: "The kinds of FeedEvent."
 
 `class FeedEventTypes`
 
-**Source:** [src/WebApi.Modules.Content.Core/FeedAggregate/FeedEvent.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/FeedAggregate/FeedEvent.cs#L4-L32)
+**Source:** [src/WebApi.Modules.Content.Core/FeedAggregate/FeedEvent.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/FeedAggregate/FeedEvent.cs#L4-L37)
 
 ## Purpose
 
@@ -36,7 +36,7 @@ _No other code units._
 ## Source code
 
 <details>
-<summary>Show the source code — <code>FeedEvent.cs</code>, lines 4–32 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/FeedAggregate/FeedEvent.cs#L4-L32">GitHub</a></summary>
+<summary>Show the source code — <code>FeedEvent.cs</code>, lines 4–37 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/FeedAggregate/FeedEvent.cs#L4-L37">GitHub</a></summary>
 
 ````csharp
 public static class FeedEventTypes
@@ -49,6 +49,11 @@ public static class FeedEventTypes
     public const string ContentStateChanged = "content.state-changed";
     /// <summary>A content got another section or assignee; <see cref="FeedEvent.Detail"/> is "section/assignee".</summary>
     public const string ContentAssigned = "content.assigned";
+    /// <summary>
+    /// A content was locked or unlocked for a workflow run; <see cref="FeedEvent.Detail"/> says which, and why. Refreshing a
+    /// lock raises nothing.
+    /// </summary>
+    public const string ContentLockChanged = "content.lock-changed";
     /// <summary>A content left the library (posts that use it keep it).</summary>
     public const string ContentArchived = "content.archived";
     /// <summary>A content was removed for good (nothing referenced it).</summary>
@@ -83,6 +88,7 @@ public static class FeedEventTypes
 | [`ContentCreated`](#m-contentcreated) | constant | public static | A content was made (in the library, by a post's edit, or by the migration of a post). |
 | [`ContentDeleted`](#m-contentdeleted) | constant | public static | A content was removed for good (nothing referenced it). |
 | [`ContentDetached`](#m-contentdetached) | constant | public static | A post no longer uses a content. |
+| [`ContentLockChanged`](#m-contentlockchanged) | constant | public static | A content was locked or unlocked for a workflow run; `FeedEvent.Detail` says which, and why. |
 | [`ContentStateChanged`](#m-contentstatechanged) | constant | public static | A content moved to another stage (`FeedEvent.Stage`); `FeedEvent.Detail` is the action and its note. |
 | [`PostChanged`](#m-postchanged) | constant | public static | A post's own values (title, root values), the order of its contents or its slugs changed. |
 | [`PostStateChanged`](#m-poststatechanged) | constant | public static | A post moved to another workflow state ([`FeedEvent.PostState`](/classes/module-content/webapi-modules-content-core/feedaggregate/feedevent/#m-poststate)). |
@@ -101,7 +107,7 @@ public static class FeedEventTypes
 **Uses:** _none_  
 **Used by:** [`ContentItem.Archive(string, DateTimeOffset)`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-archive-string-datetimeoffset)
 
-**Source:** [FeedEvent.cs, line 15](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/FeedAggregate/FeedEvent.cs#L15) · [class source](#source-code)
+**Source:** [FeedEvent.cs, line 20](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/FeedAggregate/FeedEvent.cs#L20) · [class source](#source-code)
 
 <a id="m-contentassigned"></a>
 
@@ -127,7 +133,7 @@ public static class FeedEventTypes
 **Uses:** _none_  
 **Used by:** [`LivePostPublisherTests.ARowWithBothIdsGoesToItsPostOnly()`](/classes/module-content/webapi-modules-content-unittests/live/livepostpublishertests/#m-arowwithbothidsgoestoitspostonly), [`Post.SetContents(IReadOnlyList<ContentRef>)`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-setcontents-ireadonlylist-contentref), [`PostWithContents.AttachingAndDetachingRaiseFeedEvents()`](/classes/module-content/webapi-modules-content-unittests/core-contentaggregate/postwithcontents/#m-attachinganddetachingraisefeedevents)
 
-**Source:** [FeedEvent.cs, line 19](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/FeedAggregate/FeedEvent.cs#L19) · [class source](#source-code)
+**Source:** [FeedEvent.cs, line 24](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/FeedAggregate/FeedEvent.cs#L24) · [class source](#source-code)
 
 <a id="m-contentchanged"></a>
 
@@ -166,7 +172,7 @@ public static class FeedEventTypes
 **Uses:** _none_  
 **Used by:** [`ContentItem.Delete(string, DateTimeOffset)`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-delete-string-datetimeoffset)
 
-**Source:** [FeedEvent.cs, line 17](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/FeedAggregate/FeedEvent.cs#L17) · [class source](#source-code)
+**Source:** [FeedEvent.cs, line 22](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/FeedAggregate/FeedEvent.cs#L22) · [class source](#source-code)
 
 <a id="m-contentdetached"></a>
 
@@ -179,7 +185,20 @@ public static class FeedEventTypes
 **Uses:** _none_  
 **Used by:** [`Post.SetContents(IReadOnlyList<ContentRef>)`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-setcontents-ireadonlylist-contentref), [`PostWithContents.AttachingAndDetachingRaiseFeedEvents()`](/classes/module-content/webapi-modules-content-unittests/core-contentaggregate/postwithcontents/#m-attachinganddetachingraisefeedevents)
 
-**Source:** [FeedEvent.cs, line 21](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/FeedAggregate/FeedEvent.cs#L21) · [class source](#source-code)
+**Source:** [FeedEvent.cs, line 26](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/FeedAggregate/FeedEvent.cs#L26) · [class source](#source-code)
+
+<a id="m-contentlockchanged"></a>
+
+### `ContentLockChanged`
+
+**constant** · `public const string ContentLockChanged = "content.lock-changed"`
+
+**Purpose.** A content was locked or unlocked for a workflow run; [`FeedEvent.Detail`](/classes/module-content/webapi-modules-content-core/feedaggregate/feedevent/#m-detail) says which, and why. Refreshing a lock raises nothing.
+
+**Uses:** _none_  
+**Used by:** [`ContentItem.ReleaseLock(string, string, DateTimeOffset)`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-releaselock-string-string-datetimeoffset), [`ContentItem.TakeLock(string, string, DateTimeOffset, TimeSpan)`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-takelock-string-string-datetimeoffset-timespan)
+
+**Source:** [FeedEvent.cs, line 18](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/FeedAggregate/FeedEvent.cs#L18) · [class source](#source-code)
 
 <a id="m-contentstatechanged"></a>
 
@@ -205,7 +224,7 @@ public static class FeedEventTypes
 **Uses:** _none_  
 **Used by:** [`LiveNudges.APostEditNudgesThePostAfterTheSave()`](/classes/module-content/webapi-modules-content-integrationtests/data/livenudges/#m-aposteditnudgesthepostafterthesave), [`LivePostPublisherTests.AFailedPublishIsSwallowedAndTheOthersAreStillSent()`](/classes/module-content/webapi-modules-content-unittests/live/livepostpublishertests/#m-afailedpublishisswallowedandtheothersarestillsent), [`LivePostPublisherTests.APostRowNudgesItsPostWithoutASequence()`](/classes/module-content/webapi-modules-content-unittests/live/livepostpublishertests/#m-apostrownudgesitspostwithoutasequence), [`LivePostPublisherTests.WithoutALiveNotifierNothingIsSent()`](/classes/module-content/webapi-modules-content-unittests/live/livepostpublishertests/#m-withoutalivenotifiernothingissent), [`Post.ChangeMetadata(string, string, DateTimeOffset, Action, string)`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-changemetadata-string-string-datetimeoffset-action-string), [`Post.Edit(PostEditor, string, DateTimeOffset, TimeSpan, PostChange)`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-edit-posteditor-string-datetimeoffset-timespan-postchange), [`Post.Unpublish(string, string, string, DateTimeOffset)`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-unpublish-string-string-string-datetimeoffset), [`PostWithContents.AttachingAndDetachingRaiseFeedEvents()`](/classes/module-content/webapi-modules-content-unittests/core-contentaggregate/postwithcontents/#m-attachinganddetachingraisefeedevents), [`SharedContentsStore.KnowsWhetherAContentIsUsedAndWhoOwnsASlug()`](/classes/module-content/webapi-modules-content-integrationtests/data/sharedcontentsstore/#m-knowswhetheracontentisusedandwhoownsaslug)
 
-**Source:** [FeedEvent.cs, line 23](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/FeedAggregate/FeedEvent.cs#L23) · [class source](#source-code)
+**Source:** [FeedEvent.cs, line 28](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/FeedAggregate/FeedEvent.cs#L28) · [class source](#source-code)
 
 <a id="m-poststatechanged"></a>
 
@@ -218,7 +237,7 @@ public static class FeedEventTypes
 **Uses:** _none_  
 **Used by:** [`Post.Change(string, string, DateTimeOffset, Action, string)`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-change-string-string-datetimeoffset-action-string), [`PostWithContents.AttachingAndDetachingRaiseFeedEvents()`](/classes/module-content/webapi-modules-content-unittests/core-contentaggregate/postwithcontents/#m-attachinganddetachingraisefeedevents)
 
-**Source:** [FeedEvent.cs, line 25](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/FeedAggregate/FeedEvent.cs#L25) · [class source](#source-code)
+**Source:** [FeedEvent.cs, line 30](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/FeedAggregate/FeedEvent.cs#L30) · [class source](#source-code)
 
 <a id="m-validationfailed"></a>
 
@@ -231,5 +250,5 @@ public static class FeedEventTypes
 **Uses:** _none_  
 **Used by:** [`ContentValidation.FailAsync(ContentValidationFailed, int?, string, string, string, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/validation/contentvalidation/#m-failasync-contentvalidationfailed-int-string-string-string-cancellationtoken), [`ValidationAndEvents.AnActionIntoReviewIsCheckedAndRefusedWithItsProblems()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-anactionintoreviewischeckedandrefusedwithitsproblems), [`ValidationAndEvents.DynamicFieldsDownIs503AndNothingMoves()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-dynamicfieldsdownis503andnothingmoves), [`ValidationAndEvents.EveryFeedTypeIsMappedOntoTheOutbox()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-everyfeedtypeismappedontotheoutbox)
 
-**Source:** [FeedEvent.cs, line 31](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/FeedAggregate/FeedEvent.cs#L31) · [class source](#source-code)
+**Source:** [FeedEvent.cs, line 36](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/FeedAggregate/FeedEvent.cs#L36) · [class source](#source-code)
 

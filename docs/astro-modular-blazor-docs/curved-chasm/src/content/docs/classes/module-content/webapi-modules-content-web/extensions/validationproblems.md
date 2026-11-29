@@ -24,6 +24,7 @@ The responses of a step that DynamicFields checks first ([`ResultExtensions.Prob
 - [`Act`](/classes/module-content/webapi-modules-content-web/contents/act/)
 - [`Approve`](/classes/module-content/webapi-modules-content-web/posts/approve/)
 - [`Publish`](/classes/module-content/webapi-modules-content-web/posts/publish/)
+- [`RunCommand`](/classes/module-content/webapi-modules-content-web/workflow/runcommand/)
 - [`Schedule`](/classes/module-content/webapi-modules-content-web/posts/schedule/)
 
 ## Source code
@@ -62,7 +63,7 @@ public static class ValidationProblems
 **Purpose.** 422: the content is not valid (problem details with `problems`: `{ path, message, nodeId }`); 503: DynamicFields cannot answer, nothing changed.
 
 **Uses:** `Microsoft.AspNetCore.Builder.RouteHandlerBuilder`, `Microsoft.AspNetCore.Http.OpenApiRouteHandlerBuilderExtensions`, `Microsoft.AspNetCore.Http.StatusCodes`  
-**Used by:** [`Act.Map(IEndpointRouteBuilder)`](/classes/module-content/webapi-modules-content-web/contents/act/#m-map-iendpointroutebuilder), [`Approve.Map(IEndpointRouteBuilder, string)`](/classes/module-content/webapi-modules-content-web/posts/approve/#m-map-iendpointroutebuilder-string), [`Publish.Map(IEndpointRouteBuilder, string)`](/classes/module-content/webapi-modules-content-web/posts/publish/#m-map-iendpointroutebuilder-string), [`Schedule.Map(IEndpointRouteBuilder, string)`](/classes/module-content/webapi-modules-content-web/posts/schedule/#m-map-iendpointroutebuilder-string)
+**Used by:** [`Act.Map(IEndpointRouteBuilder)`](/classes/module-content/webapi-modules-content-web/contents/act/#m-map-iendpointroutebuilder), [`Approve.Map(IEndpointRouteBuilder, string)`](/classes/module-content/webapi-modules-content-web/posts/approve/#m-map-iendpointroutebuilder-string), [`Publish.Map(IEndpointRouteBuilder, string)`](/classes/module-content/webapi-modules-content-web/posts/publish/#m-map-iendpointroutebuilder-string), [`RunCommand.Map(IEndpointRouteBuilder)`](/classes/module-content/webapi-modules-content-web/workflow/runcommand/#m-map-iendpointroutebuilder), [`Schedule.Map(IEndpointRouteBuilder, string)`](/classes/module-content/webapi-modules-content-web/posts/schedule/#m-map-iendpointroutebuilder-string)
 
 **Source:** [ValidationProblems.cs, lines 14–15](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Web/Extensions/ValidationProblems.cs#L14-L15) · [class source](#source-code)
 

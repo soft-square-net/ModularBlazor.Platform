@@ -10,7 +10,7 @@ description: "sealed class ContentRevisionConfiguration in soft.square.net.WebAp
 `class ContentRevisionConfiguration`
 
 **Implements:** `Microsoft.EntityFrameworkCore.IEntityTypeConfiguration<TEntity>`  
-**Source:** [src/WebApi.Modules.Content.Infrastructure/Data/Config/SharedContentConfigurations.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/Config/SharedContentConfigurations.cs#L45-L55)
+**Source:** [src/WebApi.Modules.Content.Infrastructure/Data/Config/SharedContentConfigurations.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/Config/SharedContentConfigurations.cs#L52-L62)
 
 :::caution[Not documented yet]
 This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it serves) and `<note>` (important notes) to the source and regenerate.
@@ -29,7 +29,7 @@ _Not referenced by any documented code unit._
 ## Source code
 
 <details>
-<summary>Show the source code — <code>SharedContentConfigurations.cs</code>, lines 45–55 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/Config/SharedContentConfigurations.cs#L45-L55">GitHub</a></summary>
+<summary>Show the source code — <code>SharedContentConfigurations.cs</code>, lines 52–62 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/Config/SharedContentConfigurations.cs#L52-L62">GitHub</a></summary>
 
 ````csharp
 public sealed class ContentRevisionConfiguration : IEntityTypeConfiguration<ContentRevision>
@@ -66,5 +66,5 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentRevision.By`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentrevision/#m-by), [`ContentRevision.ContentId`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentrevision/#m-contentid), [`ContentRevision.FieldKey`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentrevision/#m-fieldkey), [`ContentRevision.Node`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentrevision/#m-node), [`ContentRevision.Revision`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentrevision/#m-revision), [`ContentRevision`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentrevision/), [`DataSchemaConstants.UserIdLength`](/classes/module-content/webapi-modules-content-infrastructure/data-config/dataschemaconstants/#m-useridlength), [`DataSchemaConstants`](/classes/module-content/webapi-modules-content-infrastructure/data-config/dataschemaconstants/), `Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder<TEntity>`, `Microsoft.EntityFrameworkCore.Metadata.Builders.IndexBuilder<T>`, `Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder<TProperty>`, `Microsoft.EntityFrameworkCore.RelationalEntityTypeBuilderExtensions`  
 **Used by:** _no references in the documented code_
 
-**Source:** [SharedContentConfigurations.cs, lines 47–54](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/Config/SharedContentConfigurations.cs#L47-L54) · [class source](#source-code)
+**Source:** [SharedContentConfigurations.cs, lines 54–61](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/Config/SharedContentConfigurations.cs#L54-L61) · [class source](#source-code)
 

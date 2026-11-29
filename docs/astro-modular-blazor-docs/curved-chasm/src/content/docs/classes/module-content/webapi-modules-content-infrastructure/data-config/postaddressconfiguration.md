@@ -10,7 +10,7 @@ description: "A post's public addresses, the live and the earlier ones."
 `class PostAddressConfiguration`
 
 **Implements:** `Microsoft.EntityFrameworkCore.IEntityTypeConfiguration<TEntity>`  
-**Source:** [src/WebApi.Modules.Content.Infrastructure/Data/Config/PostConfiguration.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/Config/PostConfiguration.cs#L74-L86)
+**Source:** [src/WebApi.Modules.Content.Infrastructure/Data/Config/PostConfiguration.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/Config/PostConfiguration.cs#L78-L90)
 
 ## Purpose
 
@@ -30,7 +30,7 @@ _Not referenced by any documented code unit._
 ## Source code
 
 <details>
-<summary>Show the source code — <code>PostConfiguration.cs</code>, lines 74–86 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/Config/PostConfiguration.cs#L74-L86">GitHub</a></summary>
+<summary>Show the source code — <code>PostConfiguration.cs</code>, lines 78–90 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/Config/PostConfiguration.cs#L78-L90">GitHub</a></summary>
 
 ````csharp
 public sealed class PostAddressConfiguration : IEntityTypeConfiguration<PostAddress>
@@ -69,5 +69,5 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`PostAddress.Culture`](/classes/module-content/webapi-modules-content-core/postaggregate/postaddress/#m-culture), [`PostAddress.Path`](/classes/module-content/webapi-modules-content-core/postaggregate/postaddress/#m-path), [`PostAddress.PostId`](/classes/module-content/webapi-modules-content-core/postaggregate/postaddress/#m-postid), [`PostAddress.Prefix`](/classes/module-content/webapi-modules-content-core/postaggregate/postaddress/#m-prefix), [`PostAddress.Slug`](/classes/module-content/webapi-modules-content-core/postaggregate/postaddress/#m-slug), [`PostAddress`](/classes/module-content/webapi-modules-content-core/postaggregate/postaddress/), [`PostSlug.MaxLength`](/classes/module-content/webapi-modules-content-core/postaggregate/postslug/#m-maxlength), [`PostSlug`](/classes/module-content/webapi-modules-content-core/postaggregate/postslug/), [`UrlPrefixes.MaxLength`](/classes/module-content/webapi-modules-content-core/postaggregate/urlprefixes/#m-maxlength), [`UrlPrefixes`](/classes/module-content/webapi-modules-content-core/postaggregate/urlprefixes/), `Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder<TEntity>`, `Microsoft.EntityFrameworkCore.Metadata.Builders.IndexBuilder<T>`, `Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder<TProperty>`, `Microsoft.EntityFrameworkCore.RelationalEntityTypeBuilderExtensions`  
 **Used by:** _no references in the documented code_
 
-**Source:** [PostConfiguration.cs, lines 76–85](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/Config/PostConfiguration.cs#L76-L85) · [class source](#source-code)
+**Source:** [PostConfiguration.cs, lines 80–89](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/Config/PostConfiguration.cs#L80-L89) · [class source](#source-code)
 

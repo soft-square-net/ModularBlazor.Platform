@@ -10,7 +10,7 @@ description: "The idempotency keys posts were created with: one per key hash in 
 `class PostCreateKeyConfiguration`
 
 **Implements:** `Microsoft.EntityFrameworkCore.IEntityTypeConfiguration<TEntity>`  
-**Source:** [src/WebApi.Modules.Content.Infrastructure/Data/Config/PostConfiguration.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/Config/PostConfiguration.cs#L89-L99)
+**Source:** [src/WebApi.Modules.Content.Infrastructure/Data/Config/PostConfiguration.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/Config/PostConfiguration.cs#L93-L103)
 
 ## Purpose
 
@@ -30,7 +30,7 @@ _Not referenced by any documented code unit._
 ## Source code
 
 <details>
-<summary>Show the source code — <code>PostConfiguration.cs</code>, lines 89–99 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/Config/PostConfiguration.cs#L89-L99">GitHub</a></summary>
+<summary>Show the source code — <code>PostConfiguration.cs</code>, lines 93–103 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/Config/PostConfiguration.cs#L93-L103">GitHub</a></summary>
 
 ````csharp
 public sealed class PostCreateKeyConfiguration : IEntityTypeConfiguration<PostCreateKey>
@@ -67,5 +67,5 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`DataSchemaConstants.UserIdLength`](/classes/module-content/webapi-modules-content-infrastructure/data-config/dataschemaconstants/#m-useridlength), [`DataSchemaConstants`](/classes/module-content/webapi-modules-content-infrastructure/data-config/dataschemaconstants/), [`PostCreateKey.HashLength`](/classes/module-content/webapi-modules-content-core/postaggregate/postcreatekey/#m-hashlength), [`PostCreateKey.KeyHash`](/classes/module-content/webapi-modules-content-core/postaggregate/postcreatekey/#m-keyhash), [`PostCreateKey.OwnerId`](/classes/module-content/webapi-modules-content-core/postaggregate/postcreatekey/#m-ownerid), [`PostCreateKey.PostId`](/classes/module-content/webapi-modules-content-core/postaggregate/postcreatekey/#m-postid), [`PostCreateKey`](/classes/module-content/webapi-modules-content-core/postaggregate/postcreatekey/), [`Post`](/classes/module-content/webapi-modules-content-core/postaggregate/post/), `Microsoft.EntityFrameworkCore.DeleteBehavior`, `Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder<TEntity>`, `Microsoft.EntityFrameworkCore.Metadata.Builders.IndexBuilder<T>`, `Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder<TProperty>`, `Microsoft.EntityFrameworkCore.Metadata.Builders.ReferenceCollectionBuilder<TPrincipalEntity, TDependentEntity>`, `Microsoft.EntityFrameworkCore.Metadata.Builders.ReferenceNavigationBuilder<TEntity, TRelatedEntity>`, `Microsoft.EntityFrameworkCore.RelationalEntityTypeBuilderExtensions`  
 **Used by:** _no references in the documented code_
 
-**Source:** [PostConfiguration.cs, lines 91–98](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/Config/PostConfiguration.cs#L91-L98) · [class source](#source-code)
+**Source:** [PostConfiguration.cs, lines 95–102](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/Config/PostConfiguration.cs#L95-L102) · [class source](#source-code)
 

@@ -38,6 +38,12 @@ public sealed class RepoConfig
     /// <summary>Glob patterns (relative to <see cref="Root"/>) of the .csproj files to document.</summary>
     public List<string> Include { get; set; } = [];
     public List<string> Exclude { get; set; } = [];
+
+    /// <summary>
+    /// MSBuild global properties for loading the projects; <c>{platform}</c> in a value is the Platform repo root
+    /// (for example <c>"PlatformRoot": "{platform}/"</c> for projects that build against a Platform checkout).
+    /// </summary>
+    public Dictionary<string, string> Properties { get; set; } = [];
 }
 
 // ---------- Index: what other runs need to link to and from a repository (committed) ----------

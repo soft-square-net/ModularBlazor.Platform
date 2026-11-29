@@ -10,7 +10,7 @@ description: "One entry of a content's audit trail."
 `record ContentHistoryDto`
 
 **Implements:** `System.IEquatable<T>`  
-**Source:** [src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L36)
+**Source:** [src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L39)
 
 ## Purpose
 
@@ -28,7 +28,7 @@ One entry of a content's audit trail.
 ## Source code
 
 <details>
-<summary>Show the source code — <code>ContentDtos.cs</code>, line 36 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L36">GitHub</a></summary>
+<summary>Show the source code — <code>ContentDtos.cs</code>, line 39 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L39">GitHub</a></summary>
 
 ````csharp
 public sealed record ContentHistoryDto(DateTimeOffset At, string Actor, string Action, string Stage, string? Detail);
@@ -60,7 +60,7 @@ public sealed record ContentHistoryDto(DateTimeOffset At, string Actor, string A
 **Uses:** `System.DateTimeOffset`  
 **Used by:** [`ContentDetails.GetAsync(Guid, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/contentdetails/#m-getasync-guid-cancellationtoken)
 
-**Source:** [ContentDtos.cs, line 36](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L36) · [class source](#source-code)
+**Source:** [ContentDtos.cs, line 39](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L39) · [class source](#source-code)
 
 ## Properties
 
@@ -75,7 +75,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentDtos.cs, line 36](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L36) · [class source](#source-code)
+**Source:** [ContentDtos.cs, line 39](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L39) · [class source](#source-code)
 
 <a id="m-actor"></a>
 
@@ -88,7 +88,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentDtos.cs, line 36](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L36) · [class source](#source-code)
+**Source:** [ContentDtos.cs, line 39](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L39) · [class source](#source-code)
 
 <a id="m-at"></a>
 
@@ -101,7 +101,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `System.DateTimeOffset`  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentDtos.cs, line 36](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L36) · [class source](#source-code)
+**Source:** [ContentDtos.cs, line 39](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L39) · [class source](#source-code)
 
 <a id="m-detail"></a>
 
@@ -114,7 +114,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentDtos.cs, line 36](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L36) · [class source](#source-code)
+**Source:** [ContentDtos.cs, line 39](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L39) · [class source](#source-code)
 
 <a id="m-stage"></a>
 
@@ -127,5 +127,5 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentDtos.cs, line 36](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L36) · [class source](#source-code)
+**Source:** [ContentDtos.cs, line 39](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L39) · [class source](#source-code)
 

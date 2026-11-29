@@ -10,7 +10,7 @@ description: "sealed class EditContentHandler in soft.square.net.WebApi.Modules.
 `class EditContentHandler`
 
 **Implements:** `Mediator.ICommandHandler<TCommand, TResponse>`  
-**Source:** [src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L86-L98)
+**Source:** [src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L87-L99)
 
 :::caution[Not documented yet]
 This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it serves) and `<note>` (important notes) to the source and regenerate.
@@ -34,7 +34,7 @@ _Not referenced by any documented code unit._
 ## Source code
 
 <details>
-<summary>Show the source code — <code>ContentCommands.cs</code>, lines 86–98 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L86-L98">GitHub</a></summary>
+<summary>Show the source code — <code>ContentCommands.cs</code>, lines 87–99 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L87-L99">GitHub</a></summary>
 
 ````csharp
 public sealed class EditContentHandler(ContentChanges changes, ContentAccess access, ContentPipelines pipelines)
@@ -74,7 +74,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentAccess`](/classes/module-content/webapi-modules-content-usecases/contents/contentaccess/), [`ContentChanges`](/classes/module-content/webapi-modules-content-usecases/contents/contentchanges/), [`ContentPipelines`](/classes/module-content/webapi-modules-content-usecases/contents/contentpipelines/)  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentCommands.cs, line 86](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L86) · [class source](#source-code)
+**Source:** [ContentCommands.cs, line 87](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L87) · [class source](#source-code)
 
 ## Methods
 
@@ -89,5 +89,5 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentAccess.Me`](/classes/module-content/webapi-modules-content-usecases/contents/contentaccess/#m-me), [`ContentAccess.Now`](/classes/module-content/webapi-modules-content-usecases/contents/contentaccess/#m-now), [`ContentAccess.RequireAsync(ContentItem, IReadOnlyList<string>, string, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/contentaccess/#m-requireasync-contentitem-ireadonlylist-string-string-cancellationtoken), [`ContentChanges.ChangeAsync(Guid, int, Func<ContentItem, Task<Result>>, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/contentchanges/#m-changeasync-guid-int-func-contentitem-task-result-cancellationtoken), [`ContentDetail`](/classes/module-content/webapi-modules-content-usecases/contents/contentdetail/), [`ContentItem.Edit(string, PostNode, PipelineStage, DateTimeOffset)`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-edit-string-postnode-pipelinestage-datetimeoffset), [`ContentPipelines.CurrentAsync(CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/contentpipelines/#m-currentasync-cancellationtoken), [`ContentPipelines.StageOf(PipelineDefinition, ContentItem)`](/classes/module-content/webapi-modules-content-usecases/contents/contentpipelines/#m-stageof-pipelinedefinition-contentitem), [`ContentPipelines`](/classes/module-content/webapi-modules-content-usecases/contents/contentpipelines/), [`EditContentCommand.Id`](/classes/module-content/webapi-modules-content-usecases/contents/editcontentcommand/#m-id), [`EditContentCommand.Values`](/classes/module-content/webapi-modules-content-usecases/contents/editcontentcommand/#m-values), [`EditContentCommand.Version`](/classes/module-content/webapi-modules-content-usecases/contents/editcontentcommand/#m-version), [`EditContentCommand`](/classes/module-content/webapi-modules-content-usecases/contents/editcontentcommand/), [`PipelineStage.Editors`](/classes/module-content/webapi-modules-content-core/pipelineaggregate/pipelinestage/#m-editors), [`PipelineStage.Key`](/classes/module-content/webapi-modules-content-core/pipelineaggregate/pipelinestage/#m-key), [`PipelineStage`](/classes/module-content/webapi-modules-content-core/pipelineaggregate/pipelinestage/), `Ardalis.Result.Result<T>`, `Ardalis.Result.Result`, `System.Threading.CancellationToken`, `System.Threading.Tasks.ValueTask<TResult>`  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentCommands.cs, lines 89–97](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L89-L97) · [class source](#source-code)
+**Source:** [ContentCommands.cs, lines 90–98](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L90-L98) · [class source](#source-code)
 

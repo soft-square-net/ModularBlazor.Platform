@@ -10,11 +10,11 @@ description: "The module's clock (a hosted service of the module's container, st
 `class ContentClock`
 
 **Inherits:** `Microsoft.Extensions.Hosting.BackgroundService`  
-**Source:** [src/WebApi.Modules.Content.Infrastructure/Clock/ContentClock.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Clock/ContentClock.cs#L61-L191)
+**Source:** [src/WebApi.Modules.Content.Infrastructure/Clock/ContentClock.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Clock/ContentClock.cs#L62-L214)
 
 ## Purpose
 
-The module's clock (a hosted service of the module's container, stopped on unload). Every [`ContentOptions.ClockInterval`](/classes/module-content/webapi-modules-content-usecases/root/contentoptions/#m-clockinterval) it does the module's timed work for every active tenant it serves, under [`IContentClockLock`](/classes/module-content/webapi-modules-content-infrastructure/clock/icontentclocklock/): it publishes due posts ([`DuePublishing`](/classes/module-content/webapi-modules-content-usecases/clock/duepublishing/)) and hands back reviews whose reviewer lost the review right ([`ReviewHandover`](/classes/module-content/webapi-modules-content-usecases/clock/reviewhandover/)). Each post is handled in a tenant scope of its own, so one that fails (a racing change, say) is logged and tried again at the next tick without holding up the others; a tenant that fails likewise.
+The module's clock (a hosted service of the module's container, stopped on unload). Every [`ContentOptions.ClockInterval`](/classes/module-content/webapi-modules-content-usecases/root/contentoptions/#m-clockinterval) it does the module's timed work for every active tenant it serves, under [`IContentClockLock`](/classes/module-content/webapi-modules-content-infrastructure/clock/icontentclocklock/): it publishes due posts ([`DuePublishing`](/classes/module-content/webapi-modules-content-usecases/clock/duepublishing/)), hands back reviews whose reviewer lost the review right ([`ReviewHandover`](/classes/module-content/webapi-modules-content-usecases/clock/reviewhandover/)), both left to the workflow for the posts of its runs, and ends expired content locks ([`LockExpiry`](/classes/module-content/webapi-modules-content-usecases/clock/lockexpiry/)). Each post is handled in a tenant scope of its own, so one that fails (a racing change, say) is logged and tried again at the next tick without holding up the others; a tenant that fails likewise.
 
 ## Uses
 
@@ -23,11 +23,12 @@ The module's clock (a hosted service of the module's container, stopped on unloa
 - [`DuePublishing`](/classes/module-content/webapi-modules-content-usecases/clock/duepublishing/)
 - [`IContentClockLock`](/classes/module-content/webapi-modules-content-infrastructure/clock/icontentclocklock/)
 - [`ITenantDirectory`](/classes/platform/webapi-contracts/tenancy/itenantdirectory/)
+- [`LockExpiry`](/classes/module-content/webapi-modules-content-usecases/clock/lockexpiry/)
 - [`ReviewerCheck`](/classes/module-content/webapi-modules-content-core/postaggregate/reviewercheck/)
 - [`ReviewHandover`](/classes/module-content/webapi-modules-content-usecases/clock/reviewhandover/)
 - [`TenantInfo`](/classes/platform/webapi-contracts/tenancy/tenantinfo/)
 - [`TenantScopeExtensions`](/classes/platform/webapi-contracts/tenancy/tenantscopeextensions/)
-- External: `Microsoft.Extensions.DependencyInjection.AsyncServiceScope`, `Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions`, `Microsoft.Extensions.Hosting.BackgroundService`, `Microsoft.Extensions.Logging.ILogger<TCategoryName>`, `Microsoft.Extensions.Logging.LoggerExtensions`, `Microsoft.Extensions.Options.IOptions<TOptions>`, `System.Collections.Concurrent.ConcurrentDictionary<TKey, TValue>`, `System.Collections.Generic.List<T>`, `System.Exception`, `System.Func<T, TResult>`, `System.Func<T1, T2, TResult>`, `System.IAsyncDisposable`, `System.IServiceProvider`, `System.Linq.Enumerable`, `System.OperationCanceledException`, `System.Threading.CancellationToken`, `System.Threading.PeriodicTimer`, `System.Threading.Tasks.Task<TResult>`, `System.Threading.Tasks.Task`, `System.TimeSpan`
+- External: `Microsoft.Extensions.DependencyInjection.AsyncServiceScope`, `Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions`, `Microsoft.Extensions.Hosting.BackgroundService`, `Microsoft.Extensions.Logging.ILogger<TCategoryName>`, `Microsoft.Extensions.Logging.LoggerExtensions`, `Microsoft.Extensions.Options.IOptions<TOptions>`, `System.Collections.Concurrent.ConcurrentDictionary<TKey, TValue>`, `System.Collections.Generic.List<T>`, `System.Exception`, `System.Func<T, TResult>`, `System.Func<T1, T2, TResult>`, `System.Guid`, `System.IAsyncDisposable`, `System.IServiceProvider`, `System.Linq.Enumerable`, `System.OperationCanceledException`, `System.Threading.CancellationToken`, `System.Threading.PeriodicTimer`, `System.Threading.Tasks.Task<TResult>`, `System.Threading.Tasks.Task`, `System.TimeSpan`
 
 ## Used by
 
@@ -38,7 +39,7 @@ The module's clock (a hosted service of the module's container, stopped on unloa
 ## Source code
 
 <details>
-<summary>Show the source code — <code>ContentClock.cs</code>, lines 61–191 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Clock/ContentClock.cs#L61-L191">GitHub</a></summary>
+<summary>Show the source code — <code>ContentClock.cs</code>, lines 62–214 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Clock/ContentClock.cs#L62-L214">GitHub</a></summary>
 
 ````csharp
 public sealed class ContentClock(
@@ -89,6 +90,7 @@ public sealed class ContentClock(
             await PublishDueAsync(tenant, ct);
             await WarnOfUnpublishableAsync(tenant, ct);
             await HandOverReviewsAsync(tenant, ct);
+            await ReleaseExpiredLocksAsync(tenant, ct);
         }
         catch (Exception e) when (e is not OperationCanceledException || !ct.IsCancellationRequested)
         {
@@ -140,6 +142,27 @@ public sealed class ContentClock(
                     }, ct);
             }, ct);
 
+    /// <summary>One batch a tick: an expired lock holds nothing back, this only ends it in the history and the feed.</summary>
+    private async Task ReleaseExpiredLocksAsync(TenantInfo tenant, CancellationToken ct)
+    {
+        IReadOnlyList<Guid> expired;
+        await using (var scope = services.CreateTenantScope(tenant))
+            expired = await scope.ServiceProvider.GetRequiredService<LockExpiry>().ExpiredAsync(ct);
+        foreach (var id in expired)
+        {
+            try
+            {
+                await using var scope = services.CreateTenantScope(tenant);
+                await scope.ServiceProvider.GetRequiredService<LockExpiry>().ReleaseAsync(id, ct);
+            }
+            catch (Exception e) when (e is not OperationCanceledException || !ct.IsCancellationRequested)
+            {
+                log.LogWarning(e, "The content clock could not end the lock of content {Content} of tenant {Tenant}; it tries again at the next tick.",
+                    id, tenant.Id);
+            }
+        }
+    }
+
     /// <summary>Reads post ids in batches by id, each read in a tenant scope of its own, and hands each batch on.</summary>
     private async Task ForBatchesAsync(TenantInfo tenant, int batchSize, Func<IServiceProvider, int, Task<IReadOnlyList<int>>> read,
         Func<IReadOnlyList<int>, Task> handle, CancellationToken ct)
@@ -186,6 +209,7 @@ public sealed class ContentClock(
 | [`ForPostAsync(TenantInfo, int, string, Func<IServiceProvider, Task>, CancellationToken)`](#m-forpostasync-tenantinfo-int-string-func-iserviceprovider-task-cancellationtoken) | method | private | _Not documented yet._ |
 | [`HandOverReviewsAsync(TenantInfo, CancellationToken)`](#m-handoverreviewsasync-tenantinfo-cancellationtoken) | method | private | _Not documented yet._ |
 | [`PublishDueAsync(TenantInfo, CancellationToken)`](#m-publishdueasync-tenantinfo-cancellationtoken) | method | private | _Not documented yet._ |
+| [`ReleaseExpiredLocksAsync(TenantInfo, CancellationToken)`](#m-releaseexpiredlocksasync-tenantinfo-cancellationtoken) | method | private | One batch a tick: an expired lock holds nothing back, this only ends it in the history and the feed. |
 | [`RunOnceAsync(CancellationToken)`](#m-runonceasync-cancellationtoken) | method | public | One tick: every active tenant the module serves. |
 | [`TickAsync(TenantInfo, CancellationToken)`](#m-tickasync-tenantinfo-cancellationtoken) | method | public | One tenant's tick, when this replica gets the tenant's lock. |
 | [`WarnOfUnpublishableAsync(TenantInfo, CancellationToken)`](#m-warnofunpublishableasync-tenantinfo-cancellationtoken) | method | private | _Not documented yet._ |
@@ -199,12 +223,12 @@ public sealed class ContentClock(
 
 **constructor** · `public ContentClock(IServiceProvider services, ITenantDirectory tenants, ContentClockTenants ready, IContentClockLock locks, IOptions<ContentOptions> options, ILogger<ContentClock> log)`
 
-**Purpose.** The module's clock (a hosted service of the module's container, stopped on unload). Every [`ContentOptions.ClockInterval`](/classes/module-content/webapi-modules-content-usecases/root/contentoptions/#m-clockinterval) it does the module's timed work for every active tenant it serves, under [`IContentClockLock`](/classes/module-content/webapi-modules-content-infrastructure/clock/icontentclocklock/): it publishes due posts ([`DuePublishing`](/classes/module-content/webapi-modules-content-usecases/clock/duepublishing/)) and hands back reviews whose reviewer lost the review right ([`ReviewHandover`](/classes/module-content/webapi-modules-content-usecases/clock/reviewhandover/)). Each post is handled in a tenant scope of its own, so one that fails (a racing change, say) is logged and tried again at the next tick without holding up the others; a tenant that fails likewise.
+**Purpose.** The module's clock (a hosted service of the module's container, stopped on unload). Every [`ContentOptions.ClockInterval`](/classes/module-content/webapi-modules-content-usecases/root/contentoptions/#m-clockinterval) it does the module's timed work for every active tenant it serves, under [`IContentClockLock`](/classes/module-content/webapi-modules-content-infrastructure/clock/icontentclocklock/): it publishes due posts ([`DuePublishing`](/classes/module-content/webapi-modules-content-usecases/clock/duepublishing/)), hands back reviews whose reviewer lost the review right ([`ReviewHandover`](/classes/module-content/webapi-modules-content-usecases/clock/reviewhandover/)), both left to the workflow for the posts of its runs, and ends expired content locks ([`LockExpiry`](/classes/module-content/webapi-modules-content-usecases/clock/lockexpiry/)). Each post is handled in a tenant scope of its own, so one that fails (a racing change, say) is logged and tried again at the next tick without holding up the others; a tenant that fails likewise.
 
 **Uses:** [`ContentClockTenants`](/classes/module-content/webapi-modules-content-infrastructure/clock/contentclocktenants/), [`ContentClock`](/classes/module-content/webapi-modules-content-infrastructure/clock/contentclock/), [`ContentOptions`](/classes/module-content/webapi-modules-content-usecases/root/contentoptions/), [`IContentClockLock`](/classes/module-content/webapi-modules-content-infrastructure/clock/icontentclocklock/), [`ITenantDirectory`](/classes/platform/webapi-contracts/tenancy/itenantdirectory/), `Microsoft.Extensions.Logging.ILogger<TCategoryName>`, `Microsoft.Extensions.Options.IOptions<TOptions>`, `System.IServiceProvider`  
 **Used by:** [`ContentClockTicks.Clock(params string[])`](/classes/module-content/webapi-modules-content-integrationtests/data/contentclockticks/#m-clock-params-string)
 
-**Source:** [ContentClock.cs, lines 61–63](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Clock/ContentClock.cs#L61-L63) · [class source](#source-code)
+**Source:** [ContentClock.cs, lines 62–64](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Clock/ContentClock.cs#L62-L64) · [class source](#source-code)
 
 ## Methods
 
@@ -219,7 +243,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentClock.RunOnceAsync(CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/clock/contentclock/#m-runonceasync-cancellationtoken), [`ContentOptions.ClockInterval`](/classes/module-content/webapi-modules-content-usecases/root/contentoptions/#m-clockinterval), `Microsoft.Extensions.Logging.LoggerExtensions`, `Microsoft.Extensions.Options.IOptions<TOptions>`, `System.Exception`, `System.OperationCanceledException`, `System.Threading.CancellationToken`, `System.Threading.PeriodicTimer`, `System.Threading.Tasks.Task`, `System.TimeSpan`  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentClock.cs, lines 68–90](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Clock/ContentClock.cs#L68-L90) · [class source](#source-code)
+**Source:** [ContentClock.cs, lines 69–91](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Clock/ContentClock.cs#L69-L91) · [class source](#source-code)
 
 <a id="m-forbatchesasync-tenantinfo-int-func-iserviceprovider-int-task-ireadonlylist-int-func-ireadonlylist-int-task-cancellationtoken"></a>
 
@@ -232,7 +256,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`TenantInfo`](/classes/platform/webapi-contracts/tenancy/tenantinfo/), [`TenantScopeExtensions.CreateTenantScope(IServiceProvider, TenantInfo)`](/classes/platform/webapi-contracts/tenancy/tenantscopeextensions/#m-createtenantscope-iserviceprovider-tenantinfo), `Microsoft.Extensions.DependencyInjection.AsyncServiceScope`, `System.Func<T, TResult>`, `System.Func<T1, T2, TResult>`, `System.IServiceProvider`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`, `System.Threading.Tasks.Task`  
 **Used by:** [`ContentClock.HandOverReviewsAsync(TenantInfo, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/clock/contentclock/#m-handoverreviewsasync-tenantinfo-cancellationtoken), [`ContentClock.PublishDueAsync(TenantInfo, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/clock/contentclock/#m-publishdueasync-tenantinfo-cancellationtoken), [`ContentClock.WarnOfUnpublishableAsync(TenantInfo, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/clock/contentclock/#m-warnofunpublishableasync-tenantinfo-cancellationtoken)
 
-**Source:** [ContentClock.cs, lines 161–176](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Clock/ContentClock.cs#L161-L176) · [class source](#source-code)
+**Source:** [ContentClock.cs, lines 184–199](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Clock/ContentClock.cs#L184-L199) · [class source](#source-code)
 
 <a id="m-forpostasync-tenantinfo-int-string-func-iserviceprovider-task-cancellationtoken"></a>
 
@@ -245,7 +269,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`TenantInfo.Id`](/classes/platform/webapi-contracts/tenancy/tenantinfo/#m-id), [`TenantInfo`](/classes/platform/webapi-contracts/tenancy/tenantinfo/), [`TenantScopeExtensions.CreateTenantScope(IServiceProvider, TenantInfo)`](/classes/platform/webapi-contracts/tenancy/tenantscopeextensions/#m-createtenantscope-iserviceprovider-tenantinfo), `Microsoft.Extensions.DependencyInjection.AsyncServiceScope`, `Microsoft.Extensions.Logging.LoggerExtensions`, `System.Exception`, `System.Func<T, TResult>`, `System.IServiceProvider`, `System.OperationCanceledException`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task`  
 **Used by:** [`ContentClock.HandOverReviewsAsync(TenantInfo, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/clock/contentclock/#m-handoverreviewsasync-tenantinfo-cancellationtoken), [`ContentClock.PublishDueAsync(TenantInfo, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/clock/contentclock/#m-publishdueasync-tenantinfo-cancellationtoken)
 
-**Source:** [ContentClock.cs, lines 178–190](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Clock/ContentClock.cs#L178-L190) · [class source](#source-code)
+**Source:** [ContentClock.cs, lines 201–213](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Clock/ContentClock.cs#L201-L213) · [class source](#source-code)
 
 <a id="m-handoverreviewsasync-tenantinfo-cancellationtoken"></a>
 
@@ -258,7 +282,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentClock.ForBatchesAsync(TenantInfo, int, Func<IServiceProvider, int, Task<IReadOnlyList<int>>>, Func<IReadOnlyList<int>, Task>, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/clock/contentclock/#m-forbatchesasync-tenantinfo-int-func-iserviceprovider-int-task-ireadonlylist-int-func-ireadonlylist-int-task-cancellationtoken), [`ContentClock.ForPostAsync(TenantInfo, int, string, Func<IServiceProvider, Task>, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/clock/contentclock/#m-forpostasync-tenantinfo-int-string-func-iserviceprovider-task-cancellationtoken), [`ReviewerCheck.HandedOver`](/classes/module-content/webapi-modules-content-core/postaggregate/reviewercheck/#m-handedover), [`ReviewerCheck`](/classes/module-content/webapi-modules-content-core/postaggregate/reviewercheck/), [`ReviewHandover.BatchSize`](/classes/module-content/webapi-modules-content-usecases/clock/reviewhandover/#m-batchsize), [`ReviewHandover.CheckAsync(int, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/clock/reviewhandover/#m-checkasync-int-cancellationtoken), [`ReviewHandover.InReviewAsync(int, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/clock/reviewhandover/#m-inreviewasync-int-cancellationtoken), [`ReviewHandover`](/classes/module-content/webapi-modules-content-usecases/clock/reviewhandover/), [`TenantInfo.Id`](/classes/platform/webapi-contracts/tenancy/tenantinfo/#m-id), [`TenantInfo`](/classes/platform/webapi-contracts/tenancy/tenantinfo/), `Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions`, `Microsoft.Extensions.Logging.LoggerExtensions`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task`  
 **Used by:** [`ContentClock.TickAsync(TenantInfo, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/clock/contentclock/#m-tickasync-tenantinfo-cancellationtoken)
 
-**Source:** [ContentClock.cs, lines 147–158](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Clock/ContentClock.cs#L147-L158) · [class source](#source-code)
+**Source:** [ContentClock.cs, lines 149–160](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Clock/ContentClock.cs#L149-L160) · [class source](#source-code)
 
 <a id="m-publishdueasync-tenantinfo-cancellationtoken"></a>
 
@@ -271,7 +295,20 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentClock.ForBatchesAsync(TenantInfo, int, Func<IServiceProvider, int, Task<IReadOnlyList<int>>>, Func<IReadOnlyList<int>, Task>, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/clock/contentclock/#m-forbatchesasync-tenantinfo-int-func-iserviceprovider-int-task-ireadonlylist-int-func-ireadonlylist-int-task-cancellationtoken), [`ContentClock.ForPostAsync(TenantInfo, int, string, Func<IServiceProvider, Task>, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/clock/contentclock/#m-forpostasync-tenantinfo-int-string-func-iserviceprovider-task-cancellationtoken), [`DuePublishing.BatchSize`](/classes/module-content/webapi-modules-content-usecases/clock/duepublishing/#m-batchsize), [`DuePublishing.DueAsync(int, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/clock/duepublishing/#m-dueasync-int-cancellationtoken), [`DuePublishing.PublishAsync(int, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/clock/duepublishing/#m-publishasync-int-cancellationtoken), [`DuePublishing`](/classes/module-content/webapi-modules-content-usecases/clock/duepublishing/), [`TenantInfo.Id`](/classes/platform/webapi-contracts/tenancy/tenantinfo/#m-id), [`TenantInfo`](/classes/platform/webapi-contracts/tenancy/tenantinfo/), `Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions`, `Microsoft.Extensions.Logging.LoggerExtensions`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task`  
 **Used by:** [`ContentClock.TickAsync(TenantInfo, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/clock/contentclock/#m-tickasync-tenantinfo-cancellationtoken)
 
-**Source:** [ContentClock.cs, lines 116–127](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Clock/ContentClock.cs#L116-L127) · [class source](#source-code)
+**Source:** [ContentClock.cs, lines 118–129](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Clock/ContentClock.cs#L118-L129) · [class source](#source-code)
+
+<a id="m-releaseexpiredlocksasync-tenantinfo-cancellationtoken"></a>
+
+### `ReleaseExpiredLocksAsync(TenantInfo, CancellationToken)`
+
+**method** · `private Task ReleaseExpiredLocksAsync(TenantInfo tenant, CancellationToken ct)`
+
+**Purpose.** One batch a tick: an expired lock holds nothing back, this only ends it in the history and the feed.
+
+**Uses:** [`LockExpiry.ExpiredAsync(CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/clock/lockexpiry/#m-expiredasync-cancellationtoken), [`LockExpiry.ReleaseAsync(Guid, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/clock/lockexpiry/#m-releaseasync-guid-cancellationtoken), [`LockExpiry`](/classes/module-content/webapi-modules-content-usecases/clock/lockexpiry/), [`TenantInfo.Id`](/classes/platform/webapi-contracts/tenancy/tenantinfo/#m-id), [`TenantInfo`](/classes/platform/webapi-contracts/tenancy/tenantinfo/), [`TenantScopeExtensions.CreateTenantScope(IServiceProvider, TenantInfo)`](/classes/platform/webapi-contracts/tenancy/tenantscopeextensions/#m-createtenantscope-iserviceprovider-tenantinfo), `Microsoft.Extensions.DependencyInjection.AsyncServiceScope`, `Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions`, `Microsoft.Extensions.Logging.LoggerExtensions`, `System.Exception`, `System.Guid`, `System.OperationCanceledException`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task`  
+**Used by:** [`ContentClock.TickAsync(TenantInfo, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/clock/contentclock/#m-tickasync-tenantinfo-cancellationtoken)
+
+**Source:** [ContentClock.cs, lines 163–181](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Clock/ContentClock.cs#L163-L181) · [class source](#source-code)
 
 <a id="m-runonceasync-cancellationtoken"></a>
 
@@ -282,9 +319,9 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** One tick: every active tenant the module serves.
 
 **Uses:** [`ContentClock.TickAsync(TenantInfo, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/clock/contentclock/#m-tickasync-tenantinfo-cancellationtoken), [`ContentClockTenants.IsReady(string)`](/classes/module-content/webapi-modules-content-infrastructure/clock/contentclocktenants/#m-isready-string), [`ITenantDirectory.All`](/classes/platform/webapi-contracts/tenancy/itenantdirectory/#m-all), [`TenantInfo.Id`](/classes/platform/webapi-contracts/tenancy/tenantinfo/#m-id), [`TenantInfo.IsActive`](/classes/platform/webapi-contracts/tenancy/tenantinfo/#m-isactive), [`TenantInfo`](/classes/platform/webapi-contracts/tenancy/tenantinfo/), `System.Linq.Enumerable`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task`  
-**Used by:** [`ContentClock.ExecuteAsync(CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/clock/contentclock/#m-executeasync-cancellationtoken), [`ContentClockTicks.ADuePostAnotherReplicaIsPublishingIsLeftToIt()`](/classes/module-content/webapi-modules-content-integrationtests/data/contentclockticks/#m-aduepostanotherreplicaispublishingislefttoit), [`ContentClockTicks.ATenantAnotherReplicaHoldsIsLeftAlone()`](/classes/module-content/webapi-modules-content-integrationtests/data/contentclockticks/#m-atenantanotherreplicaholdsisleftalone), [`ContentClockTicks.ATenantThatIsNotMigratedYetIsNotRead()`](/classes/module-content/webapi-modules-content-integrationtests/data/contentclockticks/#m-atenantthatisnotmigratedyetisnotread), [`ContentClockTicks.ATickHandsTheReviewBackEvenWhenAnotherTenantFails()`](/classes/module-content/webapi-modules-content-integrationtests/data/contentclockticks/#m-atickhandsthereviewbackevenwhenanothertenantfails), [`ContentClockTicks.ATickPublishesDuePostsAndWarnsOnceOfThoseItCannot()`](/classes/module-content/webapi-modules-content-integrationtests/data/contentclockticks/#m-atickpublishesduepostsandwarnsonceofthoseitcannot)
+**Used by:** [`ContentClock.ExecuteAsync(CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/clock/contentclock/#m-executeasync-cancellationtoken), [`ContentClockTicks.ADuePostAnotherReplicaIsPublishingIsLeftToIt()`](/classes/module-content/webapi-modules-content-integrationtests/data/contentclockticks/#m-aduepostanotherreplicaispublishingislefttoit), [`ContentClockTicks.ATenantAnotherReplicaHoldsIsLeftAlone()`](/classes/module-content/webapi-modules-content-integrationtests/data/contentclockticks/#m-atenantanotherreplicaholdsisleftalone), [`ContentClockTicks.ATenantThatIsNotMigratedYetIsNotRead()`](/classes/module-content/webapi-modules-content-integrationtests/data/contentclockticks/#m-atenantthatisnotmigratedyetisnotread), [`ContentClockTicks.ATickAndPublishDueLeaveTheScheduleOfAKilledRunAlone()`](/classes/module-content/webapi-modules-content-integrationtests/data/contentclockticks/#m-atickandpublishdueleavethescheduleofakilledrunalone), [`ContentClockTicks.ATickHandsTheReviewBackEvenWhenAnotherTenantFails()`](/classes/module-content/webapi-modules-content-integrationtests/data/contentclockticks/#m-atickhandsthereviewbackevenwhenanothertenantfails), [`ContentClockTicks.ATickPublishesDuePostsAndWarnsOnceOfThoseItCannot()`](/classes/module-content/webapi-modules-content-integrationtests/data/contentclockticks/#m-atickpublishesduepostsandwarnsonceofthoseitcannot)
 
-**Source:** [ContentClock.cs, lines 93–97](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Clock/ContentClock.cs#L93-L97) · [class source](#source-code)
+**Source:** [ContentClock.cs, lines 94–98](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Clock/ContentClock.cs#L94-L98) · [class source](#source-code)
 
 <a id="m-tickasync-tenantinfo-cancellationtoken"></a>
 
@@ -294,10 +331,10 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 
 **Purpose.** One tenant's tick, when this replica gets the tenant's lock. Never throws but on cancellation.
 
-**Uses:** [`ContentClock.HandOverReviewsAsync(TenantInfo, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/clock/contentclock/#m-handoverreviewsasync-tenantinfo-cancellationtoken), [`ContentClock.PublishDueAsync(TenantInfo, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/clock/contentclock/#m-publishdueasync-tenantinfo-cancellationtoken), [`ContentClock.WarnOfUnpublishableAsync(TenantInfo, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/clock/contentclock/#m-warnofunpublishableasync-tenantinfo-cancellationtoken), [`IContentClockLock.TryAcquireAsync(TenantInfo, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/clock/icontentclocklock/#m-tryacquireasync-tenantinfo-cancellationtoken), [`TenantInfo.Id`](/classes/platform/webapi-contracts/tenancy/tenantinfo/#m-id), [`TenantInfo`](/classes/platform/webapi-contracts/tenancy/tenantinfo/), `Microsoft.Extensions.Logging.LoggerExtensions`, `System.Exception`, `System.IAsyncDisposable`, `System.OperationCanceledException`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task`  
+**Uses:** [`ContentClock.HandOverReviewsAsync(TenantInfo, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/clock/contentclock/#m-handoverreviewsasync-tenantinfo-cancellationtoken), [`ContentClock.PublishDueAsync(TenantInfo, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/clock/contentclock/#m-publishdueasync-tenantinfo-cancellationtoken), [`ContentClock.ReleaseExpiredLocksAsync(TenantInfo, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/clock/contentclock/#m-releaseexpiredlocksasync-tenantinfo-cancellationtoken), [`ContentClock.WarnOfUnpublishableAsync(TenantInfo, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/clock/contentclock/#m-warnofunpublishableasync-tenantinfo-cancellationtoken), [`IContentClockLock.TryAcquireAsync(TenantInfo, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/clock/icontentclocklock/#m-tryacquireasync-tenantinfo-cancellationtoken), [`TenantInfo.Id`](/classes/platform/webapi-contracts/tenancy/tenantinfo/#m-id), [`TenantInfo`](/classes/platform/webapi-contracts/tenancy/tenantinfo/), `Microsoft.Extensions.Logging.LoggerExtensions`, `System.Exception`, `System.IAsyncDisposable`, `System.OperationCanceledException`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task`  
 **Used by:** [`ContentClock.RunOnceAsync(CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/clock/contentclock/#m-runonceasync-cancellationtoken)
 
-**Source:** [ContentClock.cs, lines 100–114](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Clock/ContentClock.cs#L100-L114) · [class source](#source-code)
+**Source:** [ContentClock.cs, lines 101–116](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Clock/ContentClock.cs#L101-L116) · [class source](#source-code)
 
 <a id="m-warnofunpublishableasync-tenantinfo-cancellationtoken"></a>
 
@@ -310,7 +347,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentClock.ForBatchesAsync(TenantInfo, int, Func<IServiceProvider, int, Task<IReadOnlyList<int>>>, Func<IReadOnlyList<int>, Task>, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/clock/contentclock/#m-forbatchesasync-tenantinfo-int-func-iserviceprovider-int-task-ireadonlylist-int-func-ireadonlylist-int-task-cancellationtoken), [`ContentClock._warned`](/classes/module-content/webapi-modules-content-infrastructure/clock/contentclock/#m-warned), [`DuePublishing.BatchSize`](/classes/module-content/webapi-modules-content-usecases/clock/duepublishing/#m-batchsize), [`DuePublishing.DueWithoutPrefixAsync(int, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/clock/duepublishing/#m-duewithoutprefixasync-int-cancellationtoken), [`DuePublishing`](/classes/module-content/webapi-modules-content-usecases/clock/duepublishing/), [`TenantInfo.Id`](/classes/platform/webapi-contracts/tenancy/tenantinfo/#m-id), [`TenantInfo`](/classes/platform/webapi-contracts/tenancy/tenantinfo/), `Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions`, `Microsoft.Extensions.Logging.LoggerExtensions`, `System.Collections.Concurrent.ConcurrentDictionary<TKey, TValue>`, `System.Collections.Generic.List<T>`, `System.Linq.Enumerable`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task`  
 **Used by:** [`ContentClock.TickAsync(TenantInfo, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/clock/contentclock/#m-tickasync-tenantinfo-cancellationtoken)
 
-**Source:** [ContentClock.cs, lines 129–145](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Clock/ContentClock.cs#L129-L145) · [class source](#source-code)
+**Source:** [ContentClock.cs, lines 131–147](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Clock/ContentClock.cs#L131-L147) · [class source](#source-code)
 
 ## Fields
 
@@ -325,5 +362,5 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `System.Collections.Concurrent.ConcurrentDictionary<TKey, TValue>`  
 **Used by:** [`ContentClock.WarnOfUnpublishableAsync(TenantInfo, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/clock/contentclock/#m-warnofunpublishableasync-tenantinfo-cancellationtoken)
 
-**Source:** [ContentClock.cs, line 66](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Clock/ContentClock.cs#L66) · [class source](#source-code)
+**Source:** [ContentClock.cs, line 67](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Clock/ContentClock.cs#L67) · [class source](#source-code)
 

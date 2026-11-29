@@ -10,7 +10,7 @@ description: "The library: the contents the caller may see (made by or assigned 
 `record ListContentsQuery`
 
 **Implements:** `Mediator.IQuery<TResponse>`, `System.IEquatable<T>`  
-**Source:** [src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L63-L64)
+**Source:** [src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L65-L66)
 
 ## Purpose
 
@@ -30,7 +30,7 @@ The library: the contents the caller may see (made by or assigned to them, or in
 ## Source code
 
 <details>
-<summary>Show the source code — <code>ContentQueries.cs</code>, lines 63–64 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L63-L64">GitHub</a></summary>
+<summary>Show the source code — <code>ContentQueries.cs</code>, lines 65–66 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L65-L66">GitHub</a></summary>
 
 ````csharp
 public sealed record ListContentsQuery(string? SectionId = null, string? Stage = null, string? AssigneeId = null, string? FieldKey = null,
@@ -66,7 +66,7 @@ public sealed record ListContentsQuery(string? SectionId = null, string? Stage =
 **Uses:** `System.Guid`  
 **Used by:** [`List.Map(IEndpointRouteBuilder)`](/classes/module-content/webapi-modules-content-web/contents/list/#m-map-iendpointroutebuilder)
 
-**Source:** [ContentQueries.cs, lines 63–64](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L63-L64) · [class source](#source-code)
+**Source:** [ContentQueries.cs, lines 65–66](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L65-L66) · [class source](#source-code)
 
 ## Properties
 
@@ -81,7 +81,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`ContentListSpec.ContentListSpec(Expression<Func<ContentItem, bool>>, ListContentsQuery)`](/classes/module-content/webapi-modules-content-usecases/contents/contentlistspec/#m-contentlistspec-expression-func-contentitem-bool-listcontentsquery)
 
-**Source:** [ContentQueries.cs, line 64](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L64) · [class source](#source-code)
+**Source:** [ContentQueries.cs, line 66](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L66) · [class source](#source-code)
 
 <a id="m-assigneeid"></a>
 
@@ -94,7 +94,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`ContentListSpec.ContentListSpec(Expression<Func<ContentItem, bool>>, ListContentsQuery)`](/classes/module-content/webapi-modules-content-usecases/contents/contentlistspec/#m-contentlistspec-expression-func-contentitem-bool-listcontentsquery)
 
-**Source:** [ContentQueries.cs, line 63](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L63) · [class source](#source-code)
+**Source:** [ContentQueries.cs, line 65](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L65) · [class source](#source-code)
 
 <a id="m-fieldkey"></a>
 
@@ -107,7 +107,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`ContentListSpec.ContentListSpec(Expression<Func<ContentItem, bool>>, ListContentsQuery)`](/classes/module-content/webapi-modules-content-usecases/contents/contentlistspec/#m-contentlistspec-expression-func-contentitem-bool-listcontentsquery)
 
-**Source:** [ContentQueries.cs, line 63](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L63) · [class source](#source-code)
+**Source:** [ContentQueries.cs, line 65](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L65) · [class source](#source-code)
 
 <a id="m-sectionid"></a>
 
@@ -120,7 +120,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`ContentListSpec.ContentListSpec(Expression<Func<ContentItem, bool>>, ListContentsQuery)`](/classes/module-content/webapi-modules-content-usecases/contents/contentlistspec/#m-contentlistspec-expression-func-contentitem-bool-listcontentsquery)
 
-**Source:** [ContentQueries.cs, line 63](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L63) · [class source](#source-code)
+**Source:** [ContentQueries.cs, line 65](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L65) · [class source](#source-code)
 
 <a id="m-skip"></a>
 
@@ -133,7 +133,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`ContentListSpec.ContentListSpec(Expression<Func<ContentItem, bool>>, ListContentsQuery)`](/classes/module-content/webapi-modules-content-usecases/contents/contentlistspec/#m-contentlistspec-expression-func-contentitem-bool-listcontentsquery)
 
-**Source:** [ContentQueries.cs, line 64](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L64) · [class source](#source-code)
+**Source:** [ContentQueries.cs, line 66](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L66) · [class source](#source-code)
 
 <a id="m-stage"></a>
 
@@ -146,7 +146,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`ContentListSpec.ContentListSpec(Expression<Func<ContentItem, bool>>, ListContentsQuery)`](/classes/module-content/webapi-modules-content-usecases/contents/contentlistspec/#m-contentlistspec-expression-func-contentitem-bool-listcontentsquery)
 
-**Source:** [ContentQueries.cs, line 63](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L63) · [class source](#source-code)
+**Source:** [ContentQueries.cs, line 65](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L65) · [class source](#source-code)
 
 <a id="m-take"></a>
 
@@ -159,7 +159,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`ContentListSpec.ContentListSpec(Expression<Func<ContentItem, bool>>, ListContentsQuery)`](/classes/module-content/webapi-modules-content-usecases/contents/contentlistspec/#m-contentlistspec-expression-func-contentitem-bool-listcontentsquery), [`ListContentsHandler.Handle(ListContentsQuery, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/listcontentshandler/#m-handle-listcontentsquery-cancellationtoken)
 
-**Source:** [ContentQueries.cs, line 64](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L64) · [class source](#source-code)
+**Source:** [ContentQueries.cs, line 66](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L66) · [class source](#source-code)
 
 <a id="m-unitid"></a>
 
@@ -172,5 +172,5 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `System.Guid`  
 **Used by:** [`ContentListSpec.ContentListSpec(Expression<Func<ContentItem, bool>>, ListContentsQuery)`](/classes/module-content/webapi-modules-content-usecases/contents/contentlistspec/#m-contentlistspec-expression-func-contentitem-bool-listcontentsquery)
 
-**Source:** [ContentQueries.cs, line 64](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L64) · [class source](#source-code)
+**Source:** [ContentQueries.cs, line 66](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L66) · [class source](#source-code)
 

@@ -25,7 +25,7 @@ This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it 
 
 ## Used by
 
-- [`Program`](/classes/platform/webapi/global/program/)
+- [`Program`](/classes/readers/readers-samplepublisher/global/program/)
 
 ## Source code
 
@@ -66,7 +66,7 @@ public static class LookupHostExtensions
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`ILookupClient`](/classes/platform/webapi-contracts/lookups/ilookupclient/), [`IModuleLifecycleObserver`](/classes/platform/webapi/modularity/imodulelifecycleobserver/), [`LookupClient.HttpClientName`](/classes/platform/webapi/lookups/lookupclient/#m-httpclientname), [`LookupClient`](/classes/platform/webapi/lookups/lookupclient/), [`LookupRegistry`](/classes/platform/webapi/lookups/lookupregistry/), `Microsoft.Extensions.DependencyInjection.HttpClientFactoryServiceCollectionExtensions`, `Microsoft.Extensions.DependencyInjection.HttpServiceCollectionExtensions`, `Microsoft.Extensions.DependencyInjection.IServiceCollection`, `Microsoft.Extensions.DependencyInjection.ServiceCollectionServiceExtensions`, `Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions`, `System.Net.Http.HttpClient`, `System.TimeSpan`  
-**Used by:** [`Program.<top-level-statements-entry-point>`](/classes/platform/webapi/global/program/#m-top-level-statements-entry-point), [`Program`](/classes/platform/webapi/global/program/)
+**Used by:** [`Program.<top-level-statements-entry-point>`](/classes/readers/readers-samplepublisher/global/program/#m-top-level-statements-entry-point), [`Program`](/classes/readers/readers-samplepublisher/global/program/)
 
 **Source:** [LookupClient.cs, lines 151–159](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi/Lookups/LookupClient.cs#L151-L159) · [class source](#source-code)
 

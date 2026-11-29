@@ -22,7 +22,10 @@ The owner of a lookup could not answer: it is not active anywhere this host can 
 
 ## Used by
 
+- [`LookupBindings`](/classes/module-dynamicfields/webapi-modules-dynamicfields-usecases/fields-publish/lookupbindings/)
 - [`LookupClient`](/classes/platform/webapi/lookups/lookupclient/)
+- [`LookupFieldTests.Owner`](/classes/module-dynamicfields/webapi-modules-dynamicfields-unittests/core-fieldaggregate/lookupfieldtests-owner/)
+- [`LookupReferences`](/classes/module-dynamicfields/webapi-modules-dynamicfields-usecases/content/lookupreferences/)
 
 ## Source code
 
@@ -57,7 +60,7 @@ public sealed class LookupUnavailableException(string key, string? reason = null
 **Purpose.** The owner of a lookup could not answer: it is not active anywhere this host can reach.
 
 **Uses:** _none_  
-**Used by:** [`LookupClient.RemoteAsync<TResult>(string, string, string, Func<HttpClient, string, Task<HttpResponseMessage>>, Func<HttpResponseMessage, Task<TResult>>)`](/classes/platform/webapi/lookups/lookupclient/#m-remoteasync-tresult-string-string-string-func-httpclient-string-task-httpresponsemessage-func-httpresponsemessage-task-tresult)
+**Used by:** [`LookupClient.RemoteAsync<TResult>(string, string, string, Func<HttpClient, string, Task<HttpResponseMessage>>, Func<HttpResponseMessage, Task<TResult>>)`](/classes/platform/webapi/lookups/lookupclient/#m-remoteasync-tresult-string-string-string-func-httpclient-string-task-httpresponsemessage-func-httpresponsemessage-task-tresult), [`LookupFieldTests.Owner.ResolveAsync(string, IReadOnlyCollection<string>, IReadOnlyList<LookupFilter>, CancellationToken)`](/classes/module-dynamicfields/webapi-modules-dynamicfields-unittests/core-fieldaggregate/lookupfieldtests-owner/#m-resolveasync-string-ireadonlycollection-string-ireadonlylist-lookupfilter-cancellationtoken)
 
 **Source:** [Lookups.cs, line 169](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Lookups/Lookups.cs#L169) · [class source](#source-code)
 

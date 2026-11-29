@@ -10,7 +10,7 @@ description: "Data of content.post-unpublished.v1."
 `record PostUnpublished`
 
 **Implements:** `System.IEquatable<T>`  
-**Source:** [src/Content.Contracts/ContentEvents.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L186-L189)
+**Source:** [src/Content.Contracts/ContentEvents.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L194-L197)
 
 ## Purpose
 
@@ -46,12 +46,13 @@ Data of `content.post-unpublished.v1`.
 ## Used by
 
 - [`ContentEventPublisher`](/classes/module-content/webapi-modules-content-usecases/events/contenteventpublisher/)
+- [`PublicationEventTests`](/classes/module-site/webapi-modules-site-integrationtests/data/publicationeventtests/)
 - [`PublishedAddresses`](/classes/module-content/webapi-modules-content-integrationtests/data/publishedaddresses/)
 
 ## Source code
 
 <details>
-<summary>Show the source code — <code>ContentEvents.cs</code>, lines 186–189 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L186-L189">GitHub</a></summary>
+<summary>Show the source code — <code>ContentEvents.cs</code>, lines 194–197 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L194-L197">GitHub</a></summary>
 
 ````csharp
 public sealed record PostUnpublished(int PostId, string PublicId, int Version, string Reason, string PostKind, string PressId,
@@ -118,9 +119,9 @@ public sealed record PostUnpublished(int PostId, string PublicId, int Version, s
 - `By` — The id of the user who took it down; it must not reach readers.
 
 **Uses:** [`PostAddressRef`](/classes/module-content/content-contracts/root/postaddressref/), `System.DateTimeOffset`, `System.Guid`  
-**Used by:** [`ContentEventPublisher.LiveVersion(PostLiveChanged, IReadOnlyList<PostAddress>, IReadOnlyList<string>)`](/classes/module-content/webapi-modules-content-usecases/events/contenteventpublisher/#m-liveversion-postlivechanged-ireadonlylist-postaddress-ireadonlylist-string)
+**Used by:** [`ContentEventPublisher.LiveVersion(PostLiveChanged, IReadOnlyList<PostAddress>, IReadOnlyList<string>)`](/classes/module-content/webapi-modules-content-usecases/events/contenteventpublisher/#m-liveversion-postlivechanged-ireadonlylist-postaddress-ireadonlylist-string), [`PublicationEventTests.Removal(int)`](/classes/module-site/webapi-modules-site-integrationtests/data/publicationeventtests/#m-removal-int)
 
-**Source:** [ContentEvents.cs, lines 186–189](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L186-L189) · [class source](#source-code)
+**Source:** [ContentEvents.cs, lines 194–197](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L194-L197) · [class source](#source-code)
 
 ## Properties
 
@@ -135,7 +136,7 @@ public sealed record PostUnpublished(int PostId, string PublicId, int Version, s
 **Uses:** [`PostAddressRef`](/classes/module-content/content-contracts/root/postaddressref/)  
 **Used by:** [`PublishedAddresses.ATakedownMakesEveryAddressGoneUntilThePostIsPublishedAgain()`](/classes/module-content/webapi-modules-content-integrationtests/data/publishedaddresses/#m-atakedownmakeseveryaddressgoneuntilthepostispublishedagain)
 
-**Source:** [ContentEvents.cs, line 188](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L188) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 196](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L196) · [class source](#source-code)
 
 <a id="m-at"></a>
 
@@ -148,7 +149,7 @@ public sealed record PostUnpublished(int PostId, string PublicId, int Version, s
 **Uses:** `System.DateTimeOffset`  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentEvents.cs, line 189](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L189) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 197](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L197) · [class source](#source-code)
 
 <a id="m-by"></a>
 
@@ -161,7 +162,7 @@ public sealed record PostUnpublished(int PostId, string PublicId, int Version, s
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentEvents.cs, line 189](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L189) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 197](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L197) · [class source](#source-code)
 
 <a id="m-categories"></a>
 
@@ -174,7 +175,7 @@ public sealed record PostUnpublished(int PostId, string PublicId, int Version, s
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentEvents.cs, line 187](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L187) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 195](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L195) · [class source](#source-code)
 
 <a id="m-languages"></a>
 
@@ -187,7 +188,7 @@ public sealed record PostUnpublished(int PostId, string PublicId, int Version, s
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentEvents.cs, line 188](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L188) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 196](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L196) · [class source](#source-code)
 
 <a id="m-ownerid"></a>
 
@@ -200,7 +201,7 @@ public sealed record PostUnpublished(int PostId, string PublicId, int Version, s
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentEvents.cs, line 188](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L188) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 196](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L196) · [class source](#source-code)
 
 <a id="m-permalink"></a>
 
@@ -213,7 +214,7 @@ public sealed record PostUnpublished(int PostId, string PublicId, int Version, s
 **Uses:** _none_  
 **Used by:** [`PublishedAddresses.ATakedownMakesEveryAddressGoneUntilThePostIsPublishedAgain()`](/classes/module-content/webapi-modules-content-integrationtests/data/publishedaddresses/#m-atakedownmakeseveryaddressgoneuntilthepostispublishedagain)
 
-**Source:** [ContentEvents.cs, line 187](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L187) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 195](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L195) · [class source](#source-code)
 
 <a id="m-postid"></a>
 
@@ -226,7 +227,7 @@ public sealed record PostUnpublished(int PostId, string PublicId, int Version, s
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentEvents.cs, line 186](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L186) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 194](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L194) · [class source](#source-code)
 
 <a id="m-postkind"></a>
 
@@ -239,7 +240,7 @@ public sealed record PostUnpublished(int PostId, string PublicId, int Version, s
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentEvents.cs, line 186](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L186) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 194](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L194) · [class source](#source-code)
 
 <a id="m-pressid"></a>
 
@@ -252,7 +253,7 @@ public sealed record PostUnpublished(int PostId, string PublicId, int Version, s
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentEvents.cs, line 186](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L186) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 194](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L194) · [class source](#source-code)
 
 <a id="m-primarycategoryid"></a>
 
@@ -265,7 +266,7 @@ public sealed record PostUnpublished(int PostId, string PublicId, int Version, s
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentEvents.cs, line 187](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L187) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 195](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L195) · [class source](#source-code)
 
 <a id="m-publicid"></a>
 
@@ -278,7 +279,7 @@ public sealed record PostUnpublished(int PostId, string PublicId, int Version, s
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentEvents.cs, line 186](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L186) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 194](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L194) · [class source](#source-code)
 
 <a id="m-publicpath"></a>
 
@@ -291,7 +292,7 @@ public sealed record PostUnpublished(int PostId, string PublicId, int Version, s
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentEvents.cs, line 187](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L187) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 195](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L195) · [class source](#source-code)
 
 <a id="m-reason"></a>
 
@@ -304,7 +305,7 @@ public sealed record PostUnpublished(int PostId, string PublicId, int Version, s
 **Uses:** _none_  
 **Used by:** [`PublishedAddresses.ATakedownMakesEveryAddressGoneUntilThePostIsPublishedAgain()`](/classes/module-content/webapi-modules-content-integrationtests/data/publishedaddresses/#m-atakedownmakeseveryaddressgoneuntilthepostispublishedagain)
 
-**Source:** [ContentEvents.cs, line 186](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L186) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 194](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L194) · [class source](#source-code)
 
 <a id="m-unitid"></a>
 
@@ -317,7 +318,7 @@ public sealed record PostUnpublished(int PostId, string PublicId, int Version, s
 **Uses:** `System.Guid`  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentEvents.cs, line 187](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L187) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 195](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L195) · [class source](#source-code)
 
 <a id="m-unitpath"></a>
 
@@ -330,7 +331,7 @@ public sealed record PostUnpublished(int PostId, string PublicId, int Version, s
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentEvents.cs, line 187](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L187) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 195](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L195) · [class source](#source-code)
 
 <a id="m-version"></a>
 
@@ -343,7 +344,7 @@ public sealed record PostUnpublished(int PostId, string PublicId, int Version, s
 **Uses:** _none_  
 **Used by:** [`PublishedAddresses.Removed()`](/classes/module-content/webapi-modules-content-integrationtests/data/publishedaddresses/#m-removed)
 
-**Source:** [ContentEvents.cs, line 186](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L186) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 194](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L194) · [class source](#source-code)
 
 <a id="m-writerids"></a>
 
@@ -356,5 +357,5 @@ public sealed record PostUnpublished(int PostId, string PublicId, int Version, s
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentEvents.cs, line 188](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L188) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 196](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L196) · [class source](#source-code)
 

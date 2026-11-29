@@ -26,7 +26,10 @@ description: "IUnitDirectory over the local read API, for other modules and serv
 
 ## Used by
 
+- [`OrganizationAccess`](/classes/module-shifts/webapi-modules-shifts-infrastructure/organization/organizationaccess/)
+- [`OrganizationApi`](/classes/module-contentdesigner/webapi-modules-contentdesigner-infrastructure/http/organizationapi/)
 - [`OrganizationUnitLookup`](/classes/module-content/webapi-modules-content-infrastructure/http/organizationunitlookup/)
+- [`OrganizationUnitLookup`](/classes/module-newsroom/webapi-modules-newsroom-infrastructure/http/organizationunitlookup/)
 
 ## Source code
 
@@ -88,7 +91,7 @@ public sealed class HttpUnitDirectory(HttpClient http) : IUnitDirectory
 **Purpose.** [`IUnitDirectory`](/classes/module-organization/organization-contracts/root/iunitdirectory/) over the local read API, for other modules and services of the deployment. Give it an `HttpClient` whose base address ends with the module route (`https://gateway/api/organization/`) and that sends the tenant (`X-Tenant` or the host) and a signed-in caller's token.
 
 **Uses:** `System.Net.Http.HttpClient`  
-**Used by:** [`OrganizationUnitLookup.FindAsync(Guid, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/http/organizationunitlookup/#m-findasync-guid-cancellationtoken)
+**Used by:** [`OrganizationAccess.DirectoryAsCaller()`](/classes/module-shifts/webapi-modules-shifts-infrastructure/organization/organizationaccess/#m-directoryascaller), [`OrganizationAccess.DirectoryAsService()`](/classes/module-shifts/webapi-modules-shifts-infrastructure/organization/organizationaccess/#m-directoryasservice), [`OrganizationApi.AskAsync<T>(Func<IUnitDirectory, Task<IReadOnlyList<T>>>, CancellationToken)`](/classes/module-contentdesigner/webapi-modules-contentdesigner-infrastructure/http/organizationapi/#m-askasync-t-func-iunitdirectory-task-ireadonlylist-t-cancellationtoken), [`OrganizationUnitLookup.AskAsync<T>(Func<HttpUnitDirectory, Task<T>>, CancellationToken)`](/classes/module-newsroom/webapi-modules-newsroom-infrastructure/http/organizationunitlookup/#m-askasync-t-func-httpunitdirectory-task-t-cancellationtoken), [`OrganizationUnitLookup.FindAsync(Guid, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/http/organizationunitlookup/#m-findasync-guid-cancellationtoken)
 
 **Source:** [UnitDirectory.cs, line 65](https://github.com/soft-square-net/ModularBlazor.Module.Organization/blob/main/src/Organization.Contracts/UnitDirectory.cs#L65) · [class source](#source-code)
 
@@ -129,7 +132,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`DirectoryUnitDto`](/classes/module-organization/organization-contracts/root/directoryunitdto/), [`HttpUnitDirectory.GetAsync<T>(string, CancellationToken)`](/classes/module-organization/organization-contracts/root/httpunitdirectory/#m-getasync-t-string-cancellationtoken), [`LocalRoutes.Unit(Guid)`](/classes/module-organization/organization-contracts/root/localroutes/#m-unit-guid), [`LocalRoutes`](/classes/module-organization/organization-contracts/root/localroutes/), `System.Guid`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
-**Used by:** [`OrganizationUnitLookup.FindAsync(Guid, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/http/organizationunitlookup/#m-findasync-guid-cancellationtoken)
+**Used by:** [`OrganizationUnitLookup.FindAsync(Guid, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/http/organizationunitlookup/#m-findasync-guid-cancellationtoken), [`OrganizationUnitLookup.FindAsync(Guid, CancellationToken)`](/classes/module-newsroom/webapi-modules-newsroom-infrastructure/http/organizationunitlookup/#m-findasync-guid-cancellationtoken)
 
 **Source:** [UnitDirectory.cs, line 72](https://github.com/soft-square-net/ModularBlazor.Module.Organization/blob/main/src/Organization.Contracts/UnitDirectory.cs#L72) · [class source](#source-code)
 
@@ -155,7 +158,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`DirectoryUnitDto`](/classes/module-organization/organization-contracts/root/directoryunitdto/), [`HttpUnitDirectory.GetAsync<T>(string, CancellationToken)`](/classes/module-organization/organization-contracts/root/httpunitdirectory/#m-getasync-t-string-cancellationtoken), [`LocalRoutes.Units`](/classes/module-organization/organization-contracts/root/localroutes/#m-units), [`LocalRoutes`](/classes/module-organization/organization-contracts/root/localroutes/), `System.Collections.Generic.List<T>`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
-**Used by:** _no references in the documented code_
+**Used by:** [`OrganizationUnitLookup.ListAsync(CancellationToken)`](/classes/module-newsroom/webapi-modules-newsroom-infrastructure/http/organizationunitlookup/#m-listasync-cancellationtoken)
 
 **Source:** [UnitDirectory.cs, lines 69–70](https://github.com/soft-square-net/ModularBlazor.Module.Organization/blob/main/src/Organization.Contracts/UnitDirectory.cs#L69-L70) · [class source](#source-code)
 

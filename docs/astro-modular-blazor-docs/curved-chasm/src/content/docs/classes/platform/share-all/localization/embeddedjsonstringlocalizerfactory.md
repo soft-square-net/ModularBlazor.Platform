@@ -35,6 +35,7 @@ Lookup for `L["Save"]` in a type of assembly A, culture ar-EG: A's ar-EG, then A
 ## Used by
 
 - [`IdentityLocalization`](/classes/platform/webapi-identity-server/auth/identitylocalization/)
+- [`ModuleTexts`](/classes/module-contentdesigner/module-contentdesigner/root/moduletexts/)
 - [`PlatformLocalization`](/classes/platform/webapi/localization/platformlocalization/)
 
 ## Source code
@@ -91,7 +92,7 @@ public sealed class EmbeddedJsonStringLocalizerFactory : IStringLocalizerFactory
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`EmbeddedJsonStringLocalizerFactory.SharedAssemblies`](/classes/platform/share-all/localization/embeddedjsonstringlocalizerfactory/#m-sharedassemblies), `System.Reflection.Assembly`  
-**Used by:** [`IdentityLocalization.AddIdentityLocalization(IServiceCollection, IConfiguration)`](/classes/platform/webapi-identity-server/auth/identitylocalization/#m-addidentitylocalization-iservicecollection-iconfiguration), [`PlatformLocalization.AddPlatformLocalization(IServiceCollection, IConfiguration)`](/classes/platform/webapi/localization/platformlocalization/#m-addplatformlocalization-iservicecollection-iconfiguration)
+**Used by:** [`IdentityLocalization.AddIdentityLocalization(IServiceCollection, IConfiguration)`](/classes/platform/webapi-identity-server/auth/identitylocalization/#m-addidentitylocalization-iservicecollection-iconfiguration), [`ModuleTexts.L`](/classes/module-contentdesigner/module-contentdesigner/root/moduletexts/#m-l), [`PlatformLocalization.AddPlatformLocalization(IServiceCollection, IConfiguration)`](/classes/platform/webapi/localization/platformlocalization/#m-addplatformlocalization-iservicecollection-iconfiguration)
 
 **Source:** [EmbeddedJsonLocalization.cs, line 35](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/Share.All/Localization/EmbeddedJsonLocalization.cs#L35) · [class source](#source-code)
 
@@ -134,7 +135,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`EmbeddedJsonStringLocalizer.EmbeddedJsonStringLocalizer(Assembly, IReadOnlyList<Assembly>)`](/classes/platform/share-all/localization/embeddedjsonstringlocalizer/#m-embeddedjsonstringlocalizer-assembly-ireadonlylist-assembly), [`EmbeddedJsonStringLocalizerFactory.SharedAssemblies`](/classes/platform/share-all/localization/embeddedjsonstringlocalizerfactory/#m-sharedassemblies), [`EmbeddedJsonStringLocalizer`](/classes/platform/share-all/localization/embeddedjsonstringlocalizer/), `Microsoft.Extensions.Localization.IStringLocalizer`, `System.ArgumentNullException`, `System.Type`  
-**Used by:** _no references in the documented code_
+**Used by:** [`ModuleTexts.L`](/classes/module-contentdesigner/module-contentdesigner/root/moduletexts/#m-l)
 
 **Source:** [EmbeddedJsonLocalization.cs, lines 40–44](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/Share.All/Localization/EmbeddedJsonLocalization.cs#L40-L44) · [class source](#source-code)
 

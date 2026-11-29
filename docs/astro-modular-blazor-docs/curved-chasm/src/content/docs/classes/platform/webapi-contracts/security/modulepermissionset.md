@@ -25,6 +25,8 @@ A module's declared permissions, as the catalog has them.
 - [`DevGrantSeeder`](/classes/platform/webapi/security/devgrantseeder/)
 - [`IPermissionCatalog`](/classes/platform/webapi-contracts/security/ipermissioncatalog/)
 - [`PermissionCatalog`](/classes/platform/webapi/security/permissioncatalog/)
+- [`RoleDefinitionHandlersHandle`](/classes/module-shifts/webapi-modules-shifts-unittests/usecases-roles/roledefinitionhandlershandle/)
+- [`RolePermissions`](/classes/module-shifts/webapi-modules-shifts-usecases/roles/rolepermissions/)
 
 ## Source code
 
@@ -57,7 +59,7 @@ public sealed record ModulePermissionSet(string ModuleId, string ModuleName, IRe
 **Purpose.** A module's declared permissions, as the catalog has them.
 
 **Uses:** [`PermissionDefinition`](/classes/platform/webapi-contracts/security/permissiondefinition/)  
-**Used by:** [`PermissionCatalog.ListAsync(CancellationToken)`](/classes/platform/webapi/security/permissioncatalog/#m-listasync-cancellationtoken)
+**Used by:** [`PermissionCatalog.ListAsync(CancellationToken)`](/classes/platform/webapi/security/permissioncatalog/#m-listasync-cancellationtoken), [`RoleDefinitionHandlersHandle.RoleDefinitionHandlersHandle()`](/classes/module-shifts/webapi-modules-shifts-unittests/usecases-roles/roledefinitionhandlershandle/#m-roledefinitionhandlershandle)
 
 **Source:** [Security.cs, line 180](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Security/Security.cs#L180) · [class source](#source-code)
 
@@ -98,7 +100,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`PermissionDefinition`](/classes/platform/webapi-contracts/security/permissiondefinition/)  
-**Used by:** [`DevGrantSeeder.EnsureAsync(string, string, string, List<DevGrant>, IPermissionCatalog, IGrantStore, CancellationToken)`](/classes/platform/webapi/security/devgrantseeder/#m-ensureasync-string-string-string-list-devgrant-ipermissioncatalog-igrantstore-cancellationtoken)
+**Used by:** [`DevGrantSeeder.EnsureAsync(string, string, string, List<DevGrant>, IPermissionCatalog, IGrantStore, CancellationToken)`](/classes/platform/webapi/security/devgrantseeder/#m-ensureasync-string-string-string-list-devgrant-ipermissioncatalog-igrantstore-cancellationtoken), [`RolePermissions.CheckAsync(IEnumerable<string>, CancellationToken)`](/classes/module-shifts/webapi-modules-shifts-usecases/roles/rolepermissions/#m-checkasync-ienumerable-string-cancellationtoken)
 
 **Source:** [Security.cs, line 180](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Security/Security.cs#L180) · [class source](#source-code)
 

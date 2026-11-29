@@ -27,20 +27,56 @@ An entity that is the root of an aggregate. It can raise domain events ([`Aggreg
 
 ## Used by
 
+- [`AiProvider`](/classes/module-ai/webapi-modules-ai-core/provideraggregate/aiprovider/)
+- [`AiSettings`](/classes/module-ai/webapi-modules-ai-core/settingsaggregate/aisettings/)
+- [`AiUsageRecord`](/classes/module-ai/webapi-modules-ai-core/usageaggregate/aiusagerecord/)
+- [`Blob`](/classes/module-storage/webapi-modules-storage-core/blobaggregate/blob/)
+- [`BlockTemplate`](/classes/module-contentdesigner/webapi-modules-contentdesigner-core/templateaggregate/blocktemplate/)
+- [`BreakingSend`](/classes/module-readers/webapi-modules-readers-core/breakingaggregate/breakingsend/)
+- [`CachedUnit`](/classes/module-shifts/webapi-modules-shifts-core/unitaggregate/cachedunit/)
+- [`CacheStamp`](/classes/module-site/webapi-modules-site-core/cacheaggregate/cachestamp/)
 - [`Category`](/classes/module-content/webapi-modules-content-core/categoryaggregate/category/)
+- [`Concept`](/classes/module-keywords/webapi-modules-keywords-core/conceptaggregate/concept/)
 - [`ContentItem`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/)
+- [`DocumentTemplate`](/classes/module-contentdesigner/webapi-modules-contentdesigner-core/templateaggregate/documenttemplate/)
 - [`FeedEntry`](/classes/module-organization/webapi-modules-organization-core/feedaggregate/feedentry/)
+- [`FieldDefinition`](/classes/module-dynamicfields/webapi-modules-dynamicfields-core/fieldaggregate/fielddefinition/)
+- [`Item`](/classes/module-storage/webapi-modules-storage-core/itemaggregate/item/)
 - [`Membership`](/classes/module-organization/webapi-modules-organization-core/membershipaggregate/membership/)
+- [`Note`](/classes/moduletemplate/webapi-modules-modulename-core/noteaggregate/note/)
 - [`OrgUnit`](/classes/module-organization/webapi-modules-organization-core/orgunitaggregate/orgunit/)
 - [`Org`](/classes/module-organization/webapi-modules-organization-core/orgaggregate/org/)
 - [`Person`](/classes/module-organization/webapi-modules-organization-core/personaggregate/person/)
 - [`Pipeline`](/classes/module-content/webapi-modules-content-core/pipelineaggregate/pipeline/)
 - [`PositionDefinition`](/classes/module-organization/webapi-modules-organization-core/positionaggregate/positiondefinition/)
+- [`PostDesign`](/classes/module-contentdesigner/webapi-modules-contentdesigner-core/postdesignaggregate/postdesign/)
+- [`PostExport`](/classes/module-readers/webapi-modules-readers-core/exportaggregate/postexport/)
+- [`PostProject`](/classes/module-newsroom/webapi-modules-newsroom-core/postprojectaggregate/postproject/)
 - [`Post`](/classes/module-content/webapi-modules-content-core/postaggregate/post/)
 - [`Press`](/classes/module-content/webapi-modules-content-core/pressaggregate/press/)
+- [`Proposal`](/classes/module-newsroom/webapi-modules-newsroom-core/proposalaggregate/proposal/)
+- [`PublicationState`](/classes/module-site/webapi-modules-site-core/publicationaggregate/publicationstate/)
+- [`ResyncRun`](/classes/module-readers/webapi-modules-readers-core/resyncaggregate/resyncrun/)
+- [`RoutingRule`](/classes/module-newsroom/webapi-modules-newsroom-core/routingaggregate/routingrule/)
+- [`SectionProcessingTime`](/classes/module-content/webapi-modules-content-core/workflowaggregate/sectionprocessingtime/)
+- [`SectionUnitMap`](/classes/module-shifts/webapi-modules-shifts-core/sectionaggregate/sectionunitmap/)
+- [`Section`](/classes/module-shifts/webapi-modules-shifts-core/sectionaggregate/section/)
+- [`ShareLink`](/classes/module-storage/webapi-modules-storage-core/shareaggregate/sharelink/)
+- [`ShiftRoleDefinition`](/classes/module-shifts/webapi-modules-shifts-core/roleaggregate/shiftroledefinition/)
+- [`ShiftTemplate`](/classes/module-shifts/webapi-modules-shifts-core/templateaggregate/shifttemplate/)
+- [`Shift`](/classes/module-shifts/webapi-modules-shifts-core/shiftaggregate/shift/)
+- [`SiteSettings`](/classes/module-readers/webapi-modules-readers-core/siteaggregate/sitesettings/)
+- [`StockItem`](/classes/samples/webapi-modules-inventory-domain/root/stockitem/)
+- [`StorageGroup`](/classes/module-storage/webapi-modules-storage-core/groupaggregate/storagegroup/)
+- [`StoragePerson`](/classes/module-storage/webapi-modules-storage-core/personaggregate/storageperson/)
+- [`TaxonomyScheme`](/classes/module-taxonomies/webapi-modules-taxonomies-core/schemeaggregate/taxonomyscheme/)
 - [`TenantLink`](/classes/module-organization/webapi-modules-organization-core/tenantlinkaggregate/tenantlink/)
 - [`TenantSeed`](/classes/module-organization/webapi-modules-organization-core/tenantseedaggregate/tenantseed/)
+- [`UnitAttendance`](/classes/module-shifts/webapi-modules-shifts-core/unitaggregate/unitattendance/)
 - [`UnitType`](/classes/module-organization/webapi-modules-organization-core/unittypeaggregate/unittype/)
+- [`UploadSession`](/classes/module-storage/webapi-modules-storage-core/uploadaggregate/uploadsession/)
+- [`WorkflowBinding`](/classes/module-newsroom/webapi-modules-newsroom-core/bindingaggregate/workflowbinding/)
+- [`WorkflowSettings`](/classes/module-content/webapi-modules-content-core/workflowaggregate/workflowsettings/)
 
 ## Source code
 
@@ -108,7 +144,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** Records an event; it is handled when the aggregate is next saved with SaveChangesAsync.
 
 **Uses:** [`AggregateRoot<TId>._domainEvents`](/classes/platform/webapi-sharedkernel/root/aggregateroot-tid/#m-domainevents), [`IDomainEvent`](/classes/platform/webapi-sharedkernel/root/idomainevent/), `System.ArgumentNullException`, `System.Collections.Generic.List<T>`  
-**Used by:** [`ContentItem.Archive(string, DateTimeOffset)`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-archive-string-datetimeoffset), [`ContentItem.Delete(string, DateTimeOffset)`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-delete-string-datetimeoffset), [`ContentItem.Emit(string, string, DateTimeOffset, string)`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-emit-string-string-datetimeoffset-string), [`ContentItem.RaiseWorkItem(ContentWorkItemChange, string, string)`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-raiseworkitem-contentworkitemchange-string-string), [`Post.Change(string, string, DateTimeOffset, Action, string)`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-change-string-string-datetimeoffset-action-string)
+**Used by:** [`ContentItem.Archive(string, DateTimeOffset)`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-archive-string-datetimeoffset), [`ContentItem.Delete(string, DateTimeOffset)`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-delete-string-datetimeoffset), [`ContentItem.Emit(string, string, DateTimeOffset, string)`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-emit-string-string-datetimeoffset-string), [`ContentItem.RaiseWorkItem(ContentWorkItemChange, string, string)`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-raiseworkitem-contentworkitemchange-string-string), [`Item.Happened(string, string, DateTimeOffset, string)`](/classes/module-storage/webapi-modules-storage-core/itemaggregate/item/#m-happened-string-string-datetimeoffset-string), [`Post.Change(string, string, DateTimeOffset, Action, string)`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-change-string-string-datetimeoffset-action-string), [`PostProject.Approve(Proposal, string, Guid, string, IReadOnlyList<string>, string, string, DateTimeOffset)`](/classes/module-newsroom/webapi-modules-newsroom-core/postprojectaggregate/postproject/#m-approve-proposal-string-guid-string-ireadonlylist-string-string-string-datetimeoffset), [`PostProject.AttachDraft(int, string, DateTimeOffset)`](/classes/module-newsroom/webapi-modules-newsroom-core/postprojectaggregate/postproject/#m-attachdraft-int-string-datetimeoffset), [`PostProject.Fix(string, Guid, string, IReadOnlyList<string>, string, string, DateTimeOffset)`](/classes/module-newsroom/webapi-modules-newsroom-core/postprojectaggregate/postproject/#m-fix-string-guid-string-ireadonlylist-string-string-string-datetimeoffset), [`PostProject.Move(ProjectState, string, string, DateTimeOffset)`](/classes/module-newsroom/webapi-modules-newsroom-core/postprojectaggregate/postproject/#m-move-projectstate-string-string-datetimeoffset), [`PostProject.ReflectCategories(IReadOnlyList<string>, int, DateTimeOffset)`](/classes/module-newsroom/webapi-modules-newsroom-core/postprojectaggregate/postproject/#m-reflectcategories-ireadonlylist-string-int-datetimeoffset), [`Proposal.Decide(ProposalState, string, string, DateTimeOffset)`](/classes/module-newsroom/webapi-modules-newsroom-core/proposalaggregate/proposal/#m-decide-proposalstate-string-string-datetimeoffset), [`Proposal.Submit(string, int, DateTimeOffset)`](/classes/module-newsroom/webapi-modules-newsroom-core/proposalaggregate/proposal/#m-submit-string-int-datetimeoffset)
 
 **Source:** [Entities.cs, lines 22–26](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.SharedKernel/Entities.cs#L22-L26) · [class source](#source-code)
 

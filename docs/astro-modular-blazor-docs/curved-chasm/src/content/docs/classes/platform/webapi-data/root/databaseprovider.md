@@ -24,15 +24,25 @@ _No other code units._
 - [`DatabaseProviderAdapter`](/classes/platform/webapi-data/root/databaseprovideradapter/)
 - [`DatabaseServer`](/classes/platform/webapi-data/root/databaseserver/)
 - [`MigrationHarness`](/classes/module-content/webapi-modules-content-migrationtests/root/migrationharness/)
+- [`MigrationHarness`](/classes/module-contentdesigner/webapi-modules-contentdesigner-migrationtests/root/migrationharness/)
+- [`MigrationHarness`](/classes/module-newsroom/webapi-modules-newsroom-migrationtests/root/migrationharness/)
 - [`MySqlAdapter`](/classes/platform/webapi-data/root/mysqladapter/)
 - [`MySqlMigrations`](/classes/module-content/webapi-modules-content-migrationtests/root/mysqlmigrations/)
+- [`MySqlMigrations`](/classes/module-contentdesigner/webapi-modules-contentdesigner-migrationtests/root/mysqlmigrations/)
+- [`MySqlMigrations`](/classes/module-newsroom/webapi-modules-newsroom-migrationtests/root/mysqlmigrations/)
 - [`OracleAdapter`](/classes/platform/webapi-data/root/oracleadapter/)
 - [`OracleMigrations`](/classes/module-content/webapi-modules-content-migrationtests/root/oraclemigrations/)
+- [`OracleMigrations`](/classes/module-contentdesigner/webapi-modules-contentdesigner-migrationtests/root/oraclemigrations/)
+- [`OracleMigrations`](/classes/module-newsroom/webapi-modules-newsroom-migrationtests/root/oraclemigrations/)
 - [`PostgreSqlAdapter`](/classes/platform/webapi-data/root/postgresqladapter/)
 - [`PostgreSqlMigrations`](/classes/module-content/webapi-modules-content-migrationtests/root/postgresqlmigrations/)
+- [`PostgreSqlMigrations`](/classes/module-contentdesigner/webapi-modules-contentdesigner-migrationtests/root/postgresqlmigrations/)
+- [`PostgreSqlMigrations`](/classes/module-newsroom/webapi-modules-newsroom-migrationtests/root/postgresqlmigrations/)
 - [`ProviderMigrationsAssembly`](/classes/platform/webapi-data/root/providermigrationsassembly/)
 - [`SqlServerAdapter`](/classes/platform/webapi-data/root/sqlserveradapter/)
 - [`SqlServerMigrations`](/classes/module-content/webapi-modules-content-migrationtests/root/sqlservermigrations/)
+- [`SqlServerMigrations`](/classes/module-contentdesigner/webapi-modules-contentdesigner-migrationtests/root/sqlservermigrations/)
+- [`SqlServerMigrations`](/classes/module-newsroom/webapi-modules-newsroom-migrationtests/root/sqlservermigrations/)
 - [`TenantDatabases`](/classes/platform/webapi-data/root/tenantdatabases/)
 - [`TenantDbContext`](/classes/platform/webapi-data/root/tenantdbcontext/)
 - [`TenantDbDesignTime`](/classes/platform/webapi-data/root/tenantdbdesigntime/)
@@ -70,7 +80,7 @@ public enum DatabaseProvider { PostgreSql, SqlServer, MySql, Oracle }
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`MySqlAdapter.Provider`](/classes/platform/webapi-data/root/mysqladapter/#m-provider), [`MySqlMigrations.Provider`](/classes/module-content/webapi-modules-content-migrationtests/root/mysqlmigrations/#m-provider), [`TenantDbContext.OnModelCreating(ModelBuilder)`](/classes/platform/webapi-data/root/tenantdbcontext/#m-onmodelcreating-modelbuilder), [`TenantDbDesignTime.DesignTimeConnection(DatabaseProvider)`](/classes/platform/webapi-data/root/tenantdbdesigntime/#m-designtimeconnection-databaseprovider), [`TenantStoreDbContext.OnModelCreating(ModelBuilder)`](/classes/platform/webapi-data/root/tenantstoredbcontext/#m-onmodelcreating-modelbuilder)
+**Used by:** [`MySqlAdapter.Provider`](/classes/platform/webapi-data/root/mysqladapter/#m-provider), [`MySqlMigrations.Provider`](/classes/module-content/webapi-modules-content-migrationtests/root/mysqlmigrations/#m-provider), [`MySqlMigrations.Provider`](/classes/module-contentdesigner/webapi-modules-contentdesigner-migrationtests/root/mysqlmigrations/#m-provider), [`MySqlMigrations.Provider`](/classes/module-newsroom/webapi-modules-newsroom-migrationtests/root/mysqlmigrations/#m-provider), [`TenantDbContext.OnModelCreating(ModelBuilder)`](/classes/platform/webapi-data/root/tenantdbcontext/#m-onmodelcreating-modelbuilder), [`TenantDbDesignTime.DesignTimeConnection(DatabaseProvider)`](/classes/platform/webapi-data/root/tenantdbdesigntime/#m-designtimeconnection-databaseprovider), [`TenantStoreDbContext.OnModelCreating(ModelBuilder)`](/classes/platform/webapi-data/root/tenantstoredbcontext/#m-onmodelcreating-modelbuilder)
 
 **Source:** [DatabaseProviders.cs, line 13](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Data/DatabaseProviders.cs#L13) · [class source](#source-code)
 
@@ -83,7 +93,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`OracleAdapter.Provider`](/classes/platform/webapi-data/root/oracleadapter/#m-provider), [`OracleMigrations.Provider`](/classes/module-content/webapi-modules-content-migrationtests/root/oraclemigrations/#m-provider), [`TenantDbDesignTime.DesignTimeConnection(DatabaseProvider)`](/classes/platform/webapi-data/root/tenantdbdesigntime/#m-designtimeconnection-databaseprovider)
+**Used by:** [`OracleAdapter.Provider`](/classes/platform/webapi-data/root/oracleadapter/#m-provider), [`OracleMigrations.Provider`](/classes/module-content/webapi-modules-content-migrationtests/root/oraclemigrations/#m-provider), [`OracleMigrations.Provider`](/classes/module-contentdesigner/webapi-modules-contentdesigner-migrationtests/root/oraclemigrations/#m-provider), [`OracleMigrations.Provider`](/classes/module-newsroom/webapi-modules-newsroom-migrationtests/root/oraclemigrations/#m-provider), [`TenantDbDesignTime.DesignTimeConnection(DatabaseProvider)`](/classes/platform/webapi-data/root/tenantdbdesigntime/#m-designtimeconnection-databaseprovider)
 
 **Source:** [DatabaseProviders.cs, line 13](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Data/DatabaseProviders.cs#L13) · [class source](#source-code)
 
@@ -96,7 +106,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`PostgreSqlAdapter.Provider`](/classes/platform/webapi-data/root/postgresqladapter/#m-provider), [`PostgreSqlMigrations.Provider`](/classes/module-content/webapi-modules-content-migrationtests/root/postgresqlmigrations/#m-provider), [`TenantDatabases.ProviderOf(string)`](/classes/platform/webapi-data/root/tenantdatabases/#m-providerof-string), [`TenantDbDesignTime.ProviderFrom(string[])`](/classes/platform/webapi-data/root/tenantdbdesigntime/#m-providerfrom-string), [`TenantStoreDbContext.OnModelCreating(ModelBuilder)`](/classes/platform/webapi-data/root/tenantstoredbcontext/#m-onmodelcreating-modelbuilder)
+**Used by:** [`PostgreSqlAdapter.Provider`](/classes/platform/webapi-data/root/postgresqladapter/#m-provider), [`PostgreSqlMigrations.Provider`](/classes/module-content/webapi-modules-content-migrationtests/root/postgresqlmigrations/#m-provider), [`PostgreSqlMigrations.Provider`](/classes/module-contentdesigner/webapi-modules-contentdesigner-migrationtests/root/postgresqlmigrations/#m-provider), [`PostgreSqlMigrations.Provider`](/classes/module-newsroom/webapi-modules-newsroom-migrationtests/root/postgresqlmigrations/#m-provider), [`TenantDatabases.ProviderOf(string)`](/classes/platform/webapi-data/root/tenantdatabases/#m-providerof-string), [`TenantDbDesignTime.ProviderFrom(string[])`](/classes/platform/webapi-data/root/tenantdbdesigntime/#m-providerfrom-string), [`TenantStoreDbContext.OnModelCreating(ModelBuilder)`](/classes/platform/webapi-data/root/tenantstoredbcontext/#m-onmodelcreating-modelbuilder)
 
 **Source:** [DatabaseProviders.cs, line 13](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Data/DatabaseProviders.cs#L13) · [class source](#source-code)
 
@@ -109,7 +119,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`SqlServerAdapter.Provider`](/classes/platform/webapi-data/root/sqlserveradapter/#m-provider), [`SqlServerMigrations.Provider`](/classes/module-content/webapi-modules-content-migrationtests/root/sqlservermigrations/#m-provider), [`TenantDbDesignTime.DesignTimeConnection(DatabaseProvider)`](/classes/platform/webapi-data/root/tenantdbdesigntime/#m-designtimeconnection-databaseprovider)
+**Used by:** [`SqlServerAdapter.Provider`](/classes/platform/webapi-data/root/sqlserveradapter/#m-provider), [`SqlServerMigrations.Provider`](/classes/module-content/webapi-modules-content-migrationtests/root/sqlservermigrations/#m-provider), [`SqlServerMigrations.Provider`](/classes/module-contentdesigner/webapi-modules-contentdesigner-migrationtests/root/sqlservermigrations/#m-provider), [`SqlServerMigrations.Provider`](/classes/module-newsroom/webapi-modules-newsroom-migrationtests/root/sqlservermigrations/#m-provider), [`TenantDbDesignTime.DesignTimeConnection(DatabaseProvider)`](/classes/platform/webapi-data/root/tenantdbdesigntime/#m-designtimeconnection-databaseprovider)
 
 **Source:** [DatabaseProviders.cs, line 13](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Data/DatabaseProviders.cs#L13) · [class source](#source-code)
 

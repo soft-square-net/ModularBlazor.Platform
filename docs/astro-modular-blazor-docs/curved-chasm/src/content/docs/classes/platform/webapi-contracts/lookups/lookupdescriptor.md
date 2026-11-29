@@ -30,9 +30,11 @@ A lookup as the catalog lists it: metadata only, recorded when the module is ins
 
 - [`ILookupClient`](/classes/platform/webapi-contracts/lookups/ilookupclient/)
 - [`ILookupDefinition`](/classes/platform/webapi/lookups/ilookupdefinition/)
+- [`LookupBindings`](/classes/module-dynamicfields/webapi-modules-dynamicfields-usecases/fields-publish/lookupbindings/)
 - [`LookupClient`](/classes/platform/webapi/lookups/lookupclient/)
 - [`LookupDefinition<T>`](/classes/platform/webapi/lookups/lookupdefinition-t/)
 - [`LookupDefinitionTests`](/classes/platform/webapi-tests/lookups/lookupdefinitiontests/)
+- [`LookupFieldTests.Owner`](/classes/module-dynamicfields/webapi-modules-dynamicfields-unittests/core-fieldaggregate/lookupfieldtests-owner/)
 - [`ModuleRecord`](/classes/platform/webapi/modularity/modulerecord/)
 - [`ModuleRuntime`](/classes/platform/webapi/modularity/moduleruntime/)
 
@@ -96,7 +98,7 @@ public sealed record LookupDescriptor(
 - `ParentKind` — null, "dependent" (`ParentField`) or "tree" (`Hierarchy`).
 
 **Uses:** [`LookupFilterField`](/classes/platform/webapi-contracts/lookups/lookupfilterfield/)  
-**Used by:** [`LookupDefinition<T>.Describe(string, string)`](/classes/platform/webapi/lookups/lookupdefinition-t/#m-describe-string-string)
+**Used by:** [`LookupDefinition<T>.Describe(string, string)`](/classes/platform/webapi/lookups/lookupdefinition-t/#m-describe-string-string), [`LookupFieldTests.Owner.CatalogAsync(CancellationToken)`](/classes/module-dynamicfields/webapi-modules-dynamicfields-unittests/core-fieldaggregate/lookupfieldtests-owner/#m-catalogasync-cancellationtoken)
 
 **Source:** [Lookups.cs, lines 151–162](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Lookups/Lookups.cs#L151-L162) · [class source](#source-code)
 
@@ -137,7 +139,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`LookupFilterField`](/classes/platform/webapi-contracts/lookups/lookupfilterfield/)  
-**Used by:** [`LookupDefinitionTests.The_catalog_describes_the_lookups()`](/classes/platform/webapi-tests/lookups/lookupdefinitiontests/#m-the-catalog-describes-the-lookups)
+**Used by:** [`LookupBindings.CheckAsync(FieldDraft, ILookupClient, CancellationToken)`](/classes/module-dynamicfields/webapi-modules-dynamicfields-usecases/fields-publish/lookupbindings/#m-checkasync-fielddraft-ilookupclient-cancellationtoken), [`LookupDefinitionTests.The_catalog_describes_the_lookups()`](/classes/platform/webapi-tests/lookups/lookupdefinitiontests/#m-the-catalog-describes-the-lookups)
 
 **Source:** [Lookups.cs, line 159](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Lookups/Lookups.cs#L159) · [class source](#source-code)
 
@@ -150,7 +152,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** "{prefix}.{name}", e.g. "inventory.stock-items".
 
 **Uses:** _none_  
-**Used by:** [`LookupClient.CatalogAsync(CancellationToken)`](/classes/platform/webapi/lookups/lookupclient/#m-catalogasync-cancellationtoken), [`LookupDefinitionTests.The_catalog_describes_the_lookups()`](/classes/platform/webapi-tests/lookups/lookupdefinitiontests/#m-the-catalog-describes-the-lookups)
+**Used by:** [`LookupBindings.CheckAsync(FieldDraft, ILookupClient, CancellationToken)`](/classes/module-dynamicfields/webapi-modules-dynamicfields-usecases/fields-publish/lookupbindings/#m-checkasync-fielddraft-ilookupclient-cancellationtoken), [`LookupClient.CatalogAsync(CancellationToken)`](/classes/platform/webapi/lookups/lookupclient/#m-catalogasync-cancellationtoken), [`LookupDefinitionTests.The_catalog_describes_the_lookups()`](/classes/platform/webapi-tests/lookups/lookupdefinitiontests/#m-the-catalog-describes-the-lookups)
 
 **Source:** [Lookups.cs, line 152](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Lookups/Lookups.cs#L152) · [class source](#source-code)
 
@@ -215,7 +217,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** null, "dependent" (`ParentField`) or "tree" (`Hierarchy`).
 
 **Uses:** _none_  
-**Used by:** [`LookupDefinitionTests.The_catalog_describes_the_lookups()`](/classes/platform/webapi-tests/lookups/lookupdefinitiontests/#m-the-catalog-describes-the-lookups)
+**Used by:** [`LookupBindings.CheckAsync(FieldDraft, ILookupClient, CancellationToken)`](/classes/module-dynamicfields/webapi-modules-dynamicfields-usecases/fields-publish/lookupbindings/#m-checkasync-fielddraft-ilookupclient-cancellationtoken), [`LookupDefinitionTests.The_catalog_describes_the_lookups()`](/classes/platform/webapi-tests/lookups/lookupdefinitiontests/#m-the-catalog-describes-the-lookups)
 
 **Source:** [Lookups.cs, line 162](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Lookups/Lookups.cs#L162) · [class source](#source-code)
 
@@ -241,7 +243,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`LookupDefinitionTests.The_catalog_describes_the_lookups()`](/classes/platform/webapi-tests/lookups/lookupdefinitiontests/#m-the-catalog-describes-the-lookups)
+**Used by:** [`LookupBindings.CheckAsync(FieldDraft, ILookupClient, CancellationToken)`](/classes/module-dynamicfields/webapi-modules-dynamicfields-usecases/fields-publish/lookupbindings/#m-checkasync-fielddraft-ilookupclient-cancellationtoken), [`LookupDefinitionTests.The_catalog_describes_the_lookups()`](/classes/platform/webapi-tests/lookups/lookupdefinitiontests/#m-the-catalog-describes-the-lookups)
 
 **Source:** [Lookups.cs, line 158](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Lookups/Lookups.cs#L158) · [class source](#source-code)
 

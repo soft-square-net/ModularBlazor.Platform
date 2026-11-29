@@ -10,7 +10,7 @@ description: "Data of content.post-created.v1: the new post (a draft) and how it
 `record PostCreated`
 
 **Implements:** `System.IEquatable<T>`  
-**Source:** [src/Content.Contracts/ContentEvents.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L96-L98)
+**Source:** [src/Content.Contracts/ContentEvents.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L104-L106)
 
 ## Purpose
 
@@ -28,7 +28,7 @@ Data of `content.post-created.v1`: the new post (a draft) and how it is filed.
 ## Source code
 
 <details>
-<summary>Show the source code — <code>ContentEvents.cs</code>, lines 96–98 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L96-L98">GitHub</a></summary>
+<summary>Show the source code — <code>ContentEvents.cs</code>, lines 104–106 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L104-L106">GitHub</a></summary>
 
 ````csharp
 public sealed record PostCreated(int PostId, string PublicId, int Version, string PostKind, string Title, string OwnerId, string State,
@@ -71,7 +71,7 @@ public sealed record PostCreated(int PostId, string PublicId, int Version, strin
 **Uses:** `System.DateTimeOffset`, `System.Guid`  
 **Used by:** [`ContentEventPublisher.PostCreated(Post)`](/classes/module-content/webapi-modules-content-usecases/events/contenteventpublisher/#m-postcreated-post)
 
-**Source:** [ContentEvents.cs, lines 96–98](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L96-L98) · [class source](#source-code)
+**Source:** [ContentEvents.cs, lines 104–106](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L104-L106) · [class source](#source-code)
 
 ## Properties
 
@@ -86,7 +86,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentEvents.cs, line 97](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L97) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 105](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L105) · [class source](#source-code)
 
 <a id="m-contents"></a>
 
@@ -99,7 +99,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `System.Guid`  
 **Used by:** [`ValidationAndEvents.CreatingAPostPublishesPostCreatedInOneTransaction()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-creatingapostpublishespostcreatedinonetransaction)
 
-**Source:** [ContentEvents.cs, line 97](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L97) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 105](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L105) · [class source](#source-code)
 
 <a id="m-createdat"></a>
 
@@ -112,7 +112,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `System.DateTimeOffset`  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentEvents.cs, line 98](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L98) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 106](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L106) · [class source](#source-code)
 
 <a id="m-ownerid"></a>
 
@@ -125,7 +125,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentEvents.cs, line 96](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L96) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 104](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L104) · [class source](#source-code)
 
 <a id="m-postid"></a>
 
@@ -138,7 +138,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`ValidationAndEvents.CreatingAPostPublishesPostCreatedInOneTransaction()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-creatingapostpublishespostcreatedinonetransaction)
 
-**Source:** [ContentEvents.cs, line 96](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L96) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 104](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L104) · [class source](#source-code)
 
 <a id="m-postkind"></a>
 
@@ -151,7 +151,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`ValidationAndEvents.CreatingAPostPublishesPostCreatedInOneTransaction()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-creatingapostpublishespostcreatedinonetransaction)
 
-**Source:** [ContentEvents.cs, line 96](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L96) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 104](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L104) · [class source](#source-code)
 
 <a id="m-pressid"></a>
 
@@ -164,7 +164,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentEvents.cs, line 97](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L97) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 105](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L105) · [class source](#source-code)
 
 <a id="m-primarycategoryid"></a>
 
@@ -177,7 +177,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentEvents.cs, line 97](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L97) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 105](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L105) · [class source](#source-code)
 
 <a id="m-publicid"></a>
 
@@ -190,7 +190,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentEvents.cs, line 96](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L96) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 104](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L104) · [class source](#source-code)
 
 <a id="m-state"></a>
 
@@ -203,7 +203,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentEvents.cs, line 96](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L96) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 104](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L104) · [class source](#source-code)
 
 <a id="m-title"></a>
 
@@ -216,7 +216,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentEvents.cs, line 96](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L96) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 104](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L104) · [class source](#source-code)
 
 <a id="m-unitid"></a>
 
@@ -229,7 +229,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `System.Guid`  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentEvents.cs, line 97](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L97) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 105](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L105) · [class source](#source-code)
 
 <a id="m-unitpath"></a>
 
@@ -242,7 +242,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentEvents.cs, line 97](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L97) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 105](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L105) · [class source](#source-code)
 
 <a id="m-version"></a>
 
@@ -255,5 +255,5 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentEvents.cs, line 96](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L96) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 104](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L104) · [class source](#source-code)
 

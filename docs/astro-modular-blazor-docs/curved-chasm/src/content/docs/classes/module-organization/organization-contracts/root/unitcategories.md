@@ -24,7 +24,9 @@ The post categories of a unit (Content category ids, see [`OrgUnitDto.Categories
 - [`ConnectorFlows`](/classes/module-organization/webapi-modules-organization-integrationtests/root/connectorflows/)
 - [`OrgUnit`](/classes/module-organization/webapi-modules-organization-core/orgunitaggregate/orgunit/)
 - [`ReplicaUnitDirectory`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/replicaunitdirectory/)
+- [`SuggestSectionsHandler`](/classes/module-newsroom/webapi-modules-newsroom-usecases/routing/suggestsectionshandler/)
 - [`UnitCategoriesTests`](/classes/module-organization/webapi-modules-organization-unittests/contracts/unitcategoriestests/)
+- [`UnitRouting`](/classes/module-newsroom/webapi-modules-newsroom-usecases/routing/unitrouting/)
 - [`UnitTreeRules`](/classes/module-organization/webapi-modules-organization-unittests/core/unittreerules/)
 
 ## Source code
@@ -82,7 +84,7 @@ public static class UnitCategories
 **Purpose.** The unit's categories include `categoryId`: it is listed, or the list is the wildcard.
 
 **Uses:** [`UnitCategories.All`](/classes/module-organization/organization-contracts/root/unitcategories/#m-all), `System.Linq.Enumerable`, `System.StringComparer`  
-**Used by:** [`UnitCategoriesTests.TheWildcardCoversEveryCategory()`](/classes/module-organization/webapi-modules-organization-unittests/contracts/unitcategoriestests/#m-thewildcardcoverseverycategory)
+**Used by:** [`UnitCategoriesTests.TheWildcardCoversEveryCategory()`](/classes/module-organization/webapi-modules-organization-unittests/contracts/unitcategoriestests/#m-thewildcardcoverseverycategory), [`UnitRouting.Serves(UnitInfo, IReadOnlyList<string>)`](/classes/module-newsroom/webapi-modules-newsroom-usecases/routing/unitrouting/#m-serves-unitinfo-ireadonlylist-string)
 
 **Source:** [UnitCategories.cs, lines 19–23](https://github.com/soft-square-net/ModularBlazor.Module.Organization/blob/main/src/Organization.Contracts/UnitCategories.cs#L19-L23) · [class source](#source-code)
 
@@ -95,7 +97,7 @@ public static class UnitCategories
 **Purpose.** The list is the wildcard (`["*"]`).
 
 **Uses:** [`UnitCategories.All`](/classes/module-organization/organization-contracts/root/unitcategories/#m-all), `System.Linq.Enumerable`, `System.StringComparer`  
-**Used by:** [`UnitCategoriesTests.TheWildcardCoversEveryCategory()`](/classes/module-organization/webapi-modules-organization-unittests/contracts/unitcategoriestests/#m-thewildcardcoverseverycategory)
+**Used by:** [`SuggestSectionsHandler.Rank(IReadOnlyList<UnitInfo>, string, IReadOnlyList<string>, Func<UnitInfo, bool?>, Guid?)`](/classes/module-newsroom/webapi-modules-newsroom-usecases/routing/suggestsectionshandler/#m-rank-ireadonlylist-unitinfo-string-ireadonlylist-string-func-unitinfo-bool-guid), [`UnitCategoriesTests.TheWildcardCoversEveryCategory()`](/classes/module-organization/webapi-modules-organization-unittests/contracts/unitcategoriestests/#m-thewildcardcoverseverycategory)
 
 **Source:** [UnitCategories.cs, line 16](https://github.com/soft-square-net/ModularBlazor.Module.Organization/blob/main/src/Organization.Contracts/UnitCategories.cs#L16) · [class source](#source-code)
 

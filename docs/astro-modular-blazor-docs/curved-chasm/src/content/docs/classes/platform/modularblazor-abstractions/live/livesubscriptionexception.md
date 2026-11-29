@@ -22,10 +22,16 @@ The server refused a subscription: `forbidden`, `unknown-topic`, `invalid-topic`
 
 ## Used by
 
+- [`AssistantPanel`](/classes/module-ai/module-ai/panels/assistantpanel/)
 - [`DecisionNotices`](/classes/platform/modularblazor-blzwebclient/components/decisionnotices/)
+- [`HotReloadTests.FakeLive`](/classes/module-contentdesigner/module-contentdesigner-tests/root/hotreloadtests-fakelive/)
 - [`LiveChannelTests`](/classes/platform/modularblazor-client-tests/root/livechanneltests/)
 - [`LiveChannel`](/classes/platform/modularblazor-blzwebclient/services-live/livechannel/)
 - [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/)
+- [`NewsRoomPageBase`](/classes/module-newsroom/module-newsroom/root/newsroompagebase/)
+- [`ShiftLiveTopicsTests.Channel`](/classes/module-shifts/module-shifts-tests/root/shiftlivetopicstests-channel/)
+- [`ShiftLiveTopics`](/classes/module-shifts/module-shifts/model/shiftlivetopics/)
+- [`StudioHotReload`](/classes/module-contentdesigner/module-contentdesigner/studio/studiohotreload/)
 - [`Units`](/classes/module-organization/module-organization/pages/units/)
 
 ## Source code
@@ -63,7 +69,7 @@ public sealed class LiveSubscriptionException(string topic, string error)
 **Purpose.** The server refused a subscription: `forbidden`, `unknown-topic`, `invalid-topic`, `too-many-topics`.
 
 **Uses:** _none_  
-**Used by:** [`LiveChannel.SubscribeAsync(string, Func<LiveMessage, Task>, long?, LiveSubscribeOptions, CancellationToken)`](/classes/platform/modularblazor-blzwebclient/services-live/livechannel/#m-subscribeasync-string-func-livemessage-task-long-livesubscribeoptions-cancellationtoken)
+**Used by:** [`HotReloadTests.FakeLive.SubscribeAsync(string, Func<LiveMessage, Task>, long?, LiveSubscribeOptions, CancellationToken)`](/classes/module-contentdesigner/module-contentdesigner-tests/root/hotreloadtests-fakelive/#m-subscribeasync-string-func-livemessage-task-long-livesubscribeoptions-cancellationtoken), [`LiveChannel.SubscribeAsync(string, Func<LiveMessage, Task>, long?, LiveSubscribeOptions, CancellationToken)`](/classes/platform/modularblazor-blzwebclient/services-live/livechannel/#m-subscribeasync-string-func-livemessage-task-long-livesubscribeoptions-cancellationtoken), [`ShiftLiveTopicsTests.Channel.SubscribeAsync(string, Func<LiveMessage, Task>, long?, LiveSubscribeOptions, CancellationToken)`](/classes/module-shifts/module-shifts-tests/root/shiftlivetopicstests-channel/#m-subscribeasync-string-func-livemessage-task-long-livesubscribeoptions-cancellationtoken)
 
 **Source:** [ILiveChannel.cs, line 67](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Live/ILiveChannel.cs#L67) · [class source](#source-code)
 
@@ -78,7 +84,7 @@ public sealed class LiveSubscriptionException(string topic, string error)
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`LiveChannelTests.A_refused_topic_throws_while_connected()`](/classes/platform/modularblazor-client-tests/root/livechanneltests/#m-a-refused-topic-throws-while-connected)
+**Used by:** [`LiveChannelTests.A_refused_topic_throws_while_connected()`](/classes/platform/modularblazor-client-tests/root/livechanneltests/#m-a-refused-topic-throws-while-connected), [`StudioHotReload.JoinAsync(CancellationToken)`](/classes/module-contentdesigner/module-contentdesigner/studio/studiohotreload/#m-joinasync-cancellationtoken)
 
 **Source:** [ILiveChannel.cs, line 71](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Live/ILiveChannel.cs#L71) · [class source](#source-code)
 

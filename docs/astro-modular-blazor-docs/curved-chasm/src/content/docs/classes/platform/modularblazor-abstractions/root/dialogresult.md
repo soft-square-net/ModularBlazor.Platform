@@ -21,7 +21,12 @@ How a dialog ended, and the data it returned.
 
 ## Used by
 
+- [`AssistantPanel`](/classes/module-ai/module-ai/panels/assistantpanel/)
+- [`ConceptEditor`](/classes/module-keywords/module-keywords/pages/concepteditor/)
+- [`ContentEditorForm`](/classes/module-dynamicfields/module-dynamicfields/dialogs/contenteditorform/)
 - [`ContentPageBase`](/classes/module-content/module-content/root/contentpagebase/)
+- [`FieldBuilder`](/classes/module-dynamicfields/module-dynamicfields/pages/fieldbuilder/)
+- [`FormFields`](/classes/module-newsroom/module-newsroom/components/formfields/)
 - [`IModuleDialogs`](/classes/platform/modularblazor-abstractions/root/imoduledialogs/)
 - [`ModuleDialogService.OpenDialog`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice-opendialog/)
 - [`ModuleDialogService`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice/)
@@ -29,6 +34,7 @@ How a dialog ended, and the data it returned.
 - [`PickerTests.OldDialogs`](/classes/platform/clientmodules-tests/root/pickertests-olddialogs/)
 - [`PickerTests`](/classes/platform/clientmodules-tests/root/pickertests/)
 - [`PostPage`](/classes/module-content/module-content/pages/postpage/)
+- [`SchemeEditor`](/classes/module-taxonomies/module-taxonomies/pages/schemeeditor/)
 
 ## Source code
 
@@ -110,7 +116,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** True when the dialog was dismissed rather than closed with a result.
 
 **Uses:** _none_  
-**Used by:** [`ContentPageBase.EditInDialogAsync(ValuesParameters, Func<EditedValues, Task>, Func<Task<bool>>)`](/classes/module-content/module-content/root/contentpagebase/#m-editindialogasync-valuesparameters-func-editedvalues-task-func-task-bool), [`DialogResult.DialogResult(bool, JsonElement?)`](/classes/platform/modularblazor-abstractions/root/dialogresult/#m-dialogresult-bool-jsonelement), [`PickerDialogExtensions.PickAsync(IModuleDialogs, string, PickerParameters, DialogOptions, CancellationToken)`](/classes/platform/modularblazor-abstractions/root/pickerdialogextensions/#m-pickasync-imoduledialogs-string-pickerparameters-dialogoptions-cancellationtoken), [`PostPage.TranslateAsync(string)`](/classes/module-content/module-content/pages/postpage/#m-translateasync-string), [`PostPage`](/classes/module-content/module-content/pages/postpage/)
+**Used by:** [`AssistantPanel.ApplyAsync()`](/classes/module-ai/module-ai/panels/assistantpanel/#m-applyasync), [`AssistantPanel`](/classes/module-ai/module-ai/panels/assistantpanel/), [`ConceptEditor.PickRelatedAsync()`](/classes/module-keywords/module-keywords/pages/concepteditor/#m-pickrelatedasync), [`ConceptEditor`](/classes/module-keywords/module-keywords/pages/concepteditor/), [`ContentEditorForm.PickAsync(ValueState, string)`](/classes/module-dynamicfields/module-dynamicfields/dialogs/contenteditorform/#m-pickasync-valuestate-string), [`ContentEditorForm`](/classes/module-dynamicfields/module-dynamicfields/dialogs/contenteditorform/), [`ContentPageBase.EditInDialogAsync(ValuesParameters, Func<EditedValues, Task>, Func<Task<bool>>)`](/classes/module-content/module-content/root/contentpagebase/#m-editindialogasync-valuesparameters-func-editedvalues-task-func-task-bool), [`DialogResult.DialogResult(bool, JsonElement?)`](/classes/platform/modularblazor-abstractions/root/dialogresult/#m-dialogresult-bool-jsonelement), [`FieldBuilder.TryEditorAsync()`](/classes/module-dynamicfields/module-dynamicfields/pages/fieldbuilder/#m-tryeditorasync), [`FieldBuilder.TryTranslationAsync()`](/classes/module-dynamicfields/module-dynamicfields/pages/fieldbuilder/#m-trytranslationasync), [`FieldBuilder`](/classes/module-dynamicfields/module-dynamicfields/pages/fieldbuilder/), [`FormFields.PickAsync(FieldValue, string)`](/classes/module-newsroom/module-newsroom/components/formfields/#m-pickasync-fieldvalue-string), [`FormFields`](/classes/module-newsroom/module-newsroom/components/formfields/), [`PickerDialogExtensions.PickAsync(IModuleDialogs, string, PickerParameters, DialogOptions, CancellationToken)`](/classes/platform/modularblazor-abstractions/root/pickerdialogextensions/#m-pickasync-imoduledialogs-string-pickerparameters-dialogoptions-cancellationtoken), [`PostPage.TranslateAsync(string)`](/classes/module-content/module-content/pages/postpage/#m-translateasync-string), [`PostPage`](/classes/module-content/module-content/pages/postpage/), [`SchemeEditor.PickConceptAsync()`](/classes/module-taxonomies/module-taxonomies/pages/schemeeditor/#m-pickconceptasync), [`SchemeEditor`](/classes/module-taxonomies/module-taxonomies/pages/schemeeditor/)
 
 **Source:** [ModuleDialogs.cs, line 156](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Dialogs/ModuleDialogs.cs#L156) · [class source](#source-code)
 
@@ -123,7 +129,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** What the dialog passed to [`IDialogReference.Close(object)`](/classes/platform/modularblazor-abstractions/root/idialogreference/#m-close-object), as JSON (null when it passed nothing).
 
 **Uses:** `System.Text.Json.JsonElement`  
-**Used by:** [`DialogResult.As<T>()`](/classes/platform/modularblazor-abstractions/root/dialogresult/#m-as-t), [`DialogResult.DialogResult(bool, JsonElement?)`](/classes/platform/modularblazor-abstractions/root/dialogresult/#m-dialogresult-bool-jsonelement)
+**Used by:** [`DialogResult.As<T>()`](/classes/platform/modularblazor-abstractions/root/dialogresult/#m-as-t), [`DialogResult.DialogResult(bool, JsonElement?)`](/classes/platform/modularblazor-abstractions/root/dialogresult/#m-dialogresult-bool-jsonelement), [`FieldBuilder.TryEditorAsync()`](/classes/module-dynamicfields/module-dynamicfields/pages/fieldbuilder/#m-tryeditorasync), [`FieldBuilder.TryTranslationAsync()`](/classes/module-dynamicfields/module-dynamicfields/pages/fieldbuilder/#m-trytranslationasync), [`FieldBuilder`](/classes/module-dynamicfields/module-dynamicfields/pages/fieldbuilder/)
 
 **Source:** [ModuleDialogs.cs, line 159](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Dialogs/ModuleDialogs.cs#L159) · [class source](#source-code)
 
@@ -138,7 +144,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** The data in the caller's own type (web JSON naming: camelCase, case-insensitive).
 
 **Uses:** [`DialogResult.Data`](/classes/platform/modularblazor-abstractions/root/dialogresult/#m-data), [`DialogResult.Json`](/classes/platform/modularblazor-abstractions/root/dialogresult/#m-json), `System.Text.Json.JsonSerializer`  
-**Used by:** [`ContentPageBase.EditInDialogAsync(ValuesParameters, Func<EditedValues, Task>, Func<Task<bool>>)`](/classes/module-content/module-content/root/contentpagebase/#m-editindialogasync-valuesparameters-func-editedvalues-task-func-task-bool), [`PickerDialogExtensions.PickAsync(IModuleDialogs, string, PickerParameters, DialogOptions, CancellationToken)`](/classes/platform/modularblazor-abstractions/root/pickerdialogextensions/#m-pickasync-imoduledialogs-string-pickerparameters-dialogoptions-cancellationtoken), [`PostPage.TranslateAsync(string)`](/classes/module-content/module-content/pages/postpage/#m-translateasync-string), [`PostPage`](/classes/module-content/module-content/pages/postpage/)
+**Used by:** [`AssistantPanel.ApplyAsync()`](/classes/module-ai/module-ai/panels/assistantpanel/#m-applyasync), [`AssistantPanel`](/classes/module-ai/module-ai/panels/assistantpanel/), [`ConceptEditor.PickRelatedAsync()`](/classes/module-keywords/module-keywords/pages/concepteditor/#m-pickrelatedasync), [`ConceptEditor`](/classes/module-keywords/module-keywords/pages/concepteditor/), [`ContentEditorForm.PickAsync(ValueState, string)`](/classes/module-dynamicfields/module-dynamicfields/dialogs/contenteditorform/#m-pickasync-valuestate-string), [`ContentEditorForm`](/classes/module-dynamicfields/module-dynamicfields/dialogs/contenteditorform/), [`ContentPageBase.EditInDialogAsync(ValuesParameters, Func<EditedValues, Task>, Func<Task<bool>>)`](/classes/module-content/module-content/root/contentpagebase/#m-editindialogasync-valuesparameters-func-editedvalues-task-func-task-bool), [`FormFields.PickAsync(FieldValue, string)`](/classes/module-newsroom/module-newsroom/components/formfields/#m-pickasync-fieldvalue-string), [`FormFields`](/classes/module-newsroom/module-newsroom/components/formfields/), [`PickerDialogExtensions.PickAsync(IModuleDialogs, string, PickerParameters, DialogOptions, CancellationToken)`](/classes/platform/modularblazor-abstractions/root/pickerdialogextensions/#m-pickasync-imoduledialogs-string-pickerparameters-dialogoptions-cancellationtoken), [`PostPage.TranslateAsync(string)`](/classes/module-content/module-content/pages/postpage/#m-translateasync-string), [`PostPage`](/classes/module-content/module-content/pages/postpage/), [`SchemeEditor.PickConceptAsync()`](/classes/module-taxonomies/module-taxonomies/pages/schemeeditor/#m-pickconceptasync), [`SchemeEditor`](/classes/module-taxonomies/module-taxonomies/pages/schemeeditor/)
 
 **Source:** [ModuleDialogs.cs, line 162](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Dialogs/ModuleDialogs.cs#L162) · [class source](#source-code)
 

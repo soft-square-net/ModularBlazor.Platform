@@ -10,7 +10,7 @@ description: "sealed class ContentListSpec in soft.square.net.WebApi.Modules.Con
 `class ContentListSpec`
 
 **Inherits:** `Ardalis.Specification.Specification<T>`  
-**Source:** [src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L87-L99)
+**Source:** [src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L90-L102)
 
 :::caution[Not documented yet]
 This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it serves) and `<note>` (important notes) to the source and regenerate.
@@ -30,7 +30,7 @@ This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it 
 ## Source code
 
 <details>
-<summary>Show the source code — <code>ContentQueries.cs</code>, lines 87–99 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L87-L99">GitHub</a></summary>
+<summary>Show the source code — <code>ContentQueries.cs</code>, lines 90–102 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L90-L102">GitHub</a></summary>
 
 ````csharp
 public sealed class ContentListSpec : Specification<ContentItem>
@@ -69,5 +69,5 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentItem.ArchivedAt`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-archivedat), [`ContentItem.AssigneeId`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-assigneeid), [`ContentItem.FieldKey`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-fieldkey), [`ContentItem.SectionId`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-sectionid), [`ContentItem.Stage`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-stage), [`ContentItem.UnitId`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-unitid), [`ContentItem.UpdatedAt`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-updatedat), [`ContentItem`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/), [`EntityBase<TId>.Id`](/classes/platform/webapi-sharedkernel/root/entitybase-tid/#m-id), [`ListContentsQuery.Archived`](/classes/module-content/webapi-modules-content-usecases/contents/listcontentsquery/#m-archived), [`ListContentsQuery.AssigneeId`](/classes/module-content/webapi-modules-content-usecases/contents/listcontentsquery/#m-assigneeid), [`ListContentsQuery.FieldKey`](/classes/module-content/webapi-modules-content-usecases/contents/listcontentsquery/#m-fieldkey), [`ListContentsQuery.SectionId`](/classes/module-content/webapi-modules-content-usecases/contents/listcontentsquery/#m-sectionid), [`ListContentsQuery.Skip`](/classes/module-content/webapi-modules-content-usecases/contents/listcontentsquery/#m-skip), [`ListContentsQuery.Stage`](/classes/module-content/webapi-modules-content-usecases/contents/listcontentsquery/#m-stage), [`ListContentsQuery.Take`](/classes/module-content/webapi-modules-content-usecases/contents/listcontentsquery/#m-take), [`ListContentsQuery.UnitId`](/classes/module-content/webapi-modules-content-usecases/contents/listcontentsquery/#m-unitid), [`ListContentsQuery`](/classes/module-content/webapi-modules-content-usecases/contents/listcontentsquery/), `Ardalis.Specification.Specification<T>`, `Ardalis.Specification.SpecificationBuilderExtensions`, `System.Func<T, TResult>`, `System.Linq.Expressions.Expression<TDelegate>`, `System.Math`  
 **Used by:** [`ListContentsHandler.Handle(ListContentsQuery, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/listcontentshandler/#m-handle-listcontentsquery-cancellationtoken)
 
-**Source:** [ContentQueries.cs, lines 89–98](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L89-L98) · [class source](#source-code)
+**Source:** [ContentQueries.cs, lines 92–101](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L92-L101) · [class source](#source-code)
 

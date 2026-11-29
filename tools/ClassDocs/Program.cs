@@ -54,10 +54,14 @@ foreach (var repo in selected)
     var projects = FindProjects(root, repo);
     Console.WriteLine($"  {projects.Count} projects");
     if (restore)
+    {
+        var properties = string.Concat(repo.Properties.Select(p =>
+            $" \"-p:{p.Key}={p.Value.Replace("{platform}", platformRoot.Replace('\\', '/').TrimEnd('/'))}\""));
         foreach (var project in projects)
-            Run("dotnet", $"restore \"{project}\" --nologo -v q");
+            Run("dotnet", $"restore \"{project}\" --nologo -v q{properties}");
+    }
 
-    var model = await new Analyzer(repo, root, Console.WriteLine).AnalyzeAsync(projects);
+    var model = await new Analyzer(repo, root, platformRoot, Console.WriteLine).AnalyzeAsync(projects);
     AssignPaths(model);
     models.Add(model);
     var index = ToIndex(model);

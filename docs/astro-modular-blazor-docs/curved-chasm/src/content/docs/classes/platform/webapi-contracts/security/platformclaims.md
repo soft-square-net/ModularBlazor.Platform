@@ -23,6 +23,7 @@ Claims in access tokens issued by the identity service (short names: inbound cla
 
 - [`AccessScopes`](/classes/platform/webapi/security/accessscopes/)
 - [`BrandingEndpoints`](/classes/platform/webapi-modules-core-branding/root/brandingendpoints/)
+- [`CallerProfile`](/classes/module-storage/webapi-modules-storage-web/extensions/callerprofile/)
 - [`ClientModuleCatalog`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulecatalog/)
 - [`ClientModulesEndpoints`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulesendpoints/)
 - [`DevGrantSeeder`](/classes/platform/webapi/security/devgrantseeder/)
@@ -93,7 +94,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`BrandingEndpoints.UserName(ClaimsPrincipal)`](/classes/platform/webapi-modules-core-branding/root/brandingendpoints/#m-username-claimsprincipal), [`DevGrantSeeder.InvokeAsync(HttpContext, ITenantContext, IPermissionCatalog, IGrantStore)`](/classes/platform/webapi/security/devgrantseeder/#m-invokeasync-httpcontext-itenantcontext-ipermissioncatalog-igrantstore), [`MenusEndpoints.UserName(ClaimsPrincipal)`](/classes/platform/webapi-modules-core-menus/root/menusendpoints/#m-username-claimsprincipal)
+**Used by:** [`BrandingEndpoints.UserName(ClaimsPrincipal)`](/classes/platform/webapi-modules-core-branding/root/brandingendpoints/#m-username-claimsprincipal), [`CallerProfile.Email`](/classes/module-storage/webapi-modules-storage-web/extensions/callerprofile/#m-email), [`DevGrantSeeder.InvokeAsync(HttpContext, ITenantContext, IPermissionCatalog, IGrantStore)`](/classes/platform/webapi/security/devgrantseeder/#m-invokeasync-httpcontext-itenantcontext-ipermissioncatalog-igrantstore), [`MenusEndpoints.UserName(ClaimsPrincipal)`](/classes/platform/webapi-modules-core-menus/root/menusendpoints/#m-username-claimsprincipal)
 
 **Source:** [Security.cs, line 15](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Security/Security.cs#L15) · [class source](#source-code)
 
@@ -106,7 +107,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`BrandingEndpoints.UserName(ClaimsPrincipal)`](/classes/platform/webapi-modules-core-branding/root/brandingendpoints/#m-username-claimsprincipal), [`MenusEndpoints.UserName(ClaimsPrincipal)`](/classes/platform/webapi-modules-core-menus/root/menusendpoints/#m-username-claimsprincipal), [`SecurityHostExtensions.AddPlatformSecurity(IHostApplicationBuilder, string)`](/classes/platform/webapi/security/securityhostextensions/#m-addplatformsecurity-ihostapplicationbuilder-string)
+**Used by:** [`BrandingEndpoints.UserName(ClaimsPrincipal)`](/classes/platform/webapi-modules-core-branding/root/brandingendpoints/#m-username-claimsprincipal), [`CallerProfile.Name`](/classes/module-storage/webapi-modules-storage-web/extensions/callerprofile/#m-name), [`MenusEndpoints.UserName(ClaimsPrincipal)`](/classes/platform/webapi-modules-core-menus/root/menusendpoints/#m-username-claimsprincipal), [`SecurityHostExtensions.AddPlatformSecurity(IHostApplicationBuilder, string)`](/classes/platform/webapi/security/securityhostextensions/#m-addplatformsecurity-ihostapplicationbuilder-string)
 
 **Source:** [Security.cs, line 14](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Security/Security.cs#L14) · [class source](#source-code)
 

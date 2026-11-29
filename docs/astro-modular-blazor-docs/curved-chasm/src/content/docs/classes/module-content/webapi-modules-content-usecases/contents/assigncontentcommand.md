@@ -10,7 +10,7 @@ description: "Give a content to a section and/or a person (the assign right in i
 `record AssignContentCommand`
 
 **Implements:** `Mediator.ICommand<TResponse>`, `System.IEquatable<T>`  
-**Source:** [src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L148)
+**Source:** [src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L161)
 
 ## Purpose
 
@@ -30,7 +30,7 @@ Give a content to a section and/or a person (the assign right in its category; o
 ## Source code
 
 <details>
-<summary>Show the source code — <code>ContentCommands.cs</code>, line 148 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L148">GitHub</a></summary>
+<summary>Show the source code — <code>ContentCommands.cs</code>, line 161 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L161">GitHub</a></summary>
 
 ````csharp
 public sealed record AssignContentCommand(Guid Id, int Version, string? SectionId, string? AssigneeId) : ICommand<Result<ContentDetail>>;
@@ -61,7 +61,7 @@ public sealed record AssignContentCommand(Guid Id, int Version, string? SectionI
 **Uses:** `System.Guid`  
 **Used by:** [`Assign.Map(IEndpointRouteBuilder)`](/classes/module-content/webapi-modules-content-web/contents/assign/#m-map-iendpointroutebuilder), [`WorkflowOwnsAssignment.TakeAsync(Step, bool, bool, bool)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/workflowownsassignment/#m-takeasync-step-bool-bool-bool)
 
-**Source:** [ContentCommands.cs, line 148](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L148) · [class source](#source-code)
+**Source:** [ContentCommands.cs, line 161](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L161) · [class source](#source-code)
 
 ## Properties
 
@@ -76,7 +76,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`AssignContentHandler.Handle(AssignContentCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/assigncontenthandler/#m-handle-assigncontentcommand-cancellationtoken)
 
-**Source:** [ContentCommands.cs, line 148](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L148) · [class source](#source-code)
+**Source:** [ContentCommands.cs, line 161](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L161) · [class source](#source-code)
 
 <a id="m-id"></a>
 
@@ -89,7 +89,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `System.Guid`  
 **Used by:** [`AssignContentHandler.Handle(AssignContentCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/assigncontenthandler/#m-handle-assigncontentcommand-cancellationtoken)
 
-**Source:** [ContentCommands.cs, line 148](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L148) · [class source](#source-code)
+**Source:** [ContentCommands.cs, line 161](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L161) · [class source](#source-code)
 
 <a id="m-sectionid"></a>
 
@@ -102,7 +102,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`AssignContentHandler.Handle(AssignContentCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/assigncontenthandler/#m-handle-assigncontentcommand-cancellationtoken)
 
-**Source:** [ContentCommands.cs, line 148](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L148) · [class source](#source-code)
+**Source:** [ContentCommands.cs, line 161](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L161) · [class source](#source-code)
 
 <a id="m-version"></a>
 
@@ -115,5 +115,5 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`AssignContentHandler.Handle(AssignContentCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/assigncontenthandler/#m-handle-assigncontentcommand-cancellationtoken)
 
-**Source:** [ContentCommands.cs, line 148](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L148) · [class source](#source-code)
+**Source:** [ContentCommands.cs, line 161](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L161) · [class source](#source-code)
 

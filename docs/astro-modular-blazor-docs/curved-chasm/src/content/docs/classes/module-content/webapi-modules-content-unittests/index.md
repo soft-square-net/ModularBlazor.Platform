@@ -92,6 +92,19 @@ Project **WebApi.Modules.Content.UnitTests** in repository [Module.Content](/cla
 | --- | --- | --- |
 | [`AddPressHandlerHandle`](/classes/module-content/webapi-modules-content-unittests/usecases-presses/addpresshandlerhandle/) | class | _Not documented yet._ |
 
+## soft.square.net.WebApi.Modules.Content.UnitTests.UseCases.Workflow
+
+| Type | Kind | Purpose |
+| --- | --- | --- |
+| [`ContentLockHandling`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/contentlockhandling/) | class | The lock of a content a run works on: who takes it, what it holds back, and everything that ends it. |
+| [`FakeUnits`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/fakeunits/) | sealed class | An in-memory unit directory. |
+| [`ProcessingTimeHandling`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/processingtimehandling/) | class | How long a task gets: the section's time on a press, else the press's, else the system's. |
+| [`RunFixture`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/runfixture/) | sealed class | A post of a workflow run, the engine signed in with `content.unit.assign`, and the commands. |
+| [`RunOverPosts`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/runoverposts/) | class | Once a run is over (its NewsRoom project killed or finished) its post follows the manual rules and rights again, the run may only take things back, and a schedule a killed run l… |
+| [`RunOwnedPosts`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/runownedposts/) | class | What a run's post refuses by hand while the switch is on, what stays, and who may see the run's record. |
+| [`RunReviewerAssignment`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/runreviewerassignment/) | class | A run's `assign` of a post's reviewer is no looser than assigning and handing over by hand: replacing or removing a reviewer needs the decider's transfer right too, and without … |
+| [`WorkflowCommandHandling`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/workflowcommandhandling/) | class | The workflow command surface: who may send, to which post, once; whose right a person's decision needs; and what the engine may do on its own. |
+
 ## soft.square.net.WebApi.Modules.Content.UnitTests.Web
 
 | Type | Kind | Purpose |

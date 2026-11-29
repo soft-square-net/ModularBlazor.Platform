@@ -27,7 +27,10 @@ Both routes ask only for a signed-in caller of the tenant and then [`DecisionAcc
 
 ## Used by
 
+- [`AskUserDefinition`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/askuserdefinition/)
 - [`DecisionAccessTests`](/classes/platform/webapi-tests/decisions/decisionaccesstests/)
+- [`DecisionStore`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/decisionstore/)
+- [`ElsaModule`](/classes/module-elsa/webapi-modules-elsa-infrastructure/root/elsamodule/)
 - [`MyWorkLive`](/classes/platform/webapi-modules-core-mywork/root/myworklive/)
 - [`MyWorkQuery`](/classes/platform/webapi-modules-core-mywork/root/myworkquery/)
 - [`MyWorkTests`](/classes/platform/webapi-integrationtests/root/myworktests/)
@@ -100,7 +103,7 @@ public static class DecisionTasks
 **Purpose.** A choice's key: lowercase or uppercase letters, digits, '-' and '_', starting with a letter.
 
 **Uses:** [`DecisionTasks.MaxChoiceKey`](/classes/platform/webapi-contracts/decisions/decisiontasks/#m-maxchoicekey), `System.Linq.Enumerable`  
-**Used by:** [`DecisionAccessTests.A_choice_key_is_a_plain_name(string, bool)`](/classes/platform/webapi-tests/decisions/decisionaccesstests/#m-a-choice-key-is-a-plain-name-string-bool)
+**Used by:** [`AskUserDefinition.Choices(ICollection<string>, string, List<string>)`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/askuserdefinition/#m-choices-icollection-string-string-list-string), [`DecisionAccessTests.A_choice_key_is_a_plain_name(string, bool)`](/classes/platform/webapi-tests/decisions/decisionaccesstests/#m-a-choice-key-is-a-plain-name-string-bool)
 
 **Source:** [DecisionTasks.cs, lines 50–52](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Decisions/DecisionTasks.cs#L50-L52) · [class source](#source-code)
 
@@ -113,7 +116,7 @@ public static class DecisionTasks
 **Purpose.** The client's page of a task of the module under `routePrefix`, for the work-item type's [`WorkItemTypeDefinition.PagePattern`](/classes/platform/webapi-contracts/workitems/workitemtypedefinition/#m-pagepattern).
 
 **Uses:** [`WorkItemTypeDefinition.IdPlaceholder`](/classes/platform/webapi-contracts/workitems/workitemtypedefinition/#m-idplaceholder), [`WorkItemTypeDefinition`](/classes/platform/webapi-contracts/workitems/workitemtypedefinition/)  
-**Used by:** _no references in the documented code_
+**Used by:** [`ElsaModule.Manifest`](/classes/module-elsa/webapi-modules-elsa-infrastructure/root/elsamodule/#m-manifest)
 
 **Source:** [DecisionTasks.cs, line 44](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Decisions/DecisionTasks.cs#L44) · [class source](#source-code)
 
@@ -128,7 +131,7 @@ public static class DecisionTasks
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`DecisionStore.Snapshot(DecisionTaskRow, DecisionQuestion)`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/decisionstore/#m-snapshot-decisiontaskrow-decisionquestion), [`ElsaModule.Manifest`](/classes/module-elsa/webapi-modules-elsa-infrastructure/root/elsamodule/#m-manifest)
 
 **Source:** [DecisionTasks.cs, line 39](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Decisions/DecisionTasks.cs#L39) · [class source](#source-code)
 
@@ -141,7 +144,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`DecisionStore.Snapshot(DecisionTaskRow, DecisionQuestion)`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/decisionstore/#m-snapshot-decisiontaskrow-decisionquestion), [`ElsaModule.Manifest`](/classes/module-elsa/webapi-modules-elsa-infrastructure/root/elsamodule/#m-manifest)
 
 **Source:** [DecisionTasks.cs, line 40](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Decisions/DecisionTasks.cs#L40) · [class source](#source-code)
 
@@ -154,7 +157,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`DecisionTasks.IsValidChoiceKey(string)`](/classes/platform/webapi-contracts/decisions/decisiontasks/#m-isvalidchoicekey-string)
+**Used by:** [`AskUserDefinition.Choices(ICollection<string>, string, List<string>)`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/askuserdefinition/#m-choices-icollection-string-string-list-string), [`DecisionTasks.IsValidChoiceKey(string)`](/classes/platform/webapi-contracts/decisions/decisiontasks/#m-isvalidchoicekey-string)
 
 **Source:** [DecisionTasks.cs, line 47](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Decisions/DecisionTasks.cs#L47) · [class source](#source-code)
 
@@ -167,7 +170,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`AskUserDefinition.Choices(ICollection<string>, string, List<string>)`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/askuserdefinition/#m-choices-icollection-string-string-list-string)
 
 **Source:** [DecisionTasks.cs, line 46](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Decisions/DecisionTasks.cs#L46) · [class source](#source-code)
 
@@ -180,7 +183,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** The work-item states of a decision task, as its events name them (and as its type declares them).
 
 **Uses:** _none_  
-**Used by:** [`MyWorkTests.A_decision_for_a_shift_role_is_its_holders_while_their_shift_in_the_unit_runs()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-a-decision-for-a-shift-role-is-its-holders-while-their-shift-in-the-unit-runs), [`MyWorkTests.A_role_without_a_unit_or_on_another_type_of_item_is_still_nobodys()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-a-role-without-a-unit-or-on-another-type-of-item-is-still-nobodys), [`WorkItemProjector.UpsertAsync(IntegrationEnvelope, WorkItemSnapshot, WorkItemAssignee, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/workitemprojector/#m-upsertasync-integrationenvelope-workitemsnapshot-workitemassignee-cancellationtoken)
+**Used by:** [`DecisionStore.CloseAsync(DecisionTaskRow, DecisionTaskState, Action<DecisionTaskRow>, CancellationToken)`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/decisionstore/#m-closeasync-decisiontaskrow-decisiontaskstate-action-decisiontaskrow-cancellationtoken), [`DecisionStore.Snapshot(DecisionTaskRow, DecisionQuestion)`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/decisionstore/#m-snapshot-decisiontaskrow-decisionquestion), [`ElsaModule.Manifest`](/classes/module-elsa/webapi-modules-elsa-infrastructure/root/elsamodule/#m-manifest), [`MyWorkTests.A_decision_for_a_shift_role_is_its_holders_while_their_shift_in_the_unit_runs()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-a-decision-for-a-shift-role-is-its-holders-while-their-shift-in-the-unit-runs), [`MyWorkTests.A_role_without_a_unit_or_on_another_type_of_item_is_still_nobodys()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-a-role-without-a-unit-or-on-another-type-of-item-is-still-nobodys), [`WorkItemProjector.UpsertAsync(IntegrationEnvelope, WorkItemSnapshot, WorkItemAssignee, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/workitemprojector/#m-upsertasync-integrationenvelope-workitemsnapshot-workitemassignee-cancellationtoken)
 
 **Source:** [DecisionTasks.cs, line 38](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Decisions/DecisionTasks.cs#L38) · [class source](#source-code)
 
@@ -206,7 +209,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** The work-item type of every decision task, in every module: `{module}:decision:{id}`. "My work" tells the people a new open one is assigned to (the live message [`DecisionTasks.RequestedMessage`](/classes/platform/webapi-contracts/decisions/decisiontasks/#m-requestedmessage)).
 
 **Uses:** _none_  
-**Used by:** [`MyWorkLive.PeopleAsync(WorkItemRef, WorkItemAssignee, string, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/myworklive/#m-peopleasync-workitemref-workitemassignee-string-cancellationtoken), [`MyWorkQuery.ListAsync(string, bool, int, int, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/myworkquery/#m-listasync-string-bool-int-int-cancellationtoken), [`MyWorkTests.A_decision_for_a_shift_role_is_its_holders_while_their_shift_in_the_unit_runs()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-a-decision-for-a-shift-role-is-its-holders-while-their-shift-in-the-unit-runs), [`MyWorkTests.A_role_without_a_unit_or_on_another_type_of_item_is_still_nobodys()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-a-role-without-a-unit-or-on-another-type-of-item-is-still-nobodys), [`WorkItemProjector.UpsertAsync(IntegrationEnvelope, WorkItemSnapshot, WorkItemAssignee, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/workitemprojector/#m-upsertasync-integrationenvelope-workitemsnapshot-workitemassignee-cancellationtoken)
+**Used by:** [`DecisionStore.Snapshot(DecisionTaskRow, DecisionQuestion)`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/decisionstore/#m-snapshot-decisiontaskrow-decisionquestion), [`ElsaModule.Manifest`](/classes/module-elsa/webapi-modules-elsa-infrastructure/root/elsamodule/#m-manifest), [`MyWorkLive.PeopleAsync(WorkItemRef, WorkItemAssignee, string, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/myworklive/#m-peopleasync-workitemref-workitemassignee-string-cancellationtoken), [`MyWorkQuery.ListAsync(string, bool, int, int, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/myworkquery/#m-listasync-string-bool-int-int-cancellationtoken), [`MyWorkTests.A_decision_for_a_shift_role_is_its_holders_while_their_shift_in_the_unit_runs()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-a-decision-for-a-shift-role-is-its-holders-while-their-shift-in-the-unit-runs), [`MyWorkTests.A_role_without_a_unit_or_on_another_type_of_item_is_still_nobodys()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-a-role-without-a-unit-or-on-another-type-of-item-is-still-nobodys), [`WorkItemProjector.UpsertAsync(IntegrationEnvelope, WorkItemSnapshot, WorkItemAssignee, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/workitemprojector/#m-upsertasync-integrationenvelope-workitemsnapshot-workitemassignee-cancellationtoken)
 
 **Source:** [DecisionTasks.cs, line 28](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Decisions/DecisionTasks.cs#L28) · [class source](#source-code)
 

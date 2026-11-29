@@ -21,12 +21,16 @@ The scopes of a live topic's resource, beyond its own `{kind}:{key}`: e.g. a pos
 
 ## Used by
 
+- [`BoardScopes`](/classes/module-newsroom/webapi-modules-newsroom-usecases/live/boardscopes/)
 - [`InfrastructureServiceExtensions`](/classes/module-organization/webapi-modules-organization-infrastructure/root/infrastructureserviceextensions/)
+- [`InfrastructureServiceExtensions`](/classes/module-shifts/webapi-modules-shifts-infrastructure/root/infrastructureserviceextensions/)
 - [`LiveScopeSourceTests.Resolver`](/classes/platform/webapi-tests/live/livescopesourcetests-resolver/)
 - [`LiveScopeSourceTests`](/classes/platform/webapi-tests/live/livescopesourcetests/)
 - [`ModuleLiveScopeSource`](/classes/platform/webapi/live/modulelivescopesource/)
 - [`PostLiveScopeResolver`](/classes/module-content/webapi-modules-content-usecases/live/postlivescoperesolver/)
 - [`ServiceConfigs`](/classes/module-content/webapi-modules-content-web/configurations/serviceconfigs/)
+- [`ServiceConfigs`](/classes/module-newsroom/webapi-modules-newsroom-web/configurations/serviceconfigs/)
+- [`ShiftLiveScopes`](/classes/module-shifts/webapi-modules-shifts-infrastructure/live/shiftlivescopes/)
 - [`UnitLiveScopes`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/unitlivescopes/)
 
 ## Source code

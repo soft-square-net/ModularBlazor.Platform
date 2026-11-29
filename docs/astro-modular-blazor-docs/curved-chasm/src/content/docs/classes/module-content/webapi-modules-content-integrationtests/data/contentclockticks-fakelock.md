@@ -10,7 +10,7 @@ description: "sealed class ContentClockTicks.FakeLock in soft.square.net.WebApi.
 `class ContentClockTicks.FakeLock`
 
 **Implements:** [`IContentClockLock`](/classes/module-content/webapi-modules-content-infrastructure/clock/icontentclocklock/)  
-**Source:** [tests/WebApi.Modules.Content.IntegrationTests/Data/ContentClockTicks.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.IntegrationTests/Data/ContentClockTicks.cs#L204-L226)
+**Source:** [tests/WebApi.Modules.Content.IntegrationTests/Data/ContentClockTicks.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.IntegrationTests/Data/ContentClockTicks.cs#L243-L265)
 
 :::caution[Not documented yet]
 This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it serves) and `<note>` (important notes) to the source and regenerate.
@@ -31,7 +31,7 @@ This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it 
 ## Source code
 
 <details>
-<summary>Show the source code — <code>ContentClockTicks.cs</code>, lines 204–226 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.IntegrationTests/Data/ContentClockTicks.cs#L204-L226">GitHub</a></summary>
+<summary>Show the source code — <code>ContentClockTicks.cs</code>, lines 243–265 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.IntegrationTests/Data/ContentClockTicks.cs#L243-L265">GitHub</a></summary>
 
 ````csharp
 private sealed class FakeLock : IContentClockLock
@@ -83,7 +83,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`ContentClockTicks.ATenantThatIsNotMigratedYetIsNotRead()`](/classes/module-content/webapi-modules-content-integrationtests/data/contentclockticks/#m-atenantthatisnotmigratedyetisnotread), [`ContentClockTicks.FakeLock.TryAcquireAsync(TenantInfo, CancellationToken)`](/classes/module-content/webapi-modules-content-integrationtests/data/contentclockticks-fakelock/#m-tryacquireasync-tenantinfo-cancellationtoken)
 
-**Source:** [ContentClockTicks.cs, line 207](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.IntegrationTests/Data/ContentClockTicks.cs#L207) · [class source](#source-code)
+**Source:** [ContentClockTicks.cs, line 246](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.IntegrationTests/Data/ContentClockTicks.cs#L246) · [class source](#source-code)
 
 <a id="m-busy"></a>
 
@@ -96,7 +96,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`ContentClockTicks.ADuePostAnotherReplicaIsPublishingIsLeftToIt()`](/classes/module-content/webapi-modules-content-integrationtests/data/contentclockticks/#m-aduepostanotherreplicaispublishingislefttoit), [`ContentClockTicks.ATenantAnotherReplicaHoldsIsLeftAlone()`](/classes/module-content/webapi-modules-content-integrationtests/data/contentclockticks/#m-atenantanotherreplicaholdsisleftalone), [`ContentClockTicks.FakeLock.TryAcquireAsync(TenantInfo, CancellationToken)`](/classes/module-content/webapi-modules-content-integrationtests/data/contentclockticks-fakelock/#m-tryacquireasync-tenantinfo-cancellationtoken)
 
-**Source:** [ContentClockTicks.cs, line 206](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.IntegrationTests/Data/ContentClockTicks.cs#L206) · [class source](#source-code)
+**Source:** [ContentClockTicks.cs, line 245](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.IntegrationTests/Data/ContentClockTicks.cs#L245) · [class source](#source-code)
 
 <a id="m-held"></a>
 
@@ -109,7 +109,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`ContentClockTicks.ATickHandsTheReviewBackEvenWhenAnotherTenantFails()`](/classes/module-content/webapi-modules-content-integrationtests/data/contentclockticks/#m-atickhandsthereviewbackevenwhenanothertenantfails), [`ContentClockTicks.FakeLock.Release.DisposeAsync()`](/classes/module-content/webapi-modules-content-integrationtests/data/contentclockticks-fakelock-release/#m-disposeasync), [`ContentClockTicks.FakeLock.TryAcquireAsync(TenantInfo, CancellationToken)`](/classes/module-content/webapi-modules-content-integrationtests/data/contentclockticks-fakelock/#m-tryacquireasync-tenantinfo-cancellationtoken)
 
-**Source:** [ContentClockTicks.cs, line 208](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.IntegrationTests/Data/ContentClockTicks.cs#L208) · [class source](#source-code)
+**Source:** [ContentClockTicks.cs, line 247](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.IntegrationTests/Data/ContentClockTicks.cs#L247) · [class source](#source-code)
 
 ## Methods
 
@@ -124,5 +124,5 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentClockTicks.FakeLock.Asked`](/classes/module-content/webapi-modules-content-integrationtests/data/contentclockticks-fakelock/#m-asked), [`ContentClockTicks.FakeLock.Busy`](/classes/module-content/webapi-modules-content-integrationtests/data/contentclockticks-fakelock/#m-busy), [`ContentClockTicks.FakeLock.Held`](/classes/module-content/webapi-modules-content-integrationtests/data/contentclockticks-fakelock/#m-held), [`ContentClockTicks.FakeLock.Release.Release(FakeLock)`](/classes/module-content/webapi-modules-content-integrationtests/data/contentclockticks-fakelock-release/#m-release-fakelock), [`ContentClockTicks.FakeLock.Release`](/classes/module-content/webapi-modules-content-integrationtests/data/contentclockticks-fakelock-release/), [`TenantInfo`](/classes/platform/webapi-contracts/tenancy/tenantinfo/), `System.IAsyncDisposable`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`, `System.Threading.Tasks.Task`  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentClockTicks.cs, lines 210–216](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.IntegrationTests/Data/ContentClockTicks.cs#L210-L216) · [class source](#source-code)
+**Source:** [ContentClockTicks.cs, lines 249–255](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.IntegrationTests/Data/ContentClockTicks.cs#L249-L255) · [class source](#source-code)
 

@@ -10,7 +10,7 @@ description: "sealed class ContentHistoryConfiguration in soft.square.net.WebApi
 `class ContentHistoryConfiguration`
 
 **Implements:** `Microsoft.EntityFrameworkCore.IEntityTypeConfiguration<TEntity>`  
-**Source:** [src/WebApi.Modules.Content.Infrastructure/Data/Config/SharedContentConfigurations.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/Config/SharedContentConfigurations.cs#L57-L67)
+**Source:** [src/WebApi.Modules.Content.Infrastructure/Data/Config/SharedContentConfigurations.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/Config/SharedContentConfigurations.cs#L64-L74)
 
 :::caution[Not documented yet]
 This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it serves) and `<note>` (important notes) to the source and regenerate.
@@ -30,7 +30,7 @@ _Not referenced by any documented code unit._
 ## Source code
 
 <details>
-<summary>Show the source code — <code>SharedContentConfigurations.cs</code>, lines 57–67 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/Config/SharedContentConfigurations.cs#L57-L67">GitHub</a></summary>
+<summary>Show the source code — <code>SharedContentConfigurations.cs</code>, lines 64–74 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/Config/SharedContentConfigurations.cs#L64-L74">GitHub</a></summary>
 
 ````csharp
 public sealed class ContentHistoryConfiguration : IEntityTypeConfiguration<ContentHistoryEntry>
@@ -67,5 +67,5 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentHistoryEntry.Action`](/classes/module-content/webapi-modules-content-core/contentaggregate/contenthistoryentry/#m-action), [`ContentHistoryEntry.Actor`](/classes/module-content/webapi-modules-content-core/contentaggregate/contenthistoryentry/#m-actor), [`ContentHistoryEntry.Detail`](/classes/module-content/webapi-modules-content-core/contentaggregate/contenthistoryentry/#m-detail), [`ContentHistoryEntry.Stage`](/classes/module-content/webapi-modules-content-core/contentaggregate/contenthistoryentry/#m-stage), [`ContentHistoryEntry`](/classes/module-content/webapi-modules-content-core/contentaggregate/contenthistoryentry/), [`ContentItem.NoteLength`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-notelength), [`ContentItem.StageLength`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-stagelength), [`ContentItem`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/), [`DataSchemaConstants.UserIdLength`](/classes/module-content/webapi-modules-content-infrastructure/data-config/dataschemaconstants/#m-useridlength), [`DataSchemaConstants`](/classes/module-content/webapi-modules-content-infrastructure/data-config/dataschemaconstants/), `Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder<TEntity>`, `Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder<TProperty>`, `Microsoft.EntityFrameworkCore.RelationalEntityTypeBuilderExtensions`  
 **Used by:** _no references in the documented code_
 
-**Source:** [SharedContentConfigurations.cs, lines 59–66](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/Config/SharedContentConfigurations.cs#L59-L66) · [class source](#source-code)
+**Source:** [SharedContentConfigurations.cs, lines 66–73](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/Config/SharedContentConfigurations.cs#L66-L73) · [class source](#source-code)
 

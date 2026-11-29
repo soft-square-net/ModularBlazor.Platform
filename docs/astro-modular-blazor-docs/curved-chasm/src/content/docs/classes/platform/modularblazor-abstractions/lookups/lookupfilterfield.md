@@ -22,6 +22,7 @@ _No other code units._
 
 ## Used by
 
+- [`LookupBindingEditor`](/classes/module-dynamicfields/module-dynamicfields/builder/lookupbindingeditor/)
 - [`LookupDescriptor`](/classes/platform/modularblazor-abstractions/lookups/lookupdescriptor/)
 - [`LookupPicker`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/)
 
@@ -73,7 +74,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`LookupPicker.ChipText(LookupFilter)`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/#m-chiptext-lookupfilter), [`LookupPicker`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/)
+**Used by:** [`LookupBindingEditor`](/classes/module-dynamicfields/module-dynamicfields/builder/lookupbindingeditor/), [`LookupPicker.ChipText(LookupFilter)`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/#m-chiptext-lookupfilter), [`LookupPicker`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/)
 
 **Source:** [Lookups.cs, line 35](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Lookups/Lookups.cs#L35) · [class source](#source-code)
 
@@ -86,7 +87,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`LookupPicker.AddFilterAsync()`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/#m-addfilterasync), [`LookupPicker.ChipText(LookupFilter)`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/#m-chiptext-lookupfilter), [`LookupPicker.Field`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/#m-field-2), [`LookupPicker.OnParametersSetAsync()`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/#m-onparameterssetasync), [`LookupPicker`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/)
+**Used by:** [`LookupBindingEditor.AddFilter()`](/classes/module-dynamicfields/module-dynamicfields/builder/lookupbindingeditor/#m-addfilter), [`LookupBindingEditor.FilterFieldChanged(PresetFilterRow, string)`](/classes/module-dynamicfields/module-dynamicfields/builder/lookupbindingeditor/#m-filterfieldchanged-presetfilterrow-string), [`LookupBindingEditor`](/classes/module-dynamicfields/module-dynamicfields/builder/lookupbindingeditor/), [`LookupPicker.AddFilterAsync()`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/#m-addfilterasync), [`LookupPicker.ChipText(LookupFilter)`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/#m-chiptext-lookupfilter), [`LookupPicker.Field`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/#m-field-2), [`LookupPicker.OnParametersSetAsync()`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/#m-onparameterssetasync), [`LookupPicker`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/)
 
 **Source:** [Lookups.cs, line 35](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Lookups/Lookups.cs#L35) · [class source](#source-code)
 
@@ -99,7 +100,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`LookupPicker.FieldChanged(ChangeEventArgs)`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/#m-fieldchanged-changeeventargs), [`LookupPicker.OnParametersSetAsync()`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/#m-onparameterssetasync), [`LookupPicker`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/)
+**Used by:** [`LookupBindingEditor.AddFilter()`](/classes/module-dynamicfields/module-dynamicfields/builder/lookupbindingeditor/#m-addfilter), [`LookupBindingEditor.FilterFieldChanged(PresetFilterRow, string)`](/classes/module-dynamicfields/module-dynamicfields/builder/lookupbindingeditor/#m-filterfieldchanged-presetfilterrow-string), [`LookupBindingEditor`](/classes/module-dynamicfields/module-dynamicfields/builder/lookupbindingeditor/), [`LookupPicker.FieldChanged(ChangeEventArgs)`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/#m-fieldchanged-changeeventargs), [`LookupPicker.OnParametersSetAsync()`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/#m-onparameterssetasync), [`LookupPicker`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/)
 
 **Source:** [Lookups.cs, line 35](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Lookups/Lookups.cs#L35) · [class source](#source-code)
 

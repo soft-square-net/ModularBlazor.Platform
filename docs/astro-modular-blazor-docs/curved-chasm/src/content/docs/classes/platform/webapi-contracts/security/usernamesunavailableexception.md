@@ -25,6 +25,7 @@ This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it 
 - [`IdentityEndpoints`](/classes/platform/webapi-modules-core-identity/root/identityendpoints/)
 - [`IdentityServiceUserNamesTests`](/classes/platform/webapi-tests/security/identityserviceusernamestests/)
 - [`IdentityServiceUserNames`](/classes/platform/webapi/security/identityserviceusernames/)
+- [`SendBreakingHandler`](/classes/module-readers/webapi-modules-readers-usecases/breaking/sendbreakinghandler/)
 
 ## Source code
 

@@ -26,9 +26,17 @@ Another module's lookups, for server-side checks (does this key exist, what is i
 
 ## Used by
 
+- [`FieldHandlers`](/classes/module-dynamicfields/webapi-modules-dynamicfields-unittests/usecases-fields/fieldhandlers/)
+- [`LookupBindings`](/classes/module-dynamicfields/webapi-modules-dynamicfields-usecases/fields-publish/lookupbindings/)
 - [`LookupCatalogEndpoints`](/classes/platform/webapi/lookups/lookupcatalogendpoints/)
 - [`LookupClient`](/classes/platform/webapi/lookups/lookupclient/)
+- [`LookupFieldTests.Owner`](/classes/module-dynamicfields/webapi-modules-dynamicfields-unittests/core-fieldaggregate/lookupfieldtests-owner/)
+- [`LookupFieldTests`](/classes/module-dynamicfields/webapi-modules-dynamicfields-unittests/core-fieldaggregate/lookupfieldtests/)
 - [`LookupHostExtensions`](/classes/platform/webapi/lookups/lookuphostextensions/)
+- [`LookupReferences`](/classes/module-dynamicfields/webapi-modules-dynamicfields-usecases/content/lookupreferences/)
+- [`PublishFieldHandler`](/classes/module-dynamicfields/webapi-modules-dynamicfields-usecases/fields-publish/publishfieldhandler/)
+- [`ValidateContentHandler`](/classes/module-dynamicfields/webapi-modules-dynamicfields-usecases/content-validate/validatecontenthandler/)
+- [`ValidateNodeHandler`](/classes/module-dynamicfields/webapi-modules-dynamicfields-usecases/content-validatenode/validatenodehandler/)
 
 ## Source code
 
@@ -71,7 +79,7 @@ public interface ILookupClient
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`LookupDescriptor`](/classes/platform/webapi-contracts/lookups/lookupdescriptor/), `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
-**Used by:** [`LookupCatalogEndpoints.AddRoutes(IEndpointRouteBuilder)`](/classes/platform/webapi/lookups/lookupcatalogendpoints/#m-addroutes-iendpointroutebuilder)
+**Used by:** [`LookupBindings.CheckAsync(FieldDraft, ILookupClient, CancellationToken)`](/classes/module-dynamicfields/webapi-modules-dynamicfields-usecases/fields-publish/lookupbindings/#m-checkasync-fielddraft-ilookupclient-cancellationtoken), [`LookupCatalogEndpoints.AddRoutes(IEndpointRouteBuilder)`](/classes/platform/webapi/lookups/lookupcatalogendpoints/#m-addroutes-iendpointroutebuilder)
 
 **Source:** [Lookups.cs, line 184](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Lookups/Lookups.cs#L184) · [class source](#source-code)
 
@@ -84,7 +92,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** The items with these keys that exist and pass the lookup's fixed filter and `filters` (e.g. an author's preset filters); missing keys are simply absent from the result.
 
 **Uses:** [`LookupFilter`](/classes/platform/webapi-contracts/lookups/lookupfilter/), [`LookupItem`](/classes/platform/webapi-contracts/lookups/lookupitem/), `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
-**Used by:** _no references in the documented code_
+**Used by:** [`LookupReferences.CheckAsync(IEnumerable<(ContentNode Node, FieldSnapshot Field, string At)>, ILookupClient, List<ContentIssue>, CancellationToken)`](/classes/module-dynamicfields/webapi-modules-dynamicfields-usecases/content/lookupreferences/#m-checkasync-ienumerable-contentnode-node-fieldsnapshot-field-string-at-ilookupclient-list-contentissue-cancellationtoken)
 
 **Source:** [Lookups.cs, line 192](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Lookups/Lookups.cs#L192) · [class source](#source-code)
 

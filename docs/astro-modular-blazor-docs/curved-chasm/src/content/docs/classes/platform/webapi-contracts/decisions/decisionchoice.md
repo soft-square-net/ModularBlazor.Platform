@@ -27,6 +27,9 @@ One answer the asker offers. [`DecisionChoice.Key`](/classes/platform/webapi-con
 
 ## Used by
 
+- [`AskUserDefinition`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/askuserdefinition/)
+- [`DecisionQuestion`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/decisionquestion/)
+- [`DecisionService`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/decisionservice/)
 - [`DecisionTaskView`](/classes/platform/webapi-contracts/decisions/decisiontaskview/)
 
 ## Source code
@@ -68,7 +71,7 @@ public sealed record DecisionChoice(string Key, IReadOnlyDictionary<string, stri
 - `Titles` — The choice's label by language (`en` required, `ar`).
 
 **Uses:** `System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>`  
-**Used by:** _no references in the documented code_
+**Used by:** [`AskUserDefinition.Choices(ICollection<string>, string, List<string>)`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/askuserdefinition/#m-choices-icollection-string-string-list-string)
 
 **Source:** [DecisionTasks.cs, line 57](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Decisions/DecisionTasks.cs#L57) · [class source](#source-code)
 
@@ -83,7 +86,7 @@ public sealed record DecisionChoice(string Key, IReadOnlyDictionary<string, stri
 **Purpose.** The dialog shows it as a refusing or destructive action (reject, kill).
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`AskUserDefinition.Choices(ICollection<string>, string, List<string>)`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/askuserdefinition/#m-choices-icollection-string-string-list-string)
 
 **Source:** [DecisionTasks.cs, line 60](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Decisions/DecisionTasks.cs#L60) · [class source](#source-code)
 
@@ -96,7 +99,7 @@ public sealed record DecisionChoice(string Key, IReadOnlyDictionary<string, stri
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`DecisionService.AnswerAsync(string, string, string, DecisionAnswerRequest, CancellationToken)`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/decisionservice/#m-answerasync-string-string-string-decisionanswerrequest-cancellationtoken)
 
 **Source:** [DecisionTasks.cs, line 57](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Decisions/DecisionTasks.cs#L57) · [class source](#source-code)
 

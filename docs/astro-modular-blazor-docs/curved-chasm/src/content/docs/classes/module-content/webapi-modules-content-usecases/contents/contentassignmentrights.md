@@ -9,7 +9,7 @@ description: "Who may give a content to a section or a person: the assign right 
 
 `class ContentAssignmentRights`
 
-**Source:** [src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L134-L142)
+**Source:** [src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L136-L155)
 
 ## Purpose
 
@@ -20,10 +20,13 @@ Who may give a content to a section or a person: the assign right in its categor
 - [`AssignmentRights`](/classes/module-content/webapi-modules-content-usecases/posts/assignmentrights/)
 - [`ContentAccess`](/classes/module-content/webapi-modules-content-usecases/contents/contentaccess/)
 - [`ContentItem`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/)
+- [`ContentOptions`](/classes/module-content/webapi-modules-content-usecases/root/contentoptions/)
 - [`ContentPermissions`](/classes/module-content/webapi-modules-content-usecases/root/contentpermissions/)
 - [`EntityBase<TId>`](/classes/platform/webapi-sharedkernel/root/entitybase-tid/)
 - [`IContentStore`](/classes/module-content/webapi-modules-content-usecases/contents/icontentstore/)
 - [`PostAccess`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/)
+- [`WorkflowOptions`](/classes/module-content/webapi-modules-content-usecases/root/workflowoptions/)
+- [`WorkflowSwitch`](/classes/module-content/webapi-modules-content-usecases/workflow/workflowswitch/)
 - External: `Ardalis.Result.Result`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`
 
 ## Used by
@@ -32,15 +35,27 @@ Who may give a content to a section or a person: the assign right in its categor
 - [`ContentDetails`](/classes/module-content/webapi-modules-content-usecases/contents/contentdetails/)
 - [`PostFixture`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postfixture/)
 - [`ServiceConfigs`](/classes/module-content/webapi-modules-content-web/configurations/serviceconfigs/)
+- [`SetContentUnitHandler`](/classes/module-content/webapi-modules-content-usecases/posts-filing/setcontentunithandler/)
 
 ## Source code
 
 <details>
-<summary>Show the source code — <code>ContentCommands.cs</code>, lines 134–142 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L134-L142">GitHub</a></summary>
+<summary>Show the source code — <code>ContentCommands.cs</code>, lines 136–155 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L136-L155">GitHub</a></summary>
 
 ````csharp
 public sealed class ContentAssignmentRights(ContentAccess access, AssignmentRights rights, IContentStore store)
 {
+    /// <summary>
+    /// The workflow engine files and assigns the contents of a run's post through the workflow commands, which check the run:
+    /// these routes refuse it while the tenant's workflow commands are on.
+    /// </summary>
+    public static async Task<Result> RequireNotEngineAsync(ContentItem content, ContentAccess access, WorkflowSwitch workflow,
+        IContentStore store, ContentOptions options, CancellationToken ct) =>
+        access.Me == options.Workflow.ServiceSubject && await workflow.OnAsync(ct)
+        && await store.IsRunContentAsync(content.Id, content.OriginPostId, ct)
+            ? Result.Conflict("This content belongs to a post of a workflow run: file and assign it with the post's workflow commands.")
+            : Result.Success();
+
     public async Task<Result> RequireAsync(ContentItem content, CancellationToken ct)
     {
         var managed = rights.WorkflowOwns && await store.IsWorkflowContentAsync(content.Id, content.OriginPostId, ct);
@@ -58,6 +73,7 @@ public sealed class ContentAssignmentRights(ContentAccess access, AssignmentRigh
 | --- | --- | --- | --- |
 | [`ContentAssignmentRights(ContentAccess, AssignmentRights, IContentStore)`](#m-contentassignmentrights-contentaccess-assignmentrights-icontentstore) | constructor | public | Who may give a content to a section or a person: the assign right in its category; while the workflow owns assignment, only the workflow for the contents of its posts (`Assignme… |
 | [`RequireAsync(ContentItem, CancellationToken)`](#m-requireasync-contentitem-cancellationtoken) | method | public | _Not documented yet._ |
+| [`RequireNotEngineAsync(ContentItem, ContentAccess, WorkflowSwitch, IContentStore, ContentOptions, CancellationToken)`](#m-requirenotengineasync-contentitem-contentaccess-workflowswitch-icontentstore-contentoptions-cancellationtoken) | method | public static | The workflow engine files and assigns the contents of a run's post through the workflow commands, which check the run: these routes refuse it while the tenant's workflow command… |
 
 ## Constructors
 
@@ -72,7 +88,7 @@ public sealed class ContentAssignmentRights(ContentAccess access, AssignmentRigh
 **Uses:** [`AssignmentRights`](/classes/module-content/webapi-modules-content-usecases/posts/assignmentrights/), [`ContentAccess`](/classes/module-content/webapi-modules-content-usecases/contents/contentaccess/), [`IContentStore`](/classes/module-content/webapi-modules-content-usecases/contents/icontentstore/)  
 **Used by:** [`PostFixture.AssignContentRights(AssignmentRights)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postfixture/#m-assigncontentrights-assignmentrights)
 
-**Source:** [ContentCommands.cs, line 134](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L134) · [class source](#source-code)
+**Source:** [ContentCommands.cs, line 136](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L136) · [class source](#source-code)
 
 ## Methods
 
@@ -87,5 +103,18 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`AssignmentRights.RequireAsync(bool, IReadOnlyCollection<string>, Func<Task<Result>>, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts/assignmentrights/#m-requireasync-bool-ireadonlycollection-string-func-task-result-cancellationtoken), [`AssignmentRights.WorkflowOwns`](/classes/module-content/webapi-modules-content-usecases/posts/assignmentrights/#m-workflowowns), [`ContentAccess.Posts`](/classes/module-content/webapi-modules-content-usecases/contents/contentaccess/#m-posts), [`ContentItem.OriginPostId`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-originpostid), [`ContentItem.Scopes`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-scopes), [`ContentItem`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/), [`ContentPermissions.Assign`](/classes/module-content/webapi-modules-content-usecases/root/contentpermissions/#m-assign), [`ContentPermissions`](/classes/module-content/webapi-modules-content-usecases/root/contentpermissions/), [`EntityBase<TId>.Id`](/classes/platform/webapi-sharedkernel/root/entitybase-tid/#m-id), [`IContentStore.IsWorkflowContentAsync(Guid, string, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/icontentstore/#m-isworkflowcontentasync-guid-string-cancellationtoken), [`PostAccess.RequireAsync(string, IReadOnlyCollection<string>, string, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/#m-requireasync-string-ireadonlycollection-string-string-cancellationtoken), `Ardalis.Result.Result`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
 **Used by:** [`AssignContentHandler.Handle(AssignContentCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/assigncontenthandler/#m-handle-assigncontentcommand-cancellationtoken), [`ContentDetails.GetAsync(Guid, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/contentdetails/#m-getasync-guid-cancellationtoken)
 
-**Source:** [ContentCommands.cs, lines 136–141](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L136-L141) · [class source](#source-code)
+**Source:** [ContentCommands.cs, lines 149–154](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L149-L154) · [class source](#source-code)
+
+<a id="m-requirenotengineasync-contentitem-contentaccess-workflowswitch-icontentstore-contentoptions-cancellationtoken"></a>
+
+### `RequireNotEngineAsync(ContentItem, ContentAccess, WorkflowSwitch, IContentStore, ContentOptions, CancellationToken)`
+
+**method** · `public static Task<Result> RequireNotEngineAsync(ContentItem content, ContentAccess access, WorkflowSwitch workflow, IContentStore store, ContentOptions options, CancellationToken ct)`
+
+**Purpose.** The workflow engine files and assigns the contents of a run's post through the workflow commands, which check the run: these routes refuse it while the tenant's workflow commands are on.
+
+**Uses:** [`ContentAccess.Me`](/classes/module-content/webapi-modules-content-usecases/contents/contentaccess/#m-me), [`ContentAccess`](/classes/module-content/webapi-modules-content-usecases/contents/contentaccess/), [`ContentItem.OriginPostId`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-originpostid), [`ContentItem`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/), [`ContentOptions.Workflow`](/classes/module-content/webapi-modules-content-usecases/root/contentoptions/#m-workflow), [`ContentOptions`](/classes/module-content/webapi-modules-content-usecases/root/contentoptions/), [`EntityBase<TId>.Id`](/classes/platform/webapi-sharedkernel/root/entitybase-tid/#m-id), [`IContentStore.IsRunContentAsync(Guid, string, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/icontentstore/#m-isruncontentasync-guid-string-cancellationtoken), [`IContentStore`](/classes/module-content/webapi-modules-content-usecases/contents/icontentstore/), [`WorkflowOptions.ServiceSubject`](/classes/module-content/webapi-modules-content-usecases/root/workflowoptions/#m-servicesubject), [`WorkflowSwitch.OnAsync(CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/workflow/workflowswitch/#m-onasync-cancellationtoken), [`WorkflowSwitch`](/classes/module-content/webapi-modules-content-usecases/workflow/workflowswitch/), `Ardalis.Result.Result`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
+**Used by:** [`AssignContentHandler.Handle(AssignContentCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/assigncontenthandler/#m-handle-assigncontentcommand-cancellationtoken), [`SetContentUnitHandler.Handle(SetContentUnitCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts-filing/setcontentunithandler/#m-handle-setcontentunitcommand-cancellationtoken)
+
+**Source:** [ContentCommands.cs, lines 142–147](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L142-L147) · [class source](#source-code)
 

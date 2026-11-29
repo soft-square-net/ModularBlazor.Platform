@@ -10,7 +10,7 @@ description: "Data of the events mapped from the feed (ContentEventTypes.OfFeedT
 `record ContentFeedEvent`
 
 **Implements:** `System.IEquatable<T>`  
-**Source:** [src/Content.Contracts/ContentEvents.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L113-L114)
+**Source:** [src/Content.Contracts/ContentEvents.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L121-L122)
 
 ## Purpose
 
@@ -23,12 +23,15 @@ Data of the events mapped from the feed ([`ContentEventTypes.OfFeedType`](/class
 ## Used by
 
 - [`ContentEventPublisher`](/classes/module-content/webapi-modules-content-usecases/events/contenteventpublisher/)
+- [`ContentRemovedHandler`](/classes/module-newsroom/webapi-modules-newsroom-usecases/events/contentremovedhandler/)
+- [`PostStateChangedHandler`](/classes/module-newsroom/webapi-modules-newsroom-usecases/events/poststatechangedhandler/)
 - [`ValidationAndEvents`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/)
+- [`WorkloadTests`](/classes/module-newsroom/webapi-modules-newsroom-integrationtests/workload/workloadtests/)
 
 ## Source code
 
 <details>
-<summary>Show the source code — <code>ContentEvents.cs</code>, lines 113–114 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L113-L114">GitHub</a></summary>
+<summary>Show the source code — <code>ContentEvents.cs</code>, lines 121–122 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L121-L122">GitHub</a></summary>
 
 ````csharp
 public sealed record ContentFeedEvent(string FeedType, int? PostId, Guid? ContentId, int Version, int? Revision, string? Stage,
@@ -64,9 +67,9 @@ public sealed record ContentFeedEvent(string FeedType, int? PostId, Guid? Conten
 **Purpose.** Data of the events mapped from the feed ([`ContentEventTypes.OfFeedType`](/classes/module-content/content-contracts/root/contenteventtypes/#m-offeedtype)): the feed row as `GET /events` serves it, without its id. [`ContentFeedEvent.FeedType`](/classes/module-content/content-contracts/root/contentfeedevent/#m-feedtype) is the row's type; [`ContentFeedEvent.Version`](/classes/module-content/content-contracts/root/contentfeedevent/#m-version) the version of the post or content after the change.
 
 **Uses:** `System.DateTimeOffset`, `System.Guid`  
-**Used by:** [`ContentEventPublisher.Feed(FeedEvent)`](/classes/module-content/webapi-modules-content-usecases/events/contenteventpublisher/#m-feed-feedevent), [`ValidationAndEvents.EveryFeedTypeIsMappedOntoTheOutbox()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-everyfeedtypeismappedontotheoutbox)
+**Used by:** [`ContentEventPublisher.Feed(FeedEvent)`](/classes/module-content/webapi-modules-content-usecases/events/contenteventpublisher/#m-feed-feedevent), [`ValidationAndEvents.EveryFeedTypeIsMappedOntoTheOutbox()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-everyfeedtypeismappedontotheoutbox), [`WorkloadTests.DeletedAsync(Guid, DateTimeOffset, string)`](/classes/module-newsroom/webapi-modules-newsroom-integrationtests/workload/workloadtests/#m-deletedasync-guid-datetimeoffset-string)
 
-**Source:** [ContentEvents.cs, lines 113–114](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L113-L114) · [class source](#source-code)
+**Source:** [ContentEvents.cs, lines 121–122](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L121-L122) · [class source](#source-code)
 
 ## Properties
 
@@ -81,7 +84,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `System.DateTimeOffset`  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentEvents.cs, line 114](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L114) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 122](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L122) · [class source](#source-code)
 
 <a id="m-by"></a>
 
@@ -92,9 +95,9 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`PostStateChangedHandler.HandleAsync(IntegrationEnvelope, CancellationToken)`](/classes/module-newsroom/webapi-modules-newsroom-usecases/events/poststatechangedhandler/#m-handleasync-integrationenvelope-cancellationtoken)
 
-**Source:** [ContentEvents.cs, line 114](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L114) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 122](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L122) · [class source](#source-code)
 
 <a id="m-contentid"></a>
 
@@ -105,9 +108,9 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** `System.Guid`  
-**Used by:** _no references in the documented code_
+**Used by:** [`ContentRemovedHandler.HandleAsync(IntegrationEnvelope, CancellationToken)`](/classes/module-newsroom/webapi-modules-newsroom-usecases/events/contentremovedhandler/#m-handleasync-integrationenvelope-cancellationtoken)
 
-**Source:** [ContentEvents.cs, line 113](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L113) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 121](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L121) · [class source](#source-code)
 
 <a id="m-detail"></a>
 
@@ -120,7 +123,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentEvents.cs, line 114](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L114) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 122](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L122) · [class source](#source-code)
 
 <a id="m-feedtype"></a>
 
@@ -133,7 +136,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentEvents.cs, line 113](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L113) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 121](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L121) · [class source](#source-code)
 
 <a id="m-postid"></a>
 
@@ -144,9 +147,9 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`PostStateChangedHandler.HandleAsync(IntegrationEnvelope, CancellationToken)`](/classes/module-newsroom/webapi-modules-newsroom-usecases/events/poststatechangedhandler/#m-handleasync-integrationenvelope-cancellationtoken)
 
-**Source:** [ContentEvents.cs, line 113](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L113) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 121](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L121) · [class source](#source-code)
 
 <a id="m-poststate"></a>
 
@@ -157,9 +160,9 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`PostStateChangedHandler.HandleAsync(IntegrationEnvelope, CancellationToken)`](/classes/module-newsroom/webapi-modules-newsroom-usecases/events/poststatechangedhandler/#m-handleasync-integrationenvelope-cancellationtoken)
 
-**Source:** [ContentEvents.cs, line 114](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L114) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 122](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L122) · [class source](#source-code)
 
 <a id="m-revision"></a>
 
@@ -172,7 +175,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentEvents.cs, line 113](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L113) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 121](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L121) · [class source](#source-code)
 
 <a id="m-stage"></a>
 
@@ -185,7 +188,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentEvents.cs, line 113](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L113) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 121](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L121) · [class source](#source-code)
 
 <a id="m-version"></a>
 
@@ -196,7 +199,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`PostStateChangedHandler.HandleAsync(IntegrationEnvelope, CancellationToken)`](/classes/module-newsroom/webapi-modules-newsroom-usecases/events/poststatechangedhandler/#m-handleasync-integrationenvelope-cancellationtoken)
 
-**Source:** [ContentEvents.cs, line 113](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L113) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 121](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L121) · [class source](#source-code)
 

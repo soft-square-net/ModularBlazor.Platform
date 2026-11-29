@@ -10,7 +10,7 @@ description: "Data of content.validation-failed.v1."
 `record ContentValidationFailed`
 
 **Implements:** `System.IEquatable<T>`  
-**Source:** [src/Content.Contracts/ContentEvents.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L208-L213)
+**Source:** [src/Content.Contracts/ContentEvents.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L216-L221)
 
 ## Purpose
 
@@ -30,7 +30,7 @@ Data of `content.validation-failed.v1`. [`ContentValidationFailed.Check`](/class
 ## Source code
 
 <details>
-<summary>Show the source code — <code>ContentEvents.cs</code>, lines 208–213 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L208-L213">GitHub</a></summary>
+<summary>Show the source code — <code>ContentEvents.cs</code>, lines 216–221 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L216-L221">GitHub</a></summary>
 
 ````csharp
 public sealed record ContentValidationFailed(string Check, string Action, Guid? ContentId, int? PostId, int Version,
@@ -72,7 +72,7 @@ public sealed record ContentValidationFailed(string Check, string Action, Guid? 
 **Uses:** [`ContentProblem`](/classes/module-content/content-contracts/root/contentproblem/), `System.DateTimeOffset`, `System.Guid`  
 **Used by:** [`ContentValidation.CheckContentAsync(ContentItem, PipelineDefinition, PipelineAction, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/validation/contentvalidation/#m-checkcontentasync-contentitem-pipelinedefinition-pipelineaction-cancellationtoken), [`ContentValidation.CheckPostAsync(Post, string, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/validation/contentvalidation/#m-checkpostasync-post-string-cancellationtoken)
 
-**Source:** [ContentEvents.cs, lines 208–209](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L208-L209) · [class source](#source-code)
+**Source:** [ContentEvents.cs, lines 216–217](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L216-L217) · [class source](#source-code)
 
 ## Properties
 
@@ -87,7 +87,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`ContentValidation.FailAsync(ContentValidationFailed, int?, string, string, string, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/validation/contentvalidation/#m-failasync-contentvalidationfailed-int-string-string-string-cancellationtoken), [`ValidationAndEvents.AnActionIntoReviewIsCheckedAndRefusedWithItsProblems()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-anactionintoreviewischeckedandrefusedwithitsproblems), [`ValidationAndEvents.ApprovingChecksTheWholePost()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-approvingchecksthewholepost)
 
-**Source:** [ContentEvents.cs, line 208](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L208) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 216](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L216) · [class source](#source-code)
 
 <a id="m-at"></a>
 
@@ -100,7 +100,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `System.DateTimeOffset`  
 **Used by:** [`ContentValidation.FailAsync(ContentValidationFailed, int?, string, string, string, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/validation/contentvalidation/#m-failasync-contentvalidationfailed-int-string-string-string-cancellationtoken)
 
-**Source:** [ContentEvents.cs, line 209](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L209) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 217](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L217) · [class source](#source-code)
 
 <a id="m-by"></a>
 
@@ -113,7 +113,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`ContentValidation.FailAsync(ContentValidationFailed, int?, string, string, string, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/validation/contentvalidation/#m-failasync-contentvalidationfailed-int-string-string-string-cancellationtoken)
 
-**Source:** [ContentEvents.cs, line 209](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L209) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 217](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L217) · [class source](#source-code)
 
 <a id="m-check"></a>
 
@@ -126,7 +126,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`ValidationAndEvents.AnActionIntoReviewIsCheckedAndRefusedWithItsProblems()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-anactionintoreviewischeckedandrefusedwithitsproblems), [`ValidationAndEvents.ApprovingChecksTheWholePost()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-approvingchecksthewholepost)
 
-**Source:** [ContentEvents.cs, line 208](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L208) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 216](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L216) · [class source](#source-code)
 
 <a id="m-contentid"></a>
 
@@ -139,7 +139,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `System.Guid`  
 **Used by:** [`ContentEventPublisher.ValidationFailed(ContentValidationFailed, string)`](/classes/module-content/webapi-modules-content-usecases/events/contenteventpublisher/#m-validationfailed-contentvalidationfailed-string), [`ContentValidation.FailAsync(ContentValidationFailed, int?, string, string, string, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/validation/contentvalidation/#m-failasync-contentvalidationfailed-int-string-string-string-cancellationtoken)
 
-**Source:** [ContentEvents.cs, line 208](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L208) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 216](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L216) · [class source](#source-code)
 
 <a id="m-postid"></a>
 
@@ -152,7 +152,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`ContentEventPublisher.ValidationFailed(ContentValidationFailed, string)`](/classes/module-content/webapi-modules-content-usecases/events/contenteventpublisher/#m-validationfailed-contentvalidationfailed-string), [`ContentValidation.FailAsync(ContentValidationFailed, int?, string, string, string, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/validation/contentvalidation/#m-failasync-contentvalidationfailed-int-string-string-string-cancellationtoken), [`ValidationAndEvents.ApprovingChecksTheWholePost()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-approvingchecksthewholepost)
 
-**Source:** [ContentEvents.cs, line 208](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L208) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 216](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L216) · [class source](#source-code)
 
 <a id="m-problems"></a>
 
@@ -165,7 +165,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentProblem`](/classes/module-content/content-contracts/root/contentproblem/)  
 **Used by:** [`ContentValidation.FailAsync(ContentValidationFailed, int?, string, string, string, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/validation/contentvalidation/#m-failasync-contentvalidationfailed-int-string-string-string-cancellationtoken), [`ValidationAndEvents.AnActionIntoReviewIsCheckedAndRefusedWithItsProblems()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-anactionintoreviewischeckedandrefusedwithitsproblems)
 
-**Source:** [ContentEvents.cs, line 209](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L209) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 217](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L217) · [class source](#source-code)
 
 <a id="m-version"></a>
 
@@ -178,7 +178,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`ContentValidation.FailAsync(ContentValidationFailed, int?, string, string, string, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/validation/contentvalidation/#m-failasync-contentvalidationfailed-int-string-string-string-cancellationtoken)
 
-**Source:** [ContentEvents.cs, line 208](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L208) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 216](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L216) · [class source](#source-code)
 
 ## Fields
 
@@ -193,7 +193,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`ContentValidation.CheckContentAsync(ContentItem, PipelineDefinition, PipelineAction, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/validation/contentvalidation/#m-checkcontentasync-contentitem-pipelinedefinition-pipelineaction-cancellationtoken), [`ValidationAndEvents.AnActionIntoReviewIsCheckedAndRefusedWithItsProblems()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-anactionintoreviewischeckedandrefusedwithitsproblems)
 
-**Source:** [ContentEvents.cs, line 211](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L211) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 219](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L219) · [class source](#source-code)
 
 <a id="m-postcheck"></a>
 
@@ -206,5 +206,5 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`ContentValidation.CheckPostAsync(Post, string, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/validation/contentvalidation/#m-checkpostasync-post-string-cancellationtoken), [`ValidationAndEvents.ApprovingChecksTheWholePost()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-approvingchecksthewholepost)
 
-**Source:** [ContentEvents.cs, line 212](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L212) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 220](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L220) · [class source](#source-code)
 

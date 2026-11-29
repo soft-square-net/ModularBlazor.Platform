@@ -39,13 +39,22 @@ _live = await Live.SubscribeAsync($"content:post:{Id}", OnMessageAsync, fromSequ
 
 ## Used by
 
+- [`AssistantPanel`](/classes/module-ai/module-ai/panels/assistantpanel/)
 - [`DecisionNotices`](/classes/platform/modularblazor-blzwebclient/components/decisionnotices/)
+- [`HotReloadTests.FakeLive`](/classes/module-contentdesigner/module-contentdesigner-tests/root/hotreloadtests-fakelive/)
+- [`HotReloadTests`](/classes/module-contentdesigner/module-contentdesigner-tests/root/hotreloadtests/)
 - [`LiveBadgeTests.FakeChannel`](/classes/platform/modularblazor-client-tests/root/livebadgetests-fakechannel/)
 - [`LiveBadgeTests`](/classes/platform/modularblazor-client-tests/root/livebadgetests/)
 - [`LiveBadge`](/classes/platform/layouts-default/shell/livebadge/)
 - [`LiveChannelExtensions`](/classes/platform/modularblazor-blzwebclient/services-live/livechannelextensions/)
 - [`LiveChannel`](/classes/platform/modularblazor-blzwebclient/services-live/livechannel/)
 - [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/)
+- [`NewsRoomPageBase`](/classes/module-newsroom/module-newsroom/root/newsroompagebase/)
+- [`ShiftLiveTopicsTests.Channel`](/classes/module-shifts/module-shifts-tests/root/shiftlivetopicstests-channel/)
+- [`ShiftLiveTopics`](/classes/module-shifts/module-shifts/model/shiftlivetopics/)
+- [`ShiftsPageBase`](/classes/module-shifts/module-shifts/root/shiftspagebase/)
+- [`StudioHotReload`](/classes/module-contentdesigner/module-contentdesigner/studio/studiohotreload/)
+- [`Studio`](/classes/module-contentdesigner/module-contentdesigner/pages/studio/)
 - [`Units`](/classes/module-organization/module-organization/pages/units/)
 
 ## Source code
@@ -99,7 +108,7 @@ public interface ILiveChannel
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`LiveState`](/classes/platform/modularblazor-abstractions/live/livestate/)  
-**Used by:** [`LiveBadge`](/classes/platform/layouts-default/shell/livebadge/), [`Units.SubscribeAsync(Guid)`](/classes/module-organization/module-organization/pages/units/#m-subscribeasync-guid), [`Units`](/classes/module-organization/module-organization/pages/units/)
+**Used by:** [`AssistantPanel.PollAsync(JobState, CancellationToken)`](/classes/module-ai/module-ai/panels/assistantpanel/#m-pollasync-jobstate-cancellationtoken), [`AssistantPanel`](/classes/module-ai/module-ai/panels/assistantpanel/), [`LiveBadge`](/classes/platform/layouts-default/shell/livebadge/), [`ShiftLiveTopics.IsLive`](/classes/module-shifts/module-shifts/model/shiftlivetopics/#m-islive), [`StudioHotReload.Mode`](/classes/module-contentdesigner/module-contentdesigner/studio/studiohotreload/#m-mode), [`Units.SubscribeAsync(Guid)`](/classes/module-organization/module-organization/pages/units/#m-subscribeasync-guid), [`Units`](/classes/module-organization/module-organization/pages/units/)
 
 **Source:** [ILiveChannel.cs, line 96](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Live/ILiveChannel.cs#L96) · [class source](#source-code)
 
@@ -123,7 +132,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 - [`LiveSubscriptionException`](/classes/platform/modularblazor-abstractions/live/livesubscriptionexception/) — The channel is connected and the server refused the topic.
 
 **Uses:** [`LiveMessage`](/classes/platform/modularblazor-abstractions/live/livemessage/), [`LiveSubscribeOptions`](/classes/platform/modularblazor-abstractions/live/livesubscribeoptions/), `System.Func<T, TResult>`, `System.IAsyncDisposable`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`, `System.Threading.Tasks.Task`  
-**Used by:** [`DecisionNotices.FollowAsync(Task<AuthenticationState>)`](/classes/platform/modularblazor-blzwebclient/components/decisionnotices/#m-followasync-task-authenticationstate), [`DecisionNotices`](/classes/platform/modularblazor-blzwebclient/components/decisionnotices/), [`MyWork.OnInitializedAsync()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-oninitializedasync), [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/), [`Units.SubscribeAsync(Guid)`](/classes/module-organization/module-organization/pages/units/#m-subscribeasync-guid), [`Units`](/classes/module-organization/module-organization/pages/units/)
+**Used by:** [`AssistantPanel.EnsureSubscribedAsync()`](/classes/module-ai/module-ai/panels/assistantpanel/#m-ensuresubscribedasync), [`AssistantPanel`](/classes/module-ai/module-ai/panels/assistantpanel/), [`DecisionNotices.FollowAsync(Task<AuthenticationState>)`](/classes/platform/modularblazor-blzwebclient/components/decisionnotices/#m-followasync-task-authenticationstate), [`DecisionNotices`](/classes/platform/modularblazor-blzwebclient/components/decisionnotices/), [`MyWork.OnInitializedAsync()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-oninitializedasync), [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/), [`NewsRoomPageBase.WatchBoardsAsync(IEnumerable<Guid>)`](/classes/module-newsroom/module-newsroom/root/newsroompagebase/#m-watchboardsasync-ienumerable-guid), [`ShiftLiveTopics.SetAsync(IEnumerable<string>)`](/classes/module-shifts/module-shifts/model/shiftlivetopics/#m-setasync-ienumerable-string), [`StudioHotReload.JoinAsync(CancellationToken)`](/classes/module-contentdesigner/module-contentdesigner/studio/studiohotreload/#m-joinasync-cancellationtoken), [`Units.SubscribeAsync(Guid)`](/classes/module-organization/module-organization/pages/units/#m-subscribeasync-guid), [`Units`](/classes/module-organization/module-organization/pages/units/)
 
 **Source:** [ILiveChannel.cs, lines 112–113](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Live/ILiveChannel.cs#L112-L113) · [class source](#source-code)
 
@@ -151,7 +160,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** Raised when [`ILiveChannel.State`](/classes/platform/modularblazor-abstractions/live/ilivechannel/#m-state) changes.
 
 **Uses:** [`LiveState`](/classes/platform/modularblazor-abstractions/live/livestate/), `System.Action<T>`  
-**Used by:** [`LiveBadge.Dispose()`](/classes/platform/layouts-default/shell/livebadge/#m-dispose), [`LiveBadge.OnInitialized()`](/classes/platform/layouts-default/shell/livebadge/#m-oninitialized), [`LiveBadge`](/classes/platform/layouts-default/shell/livebadge/)
+**Used by:** [`LiveBadge.Dispose()`](/classes/platform/layouts-default/shell/livebadge/#m-dispose), [`LiveBadge.OnInitialized()`](/classes/platform/layouts-default/shell/livebadge/#m-oninitialized), [`LiveBadge`](/classes/platform/layouts-default/shell/livebadge/), [`StudioHotReload.DisposeAsync()`](/classes/module-contentdesigner/module-contentdesigner/studio/studiohotreload/#m-disposeasync), [`StudioHotReload.StartAsync(CancellationToken)`](/classes/module-contentdesigner/module-contentdesigner/studio/studiohotreload/#m-startasync-cancellationtoken)
 
 **Source:** [ILiveChannel.cs, line 99](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Live/ILiveChannel.cs#L99) · [class source](#source-code)
 

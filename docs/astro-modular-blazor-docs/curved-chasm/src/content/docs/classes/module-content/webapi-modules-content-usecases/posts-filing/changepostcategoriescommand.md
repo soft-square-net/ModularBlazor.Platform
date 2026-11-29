@@ -10,7 +10,7 @@ description: "Set a post's categories: ChangePostCategoriesCommand.PrimaryCatego
 `record ChangePostCategoriesCommand`
 
 **Implements:** `Mediator.ICommand<TResponse>`, `System.IEquatable<T>`  
-**Source:** [src/WebApi.Modules.Content.UseCases/Posts/Filing/PostFiling.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Filing/PostFiling.cs#L13-L14)
+**Source:** [src/WebApi.Modules.Content.UseCases/Posts/Filing/PostFiling.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Filing/PostFiling.cs#L14-L15)
 
 ## Purpose
 
@@ -30,7 +30,7 @@ Set a post's categories: [`ChangePostCategoriesCommand.PrimaryCategoryId`](/clas
 ## Source code
 
 <details>
-<summary>Show the source code — <code>PostFiling.cs</code>, lines 13–14 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Filing/PostFiling.cs#L13-L14">GitHub</a></summary>
+<summary>Show the source code — <code>PostFiling.cs</code>, lines 14–15 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Filing/PostFiling.cs#L14-L15">GitHub</a></summary>
 
 ````csharp
 public sealed record ChangePostCategoriesCommand(int Id, int Version, string PrimaryCategoryId, IReadOnlyList<string> CategoryIds)
@@ -62,7 +62,7 @@ public sealed record ChangePostCategoriesCommand(int Id, int Version, string Pri
 **Uses:** _none_  
 **Used by:** [`PostFilingHandlers.SetCategoriesAsync(Post, string, params string[])`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postfilinghandlers/#m-setcategoriesasync-post-string-params-string), [`SetCategories.HandleAsync(int, PostCategories, ISender, CancellationToken)`](/classes/module-content/webapi-modules-content-web/posts/setcategories/#m-handleasync-int-postcategories-isender-cancellationtoken)
 
-**Source:** [PostFiling.cs, line 13](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Filing/PostFiling.cs#L13) · [class source](#source-code)
+**Source:** [PostFiling.cs, line 14](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Filing/PostFiling.cs#L14) · [class source](#source-code)
 
 ## Properties
 
@@ -77,7 +77,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`ChangePostCategoriesHandler.Handle(ChangePostCategoriesCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts-filing/changepostcategorieshandler/#m-handle-changepostcategoriescommand-cancellationtoken)
 
-**Source:** [PostFiling.cs, line 13](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Filing/PostFiling.cs#L13) · [class source](#source-code)
+**Source:** [PostFiling.cs, line 14](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Filing/PostFiling.cs#L14) · [class source](#source-code)
 
 <a id="m-id"></a>
 
@@ -90,7 +90,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`ChangePostCategoriesHandler.Handle(ChangePostCategoriesCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts-filing/changepostcategorieshandler/#m-handle-changepostcategoriescommand-cancellationtoken)
 
-**Source:** [PostFiling.cs, line 13](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Filing/PostFiling.cs#L13) · [class source](#source-code)
+**Source:** [PostFiling.cs, line 14](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Filing/PostFiling.cs#L14) · [class source](#source-code)
 
 <a id="m-primarycategoryid"></a>
 
@@ -103,7 +103,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`ChangePostCategoriesHandler.Handle(ChangePostCategoriesCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts-filing/changepostcategorieshandler/#m-handle-changepostcategoriescommand-cancellationtoken)
 
-**Source:** [PostFiling.cs, line 13](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Filing/PostFiling.cs#L13) · [class source](#source-code)
+**Source:** [PostFiling.cs, line 14](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Filing/PostFiling.cs#L14) · [class source](#source-code)
 
 <a id="m-version"></a>
 
@@ -116,5 +116,5 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`ChangePostCategoriesHandler.Handle(ChangePostCategoriesCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts-filing/changepostcategorieshandler/#m-handle-changepostcategoriescommand-cancellationtoken)
 
-**Source:** [PostFiling.cs, line 13](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Filing/PostFiling.cs#L13) · [class source](#source-code)
+**Source:** [PostFiling.cs, line 14](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Filing/PostFiling.cs#L14) · [class source](#source-code)
 

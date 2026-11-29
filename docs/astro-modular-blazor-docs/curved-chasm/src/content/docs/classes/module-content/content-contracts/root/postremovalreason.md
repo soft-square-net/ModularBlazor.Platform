@@ -9,7 +9,7 @@ description: "Why a post stopped being published."
 
 `class PostRemovalReason`
 
-**Source:** [src/Content.Contracts/ContentEvents.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L192-L198)
+**Source:** [src/Content.Contracts/ContentEvents.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L200-L206)
 
 ## Purpose
 
@@ -21,12 +21,13 @@ _No other code units._
 
 ## Used by
 
+- [`PublicationEventTests`](/classes/module-site/webapi-modules-site-integrationtests/data/publicationeventtests/)
 - [`PublishedAddresses`](/classes/module-content/webapi-modules-content-integrationtests/data/publishedaddresses/)
 
 ## Source code
 
 <details>
-<summary>Show the source code — <code>ContentEvents.cs</code>, lines 192–198 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L192-L198">GitHub</a></summary>
+<summary>Show the source code — <code>ContentEvents.cs</code>, lines 200–206 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L200-L206">GitHub</a></summary>
 
 ````csharp
 public static class PostRemovalReason
@@ -61,7 +62,7 @@ public static class PostRemovalReason
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentEvents.cs, line 197](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L197) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 205](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L205) · [class source](#source-code)
 
 <a id="m-takedown"></a>
 
@@ -72,9 +73,9 @@ public static class PostRemovalReason
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`PublishedAddresses.ATakedownMakesEveryAddressGoneUntilThePostIsPublishedAgain()`](/classes/module-content/webapi-modules-content-integrationtests/data/publishedaddresses/#m-atakedownmakeseveryaddressgoneuntilthepostispublishedagain)
+**Used by:** [`PublicationEventTests.Removal(int)`](/classes/module-site/webapi-modules-site-integrationtests/data/publicationeventtests/#m-removal-int), [`PublishedAddresses.ATakedownMakesEveryAddressGoneUntilThePostIsPublishedAgain()`](/classes/module-content/webapi-modules-content-integrationtests/data/publishedaddresses/#m-atakedownmakeseveryaddressgoneuntilthepostispublishedagain)
 
-**Source:** [ContentEvents.cs, line 195](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L195) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 203](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L203) · [class source](#source-code)
 
 <a id="m-unpublished"></a>
 
@@ -87,5 +88,5 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentEvents.cs, line 194](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L194) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 202](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L202) · [class source](#source-code)
 

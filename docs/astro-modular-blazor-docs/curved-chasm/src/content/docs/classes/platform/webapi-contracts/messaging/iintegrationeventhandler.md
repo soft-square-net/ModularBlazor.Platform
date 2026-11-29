@@ -24,18 +24,39 @@ A handler runs in a tenant scope of the module's container, inside one transacti
 
 ## Used by
 
+- [`ContentRemovedHandler`](/classes/module-newsroom/webapi-modules-newsroom-usecases/events/contentremovedhandler/)
 - [`IntegrationInbox<TContext>`](/classes/platform/webapi-data/messaging/integrationinbox-tcontext/)
 - [`IntegrationServiceCollectionExtensions`](/classes/platform/webapi-contracts/messaging/integrationservicecollectionextensions/)
+- [`Lab`](/classes/module-readers/webapi-modules-readers-integrationtests/root/lab/)
+- [`LiveNudgeHandler`](/classes/module-newsroom/webapi-modules-newsroom-usecases/live/livenudgehandler/)
 - [`MembershipHandler`](/classes/platform/webapi-modules-core-mywork/root/membershiphandler/)
+- [`NewsroomEventHandler`](/classes/module-elsa/webapi-modules-elsa-infrastructure/newsroom-events/newsroomeventhandler/)
 - [`NewsRoomProjectEventsHandler`](/classes/module-content/webapi-modules-content-usecases/newsroom/newsroomprojecteventshandler/)
+- [`NoteEditedLiveHandler`](/classes/moduletemplate/webapi-modules-modulename-usecases/notes-events/noteeditedlivehandler/)
 - [`OrderHandler`](/classes/platform/eventsfixture-subscriber/root/orderhandler/)
+- [`OrgEventsHandler`](/classes/module-shifts/webapi-modules-shifts-usecases/units/orgeventshandler/)
 - [`OrgUnitEventsHandler`](/classes/module-content/webapi-modules-content-usecases/units/orguniteventshandler/)
 - [`OutboxInboxTests.NoteHandler`](/classes/platform/webapi-tests/messaging/outboxinboxtests-notehandler/)
+- [`PostCategoriesChangedHandler`](/classes/module-newsroom/webapi-modules-newsroom-usecases/events/postcategorieschangedhandler/)
+- [`PostEventHandler`](/classes/module-readers/webapi-modules-readers-usecases/events/posteventhandler/)
+- [`PostFiledHandler`](/classes/module-readers/webapi-modules-readers-usecases/events/postfiledhandler/)
+- [`PostLiveHandler`](/classes/module-readers/webapi-modules-readers-usecases/events/postlivehandler/)
+- [`PostRemovedHandler`](/classes/module-readers/webapi-modules-readers-usecases/events/postremovedhandler/)
+- [`PostStateChangedHandler`](/classes/module-newsroom/webapi-modules-newsroom-usecases/events/poststatechangedhandler/)
+- [`ProjectScenario`](/classes/module-newsroom/webapi-modules-newsroom-integrationtests/projects/projectscenario/)
+- [`PublicationChangedHandler`](/classes/module-site/webapi-modules-site-usecases/events/publicationchangedhandler/)
 - [`SectionMovedHandler`](/classes/module-content/webapi-modules-content-usecases/units/sectionmovedhandler/)
 - [`ShiftAttendanceHandler`](/classes/platform/webapi-modules-core-mywork/root/shiftattendancehandler/)
+- [`ShiftEventsHandler`](/classes/module-newsroom/webapi-modules-newsroom-usecases/events/shifteventshandler/)
+- [`ShiftLockReleaseHandler`](/classes/module-content/webapi-modules-content-usecases/shifts/shiftlockreleasehandler/)
+- [`UnitMovedHandler`](/classes/module-newsroom/webapi-modules-newsroom-usecases/units/unitmovedhandler/)
+- [`UnitRenamedHandler`](/classes/module-readers/webapi-modules-readers-usecases/events/unitrenamedhandler/)
+- [`WorkItemAssignedHandler`](/classes/module-newsroom/webapi-modules-newsroom-usecases/events/workitemassignedhandler/)
 - [`WorkItemAssignedHandler`](/classes/platform/webapi-modules-core-mywork/root/workitemassignedhandler/)
 - [`WorkItemRemovedHandler`](/classes/platform/webapi-modules-core-mywork/root/workitemremovedhandler/)
 - [`WorkItemStateChangedHandler`](/classes/platform/webapi-modules-core-mywork/root/workitemstatechangedhandler/)
+- [`WorkItemStateHandler`](/classes/module-newsroom/webapi-modules-newsroom-usecases/events/workitemstatehandler/)
+- [`WorkloadTests`](/classes/module-newsroom/webapi-modules-newsroom-integrationtests/workload/workloadtests/)
 
 ## Source code
 
@@ -68,7 +89,7 @@ public interface IIntegrationEventHandler
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`IntegrationEnvelope`](/classes/platform/webapi-contracts/messaging/integrationenvelope/), `System.Threading.CancellationToken`, `System.Threading.Tasks.Task`  
-**Used by:** [`IntegrationInbox<TContext>.ProcessAsync(IntegrationEnvelope, CancellationToken)`](/classes/platform/webapi-data/messaging/integrationinbox-tcontext/#m-processasync-integrationenvelope-cancellationtoken)
+**Used by:** [`IntegrationInbox<TContext>.ProcessAsync(IntegrationEnvelope, CancellationToken)`](/classes/platform/webapi-data/messaging/integrationinbox-tcontext/#m-processasync-integrationenvelope-cancellationtoken), [`Lab.DeliverAsync(string, object, string)`](/classes/module-readers/webapi-modules-readers-integrationtests/root/lab/#m-deliverasync-string-object-string), [`ProjectScenario.DeliverAsync(Func<IReadRepository<PostProject>, IIntegrationEventHandler>, string, object)`](/classes/module-newsroom/webapi-modules-newsroom-integrationtests/projects/projectscenario/#m-deliverasync-func-ireadrepository-postproject-iintegrationeventhandler-string-object), [`WorkloadTests.DeliverAsync(string, object, DateTimeOffset, string, string)`](/classes/module-newsroom/webapi-modules-newsroom-integrationtests/workload/workloadtests/#m-deliverasync-string-object-datetimeoffset-string-string)
 
 **Source:** [IntegrationEvents.cs, line 77](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Messaging/IntegrationEvents.cs#L77) · [class source](#source-code)
 

@@ -30,7 +30,8 @@ _From a code comment:_ A cascade over a tree lookup (one with Hierarchy(...)): o
 
 ## Used by
 
-_Not referenced by any documented code unit._
+- [`ContentEditorForm`](/classes/module-dynamicfields/module-dynamicfields/dialogs/contenteditorform/)
+- [`FormFields`](/classes/module-newsroom/module-newsroom/components/formfields/)
 
 ## Source code
 
@@ -211,7 +212,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** Shows a hint until the selected item has no children.
 
 **Uses:** `Microsoft.AspNetCore.Components.ParameterAttribute`  
-**Used by:** [`LookupCascade`](/classes/platform/modularblazor-abstractions/lookups/lookupcascade/)
+**Used by:** [`ContentEditorForm`](/classes/module-dynamicfields/module-dynamicfields/dialogs/contenteditorform/), [`FormFields`](/classes/module-newsroom/module-newsroom/components/formfields/), [`LookupCascade`](/classes/platform/modularblazor-abstractions/lookups/lookupcascade/)
 
 **Source:** [LookupCascade.razor, line 47](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Lookups/LookupCascade.razor#L47) · [class source](#source-code)
 
@@ -224,7 +225,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** `Microsoft.AspNetCore.Components.EditorRequiredAttribute`, `Microsoft.AspNetCore.Components.ParameterAttribute`  
-**Used by:** [`LookupCascade.OnParametersSetAsync()`](/classes/platform/modularblazor-abstractions/lookups/lookupcascade/#m-onparameterssetasync), [`LookupCascade`](/classes/platform/modularblazor-abstractions/lookups/lookupcascade/)
+**Used by:** [`ContentEditorForm`](/classes/module-dynamicfields/module-dynamicfields/dialogs/contenteditorform/), [`FormFields`](/classes/module-newsroom/module-newsroom/components/formfields/), [`LookupCascade.OnParametersSetAsync()`](/classes/platform/modularblazor-abstractions/lookups/lookupcascade/#m-onparameterssetasync), [`LookupCascade`](/classes/platform/modularblazor-abstractions/lookups/lookupcascade/)
 
 **Source:** [LookupCascade.razor, line 37](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Lookups/LookupCascade.razor#L37) · [class source](#source-code)
 
@@ -250,7 +251,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** How many levels at most.
 
 **Uses:** `Microsoft.AspNetCore.Components.ParameterAttribute`  
-**Used by:** [`LookupCascade.OnParametersSetAsync()`](/classes/platform/modularblazor-abstractions/lookups/lookupcascade/#m-onparameterssetasync), [`LookupCascade.SelectAsync(int, LookupItem)`](/classes/platform/modularblazor-abstractions/lookups/lookupcascade/#m-selectasync-int-lookupitem), [`LookupCascade`](/classes/platform/modularblazor-abstractions/lookups/lookupcascade/)
+**Used by:** [`ContentEditorForm`](/classes/module-dynamicfields/module-dynamicfields/dialogs/contenteditorform/), [`FormFields`](/classes/module-newsroom/module-newsroom/components/formfields/), [`LookupCascade.OnParametersSetAsync()`](/classes/platform/modularblazor-abstractions/lookups/lookupcascade/#m-onparameterssetasync), [`LookupCascade.SelectAsync(int, LookupItem)`](/classes/platform/modularblazor-abstractions/lookups/lookupcascade/#m-selectasync-int-lookupitem), [`LookupCascade`](/classes/platform/modularblazor-abstractions/lookups/lookupcascade/)
 
 **Source:** [LookupCascade.razor, line 44](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Lookups/LookupCascade.razor#L44) · [class source](#source-code)
 
@@ -263,7 +264,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** `Microsoft.AspNetCore.Components.ParameterAttribute`  
-**Used by:** [`LookupCascade`](/classes/platform/modularblazor-abstractions/lookups/lookupcascade/)
+**Used by:** [`ContentEditorForm`](/classes/module-dynamicfields/module-dynamicfields/dialogs/contenteditorform/), [`FormFields`](/classes/module-newsroom/module-newsroom/components/formfields/), [`LookupCascade`](/classes/platform/modularblazor-abstractions/lookups/lookupcascade/)
 
 **Source:** [LookupCascade.razor, line 50](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Lookups/LookupCascade.razor#L50) · [class source](#source-code)
 
@@ -276,7 +277,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`LookupItem`](/classes/platform/modularblazor-abstractions/lookups/lookupitem/), `Microsoft.AspNetCore.Components.ParameterAttribute`  
-**Used by:** [`LookupCascade.OnParametersSetAsync()`](/classes/platform/modularblazor-abstractions/lookups/lookupcascade/#m-onparameterssetasync), [`LookupCascade`](/classes/platform/modularblazor-abstractions/lookups/lookupcascade/)
+**Used by:** [`ContentEditorForm`](/classes/module-dynamicfields/module-dynamicfields/dialogs/contenteditorform/), [`FormFields`](/classes/module-newsroom/module-newsroom/components/formfields/), [`LookupCascade.OnParametersSetAsync()`](/classes/platform/modularblazor-abstractions/lookups/lookupcascade/#m-onparameterssetasync), [`LookupCascade`](/classes/platform/modularblazor-abstractions/lookups/lookupcascade/)
 
 **Source:** [LookupCascade.razor, line 52](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Lookups/LookupCascade.razor#L52) · [class source](#source-code)
 
@@ -289,7 +290,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`LookupItem`](/classes/platform/modularblazor-abstractions/lookups/lookupitem/), `Microsoft.AspNetCore.Components.EventCallback<TValue>`, `Microsoft.AspNetCore.Components.ParameterAttribute`  
-**Used by:** [`LookupCascade.SelectAsync(int, LookupItem)`](/classes/platform/modularblazor-abstractions/lookups/lookupcascade/#m-selectasync-int-lookupitem), [`LookupCascade`](/classes/platform/modularblazor-abstractions/lookups/lookupcascade/)
+**Used by:** [`ContentEditorForm`](/classes/module-dynamicfields/module-dynamicfields/dialogs/contenteditorform/), [`FormFields`](/classes/module-newsroom/module-newsroom/components/formfields/), [`LookupCascade.SelectAsync(int, LookupItem)`](/classes/platform/modularblazor-abstractions/lookups/lookupcascade/#m-selectasync-int-lookupitem), [`LookupCascade`](/classes/platform/modularblazor-abstractions/lookups/lookupcascade/)
 
 **Source:** [LookupCascade.razor, line 53](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Lookups/LookupCascade.razor#L53) · [class source](#source-code)
 
@@ -302,7 +303,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** The first level lists the children of this item; null lists the roots.
 
 **Uses:** `Microsoft.AspNetCore.Components.ParameterAttribute`  
-**Used by:** [`LookupCascade.OnParametersSetAsync()`](/classes/platform/modularblazor-abstractions/lookups/lookupcascade/#m-onparameterssetasync), [`LookupCascade`](/classes/platform/modularblazor-abstractions/lookups/lookupcascade/)
+**Used by:** [`ContentEditorForm`](/classes/module-dynamicfields/module-dynamicfields/dialogs/contenteditorform/), [`FormFields`](/classes/module-newsroom/module-newsroom/components/formfields/), [`LookupCascade.OnParametersSetAsync()`](/classes/platform/modularblazor-abstractions/lookups/lookupcascade/#m-onparameterssetasync), [`LookupCascade`](/classes/platform/modularblazor-abstractions/lookups/lookupcascade/)
 
 **Source:** [LookupCascade.razor, line 41](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Lookups/LookupCascade.razor#L41) · [class source](#source-code)
 

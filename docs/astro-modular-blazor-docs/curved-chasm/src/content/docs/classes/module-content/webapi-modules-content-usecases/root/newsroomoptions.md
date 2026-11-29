@@ -9,7 +9,7 @@ description: "Section Content:Newsroom."
 
 `class NewsroomOptions`
 
-**Source:** [src/WebApi.Modules.Content.UseCases/ContentOptions.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/ContentOptions.cs#L39-L54)
+**Source:** [src/WebApi.Modules.Content.UseCases/ContentOptions.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/ContentOptions.cs#L72-L87)
 
 ## Purpose
 
@@ -33,7 +33,7 @@ Section `Content:Newsroom`.
 ## Source code
 
 <details>
-<summary>Show the source code — <code>ContentOptions.cs</code>, lines 39–54 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/ContentOptions.cs#L39-L54">GitHub</a></summary>
+<summary>Show the source code — <code>ContentOptions.cs</code>, lines 72–87 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/ContentOptions.cs#L72-L87">GitHub</a></summary>
 
 ````csharp
 public sealed class NewsroomOptions
@@ -76,7 +76,7 @@ public sealed class NewsroomOptions
 **Uses:** `System.TimeSpan`  
 **Used by:** [`ContentClockTicks.Clock(params string[])`](/classes/module-content/webapi-modules-content-integrationtests/data/contentclockticks/#m-clock-params-string), [`ReviewHandover.CheckAsync(int, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/clock/reviewhandover/#m-checkasync-int-cancellationtoken)
 
-**Source:** [ContentOptions.cs, line 53](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/ContentOptions.cs#L53) · [class source](#source-code)
+**Source:** [ContentOptions.cs, line 86](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/ContentOptions.cs#L86) · [class source](#source-code)
 
 <a id="m-workflowownsassignment"></a>
 
@@ -89,5 +89,5 @@ public sealed class NewsroomOptions
 **Uses:** _none_  
 **Used by:** [`AssignmentRights.WorkflowOwns`](/classes/module-content/webapi-modules-content-usecases/posts/assignmentrights/#m-workflowowns), [`ContentActions.AssigningIsOfferedByTheRuleTheAssignmentChecks(bool, string, bool)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/contentactions/#m-assigningisofferedbytheruletheassignmentchecks-bool-string-bool), [`ContentActions.OnAWorkflowsContentOnlyTheWorkflowIsOfferedTheAssignment()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/contentactions/#m-onaworkflowscontentonlytheworkflowisofferedtheassignment), [`CutoverHandlers.AFirstAssigneeNeedsTheWorkflowWhileItOwnsAssignment(bool, bool, ResultStatus)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/cutoverhandlers/#m-afirstassigneeneedstheworkflowwhileitownsassignment-bool-bool-resultstatus), [`PostActionsAndShifts.ActionsAsync(Post, string, bool, params string[])`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postactionsandshifts/#m-actionsasync-post-string-bool-params-string), [`PostActionsAndShifts.ShiftAfterAssigningAsync(Post, params AccessGrant[])`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postactionsandshifts/#m-shiftafterassigningasync-post-params-accessgrant), [`WorkflowOwnsAssignment.ItIsOffByDefaultAndBindsFromTheModulesSettings()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/workflowownsassignment/#m-itisoffbydefaultandbindsfromthemodulessettings), [`WorkflowOwnsAssignment.ReturnTheWorkflowsPostAsync(string, params string[])`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/workflowownsassignment/#m-returntheworkflowspostasync-string-params-string), [`WorkflowOwnsAssignment.Rights(bool)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/workflowownsassignment/#m-rights-bool)
 
-**Source:** [ContentOptions.cs, line 46](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/ContentOptions.cs#L46) · [class source](#source-code)
+**Source:** [ContentOptions.cs, line 79](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/ContentOptions.cs#L79) · [class source](#source-code)
 

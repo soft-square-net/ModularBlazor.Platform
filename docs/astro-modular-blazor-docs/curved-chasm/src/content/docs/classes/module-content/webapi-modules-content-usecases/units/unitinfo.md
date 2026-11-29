@@ -22,12 +22,16 @@ An Organization unit as Content needs it: its path (for the scopes) and the post
 
 ## Used by
 
+- [`FakeUnits`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/fakeunits/)
 - [`IUnitLookup`](/classes/module-content/webapi-modules-content-usecases/units/iunitlookup/)
 - [`OrganizationUnitLookup`](/classes/module-content/webapi-modules-content-infrastructure/http/organizationunitlookup/)
 - [`PostFilingHandlers.FakeUnitLookup`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postfilinghandlers-fakeunitlookup/)
 - [`PostFilingHandlers`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postfilinghandlers/)
+- [`ProcessingTimeHandling`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/processingtimehandling/)
+- [`RunWorkflowCommandHandler`](/classes/module-content/webapi-modules-content-usecases/workflow/runworkflowcommandhandler/)
 - [`SetContentUnitHandler`](/classes/module-content/webapi-modules-content-usecases/posts-filing/setcontentunithandler/)
 - [`SetPostUnitHandler`](/classes/module-content/webapi-modules-content-usecases/posts-filing/setpostunithandler/)
+- [`SetSectionProcessingTimeHandler`](/classes/module-content/webapi-modules-content-usecases/workflow/setsectionprocessingtimehandler/)
 - [`UnitRules`](/classes/module-content/webapi-modules-content-usecases/units/unitrules/)
 
 ## Source code
@@ -64,7 +68,7 @@ public sealed record UnitInfo(Guid Id, string Path, string TypeKey, string NameE
 **Purpose.** An Organization unit as Content needs it: its path (for the scopes) and the post categories it serves.
 
 **Uses:** `System.Guid`  
-**Used by:** [`OrganizationUnitLookup.FindAsync(Guid, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/http/organizationunitlookup/#m-findasync-guid-cancellationtoken), [`PostFilingHandlers.AUnitThatServesNoneOfThePostsCategoriesIsRefused()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postfilinghandlers/#m-aunitthatservesnoneofthepostscategoriesisrefused), [`PostFilingHandlers.PostFilingHandlers()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postfilinghandlers/#m-postfilinghandlers)
+**Used by:** [`OrganizationUnitLookup.FindAsync(Guid, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/http/organizationunitlookup/#m-findasync-guid-cancellationtoken), [`PostFilingHandlers.AUnitThatServesNoneOfThePostsCategoriesIsRefused()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postfilinghandlers/#m-aunitthatservesnoneofthepostscategoriesisrefused), [`PostFilingHandlers.PostFilingHandlers()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postfilinghandlers/#m-postfilinghandlers), [`ProcessingTimeHandling.ProcessingTimeHandling()`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/processingtimehandling/#m-processingtimehandling)
 
 **Source:** [Units.cs, line 10](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Units/Units.cs#L10) · [class source](#source-code)
 
@@ -92,7 +96,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** `System.Guid`  
-**Used by:** [`PostFilingHandlers.FakeUnitLookup.Add(UnitInfo)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postfilinghandlers-fakeunitlookup/#m-add-unitinfo)
+**Used by:** [`FakeUnits.Add(UnitInfo)`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/fakeunits/#m-add-unitinfo), [`PostFilingHandlers.FakeUnitLookup.Add(UnitInfo)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postfilinghandlers-fakeunitlookup/#m-add-unitinfo)
 
 **Source:** [Units.cs, line 10](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Units/Units.cs#L10) · [class source](#source-code)
 
@@ -131,7 +135,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`SetContentUnitHandler.Handle(SetContentUnitCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts-filing/setcontentunithandler/#m-handle-setcontentunitcommand-cancellationtoken), [`SetPostUnitHandler.Handle(SetPostUnitCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts-filing/setpostunithandler/#m-handle-setpostunitcommand-cancellationtoken)
+**Used by:** [`RunWorkflowCommandHandler.ApplyAsync(ContentItem, WorkflowCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/workflow/runworkflowcommandhandler/#m-applyasync-contentitem-workflowcommand-cancellationtoken), [`RunWorkflowCommandHandler.ApplyAsync(Post, WorkflowCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/workflow/runworkflowcommandhandler/#m-applyasync-post-workflowcommand-cancellationtoken), [`SetContentUnitHandler.Handle(SetContentUnitCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts-filing/setcontentunithandler/#m-handle-setcontentunitcommand-cancellationtoken), [`SetPostUnitHandler.Handle(SetPostUnitCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts-filing/setpostunithandler/#m-handle-setpostunitcommand-cancellationtoken), [`SetSectionProcessingTimeHandler.Handle(SetSectionProcessingTimeCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/workflow/setsectionprocessingtimehandler/#m-handle-setsectionprocessingtimecommand-cancellationtoken)
 
 **Source:** [Units.cs, line 10](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Units/Units.cs#L10) · [class source](#source-code)
 

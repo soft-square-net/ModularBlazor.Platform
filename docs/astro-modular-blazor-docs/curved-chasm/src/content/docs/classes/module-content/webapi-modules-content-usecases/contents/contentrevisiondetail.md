@@ -10,7 +10,7 @@ description: "One revision of a content with its values."
 `record ContentRevisionDetail`
 
 **Implements:** `System.IEquatable<T>`  
-**Source:** [src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L33)
+**Source:** [src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L36)
 
 ## Purpose
 
@@ -29,7 +29,7 @@ One revision of a content with its values.
 ## Source code
 
 <details>
-<summary>Show the source code — <code>ContentDtos.cs</code>, line 33 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L33">GitHub</a></summary>
+<summary>Show the source code — <code>ContentDtos.cs</code>, line 36 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L36">GitHub</a></summary>
 
 ````csharp
 public sealed record ContentRevisionDetail(Guid ContentId, int Revision, string FieldKey, int FieldVersion, PostNode Values, string By, DateTimeOffset At);
@@ -63,7 +63,7 @@ public sealed record ContentRevisionDetail(Guid ContentId, int Revision, string 
 **Uses:** [`PostNode`](/classes/module-content/webapi-modules-content-core/postaggregate/postnode/), `System.DateTimeOffset`, `System.Guid`  
 **Used by:** [`GetContentRevisionHandler.Handle(GetContentRevisionQuery, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/getcontentrevisionhandler/#m-handle-getcontentrevisionquery-cancellationtoken)
 
-**Source:** [ContentDtos.cs, line 33](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L33) · [class source](#source-code)
+**Source:** [ContentDtos.cs, line 36](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L36) · [class source](#source-code)
 
 ## Properties
 
@@ -78,7 +78,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `System.DateTimeOffset`  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentDtos.cs, line 33](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L33) · [class source](#source-code)
+**Source:** [ContentDtos.cs, line 36](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L36) · [class source](#source-code)
 
 <a id="m-by"></a>
 
@@ -91,7 +91,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentDtos.cs, line 33](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L33) · [class source](#source-code)
+**Source:** [ContentDtos.cs, line 36](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L36) · [class source](#source-code)
 
 <a id="m-contentid"></a>
 
@@ -104,7 +104,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `System.Guid`  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentDtos.cs, line 33](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L33) · [class source](#source-code)
+**Source:** [ContentDtos.cs, line 36](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L36) · [class source](#source-code)
 
 <a id="m-fieldkey"></a>
 
@@ -117,7 +117,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentDtos.cs, line 33](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L33) · [class source](#source-code)
+**Source:** [ContentDtos.cs, line 36](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L36) · [class source](#source-code)
 
 <a id="m-fieldversion"></a>
 
@@ -130,7 +130,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentDtos.cs, line 33](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L33) · [class source](#source-code)
+**Source:** [ContentDtos.cs, line 36](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L36) · [class source](#source-code)
 
 <a id="m-revision"></a>
 
@@ -143,7 +143,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentDtos.cs, line 33](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L33) · [class source](#source-code)
+**Source:** [ContentDtos.cs, line 36](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L36) · [class source](#source-code)
 
 <a id="m-values"></a>
 
@@ -156,5 +156,5 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`PostNode`](/classes/module-content/webapi-modules-content-core/postaggregate/postnode/)  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentDtos.cs, line 33](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L33) · [class source](#source-code)
+**Source:** [ContentDtos.cs, line 36](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L36) · [class source](#source-code)
 

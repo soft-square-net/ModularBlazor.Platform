@@ -33,8 +33,11 @@ _No other code units._
 - [`DecisionForm`](/classes/platform/modularblazor-blzwebclient/services-decisions/decisionform/)
 - [`DecisionProblemDto`](/classes/platform/modularblazor-blzwebclient/services-decisions/decisionproblemdto/)
 - [`DecisionProblem`](/classes/platform/webapi-contracts/decisions/decisionproblem/)
+- [`DecisionResult`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/decisionresult/)
+- [`DecisionRuns`](/classes/module-elsa/webapi-modules-elsa-integrationtests/root/decisionruns/)
 - [`DecisionSchemaTests`](/classes/platform/webapi-tests/decisions/decisionschematests/)
 - [`DecisionSchema`](/classes/platform/webapi-contracts/decisions/decisionschema/)
+- [`DecisionService`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/decisionservice/)
 
 ## Source code
 
@@ -75,7 +78,7 @@ public sealed record DecisionFieldError(string Field, string Code)
 - `Code` — `required`, `unknown-field`, `wrong-type`, `too-short`, `too-long`, `too-small`, `too-large`, `not-a-date`, `not-a-url`, `not-an-option` or `unknown-choice`.
 
 **Uses:** _none_  
-**Used by:** [`DecisionSchema.Validate(IReadOnlyList<DecisionField>, JsonElement?)`](/classes/platform/webapi-contracts/decisions/decisionschema/#m-validate-ireadonlylist-decisionfield-jsonelement)
+**Used by:** [`DecisionSchema.Validate(IReadOnlyList<DecisionField>, JsonElement?)`](/classes/platform/webapi-contracts/decisions/decisionschema/#m-validate-ireadonlylist-decisionfield-jsonelement), [`DecisionService.AnswerAsync(string, string, string, DecisionAnswerRequest, CancellationToken)`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/decisionservice/#m-answerasync-string-string-string-decisionanswerrequest-cancellationtoken)
 
 **Source:** [DecisionSchema.cs, line 54](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Decisions/DecisionSchema.cs#L54) · [class source](#source-code)
 
@@ -103,7 +106,7 @@ public sealed record DecisionFieldError(string Field, string Code)
 **Purpose.** The field's key; [`DecisionFieldError.ChoiceField`](/classes/platform/webapi-contracts/decisions/decisionfielderror/#m-choicefield) for the choice; empty for the answer as a whole.
 
 **Uses:** _none_  
-**Used by:** [`DecisionDialog.AnswerAsync(DecisionChoiceDto)`](/classes/platform/modularblazor-blzwebclient/components/decisiondialog/#m-answerasync-decisionchoicedto), [`DecisionDialog`](/classes/platform/modularblazor-blzwebclient/components/decisiondialog/), [`DecisionFormTests.What_is_not_a_number_is_reported_not_dropped()`](/classes/platform/modularblazor-client-tests/root/decisionformtests/#m-what-is-not-a-number-is-reported-not-dropped), [`DecisionSchemaTests.Errors(string)`](/classes/platform/webapi-tests/decisions/decisionschematests/#m-errors-string)
+**Used by:** [`DecisionDialog.AnswerAsync(DecisionChoiceDto)`](/classes/platform/modularblazor-blzwebclient/components/decisiondialog/#m-answerasync-decisionchoicedto), [`DecisionDialog`](/classes/platform/modularblazor-blzwebclient/components/decisiondialog/), [`DecisionFormTests.What_is_not_a_number_is_reported_not_dropped()`](/classes/platform/modularblazor-client-tests/root/decisionformtests/#m-what-is-not-a-number-is-reported-not-dropped), [`DecisionRuns.OnlyTheAskedUserAnswersAndTheRunGoesOnThroughTheirChoice()`](/classes/module-elsa/webapi-modules-elsa-integrationtests/root/decisionruns/#m-onlytheaskeduseranswersandtherungoesonthroughtheirchoice), [`DecisionSchemaTests.Errors(string)`](/classes/platform/webapi-tests/decisions/decisionschematests/#m-errors-string)
 
 **Source:** [DecisionSchema.cs, line 54](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Decisions/DecisionSchema.cs#L54) · [class source](#source-code)
 
@@ -118,7 +121,7 @@ public sealed record DecisionFieldError(string Field, string Code)
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`DecisionService.AnswerAsync(string, string, string, DecisionAnswerRequest, CancellationToken)`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/decisionservice/#m-answerasync-string-string-string-decisionanswerrequest-cancellationtoken)
 
 **Source:** [DecisionSchema.cs, line 56](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Decisions/DecisionSchema.cs#L56) · [class source](#source-code)
 

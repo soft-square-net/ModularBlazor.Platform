@@ -21,6 +21,7 @@ _No other code units._
 
 ## Used by
 
+- [`LookupBindingEditor`](/classes/module-dynamicfields/module-dynamicfields/builder/lookupbindingeditor/)
 - [`LookupPicker`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/)
 
 ## Source code
@@ -74,7 +75,7 @@ public static class LookupOps
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`LookupPicker.ChipText(LookupFilter)`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/#m-chiptext-lookupfilter), [`LookupPicker`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/)
+**Used by:** [`LookupBindingEditor`](/classes/module-dynamicfields/module-dynamicfields/builder/lookupbindingeditor/), [`LookupPicker.ChipText(LookupFilter)`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/#m-chiptext-lookupfilter), [`LookupPicker`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/)
 
 **Source:** [Lookups.cs, lines 76–90](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Lookups/Lookups.cs#L76-L90) · [class source](#source-code)
 

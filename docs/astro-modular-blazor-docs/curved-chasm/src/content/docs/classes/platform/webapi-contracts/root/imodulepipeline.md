@@ -26,9 +26,11 @@ Optional, implemented by a module's [`IRuntimeModule`](/classes/platform/webapi-
 
 ## Used by
 
+- [`ElsaModule`](/classes/module-elsa/webapi-modules-elsa-infrastructure/root/elsamodule/)
 - [`ModulePipelines`](/classes/platform/webapi/modularity/modulepipelines/)
 - [`ModuleRuntime.LoadedModule`](/classes/platform/webapi/modularity/moduleruntime-loadedmodule/)
 - [`ModuleRuntime`](/classes/platform/webapi/modularity/moduleruntime/)
+- [`PulseModule`](/classes/samples/webapi-modules-pulse/root/pulsemodule/)
 
 ## Source code
 

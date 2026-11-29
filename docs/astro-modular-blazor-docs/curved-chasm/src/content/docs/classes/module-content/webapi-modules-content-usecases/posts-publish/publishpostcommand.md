@@ -26,6 +26,7 @@ Desk publishes the current version now.
 - [`PostKindHandlers`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postkindhandlers/)
 - [`PublishPostHandler`](/classes/module-content/webapi-modules-content-usecases/posts-publish/publishposthandler/)
 - [`Publish`](/classes/module-content/webapi-modules-content-web/posts/publish/)
+- [`RunOverPosts`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/runoverposts/)
 - [`SharedContentHandlers`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/sharedcontenthandlers/)
 - [`ValidationAndEvents`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/)
 
@@ -59,7 +60,7 @@ public sealed record PublishPostCommand(int Id, int Version) : ICommand<Result<P
 **Purpose.** Desk publishes the current version now.
 
 **Uses:** _none_  
-**Used by:** [`PostKindHandlers.PublishAsync(Post)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postkindhandlers/#m-publishasync-post), [`Publish.HandleAsync(int, VersionRequest, ISender, CancellationToken)`](/classes/module-content/webapi-modules-content-web/posts/publish/#m-handleasync-int-versionrequest-isender-cancellationtoken), [`SharedContentHandlers.PublishAsync(Post)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/sharedcontenthandlers/#m-publishasync-post), [`ValidationAndEvents.AValidPostIsApprovedAndPublished()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-avalidpostisapprovedandpublished), [`ValidationAndEvents.PublishingWhileDynamicFieldsIsDownIs503()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-publishingwhiledynamicfieldsisdownis503)
+**Used by:** [`PostKindHandlers.PublishAsync(Post)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postkindhandlers/#m-publishasync-post), [`Publish.HandleAsync(int, VersionRequest, ISender, CancellationToken)`](/classes/module-content/webapi-modules-content-web/posts/publish/#m-handleasync-int-versionrequest-isender-cancellationtoken), [`RunOverPosts.Publish(Post)`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/runoverposts/#m-publish-post), [`SharedContentHandlers.PublishAsync(Post)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/sharedcontenthandlers/#m-publishasync-post), [`ValidationAndEvents.AValidPostIsApprovedAndPublished()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-avalidpostisapprovedandpublished), [`ValidationAndEvents.PublishingWhileDynamicFieldsIsDownIs503()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-publishingwhiledynamicfieldsisdownis503)
 
 **Source:** [PublishPostCommand.cs, line 4](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Publish/PublishPostCommand.cs#L4) · [class source](#source-code)
 

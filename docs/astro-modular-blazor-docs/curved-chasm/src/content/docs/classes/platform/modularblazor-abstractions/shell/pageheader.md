@@ -27,19 +27,53 @@ _From a code comment:_ A page's title, breadcrumbs and actions, placed by the la
 
 ## Used by
 
+- [`AiSettings`](/classes/module-ai/module-ai/pages/aisettings/)
+- [`Bindings`](/classes/module-newsroom/module-newsroom/pages/bindings/)
+- [`ConceptEditor`](/classes/module-keywords/module-keywords/pages/concepteditor/)
+- [`Concepts`](/classes/module-keywords/module-keywords/pages/concepts/)
 - [`ContentItemPage`](/classes/module-content/module-content/pages/contentitempage/)
 - [`Contents`](/classes/module-content/module-content/pages/contents/)
+- [`Dashboard`](/classes/samples/module-dashboard/root/dashboard/)
+- [`Designs`](/classes/module-contentdesigner/module-contentdesigner/pages/designs/)
+- [`Export`](/classes/module-readers/module-readers/pages/export/)
+- [`FieldBuilder`](/classes/module-dynamicfields/module-dynamicfields/pages/fieldbuilder/)
+- [`Fields`](/classes/module-dynamicfields/module-dynamicfields/pages/fields/)
+- [`Files`](/classes/module-storage/module-storage/pages/files/)
 - [`Links`](/classes/module-organization/module-organization/pages/links/)
+- [`ModerationBoard`](/classes/module-newsroom/module-newsroom/pages/moderationboard/)
+- [`MoveSections`](/classes/module-shifts/module-shifts/pages/movesections/)
+- [`MyProposals`](/classes/module-newsroom/module-newsroom/pages/myproposals/)
+- [`MyShifts`](/classes/module-shifts/module-shifts/pages/myshifts/)
+- [`Notes`](/classes/moduletemplate/module-modulename/pages/notes/)
 - [`Orgs`](/classes/module-organization/module-organization/pages/orgs/)
 - [`People`](/classes/module-organization/module-organization/pages/people/)
+- [`Planner`](/classes/module-shifts/module-shifts/pages/planner/)
 - [`Positions`](/classes/module-organization/module-organization/pages/positions/)
 - [`PostPage`](/classes/module-content/module-content/pages/postpage/)
+- [`ProjectBoard`](/classes/module-newsroom/module-newsroom/pages/projectboard/)
+- [`ProjectPage`](/classes/module-newsroom/module-newsroom/pages/projectpage/)
+- [`Projects`](/classes/module-newsroom/module-newsroom/pages/projects/)
+- [`ProposalPage`](/classes/module-newsroom/module-newsroom/pages/proposalpage/)
+- [`Queue`](/classes/module-newsroom/module-newsroom/pages/queue/)
+- [`ReportDetail`](/classes/samples/module-reports/root/reportdetail/)
+- [`Reports`](/classes/samples/module-reports/root/reports/)
+- [`Roles`](/classes/module-shifts/module-shifts/pages/roles/)
+- [`RoutingRules`](/classes/module-newsroom/module-newsroom/pages/routingrules/)
+- [`SchemeEditor`](/classes/module-taxonomies/module-taxonomies/pages/schemeeditor/)
+- [`Schemes`](/classes/module-taxonomies/module-taxonomies/pages/schemes/)
+- [`Sections`](/classes/module-shifts/module-shifts/pages/sections/)
 - [`Seeds`](/classes/module-organization/module-organization/pages/seeds/)
 - [`Settings`](/classes/module-organization/module-organization/pages/settings/)
+- [`Settings`](/classes/module-readers/module-readers/pages/settings/)
+- [`ShiftPage`](/classes/module-shifts/module-shifts/pages/shiftpage/)
+- [`Studio`](/classes/module-contentdesigner/module-contentdesigner/pages/studio/)
 - [`Taxonomy`](/classes/module-content/module-content/pages/taxonomy/)
+- [`Templates`](/classes/module-shifts/module-shifts/pages/templates/)
 - [`TenantDetail`](/classes/platform/module-tenants/pages/tenantdetail/)
 - [`Tenants`](/classes/platform/module-tenants/pages/tenants/)
+- [`UnitAttendance`](/classes/module-shifts/module-shifts/pages/unitattendance/)
 - [`Units`](/classes/module-organization/module-organization/pages/units/)
+- [`Workload`](/classes/module-newsroom/module-newsroom/pages/workload/)
 
 ## Source code
 
@@ -127,7 +161,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** `Microsoft.AspNetCore.Components.ParameterAttribute`  
-**Used by:** [`ContentItemPage`](/classes/module-content/module-content/pages/contentitempage/), [`Contents`](/classes/module-content/module-content/pages/contents/), [`Links`](/classes/module-organization/module-organization/pages/links/), [`Orgs`](/classes/module-organization/module-organization/pages/orgs/), [`PageHeader`](/classes/platform/modularblazor-abstractions/shell/pageheader/), [`People`](/classes/module-organization/module-organization/pages/people/), [`Positions`](/classes/module-organization/module-organization/pages/positions/), [`PostPage`](/classes/module-content/module-content/pages/postpage/), [`Seeds`](/classes/module-organization/module-organization/pages/seeds/), [`Settings`](/classes/module-organization/module-organization/pages/settings/), [`Taxonomy`](/classes/module-content/module-content/pages/taxonomy/), [`TenantDetail`](/classes/platform/module-tenants/pages/tenantdetail/), [`Tenants`](/classes/platform/module-tenants/pages/tenants/), [`Units`](/classes/module-organization/module-organization/pages/units/)
+**Used by:** [`AiSettings`](/classes/module-ai/module-ai/pages/aisettings/), [`Bindings`](/classes/module-newsroom/module-newsroom/pages/bindings/), [`ConceptEditor`](/classes/module-keywords/module-keywords/pages/concepteditor/), [`Concepts`](/classes/module-keywords/module-keywords/pages/concepts/), [`ContentItemPage`](/classes/module-content/module-content/pages/contentitempage/), [`Contents`](/classes/module-content/module-content/pages/contents/), [`Dashboard`](/classes/samples/module-dashboard/root/dashboard/), [`Designs`](/classes/module-contentdesigner/module-contentdesigner/pages/designs/), [`Export`](/classes/module-readers/module-readers/pages/export/), [`FieldBuilder`](/classes/module-dynamicfields/module-dynamicfields/pages/fieldbuilder/), [`Fields`](/classes/module-dynamicfields/module-dynamicfields/pages/fields/), [`Files`](/classes/module-storage/module-storage/pages/files/), [`Links`](/classes/module-organization/module-organization/pages/links/), [`ModerationBoard`](/classes/module-newsroom/module-newsroom/pages/moderationboard/), [`MoveSections`](/classes/module-shifts/module-shifts/pages/movesections/), [`MyProposals`](/classes/module-newsroom/module-newsroom/pages/myproposals/), [`MyShifts`](/classes/module-shifts/module-shifts/pages/myshifts/), [`Notes`](/classes/moduletemplate/module-modulename/pages/notes/), [`Orgs`](/classes/module-organization/module-organization/pages/orgs/), [`PageHeader`](/classes/platform/modularblazor-abstractions/shell/pageheader/), [`People`](/classes/module-organization/module-organization/pages/people/), [`Planner`](/classes/module-shifts/module-shifts/pages/planner/), [`Positions`](/classes/module-organization/module-organization/pages/positions/), [`PostPage`](/classes/module-content/module-content/pages/postpage/), [`ProjectBoard`](/classes/module-newsroom/module-newsroom/pages/projectboard/), [`ProjectPage`](/classes/module-newsroom/module-newsroom/pages/projectpage/), [`Projects`](/classes/module-newsroom/module-newsroom/pages/projects/), [`ProposalPage`](/classes/module-newsroom/module-newsroom/pages/proposalpage/), [`Queue`](/classes/module-newsroom/module-newsroom/pages/queue/), [`ReportDetail`](/classes/samples/module-reports/root/reportdetail/), [`Reports`](/classes/samples/module-reports/root/reports/), [`Roles`](/classes/module-shifts/module-shifts/pages/roles/), [`RoutingRules`](/classes/module-newsroom/module-newsroom/pages/routingrules/), [`SchemeEditor`](/classes/module-taxonomies/module-taxonomies/pages/schemeeditor/), [`Schemes`](/classes/module-taxonomies/module-taxonomies/pages/schemes/), [`Sections`](/classes/module-shifts/module-shifts/pages/sections/), [`Seeds`](/classes/module-organization/module-organization/pages/seeds/), [`Settings`](/classes/module-organization/module-organization/pages/settings/), [`Settings`](/classes/module-readers/module-readers/pages/settings/), [`ShiftPage`](/classes/module-shifts/module-shifts/pages/shiftpage/), [`Studio`](/classes/module-contentdesigner/module-contentdesigner/pages/studio/), [`Taxonomy`](/classes/module-content/module-content/pages/taxonomy/), [`Templates`](/classes/module-shifts/module-shifts/pages/templates/), [`TenantDetail`](/classes/platform/module-tenants/pages/tenantdetail/), [`Tenants`](/classes/platform/module-tenants/pages/tenants/), [`UnitAttendance`](/classes/module-shifts/module-shifts/pages/unitattendance/), [`Units`](/classes/module-organization/module-organization/pages/units/), [`Workload`](/classes/module-newsroom/module-newsroom/pages/workload/)
 
 **Source:** [PageHeader.razor, line 28](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Shell/PageHeader.razor#L28) · [class source](#source-code)
 

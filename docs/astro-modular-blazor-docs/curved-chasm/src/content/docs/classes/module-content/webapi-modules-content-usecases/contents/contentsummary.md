@@ -19,6 +19,7 @@ A content in a list (the library, a post's contents tray).
 ## Uses
 
 - [`ContentItem`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/)
+- [`ContentLockDto`](/classes/module-content/webapi-modules-content-usecases/contents/contentlockdto/)
 - [`EntityBase<TId>`](/classes/platform/webapi-sharedkernel/root/entitybase-tid/)
 - External: `System.DateTimeOffset`, `System.Guid`
 
@@ -35,11 +36,11 @@ A content in a list (the library, a post's contents tray).
 ````csharp
 public sealed record ContentSummary(Guid Id, string NodeId, string FieldKey, int FieldVersion, string PostKind, string PressId, string CategoryId,
     string? SectionId, string? AssigneeId, string CreatedBy, string Stage, int Revision, int? AcceptedRevision, int Version,
-    DateTimeOffset UpdatedAt, bool Archived, Guid? UnitId, string Title)
+    DateTimeOffset UpdatedAt, bool Archived, Guid? UnitId, string Title, DateTimeOffset? DueAt, ContentLockDto? Lock)
 {
-    public static ContentSummary From(ContentItem c) => new(c.Id, c.NodeId, c.FieldKey, c.FieldVersion, c.PostKind, c.PressId, c.CategoryId,
-        c.SectionId, c.AssigneeId, c.CreatedBy, c.Stage, c.Revision, c.AcceptedRevision, c.Version, c.UpdatedAt, c.IsArchived, c.UnitId,
-        c.Title);
+    public static ContentSummary From(ContentItem c, ContentLockDto? held = null) => new(c.Id, c.NodeId, c.FieldKey, c.FieldVersion,
+        c.PostKind, c.PressId, c.CategoryId, c.SectionId, c.AssigneeId, c.CreatedBy, c.Stage, c.Revision, c.AcceptedRevision, c.Version,
+        c.UpdatedAt, c.IsArchived, c.UnitId, c.Title, c.DueAt, held);
 }
 ````
 
@@ -49,15 +50,17 @@ public sealed record ContentSummary(Guid Id, string NodeId, string FieldKey, int
 
 | Member | Kind | Access | Purpose |
 | --- | --- | --- | --- |
-| [`ContentSummary(Guid, string, string, int, string, string, string, string, string, string, string, int, int?, int, DateTimeOffset, bool, Guid?, string)`](#m-contentsummary-guid-string-string-int-string-string-string-string-string-string-string-int-int-int-datetimeoffset-bool-guid-string) | constructor | public | A content in a list (the library, a post's contents tray). |
+| [`ContentSummary(Guid, string, string, int, string, string, string, string, string, string, string, int, int?, int, DateTimeOffset, bool, Guid?, string, DateTimeOffset?, ContentLockDto)`](#m-contentsummary-guid-string-string-int-string-string-string-string-string-string-string-int-int-int-datetimeoffset-bool-guid-string-datetimeoffset-contentlockdto) | constructor | public | A content in a list (the library, a post's contents tray). |
 | [`AcceptedRevision`](#m-acceptedrevision) | property | public | _Not documented yet._ |
 | [`Archived`](#m-archived) | property | public | _Not documented yet._ |
 | [`AssigneeId`](#m-assigneeid) | property | public | _Not documented yet._ |
 | [`CategoryId`](#m-categoryid) | property | public | _Not documented yet._ |
 | [`CreatedBy`](#m-createdby) | property | public | _Not documented yet._ |
+| [`DueAt`](#m-dueat) | property | public | _Not documented yet._ |
 | [`FieldKey`](#m-fieldkey) | property | public | _Not documented yet._ |
 | [`FieldVersion`](#m-fieldversion) | property | public | _Not documented yet._ |
 | [`Id`](#m-id) | property | public | _Not documented yet._ |
+| [`Lock`](#m-lock) | property | public | _Not documented yet._ |
 | [`NodeId`](#m-nodeid) | property | public | _Not documented yet._ |
 | [`PostKind`](#m-postkind) | property | public | _Not documented yet._ |
 | [`PressId`](#m-pressid) | property | public | _Not documented yet._ |
@@ -68,20 +71,20 @@ public sealed record ContentSummary(Guid Id, string NodeId, string FieldKey, int
 | [`UnitId`](#m-unitid) | property | public | _Not documented yet._ |
 | [`UpdatedAt`](#m-updatedat) | property | public | _Not documented yet._ |
 | [`Version`](#m-version) | property | public | _Not documented yet._ |
-| [`From(ContentItem)`](#m-from-contentitem) | method | public static | _Not documented yet._ |
+| [`From(ContentItem, ContentLockDto)`](#m-from-contentitem-contentlockdto) | method | public static | _Not documented yet._ |
 
 ## Constructors
 
-<a id="m-contentsummary-guid-string-string-int-string-string-string-string-string-string-string-int-int-int-datetimeoffset-bool-guid-string"></a>
+<a id="m-contentsummary-guid-string-string-int-string-string-string-string-string-string-string-int-int-int-datetimeoffset-bool-guid-string-datetimeoffset-contentlockdto"></a>
 
-### `ContentSummary(Guid, string, string, int, string, string, string, string, string, string, string, int, int?, int, DateTimeOffset, bool, Guid?, string)`
+### `ContentSummary(Guid, string, string, int, string, string, string, string, string, string, string, int, int?, int, DateTimeOffset, bool, Guid?, string, DateTimeOffset?, ContentLockDto)`
 
-**constructor** · `public ContentSummary(Guid Id, string NodeId, string FieldKey, int FieldVersion, string PostKind, string PressId, string CategoryId, string? SectionId, string? AssigneeId, string CreatedBy, string Stage, int Revision, int? AcceptedRevision, int Version, DateTimeOffset UpdatedAt, bool Archived, Guid? UnitId, string Title)`
+**constructor** · `public ContentSummary(Guid Id, string NodeId, string FieldKey, int FieldVersion, string PostKind, string PressId, string CategoryId, string? SectionId, string? AssigneeId, string CreatedBy, string Stage, int Revision, int? AcceptedRevision, int Version, DateTimeOffset UpdatedAt, bool Archived, Guid? UnitId, string Title, DateTimeOffset? DueAt, ContentLockDto? Lock)`
 
 **Purpose.** A content in a list (the library, a post's contents tray).
 
-**Uses:** `System.DateTimeOffset`, `System.Guid`  
-**Used by:** [`ContentSummary.From(ContentItem)`](/classes/module-content/webapi-modules-content-usecases/contents/contentsummary/#m-from-contentitem)
+**Uses:** [`ContentLockDto`](/classes/module-content/webapi-modules-content-usecases/contents/contentlockdto/), `System.DateTimeOffset`, `System.Guid`  
+**Used by:** [`ContentSummary.From(ContentItem, ContentLockDto)`](/classes/module-content/webapi-modules-content-usecases/contents/contentsummary/#m-from-contentitem-contentlockdto)
 
 **Source:** [ContentDtos.cs, lines 7–9](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L7-L9) · [class source](#source-code)
 
@@ -152,6 +155,19 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 
 **Source:** [ContentDtos.cs, line 8](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L8) · [class source](#source-code)
 
+<a id="m-dueat"></a>
+
+### `DueAt`
+
+**property** · `public DateTimeOffset? DueAt { get; init; }`
+
+_Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
+
+**Uses:** `System.DateTimeOffset`  
+**Used by:** _no references in the documented code_
+
+**Source:** [ContentDtos.cs, line 9](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L9) · [class source](#source-code)
+
 <a id="m-fieldkey"></a>
 
 ### `FieldKey`
@@ -190,6 +206,19 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Used by:** _no references in the documented code_
 
 **Source:** [ContentDtos.cs, line 7](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L7) · [class source](#source-code)
+
+<a id="m-lock"></a>
+
+### `Lock`
+
+**property** · `public ContentLockDto? Lock { get; init; }`
+
+_Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
+
+**Uses:** [`ContentLockDto`](/classes/module-content/webapi-modules-content-usecases/contents/contentlockdto/)  
+**Used by:** _no references in the documented code_
+
+**Source:** [ContentDtos.cs, line 9](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L9) · [class source](#source-code)
 
 <a id="m-nodeid"></a>
 
@@ -323,15 +352,15 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 
 ## Methods
 
-<a id="m-from-contentitem"></a>
+<a id="m-from-contentitem-contentlockdto"></a>
 
-### `From(ContentItem)`
+### `From(ContentItem, ContentLockDto)`
 
-**method** · `public static ContentSummary From(ContentItem c)`
+**method** · `public static ContentSummary From(ContentItem c, ContentLockDto? held = null)`
 
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
-**Uses:** [`ContentItem.AcceptedRevision`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-acceptedrevision), [`ContentItem.AssigneeId`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-assigneeid), [`ContentItem.CategoryId`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-categoryid), [`ContentItem.CreatedBy`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-createdby), [`ContentItem.FieldKey`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-fieldkey), [`ContentItem.FieldVersion`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-fieldversion), [`ContentItem.IsArchived`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-isarchived), [`ContentItem.NodeId`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-nodeid), [`ContentItem.PostKind`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-postkind), [`ContentItem.PressId`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-pressid), [`ContentItem.Revision`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-revision), [`ContentItem.SectionId`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-sectionid), [`ContentItem.Stage`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-stage), [`ContentItem.Title`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-title), [`ContentItem.UnitId`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-unitid), [`ContentItem.UpdatedAt`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-updatedat), [`ContentItem.Version`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-version), [`ContentItem`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/), [`ContentSummary.ContentSummary(Guid, string, string, int, string, string, string, string, string, string, string, int, int?, int, DateTimeOffset, bool, Guid?, string)`](/classes/module-content/webapi-modules-content-usecases/contents/contentsummary/#m-contentsummary-guid-string-string-int-string-string-string-string-string-string-string-int-int-int-datetimeoffset-bool-guid-string), [`ContentSummary`](/classes/module-content/webapi-modules-content-usecases/contents/contentsummary/), [`EntityBase<TId>.Id`](/classes/platform/webapi-sharedkernel/root/entitybase-tid/#m-id)  
+**Uses:** [`ContentItem.AcceptedRevision`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-acceptedrevision), [`ContentItem.AssigneeId`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-assigneeid), [`ContentItem.CategoryId`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-categoryid), [`ContentItem.CreatedBy`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-createdby), [`ContentItem.DueAt`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-dueat), [`ContentItem.FieldKey`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-fieldkey), [`ContentItem.FieldVersion`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-fieldversion), [`ContentItem.IsArchived`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-isarchived), [`ContentItem.NodeId`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-nodeid), [`ContentItem.PostKind`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-postkind), [`ContentItem.PressId`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-pressid), [`ContentItem.Revision`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-revision), [`ContentItem.SectionId`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-sectionid), [`ContentItem.Stage`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-stage), [`ContentItem.Title`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-title), [`ContentItem.UnitId`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-unitid), [`ContentItem.UpdatedAt`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-updatedat), [`ContentItem.Version`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-version), [`ContentItem`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/), [`ContentLockDto`](/classes/module-content/webapi-modules-content-usecases/contents/contentlockdto/), [`ContentSummary.ContentSummary(Guid, string, string, int, string, string, string, string, string, string, string, int, int?, int, DateTimeOffset, bool, Guid?, string, DateTimeOffset?, ContentLockDto)`](/classes/module-content/webapi-modules-content-usecases/contents/contentsummary/#m-contentsummary-guid-string-string-int-string-string-string-string-string-string-string-int-int-int-datetimeoffset-bool-guid-string-datetimeoffset-contentlockdto), [`ContentSummary`](/classes/module-content/webapi-modules-content-usecases/contents/contentsummary/), [`EntityBase<TId>.Id`](/classes/platform/webapi-sharedkernel/root/entitybase-tid/#m-id)  
 **Used by:** [`ListContentsHandler.Handle(ListContentsQuery, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/listcontentshandler/#m-handle-listcontentsquery-cancellationtoken)
 
 **Source:** [ContentDtos.cs, lines 11–13](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L11-L13) · [class source](#source-code)

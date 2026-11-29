@@ -25,6 +25,7 @@ The culture is the app's default (Localization:DefaultCulture, Arabic) until the
 ## Used by
 
 - [`App`](/classes/platform/modularblazor-blzwebclient/root/app/)
+- [`AssistantPanel`](/classes/module-ai/module-ai/panels/assistantpanel/)
 - [`LocaleService`](/classes/platform/modularblazor-blzwebclient/services/localeservice/)
 - [`LocaleSwitcher`](/classes/platform/modularblazor-abstractions/localization/localeswitcher/)
 - [`ModulePanelHost`](/classes/platform/modularblazor-blzwebclient/components/modulepanelhost/)
@@ -79,7 +80,7 @@ public interface ILocaleService
 **Purpose.** The languages the app offers, the default first.
 
 **Uses:** [`LocaleInfo`](/classes/platform/modularblazor-abstractions/localization/localeinfo/)  
-**Used by:** [`LocaleSwitcher`](/classes/platform/modularblazor-abstractions/localization/localeswitcher/)
+**Used by:** [`AssistantPanel.OnInitialized()`](/classes/module-ai/module-ai/panels/assistantpanel/#m-oninitialized), [`AssistantPanel`](/classes/module-ai/module-ai/panels/assistantpanel/), [`LocaleSwitcher`](/classes/platform/modularblazor-abstractions/localization/localeswitcher/)
 
 **Source:** [ILocaleService.cs, line 29](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Localization/ILocaleService.cs#L29) · [class source](#source-code)
 

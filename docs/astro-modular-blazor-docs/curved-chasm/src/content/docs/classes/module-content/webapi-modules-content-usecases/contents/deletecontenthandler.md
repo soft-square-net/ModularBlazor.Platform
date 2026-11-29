@@ -10,7 +10,7 @@ description: "sealed class DeleteContentHandler in soft.square.net.WebApi.Module
 `class DeleteContentHandler`
 
 **Implements:** `Mediator.ICommandHandler<TCommand, TResponse>`  
-**Source:** [src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L183-L200)
+**Source:** [src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L199-L216)
 
 :::caution[Not documented yet]
 This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it serves) and `<note>` (important notes) to the source and regenerate.
@@ -34,7 +34,7 @@ This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it 
 ## Source code
 
 <details>
-<summary>Show the source code — <code>ContentCommands.cs</code>, lines 183–200 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L183-L200">GitHub</a></summary>
+<summary>Show the source code — <code>ContentCommands.cs</code>, lines 199–216 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L199-L216">GitHub</a></summary>
 
 ````csharp
 public sealed class DeleteContentHandler(IContentStore store, ContentAccess access) : ICommandHandler<DeleteContentCommand, Result>
@@ -79,7 +79,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentAccess`](/classes/module-content/webapi-modules-content-usecases/contents/contentaccess/), [`IContentStore`](/classes/module-content/webapi-modules-content-usecases/contents/icontentstore/)  
 **Used by:** [`SharedContentHandlers.AReferencedContentCannotBeDeleted()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/sharedcontenthandlers/#m-areferencedcontentcannotbedeleted)
 
-**Source:** [ContentCommands.cs, line 183](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L183) · [class source](#source-code)
+**Source:** [ContentCommands.cs, line 199](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L199) · [class source](#source-code)
 
 ## Methods
 
@@ -94,5 +94,5 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ArchiveContentHandler.PipelineCreator`](/classes/module-content/webapi-modules-content-usecases/contents/archivecontenthandler/#m-pipelinecreator), [`ArchiveContentHandler`](/classes/module-content/webapi-modules-content-usecases/contents/archivecontenthandler/), [`ContentAccess.Me`](/classes/module-content/webapi-modules-content-usecases/contents/contentaccess/#m-me), [`ContentAccess.Now`](/classes/module-content/webapi-modules-content-usecases/contents/contentaccess/#m-now), [`ContentAccess.RequireAsync(ContentItem, IReadOnlyList<string>, string, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/contentaccess/#m-requireasync-contentitem-ireadonlylist-string-string-cancellationtoken), [`ContentAccess.SeesAsync(ContentItem, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/contentaccess/#m-seesasync-contentitem-cancellationtoken), [`ContentItem.Delete(string, DateTimeOffset)`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-delete-string-datetimeoffset), [`ContentItem.Version`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-version), [`ContentItem`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/), [`ContentPermissions.Publish`](/classes/module-content/webapi-modules-content-usecases/root/contentpermissions/#m-publish), [`ContentPermissions`](/classes/module-content/webapi-modules-content-usecases/root/contentpermissions/), [`DeleteContentCommand.Id`](/classes/module-content/webapi-modules-content-usecases/contents/deletecontentcommand/#m-id), [`DeleteContentCommand.Version`](/classes/module-content/webapi-modules-content-usecases/contents/deletecontentcommand/#m-version), [`DeleteContentCommand`](/classes/module-content/webapi-modules-content-usecases/contents/deletecontentcommand/), [`EntityBase<TId>.Id`](/classes/platform/webapi-sharedkernel/root/entitybase-tid/#m-id), [`IContentStore.ContentsAsync(IReadOnlyCollection<Guid>, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/icontentstore/#m-contentsasync-ireadonlycollection-guid-cancellationtoken), [`IContentStore.IsUsedAsync(Guid, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/icontentstore/#m-isusedasync-guid-cancellationtoken), [`IContentStore.Remove(ContentItem)`](/classes/module-content/webapi-modules-content-usecases/contents/icontentstore/#m-remove-contentitem), [`IContentStore.SaveChangesAsync(CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/icontentstore/#m-savechangesasync-cancellationtoken), `Ardalis.Result.Result<T>`, `Ardalis.Result.Result`, `System.Linq.Enumerable`, `System.Threading.CancellationToken`, `System.Threading.Tasks.ValueTask<TResult>`  
 **Used by:** [`SharedContentHandlers.AReferencedContentCannotBeDeleted()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/sharedcontenthandlers/#m-areferencedcontentcannotbedeleted)
 
-**Source:** [ContentCommands.cs, lines 185–199](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L185-L199) · [class source](#source-code)
+**Source:** [ContentCommands.cs, lines 201–215](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L201-L215) · [class source](#source-code)
 

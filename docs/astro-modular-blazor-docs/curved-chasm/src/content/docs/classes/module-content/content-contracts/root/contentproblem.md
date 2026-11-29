@@ -10,7 +10,7 @@ description: "One problem DynamicFields found: a JSON Pointer into what was chec
 `record ContentProblem`
 
 **Implements:** `System.IEquatable<T>`  
-**Source:** [src/Content.Contracts/ContentEvents.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L201)
+**Source:** [src/Content.Contracts/ContentEvents.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L209)
 
 ## Purpose
 
@@ -34,7 +34,7 @@ _No other code units._
 ## Source code
 
 <details>
-<summary>Show the source code — <code>ContentEvents.cs</code>, line 201 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L201">GitHub</a></summary>
+<summary>Show the source code — <code>ContentEvents.cs</code>, line 209 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L209">GitHub</a></summary>
 
 ````csharp
 public sealed record ContentProblem(string Path, string Message, string? NodeId);
@@ -64,7 +64,7 @@ public sealed record ContentProblem(string Path, string Message, string? NodeId)
 **Uses:** _none_  
 **Used by:** [`ContentValidation.NodesAsync(PostNode, string, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/validation/contentvalidation/#m-nodesasync-postnode-string-cancellationtoken), [`DynamicFieldsContentValidator.SendAsync(string, object, string, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/http/dynamicfieldscontentvalidator/#m-sendasync-string-object-string-cancellationtoken), [`DynamicFieldsContentValidatorTests.ChecksANodeWithTheCallersTokenAndTenant()`](/classes/module-content/webapi-modules-content-integrationtests/http/dynamicfieldscontentvalidatortests/#m-checksanodewiththecallerstokenandtenant), [`FakeContentValidator.ValidateNodeAsync(PostNode, CancellationToken)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentvalidator/#m-validatenodeasync-postnode-cancellationtoken), [`FakeContentValidator.ValidateTreeAsync(PostDocument, CancellationToken)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentvalidator/#m-validatetreeasync-postdocument-cancellationtoken), [`ProblemErrors.Of(IResult)`](/classes/module-content/webapi-modules-content-usecases/validation/problemerrors/#m-of-iresult), [`ValidationAndEvents.ALegacyPostHasItsContentsCheckedOneByOne()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-alegacyposthasitscontentscheckedonebyone), [`ValidationAndEvents.AnActionIntoReviewIsCheckedAndRefusedWithItsProblems()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-anactionintoreviewischeckedandrefusedwithitsproblems), [`ValidationAndEvents.ApprovingChecksTheWholePost()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-approvingchecksthewholepost), [`ValidationAndEvents.AProblemInANestedNodeNamesThatNode()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-aprobleminanestednodenamesthatnode), [`ValidationAndEvents.TheProblemsAre422WithTheirList()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-theproblemsare422withtheirlist)
 
-**Source:** [ContentEvents.cs, line 201](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L201) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 209](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L209) · [class source](#source-code)
 
 ## Properties
 
@@ -79,7 +79,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`ContentValidation.FailAsync(ContentValidationFailed, int?, string, string, string, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/validation/contentvalidation/#m-failasync-contentvalidationfailed-int-string-string-string-cancellationtoken), [`ContentValidation.NodesAsync(PostNode, string, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/validation/contentvalidation/#m-nodesasync-postnode-string-cancellationtoken), [`DynamicFieldsContentValidatorTests.AnUnpublishedFieldVersionIsAProblem()`](/classes/module-content/webapi-modules-content-integrationtests/http/dynamicfieldscontentvalidatortests/#m-anunpublishedfieldversionisaproblem), [`ProblemErrors.Invalid(IEnumerable<ContentProblem>)`](/classes/module-content/webapi-modules-content-usecases/validation/problemerrors/#m-invalid-ienumerable-contentproblem)
 
-**Source:** [ContentEvents.cs, line 201](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L201) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 209](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L209) · [class source](#source-code)
 
 <a id="m-nodeid"></a>
 
@@ -92,7 +92,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`ContentValidation.NodesAsync(PostNode, string, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/validation/contentvalidation/#m-nodesasync-postnode-string-cancellationtoken), [`ContentValidation.WithNodes(IReadOnlyList<ContentProblem>, PostDocument)`](/classes/module-content/webapi-modules-content-usecases/validation/contentvalidation/#m-withnodes-ireadonlylist-contentproblem-postdocument), [`ProblemErrors.Invalid(IEnumerable<ContentProblem>)`](/classes/module-content/webapi-modules-content-usecases/validation/problemerrors/#m-invalid-ienumerable-contentproblem), [`ValidationAndEvents.AnActionIntoReviewIsCheckedAndRefusedWithItsProblems()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-anactionintoreviewischeckedandrefusedwithitsproblems), [`ValidationAndEvents.AProblemInANestedNodeNamesThatNode()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-aprobleminanestednodenamesthatnode), [`ValidationAndEvents.TheProblemsAre422WithTheirList()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-theproblemsare422withtheirlist)
 
-**Source:** [ContentEvents.cs, line 201](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L201) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 209](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L209) · [class source](#source-code)
 
 <a id="m-path"></a>
 
@@ -105,5 +105,5 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`ContentValidation.FailAsync(ContentValidationFailed, int?, string, string, string, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/validation/contentvalidation/#m-failasync-contentvalidationfailed-int-string-string-string-cancellationtoken), [`ContentValidation.NodesAsync(PostNode, string, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/validation/contentvalidation/#m-nodesasync-postnode-string-cancellationtoken), [`ContentValidation.WithNodes(IReadOnlyList<ContentProblem>, PostDocument)`](/classes/module-content/webapi-modules-content-usecases/validation/contentvalidation/#m-withnodes-ireadonlylist-contentproblem-postdocument), [`DynamicFieldsContentValidatorTests.AnUnpublishedFieldVersionIsAProblem()`](/classes/module-content/webapi-modules-content-integrationtests/http/dynamicfieldscontentvalidatortests/#m-anunpublishedfieldversionisaproblem), [`ProblemErrors.Invalid(IEnumerable<ContentProblem>)`](/classes/module-content/webapi-modules-content-usecases/validation/problemerrors/#m-invalid-ienumerable-contentproblem)
 
-**Source:** [ContentEvents.cs, line 201](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L201) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 209](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L209) · [class source](#source-code)
 

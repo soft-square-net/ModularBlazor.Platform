@@ -9,7 +9,7 @@ description: "The integration events Content publishes (envelope source content;
 
 `class ContentEventTypes`
 
-**Source:** [src/Content.Contracts/ContentEvents.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L9-L93)
+**Source:** [src/Content.Contracts/ContentEvents.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L9-L101)
 
 ## Purpose
 
@@ -22,16 +22,24 @@ The integration events Content publishes (envelope source `content`; data camelC
 ## Used by
 
 - [`ContentEventPublisher`](/classes/module-content/webapi-modules-content-usecases/events/contenteventpublisher/)
+- [`ContentRemovedHandler`](/classes/module-newsroom/webapi-modules-newsroom-usecases/events/contentremovedhandler/)
 - [`ContentWorkItems`](/classes/module-content/content-contracts/root/contentworkitems/)
 - [`IntegrationOutbox`](/classes/module-content/webapi-modules-content-integrationtests/data/integrationoutbox/)
+- [`PostCategoriesChangedHandler`](/classes/module-newsroom/webapi-modules-newsroom-usecases/events/postcategorieschangedhandler/)
 - [`PostFilingHandlers`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postfilinghandlers/)
+- [`PostStateChangedHandler`](/classes/module-newsroom/webapi-modules-newsroom-usecases/events/poststatechangedhandler/)
+- [`ProjectLifecycleTests`](/classes/module-newsroom/webapi-modules-newsroom-integrationtests/projects/projectlifecycletests/)
+- [`PublicationChangedHandler`](/classes/module-site/webapi-modules-site-usecases/events/publicationchangedhandler/)
+- [`PublicationEventTests`](/classes/module-site/webapi-modules-site-integrationtests/data/publicationeventtests/)
 - [`PublishedAddresses`](/classes/module-content/webapi-modules-content-integrationtests/data/publishedaddresses/)
+- [`SiteSubscriptions`](/classes/module-site/webapi-modules-site-usecases/events/sitesubscriptions/)
 - [`ValidationAndEvents`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/)
+- [`WorkloadTests`](/classes/module-newsroom/webapi-modules-newsroom-integrationtests/workload/workloadtests/)
 
 ## Source code
 
 <details>
-<summary>Show the source code — <code>ContentEvents.cs</code>, lines 9–93 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L9-L93">GitHub</a></summary>
+<summary>Show the source code — <code>ContentEvents.cs</code>, lines 9–101 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L9-L101">GitHub</a></summary>
 
 ````csharp
 public static class ContentEventTypes
@@ -73,6 +81,12 @@ public static class ContentEventTypes
     public const string ContentAssigned = "content.content-assigned.v1";
     /// <summary><see cref="ContentFeedEvent"/> of feed type <c>content.archived</c>.</summary>
     public const string ContentArchived = "content.content-archived.v1";
+    /// <summary>
+    /// <see cref="ContentFeedEvent"/> of feed type <c>content.lock-changed</c>: a content was locked or unlocked for a
+    /// workflow run (its detail says which, and why). Refreshing a lock raises nothing.
+    /// </summary>
+    public const string ContentLockChanged = "content.content-lock-changed.v1";
+
     /// <summary><see cref="ContentFeedEvent"/> of feed type <c>content.deleted</c>.</summary>
     public const string ContentDeleted = "content.content-deleted.v1";
     /// <summary><see cref="ContentValidationFailed"/>: DynamicFields refused a content or a post (the action was refused with 422).</summary>
@@ -99,6 +113,7 @@ public static class ContentEventTypes
         ["content.assigned"] = ContentAssigned,
         ["content.archived"] = ContentArchived,
         ["content.deleted"] = ContentDeleted,
+        ["content.lock-changed"] = ContentLockChanged,
         ["content.attached"] = ContentAttached,
         ["content.detached"] = ContentDetached,
         ["post.changed"] = PostChanged,
@@ -110,6 +125,7 @@ public static class ContentEventTypes
     [
         PostCreated, PostChanged, PostStateChanged, ContentAttached, ContentDetached, PostCategoriesChanged, PostUnitChanged,
         ContentCreated, ContentChanged, ContentStateChanged, ContentAssigned, ContentArchived, ContentDeleted, ValidationFailed,
+        ContentLockChanged,
         WorkItemAssigned, WorkItemStateChanged, WorkItemRemoved, PostPublished, PostUpdated, PostUnpublished
     ];
 
@@ -138,6 +154,7 @@ public static class ContentEventTypes
 | [`ContentCreated`](#m-contentcreated) | constant | public static | [`ContentFeedEvent`](/classes/module-content/content-contracts/root/contentfeedevent/) of feed type `content.created`. |
 | [`ContentDeleted`](#m-contentdeleted) | constant | public static | [`ContentFeedEvent`](/classes/module-content/content-contracts/root/contentfeedevent/) of feed type `content.deleted`. |
 | [`ContentDetached`](#m-contentdetached) | constant | public static | [`ContentFeedEvent`](/classes/module-content/content-contracts/root/contentfeedevent/) of feed type `content.detached`: a post no longer uses a content. |
+| [`ContentLockChanged`](#m-contentlockchanged) | constant | public static | `ContentFeedEvent` of feed type `content.lock-changed`: a content was locked or unlocked for a workflow run (its detail says which, and why). |
 | [`ContentStateChanged`](#m-contentstatechanged) | constant | public static | [`ContentFeedEvent`](/classes/module-content/content-contracts/root/contentfeedevent/) of feed type `content.state-changed`: another pipeline stage. |
 | [`PostCategoriesChanged`](#m-postcategorieschanged) | constant | public static | [`ContentEventTypes.PostCategoriesChanged`](/classes/module-content/content-contracts/root/contenteventtypes/#m-postcategorieschanged). |
 | [`PostChanged`](#m-postchanged) | constant | public static | [`ContentFeedEvent`](/classes/module-content/content-contracts/root/contentfeedevent/) of feed type `post.changed`: its own values, the order of its contents or its slugs. |
@@ -163,10 +180,10 @@ public static class ContentEventTypes
 
 **Purpose.** Every type Content publishes.
 
-**Uses:** [`ContentEventTypes.ContentArchived`](/classes/module-content/content-contracts/root/contenteventtypes/#m-contentarchived), [`ContentEventTypes.ContentAssigned`](/classes/module-content/content-contracts/root/contenteventtypes/#m-contentassigned), [`ContentEventTypes.ContentAttached`](/classes/module-content/content-contracts/root/contenteventtypes/#m-contentattached), [`ContentEventTypes.ContentChanged`](/classes/module-content/content-contracts/root/contenteventtypes/#m-contentchanged), [`ContentEventTypes.ContentCreated`](/classes/module-content/content-contracts/root/contenteventtypes/#m-contentcreated), [`ContentEventTypes.ContentDeleted`](/classes/module-content/content-contracts/root/contenteventtypes/#m-contentdeleted), [`ContentEventTypes.ContentDetached`](/classes/module-content/content-contracts/root/contenteventtypes/#m-contentdetached), [`ContentEventTypes.ContentStateChanged`](/classes/module-content/content-contracts/root/contenteventtypes/#m-contentstatechanged), [`ContentEventTypes.PostCategoriesChanged`](/classes/module-content/content-contracts/root/contenteventtypes/#m-postcategorieschanged), [`ContentEventTypes.PostChanged`](/classes/module-content/content-contracts/root/contenteventtypes/#m-postchanged), [`ContentEventTypes.PostCreated`](/classes/module-content/content-contracts/root/contenteventtypes/#m-postcreated), [`ContentEventTypes.PostPublished`](/classes/module-content/content-contracts/root/contenteventtypes/#m-postpublished), [`ContentEventTypes.PostStateChanged`](/classes/module-content/content-contracts/root/contenteventtypes/#m-poststatechanged), [`ContentEventTypes.PostUnitChanged`](/classes/module-content/content-contracts/root/contenteventtypes/#m-postunitchanged), [`ContentEventTypes.PostUnpublished`](/classes/module-content/content-contracts/root/contenteventtypes/#m-postunpublished), [`ContentEventTypes.PostUpdated`](/classes/module-content/content-contracts/root/contenteventtypes/#m-postupdated), [`ContentEventTypes.ValidationFailed`](/classes/module-content/content-contracts/root/contenteventtypes/#m-validationfailed), [`ContentEventTypes.WorkItemAssigned`](/classes/module-content/content-contracts/root/contenteventtypes/#m-workitemassigned), [`ContentEventTypes.WorkItemRemoved`](/classes/module-content/content-contracts/root/contenteventtypes/#m-workitemremoved), [`ContentEventTypes.WorkItemStateChanged`](/classes/module-content/content-contracts/root/contenteventtypes/#m-workitemstatechanged)  
+**Uses:** [`ContentEventTypes.ContentArchived`](/classes/module-content/content-contracts/root/contenteventtypes/#m-contentarchived), [`ContentEventTypes.ContentAssigned`](/classes/module-content/content-contracts/root/contenteventtypes/#m-contentassigned), [`ContentEventTypes.ContentAttached`](/classes/module-content/content-contracts/root/contenteventtypes/#m-contentattached), [`ContentEventTypes.ContentChanged`](/classes/module-content/content-contracts/root/contenteventtypes/#m-contentchanged), [`ContentEventTypes.ContentCreated`](/classes/module-content/content-contracts/root/contenteventtypes/#m-contentcreated), [`ContentEventTypes.ContentDeleted`](/classes/module-content/content-contracts/root/contenteventtypes/#m-contentdeleted), [`ContentEventTypes.ContentDetached`](/classes/module-content/content-contracts/root/contenteventtypes/#m-contentdetached), [`ContentEventTypes.ContentLockChanged`](/classes/module-content/content-contracts/root/contenteventtypes/#m-contentlockchanged), [`ContentEventTypes.ContentStateChanged`](/classes/module-content/content-contracts/root/contenteventtypes/#m-contentstatechanged), [`ContentEventTypes.PostCategoriesChanged`](/classes/module-content/content-contracts/root/contenteventtypes/#m-postcategorieschanged), [`ContentEventTypes.PostChanged`](/classes/module-content/content-contracts/root/contenteventtypes/#m-postchanged), [`ContentEventTypes.PostCreated`](/classes/module-content/content-contracts/root/contenteventtypes/#m-postcreated), [`ContentEventTypes.PostPublished`](/classes/module-content/content-contracts/root/contenteventtypes/#m-postpublished), [`ContentEventTypes.PostStateChanged`](/classes/module-content/content-contracts/root/contenteventtypes/#m-poststatechanged), [`ContentEventTypes.PostUnitChanged`](/classes/module-content/content-contracts/root/contenteventtypes/#m-postunitchanged), [`ContentEventTypes.PostUnpublished`](/classes/module-content/content-contracts/root/contenteventtypes/#m-postunpublished), [`ContentEventTypes.PostUpdated`](/classes/module-content/content-contracts/root/contenteventtypes/#m-postupdated), [`ContentEventTypes.ValidationFailed`](/classes/module-content/content-contracts/root/contenteventtypes/#m-validationfailed), [`ContentEventTypes.WorkItemAssigned`](/classes/module-content/content-contracts/root/contenteventtypes/#m-workitemassigned), [`ContentEventTypes.WorkItemRemoved`](/classes/module-content/content-contracts/root/contenteventtypes/#m-workitemremoved), [`ContentEventTypes.WorkItemStateChanged`](/classes/module-content/content-contracts/root/contenteventtypes/#m-workitemstatechanged)  
 **Used by:** [`ValidationAndEvents.EveryFeedTypeIsMappedOntoTheOutbox()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-everyfeedtypeismappedontotheoutbox)
 
-**Source:** [ContentEvents.cs, lines 81–86](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L81-L86) · [class source](#source-code)
+**Source:** [ContentEvents.cs, lines 88–94](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L88-L94) · [class source](#source-code)
 
 <a id="m-offeedtype"></a>
 
@@ -176,10 +193,10 @@ public static class ContentEventTypes
 
 **Purpose.** The integration type of each feed type (`GET /events`' `type`): the feed rows are mapped one to one onto the outbox, with [`ContentFeedEvent`](/classes/module-content/content-contracts/root/contentfeedevent/) as their data. `content.validation-failed` is not in the map: it has its own record ([`ContentEventTypes.ValidationFailed`](/classes/module-content/content-contracts/root/contenteventtypes/#m-validationfailed)).
 
-**Uses:** [`ContentEventTypes.ContentArchived`](/classes/module-content/content-contracts/root/contenteventtypes/#m-contentarchived), [`ContentEventTypes.ContentAssigned`](/classes/module-content/content-contracts/root/contenteventtypes/#m-contentassigned), [`ContentEventTypes.ContentAttached`](/classes/module-content/content-contracts/root/contenteventtypes/#m-contentattached), [`ContentEventTypes.ContentChanged`](/classes/module-content/content-contracts/root/contenteventtypes/#m-contentchanged), [`ContentEventTypes.ContentCreated`](/classes/module-content/content-contracts/root/contenteventtypes/#m-contentcreated), [`ContentEventTypes.ContentDeleted`](/classes/module-content/content-contracts/root/contenteventtypes/#m-contentdeleted), [`ContentEventTypes.ContentDetached`](/classes/module-content/content-contracts/root/contenteventtypes/#m-contentdetached), [`ContentEventTypes.ContentStateChanged`](/classes/module-content/content-contracts/root/contenteventtypes/#m-contentstatechanged), [`ContentEventTypes.PostChanged`](/classes/module-content/content-contracts/root/contenteventtypes/#m-postchanged), [`ContentEventTypes.PostStateChanged`](/classes/module-content/content-contracts/root/contenteventtypes/#m-poststatechanged), `System.Collections.Generic.Dictionary<TKey, TValue>`, `System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>`, `System.StringComparer`  
+**Uses:** [`ContentEventTypes.ContentArchived`](/classes/module-content/content-contracts/root/contenteventtypes/#m-contentarchived), [`ContentEventTypes.ContentAssigned`](/classes/module-content/content-contracts/root/contenteventtypes/#m-contentassigned), [`ContentEventTypes.ContentAttached`](/classes/module-content/content-contracts/root/contenteventtypes/#m-contentattached), [`ContentEventTypes.ContentChanged`](/classes/module-content/content-contracts/root/contenteventtypes/#m-contentchanged), [`ContentEventTypes.ContentCreated`](/classes/module-content/content-contracts/root/contenteventtypes/#m-contentcreated), [`ContentEventTypes.ContentDeleted`](/classes/module-content/content-contracts/root/contenteventtypes/#m-contentdeleted), [`ContentEventTypes.ContentDetached`](/classes/module-content/content-contracts/root/contenteventtypes/#m-contentdetached), [`ContentEventTypes.ContentLockChanged`](/classes/module-content/content-contracts/root/contenteventtypes/#m-contentlockchanged), [`ContentEventTypes.ContentStateChanged`](/classes/module-content/content-contracts/root/contenteventtypes/#m-contentstatechanged), [`ContentEventTypes.PostChanged`](/classes/module-content/content-contracts/root/contenteventtypes/#m-postchanged), [`ContentEventTypes.PostStateChanged`](/classes/module-content/content-contracts/root/contenteventtypes/#m-poststatechanged), `System.Collections.Generic.Dictionary<TKey, TValue>`, `System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>`, `System.StringComparer`  
 **Used by:** [`ContentEventPublisher.Feed(FeedEvent)`](/classes/module-content/webapi-modules-content-usecases/events/contenteventpublisher/#m-feed-feedevent), [`ValidationAndEvents.EveryFeedTypeIsMappedOntoTheOutbox()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-everyfeedtypeismappedontotheoutbox)
 
-**Source:** [ContentEvents.cs, lines 66–78](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L66-L78) · [class source](#source-code)
+**Source:** [ContentEvents.cs, lines 72–85](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L72-L85) · [class source](#source-code)
 
 ## Methods
 
@@ -194,7 +211,7 @@ public static class ContentEventTypes
 **Uses:** `System.Guid`  
 **Used by:** [`ContentEventPublisher.SubjectOf(int?, Guid?)`](/classes/module-content/webapi-modules-content-usecases/events/contenteventpublisher/#m-subjectof-int-guid), [`IntegrationOutbox.AContentsChangesAreFeedRowsAndIntegrationEventsInOneSave()`](/classes/module-content/webapi-modules-content-integrationtests/data/integrationoutbox/#m-acontentschangesarefeedrowsandintegrationeventsinonesave)
 
-**Source:** [ContentEvents.cs, line 92](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L92) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 100](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L100) · [class source](#source-code)
 
 <a id="m-postsubject-int"></a>
 
@@ -207,7 +224,7 @@ public static class ContentEventTypes
 **Uses:** `System.Globalization.CultureInfo`  
 **Used by:** [`ContentEventPublisher.CategoriesChanged(Post, IReadOnlyList<string>)`](/classes/module-content/webapi-modules-content-usecases/events/contenteventpublisher/#m-categorieschanged-post-ireadonlylist-string), [`ContentEventPublisher.LiveVersion(PostLiveChanged, IReadOnlyList<PostAddress>, IReadOnlyList<string>)`](/classes/module-content/webapi-modules-content-usecases/events/contenteventpublisher/#m-liveversion-postlivechanged-ireadonlylist-postaddress-ireadonlylist-string), [`ContentEventPublisher.PostCreated(Post)`](/classes/module-content/webapi-modules-content-usecases/events/contenteventpublisher/#m-postcreated-post), [`ContentEventPublisher.SubjectOf(int?, Guid?)`](/classes/module-content/webapi-modules-content-usecases/events/contenteventpublisher/#m-subjectof-int-guid), [`ContentEventPublisher.UnitChanged(Post, Guid?)`](/classes/module-content/webapi-modules-content-usecases/events/contenteventpublisher/#m-unitchanged-post-guid)
 
-**Source:** [ContentEvents.cs, line 89](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L89) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 97](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L97) · [class source](#source-code)
 
 ## Fields
 
@@ -220,7 +237,7 @@ public static class ContentEventTypes
 **Purpose.** [`ContentFeedEvent`](/classes/module-content/content-contracts/root/contentfeedevent/) of feed type `content.archived`.
 
 **Uses:** _none_  
-**Used by:** [`ContentEventTypes.All`](/classes/module-content/content-contracts/root/contenteventtypes/#m-all), [`ContentEventTypes.OfFeedType`](/classes/module-content/content-contracts/root/contenteventtypes/#m-offeedtype)
+**Used by:** [`ContentEventTypes.All`](/classes/module-content/content-contracts/root/contenteventtypes/#m-all), [`ContentEventTypes.OfFeedType`](/classes/module-content/content-contracts/root/contenteventtypes/#m-offeedtype), [`ContentRemovedHandler.Patterns`](/classes/module-newsroom/webapi-modules-newsroom-usecases/events/contentremovedhandler/#m-patterns), [`WorkloadTests.OpenItemsAreThoseAssignedToAPersonAndNotClosedOrRemoved()`](/classes/module-newsroom/webapi-modules-newsroom-integrationtests/workload/workloadtests/#m-openitemsarethoseassignedtoapersonandnotclosedorremoved)
 
 **Source:** [ContentEvents.cs, line 47](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L47) · [class source](#source-code)
 
@@ -285,9 +302,9 @@ public static class ContentEventTypes
 **Purpose.** [`ContentFeedEvent`](/classes/module-content/content-contracts/root/contentfeedevent/) of feed type `content.deleted`.
 
 **Uses:** _none_  
-**Used by:** [`ContentEventTypes.All`](/classes/module-content/content-contracts/root/contenteventtypes/#m-all), [`ContentEventTypes.OfFeedType`](/classes/module-content/content-contracts/root/contenteventtypes/#m-offeedtype)
+**Used by:** [`ContentEventTypes.All`](/classes/module-content/content-contracts/root/contenteventtypes/#m-all), [`ContentEventTypes.OfFeedType`](/classes/module-content/content-contracts/root/contenteventtypes/#m-offeedtype), [`ContentRemovedHandler.Patterns`](/classes/module-newsroom/webapi-modules-newsroom-usecases/events/contentremovedhandler/#m-patterns), [`WorkloadTests.DeletedAsync(Guid, DateTimeOffset, string)`](/classes/module-newsroom/webapi-modules-newsroom-integrationtests/workload/workloadtests/#m-deletedasync-guid-datetimeoffset-string)
 
-**Source:** [ContentEvents.cs, line 49](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L49) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 55](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L55) · [class source](#source-code)
 
 <a id="m-contentdetached"></a>
 
@@ -301,6 +318,19 @@ public static class ContentEventTypes
 **Used by:** [`ContentEventTypes.All`](/classes/module-content/content-contracts/root/contenteventtypes/#m-all), [`ContentEventTypes.OfFeedType`](/classes/module-content/content-contracts/root/contenteventtypes/#m-offeedtype)
 
 **Source:** [ContentEvents.cs, line 23](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L23) · [class source](#source-code)
+
+<a id="m-contentlockchanged"></a>
+
+### `ContentLockChanged`
+
+**constant** · `public const string ContentLockChanged = "content.content-lock-changed.v1"`
+
+**Purpose.** [`ContentFeedEvent`](/classes/module-content/content-contracts/root/contentfeedevent/) of feed type `content.lock-changed`: a content was locked or unlocked for a workflow run (its detail says which, and why). Refreshing a lock raises nothing.
+
+**Uses:** _none_  
+**Used by:** [`ContentEventTypes.All`](/classes/module-content/content-contracts/root/contenteventtypes/#m-all), [`ContentEventTypes.OfFeedType`](/classes/module-content/content-contracts/root/contenteventtypes/#m-offeedtype)
+
+**Source:** [ContentEvents.cs, line 52](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L52) · [class source](#source-code)
 
 <a id="m-contentstatechanged"></a>
 
@@ -324,7 +354,7 @@ public static class ContentEventTypes
 **Purpose.** [`ContentEventTypes.PostCategoriesChanged`](/classes/module-content/content-contracts/root/contenteventtypes/#m-postcategorieschanged).
 
 **Uses:** _none_  
-**Used by:** [`ContentEventPublisher.CategoriesChanged(Post, IReadOnlyList<string>)`](/classes/module-content/webapi-modules-content-usecases/events/contenteventpublisher/#m-categorieschanged-post-ireadonlylist-string), [`ContentEventTypes.All`](/classes/module-content/content-contracts/root/contenteventtypes/#m-all), [`PostFilingHandlers.TheOwnerFilesADraftInMoreCategoriesOfItsPress()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postfilinghandlers/#m-theownerfilesadraftinmorecategoriesofitspress)
+**Used by:** [`ContentEventPublisher.CategoriesChanged(Post, IReadOnlyList<string>)`](/classes/module-content/webapi-modules-content-usecases/events/contenteventpublisher/#m-categorieschanged-post-ireadonlylist-string), [`ContentEventTypes.All`](/classes/module-content/content-contracts/root/contenteventtypes/#m-all), [`PostCategoriesChangedHandler.Pattern`](/classes/module-newsroom/webapi-modules-newsroom-usecases/events/postcategorieschangedhandler/#m-pattern), [`PostFilingHandlers.TheOwnerFilesADraftInMoreCategoriesOfItsPress()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postfilinghandlers/#m-theownerfilesadraftinmorecategoriesofitspress), [`ProjectLifecycleTests.ContentsCategoryChangeIsMirroredWithoutAStateChange()`](/classes/module-newsroom/webapi-modules-newsroom-integrationtests/projects/projectlifecycletests/#m-contentscategorychangeismirroredwithoutastatechange)
 
 **Source:** [ContentEvents.cs, line 25](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L25) · [class source](#source-code)
 
@@ -363,7 +393,7 @@ public static class ContentEventTypes
 **Purpose.** [`PostPublication`](/classes/module-content/content-contracts/root/postpublication/): a post that had no live version has one now.
 
 **Uses:** _none_  
-**Used by:** [`ContentEventPublisher.LiveVersion(PostLiveChanged, IReadOnlyList<PostAddress>, IReadOnlyList<string>)`](/classes/module-content/webapi-modules-content-usecases/events/contenteventpublisher/#m-liveversion-postlivechanged-ireadonlylist-postaddress-ireadonlylist-string), [`ContentEventTypes.All`](/classes/module-content/content-contracts/root/contenteventtypes/#m-all), [`PublishedAddresses.Published()`](/classes/module-content/webapi-modules-content-integrationtests/data/publishedaddresses/#m-published)
+**Used by:** [`ContentEventPublisher.LiveVersion(PostLiveChanged, IReadOnlyList<PostAddress>, IReadOnlyList<string>)`](/classes/module-content/webapi-modules-content-usecases/events/contenteventpublisher/#m-liveversion-postlivechanged-ireadonlylist-postaddress-ireadonlylist-string), [`ContentEventTypes.All`](/classes/module-content/content-contracts/root/contenteventtypes/#m-all), [`PublicationChangedHandler.HandleAsync(IntegrationEnvelope, CancellationToken)`](/classes/module-site/webapi-modules-site-usecases/events/publicationchangedhandler/#m-handleasync-integrationenvelope-cancellationtoken), [`PublicationEventTests.ATakedownIsRecordedAndARepublicationEndsIt()`](/classes/module-site/webapi-modules-site-integrationtests/data/publicationeventtests/#m-atakedownisrecordedandarepublicationendsit), [`PublicationEventTests.EveryEventGivesTheTenantANewStamp()`](/classes/module-site/webapi-modules-site-integrationtests/data/publicationeventtests/#m-everyeventgivesthetenantanewstamp), [`PublishedAddresses.Published()`](/classes/module-content/webapi-modules-content-integrationtests/data/publishedaddresses/#m-published), [`SiteSubscriptions.All`](/classes/module-site/webapi-modules-site-usecases/events/sitesubscriptions/#m-all)
 
 **Source:** [ContentEvents.cs, line 31](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L31) · [class source](#source-code)
 
@@ -376,7 +406,7 @@ public static class ContentEventTypes
 **Purpose.** [`ContentFeedEvent`](/classes/module-content/content-contracts/root/contentfeedevent/) of feed type `post.state-changed`: another workflow state (`PostState`).
 
 **Uses:** _none_  
-**Used by:** [`ContentEventTypes.All`](/classes/module-content/content-contracts/root/contenteventtypes/#m-all), [`ContentEventTypes.OfFeedType`](/classes/module-content/content-contracts/root/contenteventtypes/#m-offeedtype)
+**Used by:** [`ContentEventTypes.All`](/classes/module-content/content-contracts/root/contenteventtypes/#m-all), [`ContentEventTypes.OfFeedType`](/classes/module-content/content-contracts/root/contenteventtypes/#m-offeedtype), [`PostStateChangedHandler.Pattern`](/classes/module-newsroom/webapi-modules-newsroom-usecases/events/poststatechangedhandler/#m-pattern), [`ProjectLifecycleTests.PostStateAsync(int, string, int)`](/classes/module-newsroom/webapi-modules-newsroom-integrationtests/projects/projectlifecycletests/#m-poststateasync-int-string-int)
 
 **Source:** [ContentEvents.cs, line 19](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L19) · [class source](#source-code)
 
@@ -402,7 +432,7 @@ public static class ContentEventTypes
 **Purpose.** [`ContentEventTypes.PostUnpublished`](/classes/module-content/content-contracts/root/contenteventtypes/#m-postunpublished): the live version was taken down; every address it had is gone.
 
 **Uses:** _none_  
-**Used by:** [`ContentEventPublisher.LiveVersion(PostLiveChanged, IReadOnlyList<PostAddress>, IReadOnlyList<string>)`](/classes/module-content/webapi-modules-content-usecases/events/contenteventpublisher/#m-liveversion-postlivechanged-ireadonlylist-postaddress-ireadonlylist-string), [`ContentEventTypes.All`](/classes/module-content/content-contracts/root/contenteventtypes/#m-all), [`PublishedAddresses.Removed()`](/classes/module-content/webapi-modules-content-integrationtests/data/publishedaddresses/#m-removed)
+**Used by:** [`ContentEventPublisher.LiveVersion(PostLiveChanged, IReadOnlyList<PostAddress>, IReadOnlyList<string>)`](/classes/module-content/webapi-modules-content-usecases/events/contenteventpublisher/#m-liveversion-postlivechanged-ireadonlylist-postaddress-ireadonlylist-string), [`ContentEventTypes.All`](/classes/module-content/content-contracts/root/contenteventtypes/#m-all), [`PublicationChangedHandler.HandleAsync(IntegrationEnvelope, CancellationToken)`](/classes/module-site/webapi-modules-site-usecases/events/publicationchangedhandler/#m-handleasync-integrationenvelope-cancellationtoken), [`PublicationEventTests.AnOlderEventThatArrivesLateChangesNothingButTheStamp()`](/classes/module-site/webapi-modules-site-integrationtests/data/publicationeventtests/#m-anoldereventthatarriveslatechangesnothingbutthestamp), [`PublicationEventTests.ATakedownIsRecordedAndARepublicationEndsIt()`](/classes/module-site/webapi-modules-site-integrationtests/data/publicationeventtests/#m-atakedownisrecordedandarepublicationendsit), [`PublicationEventTests.EveryEventGivesTheTenantANewStamp()`](/classes/module-site/webapi-modules-site-integrationtests/data/publicationeventtests/#m-everyeventgivesthetenantanewstamp), [`PublishedAddresses.Removed()`](/classes/module-content/webapi-modules-content-integrationtests/data/publishedaddresses/#m-removed), [`SiteSubscriptions.All`](/classes/module-site/webapi-modules-site-usecases/events/sitesubscriptions/#m-all)
 
 **Source:** [ContentEvents.cs, line 35](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L35) · [class source](#source-code)
 
@@ -415,7 +445,7 @@ public static class ContentEventTypes
 **Purpose.** [`PostPublication`](/classes/module-content/content-contracts/root/postpublication/): the live version changed (see [`PostPublication.Change`](/classes/module-content/content-contracts/root/postpublication/#m-change)).
 
 **Uses:** _none_  
-**Used by:** [`ContentEventPublisher.LiveVersion(PostLiveChanged, IReadOnlyList<PostAddress>, IReadOnlyList<string>)`](/classes/module-content/webapi-modules-content-usecases/events/contenteventpublisher/#m-liveversion-postlivechanged-ireadonlylist-postaddress-ireadonlylist-string), [`ContentEventTypes.All`](/classes/module-content/content-contracts/root/contenteventtypes/#m-all), [`PublishedAddresses.Updated()`](/classes/module-content/webapi-modules-content-integrationtests/data/publishedaddresses/#m-updated)
+**Used by:** [`ContentEventPublisher.LiveVersion(PostLiveChanged, IReadOnlyList<PostAddress>, IReadOnlyList<string>)`](/classes/module-content/webapi-modules-content-usecases/events/contenteventpublisher/#m-liveversion-postlivechanged-ireadonlylist-postaddress-ireadonlylist-string), [`ContentEventTypes.All`](/classes/module-content/content-contracts/root/contenteventtypes/#m-all), [`PublicationChangedHandler.HandleAsync(IntegrationEnvelope, CancellationToken)`](/classes/module-site/webapi-modules-site-usecases/events/publicationchangedhandler/#m-handleasync-integrationenvelope-cancellationtoken), [`PublicationEventTests.AnEventWithUnexpectedDataStillRetiresTheCache()`](/classes/module-site/webapi-modules-site-integrationtests/data/publicationeventtests/#m-aneventwithunexpecteddatastillretiresthecache), [`PublicationEventTests.AnOlderEventThatArrivesLateChangesNothingButTheStamp()`](/classes/module-site/webapi-modules-site-integrationtests/data/publicationeventtests/#m-anoldereventthatarriveslatechangesnothingbutthestamp), [`PublicationEventTests.EveryEventGivesTheTenantANewStamp()`](/classes/module-site/webapi-modules-site-integrationtests/data/publicationeventtests/#m-everyeventgivesthetenantanewstamp), [`PublishedAddresses.Updated()`](/classes/module-content/webapi-modules-content-integrationtests/data/publishedaddresses/#m-updated), [`SiteSubscriptions.All`](/classes/module-site/webapi-modules-site-usecases/events/sitesubscriptions/#m-all)
 
 **Source:** [ContentEvents.cs, line 33](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L33) · [class source](#source-code)
 
@@ -443,7 +473,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`ContentEventPublisher.ValidationFailed(ContentValidationFailed, string)`](/classes/module-content/webapi-modules-content-usecases/events/contenteventpublisher/#m-validationfailed-contentvalidationfailed-string), [`ContentEventTypes.All`](/classes/module-content/content-contracts/root/contenteventtypes/#m-all), [`ValidationAndEvents.AnActionIntoReviewIsCheckedAndRefusedWithItsProblems()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-anactionintoreviewischeckedandrefusedwithitsproblems), [`ValidationAndEvents.ApprovingChecksTheWholePost()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-approvingchecksthewholepost)
 
-**Source:** [ContentEvents.cs, line 51](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L51) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 57](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L57) · [class source](#source-code)
 
 <a id="m-workitemassigned"></a>
 
@@ -456,7 +486,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`ContentEventTypes.All`](/classes/module-content/content-contracts/root/contenteventtypes/#m-all), [`ContentWorkItems.AssignedEvent`](/classes/module-content/content-contracts/root/contentworkitems/#m-assignedevent), [`IntegrationOutbox.AContentsChangesAreFeedRowsAndIntegrationEventsInOneSave()`](/classes/module-content/webapi-modules-content-integrationtests/data/integrationoutbox/#m-acontentschangesarefeedrowsandintegrationeventsinonesave), [`ValidationAndEvents.TheWorkItemEventsCarryTheSnapshot()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-theworkitemeventscarrythesnapshot)
 
-**Source:** [ContentEvents.cs, line 55](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L55) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 61](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L61) · [class source](#source-code)
 
 <a id="m-workitemremoved"></a>
 
@@ -469,7 +499,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`ContentEventTypes.All`](/classes/module-content/content-contracts/root/contenteventtypes/#m-all), [`ContentWorkItems.RemovedEvent`](/classes/module-content/content-contracts/root/contentworkitems/#m-removedevent), [`IntegrationOutbox.ArchivingOrDeletingPublishesTheWorkItemRemovalInTheSameSave(string)`](/classes/module-content/webapi-modules-content-integrationtests/data/integrationoutbox/#m-archivingordeletingpublishestheworkitemremovalinthesamesave-string), [`ValidationAndEvents.AnArchivedOrDeletedContentLeavesTheWorkItemLists(string)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-anarchivedordeletedcontentleavestheworkitemlists-string)
 
-**Source:** [ContentEvents.cs, line 59](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L59) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 65](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L65) · [class source](#source-code)
 
 <a id="m-workitemstatechanged"></a>
 
@@ -482,5 +512,5 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`ContentEventTypes.All`](/classes/module-content/content-contracts/root/contenteventtypes/#m-all), [`ContentWorkItems.StateChangedEvent`](/classes/module-content/content-contracts/root/contentworkitems/#m-statechangedevent), [`IntegrationOutbox.AContentsChangesAreFeedRowsAndIntegrationEventsInOneSave()`](/classes/module-content/webapi-modules-content-integrationtests/data/integrationoutbox/#m-acontentschangesarefeedrowsandintegrationeventsinonesave), [`ValidationAndEvents.AValidActionPublishesTheWorkItemStateChange()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-avalidactionpublishestheworkitemstatechange), [`ValidationAndEvents.TheWorkItemEventsCarryTheSnapshot()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-theworkitemeventscarrythesnapshot)
 
-**Source:** [ContentEvents.cs, line 57](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L57) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 63](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L63) · [class source](#source-code)
 

@@ -24,10 +24,14 @@ Grants of the current tenant (scoped). Writers name their source; every write cl
 
 ## Used by
 
+- [`AttendanceOutbox.Scope`](/classes/module-shifts/webapi-modules-shifts-integrationtests/data/attendanceoutbox-scope/)
+- [`CheckInHandlerHandle`](/classes/module-shifts/webapi-modules-shifts-unittests/usecases-attendance/checkinhandlerhandle/)
 - [`ConnectorFlows`](/classes/module-organization/webapi-modules-organization-integrationtests/root/connectorflows/)
 - [`DecisionAccessTests.Grants`](/classes/platform/webapi-tests/decisions/decisionaccesstests-grants/)
 - [`DecisionAccess`](/classes/platform/webapi-contracts/decisions/decisionaccess/)
+- [`DecisionService`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/decisionservice/)
 - [`DevGrantSeeder`](/classes/platform/webapi/security/devgrantseeder/)
+- [`FakeGrants`](/classes/module-elsa/webapi-modules-elsa-integrationtests/root/fakegrants/)
 - [`GrantStore`](/classes/platform/webapi/security/grantstore/)
 - [`IdentityEndpoints`](/classes/platform/webapi-modules-core-identity/root/identityendpoints/)
 - [`LiveTestHost`](/classes/platform/webapi-tests/live/livetesthost/)
@@ -37,9 +41,12 @@ Grants of the current tenant (scoped). Writers name their source; every write cl
 - [`MyWorkTests`](/classes/platform/webapi-integrationtests/root/myworktests/)
 - [`PostActionsAndShifts`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postactionsandshifts/)
 - [`PostFixture`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postfixture/)
+- [`PublishShiftHandlerHandle`](/classes/module-shifts/webapi-modules-shifts-unittests/usecases-shifts/publishshifthandlerhandle/)
 - [`ReplicaSync`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/replicasync/)
 - [`ReviewShifts`](/classes/module-content/webapi-modules-content-usecases/posts/reviewshifts/)
 - [`SecurityHostExtensions`](/classes/platform/webapi/security/securityhostextensions/)
+- [`ShiftGrants`](/classes/module-shifts/webapi-modules-shifts-usecases/shifts/shiftgrants/)
+- [`ShiftsFixture`](/classes/module-shifts/webapi-modules-shifts-unittests/usecases/shiftsfixture/)
 
 ## Source code
 
@@ -126,7 +133,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** Replaces every grant of a source with `grants` in one transaction (publishing a rota).
 
 **Uses:** [`NewGrant`](/classes/platform/webapi-contracts/security/newgrant/), `System.Threading.CancellationToken`, `System.Threading.Tasks.Task`  
-**Used by:** [`ReplicaSync.WriteGrantsAsync(SyncState, CancellationToken)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/replicasync/#m-writegrantsasync-syncstate-cancellationtoken)
+**Used by:** [`CheckInHandlerHandle.ACheckOutRevokesAtOnce()`](/classes/module-shifts/webapi-modules-shifts-unittests/usecases-attendance/checkinhandlerhandle/#m-acheckoutrevokesatonce), [`PublishShiftHandlerHandle.IsNotFoundWithoutTheShift()`](/classes/module-shifts/webapi-modules-shifts-unittests/usecases-shifts/publishshifthandlerhandle/#m-isnotfoundwithouttheshift), [`ReplicaSync.WriteGrantsAsync(SyncState, CancellationToken)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/replicasync/#m-writegrantsasync-syncstate-cancellationtoken), [`ShiftGrants.ClearAsync(Shift, CancellationToken)`](/classes/module-shifts/webapi-modules-shifts-usecases/shifts/shiftgrants/#m-clearasync-shift-cancellationtoken), [`ShiftGrants.WriteAsync(Shift, Section, CancellationToken)`](/classes/module-shifts/webapi-modules-shifts-usecases/shifts/shiftgrants/#m-writeasync-shift-section-cancellationtoken), [`ShiftsFixture.WrittenGrants(Shift)`](/classes/module-shifts/webapi-modules-shifts-unittests/usecases/shiftsfixture/#m-writtengrants-shift)
 
 **Source:** [Security.cs, line 176](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Security/Security.cs#L176) · [class source](#source-code)
 

@@ -32,7 +32,9 @@ A task as its dialog reads it. Only someone who may answer it, or who did, is gi
 
 ## Used by
 
-_Not referenced by any documented code unit._
+- [`DecisionResult`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/decisionresult/)
+- [`DecisionRuns`](/classes/module-elsa/webapi-modules-elsa-integrationtests/root/decisionruns/)
+- [`DecisionService`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/decisionservice/)
 
 ## Source code
 
@@ -98,7 +100,7 @@ public sealed record DecisionTaskView(
 - `Choices` — In the order the dialog shows them.
 
 **Uses:** [`DecisionChoice`](/classes/platform/webapi-contracts/decisions/decisionchoice/), [`DecisionTaskState`](/classes/platform/webapi-contracts/decisions/decisiontaskstate/), `System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>`  
-**Used by:** _no references in the documented code_
+**Used by:** [`DecisionService.View(DecisionTaskRow, bool)`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/decisionservice/#m-view-decisiontaskrow-bool)
 
 **Source:** [DecisionTasks.cs, lines 119–123](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Decisions/DecisionTasks.cs#L119-L123) · [class source](#source-code)
 
@@ -113,7 +115,7 @@ public sealed record DecisionTaskView(
 **Purpose.** The answer, once there is one.
 
 **Uses:** [`DecisionAnswerInfo`](/classes/platform/webapi-contracts/decisions/decisionanswerinfo/)  
-**Used by:** _no references in the documented code_
+**Used by:** [`DecisionRuns.ARoleIsWhoeverHoldsItOnARunningShiftOfTheUnitNowAndTheFirstAnswerWins()`](/classes/module-elsa/webapi-modules-elsa-integrationtests/root/decisionruns/#m-aroleiswhoeverholdsitonarunningshiftoftheunitnowandthefirstanswerwins), [`DecisionRuns.OnlyTheAskedUserAnswersAndTheRunGoesOnThroughTheirChoice()`](/classes/module-elsa/webapi-modules-elsa-integrationtests/root/decisionruns/#m-onlytheaskeduseranswersandtherungoesonthroughtheirchoice), [`DecisionService.View(DecisionTaskRow, bool)`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/decisionservice/#m-view-decisiontaskrow-bool)
 
 **Source:** [DecisionTasks.cs, line 139](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Decisions/DecisionTasks.cs#L139) · [class source](#source-code)
 
@@ -126,7 +128,7 @@ public sealed record DecisionTaskView(
 **Purpose.** Whether this caller may answer it now.
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`DecisionRuns.ACancelledRunTakesItsQuestionBack()`](/classes/module-elsa/webapi-modules-elsa-integrationtests/root/decisionruns/#m-acancelledruntakesitsquestionback), [`DecisionRuns.OnlyTheAskedUserAnswersAndTheRunGoesOnThroughTheirChoice()`](/classes/module-elsa/webapi-modules-elsa-integrationtests/root/decisionruns/#m-onlytheaskeduseranswersandtherungoesonthroughtheirchoice), [`DecisionService.View(DecisionTaskRow, bool)`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/decisionservice/#m-view-decisiontaskrow-bool)
 
 **Source:** [DecisionTasks.cs, line 136](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Decisions/DecisionTasks.cs#L136) · [class source](#source-code)
 
@@ -152,7 +154,7 @@ public sealed record DecisionTaskView(
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** `System.DateTimeOffset`  
-**Used by:** _no references in the documented code_
+**Used by:** [`DecisionService.View(DecisionTaskRow, bool)`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/decisionservice/#m-view-decisiontaskrow-bool)
 
 **Source:** [DecisionTasks.cs, line 131](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Decisions/DecisionTasks.cs#L131) · [class source](#source-code)
 
@@ -178,7 +180,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** The longer text by language; null when there is none.
 
 **Uses:** `System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>`  
-**Used by:** _no references in the documented code_
+**Used by:** [`DecisionService.View(DecisionTaskRow, bool)`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/decisionservice/#m-view-decisiontaskrow-bool)
 
 **Source:** [DecisionTasks.cs, line 126](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Decisions/DecisionTasks.cs#L126) · [class source](#source-code)
 
@@ -191,7 +193,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`DecisionRunRef`](/classes/platform/webapi-contracts/decisions/decisionrunref/)  
-**Used by:** _no references in the documented code_
+**Used by:** [`DecisionService.View(DecisionTaskRow, bool)`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/decisionservice/#m-view-decisiontaskrow-bool)
 
 **Source:** [DecisionTasks.cs, line 133](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Decisions/DecisionTasks.cs#L133) · [class source](#source-code)
 
@@ -204,7 +206,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** The fields asked for ([`DecisionSchema`](/classes/platform/webapi-contracts/decisions/decisionschema/)); null when there are none.
 
 **Uses:** `System.Text.Json.JsonElement`  
-**Used by:** _no references in the documented code_
+**Used by:** [`DecisionService.View(DecisionTaskRow, bool)`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/decisionservice/#m-view-decisiontaskrow-bool)
 
 **Source:** [DecisionTasks.cs, line 129](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Decisions/DecisionTasks.cs#L129) · [class source](#source-code)
 
@@ -217,7 +219,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`DecisionTaskState`](/classes/platform/webapi-contracts/decisions/decisiontaskstate/)  
-**Used by:** _no references in the documented code_
+**Used by:** [`DecisionRuns.OnlyTheAskedUserAnswersAndTheRunGoesOnThroughTheirChoice()`](/classes/module-elsa/webapi-modules-elsa-integrationtests/root/decisionruns/#m-onlytheaskeduseranswersandtherungoesonthroughtheirchoice)
 
 **Source:** [DecisionTasks.cs, line 123](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Decisions/DecisionTasks.cs#L123) · [class source](#source-code)
 
