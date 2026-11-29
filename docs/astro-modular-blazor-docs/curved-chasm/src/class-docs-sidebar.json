@@ -1,0 +1,2508 @@
+{
+  "label": "App Classes Structure",
+  "collapsed": true,
+  "items": [
+    {
+      "label": "Overview",
+      "translations": {
+        "ar": "نظرة عامة"
+      },
+      "slug": "classes"
+    },
+    {
+      "label": "Platform",
+      "collapsed": true,
+      "items": [
+        {
+          "label": "Platform overview",
+          "slug": "classes/platform"
+        },
+        {
+          "label": "WebApi",
+          "collapsed": true,
+          "items": [
+            {
+              "label": "Project overview",
+              "slug": "classes/platform/webapi"
+            },
+            {
+              "label": "(global)",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "Program",
+                  "slug": "classes/platform/webapi/global/program"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Live",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "DeclaredLiveTopic",
+                  "slug": "classes/platform/webapi/live/declaredlivetopic"
+                },
+                {
+                  "label": "ILiveBus",
+                  "slug": "classes/platform/webapi/live/ilivebus"
+                },
+                {
+                  "label": "ILiveScopeSource",
+                  "slug": "classes/platform/webapi/live/ilivescopesource"
+                },
+                {
+                  "label": "ILiveTopicCatalog",
+                  "slug": "classes/platform/webapi/live/ilivetopiccatalog"
+                },
+                {
+                  "label": "LiveConnection",
+                  "slug": "classes/platform/webapi/live/liveconnection"
+                },
+                {
+                  "label": "LiveConnections",
+                  "slug": "classes/platform/webapi/live/liveconnections"
+                },
+                {
+                  "label": "LiveDispatcher",
+                  "slug": "classes/platform/webapi/live/livedispatcher"
+                },
+                {
+                  "label": "LiveErrors",
+                  "slug": "classes/platform/webapi/live/liveerrors"
+                },
+                {
+                  "label": "LiveGroups",
+                  "slug": "classes/platform/webapi/live/livegroups"
+                },
+                {
+                  "label": "LiveHostExtensions",
+                  "slug": "classes/platform/webapi/live/livehostextensions"
+                },
+                {
+                  "label": "LiveHub",
+                  "slug": "classes/platform/webapi/live/livehub"
+                },
+                {
+                  "label": "LiveMessage",
+                  "slug": "classes/platform/webapi/live/livemessage"
+                },
+                {
+                  "label": "LiveNotifier",
+                  "slug": "classes/platform/webapi/live/livenotifier"
+                },
+                {
+                  "label": "LiveReplica",
+                  "slug": "classes/platform/webapi/live/livereplica"
+                },
+                {
+                  "label": "LiveRevalidator",
+                  "slug": "classes/platform/webapi/live/liverevalidator"
+                },
+                {
+                  "label": "LiveSubscriber",
+                  "slug": "classes/platform/webapi/live/livesubscriber"
+                },
+                {
+                  "label": "LiveTopicAuthorizer",
+                  "slug": "classes/platform/webapi/live/livetopicauthorizer"
+                },
+                {
+                  "label": "LocalLiveBus",
+                  "slug": "classes/platform/webapi/live/locallivebus"
+                },
+                {
+                  "label": "ModuleLiveScopeSource",
+                  "slug": "classes/platform/webapi/live/modulelivescopesource"
+                },
+                {
+                  "label": "ModuleLiveTopicCatalog",
+                  "slug": "classes/platform/webapi/live/modulelivetopiccatalog"
+                },
+                {
+                  "label": "RabbitMqLiveBus",
+                  "slug": "classes/platform/webapi/live/rabbitmqlivebus"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Localization",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "PlatformLocalization",
+                  "slug": "classes/platform/webapi/localization/platformlocalization"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Lookups",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "Box<TValue>",
+                  "slug": "classes/platform/webapi/lookups/box-tvalue"
+                },
+                {
+                  "label": "ILookupDefinition",
+                  "slug": "classes/platform/webapi/lookups/ilookupdefinition"
+                },
+                {
+                  "label": "LookupAccess",
+                  "slug": "classes/platform/webapi/lookups/lookupaccess"
+                },
+                {
+                  "label": "LookupCatalogEndpoints",
+                  "slug": "classes/platform/webapi/lookups/lookupcatalogendpoints"
+                },
+                {
+                  "label": "LookupClient",
+                  "slug": "classes/platform/webapi/lookups/lookupclient"
+                },
+                {
+                  "label": "LookupDefinition<T>",
+                  "slug": "classes/platform/webapi/lookups/lookupdefinition-t"
+                },
+                {
+                  "label": "LookupDefinition<T>.Rebind",
+                  "slug": "classes/platform/webapi/lookups/lookupdefinition-t-rebind"
+                },
+                {
+                  "label": "LookupEndpoints",
+                  "slug": "classes/platform/webapi/lookups/lookupendpoints"
+                },
+                {
+                  "label": "LookupHostExtensions",
+                  "slug": "classes/platform/webapi/lookups/lookuphostextensions"
+                },
+                {
+                  "label": "LookupKeysRequest",
+                  "slug": "classes/platform/webapi/lookups/lookupkeysrequest"
+                },
+                {
+                  "label": "LookupLimits",
+                  "slug": "classes/platform/webapi/lookups/lookuplimits"
+                },
+                {
+                  "label": "LookupRegistry",
+                  "slug": "classes/platform/webapi/lookups/lookupregistry"
+                },
+                {
+                  "label": "LookupRegistry.Entry",
+                  "slug": "classes/platform/webapi/lookups/lookupregistry-entry"
+                },
+                {
+                  "label": "LookupRegistry.Lease",
+                  "slug": "classes/platform/webapi/lookups/lookupregistry-lease"
+                },
+                {
+                  "label": "LookupRow",
+                  "slug": "classes/platform/webapi/lookups/lookuprow"
+                },
+                {
+                  "label": "LookupSet",
+                  "slug": "classes/platform/webapi/lookups/lookupset"
+                },
+                {
+                  "label": "LookupSet.Builder",
+                  "slug": "classes/platform/webapi/lookups/lookupset-builder"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Messaging",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "DeadLetter",
+                  "slug": "classes/platform/webapi/messaging/deadletter"
+                },
+                {
+                  "label": "DeadLetterQueue",
+                  "slug": "classes/platform/webapi/messaging/deadletterqueue"
+                },
+                {
+                  "label": "HostIntegrationHandlers",
+                  "slug": "classes/platform/webapi/messaging/hostintegrationhandlers"
+                },
+                {
+                  "label": "HostIntegrationServiceCollectionExtensions",
+                  "slug": "classes/platform/webapi/messaging/hostintegrationservicecollectionextensions"
+                },
+                {
+                  "label": "HostIntegrationSubscription",
+                  "slug": "classes/platform/webapi/messaging/hostintegrationsubscription"
+                },
+                {
+                  "label": "IDeadLetters",
+                  "slug": "classes/platform/webapi/messaging/ideadletters"
+                },
+                {
+                  "label": "IHostIntegrationHandler",
+                  "slug": "classes/platform/webapi/messaging/ihostintegrationhandler"
+                },
+                {
+                  "label": "IIntegrationTransport",
+                  "slug": "classes/platform/webapi/messaging/iintegrationtransport"
+                },
+                {
+                  "label": "IntegrationAdminEndpoints",
+                  "slug": "classes/platform/webapi/messaging/integrationadminendpoints"
+                },
+                {
+                  "label": "IntegrationConsumers",
+                  "slug": "classes/platform/webapi/messaging/integrationconsumers"
+                },
+                {
+                  "label": "IntegrationDelivery",
+                  "slug": "classes/platform/webapi/messaging/integrationdelivery"
+                },
+                {
+                  "label": "IntegrationHeaders",
+                  "slug": "classes/platform/webapi/messaging/integrationheaders"
+                },
+                {
+                  "label": "IntegrationHostExtensions",
+                  "slug": "classes/platform/webapi/messaging/integrationhostextensions"
+                },
+                {
+                  "label": "IntegrationOptions",
+                  "slug": "classes/platform/webapi/messaging/integrationoptions"
+                },
+                {
+                  "label": "IntegrationTopology",
+                  "slug": "classes/platform/webapi/messaging/integrationtopology"
+                },
+                {
+                  "label": "LocalDeadLetters",
+                  "slug": "classes/platform/webapi/messaging/localdeadletters"
+                },
+                {
+                  "label": "LocalIntegrationBus",
+                  "slug": "classes/platform/webapi/messaging/localintegrationbus"
+                },
+                {
+                  "label": "ModuleSubscriptions",
+                  "slug": "classes/platform/webapi/messaging/modulesubscriptions"
+                },
+                {
+                  "label": "RabbitMqBrokerPublisher",
+                  "slug": "classes/platform/webapi/messaging/rabbitmqbrokerpublisher"
+                },
+                {
+                  "label": "RabbitMqDeadLetters",
+                  "slug": "classes/platform/webapi/messaging/rabbitmqdeadletters"
+                },
+                {
+                  "label": "RabbitMqHostIntegrationSubscriber",
+                  "slug": "classes/platform/webapi/messaging/rabbitmqhostintegrationsubscriber"
+                },
+                {
+                  "label": "RabbitMqIntegrationTransport",
+                  "slug": "classes/platform/webapi/messaging/rabbitmqintegrationtransport"
+                },
+                {
+                  "label": "SubscriberModule",
+                  "slug": "classes/platform/webapi/messaging/subscribermodule"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Modularity",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "ElsaHostSettings",
+                  "slug": "classes/platform/webapi/modularity/elsahostsettings"
+                },
+                {
+                  "label": "FrameworkCaches",
+                  "slug": "classes/platform/webapi/modularity/frameworkcaches"
+                },
+                {
+                  "label": "HostedServiceState",
+                  "slug": "classes/platform/webapi/modularity/hostedservicestate"
+                },
+                {
+                  "label": "HostedServiceStatus",
+                  "slug": "classes/platform/webapi/modularity/hostedservicestatus"
+                },
+                {
+                  "label": "HostServices",
+                  "slug": "classes/platform/webapi/modularity/hostservices"
+                },
+                {
+                  "label": "IModuleCatalogObserver",
+                  "slug": "classes/platform/webapi/modularity/imodulecatalogobserver"
+                },
+                {
+                  "label": "IModuleLifecycleObserver",
+                  "slug": "classes/platform/webapi/modularity/imodulelifecycleobserver"
+                },
+                {
+                  "label": "IModuleStateBus",
+                  "slug": "classes/platform/webapi/modularity/imodulestatebus"
+                },
+                {
+                  "label": "LocalModuleWatcher",
+                  "slug": "classes/platform/webapi/modularity/localmodulewatcher"
+                },
+                {
+                  "label": "ModuleAdminEndpoints",
+                  "slug": "classes/platform/webapi/modularity/moduleadminendpoints"
+                },
+                {
+                  "label": "ModuleAuthorization",
+                  "slug": "classes/platform/webapi/modularity/moduleauthorization"
+                },
+                {
+                  "label": "ModuleContainer",
+                  "slug": "classes/platform/webapi/modularity/modulecontainer"
+                },
+                {
+                  "label": "ModuleEndpointDataSource",
+                  "slug": "classes/platform/webapi/modularity/moduleendpointdatasource"
+                },
+                {
+                  "label": "ModuleException",
+                  "slug": "classes/platform/webapi/modularity/moduleexception"
+                },
+                {
+                  "label": "ModuleHostedServices",
+                  "slug": "classes/platform/webapi/modularity/modulehostedservices"
+                },
+                {
+                  "label": "ModuleHostedServices.Entry",
+                  "slug": "classes/platform/webapi/modularity/modulehostedservices-entry"
+                },
+                {
+                  "label": "ModuleInstance",
+                  "slug": "classes/platform/webapi/modularity/moduleinstance"
+                },
+                {
+                  "label": "ModuleLoadContext",
+                  "slug": "classes/platform/webapi/modularity/moduleloadcontext"
+                },
+                {
+                  "label": "ModulePipelines",
+                  "slug": "classes/platform/webapi/modularity/modulepipelines"
+                },
+                {
+                  "label": "ModuleRecord",
+                  "slug": "classes/platform/webapi/modularity/modulerecord"
+                },
+                {
+                  "label": "ModuleRegistryStore",
+                  "slug": "classes/platform/webapi/modularity/moduleregistrystore"
+                },
+                {
+                  "label": "ModuleRole",
+                  "slug": "classes/platform/webapi/modularity/modulerole"
+                },
+                {
+                  "label": "ModuleRouteBuilder",
+                  "slug": "classes/platform/webapi/modularity/moduleroutebuilder"
+                },
+                {
+                  "label": "ModuleRuntime",
+                  "slug": "classes/platform/webapi/modularity/moduleruntime"
+                },
+                {
+                  "label": "ModuleRuntime.LoadedModule",
+                  "slug": "classes/platform/webapi/modularity/moduleruntime-loadedmodule"
+                },
+                {
+                  "label": "ModuleRuntimeOptions",
+                  "slug": "classes/platform/webapi/modularity/moduleruntimeoptions"
+                },
+                {
+                  "label": "ModuleScope",
+                  "slug": "classes/platform/webapi/modularity/modulescope"
+                },
+                {
+                  "label": "ModuleSetupProblem",
+                  "slug": "classes/platform/webapi/modularity/modulesetupproblem"
+                },
+                {
+                  "label": "ModuleState",
+                  "slug": "classes/platform/webapi/modularity/modulestate"
+                },
+                {
+                  "label": "ModuleStateChanged",
+                  "slug": "classes/platform/webapi/modularity/modulestatechanged"
+                },
+                {
+                  "label": "ModuleStateExchange",
+                  "slug": "classes/platform/webapi/modularity/modulestateexchange"
+                },
+                {
+                  "label": "ModuleStateSubscriber",
+                  "slug": "classes/platform/webapi/modularity/modulestatesubscriber"
+                },
+                {
+                  "label": "ModuleStatus",
+                  "slug": "classes/platform/webapi/modularity/modulestatus"
+                },
+                {
+                  "label": "NullModuleStateBus",
+                  "slug": "classes/platform/webapi/modularity/nullmodulestatebus"
+                },
+                {
+                  "label": "PoolEndpoints",
+                  "slug": "classes/platform/webapi/modularity/poolendpoints"
+                },
+                {
+                  "label": "PoolInfo",
+                  "slug": "classes/platform/webapi/modularity/poolinfo"
+                },
+                {
+                  "label": "RabbitMqModuleStateBus",
+                  "slug": "classes/platform/webapi/modularity/rabbitmqmodulestatebus"
+                },
+                {
+                  "label": "ReleasedCopy",
+                  "slug": "classes/platform/webapi/modularity/releasedcopy"
+                },
+                {
+                  "label": "RuntimeModuleMetadata",
+                  "slug": "classes/platform/webapi/modularity/runtimemodulemetadata"
+                },
+                {
+                  "label": "RuntimeModulesExtensions",
+                  "slug": "classes/platform/webapi/modularity/runtimemodulesextensions"
+                },
+                {
+                  "label": "RuntimeModulesExtensions.ModuleReconciler",
+                  "slug": "classes/platform/webapi/modularity/runtimemodulesextensions-modulereconciler"
+                },
+                {
+                  "label": "SyncResult",
+                  "slug": "classes/platform/webapi/modularity/syncresult"
+                },
+                {
+                  "label": "UnloadResult",
+                  "slug": "classes/platform/webapi/modularity/unloadresult"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.OpenApi",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "ModularOpenApi",
+                  "slug": "classes/platform/webapi/openapi/modularopenapi"
+                },
+                {
+                  "label": "ModularOpenApi.ActiveModule",
+                  "slug": "classes/platform/webapi/openapi/modularopenapi-activemodule"
+                },
+                {
+                  "label": "ModuleServiceParameterFilter",
+                  "slug": "classes/platform/webapi/openapi/moduleserviceparameterfilter"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Security",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "AccessScopes",
+                  "slug": "classes/platform/webapi/security/accessscopes"
+                },
+                {
+                  "label": "DevGrant",
+                  "slug": "classes/platform/webapi/security/devgrant"
+                },
+                {
+                  "label": "DevGrantSeeder",
+                  "slug": "classes/platform/webapi/security/devgrantseeder"
+                },
+                {
+                  "label": "EfGrantRepository",
+                  "slug": "classes/platform/webapi/security/efgrantrepository"
+                },
+                {
+                  "label": "GrantCache",
+                  "slug": "classes/platform/webapi/security/grantcache"
+                },
+                {
+                  "label": "GrantCache.Entry",
+                  "slug": "classes/platform/webapi/security/grantcache-entry"
+                },
+                {
+                  "label": "GrantChangeSubscriber",
+                  "slug": "classes/platform/webapi/security/grantchangesubscriber"
+                },
+                {
+                  "label": "GrantsChanged",
+                  "slug": "classes/platform/webapi/security/grantschanged"
+                },
+                {
+                  "label": "GrantStore",
+                  "slug": "classes/platform/webapi/security/grantstore"
+                },
+                {
+                  "label": "IdentityServiceUserNames",
+                  "slug": "classes/platform/webapi/security/identityserviceusernames"
+                },
+                {
+                  "label": "IGrantChangeBus",
+                  "slug": "classes/platform/webapi/security/igrantchangebus"
+                },
+                {
+                  "label": "IGrantRepository",
+                  "slug": "classes/platform/webapi/security/igrantrepository"
+                },
+                {
+                  "label": "InMemoryGrantRepository",
+                  "slug": "classes/platform/webapi/security/inmemorygrantrepository"
+                },
+                {
+                  "label": "LocalGrantChangeBus",
+                  "slug": "classes/platform/webapi/security/localgrantchangebus"
+                },
+                {
+                  "label": "PermissionAuthorizationHandler",
+                  "slug": "classes/platform/webapi/security/permissionauthorizationhandler"
+                },
+                {
+                  "label": "PermissionCatalog",
+                  "slug": "classes/platform/webapi/security/permissioncatalog"
+                },
+                {
+                  "label": "PlatformRolePermissions",
+                  "slug": "classes/platform/webapi/security/platformrolepermissions"
+                },
+                {
+                  "label": "RabbitMqGrantChangeBus",
+                  "slug": "classes/platform/webapi/security/rabbitmqgrantchangebus"
+                },
+                {
+                  "label": "ScopeUser",
+                  "slug": "classes/platform/webapi/security/scopeuser"
+                },
+                {
+                  "label": "SecurityHostExtensions",
+                  "slug": "classes/platform/webapi/security/securityhostextensions"
+                },
+                {
+                  "label": "UnitMemberships",
+                  "slug": "classes/platform/webapi/security/unitmemberships"
+                },
+                {
+                  "label": "UnitMembershipSources",
+                  "slug": "classes/platform/webapi/security/unitmembershipsources"
+                },
+                {
+                  "label": "WorkItemTypeCatalog",
+                  "slug": "classes/platform/webapi/security/workitemtypecatalog"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Tenancy",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "ITenantChangeBus",
+                  "slug": "classes/platform/webapi/tenancy/itenantchangebus"
+                },
+                {
+                  "label": "ModuleTenantInitializer",
+                  "slug": "classes/platform/webapi/tenancy/moduletenantinitializer"
+                },
+                {
+                  "label": "ModuleTenantInitializer.Entry",
+                  "slug": "classes/platform/webapi/tenancy/moduletenantinitializer-entry"
+                },
+                {
+                  "label": "NullTenantChangeBus",
+                  "slug": "classes/platform/webapi/tenancy/nulltenantchangebus"
+                },
+                {
+                  "label": "RabbitMqTenantChangeBus",
+                  "slug": "classes/platform/webapi/tenancy/rabbitmqtenantchangebus"
+                },
+                {
+                  "label": "TenancyHostExtensions",
+                  "slug": "classes/platform/webapi/tenancy/tenancyhostextensions"
+                },
+                {
+                  "label": "TenantChanged",
+                  "slug": "classes/platform/webapi/tenancy/tenantchanged"
+                },
+                {
+                  "label": "TenantChangeSubscriber",
+                  "slug": "classes/platform/webapi/tenancy/tenantchangesubscriber"
+                },
+                {
+                  "label": "TenantContext",
+                  "slug": "classes/platform/webapi/tenancy/tenantcontext"
+                },
+                {
+                  "label": "TenantDirectory",
+                  "slug": "classes/platform/webapi/tenancy/tenantdirectory"
+                },
+                {
+                  "label": "TenantDirectory.Snapshot",
+                  "slug": "classes/platform/webapi/tenancy/tenantdirectory-snapshot"
+                },
+                {
+                  "label": "TenantDirectoryService",
+                  "slug": "classes/platform/webapi/tenancy/tenantdirectoryservice"
+                },
+                {
+                  "label": "TenantResolutionMiddleware",
+                  "slug": "classes/platform/webapi/tenancy/tenantresolutionmiddleware"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Tenancy.Seeds",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "AcceptAsIsPlacementPolicy",
+                  "slug": "classes/platform/webapi/tenancy-seeds/acceptasisplacementpolicy"
+                },
+                {
+                  "label": "DatabaseLeaderLock",
+                  "slug": "classes/platform/webapi/tenancy-seeds/databaseleaderlock"
+                },
+                {
+                  "label": "ILeaderLock",
+                  "slug": "classes/platform/webapi/tenancy-seeds/ileaderlock"
+                },
+                {
+                  "label": "ITenantDatabaseCreator",
+                  "slug": "classes/platform/webapi/tenancy-seeds/itenantdatabasecreator"
+                },
+                {
+                  "label": "ITenantReadiness",
+                  "slug": "classes/platform/webapi/tenancy-seeds/itenantreadiness"
+                },
+                {
+                  "label": "RedisLeaderLock",
+                  "slug": "classes/platform/webapi/tenancy-seeds/redisleaderlock"
+                },
+                {
+                  "label": "RedisLeaderLock.Held",
+                  "slug": "classes/platform/webapi/tenancy-seeds/redisleaderlock-held"
+                },
+                {
+                  "label": "SeedChangedTrigger",
+                  "slug": "classes/platform/webapi/tenancy-seeds/seedchangedtrigger"
+                },
+                {
+                  "label": "TenantDatabaseCreator",
+                  "slug": "classes/platform/webapi/tenancy-seeds/tenantdatabasecreator"
+                },
+                {
+                  "label": "TenantSeedOptions",
+                  "slug": "classes/platform/webapi/tenancy-seeds/tenantseedoptions"
+                },
+                {
+                  "label": "TenantSeedReconciler",
+                  "slug": "classes/platform/webapi/tenancy-seeds/tenantseedreconciler"
+                },
+                {
+                  "label": "TenantSeedSources",
+                  "slug": "classes/platform/webapi/tenancy-seeds/tenantseedsources"
+                },
+                {
+                  "label": "TenantSeedSources.Entry",
+                  "slug": "classes/platform/webapi/tenancy-seeds/tenantseedsources-entry"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "WebApi.Contracts",
+          "collapsed": true,
+          "items": [
+            {
+              "label": "Project overview",
+              "slug": "classes/platform/webapi-contracts"
+            },
+            {
+              "label": "WebApi.Contracts",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "IModulePipeline",
+                  "slug": "classes/platform/webapi-contracts/root/imodulepipeline"
+                },
+                {
+                  "label": "IRuntimeModule",
+                  "slug": "classes/platform/webapi-contracts/root/iruntimemodule"
+                },
+                {
+                  "label": "ModuleManifest",
+                  "slug": "classes/platform/webapi-contracts/root/modulemanifest"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Contracts.Live",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "ILiveNotifier",
+                  "slug": "classes/platform/webapi-contracts/live/ilivenotifier"
+                },
+                {
+                  "label": "ILiveScopeResolver",
+                  "slug": "classes/platform/webapi-contracts/live/ilivescoperesolver"
+                },
+                {
+                  "label": "LiveEnvelope",
+                  "slug": "classes/platform/webapi-contracts/live/liveenvelope"
+                },
+                {
+                  "label": "LiveHubMethods",
+                  "slug": "classes/platform/webapi-contracts/live/livehubmethods"
+                },
+                {
+                  "label": "LiveSubscribeResult",
+                  "slug": "classes/platform/webapi-contracts/live/livesubscriberesult"
+                },
+                {
+                  "label": "LiveTopic",
+                  "slug": "classes/platform/webapi-contracts/live/livetopic"
+                },
+                {
+                  "label": "LiveTopics",
+                  "slug": "classes/platform/webapi-contracts/live/livetopics"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Contracts.Lookups",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "ILookupBuilder",
+                  "slug": "classes/platform/webapi-contracts/lookups/ilookupbuilder"
+                },
+                {
+                  "label": "ILookupClient",
+                  "slug": "classes/platform/webapi-contracts/lookups/ilookupclient"
+                },
+                {
+                  "label": "ILookupDefinitionBuilder<T>",
+                  "slug": "classes/platform/webapi-contracts/lookups/ilookupdefinitionbuilder-t"
+                },
+                {
+                  "label": "ILookupModule",
+                  "slug": "classes/platform/webapi-contracts/lookups/ilookupmodule"
+                },
+                {
+                  "label": "LookupDescriptor",
+                  "slug": "classes/platform/webapi-contracts/lookups/lookupdescriptor"
+                },
+                {
+                  "label": "LookupFilter",
+                  "slug": "classes/platform/webapi-contracts/lookups/lookupfilter"
+                },
+                {
+                  "label": "LookupFilterField",
+                  "slug": "classes/platform/webapi-contracts/lookups/lookupfilterfield"
+                },
+                {
+                  "label": "LookupItem",
+                  "slug": "classes/platform/webapi-contracts/lookups/lookupitem"
+                },
+                {
+                  "label": "LookupPage",
+                  "slug": "classes/platform/webapi-contracts/lookups/lookuppage"
+                },
+                {
+                  "label": "LookupQuery",
+                  "slug": "classes/platform/webapi-contracts/lookups/lookupquery"
+                },
+                {
+                  "label": "LookupUnavailableException",
+                  "slug": "classes/platform/webapi-contracts/lookups/lookupunavailableexception"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Contracts.Messaging",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "IBrokerPublisher",
+                  "slug": "classes/platform/webapi-contracts/messaging/ibrokerpublisher"
+                },
+                {
+                  "label": "IIntegrationEventContext",
+                  "slug": "classes/platform/webapi-contracts/messaging/iintegrationeventcontext"
+                },
+                {
+                  "label": "IIntegrationEventHandler",
+                  "slug": "classes/platform/webapi-contracts/messaging/iintegrationeventhandler"
+                },
+                {
+                  "label": "IIntegrationEvents",
+                  "slug": "classes/platform/webapi-contracts/messaging/iintegrationevents"
+                },
+                {
+                  "label": "IIntegrationMessageProcessor",
+                  "slug": "classes/platform/webapi-contracts/messaging/iintegrationmessageprocessor"
+                },
+                {
+                  "label": "IntegrationEnvelope",
+                  "slug": "classes/platform/webapi-contracts/messaging/integrationenvelope"
+                },
+                {
+                  "label": "IntegrationHandlerRegistration",
+                  "slug": "classes/platform/webapi-contracts/messaging/integrationhandlerregistration"
+                },
+                {
+                  "label": "IntegrationMessage",
+                  "slug": "classes/platform/webapi-contracts/messaging/integrationmessage"
+                },
+                {
+                  "label": "IntegrationNames",
+                  "slug": "classes/platform/webapi-contracts/messaging/integrationnames"
+                },
+                {
+                  "label": "IntegrationProcessResult",
+                  "slug": "classes/platform/webapi-contracts/messaging/integrationprocessresult"
+                },
+                {
+                  "label": "IntegrationServiceCollectionExtensions",
+                  "slug": "classes/platform/webapi-contracts/messaging/integrationservicecollectionextensions"
+                },
+                {
+                  "label": "IntegrationTypes",
+                  "slug": "classes/platform/webapi-contracts/messaging/integrationtypes"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Contracts.Security",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "AccessGrant",
+                  "slug": "classes/platform/webapi-contracts/security/accessgrant"
+                },
+                {
+                  "label": "AccessScope",
+                  "slug": "classes/platform/webapi-contracts/security/accessscope"
+                },
+                {
+                  "label": "GrantSources",
+                  "slug": "classes/platform/webapi-contracts/security/grantsources"
+                },
+                {
+                  "label": "IAccessScopes",
+                  "slug": "classes/platform/webapi-contracts/security/iaccessscopes"
+                },
+                {
+                  "label": "IGrantStore",
+                  "slug": "classes/platform/webapi-contracts/security/igrantstore"
+                },
+                {
+                  "label": "IPermissionCatalog",
+                  "slug": "classes/platform/webapi-contracts/security/ipermissioncatalog"
+                },
+                {
+                  "label": "IUserNames",
+                  "slug": "classes/platform/webapi-contracts/security/iusernames"
+                },
+                {
+                  "label": "ModulePermissionSet",
+                  "slug": "classes/platform/webapi-contracts/security/modulepermissionset"
+                },
+                {
+                  "label": "NewGrant",
+                  "slug": "classes/platform/webapi-contracts/security/newgrant"
+                },
+                {
+                  "label": "PermissionDefinition",
+                  "slug": "classes/platform/webapi-contracts/security/permissiondefinition"
+                },
+                {
+                  "label": "PermissionEndpointExtensions",
+                  "slug": "classes/platform/webapi-contracts/security/permissionendpointextensions"
+                },
+                {
+                  "label": "PermissionRequirement",
+                  "slug": "classes/platform/webapi-contracts/security/permissionrequirement"
+                },
+                {
+                  "label": "PlatformClaims",
+                  "slug": "classes/platform/webapi-contracts/security/platformclaims"
+                },
+                {
+                  "label": "PlatformPermissions",
+                  "slug": "classes/platform/webapi-contracts/security/platformpermissions"
+                },
+                {
+                  "label": "PlatformRoles",
+                  "slug": "classes/platform/webapi-contracts/security/platformroles"
+                },
+                {
+                  "label": "UserDisplayName",
+                  "slug": "classes/platform/webapi-contracts/security/userdisplayname"
+                },
+                {
+                  "label": "UserNamesRequest",
+                  "slug": "classes/platform/webapi-contracts/security/usernamesrequest"
+                },
+                {
+                  "label": "UserNamesUnavailableException",
+                  "slug": "classes/platform/webapi-contracts/security/usernamesunavailableexception"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Contracts.Tenancy",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "IModuleActivation",
+                  "slug": "classes/platform/webapi-contracts/tenancy/imoduleactivation"
+                },
+                {
+                  "label": "ITenantContext",
+                  "slug": "classes/platform/webapi-contracts/tenancy/itenantcontext"
+                },
+                {
+                  "label": "ITenantDirectory",
+                  "slug": "classes/platform/webapi-contracts/tenancy/itenantdirectory"
+                },
+                {
+                  "label": "ITenantInitializer",
+                  "slug": "classes/platform/webapi-contracts/tenancy/itenantinitializer"
+                },
+                {
+                  "label": "ITenantPlacementPolicy",
+                  "slug": "classes/platform/webapi-contracts/tenancy/itenantplacementpolicy"
+                },
+                {
+                  "label": "ITenantScopeInitializer",
+                  "slug": "classes/platform/webapi-contracts/tenancy/itenantscopeinitializer"
+                },
+                {
+                  "label": "ITenantSeedSource",
+                  "slug": "classes/platform/webapi-contracts/tenancy/itenantseedsource"
+                },
+                {
+                  "label": "PlacementDecision",
+                  "slug": "classes/platform/webapi-contracts/tenancy/placementdecision"
+                },
+                {
+                  "label": "PlacementDecisionKind",
+                  "slug": "classes/platform/webapi-contracts/tenancy/placementdecisionkind"
+                },
+                {
+                  "label": "SeedStatus",
+                  "slug": "classes/platform/webapi-contracts/tenancy/seedstatus"
+                },
+                {
+                  "label": "SubscriptionState",
+                  "slug": "classes/platform/webapi-contracts/tenancy/subscriptionstate"
+                },
+                {
+                  "label": "TenancyNames",
+                  "slug": "classes/platform/webapi-contracts/tenancy/tenancynames"
+                },
+                {
+                  "label": "TenantAttentionCount",
+                  "slug": "classes/platform/webapi-contracts/tenancy/tenantattentioncount"
+                },
+                {
+                  "label": "TenantEndpointExtensions",
+                  "slug": "classes/platform/webapi-contracts/tenancy/tenantendpointextensions"
+                },
+                {
+                  "label": "TenantInfo",
+                  "slug": "classes/platform/webapi-contracts/tenancy/tenantinfo"
+                },
+                {
+                  "label": "TenantOptionalMetadata",
+                  "slug": "classes/platform/webapi-contracts/tenancy/tenantoptionalmetadata"
+                },
+                {
+                  "label": "TenantPlacement",
+                  "slug": "classes/platform/webapi-contracts/tenancy/tenantplacement"
+                },
+                {
+                  "label": "TenantScopeExtensions",
+                  "slug": "classes/platform/webapi-contracts/tenancy/tenantscopeextensions"
+                },
+                {
+                  "label": "TenantSeed",
+                  "slug": "classes/platform/webapi-contracts/tenancy/tenantseed"
+                },
+                {
+                  "label": "TenantSeedNames",
+                  "slug": "classes/platform/webapi-contracts/tenancy/tenantseednames"
+                },
+                {
+                  "label": "TenantStatus",
+                  "slug": "classes/platform/webapi-contracts/tenancy/tenantstatus"
+                },
+                {
+                  "label": "TenantSubscription",
+                  "slug": "classes/platform/webapi-contracts/tenancy/tenantsubscription"
+                },
+                {
+                  "label": "TenantSubscriptionStatus",
+                  "slug": "classes/platform/webapi-contracts/tenancy/tenantsubscriptionstatus"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Contracts.Units",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "IUnitMemberships",
+                  "slug": "classes/platform/webapi-contracts/units/iunitmemberships"
+                },
+                {
+                  "label": "IUnitMembershipSource",
+                  "slug": "classes/platform/webapi-contracts/units/iunitmembershipsource"
+                },
+                {
+                  "label": "MemberUnit",
+                  "slug": "classes/platform/webapi-contracts/units/memberunit"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Contracts.WorkItems",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "IWorkItemTypeCatalog",
+                  "slug": "classes/platform/webapi-contracts/workitems/iworkitemtypecatalog"
+                },
+                {
+                  "label": "ModuleWorkItemTypes",
+                  "slug": "classes/platform/webapi-contracts/workitems/moduleworkitemtypes"
+                },
+                {
+                  "label": "WorkItemAssigned",
+                  "slug": "classes/platform/webapi-contracts/workitems/workitemassigned"
+                },
+                {
+                  "label": "WorkItemAssignee",
+                  "slug": "classes/platform/webapi-contracts/workitems/workitemassignee"
+                },
+                {
+                  "label": "WorkItemAssigneeKind",
+                  "slug": "classes/platform/webapi-contracts/workitems/workitemassigneekind"
+                },
+                {
+                  "label": "WorkItemEvents",
+                  "slug": "classes/platform/webapi-contracts/workitems/workitemevents"
+                },
+                {
+                  "label": "WorkItemRef",
+                  "slug": "classes/platform/webapi-contracts/workitems/workitemref"
+                },
+                {
+                  "label": "WorkItemRemoved",
+                  "slug": "classes/platform/webapi-contracts/workitems/workitemremoved"
+                },
+                {
+                  "label": "WorkItemSnapshot",
+                  "slug": "classes/platform/webapi-contracts/workitems/workitemsnapshot"
+                },
+                {
+                  "label": "WorkItemStateChanged",
+                  "slug": "classes/platform/webapi-contracts/workitems/workitemstatechanged"
+                },
+                {
+                  "label": "WorkItemTypeDefinition",
+                  "slug": "classes/platform/webapi-contracts/workitems/workitemtypedefinition"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "WebApi.Data",
+          "collapsed": true,
+          "items": [
+            {
+              "label": "Project overview",
+              "slug": "classes/platform/webapi-data"
+            },
+            {
+              "label": "WebApi.Data",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "AccessGrantRecord",
+                  "slug": "classes/platform/webapi-data/root/accessgrantrecord"
+                },
+                {
+                  "label": "DatabaseProvider",
+                  "slug": "classes/platform/webapi-data/root/databaseprovider"
+                },
+                {
+                  "label": "DatabaseProviderAdapter",
+                  "slug": "classes/platform/webapi-data/root/databaseprovideradapter"
+                },
+                {
+                  "label": "DatabaseProviderAdapter.Held",
+                  "slug": "classes/platform/webapi-data/root/databaseprovideradapter-held"
+                },
+                {
+                  "label": "DatabaseServer",
+                  "slug": "classes/platform/webapi-data/root/databaseserver"
+                },
+                {
+                  "label": "DomainEventDispatcher",
+                  "slug": "classes/platform/webapi-data/root/domaineventdispatcher"
+                },
+                {
+                  "label": "EfRepository<T>",
+                  "slug": "classes/platform/webapi-data/root/efrepository-t"
+                },
+                {
+                  "label": "EfRepository<TContext, T>",
+                  "slug": "classes/platform/webapi-data/root/efrepository-tcontext-t"
+                },
+                {
+                  "label": "IntegrationEventsServiceCollectionExtensions",
+                  "slug": "classes/platform/webapi-data/root/integrationeventsservicecollectionextensions"
+                },
+                {
+                  "label": "ModuleIsolation",
+                  "slug": "classes/platform/webapi-data/root/moduleisolation"
+                },
+                {
+                  "label": "MySqlAdapter",
+                  "slug": "classes/platform/webapi-data/root/mysqladapter"
+                },
+                {
+                  "label": "OracleAdapter",
+                  "slug": "classes/platform/webapi-data/root/oracleadapter"
+                },
+                {
+                  "label": "PostgreSqlAdapter",
+                  "slug": "classes/platform/webapi-data/root/postgresqladapter"
+                },
+                {
+                  "label": "ProviderMigrationsAssembly",
+                  "slug": "classes/platform/webapi-data/root/providermigrationsassembly"
+                },
+                {
+                  "label": "SqlServerAdapter",
+                  "slug": "classes/platform/webapi-data/root/sqlserveradapter"
+                },
+                {
+                  "label": "TenantDatabases",
+                  "slug": "classes/platform/webapi-data/root/tenantdatabases"
+                },
+                {
+                  "label": "TenantDbContext",
+                  "slug": "classes/platform/webapi-data/root/tenantdbcontext"
+                },
+                {
+                  "label": "TenantDbDesignTime",
+                  "slug": "classes/platform/webapi-data/root/tenantdbdesigntime"
+                },
+                {
+                  "label": "TenantDbDesignTime.DesignTimeTenant",
+                  "slug": "classes/platform/webapi-data/root/tenantdbdesigntime-designtimetenant"
+                },
+                {
+                  "label": "TenantDbServiceCollectionExtensions",
+                  "slug": "classes/platform/webapi-data/root/tenantdbservicecollectionextensions"
+                },
+                {
+                  "label": "TenantEfServices",
+                  "slug": "classes/platform/webapi-data/root/tenantefservices"
+                },
+                {
+                  "label": "TenantMigrationInitializer<TContext>",
+                  "slug": "classes/platform/webapi-data/root/tenantmigrationinitializer-tcontext"
+                },
+                {
+                  "label": "TenantRecord",
+                  "slug": "classes/platform/webapi-data/root/tenantrecord"
+                },
+                {
+                  "label": "TenantRegistry",
+                  "slug": "classes/platform/webapi-data/root/tenantregistry"
+                },
+                {
+                  "label": "TenantSeedState",
+                  "slug": "classes/platform/webapi-data/root/tenantseedstate"
+                },
+                {
+                  "label": "TenantStoreDbContext",
+                  "slug": "classes/platform/webapi-data/root/tenantstoredbcontext"
+                },
+                {
+                  "label": "TenantStoreDesignTimeFactory",
+                  "slug": "classes/platform/webapi-data/root/tenantstoredesigntimefactory"
+                },
+                {
+                  "label": "TenantSubscriptionException",
+                  "slug": "classes/platform/webapi-data/root/tenantsubscriptionexception"
+                },
+                {
+                  "label": "TenantSubscriptionException.Reason",
+                  "slug": "classes/platform/webapi-data/root/tenantsubscriptionexception-reason"
+                },
+                {
+                  "label": "TenantSubscriptionRecord",
+                  "slug": "classes/platform/webapi-data/root/tenantsubscriptionrecord"
+                },
+                {
+                  "label": "TenantSubscriptions",
+                  "slug": "classes/platform/webapi-data/root/tenantsubscriptions"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Data.Messaging",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "InboxMessage",
+                  "slug": "classes/platform/webapi-data/messaging/inboxmessage"
+                },
+                {
+                  "label": "IntegrationEventContext",
+                  "slug": "classes/platform/webapi-data/messaging/integrationeventcontext"
+                },
+                {
+                  "label": "IntegrationEvents<TContext>",
+                  "slug": "classes/platform/webapi-data/messaging/integrationevents-tcontext"
+                },
+                {
+                  "label": "IntegrationEventsOptions",
+                  "slug": "classes/platform/webapi-data/messaging/integrationeventsoptions"
+                },
+                {
+                  "label": "IntegrationEventsSettings<TContext>",
+                  "slug": "classes/platform/webapi-data/messaging/integrationeventssettings-tcontext"
+                },
+                {
+                  "label": "IntegrationGuard",
+                  "slug": "classes/platform/webapi-data/messaging/integrationguard"
+                },
+                {
+                  "label": "IntegrationInbox<TContext>",
+                  "slug": "classes/platform/webapi-data/messaging/integrationinbox-tcontext"
+                },
+                {
+                  "label": "IntegrationTables",
+                  "slug": "classes/platform/webapi-data/messaging/integrationtables"
+                },
+                {
+                  "label": "OutboxDispatcher<TContext>",
+                  "slug": "classes/platform/webapi-data/messaging/outboxdispatcher-tcontext"
+                },
+                {
+                  "label": "OutboxInterceptor<TContext>",
+                  "slug": "classes/platform/webapi-data/messaging/outboxinterceptor-tcontext"
+                },
+                {
+                  "label": "OutboxInterceptor<TContext>.Pending",
+                  "slug": "classes/platform/webapi-data/messaging/outboxinterceptor-tcontext-pending"
+                },
+                {
+                  "label": "OutboxMessage",
+                  "slug": "classes/platform/webapi-data/messaging/outboxmessage"
+                },
+                {
+                  "label": "OutboxSweeper<TContext>",
+                  "slug": "classes/platform/webapi-data/messaging/outboxsweeper-tcontext"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "WebApi.Identity.Server",
+          "collapsed": true,
+          "items": [
+            {
+              "label": "Project overview",
+              "slug": "classes/platform/webapi-identity-server"
+            },
+            {
+              "label": "(global)",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "Program",
+                  "slug": "classes/platform/webapi-identity-server/global/program"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Identity.Server.Admin",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "AccountChanged",
+                  "slug": "classes/platform/webapi-identity-server/admin/accountchanged"
+                },
+                {
+                  "label": "AccountDetails",
+                  "slug": "classes/platform/webapi-identity-server/admin/accountdetails"
+                },
+                {
+                  "label": "AccountMembership",
+                  "slug": "classes/platform/webapi-identity-server/admin/accountmembership"
+                },
+                {
+                  "label": "AccountRolesInput",
+                  "slug": "classes/platform/webapi-identity-server/admin/accountrolesinput"
+                },
+                {
+                  "label": "ApplicationDetails",
+                  "slug": "classes/platform/webapi-identity-server/admin/applicationdetails"
+                },
+                {
+                  "label": "ApplicationInput",
+                  "slug": "classes/platform/webapi-identity-server/admin/applicationinput"
+                },
+                {
+                  "label": "ApplicationSecret",
+                  "slug": "classes/platform/webapi-identity-server/admin/applicationsecret"
+                },
+                {
+                  "label": "ApplicationTokensRevoked",
+                  "slug": "classes/platform/webapi-identity-server/admin/applicationtokensrevoked"
+                },
+                {
+                  "label": "InviteMember",
+                  "slug": "classes/platform/webapi-identity-server/admin/invitemember"
+                },
+                {
+                  "label": "MemberDetails",
+                  "slug": "classes/platform/webapi-identity-server/admin/memberdetails"
+                },
+                {
+                  "label": "MemberInvited",
+                  "slug": "classes/platform/webapi-identity-server/admin/memberinvited"
+                },
+                {
+                  "label": "MemberName",
+                  "slug": "classes/platform/webapi-identity-server/admin/membername"
+                },
+                {
+                  "label": "MemberNamesInput",
+                  "slug": "classes/platform/webapi-identity-server/admin/membernamesinput"
+                },
+                {
+                  "label": "MemberRemoved",
+                  "slug": "classes/platform/webapi-identity-server/admin/memberremoved"
+                },
+                {
+                  "label": "MembershipAdminEndpoints",
+                  "slug": "classes/platform/webapi-identity-server/admin/membershipadminendpoints"
+                },
+                {
+                  "label": "MembershipException",
+                  "slug": "classes/platform/webapi-identity-server/admin/membershipexception"
+                },
+                {
+                  "label": "Memberships",
+                  "slug": "classes/platform/webapi-identity-server/admin/memberships"
+                },
+                {
+                  "label": "Memberships.Row",
+                  "slug": "classes/platform/webapi-identity-server/admin/memberships-row"
+                },
+                {
+                  "label": "MemberStatusChanged",
+                  "slug": "classes/platform/webapi-identity-server/admin/memberstatuschanged"
+                },
+                {
+                  "label": "MemberView",
+                  "slug": "classes/platform/webapi-identity-server/admin/memberview"
+                },
+                {
+                  "label": "PlatformAdmin",
+                  "slug": "classes/platform/webapi-identity-server/admin/platformadmin"
+                },
+                {
+                  "label": "ScopeDetails",
+                  "slug": "classes/platform/webapi-identity-server/admin/scopedetails"
+                },
+                {
+                  "label": "SecretRotation",
+                  "slug": "classes/platform/webapi-identity-server/admin/secretrotation"
+                },
+                {
+                  "label": "ServiceAdminEndpoints",
+                  "slug": "classes/platform/webapi-identity-server/admin/serviceadminendpoints"
+                },
+                {
+                  "label": "SessionDetails",
+                  "slug": "classes/platform/webapi-identity-server/admin/sessiondetails"
+                },
+                {
+                  "label": "Sessions",
+                  "slug": "classes/platform/webapi-identity-server/admin/sessions"
+                },
+                {
+                  "label": "SessionsRevoked",
+                  "slug": "classes/platform/webapi-identity-server/admin/sessionsrevoked"
+                },
+                {
+                  "label": "TenantPolicy",
+                  "slug": "classes/platform/webapi-identity-server/admin/tenantpolicy"
+                },
+                {
+                  "label": "TenantPolicyInput",
+                  "slug": "classes/platform/webapi-identity-server/admin/tenantpolicyinput"
+                },
+                {
+                  "label": "TenantSettingsInput",
+                  "slug": "classes/platform/webapi-identity-server/admin/tenantsettingsinput"
+                },
+                {
+                  "label": "UpdateMember",
+                  "slug": "classes/platform/webapi-identity-server/admin/updatemember"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Identity.Server.Auth",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "ConnectEndpoints",
+                  "slug": "classes/platform/webapi-identity-server/auth/connectendpoints"
+                },
+                {
+                  "label": "IdentityClaims",
+                  "slug": "classes/platform/webapi-identity-server/auth/identityclaims"
+                },
+                {
+                  "label": "IdentityLocalization",
+                  "slug": "classes/platform/webapi-identity-server/auth/identitylocalization"
+                },
+                {
+                  "label": "IssueRefusal",
+                  "slug": "classes/platform/webapi-identity-server/auth/issuerefusal"
+                },
+                {
+                  "label": "LoginTime",
+                  "slug": "classes/platform/webapi-identity-server/auth/logintime"
+                },
+                {
+                  "label": "RotatingApplicationManager",
+                  "slug": "classes/platform/webapi-identity-server/auth/rotatingapplicationmanager"
+                },
+                {
+                  "label": "SessionEnds",
+                  "slug": "classes/platform/webapi-identity-server/auth/sessionends"
+                },
+                {
+                  "label": "SessionEnds.State",
+                  "slug": "classes/platform/webapi-identity-server/auth/sessionends-state"
+                },
+                {
+                  "label": "TenantAuthorizations",
+                  "slug": "classes/platform/webapi-identity-server/auth/tenantauthorizations"
+                },
+                {
+                  "label": "TokenIssuer",
+                  "slug": "classes/platform/webapi-identity-server/auth/tokenissuer"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Identity.Server.Data",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "ApplicationUser",
+                  "slug": "classes/platform/webapi-identity-server/data/applicationuser"
+                },
+                {
+                  "label": "BlazorClientOptions",
+                  "slug": "classes/platform/webapi-identity-server/data/blazorclientoptions"
+                },
+                {
+                  "label": "IdentityDb",
+                  "slug": "classes/platform/webapi-identity-server/data/identitydb"
+                },
+                {
+                  "label": "IdentitySeeder",
+                  "slug": "classes/platform/webapi-identity-server/data/identityseeder"
+                },
+                {
+                  "label": "IdentityServerOptions",
+                  "slug": "classes/platform/webapi-identity-server/data/identityserveroptions"
+                },
+                {
+                  "label": "MembershipRoles",
+                  "slug": "classes/platform/webapi-identity-server/data/membershiproles"
+                },
+                {
+                  "label": "MembershipSeed",
+                  "slug": "classes/platform/webapi-identity-server/data/membershipseed"
+                },
+                {
+                  "label": "MembershipStatus",
+                  "slug": "classes/platform/webapi-identity-server/data/membershipstatus"
+                },
+                {
+                  "label": "SeedOptions",
+                  "slug": "classes/platform/webapi-identity-server/data/seedoptions"
+                },
+                {
+                  "label": "ServiceClientOptions",
+                  "slug": "classes/platform/webapi-identity-server/data/serviceclientoptions"
+                },
+                {
+                  "label": "TenantMembership",
+                  "slug": "classes/platform/webapi-identity-server/data/tenantmembership"
+                },
+                {
+                  "label": "TenantProfile",
+                  "slug": "classes/platform/webapi-identity-server/data/tenantprofile"
+                },
+                {
+                  "label": "TenantSeed",
+                  "slug": "classes/platform/webapi-identity-server/data/tenantseed"
+                },
+                {
+                  "label": "TenantSettings",
+                  "slug": "classes/platform/webapi-identity-server/data/tenantsettings"
+                },
+                {
+                  "label": "UserSeed",
+                  "slug": "classes/platform/webapi-identity-server/data/userseed"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Identity.Server.Pages.Account",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "InvitationsModel",
+                  "slug": "classes/platform/webapi-identity-server/pages-account/invitationsmodel"
+                },
+                {
+                  "label": "LoginModel",
+                  "slug": "classes/platform/webapi-identity-server/pages-account/loginmodel"
+                },
+                {
+                  "label": "LogoutModel",
+                  "slug": "classes/platform/webapi-identity-server/pages-account/logoutmodel"
+                },
+                {
+                  "label": "SelectTenantModel",
+                  "slug": "classes/platform/webapi-identity-server/pages-account/selecttenantmodel"
+                },
+                {
+                  "label": "SelectTenantModel.TenantChoice",
+                  "slug": "classes/platform/webapi-identity-server/pages-account/selecttenantmodel-tenantchoice"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "WebApi.IntegrationTests",
+          "collapsed": true,
+          "items": [
+            {
+              "label": "Project overview",
+              "slug": "classes/platform/webapi-integrationtests"
+            },
+            {
+              "label": "WebApi.IntegrationTests",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "EventsCollection",
+                  "slug": "classes/platform/webapi-integrationtests/root/eventscollection"
+                },
+                {
+                  "label": "EventsInfrastructure",
+                  "slug": "classes/platform/webapi-integrationtests/root/eventsinfrastructure"
+                },
+                {
+                  "label": "IntegrationEventsTests",
+                  "slug": "classes/platform/webapi-integrationtests/root/integrationeventstests"
+                },
+                {
+                  "label": "LocalIntegrationBusTests",
+                  "slug": "classes/platform/webapi-integrationtests/root/localintegrationbustests"
+                },
+                {
+                  "label": "MyWorkTests",
+                  "slug": "classes/platform/webapi-integrationtests/root/myworktests"
+                },
+                {
+                  "label": "MyWorkTests.Listed",
+                  "slug": "classes/platform/webapi-integrationtests/root/myworktests-listed"
+                },
+                {
+                  "label": "MyWorkTests.LiveListener",
+                  "slug": "classes/platform/webapi-integrationtests/root/myworktests-livelistener"
+                },
+                {
+                  "label": "MyWorkTests.MyWork",
+                  "slug": "classes/platform/webapi-integrationtests/root/myworktests-mywork"
+                },
+                {
+                  "label": "Replica",
+                  "slug": "classes/platform/webapi-integrationtests/root/replica"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "WebApi.Modules.Core.Branding",
+          "collapsed": true,
+          "items": [
+            {
+              "label": "Project overview",
+              "slug": "classes/platform/webapi-modules-core-branding"
+            },
+            {
+              "label": "WebApi.Modules.Core.Branding",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "BrandAdminView",
+                  "slug": "classes/platform/webapi-modules-core-branding/root/brandadminview"
+                },
+                {
+                  "label": "BrandAsset",
+                  "slug": "classes/platform/webapi-modules-core-branding/root/brandasset"
+                },
+                {
+                  "label": "BrandingEndpoints",
+                  "slug": "classes/platform/webapi-modules-core-branding/root/brandingendpoints"
+                },
+                {
+                  "label": "BrandingException",
+                  "slug": "classes/platform/webapi-modules-core-branding/root/brandingexception"
+                },
+                {
+                  "label": "BrandingModule",
+                  "slug": "classes/platform/webapi-modules-core-branding/root/brandingmodule"
+                },
+                {
+                  "label": "BrandingOptions",
+                  "slug": "classes/platform/webapi-modules-core-branding/root/brandingoptions"
+                },
+                {
+                  "label": "BrandingPermissions",
+                  "slug": "classes/platform/webapi-modules-core-branding/root/brandingpermissions"
+                },
+                {
+                  "label": "BrandingStore",
+                  "slug": "classes/platform/webapi-modules-core-branding/root/brandingstore"
+                },
+                {
+                  "label": "BrandLayer",
+                  "slug": "classes/platform/webapi-modules-core-branding/root/brandlayer"
+                },
+                {
+                  "label": "BrandRules",
+                  "slug": "classes/platform/webapi-modules-core-branding/root/brandrules"
+                },
+                {
+                  "label": "EffectiveBrand",
+                  "slug": "classes/platform/webapi-modules-core-branding/root/effectivebrand"
+                },
+                {
+                  "label": "SaveBrandLayer",
+                  "slug": "classes/platform/webapi-modules-core-branding/root/savebrandlayer"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "WebApi.Modules.Core.ClientModules",
+          "collapsed": true,
+          "items": [
+            {
+              "label": "Project overview",
+              "slug": "classes/platform/webapi-modules-core-clientmodules"
+            },
+            {
+              "label": "WebApi.Modules.Core.ClientModules",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "ClientModuleAsset",
+                  "slug": "classes/platform/webapi-modules-core-clientmodules/root/clientmoduleasset"
+                },
+                {
+                  "label": "ClientModuleAssets",
+                  "slug": "classes/platform/webapi-modules-core-clientmodules/root/clientmoduleassets"
+                },
+                {
+                  "label": "ClientModuleCatalog",
+                  "slug": "classes/platform/webapi-modules-core-clientmodules/root/clientmodulecatalog"
+                },
+                {
+                  "label": "ClientModuleCatalog.StagedUpload",
+                  "slug": "classes/platform/webapi-modules-core-clientmodules/root/clientmodulecatalog-stagedupload"
+                },
+                {
+                  "label": "ClientModuleContribution",
+                  "slug": "classes/platform/webapi-modules-core-clientmodules/root/clientmodulecontribution"
+                },
+                {
+                  "label": "ClientModuleDescriptor",
+                  "slug": "classes/platform/webapi-modules-core-clientmodules/root/clientmoduledescriptor"
+                },
+                {
+                  "label": "ClientModuleDialog",
+                  "slug": "classes/platform/webapi-modules-core-clientmodules/root/clientmoduledialog"
+                },
+                {
+                  "label": "ClientModuleException",
+                  "slug": "classes/platform/webapi-modules-core-clientmodules/root/clientmoduleexception"
+                },
+                {
+                  "label": "ClientModuleFile",
+                  "slug": "classes/platform/webapi-modules-core-clientmodules/root/clientmodulefile"
+                },
+                {
+                  "label": "ClientModuleInspector",
+                  "slug": "classes/platform/webapi-modules-core-clientmodules/root/clientmoduleinspector"
+                },
+                {
+                  "label": "ClientModuleInspector.AssemblyInfo",
+                  "slug": "classes/platform/webapi-modules-core-clientmodules/root/clientmoduleinspector-assemblyinfo"
+                },
+                {
+                  "label": "ClientModuleInspector.ContributionDeclaration",
+                  "slug": "classes/platform/webapi-modules-core-clientmodules/root/clientmoduleinspector-contributiondeclaration"
+                },
+                {
+                  "label": "ClientModuleInspector.DialogDeclaration",
+                  "slug": "classes/platform/webapi-modules-core-clientmodules/root/clientmoduleinspector-dialogdeclaration"
+                },
+                {
+                  "label": "ClientModuleInspector.MenuDeclaration",
+                  "slug": "classes/platform/webapi-modules-core-clientmodules/root/clientmoduleinspector-menudeclaration"
+                },
+                {
+                  "label": "ClientModuleInspector.TypeProvider",
+                  "slug": "classes/platform/webapi-modules-core-clientmodules/root/clientmoduleinspector-typeprovider"
+                },
+                {
+                  "label": "ClientModuleKind",
+                  "slug": "classes/platform/webapi-modules-core-clientmodules/root/clientmodulekind"
+                },
+                {
+                  "label": "ClientModuleLayout",
+                  "slug": "classes/platform/webapi-modules-core-clientmodules/root/clientmodulelayout"
+                },
+                {
+                  "label": "ClientModuleLoadStrategy",
+                  "slug": "classes/platform/webapi-modules-core-clientmodules/root/clientmoduleloadstrategy"
+                },
+                {
+                  "label": "ClientModuleManifest",
+                  "slug": "classes/platform/webapi-modules-core-clientmodules/root/clientmodulemanifest"
+                },
+                {
+                  "label": "ClientModuleMenuItem",
+                  "slug": "classes/platform/webapi-modules-core-clientmodules/root/clientmodulemenuitem"
+                },
+                {
+                  "label": "ClientModuleNavItem",
+                  "slug": "classes/platform/webapi-modules-core-clientmodules/root/clientmodulenavitem"
+                },
+                {
+                  "label": "ClientModuleRecord",
+                  "slug": "classes/platform/webapi-modules-core-clientmodules/root/clientmodulerecord"
+                },
+                {
+                  "label": "ClientModuleSeeder",
+                  "slug": "classes/platform/webapi-modules-core-clientmodules/root/clientmoduleseeder"
+                },
+                {
+                  "label": "ClientModulesEndpoints",
+                  "slug": "classes/platform/webapi-modules-core-clientmodules/root/clientmodulesendpoints"
+                },
+                {
+                  "label": "ClientModuleSettings",
+                  "slug": "classes/platform/webapi-modules-core-clientmodules/root/clientmodulesettings"
+                },
+                {
+                  "label": "ClientModulesModule",
+                  "slug": "classes/platform/webapi-modules-core-clientmodules/root/clientmodulesmodule"
+                },
+                {
+                  "label": "ClientModulesOptions",
+                  "slug": "classes/platform/webapi-modules-core-clientmodules/root/clientmodulesoptions"
+                },
+                {
+                  "label": "ClientModuleUpload",
+                  "slug": "classes/platform/webapi-modules-core-clientmodules/root/clientmoduleupload"
+                },
+                {
+                  "label": "ClientModuleVersion",
+                  "slug": "classes/platform/webapi-modules-core-clientmodules/root/clientmoduleversion"
+                },
+                {
+                  "label": "FolderSwap",
+                  "slug": "classes/platform/webapi-modules-core-clientmodules/root/folderswap"
+                },
+                {
+                  "label": "InspectedPackage",
+                  "slug": "classes/platform/webapi-modules-core-clientmodules/root/inspectedpackage"
+                },
+                {
+                  "label": "InstallClientModule",
+                  "slug": "classes/platform/webapi-modules-core-clientmodules/root/installclientmodule"
+                },
+                {
+                  "label": "LocalClientModuleChanges",
+                  "slug": "classes/platform/webapi-modules-core-clientmodules/root/localclientmodulechanges"
+                },
+                {
+                  "label": "LocalClientModuleWatcher",
+                  "slug": "classes/platform/webapi-modules-core-clientmodules/root/localclientmodulewatcher"
+                },
+                {
+                  "label": "PackageFile",
+                  "slug": "classes/platform/webapi-modules-core-clientmodules/root/packagefile"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "WebApi.Modules.Core.Identity",
+          "collapsed": true,
+          "items": [
+            {
+              "label": "Project overview",
+              "slug": "classes/platform/webapi-modules-core-identity"
+            },
+            {
+              "label": "WebApi.Modules.Core.Identity",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "ClaimItem",
+                  "slug": "classes/platform/webapi-modules-core-identity/root/claimitem"
+                },
+                {
+                  "label": "CurrentPrincipal",
+                  "slug": "classes/platform/webapi-modules-core-identity/root/currentprincipal"
+                },
+                {
+                  "label": "IdentityEndpoints",
+                  "slug": "classes/platform/webapi-modules-core-identity/root/identityendpoints"
+                },
+                {
+                  "label": "IdentityModule",
+                  "slug": "classes/platform/webapi-modules-core-identity/root/identitymodule"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "WebApi.Modules.Core.Menus",
+          "collapsed": true,
+          "items": [
+            {
+              "label": "Project overview",
+              "slug": "classes/platform/webapi-modules-core-menus"
+            },
+            {
+              "label": "WebApi.Modules.Core.Menus",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "EffectiveMenus",
+                  "slug": "classes/platform/webapi-modules-core-menus/root/effectivemenus"
+                },
+                {
+                  "label": "MenuAdminView",
+                  "slug": "classes/platform/webapi-modules-core-menus/root/menuadminview"
+                },
+                {
+                  "label": "MenuAudiences",
+                  "slug": "classes/platform/webapi-modules-core-menus/root/menuaudiences"
+                },
+                {
+                  "label": "MenuCustomItem",
+                  "slug": "classes/platform/webapi-modules-core-menus/root/menucustomitem"
+                },
+                {
+                  "label": "MenuCustomization",
+                  "slug": "classes/platform/webapi-modules-core-menus/root/menucustomization"
+                },
+                {
+                  "label": "MenuEntry",
+                  "slug": "classes/platform/webapi-modules-core-menus/root/menuentry"
+                },
+                {
+                  "label": "MenuException",
+                  "slug": "classes/platform/webapi-modules-core-menus/root/menuexception"
+                },
+                {
+                  "label": "MenuOverride",
+                  "slug": "classes/platform/webapi-modules-core-menus/root/menuoverride"
+                },
+                {
+                  "label": "MenuRules",
+                  "slug": "classes/platform/webapi-modules-core-menus/root/menurules"
+                },
+                {
+                  "label": "MenusEndpoints",
+                  "slug": "classes/platform/webapi-modules-core-menus/root/menusendpoints"
+                },
+                {
+                  "label": "MenusModule",
+                  "slug": "classes/platform/webapi-modules-core-menus/root/menusmodule"
+                },
+                {
+                  "label": "MenusOptions",
+                  "slug": "classes/platform/webapi-modules-core-menus/root/menusoptions"
+                },
+                {
+                  "label": "MenusPermissions",
+                  "slug": "classes/platform/webapi-modules-core-menus/root/menuspermissions"
+                },
+                {
+                  "label": "MenuStore",
+                  "slug": "classes/platform/webapi-modules-core-menus/root/menustore"
+                },
+                {
+                  "label": "SaveMenuCustomization",
+                  "slug": "classes/platform/webapi-modules-core-menus/root/savemenucustomization"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "WebApi.Modules.Core.MyWork",
+          "collapsed": true,
+          "items": [
+            {
+              "label": "Project overview",
+              "slug": "classes/platform/webapi-modules-core-mywork"
+            },
+            {
+              "label": "WebApi.Modules.Core.MyWork",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "MembershipHandler",
+                  "slug": "classes/platform/webapi-modules-core-mywork/root/membershiphandler"
+                },
+                {
+                  "label": "MyWorkDb",
+                  "slug": "classes/platform/webapi-modules-core-mywork/root/myworkdb"
+                },
+                {
+                  "label": "MyWorkDbFactory",
+                  "slug": "classes/platform/webapi-modules-core-mywork/root/myworkdbfactory"
+                },
+                {
+                  "label": "MyWorkEndpoints",
+                  "slug": "classes/platform/webapi-modules-core-mywork/root/myworkendpoints"
+                },
+                {
+                  "label": "MyWorkItem",
+                  "slug": "classes/platform/webapi-modules-core-mywork/root/myworkitem"
+                },
+                {
+                  "label": "MyWorkList",
+                  "slug": "classes/platform/webapi-modules-core-mywork/root/myworklist"
+                },
+                {
+                  "label": "MyWorkLive",
+                  "slug": "classes/platform/webapi-modules-core-mywork/root/myworklive"
+                },
+                {
+                  "label": "MyWorkLiveRegistration",
+                  "slug": "classes/platform/webapi-modules-core-mywork/root/myworkliveregistration"
+                },
+                {
+                  "label": "MyWorkModule",
+                  "slug": "classes/platform/webapi-modules-core-mywork/root/myworkmodule"
+                },
+                {
+                  "label": "MyWorkQuery",
+                  "slug": "classes/platform/webapi-modules-core-mywork/root/myworkquery"
+                },
+                {
+                  "label": "SendAfterCommit",
+                  "slug": "classes/platform/webapi-modules-core-mywork/root/sendaftercommit"
+                },
+                {
+                  "label": "ShiftAttendanceHandler",
+                  "slug": "classes/platform/webapi-modules-core-mywork/root/shiftattendancehandler"
+                },
+                {
+                  "label": "WorkItemAssignedHandler",
+                  "slug": "classes/platform/webapi-modules-core-mywork/root/workitemassignedhandler"
+                },
+                {
+                  "label": "WorkItemEntry",
+                  "slug": "classes/platform/webapi-modules-core-mywork/root/workitementry"
+                },
+                {
+                  "label": "WorkItemProjector",
+                  "slug": "classes/platform/webapi-modules-core-mywork/root/workitemprojector"
+                },
+                {
+                  "label": "WorkItemRemovedHandler",
+                  "slug": "classes/platform/webapi-modules-core-mywork/root/workitemremovedhandler"
+                },
+                {
+                  "label": "WorkItemStateChangedHandler",
+                  "slug": "classes/platform/webapi-modules-core-mywork/root/workitemstatechangedhandler"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "WebApi.Modules.Core.Tenancy",
+          "collapsed": true,
+          "items": [
+            {
+              "label": "Project overview",
+              "slug": "classes/platform/webapi-modules-core-tenancy"
+            },
+            {
+              "label": "WebApi.Modules.Core.Tenancy",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "CancelSubscription",
+                  "slug": "classes/platform/webapi-modules-core-tenancy/root/cancelsubscription"
+                },
+                {
+                  "label": "CreateTenantRequest",
+                  "slug": "classes/platform/webapi-modules-core-tenancy/root/createtenantrequest"
+                },
+                {
+                  "label": "CurrentTenant",
+                  "slug": "classes/platform/webapi-modules-core-tenancy/root/currenttenant"
+                },
+                {
+                  "label": "ExtendSubscription",
+                  "slug": "classes/platform/webapi-modules-core-tenancy/root/extendsubscription"
+                },
+                {
+                  "label": "NewSubscription",
+                  "slug": "classes/platform/webapi-modules-core-tenancy/root/newsubscription"
+                },
+                {
+                  "label": "ProvisionResult",
+                  "slug": "classes/platform/webapi-modules-core-tenancy/root/provisionresult"
+                },
+                {
+                  "label": "SeedTenant",
+                  "slug": "classes/platform/webapi-modules-core-tenancy/root/seedtenant"
+                },
+                {
+                  "label": "TenancyEndpoints",
+                  "slug": "classes/platform/webapi-modules-core-tenancy/root/tenancyendpoints"
+                },
+                {
+                  "label": "TenancyModule",
+                  "slug": "classes/platform/webapi-modules-core-tenancy/root/tenancymodule"
+                },
+                {
+                  "label": "TenancyOptions",
+                  "slug": "classes/platform/webapi-modules-core-tenancy/root/tenancyoptions"
+                },
+                {
+                  "label": "TenantProvisioning",
+                  "slug": "classes/platform/webapi-modules-core-tenancy/root/tenantprovisioning"
+                },
+                {
+                  "label": "TenantProvisioning.Outcome",
+                  "slug": "classes/platform/webapi-modules-core-tenancy/root/tenantprovisioning-outcome"
+                },
+                {
+                  "label": "TenantSeeder",
+                  "slug": "classes/platform/webapi-modules-core-tenancy/root/tenantseeder"
+                },
+                {
+                  "label": "UpdateTenantRequest",
+                  "slug": "classes/platform/webapi-modules-core-tenancy/root/updatetenantrequest"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "WebApi.SharedKernel",
+          "collapsed": true,
+          "items": [
+            {
+              "label": "Project overview",
+              "slug": "classes/platform/webapi-sharedkernel"
+            },
+            {
+              "label": "WebApi.SharedKernel",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "AggregateRoot<TId>",
+                  "slug": "classes/platform/webapi-sharedkernel/root/aggregateroot-tid"
+                },
+                {
+                  "label": "DomainException",
+                  "slug": "classes/platform/webapi-sharedkernel/root/domainexception"
+                },
+                {
+                  "label": "EntityBase<TId>",
+                  "slug": "classes/platform/webapi-sharedkernel/root/entitybase-tid"
+                },
+                {
+                  "label": "IAggregateRoot",
+                  "slug": "classes/platform/webapi-sharedkernel/root/iaggregateroot"
+                },
+                {
+                  "label": "IDomainEvent",
+                  "slug": "classes/platform/webapi-sharedkernel/root/idomainevent"
+                },
+                {
+                  "label": "IDomainEventHandler",
+                  "slug": "classes/platform/webapi-sharedkernel/root/idomaineventhandler"
+                },
+                {
+                  "label": "IDomainEventHandler<TEvent>",
+                  "slug": "classes/platform/webapi-sharedkernel/root/idomaineventhandler-tevent"
+                },
+                {
+                  "label": "IHasDomainEvents",
+                  "slug": "classes/platform/webapi-sharedkernel/root/ihasdomainevents"
+                },
+                {
+                  "label": "IReadRepository<T>",
+                  "slug": "classes/platform/webapi-sharedkernel/root/ireadrepository-t"
+                },
+                {
+                  "label": "IRepository<T>",
+                  "slug": "classes/platform/webapi-sharedkernel/root/irepository-t"
+                },
+                {
+                  "label": "ITenantOwned",
+                  "slug": "classes/platform/webapi-sharedkernel/root/itenantowned"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "WebApi.Tests",
+          "collapsed": true,
+          "items": [
+            {
+              "label": "Project overview",
+              "slug": "classes/platform/webapi-tests"
+            },
+            {
+              "label": "WebApi.Tests.Live",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "LiveEndToEndTests",
+                  "slug": "classes/platform/webapi-tests/live/liveendtoendtests"
+                },
+                {
+                  "label": "LiveHubTests",
+                  "slug": "classes/platform/webapi-tests/live/livehubtests"
+                },
+                {
+                  "label": "LiveReplicaFanoutTests",
+                  "slug": "classes/platform/webapi-tests/live/livereplicafanouttests"
+                },
+                {
+                  "label": "LiveScopeSourceTests",
+                  "slug": "classes/platform/webapi-tests/live/livescopesourcetests"
+                },
+                {
+                  "label": "LiveScopeSourceTests.Resolver",
+                  "slug": "classes/platform/webapi-tests/live/livescopesourcetests-resolver"
+                },
+                {
+                  "label": "LiveTestClient",
+                  "slug": "classes/platform/webapi-tests/live/livetestclient"
+                },
+                {
+                  "label": "LiveTestHost",
+                  "slug": "classes/platform/webapi-tests/live/livetesthost"
+                },
+                {
+                  "label": "LiveTestHost.FakeScopeSource",
+                  "slug": "classes/platform/webapi-tests/live/livetesthost-fakescopesource"
+                },
+                {
+                  "label": "LiveTestHost.FakeTopicCatalog",
+                  "slug": "classes/platform/webapi-tests/live/livetesthost-faketopiccatalog"
+                },
+                {
+                  "label": "LiveTopicPermissionsTests",
+                  "slug": "classes/platform/webapi-tests/live/livetopicpermissionstests"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Tests.Lookups",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "BrokenLookups",
+                  "slug": "classes/platform/webapi-tests/lookups/brokenlookups"
+                },
+                {
+                  "label": "Category",
+                  "slug": "classes/platform/webapi-tests/lookups/category"
+                },
+                {
+                  "label": "GuardedLookups",
+                  "slug": "classes/platform/webapi-tests/lookups/guardedlookups"
+                },
+                {
+                  "label": "InventoryLookups",
+                  "slug": "classes/platform/webapi-tests/lookups/inventorylookups"
+                },
+                {
+                  "label": "LookupDefinitionTests",
+                  "slug": "classes/platform/webapi-tests/lookups/lookupdefinitiontests"
+                },
+                {
+                  "label": "StockItem",
+                  "slug": "classes/platform/webapi-tests/lookups/stockitem"
+                },
+                {
+                  "label": "StockKind",
+                  "slug": "classes/platform/webapi-tests/lookups/stockkind"
+                },
+                {
+                  "label": "TestDb",
+                  "slug": "classes/platform/webapi-tests/lookups/testdb"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Tests.Messaging",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "HostIntegrationSubscriptionTests",
+                  "slug": "classes/platform/webapi-tests/messaging/hostintegrationsubscriptiontests"
+                },
+                {
+                  "label": "HostIntegrationSubscriptionTests.Calls",
+                  "slug": "classes/platform/webapi-tests/messaging/hostintegrationsubscriptiontests-calls"
+                },
+                {
+                  "label": "HostIntegrationSubscriptionTests.RecordingHandler",
+                  "slug": "classes/platform/webapi-tests/messaging/hostintegrationsubscriptiontests-recordinghandler"
+                },
+                {
+                  "label": "IntegrationTypesTests",
+                  "slug": "classes/platform/webapi-tests/messaging/integrationtypestests"
+                },
+                {
+                  "label": "IntegrationTypesTests.UnitCreated",
+                  "slug": "classes/platform/webapi-tests/messaging/integrationtypestests-unitcreated"
+                },
+                {
+                  "label": "OutboxInboxTests",
+                  "slug": "classes/platform/webapi-tests/messaging/outboxinboxtests"
+                },
+                {
+                  "label": "OutboxInboxTests.Directory",
+                  "slug": "classes/platform/webapi-tests/messaging/outboxinboxtests-directory"
+                },
+                {
+                  "label": "OutboxInboxTests.EventsDb",
+                  "slug": "classes/platform/webapi-tests/messaging/outboxinboxtests-eventsdb"
+                },
+                {
+                  "label": "OutboxInboxTests.HandlerLog",
+                  "slug": "classes/platform/webapi-tests/messaging/outboxinboxtests-handlerlog"
+                },
+                {
+                  "label": "OutboxInboxTests.Note",
+                  "slug": "classes/platform/webapi-tests/messaging/outboxinboxtests-note"
+                },
+                {
+                  "label": "OutboxInboxTests.NoteHandler",
+                  "slug": "classes/platform/webapi-tests/messaging/outboxinboxtests-notehandler"
+                },
+                {
+                  "label": "OutboxInboxTests.RecordingPublisher",
+                  "slug": "classes/platform/webapi-tests/messaging/outboxinboxtests-recordingpublisher"
+                },
+                {
+                  "label": "OutboxInboxTests.TestTenant",
+                  "slug": "classes/platform/webapi-tests/messaging/outboxinboxtests-testtenant"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Tests.Modularity",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "ElsaHostSettingsTests",
+                  "slug": "classes/platform/webapi-tests/modularity/elsahostsettingstests"
+                },
+                {
+                  "label": "ElsaHostSettingsTests.TestEnvironment",
+                  "slug": "classes/platform/webapi-tests/modularity/elsahostsettingstests-testenvironment"
+                },
+                {
+                  "label": "PoolModuleSelectionTests",
+                  "slug": "classes/platform/webapi-tests/modularity/poolmoduleselectiontests"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Tests.Security",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "IdentityModuleRoutesTests",
+                  "slug": "classes/platform/webapi-tests/security/identitymoduleroutestests"
+                },
+                {
+                  "label": "IdentityServiceUserNamesTests",
+                  "slug": "classes/platform/webapi-tests/security/identityserviceusernamestests"
+                },
+                {
+                  "label": "IdentityServiceUserNamesTests.FakeIdentity",
+                  "slug": "classes/platform/webapi-tests/security/identityserviceusernamestests-fakeidentity"
+                },
+                {
+                  "label": "IdentityServiceUserNamesTests.FakeTenant",
+                  "slug": "classes/platform/webapi-tests/security/identityserviceusernamestests-faketenant"
+                },
+                {
+                  "label": "MemberNamesTests",
+                  "slug": "classes/platform/webapi-tests/security/membernamestests"
+                },
+                {
+                  "label": "UnitMembershipTests",
+                  "slug": "classes/platform/webapi-tests/security/unitmembershiptests"
+                },
+                {
+                  "label": "UnitMembershipTests.Fake",
+                  "slug": "classes/platform/webapi-tests/security/unitmembershiptests-fake"
+                },
+                {
+                  "label": "UserNameServiceTests",
+                  "slug": "classes/platform/webapi-tests/security/usernameservicetests"
+                },
+                {
+                  "label": "UserNameServiceTests.Authentication",
+                  "slug": "classes/platform/webapi-tests/security/usernameservicetests-authentication"
+                },
+                {
+                  "label": "UserNameServiceTests.FakeApi",
+                  "slug": "classes/platform/webapi-tests/security/usernameservicetests-fakeapi"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Tests.Tenancy",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "ForeignTenantTests",
+                  "slug": "classes/platform/webapi-tests/tenancy/foreigntenanttests"
+                },
+                {
+                  "label": "ForeignTenantTests.Seen",
+                  "slug": "classes/platform/webapi-tests/tenancy/foreigntenanttests-seen"
+                },
+                {
+                  "label": "TenantSeedReconcilerTests",
+                  "slug": "classes/platform/webapi-tests/tenancy/tenantseedreconcilertests"
+                },
+                {
+                  "label": "TenantSeedReconcilerTests.FakeDatabases",
+                  "slug": "classes/platform/webapi-tests/tenancy/tenantseedreconcilertests-fakedatabases"
+                },
+                {
+                  "label": "TenantSeedReconcilerTests.FakeGrantChanges",
+                  "slug": "classes/platform/webapi-tests/tenancy/tenantseedreconcilertests-fakegrantchanges"
+                },
+                {
+                  "label": "TenantSeedReconcilerTests.FakeLeader",
+                  "slug": "classes/platform/webapi-tests/tenancy/tenantseedreconcilertests-fakeleader"
+                },
+                {
+                  "label": "TenantSeedReconcilerTests.FakeLeader.Released",
+                  "slug": "classes/platform/webapi-tests/tenancy/tenantseedreconcilertests-fakeleader-released"
+                },
+                {
+                  "label": "TenantSeedReconcilerTests.FakeSeedSource",
+                  "slug": "classes/platform/webapi-tests/tenancy/tenantseedreconcilertests-fakeseedsource"
+                },
+                {
+                  "label": "TenantSeedReconcilerTests.Forward",
+                  "slug": "classes/platform/webapi-tests/tenancy/tenantseedreconcilertests-forward"
+                },
+                {
+                  "label": "TenantSeedReconcilerTests.MoveTo",
+                  "slug": "classes/platform/webapi-tests/tenancy/tenantseedreconcilertests-moveto"
+                },
+                {
+                  "label": "TenantSeedReconcilerTests.ReadyAtOnce",
+                  "slug": "classes/platform/webapi-tests/tenancy/tenantseedreconcilertests-readyatonce"
+                },
+                {
+                  "label": "TenantSeedReconcilerTests.RejectAll",
+                  "slug": "classes/platform/webapi-tests/tenancy/tenantseedreconcilertests-rejectall"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Tests.WorkItems",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "WorkItemContractTests",
+                  "slug": "classes/platform/webapi-tests/workitems/workitemcontracttests"
+                },
+                {
+                  "label": "WorkItemContractTests.RecordingEvents",
+                  "slug": "classes/platform/webapi-tests/workitems/workitemcontracttests-recordingevents"
+                },
+                {
+                  "label": "WorkItemTypeTests",
+                  "slug": "classes/platform/webapi-tests/workitems/workitemtypetests"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "translations": {
+    "ar": "بنية أصناف التطبيق"
+  }
+}

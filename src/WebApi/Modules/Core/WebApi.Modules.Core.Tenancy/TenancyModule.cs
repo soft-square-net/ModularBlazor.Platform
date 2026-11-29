@@ -93,10 +93,20 @@ internal sealed class TenantSeeder(IServiceProvider services, IOptions<TenancyOp
 }
 
 /// <summary>Creates a tenant: its database first, then the tenant store row, then every replica is told.</summary>
+/// <serves>The tenant admin endpoint (<see cref="TenancyEndpoints"/>) and the configured seed tenants (<see cref="TenantSeeder"/>).</serves>
+/// <note>Creating an existing tenant is not an error: <see cref="CreateAsync"/> returns <see cref="Outcome.Exists"/>.</note>
+/// <note>The database is created before the store row, so a failure in between leaves an empty database; running it again reuses it.</note>
 internal sealed class TenantProvisioning(TenantDatabases databases, TenantRegistry registry, ITenantDirectory directory, ILogger log)
 {
+    /// <summary>What <see cref="CreateAsync"/> did.</summary>
     public enum Outcome { Created, Exists }
 
+    /// <summary>Creates <paramref name="tenant"/> unless a tenant with its id already exists.</summary>
+    /// <serves>Called once per new tenant; the change notification makes every module run its <see cref="ITenantInitializer"/> for it.</serves>
+    /// <note>Two concurrent calls for the same id are safe: the store insert decides, and the loser gets <see cref="Outcome.Exists"/>.</note>
+    /// <param name="tenant">The tenant to create, with its database server and name already chosen.</param>
+    /// <param name="ct">Cancels the database and store work.</param>
+    /// <returns><see cref="Outcome.Created"/>, or <see cref="Outcome.Exists"/> when the id was taken.</returns>
     public async Task<Outcome> CreateAsync(TenantInfo tenant, CancellationToken ct)
     {
         if (directory.Find(tenant.Id) is not null) return Outcome.Exists;

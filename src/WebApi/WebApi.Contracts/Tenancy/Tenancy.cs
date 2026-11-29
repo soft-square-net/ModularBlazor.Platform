@@ -74,12 +74,20 @@ public interface ITenantScopeInitializer
 /// The platform's tenants, as every replica sees them: read from the tenant store, cached in memory and refreshed when
 /// any replica reports a change (broker topic "tenants.changed").
 /// </summary>
+/// <serves>Tenant resolution on every request, tenant scopes (<see cref="TenantScopeExtensions"/>), jobs that loop over all tenants and the tenant admin endpoints.</serves>
+/// <note>Reads are served from memory and never hit the database; after writing to the tenant store call <see cref="NotifyChangedAsync"/>, or other replicas keep the old data.</note>
 public interface ITenantDirectory
 {
+    /// <summary>Every tenant this deployment knows, active or suspended.</summary>
+    /// <note>Check <see cref="TenantInfo.IsActive"/> before doing work for a tenant.</note>
     IReadOnlyCollection<TenantInfo> All { get; }
 
+    /// <summary>The tenant with this id, or null when the deployment does not know it.</summary>
+    /// <note>A null result on a request that names a tenant means a foreign tenant (see <see cref="ITenantContext.ForeignTenantId"/>).</note>
     TenantInfo? Find(string id);
 
+    /// <summary>The tenant that owns this host name (one of its <see cref="TenantInfo.Hosts"/>), or null.</summary>
+    /// <serves>Host-based tenant resolution: a request sent to one of a tenant's host names.</serves>
     TenantInfo? FindByHost(string host);
 
     /// <summary>Reloads this replica and tells every other one to do the same. Call after writing to the tenant store.</summary>
