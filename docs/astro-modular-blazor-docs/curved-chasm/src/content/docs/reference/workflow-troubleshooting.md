@@ -14,7 +14,11 @@ Why things behave this way is in [Workflow problems and decisions](/backend/work
 | --- | --- | --- |
 | A project stays **Approved** and no workflow runs | Elsa could not handle the approval event, often because its addresses or secret were missing. The event is retried five times and then dead-lettered | Fix the setup (see **Setup errors** on the Host modules page), restart the pool, then use **Ask for the workflow again** on the project (NewsRoom #9) |
 | **Ask for the workflow again** answers 409 | No binding applies, the project has no draft, or it is not Approved | Add or fix the binding for the post kind and unit; check the project's state |
-| NewsRoom does not offer or start `newsroom-run-post` | Step 4b is not merged | For trials only, use the [test start](/backend/workflow-settings/#test-start) |
+| A moderator is offered no workflow | No entry is listed for the post kind and press, or converted entries still **Need a check** | Add or check entries in [Post workflows](/backend/workflow-settings/#which-workflow-a-post-runs), then choose the workflow on the project |
+| A project runs `newsroom-run-post` but stays **Approved**; no workflow has reported | Content's `commandsOnly` is off, so the first step keeps retrying | Do not list run workflows in a real tenant yet. In a test system, turn the switch on; the next retry goes on |
+| The start is refused and the page gives no reason | The version is unpublished or unknown, or the definition belongs to another press. Only Elsa's log says which | Fix the entry. The failed event is retried and then dead-lettered |
+| Approving answers 503 and nothing is approved | Content did not answer the processing-time request | Install a Content that serves it, and give the moderator a Content permission on posts or reviews |
+| A unit manager gets 404 on Post workflows | A unit grant no longer manages post workflows | Use a grant for the press or the whole tenant |
 | Test start answers 404 | `Elsa:Newsroom:TestStart` is off | Turn it on in a test system |
 | Test start answers 409 | The reason is in the answer: the project already has a workflow, is not approved, is over or is about another post, or the workflow is not allowed for the press | Fix what it names |
 | A start is refused: the workflow "belongs to press …" | A press's workflow runs only for its own press's posts | Choose a `system` workflow or one of the post's press |

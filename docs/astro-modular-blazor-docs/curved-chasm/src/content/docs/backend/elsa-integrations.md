@@ -8,12 +8,12 @@ sidebar:
 :::note[State on 2026-11-29: steps 2, 3 and 4a are merged and switched off]
 The user approved the plan and steps 2 to 5 on **2026-11-29**.
 
-- **Merged:** step 2 (Ask user, the decision dialog, the run timeline, Studio hosting), Studio in Arabic, step 3
+- **Merged:** step 4b (NewsRoom chooses each post's workflow), step 2 (Ask user, the decision dialog, the run timeline, Studio hosting), Studio in Arabic, step 3
   (Content's commands, locks and processing times) and step 4a (per-tenant engines, the press filter, guarded activities,
   default workflows).
 - **Off by default:** Content's per-tenant switch and Elsa's three new settings. 4a was not checked in a browser or
   against real modules.
-- **Open pull requests, not merged:** step 4b. **Not started:** step 4c and step 5.
+- **Not started:** step 4c and step 5.
 
 See [what changed](/backend/workflow-changes/), [problems and decisions](/backend/workflow-decisions/),
 [how to change these choices](/backend/workflow-settings/) and [troubleshooting](/reference/workflow-troubleshooting/).
@@ -198,7 +198,7 @@ The newsroom moves to the same contract last.
 | Studio language | Arabic and right to left | Merged |
 | 3 | Content: commands, the run ID on the post, locks, processing times | Merged, switch off |
 | 4a | Per-tenant engines, press filter, guarded activities, default workflows | Merged, settings off |
-| 4b | NewsRoom: choosing the workflow at approval, end times, deadlines | Pull requests open, not merged |
+| 4b | NewsRoom: choosing the workflow at approval, end times, deadlines | Merged |
 | 4c | The ContentDesigner Workflow panel | Not started |
 | 5 | Other modules provide steps, events and actions | Not started; design first |
 

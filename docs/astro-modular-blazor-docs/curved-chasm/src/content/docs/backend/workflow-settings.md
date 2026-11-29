@@ -36,9 +36,11 @@ Content's `commandsOnly` is neither: it is stored per tenant and has [its own ro
 
 Nothing here has been run end to end. Before switching on:
 
-1. NewsRoom must choose and start the run workflows (step 4b; its pull requests are open).
+1. Install step 4b (merged) in the order Content, Module.Elsa, NewsRoom, after the drain in NewsRoom's README. Check the
+   converted entries before approvals resume. **Do not list a run workflow in a real tenant yet:** it waits while
+   `commandsOnly` is off.
 2. Check 4a in a browser in English and Arabic, against real Content, NewsRoom and Shifts.
-3. Install **Content before Elsa**.
+3. Finish and install step 4c.
 4. Give the engine its grants (the module's `src/README.md`), including `content.unit.assign` and `dynamicfields.read`.
 5. Rehearse the drain if you will use per-tenant engines.
 6. Turn on Content's `commandsOnly` **last**, tenant by tenant, and only when all of step 4 is installed.
@@ -114,7 +116,7 @@ setting that brings them back: it is a code change, and it reverses a default.
 | On | `POST /api/elsa/newsroom/test-start` starts a post run by hand; it needs `workflow.design` for the whole tenant |
 | Off | The route answers 404 |
 
-Do not leave it on in production. It stands in until step 4b is installed.
+Do not leave it on in production. It was meant for trials before NewsRoom could start run workflows (step 4b).
 
 ## Elsa settings
 
@@ -174,6 +176,23 @@ Studio is not in the solution or the module bundle. A deployment publishes it it
 ```powershell
 dotnet publish studio/ElsaStudio.Host -c Release -o <folder>
 ```
+
+## Which workflow a post runs
+
+Since step 4b this is data in NewsRoom, not configuration. Open **Post workflows** (`/newsroom/admin/workflows`) or use
+`/api/newsroom/post-workflows`.
+
+| Who | May |
+| --- | --- |
+| `newsroom.manage` for the whole tenant | Everything, including the entries and default for every press |
+| `newsroom.manage` on `press:{id}` | Add, change and remove that press's entries and default; read the system's |
+| `newsroom.manage` on a unit only | Nothing here |
+
+- Give the exact **published** version. NewsRoom does not check it: Elsa checks at the start and refuses an unpublished
+  version or another press's definition, and the project stays **Approved**.
+- A change to the list does not change projects already approved. To change a running project's workflow, kill it with a
+  reason and propose the story again.
+- After the upgrade, each converted entry is marked **Needs a check** and cannot be chosen until it is checked and saved.
 
 ## Choices you change in a workflow
 
