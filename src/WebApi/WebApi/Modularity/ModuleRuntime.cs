@@ -266,7 +266,9 @@ internal sealed partial class ModuleRuntime
             {
                 ReloadRecords();
                 record = Get(id);
-                record.Settings = new Dictionary<string, string?>(settings);
+                record.Settings = ElsaHostSettings.Applies(record.Id)
+                    ? ElsaHostSettings.Accept(settings, _hostRoot.GetRequiredService<IConfiguration>()) // may refuse (400)
+                    : new Dictionary<string, string?>(settings);
                 _store.Save(_records.Values);
             }
         }
@@ -274,7 +276,7 @@ internal sealed partial class ModuleRuntime
 
         var result = await ApplyAndPublishAsync(record.Id, "configured", ct);
         if (result.Errors.TryGetValue(record.Id, out var error)) throw error;
-        return record;
+        return (await StatusAsync(record.Id, ct)).Module; // with the setup problems as they are after the change
     }
 
     /// <summary>
@@ -510,9 +512,39 @@ internal sealed partial class ModuleRuntime
                     result.Errors[record.Id] = e;
                 }
             }
+            await ReportSetupAsync(ct);
             return result;
         }
         finally { _gate.Release(); }
+    }
+
+    /// <summary>
+    /// Writes what is wrong with this pool's configuration of a module into the shared catalog, and removes it once it is
+    /// right or the pool no longer runs the module. In the catalog, because the admin API is often answered by a pool
+    /// that does not run the module and cannot see that pool's configuration. Caller holds <see cref="_gate"/>.
+    /// </summary>
+    private async Task ReportSetupAsync(CancellationToken ct)
+    {
+        if (!_records.TryGetValue(ElsaHostSettings.ModuleId, out var seen) || SetupChange(seen) is null) return;
+
+        using (await _store.LockAsync(ct))
+        {
+            ReloadRecords();
+            if (!_records.TryGetValue(ElsaHostSettings.ModuleId, out var record) || SetupChange(record) is not { } problems) return;
+            record.SetupProblems = [.. record.SetupProblems.Where(p => p.Pool != _options.Pool), .. problems];
+            _store.Save(_records.Values);
+            foreach (var problem in problems)
+                _log.LogError("Module {Id} is not set up in pool {Pool}: {Problem}", record.Id, _options.Pool, problem.Message);
+        }
+    }
+
+    /// <summary>This pool's problems with the module as they are now, or null when the catalog already says so.</summary>
+    private List<ModuleSetupProblem>? SetupChange(ModuleRecord record)
+    {
+        var now = record.DesiredState == ModuleState.Active && _options.IsEnabled(record.Id)
+            ? ElsaHostSettings.Problems(_options.Pool, record.Settings, _hostRoot.GetRequiredService<IConfiguration>())
+            : [];
+        return record.SetupProblems.Where(p => p.Pool == _options.Pool).SequenceEqual(now) ? null : now;
     }
 
     private async Task<ModuleRecord> SetDesiredStateAsync(string id, ModuleState state, CancellationToken ct, bool deferred = false)
@@ -789,16 +821,9 @@ internal sealed partial class ModuleRuntime
             if (overrides.Count > 0)
                 _log.LogInformation("Module {Id}: host configuration overrides {Keys}", record.Id, string.Join(", ", overrides.Select(p => p.Key)));
 
-            if (record.Id.Equals("elsa", StringComparison.OrdinalIgnoreCase))
-            {
-                // Elsa is the only module allowed these runtime secrets. They are injected from the host's secret
-                // provider into this module's private configuration and never copied into modules.json.
-                moduleSettings["ConnectionStrings:elsa"] = hostConfiguration.GetConnectionString("elsa");
-                moduleSettings["Identity:ElsaClient:ClientId"] = hostConfiguration["Identity:ElsaClient:ClientId"];
-                moduleSettings["Identity:ElsaClient:ClientSecret"] = hostConfiguration["Identity:ElsaClient:ClientSecret"];
-                moduleSettings["Elsa:IdentityAuthority"] = hostConfiguration["Elsa:IdentityAuthority"];
-                moduleSettings["Elsa:PlatformApiBaseUrl"] = hostConfiguration["Elsa:PlatformApiBaseUrl"];
-            }
+            // Elsa is the only module allowed these runtime secrets and addresses. They are injected from the host's
+            // configuration into this module's private configuration and never copied into modules.json.
+            if (ElsaHostSettings.Applies(record.Id)) ElsaHostSettings.Inject(moduleSettings, hostConfiguration);
             var settings = new ConfigurationBuilder().AddInMemoryCollection(moduleSettings).Build();
             module.ConfigureServices(services, settings);
             if (module is IModulePipeline) ModulePipelines.AddPipelineServices(services, _hostRoot, _log);

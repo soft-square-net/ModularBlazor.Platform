@@ -159,7 +159,43 @@ The playground is not in the solution, and CI does not run it.
 
 ### Secrets and settings
 
-The module needs values that must not be stored in the module catalog, so the runtime injects them from the host's configuration into this module's private settings: `ConnectionStrings:elsa`, `Identity:ElsaClient:ClientId`, `Identity:ElsaClient:ClientSecret`, `Elsa:IdentityAuthority` and `Elsa:PlatformApiBaseUrl`. In the Hybird lab the client secret is the Aspire parameter `elsa-client-secret`; set it once with user-secrets:
+The module needs values that only the host decides. The runtime injects them from the host's own configuration into this
+module's private settings, over anything in the module catalog:
+
+| Key (environment variable) | What it is | Required |
+| --- | --- | --- |
+| `ConnectionStrings:elsa` (`ConnectionStrings__elsa`) | Elsa's database | yes |
+| `Identity:ElsaClient:ClientId` (`Identity__ElsaClient__ClientId`) | The workflows' OAuth client | no: `elsa-workflows` |
+| `Identity:ElsaClient:ClientSecret` (`Identity__ElsaClient__ClientSecret`) | Its secret, the same as the identity service's | yes |
+| `Elsa:IdentityAuthority` (`Elsa__IdentityAuthority`) | The identity service's address. The module sends the client secret here for a token | yes |
+| `Elsa:PlatformApiBaseUrl` (`Elsa__PlatformApiBaseUrl`) | The gateway's address. The module sends its token here | yes |
+
+Set them on **every host that runs `elsa`** (the workflow pool, or the one host of an all-in-one deployment), as
+environment variables or in that host's configuration, then restart it. The two addresses must be absolute `http` or
+`https` addresses. The Hybird AppHost sets all of them on the `workflow` pool, in the lab and in what `aspire publish`
+generates: there the two addresses are the identity service's issuer and the gateway's URL.
+
+**They are not module settings.** The addresses are host-controlled because the secret and the token go to them: an
+address that could be edited through the module settings API could send either one somewhere else.
+
+- `PUT /api/admin/modules/elsa/settings` never stores these keys. A blank one is left out, and so is an address equal to
+  the one the answering host has, so a script that repeats the host's addresses keeps working. Anything else answers
+  `400`, names the host key to set, and changes nothing. The two secrets (the client secret and the connection string)
+  and the client id are refused without being compared. A pool without the two addresses, such as a core pool that does
+  not run `elsa`, refuses any address.
+- A line saved before this check stays in the catalog and is not used. Remove it: until you do, a save that still has
+  it with a value other than the host's is refused.
+
+**Setup errors.** A pool that runs `elsa` writes what is wrong with its configuration into the module catalog: a required
+key that is missing, an address that is not absolute `http` or `https`, or a saved setting that is not used. The **Host
+modules** page shows them under **Setup errors** whichever pool answers, including the core pool, and the module's row
+says *setup error*. The API has them in `setupProblems` of the module record, and the pool logs them as errors. No value
+is shown. Activation still succeeds, because Elsa's own API works without these addresses; the newsroom workflows do
+not. The report goes away once a restarted host is set up, or the module is deactivated. NewsRoom's own **setup error**
+is only about a missing workflow binding, and does not show this. A project approved while Elsa was not set up may not
+start after the fix: check it, and if it did not start, remove its post kind's binding and add it again.
+
+In the Hybird lab the client secret is the Aspire parameter `elsa-client-secret`; set it once with user-secrets:
 
 ```bash
 dotnet user-secrets set "Parameters:elsa-client-secret" "<dev-secret>" --project src/Aspire/Hybird
@@ -175,7 +211,7 @@ dotnet user-secrets set "Parameters:elsa-client-secret" "<dev-secret>" --project
 | No Elsa Studio pane | No Elsa Studio app is hosted; the studio has NewsRoom's **Workflow status** pane, which shows the binding, not a run's progress | Host Elsa Studio, or add a progress view |
 | Not run live | Two pool replicas, a second tenant with NewsRoom, a workflow waiting on its own schedule, posts scheduled before the upgrade | Add them to `check-newsroom.ps1` |
 | The secret injection is hard-coded for the module id `elsa` in `ModuleRuntime` | Any other module that needs a host secret needs a host change, and any package that claims the id `elsa` receives these secrets | A manifest-declared list of required host keys, allowlisted per module id by the operator |
-| `Elsa:PlatformApiBaseUrl` is `http://localhost:5080` in the AppHost | Breaks outside the lab | Use the gateway's service-discovery reference |
+| Without `Elsa:PlatformApiBaseUrl` the module calls `http://localhost:5080` | On a host without the key, the workflows' token goes to whatever listens on that port | Module.Elsa: send nothing when the key is missing |
 | Typed `HttpClient` held by a singleton hosted service | `HttpClient` handlers are never rotated, so DNS changes are missed | Use `IHttpClientFactory.CreateClient` per cycle |
 
 Relevant code: `src/WebApi.Modules.Elsa.Infrastructure/ElsaModule.cs` and the module's `src/README.md` (activities, grants, upgrading) in `ModularBlazor.Module.Elsa`; `src/WebApi/WebApi/Modularity/ModuleRuntime.cs` (secret injection) and `src/Aspire/Hybird/AppHost.cs` (workflow pool) in `ModularBlazor.Platform`.

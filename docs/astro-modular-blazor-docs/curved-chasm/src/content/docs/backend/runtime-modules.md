@@ -335,7 +335,8 @@ Settings are stored in plain text in the catalog: never put secrets there. A mod
 the host configuration. The one exception today is hard-coded: the runtime copies Elsa's connection string, client
 credentials and URLs from the host configuration into the module with id `elsa` (see
 [Elsa: secrets and settings](/modules/elsa/#secrets-and-settings)). A general, operator-allowlisted mechanism for host
-secrets is still to be designed.
+secrets is still to be designed. Those keys are host-only: the settings API never stores them, and a pool that runs `elsa`
+without them shows a setup error on the Host modules page.
 
 **Host overrides.** `Modules:Settings:{id}:{key}` in an instance's configuration replaces setting `{key}` of module
 `{id}` when that instance loads the module, over the catalog's value. Use it for values that differ per deployment,

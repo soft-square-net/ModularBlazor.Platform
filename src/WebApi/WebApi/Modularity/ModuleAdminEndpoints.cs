@@ -56,8 +56,9 @@ public sealed class ModuleAdminEndpoints : ICarterModule
 
         modules.MapPut("/{id}/settings", (string id, Dictionary<string, string?> settings, ModuleRuntime runtime, CancellationToken ct) =>
                 runtime.UpdateSettingsAsync(id, settings, ct))
+            .ProducesProblem(StatusCodes.Status400BadRequest)
             .WithName("Modules_UpdateSettings")
-            .WithSummary("Replace the module's settings; applied on its next load.");
+            .WithSummary("Replace the module's settings; applied on its next load. 400 for a setting only the host's configuration may set (module elsa).");
 
         modules.MapDelete("/{id}", (string id, ModuleRuntime runtime, CancellationToken ct, bool deferred = false) => runtime.UninstallAsync(id, deferred, ct))
             .WithName("Modules_Uninstall")

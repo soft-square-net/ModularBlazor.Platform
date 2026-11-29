@@ -56,6 +56,22 @@ public sealed class ModuleRecord
 
     /// <summary>Integration event patterns the manifest subscribes to; the pool's queue is bound to them.</summary>
     public List<string> Subscriptions { get; init; } = [];
+
+    /// <summary>
+    /// What the pools that run the module found wrong with their configuration of it (module <c>elsa</c>: its host-only
+    /// keys). Written by those pools, so every pool's admin API shows it; empty when there is nothing to fix.
+    /// </summary>
+    public List<ModuleSetupProblem> SetupProblems { get; set; } = [];
+}
+
+/// <summary>One thing an operator must fix before the module works in <paramref name="Pool"/>. Never holds a value.</summary>
+/// <param name="Key">The configuration key, as in <c>Elsa:IdentityAuthority</c>.</param>
+/// <param name="Code"><see cref="Missing"/>, <see cref="Invalid"/> or <see cref="IgnoredSetting"/>, for a client's own wording.</param>
+public sealed record ModuleSetupProblem(string Pool, string Key, string Code, string Message)
+{
+    public const string Missing = "host-key-missing";
+    public const string Invalid = "host-key-invalid";
+    public const string IgnoredSetting = "setting-ignored";
 }
 
 /// <summary>A module as seen by the replica that answered.</summary>

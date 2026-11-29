@@ -286,6 +286,10 @@ As someone with `newsroom.manage` (on **NewsRoom → Admin**):
 
 ## Step 13. The service accounts
 
+First, give every host that runs `elsa` its [host keys](/modules/elsa/#secrets-and-settings), among them
+`Elsa__IdentityAuthority`, `Elsa__PlatformApiBaseUrl` and `Identity__ElsaClient__ClientSecret`. They are not module
+settings. If one is missing, **Host modules** shows it under **Setup errors**, and the newsroom workflows do not work.
+
 The workflow runs as the service client `elsa-workflows`. Grant it, **tenant-wide, in each tenant**:
 
 | Permission | Why |

@@ -75,6 +75,26 @@
       <p class="mud-typography mud-typography-body2 blz-error" role="alert">@_error</p>
     }
 
+    @if (SetupProblems.Count > 0)
+    {
+      <section class="mud-paper mud-elevation-1 blz-card" role="alert">
+        <h2 class="mud-typography mud-typography-h6 blz-error">@L["Setup errors"]</h2>
+        <ul>
+          @foreach (var (module, problem) in SetupProblems)
+          {
+            <li class="mud-typography mud-typography-body2">
+              @L["Module"] <strong><bdi dir="ltr">@module</bdi></strong> · @L["Pool"] <bdi dir="ltr">@problem.Pool</bdi> ·
+              <bdi dir="ltr"><code>@problem.Key</code></bdi>: @Explain(problem)
+              @if (problem.Code != SettingIgnored)
+              {
+                @(" ")<span>@L["Environment variable:"] <bdi dir="ltr"><code>@problem.Key.Replace(":", "__")</code></bdi></span>
+              }
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
     <section class="mud-paper mud-elevation-1 blz-card">
       <h2 class="mud-typography mud-typography-h6">@L["Install a module"]</h2>
       <p class="mud-typography mud-typography-body2 blz-muted">
@@ -103,6 +123,12 @@
         <p class="mud-typography mud-typography-body2 blz-muted">
           @((MarkupString)L["One <code>key=value</code> per line. They become configuration section <code>Modules:&lt;name&gt;</code> the next time the module is activated."].Value)
         </p>
+        @if (_settingsFor == "elsa")
+        {
+          <p class="mud-typography mud-typography-body2 blz-muted">
+            @L["Elsa's two addresses, its database connection and its OAuth client are set only in the host's configuration, not here."]
+          </p>
+        }
         <div class="mud-input-control">
           <div class="mud-input-wrapper">
             <textarea class="mud-input-slot blz-settings" rows="6" @bind="_settingsText"></textarea>
@@ -199,7 +225,27 @@
       s.RestartRequired == true ? L["restart required"].Value : null,
       s.Module.HotUnload == false ? L["no hot unload"].Value : null,
       s.HostedServices?.Any(h => h.Error is not null) == true ? L["hosted service error"].Value : null,
+      s.Module.SetupProblems?.Count > 0 ? L["setup error"].Value : null,
     }.Where(n => n is not null)),
+  };
+
+  // The codes of the WebApi's ModuleSetupProblem.
+  private const string HostKeyMissing = "host-key-missing";
+  private const string HostKeyInvalid = "host-key-invalid";
+  private const string SettingIgnored = "setting-ignored";
+
+  /// <summary>
+  /// From the shared module catalog, so they show whichever pool answers, including one that does not run the module.
+  /// </summary>
+  private IReadOnlyList<(string Module, ModuleSetupProblem Problem)> SetupProblems =>
+      _modules.SelectMany(m => (m.Module.SetupProblems ?? []).Select(p => (m.Module.Id, p))).ToList();
+
+  private string Explain(ModuleSetupProblem problem) => problem.Code switch
+  {
+    HostKeyMissing => L["The host does not set this key. Set it on every host of this pool and restart them; a module setting cannot replace it."],
+    HostKeyInvalid => L["The host's value is not an absolute http or https address. Correct it on every host of this pool and restart them."],
+    SettingIgnored => L["The saved module setting is not used, because only the host's configuration sets it. Remove it from the module's settings."],
+    _ => problem.Message,
   };
 
   private void FileChosen(InputFileChangeEventArgs e) => _file = e.File;
@@ -227,7 +273,10 @@
         await RunAsync(async () =>
         {
           var status = await Modules.ActivateAsync(id);
-          await MudTail.ToastAsync(status.Loaded ? L["{0} activated, {1} route(s).", id, status.Routes.Count] : L["{0} activated.", id], "success");
+          if (status.Module.SetupProblems?.Count > 0)
+            await MudTail.ToastAsync(L["{0} activated, but it is not set up. See the setup errors on this page.", id], "warning");
+          else
+            await MudTail.ToastAsync(status.Loaded ? L["{0} activated, {1} route(s).", id, status.Routes.Count] : L["{0} activated.", id], "success");
         }, refresh: true);
         break;
 
@@ -309,7 +358,12 @@
       _busy = false;
     }
 
-    if (refresh) await RefreshAsync();
+    if (refresh)
+    {
+      var failure = _error;
+      await RefreshAsync();
+      _error ??= failure; // the refresh must not take the action's error off the page
+    }
     StateHasChanged();
   }
 
