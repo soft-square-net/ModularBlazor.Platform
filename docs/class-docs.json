@@ -1,0 +1,24 @@
+{
+  // Settings for tools/ClassDocs ("App Classes Structure" in the Astro docs). Paths are relative to the Platform repo root.
+  "docsRoot": "docs/astro-modular-blazor-docs/curved-chasm",
+  "contentDir": "src/content/docs/classes",
+  "sidebarFile": "src/class-docs-sidebar.json",
+  "indexDir": "tools/ClassDocs/index",
+  "urlBase": "classes",
+  "repos": [
+    {
+      "name": "Platform",
+      "slug": "platform",
+      "root": ".",
+      "github": "https://github.com/soft-square-net/ModularBlazor.Platform",
+      "branch": "main",
+      // Pilot: the WebApi projects and their tests. More projects and the Module.* repositories follow.
+      "include": [
+        "src/WebApi/**/*.csproj",
+        "tests/WebApi.Tests/*.csproj",
+        "tests/WebApi.IntegrationTests/*.csproj"
+      ],
+      "exclude": []
+    }
+  ]
+}
