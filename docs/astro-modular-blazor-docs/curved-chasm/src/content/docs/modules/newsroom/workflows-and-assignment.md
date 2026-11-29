@@ -8,6 +8,9 @@ sidebar:
 :::note[Status: built]
 NewsRoom's bindings, routing rules, workload read model and live boards are merged (N3, PR #3), and so are the Elsa
 activities and default workflows (E1, E2, E3). `Elsa:Newsroom:ProjectWorkflow` no longer exists: bindings decide.
+
+This page describes what is built. The approved design that replaces bindings with workflows chosen at approval is
+[Content-type workflows](/modules/newsroom/content-type-workflows/) (planned, not shipped).
 :::
 
 ## Workflow bindings

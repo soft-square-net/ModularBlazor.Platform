@@ -11,6 +11,13 @@ The Elsa runtime module (repository `ModularBlazor.Module.Elsa`, module `elsa`) 
 **Merged:** the whole of wave 5. Step 5-0 (playground and checks; PR #6), **E1** (workflows started from integration events; PR #7), **E2** (the default workflows `newsroom-post` and `newsroom-content`, handover and a dry run; PR #8), **E3** (the cutover: the old poller is gone; PR #9), and **`newsroom-post` version 2**, which leaves publishing to the desk (PR #10). See [Wave 5](#wave-5-plan).
 :::
 
+:::caution[Next: approved design]
+The user approved a new design on 2026-11-29: Elsa Studio as the designer, Elsa in each tenant's database, decision
+tasks, scopes and locks. Step 1, the trial, is running; steps 2 to 5 await approval. It is not shipped. See
+[Elsa Integrations](/backend/elsa-integrations/) for the rules every module follows, and
+[Content-type workflows](/modules/newsroom/content-type-workflows/) for the newsroom.
+:::
+
 ## Recommendation
 
 Run Elsa in a **dedicated `workflow` pool**: separate WebApi processes that load only the trusted Elsa runtime module. Set `HotUnload = false`; upgrade by rolling the pool. This is the selected strategy. Treat Elsa as a workflow engine and timer coordinator, not as the owner of newsroom business data or authorization.
