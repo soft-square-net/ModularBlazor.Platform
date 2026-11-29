@@ -38,6 +38,22 @@ A post kind with no binding anywhere up the path is a **setup error**: `setupErr
 | `GET /bindings/resolve?kindType=&kind=&unitId=` | `newsroom.workflow` or `newsroom.manage` | What applies on a unit; 409 when nothing |
 | `GET /projects/{id}/workflow` | whoever may see the project | Its main workflow; 409 when nothing |
 
+### Ask for the workflow again
+
+The approval event that starts a workflow is published once. If Elsa could not handle it (for example, its setup was
+incomplete), the project stays **Approved** with no workflow. Fix the setup, then use **Ask for the workflow again** on
+the project, or `POST /api/newsroom/projects/{id}/workflow/ask` (no body).
+
+| Answer | When |
+| --- | --- |
+| 200, the project | NewsRoom published `newsroom.project-binding-available.v1` again |
+| 401 / 403 | Not signed in / no `newsroom.manage` on the unit of the binding that applies |
+| 404 | The caller may not see the project |
+| 409 | No binding applies, the project has no draft, or it is not Approved |
+
+From reading Elsa's code, a second ask starts no second workflow. See
+[Workflow troubleshooting](/reference/workflow-troubleshooting/#starting-workflows).
+
 ## Routing rules
 
 A **RoutingRule** says which unit produces a content kind (`*` for any kind), for example "videos go to the unit

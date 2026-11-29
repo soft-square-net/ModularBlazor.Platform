@@ -5,17 +5,19 @@ sidebar:
   order: 21
 ---
 
-:::caution[Approved design, not shipped]
-The user approved this design on **2026-11-29**. Nothing on this page is current behaviour unless it says **Today**.
+:::note[State on 2026-11-29: steps 2, 3 and 4a are merged and switched off]
+The user approved the plan and steps 2 to 5 on **2026-11-29**.
 
-- **Step 1, the trial, is running now.** It tries per-tenant Elsa storage, Elsa Studio in a Studio tab, the scope filter
-  and a read-only run viewer. Its pull requests are drafts that will not be merged.
-- **Step 2 is built and not released yet:** Ask user, the decision dialog, the permissions per task and per run, and
-  Studio hosting. It needs the platform release after `1.0.0-preview.10` and a Module.Elsa built on it.
-- **Steps 3 to 5 are not built.**
+- **Merged:** step 2 (Ask user, the decision dialog, the run timeline, Studio hosting), Studio in Arabic, step 3
+  (Content's commands, locks and processing times) and step 4a (per-tenant engines, the press filter, guarded activities,
+  default workflows).
+- **Off by default:** Content's per-tenant switch and Elsa's three new settings. 4a was not checked in a browser or
+  against real modules.
+- **Open pull requests, not merged:** step 4b. **Not started:** step 4c and step 5.
 
-Where today's code differs, the page says what it does today. The current module is described on the
-[Elsa module page](/modules/elsa/).
+See [what changed](/backend/workflow-changes/), [problems and decisions](/backend/workflow-decisions/),
+[how to change these choices](/backend/workflow-settings/) and [troubleshooting](/reference/workflow-troubleshooting/).
+Where behaviour differs with the switches off, the page says so under **Today**.
 :::
 
 Elsa is the platform's **workflow engine for every business module**, not only the newsroom. The same rules will apply
@@ -48,19 +50,21 @@ flowchart LR
 - **If Elsa is down, state does not change.** The only exception: people who may take a published item down by hand
   today can still do so.
 
-**Today:** the module decides. Content validates every transition itself, and Elsa's activities call the same Content
-endpoints a person would call. See [Elsa](/modules/elsa/).
+**Today:** while Content's `commandsOnly` switch is off (the default), the module decides: Content validates every
+transition itself, and the workflows written in code call the same Content endpoints a person would call. With the switch
+on, a post whose run is **live** changes state only through the run's commands. When the run is over, the manual rules
+apply again. See [Elsa](/modules/elsa/).
 
 ## Elsa Studio is the designer
 
 - Workflows are designed in **Elsa Studio**, not in an editor of our own. Studio opens as a **document tab in the
   Studio**, with the platform's sign-in (no second password) and the tab's tenant.
 - Who sees which definitions in Studio is set by [scopes](/backend/workflow-scopes/).
-- **Today:** Elsa's API is hosted at `/api/elsa`, and no Studio app is hosted.
-- **Step 2:** Module.Elsa has a Studio app (`studio/ElsaStudio.Host`) that a deployment publishes itself. The Aspire app
-  host serves it through the gateway under `/studio/elsa/` when `Studio:Elsa:Address` is set. Only then does the
-  identity service register Studio's two sign-in clients. Opening it as a Studio tab is not built yet, and neither are
-  Studio's Arabic labels and right-to-left layout, which are separate work.
+- **Built (steps 2 and Studio language):** Module.Elsa has a Studio app (`studio/ElsaStudio.Host`) that a deployment
+  publishes itself. The Aspire app host serves it through the gateway under `/studio/elsa/` when `Studio:Elsa:Address`
+  is set. Only then does the identity service register Studio's sign-in clients. It has Arabic and right to left
+  (add `culture=ar` to the address); some texts stay English.
+- **Not built:** opening it as a Studio document tab, which only the trial did.
 
 ## Where workflows live
 
@@ -75,8 +79,10 @@ endpoints a person would call. See [Elsa](/modules/elsa/).
 - **Moving to per-tenant storage drains first.** New approvals stop, and the running workflows finish or are killed
   before the upgrade. Only if a live deployment cannot drain does the old central store run beside the new ones until it
   is empty.
-- **Today:** one database for all tenants (`ConnectionStrings:elsa`, schema `elsa`). Definition ids are unique across
-  tenants, so creating one with an id that another tenant uses fails. The default workflows are registered in code.
+- **Built in 4a:** one engine per tenant behind `Elsa:PerTenantDatabases` (off by default). The two run workflows,
+  `newsroom-run-post` and `newsroom-run-content`, ship as files. The older workflows written in code stay registered.
+- **Today:** with the setting off, one database serves all tenants (`ConnectionStrings:elsa`), and definition IDs are
+  unique across tenants, so creating one with an ID another tenant uses fails.
 
 ## Decision tasks (Ask user)
 
@@ -119,8 +125,9 @@ The details for module authors are in [Decision tasks](/backend/decision-tasks/)
   may approve or publish.
 - **The shared service account cannot widen anyone's rights.** Commands with no person behind them are limited to a
   short list: filing, assigning and reporting progress.
-- **Custom workflows may not call outside web addresses.** The web request activities are removed, and definitions that
-  use them are refused. This is the default; the question is still open (see [Open questions](#open-questions)).
+- **Custom workflows may not call outside web addresses.** This is a default (O2). It is enforced **while the press
+  filter is on**: the web request activities are not registered, and definitions that use them are refused. With the
+  filter off they are available.
 
 ## Deadlines
 
@@ -155,7 +162,7 @@ There are two views, for two kinds of people:
 **The timeline is checked per run:** the person must be able to see the record, and the run must belong to that record,
 both as the record's own module says. See [Decision tasks](/backend/decision-tasks/#showing-a-run-to-people-who-may-see-its-record).
 
-Showing either view inside a module's pages comes with step 4. Content's side of the check comes with step 3.
+Content serves its side of the check since step 3. Showing either view inside a module's pages is step 4c.
 
 ## Other modules (step 5)
 
@@ -172,32 +179,32 @@ The newsroom moves to the same contract last.
 
 ## Permissions
 
-| Permission | Today | Planned |
+| Permission | With the press filter off (default) | With the filter on |
 | --- | --- | --- |
-| `workflow.view` | Any `GET` or `HEAD` on Elsa's API | Also narrowed by [scope](/backend/workflow-scopes/): you see only your scope's definitions |
-| `workflow.design` | Any other method that is not a run call: create, change and publish definitions, and the dry run | Narrowed by scope; system defaults are read-only to scope admins; relabelling is refused |
-| `workflow.run` | `workflow-instances`, `events`, `bookmarks`, `resume`, `tasks`, `execute` and `dispatch` | Stays the permission for the general run APIs, but answering a decision task no longer uses it |
-| Per-task answer | | New: the assignee, or the role holder on a running shift of the unit |
-| Per-run view | | New: may see the record, and the run belongs to it |
+| `workflow.view` | Any `GET` or `HEAD` on Elsa's API, whole tenant only | Whole tenant: also reads runs. A press: its definitions, the shipped `system` ones (see [scopes](/backend/workflow-scopes/)) and its runs |
+| `workflow.design` | Any other method that is not a run call, whole tenant only | A press creates, changes, publishes and deletes its own definitions |
+| `workflow.run` | `workflow-instances`, `events`, `bookmarks`, `resume`, `tasks`, `execute` and `dispatch`, whole tenant only | Whole tenant: also reads activity executions. A press starts its definitions and reads its runs |
+| Per-task answer | The assignee, or the role holder on a running shift of the unit. No workflow permission | The same |
+| Per-run timeline | May see the record, and the run belongs to it | The same |
 
-[Workflow scopes and permissions](/backend/workflow-scopes/) explains the checks in front of Studio.
+[Workflow scopes and permissions](/backend/workflow-scopes/) explains the check in front of Elsa's API.
 
 ## The steps
 
 | Step | What | State |
 | --- | --- | --- |
-| 1 | Trial: Elsa in each tenant's database, Studio in a Studio tab, the scope filter, the read-only viewer in a ContentDesigner window | **Running** (draft PRs, not to be merged) |
-| 2 | Platform: the Ask user activity, the decision dialog, per-task and per-run permissions, Studio hosting | Built, not released |
-| 3 | Content: commands only, the run ID on the post, locks, processing times | Planned, awaits approval |
-| 4 | NewsRoom and Elsa: default workflows as files, the choice at approval, parallel section tasks, deadlines, the ContentDesigner Workflow panel | Planned, awaits approval |
-| 5 | Other modules provide steps, events and actions | Planned, design first |
+| 1 | Trial: Elsa in each tenant's database, Studio in a Studio tab, the scope filter, the read-only viewer | Done; draft pull requests, never to be merged |
+| 2 | Platform: Ask user, the decision dialog, per-task and per-run permissions, Studio hosting | Merged; Platform `1.0.0-preview.11` published |
+| Studio language | Arabic and right to left | Merged |
+| 3 | Content: commands, the run ID on the post, locks, processing times | Merged, switch off |
+| 4a | Per-tenant engines, press filter, guarded activities, default workflows | Merged, settings off |
+| 4b | NewsRoom: choosing the workflow at approval, end times, deadlines | Pull requests open, not merged |
+| 4c | The ContentDesigner Workflow panel | Not started |
+| 5 | Other modules provide steps, events and actions | Not started; design first |
 
-## Open questions
+## Choices and open items
 
-The user still has to decide these. The pages use the defaults until then.
-
-| Question | Default |
-| --- | --- |
-| May workflows call outside web addresses? | No: the web request activities are removed |
-| How long until an unused lock expires? | 30 minutes without activity, as a setting |
-| Newsroom-specific questions | See [Content-type workflows](/modules/newsroom/content-type-workflows/#open-questions) |
+The defaults for the plan's questions (no outside web requests, 30-minute locks, one task per content item, a visible
+**Processed** state) are in use. What is still undecided is listed in
+[Open items](/backend/workflow-decisions/#open-items), and the way to change each choice in
+[How to change these choices](/backend/workflow-settings/).

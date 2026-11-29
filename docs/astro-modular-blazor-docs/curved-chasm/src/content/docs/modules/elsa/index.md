@@ -11,11 +11,11 @@ The Elsa runtime module (repository `ModularBlazor.Module.Elsa`, module `elsa`) 
 **Merged:** the whole of wave 5. Step 5-0 (playground and checks; PR #6), **E1** (workflows started from integration events; PR #7), **E2** (the default workflows `newsroom-post` and `newsroom-content`, handover and a dry run; PR #8), **E3** (the cutover: the old poller is gone; PR #9), and **`newsroom-post` version 2**, which leaves publishing to the desk (PR #10). See [Wave 5](#wave-5-plan).
 :::
 
-:::caution[Next: approved design]
-The user approved a new design on 2026-11-29: Elsa Studio as the designer, Elsa in each tenant's database, decision
-tasks, scopes and locks. Step 1, the trial, is running; steps 2 to 5 await approval. It is not shipped. See
-[Elsa Integrations](/backend/elsa-integrations/) for the rules every module follows, and
-[Content-type workflows](/modules/newsroom/content-type-workflows/) for the newsroom.
+:::note[Content-type workflows: merged, switched off]
+Since 2026-11-29 the module also has Ask user, the run timeline, an Elsa Studio host with Arabic, one engine per tenant,
+the press filter, guarded run activities and two run workflows. See
+[Added for content-type workflows](#added-for-content-type-workflows). The rest of this page describes the behaviour with
+the new settings off.
 :::
 
 ## Recommendation
@@ -215,13 +215,34 @@ dotnet user-secrets set "Parameters:elsa-client-secret" "<dev-secret>" --project
 | Definition ids are unique across tenants | Creating, through the API, a definition id another tenant uses answers 500 and changes nothing | Prefix ids with the tenant, or fix the store's key |
 | Elsa's own waiting activities in loops | A delay or an event activity reached by a backward connection can end a run as Finished without an error (Elsa 3.9.0). The newsroom activities are fixed; authored definitions are not | Test every loop of an authored definition twice |
 | A run that was already waiting after a backward step before the upgrade | It has lost the mark and can still end early later | Not repaired; restart such projects by hand if they stop |
-| No Elsa Studio pane | No Elsa Studio app is hosted; the studio has NewsRoom's **Workflow status** pane, which shows the binding, not a run's progress | Host Elsa Studio, or add a progress view |
+| No run progress in the post studio | Elsa Studio is hosted on its own address; the post studio still has only NewsRoom's **Workflow status** pane, which shows the binding | Step 4c, the Workflow panel |
 | Not run live | Two pool replicas, a second tenant with NewsRoom, a workflow waiting on its own schedule, posts scheduled before the upgrade | Add them to `check-newsroom.ps1` |
 | The secret injection is hard-coded for the module id `elsa` in `ModuleRuntime` | Any other module that needs a host secret needs a host change, and any package that claims the id `elsa` receives these secrets | A manifest-declared list of required host keys, allowlisted per module id by the operator |
 | Without `Elsa:PlatformApiBaseUrl` the module calls `http://localhost:5080` | On a host without the key, the workflows' token goes to whatever listens on that port | Module.Elsa: send nothing when the key is missing |
 | Typed `HttpClient` held by a singleton hosted service | `HttpClient` handlers are never rotated, so DNS changes are missed | Use `IHttpClientFactory.CreateClient` per cycle |
 
 Relevant code: `src/WebApi.Modules.Elsa.Infrastructure/ElsaModule.cs` and the module's `src/README.md` (activities, grants, upgrading) in `ModularBlazor.Module.Elsa`; `src/WebApi/WebApi/Modularity/ModuleRuntime.cs` (secret injection) and `src/Aspire/Hybird/AppHost.cs` (workflow pool) in `ModularBlazor.Platform`.
+
+## Added for content-type workflows
+
+All three new settings are off by default. Step by step: [Workflow changes](/backend/workflow-changes/).
+
+| Piece | What it does | Merged in |
+| --- | --- | --- |
+| Whole-tenant check | A grant for one press or category no longer opens Elsa's API | #12 |
+| Ask user | A [decision task](/backend/decision-tasks/) in My work; `decision_tasks` (migration `DecisionTasks`); `GET /api/elsa/decisions/{id}` and `.../answer`; a delivery sweeper. Tasks are also withdrawn when a cancelled run is saved as finished | #13 |
+| Run timeline | `GET /api/elsa/runs/{runId}/timeline?record=`: step names, kinds, statuses and times only | #13 |
+| Run viewer gate | An `elsa-viewer` token may call only the routes that draw a run | #13 |
+| Studio host | `studio/ElsaStudio.Host`, outside the solution and bundle; Arabic and right to left | #13, #14 |
+| One engine per tenant | `Elsa:PerTenantDatabases`; PostgreSQL only | #15 |
+| Press labels and filter | `Elsa:PressFilter`; see [Workflow scopes](/backend/workflow-scopes/) | #15 |
+| Shipped-only `system` reads for a press | Narrows the filter | #16 |
+| Run activities and questions | The activities take no IDs; the engine's own run record supplies post and press. Asking and acting is one activity | #15 |
+| Default run workflows | `newsroom-run-post`, `newsroom-run-content`, JSON files, read-only; migration `RunBindingsAndAuthorizations` | #15 |
+| Test start | `Elsa:Newsroom:TestStart`, until NewsRoom chooses and starts run workflows (step 4b) | #15 |
+
+The run workflows need a Content with the step 3 and 4a changes. Upgrade Content first. The workflows written in code
+described below stay registered and are not changed.
 
 ## Tenant propagation and data isolation
 
