@@ -306,7 +306,7 @@ public sealed class Renderer
         sb.Append("/// <note>Runs before authentication, so it must not read the user.</note>\npublic sealed class TenantResolver { }\n```\n\n");
         sb.Append("Types or members without comments are marked **Not documented yet**. A plain `//` comment above a declaration is shown as a fallback.\n\n");
         sb.Append("## Coverage\n\n| Repository | Project | Types | Documented types | Members | Documented members |\n| --- | --- | ---: | ---: | ---: | ---: |\n");
-        foreach (var index in _indexes.OrderBy(i => RepoOrder(i.Repo)))
+        foreach (var index in _indexes.OrderBy(i => RepoOrder(i.Repo)).ThenBy(i => i.Repo, StringComparer.OrdinalIgnoreCase))
         {
             var membersByType = index.Members.GroupBy(m => m.TypeId).ToDictionary(g => g.Key, g => g.ToList());
             foreach (var project in index.Types.GroupBy(t => t.Project).OrderBy(g => g.Key, StringComparer.OrdinalIgnoreCase))
@@ -333,7 +333,7 @@ public sealed class Renderer
     public void WriteSidebar(string sidebarFile)
     {
         var repos = new JsonArray();
-        foreach (var index in _indexes.OrderBy(i => RepoOrder(i.Repo)))
+        foreach (var index in _indexes.OrderBy(i => RepoOrder(i.Repo)).ThenBy(i => i.Repo, StringComparer.OrdinalIgnoreCase))
         {
             var projects = new JsonArray();
             foreach (var project in index.Types.GroupBy(t => t.Project).OrderBy(g => g.Key, StringComparer.OrdinalIgnoreCase))

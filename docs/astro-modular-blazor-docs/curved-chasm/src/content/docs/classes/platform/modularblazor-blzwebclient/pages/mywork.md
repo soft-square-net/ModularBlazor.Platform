@@ -11,7 +11,7 @@ description: "\"My work\": the caller's own items from every module (GET /api/my
 
 **Inherits:** `Microsoft.AspNetCore.Components.ComponentBase`  
 **Implements:** `System.IAsyncDisposable`  
-**Source:** [src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L1-L337)
+**Source:** [src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L1-L373)
 
 :::caution[Not documented yet]
 This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it serves) and `<note>` (important notes) to the source and regenerate.
@@ -19,13 +19,15 @@ This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it 
 
 ## Purpose
 
-_From a code comment:_ "My work": the caller's own items from every module (GET /api/my-work, the mywork core module), grouped by state. The server decides which items are the caller's: assigned to them, to a shift they are checked in to, or to a unit they are a member of. An item links to its owner's page, which does its own access check. The list is read again on the live message my-work.changed, after a reconnect, and when the user comes back to the window (shift grants and memberships also start and end by the clock, with no message).
+_From a code comment:_ "My work": the caller's own items from every module (GET /api/my-work, the mywork core module), grouped by state. The server decides which items are the caller's: assigned to them, to a shift they are checked in to, or to a unit they are a member of. An item links to its owner's page, which does its own access check. The list is read again on the live message my-work.changed, after a reconnect, and when the user comes back to the window (shift grants and memberships also start and end by the clock, with no message). A decision task's page, my-work/decisions/{module}/{id}, is this list with the task's dialog open over it.
 
 ## Uses
 
 - [`App`](/classes/platform/modularblazor-blzwebclient/root/app/)
+- [`DecisionRef`](/classes/platform/modularblazor-blzwebclient/services-decisions/decisionref/)
 - [`HttpClientNames`](/classes/platform/modularblazor-abstractions/root/httpclientnames/)
 - [`ILiveChannel`](/classes/platform/modularblazor-abstractions/live/ilivechannel/)
+- [`IModuleDialogs`](/classes/platform/modularblazor-abstractions/root/imoduledialogs/)
 - [`IUserNameService`](/classes/platform/modularblazor-abstractions/users/iusernameservice/)
 - [`LiveMessage`](/classes/platform/modularblazor-abstractions/live/livemessage/)
 - [`LiveSubscribeOptions`](/classes/platform/modularblazor-abstractions/live/livesubscribeoptions/)
@@ -37,7 +39,7 @@ _From a code comment:_ "My work": the caller's own items from every module (GET 
 - [`MyWorkRefDto`](/classes/platform/modularblazor-blzwebclient/services/myworkrefdto/)
 - [`MyWorkUnitDto`](/classes/platform/modularblazor-blzwebclient/services/myworkunitdto/)
 - [`MyWorkView`](/classes/platform/modularblazor-blzwebclient/services/myworkview/)
-- External: `Microsoft.AspNetCore.Components.Authorization.AuthenticationStateProvider`, `Microsoft.AspNetCore.Components.Authorization.AuthenticationState`, `Microsoft.AspNetCore.Components.ChangeEventArgs`, `Microsoft.AspNetCore.Components.ComponentBase`, `Microsoft.AspNetCore.Components.EventCallbackFactory`, `Microsoft.AspNetCore.Components.EventCallback`, `Microsoft.AspNetCore.Components.InjectAttribute`, `Microsoft.AspNetCore.Components.RenderFragment`, `Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder`, `Microsoft.AspNetCore.Components.RouteAttribute`, `Microsoft.AspNetCore.Components.Web.MouseEventArgs`, `Microsoft.AspNetCore.Components.Web.PageTitle`, `Microsoft.AspNetCore.Components.WebAssembly.Authentication.AccessTokenNotAvailableException`, `Microsoft.Extensions.Localization.IStringLocalizer<T>`, `Microsoft.JSInterop.DotNetObjectReference<TValue>`, `Microsoft.JSInterop.DotNetObjectReference`, `Microsoft.JSInterop.IJSObjectReference`, `Microsoft.JSInterop.IJSRuntime`, `Microsoft.JSInterop.JSException`, `Microsoft.JSInterop.JSInvokableAttribute`, `Microsoft.JSInterop.JSObjectReferenceExtensions`, `Microsoft.JSInterop.JSRuntimeExtensions`, `System.Collections.Generic.Dictionary<TKey, TValue>`, `System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>`, `System.Collections.Generic.List<T>`, `System.Console`, `System.DateTimeOffset`, `System.Exception`, `System.Globalization.CultureInfo`, `System.IAsyncDisposable`, `System.IO.TextWriter`, `System.Linq.Enumerable`, `System.Math`, `System.Net.Http.HttpClient`, `System.Net.Http.HttpRequestException`, `System.Net.Http.HttpResponseMessage`, `System.Net.Http.IHttpClientFactory`, `System.Net.Http.Json.HttpContentJsonExtensions`, `System.Net.HttpStatusCode`, `System.OperationCanceledException`, `System.Security.Claims.ClaimsPrincipal`, `System.Security.Claims.Claim`, `System.Security.Principal.IIdentity`, `System.Text.Json.JsonException`, `System.Text.Json.JsonSerializerDefaults`, `System.Text.Json.JsonSerializerOptions`, `System.Threading.CancellationTokenSource`, `System.Threading.Tasks.Task`, `System.Threading.Tasks.ValueTask`
+- External: `Microsoft.AspNetCore.Components.Authorization.AuthenticationStateProvider`, `Microsoft.AspNetCore.Components.Authorization.AuthenticationState`, `Microsoft.AspNetCore.Components.ChangeEventArgs`, `Microsoft.AspNetCore.Components.ComponentBase`, `Microsoft.AspNetCore.Components.EventCallbackFactory`, `Microsoft.AspNetCore.Components.EventCallback`, `Microsoft.AspNetCore.Components.InjectAttribute`, `Microsoft.AspNetCore.Components.NavigationManager`, `Microsoft.AspNetCore.Components.ParameterAttribute`, `Microsoft.AspNetCore.Components.RenderFragment`, `Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder`, `Microsoft.AspNetCore.Components.RouteAttribute`, `Microsoft.AspNetCore.Components.Web.MouseEventArgs`, `Microsoft.AspNetCore.Components.Web.PageTitle`, `Microsoft.AspNetCore.Components.WebAssembly.Authentication.AccessTokenNotAvailableException`, `Microsoft.Extensions.Localization.IStringLocalizer<T>`, `Microsoft.JSInterop.DotNetObjectReference<TValue>`, `Microsoft.JSInterop.DotNetObjectReference`, `Microsoft.JSInterop.IJSObjectReference`, `Microsoft.JSInterop.IJSRuntime`, `Microsoft.JSInterop.JSException`, `Microsoft.JSInterop.JSInvokableAttribute`, `Microsoft.JSInterop.JSObjectReferenceExtensions`, `Microsoft.JSInterop.JSRuntimeExtensions`, `System.Collections.Generic.Dictionary<TKey, TValue>`, `System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>`, `System.Collections.Generic.List<T>`, `System.Console`, `System.DateTimeOffset`, `System.Exception`, `System.Globalization.CultureInfo`, `System.IAsyncDisposable`, `System.IO.TextWriter`, `System.Linq.Enumerable`, `System.Math`, `System.Net.Http.HttpClient`, `System.Net.Http.HttpRequestException`, `System.Net.Http.HttpResponseMessage`, `System.Net.Http.IHttpClientFactory`, `System.Net.Http.Json.HttpContentJsonExtensions`, `System.Net.HttpStatusCode`, `System.OperationCanceledException`, `System.Security.Claims.ClaimsPrincipal`, `System.Security.Claims.Claim`, `System.Security.Principal.IIdentity`, `System.Text.Json.JsonException`, `System.Text.Json.JsonSerializerDefaults`, `System.Text.Json.JsonSerializerOptions`, `System.Threading.CancellationTokenSource`, `System.Threading.Tasks.Task`, `System.Threading.Tasks.ValueTask`
 
 ## Used by
 
@@ -46,10 +48,12 @@ _Not referenced by any documented code unit._
 ## Source code
 
 <details>
-<summary>Show the source code — <code>MyWork.razor</code>, lines 1–337 · <a href="https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L1-L337">GitHub</a></summary>
+<summary>Show the source code — <code>MyWork.razor</code>, lines 1–373 · <a href="https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L1-L373">GitHub</a></summary>
 
 ````razor
 @page "/my-work"
+@page "/my-work/decisions/{DecisionModule}/{DecisionId}"
+@using soft.square.net.ModularBlazor.BlzWebClient.Services.Decisions
 @using System.Globalization
 @using System.Net
 @using System.Net.Http.Json
@@ -65,13 +69,16 @@ _Not referenced by any documented code unit._
 @inject ILiveChannel Live
 @inject IJSRuntime JS
 @inject IStringLocalizer<App> L
+@inject IModuleDialogs Dialogs
+@inject NavigationManager Nav
 
 @*
   "My work": the caller's own items from every module (GET /api/my-work, the mywork core module), grouped by state. The
   server decides which items are the caller's: assigned to them, to a shift they are checked in to, or to a unit they are
   a member of. An item links to its owner's page, which does its own access check. The list is read again on the live
   message my-work.changed, after a reconnect, and when the user comes back to the window (shift grants and memberships
-  also start and end by the clock, with no message).
+  also start and end by the clock, with no message). A decision task's page, my-work/decisions/{module}/{id}, is this
+  list with the task's dialog open over it.
 *@
 
 <PageTitle>@L["My work"]</PageTitle>
@@ -211,7 +218,37 @@ _Not referenced by any documented code unit._
   private IJSObjectReference? _watcher;
   private DotNetObjectReference<MyWork>? _self;
 
+  [Parameter] public string? DecisionModule { get; set; }
+  [Parameter] public string? DecisionId { get; set; }
+
+  private DecisionRef? _asking; // the task whose dialog this page has open
+
   private static string Language => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+
+  protected override void OnParametersSet()
+  {
+    var wanted = DecisionModule is not null && DecisionId is not null ? new DecisionRef(DecisionModule, DecisionId) : null;
+    if (wanted is { IsSafe: true } && wanted != _asking && _userId is not null)
+    {
+      _asking = wanted;
+      _ = InvokeAsync(() => AskAsync(wanted));
+    }
+    else if (wanted is null) _asking = null;
+  }
+
+  private async Task AskAsync(DecisionRef task)
+  {
+    // After the navigation that brought us here is over: it closes the dialogs that are open while it runs.
+    await Task.Yield();
+    if (_gone.IsCancellationRequested) return;
+    var address = Nav.Uri;
+    await Dialogs.ShowAsync(DecisionRef.DialogId, task);
+    // Closed on this page: back to the plain list. Closed because the person went elsewhere: leave them there.
+    if (_gone.IsCancellationRequested || Nav.Uri != address) return;
+    _asking = null;
+    Nav.NavigateTo("my-work", replace: true);
+    await LoadAsync();
+  }
 
   protected override async Task OnInitializedAsync()
   {
@@ -342,6 +379,7 @@ _Not referenced by any documented code unit._
         && (MyWorkView.Title(unit.Titles, Language) ?? MyWorkView.Title(unit.Titles, "en")) is { } title
             ? title
             : L["Your unit"],
+    "role" => L["Your role on a shift"],
     _ => assignee.Kind
   };
 
@@ -395,12 +433,17 @@ _Not referenced by any documented code unit._
 | Member | Kind | Access | Purpose |
 | --- | --- | --- | --- |
 | [`Authentication`](#m-authentication) | property | private | _Not documented yet._ |
+| [`DecisionId`](#m-decisionid) | property | public | _Not documented yet._ |
+| [`DecisionModule`](#m-decisionmodule) | property | public | _Not documented yet._ |
+| [`Dialogs`](#m-dialogs) | property | private | _Not documented yet._ |
 | [`HttpClients`](#m-httpclients) | property | private | _Not documented yet._ |
 | [`JS`](#m-js) | property | private | _Not documented yet._ |
 | [`L`](#m-l) | property | private | _Not documented yet._ |
 | [`Language`](#m-language) | property | private static | _Not documented yet._ |
 | [`Live`](#m-live) | property | private | _Not documented yet._ |
+| [`Nav`](#m-nav) | property | private | _Not documented yet._ |
 | [`UserNames`](#m-usernames) | property | private | _Not documented yet._ |
+| [`AskAsync(DecisionRef)`](#m-askasync-decisionref) | method | private | _Not documented yet._ |
 | [`AssigneeLabel(MyWorkAssigneeDto)`](#m-assigneelabel-myworkassigneedto) | method | private | _Not documented yet._ |
 | [`DisposeAsync()`](#m-disposeasync) | method | public | _Not documented yet._ |
 | [`IncludeClosedChangedAsync(ChangeEventArgs)`](#m-includeclosedchangedasync-changeeventargs) | method | private | _Not documented yet._ |
@@ -408,6 +451,7 @@ _Not referenced by any documented code unit._
 | [`NextAsync()`](#m-nextasync) | method | private | _Not documented yet._ |
 | [`OnAfterRenderAsync(bool)`](#m-onafterrenderasync-bool) | method | protected | _Not documented yet._ |
 | [`OnInitializedAsync()`](#m-oninitializedasync) | method | protected | _Not documented yet._ |
+| [`OnParametersSet()`](#m-onparametersset) | method | protected | _Not documented yet._ |
 | [`OnReturnedAsync()`](#m-onreturnedasync) | method | public | _Not documented yet._ |
 | [`PreviousAsync()`](#m-previousasync) | method | private | _Not documented yet._ |
 | [`ReloadSoonAsync()`](#m-reloadsoonasync) | method | private | _Not documented yet._ |
@@ -418,6 +462,7 @@ _Not referenced by any documented code unit._
 | [`ChangedMessage`](#m-changedmessage) | constant | private static | _Not documented yet._ |
 | [`Json`](#m-json) | field | private static | _Not documented yet._ |
 | [`PageSize`](#m-pagesize) | constant | private static | _Not documented yet._ |
+| [`_asking`](#m-asking) | field | private | _Not documented yet._ |
 | [`_error`](#m-error) | field | private | _Not documented yet._ |
 | [`_gone`](#m-gone) | field | private | _Not documented yet._ |
 | [`_groups`](#m-groups) | field | private | _Not documented yet._ |
@@ -448,7 +493,46 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `Microsoft.AspNetCore.Components.Authorization.AuthenticationStateProvider`, `Microsoft.AspNetCore.Components.InjectAttribute`  
 **Used by:** [`MyWork.OnInitializedAsync()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-oninitializedasync), [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/)
 
-**Source:** [MyWork.razor, line 338](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L338) · [class source](#source-code)
+**Source:** [MyWork.razor, line 374](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L374) · [class source](#source-code)
+
+<a id="m-decisionid"></a>
+
+### `DecisionId`
+
+**property** · `public string? DecisionId { get; set; }`
+
+_Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
+
+**Uses:** `Microsoft.AspNetCore.Components.ParameterAttribute`  
+**Used by:** [`MyWork.OnParametersSet()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-onparametersset), [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/)
+
+**Source:** [MyWork.razor, line 169](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L169) · [class source](#source-code)
+
+<a id="m-decisionmodule"></a>
+
+### `DecisionModule`
+
+**property** · `public string? DecisionModule { get; set; }`
+
+_Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
+
+**Uses:** `Microsoft.AspNetCore.Components.ParameterAttribute`  
+**Used by:** [`MyWork.OnParametersSet()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-onparametersset), [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/)
+
+**Source:** [MyWork.razor, line 168](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L168) · [class source](#source-code)
+
+<a id="m-dialogs"></a>
+
+### `Dialogs`
+
+**property** · `private IModuleDialogs Dialogs { get; set; }`
+
+_Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
+
+**Uses:** [`IModuleDialogs`](/classes/platform/modularblazor-abstractions/root/imoduledialogs/), `Microsoft.AspNetCore.Components.InjectAttribute`  
+**Used by:** [`MyWork.AskAsync(DecisionRef)`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-askasync-decisionref), [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/)
+
+**Source:** [MyWork.razor, line 374](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L374) · [class source](#source-code)
 
 <a id="m-httpclients"></a>
 
@@ -461,7 +545,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `Microsoft.AspNetCore.Components.InjectAttribute`, `System.Net.Http.IHttpClientFactory`  
 **Used by:** [`MyWork.LoadAsync()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-loadasync), [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/)
 
-**Source:** [MyWork.razor, line 338](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L338) · [class source](#source-code)
+**Source:** [MyWork.razor, line 374](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L374) · [class source](#source-code)
 
 <a id="m-js"></a>
 
@@ -474,7 +558,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `Microsoft.AspNetCore.Components.InjectAttribute`, `Microsoft.JSInterop.IJSRuntime`  
 **Used by:** [`MyWork.OnAfterRenderAsync(bool)`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-onafterrenderasync-bool), [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/)
 
-**Source:** [MyWork.razor, line 338](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L338) · [class source](#source-code)
+**Source:** [MyWork.razor, line 374](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L374) · [class source](#source-code)
 
 <a id="m-l"></a>
 
@@ -487,7 +571,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`App`](/classes/platform/modularblazor-blzwebclient/root/app/), `Microsoft.AspNetCore.Components.InjectAttribute`, `Microsoft.Extensions.Localization.IStringLocalizer<T>`  
 **Used by:** [`MyWork.AssigneeLabel(MyWorkAssigneeDto)`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-assigneelabel-myworkassigneedto), [`MyWork.LoadAsync()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-loadasync), [`MyWork.Translate(string)`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-translate-string), [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/)
 
-**Source:** [MyWork.razor, line 338](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L338) · [class source](#source-code)
+**Source:** [MyWork.razor, line 374](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L374) · [class source](#source-code)
 
 <a id="m-language"></a>
 
@@ -500,7 +584,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `System.Globalization.CultureInfo`  
 **Used by:** [`MyWork.AssigneeLabel(MyWorkAssigneeDto)`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-assigneelabel-myworkassigneedto), [`MyWork.Show(MyWorkListDto)`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-show-myworklistdto), [`MyWork.TypeLabel(MyWorkItemDto)`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-typelabel-myworkitemdto), [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/)
 
-**Source:** [MyWork.razor, line 163](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L163) · [class source](#source-code)
+**Source:** [MyWork.razor, line 173](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L173) · [class source](#source-code)
 
 <a id="m-live"></a>
 
@@ -513,7 +597,20 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ILiveChannel`](/classes/platform/modularblazor-abstractions/live/ilivechannel/), `Microsoft.AspNetCore.Components.InjectAttribute`  
 **Used by:** [`MyWork.OnInitializedAsync()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-oninitializedasync), [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/)
 
-**Source:** [MyWork.razor, line 338](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L338) · [class source](#source-code)
+**Source:** [MyWork.razor, line 374](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L374) · [class source](#source-code)
+
+<a id="m-nav"></a>
+
+### `Nav`
+
+**property** · `private NavigationManager Nav { get; set; }`
+
+_Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
+
+**Uses:** `Microsoft.AspNetCore.Components.InjectAttribute`, `Microsoft.AspNetCore.Components.NavigationManager`  
+**Used by:** [`MyWork.AskAsync(DecisionRef)`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-askasync-decisionref), [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/)
+
+**Source:** [MyWork.razor, line 374](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L374) · [class source](#source-code)
 
 <a id="m-usernames"></a>
 
@@ -526,9 +623,22 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`IUserNameService`](/classes/platform/modularblazor-abstractions/users/iusernameservice/), `Microsoft.AspNetCore.Components.InjectAttribute`  
 **Used by:** [`MyWork.LoadAsync()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-loadasync), [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/)
 
-**Source:** [MyWork.razor, line 338](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L338) · [class source](#source-code)
+**Source:** [MyWork.razor, line 374](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L374) · [class source](#source-code)
 
 ## Methods
+
+<a id="m-askasync-decisionref"></a>
+
+### `AskAsync(DecisionRef)`
+
+**method** · `private Task AskAsync(DecisionRef task)`
+
+_Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
+
+**Uses:** [`DecisionRef.DialogId`](/classes/platform/modularblazor-blzwebclient/services-decisions/decisionref/#m-dialogid), [`DecisionRef`](/classes/platform/modularblazor-blzwebclient/services-decisions/decisionref/), [`IModuleDialogs.ShowAsync(string, object, DialogOptions, CancellationToken)`](/classes/platform/modularblazor-abstractions/root/imoduledialogs/#m-showasync-string-object-dialogoptions-cancellationtoken), [`MyWork.Dialogs`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-dialogs), [`MyWork.LoadAsync()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-loadasync), [`MyWork.Nav`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-nav), [`MyWork._asking`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-asking), [`MyWork._gone`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-gone), `Microsoft.AspNetCore.Components.NavigationManager`, `System.Threading.CancellationTokenSource`, `System.Threading.Tasks.Task`  
+**Used by:** [`MyWork.OnParametersSet()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-onparametersset), [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/)
+
+**Source:** [MyWork.razor, lines 186–198](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L186-L198) · [class source](#source-code)
 
 <a id="m-assigneelabel-myworkassigneedto"></a>
 
@@ -541,7 +651,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`MyWork.Language`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-language), [`MyWork.L`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-l), [`MyWork._list`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-list), [`MyWork._names`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-names), [`MyWorkAssigneeDto.Id`](/classes/platform/modularblazor-blzwebclient/services/myworkassigneedto/#m-id), [`MyWorkAssigneeDto.Kind`](/classes/platform/modularblazor-blzwebclient/services/myworkassigneedto/#m-kind), [`MyWorkAssigneeDto`](/classes/platform/modularblazor-blzwebclient/services/myworkassigneedto/), [`MyWorkListDto.Units`](/classes/platform/modularblazor-blzwebclient/services/myworklistdto/#m-units), [`MyWorkUnitDto.Titles`](/classes/platform/modularblazor-blzwebclient/services/myworkunitdto/#m-titles), [`MyWorkUnitDto.UnitId`](/classes/platform/modularblazor-blzwebclient/services/myworkunitdto/#m-unitid), [`MyWorkView.Title(IReadOnlyDictionary<string, string>, string)`](/classes/platform/modularblazor-blzwebclient/services/myworkview/#m-title-ireadonlydictionary-string-string-string), [`MyWorkView`](/classes/platform/modularblazor-blzwebclient/services/myworkview/), `System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>`, `System.Linq.Enumerable`  
 **Used by:** [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/)
 
-**Source:** [MyWork.razor, lines 286–295](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L286-L295) · [class source](#source-code)
+**Source:** [MyWork.razor, lines 321–331](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L321-L331) · [class source](#source-code)
 
 <a id="m-disposeasync"></a>
 
@@ -554,7 +664,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`MyWork._gone`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-gone), [`MyWork._module`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-module), [`MyWork._self`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-self), [`MyWork._subscription`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-subscription), [`MyWork._watcher`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-watcher), `Microsoft.JSInterop.DotNetObjectReference<TValue>`, `Microsoft.JSInterop.JSException`, `Microsoft.JSInterop.JSObjectReferenceExtensions`, `System.Console`, `System.Exception`, `System.IAsyncDisposable`, `System.IO.TextWriter`, `System.Threading.CancellationTokenSource`, `System.Threading.Tasks.ValueTask`  
 **Used by:** _no references in the documented code_
 
-**Source:** [MyWork.razor, lines 318–336](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L318-L336) · [class source](#source-code)
+**Source:** [MyWork.razor, lines 354–372](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L354-L372) · [class source](#source-code)
 
 <a id="m-includeclosedchangedasync-changeeventargs"></a>
 
@@ -567,7 +677,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`MyWork.LoadAsync()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-loadasync), [`MyWork._includeClosed`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-includeclosed), [`MyWork._skip`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-skip), `Microsoft.AspNetCore.Components.ChangeEventArgs`, `System.Threading.Tasks.Task`  
 **Used by:** [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/)
 
-**Source:** [MyWork.razor, lines 299–304](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L299-L304) · [class source](#source-code)
+**Source:** [MyWork.razor, lines 335–340](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L335-L340) · [class source](#source-code)
 
 <a id="m-loadasync"></a>
 
@@ -578,9 +688,9 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`HttpClientNames.WebApi`](/classes/platform/modularblazor-abstractions/root/httpclientnames/#m-webapi), [`HttpClientNames`](/classes/platform/modularblazor-abstractions/root/httpclientnames/), [`IUserNameService.ResolveAsync(IEnumerable<string>, CancellationToken)`](/classes/platform/modularblazor-abstractions/users/iusernameservice/#m-resolveasync-ienumerable-string-cancellationtoken), [`MyWork.HttpClients`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-httpclients), [`MyWork.Json`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-json), [`MyWork.L`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-l), [`MyWork.PageSize`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-pagesize), [`MyWork.Show(MyWorkListDto)`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-show-myworklistdto), [`MyWork.UserNames`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-usernames), [`MyWork._error`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-error), [`MyWork._gone`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-gone), [`MyWork._includeClosed`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-includeclosed), [`MyWork._loading`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-loading), [`MyWork._names`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-names), [`MyWork._skip`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-skip), [`MyWork._userId`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-userid), [`MyWork._version`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-version), [`MyWorkAssigneeDto.Id`](/classes/platform/modularblazor-blzwebclient/services/myworkassigneedto/#m-id), [`MyWorkAssigneeDto.Kind`](/classes/platform/modularblazor-blzwebclient/services/myworkassigneedto/#m-kind), [`MyWorkItemDto.Assignee`](/classes/platform/modularblazor-blzwebclient/services/myworkitemdto/#m-assignee), [`MyWorkListDto.Items`](/classes/platform/modularblazor-blzwebclient/services/myworklistdto/#m-items), [`MyWorkListDto.Total`](/classes/platform/modularblazor-blzwebclient/services/myworklistdto/#m-total), [`MyWorkListDto`](/classes/platform/modularblazor-blzwebclient/services/myworklistdto/), [`MyWorkView.LastPageSkip(int, int)`](/classes/platform/modularblazor-blzwebclient/services/myworkview/#m-lastpageskip-int-int), [`MyWorkView`](/classes/platform/modularblazor-blzwebclient/services/myworkview/), `Microsoft.AspNetCore.Components.ComponentBase`, `Microsoft.AspNetCore.Components.WebAssembly.Authentication.AccessTokenNotAvailableException`, `System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>`, `System.Collections.Generic.List<T>`, `System.Exception`, `System.Linq.Enumerable`, `System.Net.Http.HttpClient`, `System.Net.Http.HttpRequestException`, `System.Net.Http.HttpResponseMessage`, `System.Net.Http.IHttpClientFactory`, `System.Net.Http.Json.HttpContentJsonExtensions`, `System.Net.HttpStatusCode`, `System.OperationCanceledException`, `System.Text.Json.JsonException`, `System.Threading.CancellationTokenSource`, `System.Threading.Tasks.Task`  
-**Used by:** [`MyWork.IncludeClosedChangedAsync(ChangeEventArgs)`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-includeclosedchangedasync-changeeventargs), [`MyWork.NextAsync()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-nextasync), [`MyWork.OnInitializedAsync()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-oninitializedasync), [`MyWork.PreviousAsync()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-previousasync), [`MyWork.ReloadSoonAsync()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-reloadsoonasync), [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/)
+**Used by:** [`MyWork.AskAsync(DecisionRef)`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-askasync-decisionref), [`MyWork.IncludeClosedChangedAsync(ChangeEventArgs)`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-includeclosedchangedasync-changeeventargs), [`MyWork.NextAsync()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-nextasync), [`MyWork.OnInitializedAsync()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-oninitializedasync), [`MyWork.PreviousAsync()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-previousasync), [`MyWork.ReloadSoonAsync()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-reloadsoonasync), [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/)
 
-**Source:** [MyWork.razor, lines 219–272](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L219-L272) · [class source](#source-code)
+**Source:** [MyWork.razor, lines 254–307](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L254-L307) · [class source](#source-code)
 
 <a id="m-nextasync"></a>
 
@@ -593,7 +703,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`MyWork.LoadAsync()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-loadasync), [`MyWork.PageSize`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-pagesize), [`MyWork._skip`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-skip), `System.Threading.Tasks.Task`  
 **Used by:** [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/)
 
-**Source:** [MyWork.razor, lines 312–316](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L312-L316) · [class source](#source-code)
+**Source:** [MyWork.razor, lines 348–352](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L348-L352) · [class source](#source-code)
 
 <a id="m-onafterrenderasync-bool"></a>
 
@@ -606,7 +716,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`MyWork.JS`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-js), [`MyWork._module`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-module), [`MyWork._self`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-self), [`MyWork._watcher`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-watcher), `Microsoft.JSInterop.DotNetObjectReference`, `Microsoft.JSInterop.IJSObjectReference`, `Microsoft.JSInterop.JSException`, `Microsoft.JSInterop.JSObjectReferenceExtensions`, `Microsoft.JSInterop.JSRuntimeExtensions`, `System.Console`, `System.Exception`, `System.IO.TextWriter`, `System.Threading.Tasks.Task`  
 **Used by:** _no references in the documented code_
 
-**Source:** [MyWork.razor, lines 191–204](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L191-L204) · [class source](#source-code)
+**Source:** [MyWork.razor, lines 226–239](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L226-L239) · [class source](#source-code)
 
 <a id="m-oninitializedasync"></a>
 
@@ -619,7 +729,20 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ILiveChannel.SubscribeAsync(string, Func<LiveMessage, Task>, long?, LiveSubscribeOptions, CancellationToken)`](/classes/platform/modularblazor-abstractions/live/ilivechannel/#m-subscribeasync-string-func-livemessage-task-long-livesubscribeoptions-cancellationtoken), [`LiveMessage.Type`](/classes/platform/modularblazor-abstractions/live/livemessage/#m-type), [`LiveSubscribeOptions.OnResync`](/classes/platform/modularblazor-abstractions/live/livesubscribeoptions/#m-onresync), [`LiveSubscribeOptions`](/classes/platform/modularblazor-abstractions/live/livesubscribeoptions/), [`LiveSubscriptionException`](/classes/platform/modularblazor-abstractions/live/livesubscriptionexception/), [`MyWork.Authentication`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-authentication), [`MyWork.ChangedMessage`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-changedmessage), [`MyWork.Live`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-live), [`MyWork.LoadAsync()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-loadasync), [`MyWork.ReloadSoonAsync()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-reloadsoonasync), [`MyWork._gone`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-gone), [`MyWork._noTenant`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-notenant), [`MyWork._subscription`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-subscription), [`MyWork._userId`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-userid), `Microsoft.AspNetCore.Components.Authorization.AuthenticationStateProvider`, `Microsoft.AspNetCore.Components.Authorization.AuthenticationState`, `System.Console`, `System.Exception`, `System.IO.TextWriter`, `System.Net.Http.HttpRequestException`, `System.Security.Claims.ClaimsPrincipal`, `System.Security.Claims.Claim`, `System.Security.Principal.IIdentity`, `System.Threading.CancellationTokenSource`, `System.Threading.Tasks.Task`  
 **Used by:** _no references in the documented code_
 
-**Source:** [MyWork.razor, lines 165–189](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L165-L189) · [class source](#source-code)
+**Source:** [MyWork.razor, lines 200–224](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L200-L224) · [class source](#source-code)
+
+<a id="m-onparametersset"></a>
+
+### `OnParametersSet()`
+
+**method** · `protected override void OnParametersSet()`
+
+_Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
+
+**Uses:** [`DecisionRef.DecisionRef(string, string)`](/classes/platform/modularblazor-blzwebclient/services-decisions/decisionref/#m-decisionref-string-string), [`DecisionRef.IsSafe`](/classes/platform/modularblazor-blzwebclient/services-decisions/decisionref/#m-issafe), [`DecisionRef`](/classes/platform/modularblazor-blzwebclient/services-decisions/decisionref/), [`MyWork.AskAsync(DecisionRef)`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-askasync-decisionref), [`MyWork.DecisionId`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-decisionid), [`MyWork.DecisionModule`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-decisionmodule), [`MyWork._asking`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-asking), [`MyWork._userId`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-userid), `Microsoft.AspNetCore.Components.ComponentBase`  
+**Used by:** _no references in the documented code_
+
+**Source:** [MyWork.razor, lines 175–184](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L175-L184) · [class source](#source-code)
 
 <a id="m-onreturnedasync"></a>
 
@@ -632,7 +755,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`MyWork.ReloadSoonAsync()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-reloadsoonasync), `Microsoft.JSInterop.JSInvokableAttribute`, `System.Threading.Tasks.Task`  
 **Used by:** _no references in the documented code_
 
-**Source:** [MyWork.razor, lines 206–207](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L206-L207) · [class source](#source-code)
+**Source:** [MyWork.razor, lines 241–242](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L241-L242) · [class source](#source-code)
 
 <a id="m-previousasync"></a>
 
@@ -645,7 +768,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`MyWork.LoadAsync()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-loadasync), [`MyWork.PageSize`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-pagesize), [`MyWork._skip`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-skip), `System.Math`, `System.Threading.Tasks.Task`  
 **Used by:** [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/)
 
-**Source:** [MyWork.razor, lines 306–310](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L306-L310) · [class source](#source-code)
+**Source:** [MyWork.razor, lines 342–346](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L342-L346) · [class source](#source-code)
 
 <a id="m-reloadsoonasync"></a>
 
@@ -658,7 +781,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`MyWork.LoadAsync()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-loadasync), [`MyWork._gone`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-gone), [`MyWork._reloadPending`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-reloadpending), [`MyWork._userId`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-userid), `Microsoft.AspNetCore.Components.ComponentBase`, `System.OperationCanceledException`, `System.Threading.CancellationTokenSource`, `System.Threading.Tasks.Task`  
 **Used by:** [`MyWork.OnInitializedAsync()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-oninitializedasync), [`MyWork.OnReturnedAsync()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-onreturnedasync), [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/)
 
-**Source:** [MyWork.razor, lines 209–217](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L209-L217) · [class source](#source-code)
+**Source:** [MyWork.razor, lines 244–252](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L244-L252) · [class source](#source-code)
 
 <a id="m-show-myworklistdto"></a>
 
@@ -671,7 +794,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`MyWork.Language`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-language), [`MyWork.Translate(string)`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-translate-string), [`MyWork._groups`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-groups), [`MyWork._list`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-list), [`MyWorkItemDto.StateTitles`](/classes/platform/modularblazor-blzwebclient/services/myworkitemdto/#m-statetitles), [`MyWorkItemDto.State`](/classes/platform/modularblazor-blzwebclient/services/myworkitemdto/#m-state), [`MyWorkListDto.Items`](/classes/platform/modularblazor-blzwebclient/services/myworklistdto/#m-items), [`MyWorkListDto`](/classes/platform/modularblazor-blzwebclient/services/myworklistdto/), [`MyWorkView.Group(IEnumerable<MyWorkItemDto>, Func<MyWorkItemDto, string>)`](/classes/platform/modularblazor-blzwebclient/services/myworkview/#m-group-ienumerable-myworkitemdto-func-myworkitemdto-string), [`MyWorkView.Label(IReadOnlyDictionary<string, string>, string, string, Func<string, string>)`](/classes/platform/modularblazor-blzwebclient/services/myworkview/#m-label-ireadonlydictionary-string-string-string-string-func-string-string), [`MyWorkView`](/classes/platform/modularblazor-blzwebclient/services/myworkview/)  
 **Used by:** [`MyWork.LoadAsync()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-loadasync), [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/)
 
-**Source:** [MyWork.razor, lines 274–280](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L274-L280) · [class source](#source-code)
+**Source:** [MyWork.razor, lines 309–315](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L309-L315) · [class source](#source-code)
 
 <a id="m-translate-string"></a>
 
@@ -684,7 +807,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`MyWork.L`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-l)  
 **Used by:** [`MyWork.Show(MyWorkListDto)`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-show-myworklistdto), [`MyWork.TypeLabel(MyWorkItemDto)`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-typelabel-myworkitemdto), [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/)
 
-**Source:** [MyWork.razor, line 282](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L282) · [class source](#source-code)
+**Source:** [MyWork.razor, line 317](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L317) · [class source](#source-code)
 
 <a id="m-typelabel-myworkitemdto"></a>
 
@@ -697,7 +820,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`MyWork.Language`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-language), [`MyWork.Translate(string)`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-translate-string), [`MyWorkItemDto.Item`](/classes/platform/modularblazor-blzwebclient/services/myworkitemdto/#m-item), [`MyWorkItemDto.TypeTitles`](/classes/platform/modularblazor-blzwebclient/services/myworkitemdto/#m-typetitles), [`MyWorkItemDto`](/classes/platform/modularblazor-blzwebclient/services/myworkitemdto/), [`MyWorkRefDto.Type`](/classes/platform/modularblazor-blzwebclient/services/myworkrefdto/#m-type), [`MyWorkView.Label(IReadOnlyDictionary<string, string>, string, string, Func<string, string>)`](/classes/platform/modularblazor-blzwebclient/services/myworkview/#m-label-ireadonlydictionary-string-string-string-string-func-string-string), [`MyWorkView`](/classes/platform/modularblazor-blzwebclient/services/myworkview/)  
 **Used by:** [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/)
 
-**Source:** [MyWork.razor, line 284](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L284) · [class source](#source-code)
+**Source:** [MyWork.razor, line 319](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L319) · [class source](#source-code)
 
 <a id="m-when-datetimeoffset"></a>
 
@@ -710,7 +833,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `System.DateTimeOffset`, `System.Globalization.CultureInfo`  
 **Used by:** [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/)
 
-**Source:** [MyWork.razor, line 297](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L297) · [class source](#source-code)
+**Source:** [MyWork.razor, line 333](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L333) · [class source](#source-code)
 
 ## Fields
 
@@ -725,7 +848,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`MyWork.OnInitializedAsync()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-oninitializedasync), [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/)
 
-**Source:** [MyWork.razor, line 143](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L143) · [class source](#source-code)
+**Source:** [MyWork.razor, line 148](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L148) · [class source](#source-code)
 
 <a id="m-json"></a>
 
@@ -738,7 +861,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `System.Text.Json.JsonSerializerDefaults`, `System.Text.Json.JsonSerializerOptions`  
 **Used by:** [`MyWork.LoadAsync()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-loadasync), [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/)
 
-**Source:** [MyWork.razor, line 144](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L144) · [class source](#source-code)
+**Source:** [MyWork.razor, line 149](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L149) · [class source](#source-code)
 
 <a id="m-pagesize"></a>
 
@@ -751,7 +874,20 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`MyWork.LoadAsync()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-loadasync), [`MyWork.NextAsync()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-nextasync), [`MyWork.PreviousAsync()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-previousasync), [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/)
 
-**Source:** [MyWork.razor, line 142](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L142) · [class source](#source-code)
+**Source:** [MyWork.razor, line 147](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L147) · [class source](#source-code)
+
+<a id="m-asking"></a>
+
+### `_asking`
+
+**field** · `private DecisionRef? _asking`
+
+_Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
+
+**Uses:** [`DecisionRef`](/classes/platform/modularblazor-blzwebclient/services-decisions/decisionref/)  
+**Used by:** [`MyWork.AskAsync(DecisionRef)`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-askasync-decisionref), [`MyWork.OnParametersSet()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-onparametersset), [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/)
+
+**Source:** [MyWork.razor, line 171](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L171) · [class source](#source-code)
 
 <a id="m-error"></a>
 
@@ -764,7 +900,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`MyWork.LoadAsync()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-loadasync), [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/)
 
-**Source:** [MyWork.razor, line 154](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L154) · [class source](#source-code)
+**Source:** [MyWork.razor, line 159](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L159) · [class source](#source-code)
 
 <a id="m-gone"></a>
 
@@ -775,9 +911,9 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** `System.Threading.CancellationTokenSource`  
-**Used by:** [`MyWork.DisposeAsync()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-disposeasync), [`MyWork.LoadAsync()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-loadasync), [`MyWork.OnInitializedAsync()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-oninitializedasync), [`MyWork.ReloadSoonAsync()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-reloadsoonasync), [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/)
+**Used by:** [`MyWork.AskAsync(DecisionRef)`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-askasync-decisionref), [`MyWork.DisposeAsync()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-disposeasync), [`MyWork.LoadAsync()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-loadasync), [`MyWork.OnInitializedAsync()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-oninitializedasync), [`MyWork.ReloadSoonAsync()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-reloadsoonasync), [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/)
 
-**Source:** [MyWork.razor, line 146](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L146) · [class source](#source-code)
+**Source:** [MyWork.razor, line 151](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L151) · [class source](#source-code)
 
 <a id="m-groups"></a>
 
@@ -790,7 +926,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`MyWorkGroup`](/classes/platform/modularblazor-blzwebclient/services/myworkgroup/)  
 **Used by:** [`MyWork.Show(MyWorkListDto)`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-show-myworklistdto), [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/)
 
-**Source:** [MyWork.razor, line 156](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L156) · [class source](#source-code)
+**Source:** [MyWork.razor, line 161](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L161) · [class source](#source-code)
 
 <a id="m-includeclosed"></a>
 
@@ -803,7 +939,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`MyWork.IncludeClosedChangedAsync(ChangeEventArgs)`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-includeclosedchangedasync-changeeventargs), [`MyWork.LoadAsync()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-loadasync), [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/)
 
-**Source:** [MyWork.razor, line 149](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L149) · [class source](#source-code)
+**Source:** [MyWork.razor, line 154](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L154) · [class source](#source-code)
 
 <a id="m-list"></a>
 
@@ -816,7 +952,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`MyWorkListDto`](/classes/platform/modularblazor-blzwebclient/services/myworklistdto/)  
 **Used by:** [`MyWork.AssigneeLabel(MyWorkAssigneeDto)`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-assigneelabel-myworkassigneedto), [`MyWork.Show(MyWorkListDto)`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-show-myworklistdto), [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/)
 
-**Source:** [MyWork.razor, line 155](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L155) · [class source](#source-code)
+**Source:** [MyWork.razor, line 160](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L160) · [class source](#source-code)
 
 <a id="m-loading"></a>
 
@@ -829,7 +965,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`MyWork.LoadAsync()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-loadasync), [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/)
 
-**Source:** [MyWork.razor, line 151](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L151) · [class source](#source-code)
+**Source:** [MyWork.razor, line 156](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L156) · [class source](#source-code)
 
 <a id="m-module"></a>
 
@@ -842,7 +978,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `Microsoft.JSInterop.IJSObjectReference`  
 **Used by:** [`MyWork.DisposeAsync()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-disposeasync), [`MyWork.OnAfterRenderAsync(bool)`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-onafterrenderasync-bool), [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/)
 
-**Source:** [MyWork.razor, line 159](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L159) · [class source](#source-code)
+**Source:** [MyWork.razor, line 164](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L164) · [class source](#source-code)
 
 <a id="m-names"></a>
 
@@ -855,7 +991,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `System.Collections.Generic.Dictionary<TKey, TValue>`, `System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>`  
 **Used by:** [`MyWork.AssigneeLabel(MyWorkAssigneeDto)`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-assigneelabel-myworkassigneedto), [`MyWork.LoadAsync()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-loadasync), [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/)
 
-**Source:** [MyWork.razor, line 157](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L157) · [class source](#source-code)
+**Source:** [MyWork.razor, line 162](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L162) · [class source](#source-code)
 
 <a id="m-notenant"></a>
 
@@ -868,7 +1004,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`MyWork.OnInitializedAsync()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-oninitializedasync), [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/)
 
-**Source:** [MyWork.razor, line 148](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L148) · [class source](#source-code)
+**Source:** [MyWork.razor, line 153](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L153) · [class source](#source-code)
 
 <a id="m-reloadpending"></a>
 
@@ -881,7 +1017,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`MyWork.ReloadSoonAsync()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-reloadsoonasync), [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/)
 
-**Source:** [MyWork.razor, line 153](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L153) · [class source](#source-code)
+**Source:** [MyWork.razor, line 158](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L158) · [class source](#source-code)
 
 <a id="m-self"></a>
 
@@ -894,7 +1030,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/), `Microsoft.JSInterop.DotNetObjectReference<TValue>`  
 **Used by:** [`MyWork.DisposeAsync()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-disposeasync), [`MyWork.OnAfterRenderAsync(bool)`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-onafterrenderasync-bool), [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/)
 
-**Source:** [MyWork.razor, line 161](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L161) · [class source](#source-code)
+**Source:** [MyWork.razor, line 166](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L166) · [class source](#source-code)
 
 <a id="m-skip"></a>
 
@@ -907,7 +1043,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`MyWork.IncludeClosedChangedAsync(ChangeEventArgs)`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-includeclosedchangedasync-changeeventargs), [`MyWork.LoadAsync()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-loadasync), [`MyWork.NextAsync()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-nextasync), [`MyWork.PreviousAsync()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-previousasync), [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/)
 
-**Source:** [MyWork.razor, line 150](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L150) · [class source](#source-code)
+**Source:** [MyWork.razor, line 155](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L155) · [class source](#source-code)
 
 <a id="m-subscription"></a>
 
@@ -920,7 +1056,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `System.IAsyncDisposable`  
 **Used by:** [`MyWork.DisposeAsync()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-disposeasync), [`MyWork.OnInitializedAsync()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-oninitializedasync), [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/)
 
-**Source:** [MyWork.razor, line 158](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L158) · [class source](#source-code)
+**Source:** [MyWork.razor, line 163](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L163) · [class source](#source-code)
 
 <a id="m-userid"></a>
 
@@ -931,9 +1067,9 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`MyWork.LoadAsync()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-loadasync), [`MyWork.OnInitializedAsync()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-oninitializedasync), [`MyWork.ReloadSoonAsync()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-reloadsoonasync), [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/)
+**Used by:** [`MyWork.LoadAsync()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-loadasync), [`MyWork.OnInitializedAsync()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-oninitializedasync), [`MyWork.OnParametersSet()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-onparametersset), [`MyWork.ReloadSoonAsync()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-reloadsoonasync), [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/)
 
-**Source:** [MyWork.razor, line 147](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L147) · [class source](#source-code)
+**Source:** [MyWork.razor, line 152](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L152) · [class source](#source-code)
 
 <a id="m-version"></a>
 
@@ -946,7 +1082,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`MyWork.LoadAsync()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-loadasync), [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/)
 
-**Source:** [MyWork.razor, line 152](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L152) · [class source](#source-code)
+**Source:** [MyWork.razor, line 157](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L157) · [class source](#source-code)
 
 <a id="m-watcher"></a>
 
@@ -959,5 +1095,5 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `Microsoft.JSInterop.IJSObjectReference`  
 **Used by:** [`MyWork.DisposeAsync()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-disposeasync), [`MyWork.OnAfterRenderAsync(bool)`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-onafterrenderasync-bool), [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/)
 
-**Source:** [MyWork.razor, line 160](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L160) · [class source](#source-code)
+**Source:** [MyWork.razor, line 165](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Pages/MyWork.razor#L165) · [class source](#source-code)
 

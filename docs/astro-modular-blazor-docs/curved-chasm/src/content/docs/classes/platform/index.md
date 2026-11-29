@@ -18,13 +18,13 @@ The documented projects of [Platform](https://github.com/soft-square-net/Modular
 | [Layouts.Default](/classes/platform/layouts-default/) | 2 | 13 | 1 (7%) |
 | [Layouts.Public](/classes/platform/layouts-public/) | 1 | 2 | 0 (0%) |
 | [ModularBlazor.Abstractions](/classes/platform/modularblazor-abstractions/) | 12 | 123 | 57 (46%) |
-| [ModularBlazor.BlzWebClient](/classes/platform/modularblazor-blzwebclient/) | 10 | 82 | 43 (52%) |
-| [ModularBlazor.Client.Tests](/classes/platform/modularblazor-client-tests/) | 1 | 7 | 4 (57%) |
+| [ModularBlazor.BlzWebClient](/classes/platform/modularblazor-blzwebclient/) | 11 | 93 | 46 (49%) |
+| [ModularBlazor.Client.Tests](/classes/platform/modularblazor-client-tests/) | 1 | 8 | 5 (62%) |
 | [Module.Admin](/classes/platform/module-admin/) | 1 | 7 | 2 (28%) |
 | [Module.Tenants](/classes/platform/module-tenants/) | 2 | 6 | 1 (16%) |
 | [Share.All](/classes/platform/share-all/) | 6 | 43 | 25 (58%) |
-| [WebApi](/classes/platform/webapi/) | 10 | 158 | 119 (75%) |
-| [WebApi.Contracts](/classes/platform/webapi-contracts/) | 8 | 88 | 76 (86%) |
+| [WebApi](/classes/platform/webapi/) | 10 | 160 | 121 (75%) |
+| [WebApi.Contracts](/classes/platform/webapi-contracts/) | 10 | 104 | 90 (86%) |
 | [WebApi.Data](/classes/platform/webapi-data/) | 2 | 44 | 32 (72%) |
 | [WebApi.Identity.Server](/classes/platform/webapi-identity-server/) | 5 | 62 | 32 (51%) |
 | [WebApi.IntegrationTests](/classes/platform/webapi-integrationtests/) | 1 | 9 | 5 (55%) |
@@ -35,4 +35,4 @@ The documented projects of [Platform](https://github.com/soft-square-net/Modular
 | [WebApi.Modules.Core.MyWork](/classes/platform/webapi-modules-core-mywork/) | 1 | 17 | 9 (52%) |
 | [WebApi.Modules.Core.Tenancy](/classes/platform/webapi-modules-core-tenancy/) | 1 | 14 | 5 (35%) |
 | [WebApi.SharedKernel](/classes/platform/webapi-sharedkernel/) | 1 | 11 | 11 (100%) |
-| [WebApi.Tests](/classes/platform/webapi-tests/) | 7 | 59 | 23 (38%) |
+| [WebApi.Tests](/classes/platform/webapi-tests/) | 8 | 68 | 28 (41%) |

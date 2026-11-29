@@ -10,7 +10,7 @@ description: "A check-in or check-out changes which shift items are the person's
 `class ShiftAttendanceHandler`
 
 **Implements:** [`IIntegrationEventHandler`](/classes/platform/webapi-contracts/messaging/iintegrationeventhandler/)  
-**Source:** [src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/WorkItemProjector.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/WorkItemProjector.cs#L157-L166)
+**Source:** [src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/WorkItemProjector.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/WorkItemProjector.cs#L166-L175)
 
 ## Purpose
 
@@ -30,7 +30,7 @@ A check-in or check-out changes which shift items are the person's: their page r
 ## Source code
 
 <details>
-<summary>Show the source code — <code>WorkItemProjector.cs</code>, lines 157–166 · <a href="https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/WorkItemProjector.cs#L157-L166">GitHub</a></summary>
+<summary>Show the source code — <code>WorkItemProjector.cs</code>, lines 166–175 · <a href="https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/WorkItemProjector.cs#L166-L175">GitHub</a></summary>
 
 ````csharp
 public sealed class ShiftAttendanceHandler(MyWorkLive live) : IIntegrationEventHandler
@@ -67,7 +67,7 @@ public sealed class ShiftAttendanceHandler(MyWorkLive live) : IIntegrationEventH
 **Uses:** [`MyWorkLive`](/classes/platform/webapi-modules-core-mywork/root/myworklive/)  
 **Used by:** _no references in the documented code_
 
-**Source:** [WorkItemProjector.cs, line 157](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/WorkItemProjector.cs#L157) · [class source](#source-code)
+**Source:** [WorkItemProjector.cs, line 166](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/WorkItemProjector.cs#L166) · [class source](#source-code)
 
 ## Methods
 
@@ -82,5 +82,5 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`IntegrationEnvelope.Data`](/classes/platform/webapi-contracts/messaging/integrationenvelope/#m-data), [`IntegrationEnvelope`](/classes/platform/webapi-contracts/messaging/integrationenvelope/), [`MyWorkLive.UserChanged(string)`](/classes/platform/webapi-modules-core-mywork/root/myworklive/#m-userchanged-string), `System.Text.Json.JsonElement`, `System.Text.Json.JsonValueKind`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task`  
 **Used by:** _no references in the documented code_
 
-**Source:** [WorkItemProjector.cs, lines 159–165](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/WorkItemProjector.cs#L159-L165) · [class source](#source-code)
+**Source:** [WorkItemProjector.cs, lines 168–174](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/WorkItemProjector.cs#L168-L174) · [class source](#source-code)
 

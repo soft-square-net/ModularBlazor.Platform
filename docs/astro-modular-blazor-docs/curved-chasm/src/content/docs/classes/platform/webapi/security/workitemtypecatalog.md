@@ -10,7 +10,7 @@ description: "The work-item types declared by every installed module (from this 
 `class WorkItemTypeCatalog`
 
 **Implements:** [`IWorkItemTypeCatalog`](/classes/platform/webapi-contracts/workitems/iworkitemtypecatalog/)  
-**Source:** [src/WebApi/WebApi/Security/SecurityHostExtensions.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi/Security/SecurityHostExtensions.cs#L104-L113)
+**Source:** [src/WebApi/WebApi/Security/SecurityHostExtensions.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi/Security/SecurityHostExtensions.cs#L110-L119)
 
 ## Purpose
 
@@ -32,7 +32,7 @@ The work-item types declared by every installed module (from this pool's module 
 ## Source code
 
 <details>
-<summary>Show the source code — <code>SecurityHostExtensions.cs</code>, lines 104–113 · <a href="https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi/Security/SecurityHostExtensions.cs#L104-L113">GitHub</a></summary>
+<summary>Show the source code — <code>SecurityHostExtensions.cs</code>, lines 110–119 · <a href="https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi/Security/SecurityHostExtensions.cs#L110-L119">GitHub</a></summary>
 
 ````csharp
 internal sealed class WorkItemTypeCatalog(ModuleRuntime runtime) : IWorkItemTypeCatalog
@@ -69,7 +69,7 @@ internal sealed class WorkItemTypeCatalog(ModuleRuntime runtime) : IWorkItemType
 **Uses:** [`ModuleRuntime`](/classes/platform/webapi/modularity/moduleruntime/)  
 **Used by:** _no references in the documented code_
 
-**Source:** [SecurityHostExtensions.cs, line 104](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi/Security/SecurityHostExtensions.cs#L104) · [class source](#source-code)
+**Source:** [SecurityHostExtensions.cs, line 110](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi/Security/SecurityHostExtensions.cs#L110) · [class source](#source-code)
 
 ## Methods
 
@@ -84,5 +84,5 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ModuleRecord.Id`](/classes/platform/webapi/modularity/modulerecord/#m-id), [`ModuleRecord.WorkItemTypes`](/classes/platform/webapi/modularity/modulerecord/#m-workitemtypes), [`ModuleRuntime.ListAsync(CancellationToken)`](/classes/platform/webapi/modularity/moduleruntime/#m-listasync-cancellationtoken), [`ModuleStatus.Module`](/classes/platform/webapi/modularity/modulestatus/#m-module), [`ModuleWorkItemTypes.ModuleWorkItemTypes(string, IReadOnlyList<WorkItemTypeDefinition>)`](/classes/platform/webapi-contracts/workitems/moduleworkitemtypes/#m-moduleworkitemtypes-string-ireadonlylist-workitemtypedefinition), [`ModuleWorkItemTypes`](/classes/platform/webapi-contracts/workitems/moduleworkitemtypes/), `System.Collections.Generic.List<T>`, `System.Linq.Enumerable`, `System.StringComparer`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
 **Used by:** _no references in the documented code_
 
-**Source:** [SecurityHostExtensions.cs, lines 106–112](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi/Security/SecurityHostExtensions.cs#L106-L112) · [class source](#source-code)
+**Source:** [SecurityHostExtensions.cs, lines 112–118](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi/Security/SecurityHostExtensions.cs#L112-L118) · [class source](#source-code)
 

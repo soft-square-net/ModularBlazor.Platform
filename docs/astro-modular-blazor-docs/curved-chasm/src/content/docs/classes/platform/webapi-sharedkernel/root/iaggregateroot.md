@@ -21,9 +21,12 @@ _No other code units._
 
 ## Used by
 
+- [`AccessAndHandlers`](/classes/module-organization/webapi-modules-organization-unittests/usecases/accessandhandlers/)
 - [`AggregateRoot<TId>`](/classes/platform/webapi-sharedkernel/root/aggregateroot-tid/)
+- [`EfOrgStore`](/classes/module-organization/webapi-modules-organization-infrastructure/root/eforgstore/)
 - [`EfRepository<T>`](/classes/platform/webapi-data/root/efrepository-t/)
 - [`EfRepository<TContext, T>`](/classes/platform/webapi-data/root/efrepository-tcontext-t/)
+- [`IOrgStore`](/classes/module-organization/webapi-modules-organization-usecases/root/iorgstore/)
 - [`IReadRepository<T>`](/classes/platform/webapi-sharedkernel/root/ireadrepository-t/)
 - [`IRepository<T>`](/classes/platform/webapi-sharedkernel/root/irepository-t/)
 - [`TenantDbServiceCollectionExtensions`](/classes/platform/webapi-data/root/tenantdbservicecollectionextensions/)

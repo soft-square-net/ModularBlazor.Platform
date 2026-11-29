@@ -22,8 +22,12 @@ _No other code units._
 
 ## Used by
 
+- [`ConnectorFlows`](/classes/module-organization/webapi-modules-organization-integrationtests/root/connectorflows/)
 - [`ITenantSeedSource`](/classes/platform/webapi-contracts/tenancy/itenantseedsource/)
+- [`OrgSeedSource`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/orgseedsource/)
 - [`PlacementDecision`](/classes/platform/webapi-contracts/tenancy/placementdecision/)
+- [`SeedMappingTests`](/classes/module-organization/webapi-modules-organization-unittests/usecases/seedmappingtests/)
+- [`SeedMapping`](/classes/module-organization/webapi-modules-organization-usecases/connector/seedmapping/)
 - [`TenantSeedReconcilerTests.FakeSeedSource`](/classes/platform/webapi-tests/tenancy/tenantseedreconcilertests-fakeseedsource/)
 - [`TenantSeedReconcilerTests.MoveTo`](/classes/platform/webapi-tests/tenancy/tenantseedreconcilertests-moveto/)
 - [`TenantSeedReconcilerTests`](/classes/platform/webapi-tests/tenancy/tenantseedreconcilertests/)
@@ -60,7 +64,7 @@ public sealed record TenantPlacement(string DatabaseServer, string DatabaseName)
 **Purpose.** Where a tenant's database lives: a database server (a connection string name) and a database on it.
 
 **Uses:** _none_  
-**Used by:** [`TenantSeed.RequestedPlacement`](/classes/platform/webapi-contracts/tenancy/tenantseed/#m-requestedplacement), [`TenantSeedReconciler.ReconcileAsync(TenantSeed, ITenantSeedSource, CancellationToken)`](/classes/platform/webapi/tenancy-seeds/tenantseedreconciler/#m-reconcileasync-tenantseed-itenantseedsource-cancellationtoken), [`TenantSeedReconcilerTests.An_adjusted_placement_is_used_and_reported()`](/classes/platform/webapi-tests/tenancy/tenantseedreconcilertests/#m-an-adjusted-placement-is-used-and-reported), [`TenantSeedReconcilerTests.A_new_version_updates_the_name_and_hosts_but_never_moves_the_database()`](/classes/platform/webapi-tests/tenancy/tenantseedreconcilertests/#m-a-new-version-updates-the-name-and-hosts-but-never-moves-the-database), [`TenantSeedReconcilerTests.A_seed_creates_the_tenant_grants_its_admins_and_reports_provisioned()`](/classes/platform/webapi-tests/tenancy/tenantseedreconcilertests/#m-a-seed-creates-the-tenant-grants-its-admins-and-reports-provisioned)
+**Used by:** [`ConnectorFlows.TheSeedSourceServesTheDeploymentsSeedsAndReportsBack()`](/classes/module-organization/webapi-modules-organization-integrationtests/root/connectorflows/#m-theseedsourceservesthedeploymentsseedsandreportsback), [`SeedMappingTests.ADeploymentSeedIsThePlatformsSeedWithItsOrgAndUnitInExtra()`](/classes/module-organization/webapi-modules-organization-unittests/usecases/seedmappingtests/#m-adeploymentseedistheplatformsseedwithitsorgandunitinextra), [`SeedMappingTests.EveryPlatformStatusHasTheSameState()`](/classes/module-organization/webapi-modules-organization-unittests/usecases/seedmappingtests/#m-everyplatformstatushasthesamestate), [`TenantSeed.RequestedPlacement`](/classes/platform/webapi-contracts/tenancy/tenantseed/#m-requestedplacement), [`TenantSeedReconciler.ReconcileAsync(TenantSeed, ITenantSeedSource, CancellationToken)`](/classes/platform/webapi/tenancy-seeds/tenantseedreconciler/#m-reconcileasync-tenantseed-itenantseedsource-cancellationtoken), [`TenantSeedReconcilerTests.An_adjusted_placement_is_used_and_reported()`](/classes/platform/webapi-tests/tenancy/tenantseedreconcilertests/#m-an-adjusted-placement-is-used-and-reported), [`TenantSeedReconcilerTests.A_new_version_updates_the_name_and_hosts_but_never_moves_the_database()`](/classes/platform/webapi-tests/tenancy/tenantseedreconcilertests/#m-a-new-version-updates-the-name-and-hosts-but-never-moves-the-database), [`TenantSeedReconcilerTests.A_seed_creates_the_tenant_grants_its_admins_and_reports_provisioned()`](/classes/platform/webapi-tests/tenancy/tenantseedreconcilertests/#m-a-seed-creates-the-tenant-grants-its-admins-and-reports-provisioned)
 
 **Source:** [Seeds.cs, line 23](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Tenancy/Seeds.cs#L23) · [class source](#source-code)
 
@@ -75,7 +79,7 @@ public sealed record TenantPlacement(string DatabaseServer, string DatabaseName)
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`TenantSeedReconciler.ReconcileAsync(TenantSeed, ITenantSeedSource, CancellationToken)`](/classes/platform/webapi/tenancy-seeds/tenantseedreconciler/#m-reconcileasync-tenantseed-itenantseedsource-cancellationtoken)
+**Used by:** [`SeedMapping.ToReport(long, SeedStatus, TenantPlacement, string)`](/classes/module-organization/webapi-modules-organization-usecases/connector/seedmapping/#m-toreport-long-seedstatus-tenantplacement-string), [`TenantSeedReconciler.ReconcileAsync(TenantSeed, ITenantSeedSource, CancellationToken)`](/classes/platform/webapi/tenancy-seeds/tenantseedreconciler/#m-reconcileasync-tenantseed-itenantseedsource-cancellationtoken)
 
 **Source:** [Seeds.cs, line 23](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Tenancy/Seeds.cs#L23) · [class source](#source-code)
 
@@ -88,7 +92,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`TenantSeedReconciler.ReconcileAsync(TenantSeed, ITenantSeedSource, CancellationToken)`](/classes/platform/webapi/tenancy-seeds/tenantseedreconciler/#m-reconcileasync-tenantseed-itenantseedsource-cancellationtoken)
+**Used by:** [`SeedMapping.ToReport(long, SeedStatus, TenantPlacement, string)`](/classes/module-organization/webapi-modules-organization-usecases/connector/seedmapping/#m-toreport-long-seedstatus-tenantplacement-string), [`TenantSeedReconciler.ReconcileAsync(TenantSeed, ITenantSeedSource, CancellationToken)`](/classes/platform/webapi/tenancy-seeds/tenantseedreconciler/#m-reconcileasync-tenantseed-itenantseedsource-cancellationtoken)
 
 **Source:** [Seeds.cs, line 23](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Tenancy/Seeds.cs#L23) · [class source](#source-code)
 

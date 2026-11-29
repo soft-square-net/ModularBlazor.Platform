@@ -21,7 +21,9 @@ _No other code units._
 
 ## Used by
 
+- [`ForeignTenantApi`](/classes/module-organization/webapi-modules-organization-integrationtests/root/foreigntenantapi/)
 - [`ForeignTenantTests`](/classes/platform/webapi-tests/tenancy/foreigntenanttests/)
+- [`HttpCaller`](/classes/module-organization/webapi-modules-organization-web/extensions/httpcaller/)
 - [`IdentityModuleRoutesTests`](/classes/platform/webapi-tests/security/identitymoduleroutestests/)
 - [`PlatformRolePermissions`](/classes/platform/webapi/security/platformrolepermissions/)
 
@@ -57,7 +59,7 @@ public static class PlatformRoles
 **Purpose.** The platform operator: installs modules, provisions tenants, manages grants in any tenant.
 
 **Uses:** _none_  
-**Used by:** [`ForeignTenantTests.An_unknown_token_tenant_is_downgraded_to_a_foreign_caller_with_no_rights()`](/classes/platform/webapi-tests/tenancy/foreigntenanttests/#m-an-unknown-token-tenant-is-downgraded-to-a-foreign-caller-with-no-rights), [`ForeignTenantTests.No_tenant_at_all_is_a_plain_platform_caller()`](/classes/platform/webapi-tests/tenancy/foreigntenanttests/#m-no-tenant-at-all-is-a-plain-platform-caller), [`IdentityModuleRoutesTests.There_is_no_user_directory_not_even_for_a_platform_administrator(string)`](/classes/platform/webapi-tests/security/identitymoduleroutestests/#m-there-is-no-user-directory-not-even-for-a-platform-administrator-string), [`PlatformRolePermissions.PlatformRolePermissions(IConfiguration)`](/classes/platform/webapi/security/platformrolepermissions/#m-platformrolepermissions-iconfiguration)
+**Used by:** [`ForeignTenantApi.AForeignPlatformAdminRoleCountsForNothing()`](/classes/module-organization/webapi-modules-organization-integrationtests/root/foreigntenantapi/#m-aforeignplatformadminrolecountsfornothing), [`ForeignTenantApi.AForeignTenantNotResolvedByTheClaimGivesNoIdentity(string)`](/classes/module-organization/webapi-modules-organization-integrationtests/root/foreigntenantapi/#m-aforeigntenantnotresolvedbytheclaimgivesnoidentity-string), [`ForeignTenantApi.AHeaderOnlyForeignTenantGetsNothing(string, string)`](/classes/module-organization/webapi-modules-organization-integrationtests/root/foreigntenantapi/#m-aheaderonlyforeigntenantgetsnothing-string-string), [`ForeignTenantApi.WithAKnownTenantOrNoneNothingChanges(string)`](/classes/module-organization/webapi-modules-organization-integrationtests/root/foreigntenantapi/#m-withaknowntenantornonenothingchanges-string), [`ForeignTenantTests.An_unknown_token_tenant_is_downgraded_to_a_foreign_caller_with_no_rights()`](/classes/platform/webapi-tests/tenancy/foreigntenanttests/#m-an-unknown-token-tenant-is-downgraded-to-a-foreign-caller-with-no-rights), [`ForeignTenantTests.No_tenant_at_all_is_a_plain_platform_caller()`](/classes/platform/webapi-tests/tenancy/foreigntenanttests/#m-no-tenant-at-all-is-a-plain-platform-caller), [`HttpCaller.HttpCaller(IHttpContextAccessor, IOptions<OrganizationOptions>, ITenantContext)`](/classes/module-organization/webapi-modules-organization-web/extensions/httpcaller/#m-httpcaller-ihttpcontextaccessor-ioptions-organizationoptions-itenantcontext), [`IdentityModuleRoutesTests.There_is_no_user_directory_not_even_for_a_platform_administrator(string)`](/classes/platform/webapi-tests/security/identitymoduleroutestests/#m-there-is-no-user-directory-not-even-for-a-platform-administrator-string), [`PlatformRolePermissions.PlatformRolePermissions(IConfiguration)`](/classes/platform/webapi/security/platformrolepermissions/#m-platformrolepermissions-iconfiguration)
 
 **Source:** [Security.cs, line 26](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Security/Security.cs#L26) · [class source](#source-code)
 

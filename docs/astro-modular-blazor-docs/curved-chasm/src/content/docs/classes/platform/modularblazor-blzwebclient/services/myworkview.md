@@ -19,10 +19,12 @@ This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it 
 
 - [`MyWorkGroup`](/classes/platform/modularblazor-blzwebclient/services/myworkgroup/)
 - [`MyWorkItemDto`](/classes/platform/modularblazor-blzwebclient/services/myworkitemdto/)
-- External: `(T1, T2)`, `System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>`, `System.Collections.Generic.KeyValuePair<TKey, TValue>`, `System.Collections.Generic.List<T>`, `System.Func<T, TResult>`, `System.Linq.Enumerable`, `System.Linq.IGrouping<TKey, TElement>`, `System.MemoryExtensions`, `System.StringComparison`, `System.Text.StringBuilder`
+- External: `System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>`, `System.Collections.Generic.KeyValuePair<TKey, TValue>`, `System.Collections.Generic.List<T>`, `System.Func<T, TResult>`, `System.Linq.Enumerable`, `System.Linq.IGrouping<TKey, TElement>`, `System.MemoryExtensions`, `System.StringComparison`, `System.Text.StringBuilder`
 
 ## Used by
 
+- [`DecisionDialog`](/classes/platform/modularblazor-blzwebclient/components/decisiondialog/)
+- [`DecisionForm`](/classes/platform/modularblazor-blzwebclient/services-decisions/decisionform/)
 - [`MyWorkViewTests`](/classes/platform/modularblazor-client-tests/root/myworkviewtests/)
 - [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/)
 
@@ -136,7 +138,7 @@ public static class MyWorkView
 
 **Purpose.** The items grouped by the state's shown name (two modules' "in-progress" and "InProgress" are one group), in the order the groups first appear in the list (newest change first), closed ones after the open ones.
 
-**Uses:** [`MyWorkGroup.Closed`](/classes/platform/modularblazor-blzwebclient/services/myworkgroup/#m-closed), [`MyWorkGroup.MyWorkGroup(string, bool, IReadOnlyList<MyWorkItemDto>)`](/classes/platform/modularblazor-blzwebclient/services/myworkgroup/#m-myworkgroup-string-bool-ireadonlylist-myworkitemdto), [`MyWorkGroup`](/classes/platform/modularblazor-blzwebclient/services/myworkgroup/), [`MyWorkItemDto.Closed`](/classes/platform/modularblazor-blzwebclient/services/myworkitemdto/#m-closed), [`MyWorkItemDto`](/classes/platform/modularblazor-blzwebclient/services/myworkitemdto/), `(T1, T2)`, `System.Func<T, TResult>`, `System.Linq.Enumerable`, `System.Linq.IGrouping<TKey, TElement>`  
+**Uses:** [`MyWorkGroup.Closed`](/classes/platform/modularblazor-blzwebclient/services/myworkgroup/#m-closed), [`MyWorkGroup.MyWorkGroup(string, bool, IReadOnlyList<MyWorkItemDto>)`](/classes/platform/modularblazor-blzwebclient/services/myworkgroup/#m-myworkgroup-string-bool-ireadonlylist-myworkitemdto), [`MyWorkGroup`](/classes/platform/modularblazor-blzwebclient/services/myworkgroup/), [`MyWorkItemDto.Closed`](/classes/platform/modularblazor-blzwebclient/services/myworkitemdto/#m-closed), [`MyWorkItemDto`](/classes/platform/modularblazor-blzwebclient/services/myworkitemdto/), `System.Func<T, TResult>`, `System.Linq.Enumerable`, `System.Linq.IGrouping<TKey, TElement>`  
 **Used by:** [`MyWork.Show(MyWorkListDto)`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-show-myworklistdto), [`MyWorkViewTests.Items_are_grouped_by_the_shown_state_in_list_order_with_closed_groups_last()`](/classes/platform/modularblazor-client-tests/root/myworkviewtests/#m-items-are-grouped-by-the-shown-state-in-list-order-with-closed-groups-last), [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/)
 
 **Source:** [MyWorkView.cs, lines 91–95](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/MyWorkView.cs#L91-L95) · [class source](#source-code)
@@ -176,7 +178,7 @@ public static class MyWorkView
 **Purpose.** A readable name of a module's state or type name: `InProgress`, `in-progress` and `in_progress` are all "In progress". A run of capitals stays (`AMPReady` is "AMP ready").
 
 **Uses:** `System.Collections.Generic.List<T>`, `System.Linq.Enumerable`, `System.Text.StringBuilder`  
-**Used by:** [`MyWorkView.Label(IReadOnlyDictionary<string, string>, string, string, Func<string, string>)`](/classes/platform/modularblazor-blzwebclient/services/myworkview/#m-label-ireadonlydictionary-string-string-string-string-func-string-string), [`MyWorkViewTests.A_modules_name_is_made_readable(string, string)`](/classes/platform/modularblazor-client-tests/root/myworkviewtests/#m-a-modules-name-is-made-readable-string-string), [`MyWorkViewTests.Items_are_grouped_by_the_shown_state_in_list_order_with_closed_groups_last()`](/classes/platform/modularblazor-client-tests/root/myworkviewtests/#m-items-are-grouped-by-the-shown-state-in-list-order-with-closed-groups-last)
+**Used by:** [`DecisionDialog.Label(DecisionField)`](/classes/platform/modularblazor-blzwebclient/components/decisiondialog/#m-label-decisionfield), [`DecisionDialog`](/classes/platform/modularblazor-blzwebclient/components/decisiondialog/), [`MyWorkView.Label(IReadOnlyDictionary<string, string>, string, string, Func<string, string>)`](/classes/platform/modularblazor-blzwebclient/services/myworkview/#m-label-ireadonlydictionary-string-string-string-string-func-string-string), [`MyWorkViewTests.A_modules_name_is_made_readable(string, string)`](/classes/platform/modularblazor-client-tests/root/myworkviewtests/#m-a-modules-name-is-made-readable-string-string), [`MyWorkViewTests.Items_are_grouped_by_the_shown_state_in_list_order_with_closed_groups_last()`](/classes/platform/modularblazor-client-tests/root/myworkviewtests/#m-items-are-grouped-by-the-shown-state-in-list-order-with-closed-groups-last)
 
 **Source:** [MyWorkView.cs, lines 39–72](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/MyWorkView.cs#L39-L72) · [class source](#source-code)
 
@@ -202,7 +204,7 @@ public static class MyWorkView
 **Purpose.** The text of `titles` in a language (`ar`), or null.
 
 **Uses:** `System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>`, `System.Collections.Generic.KeyValuePair<TKey, TValue>`, `System.Linq.Enumerable`, `System.StringComparison`  
-**Used by:** [`MyWork.AssigneeLabel(MyWorkAssigneeDto)`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-assigneelabel-myworkassigneedto), [`MyWorkView.Label(IReadOnlyDictionary<string, string>, string, string, Func<string, string>)`](/classes/platform/modularblazor-blzwebclient/services/myworkview/#m-label-ireadonlydictionary-string-string-string-string-func-string-string), [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/)
+**Used by:** [`DecisionForm.Localized(IReadOnlyDictionary<string, string>, string, string)`](/classes/platform/modularblazor-blzwebclient/services-decisions/decisionform/#m-localized-ireadonlydictionary-string-string-string-string), [`MyWork.AssigneeLabel(MyWorkAssigneeDto)`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-assigneelabel-myworkassigneedto), [`MyWorkView.Label(IReadOnlyDictionary<string, string>, string, string, Func<string, string>)`](/classes/platform/modularblazor-blzwebclient/services/myworkview/#m-label-ireadonlydictionary-string-string-string-string-func-string-string), [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/)
 
 **Source:** [MyWorkView.cs, lines 75–78](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/MyWorkView.cs#L75-L78) · [class source](#source-code)
 

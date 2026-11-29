@@ -22,6 +22,8 @@ This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it 
 
 ## Used by
 
+- [`ContentCategorySourceTests`](/classes/module-organization/module-organization-tests/root/contentcategorysourcetests/)
+- [`ContentCategorySource`](/classes/module-organization/module-organization/model/contentcategorysource/)
 - [`ILookupService`](/classes/platform/modularblazor-abstractions/lookups/ilookupservice/)
 - [`LookupAutocomplete`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/)
 - [`LookupCascade.Level`](/classes/platform/modularblazor-abstractions/lookups/lookupcascade-level/)
@@ -68,7 +70,7 @@ public sealed record LookupItem(string Key, string Text)
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`ContentCategorySourceTests.Item(int)`](/classes/module-organization/module-organization-tests/root/contentcategorysourcetests/#m-item-int)
 
 **Source:** [Lookups.cs, line 7](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Lookups/Lookups.cs#L7) · [class source](#source-code)
 
@@ -83,7 +85,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** `System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>`  
-**Used by:** [`LookupPicker.ToggleAsync(LookupItem)`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/#m-toggleasync-lookupitem), [`LookupPicker`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/)
+**Used by:** [`ContentCategorySource.ToCategory(LookupItem)`](/classes/module-organization/module-organization/model/contentcategorysource/#m-tocategory-lookupitem), [`LookupPicker.ToggleAsync(LookupItem)`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/#m-toggleasync-lookupitem), [`LookupPicker`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/)
 
 **Source:** [Lookups.cs, line 11](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Lookups/Lookups.cs#L11) · [class source](#source-code)
 
@@ -109,7 +111,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** The stored value, as a string.
 
 **Uses:** _none_  
-**Used by:** [`LookupAutocomplete.OnAfterRenderAsync(bool)`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/#m-onafterrenderasync-bool), [`LookupAutocomplete`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/), [`LookupCascade.OnParametersSetAsync()`](/classes/platform/modularblazor-abstractions/lookups/lookupcascade/#m-onparameterssetasync), [`LookupCascade.SelectAsync(int, LookupItem)`](/classes/platform/modularblazor-abstractions/lookups/lookupcascade/#m-selectasync-int-lookupitem), [`LookupCascade`](/classes/platform/modularblazor-abstractions/lookups/lookupcascade/), [`LookupPicker.AddFilterAsync()`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/#m-addfilterasync), [`LookupPicker.ToggleAsync(LookupItem)`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/#m-toggleasync-lookupitem), [`LookupPicker`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/)
+**Used by:** [`ContentCategorySource.ToCategory(LookupItem)`](/classes/module-organization/module-organization/model/contentcategorysource/#m-tocategory-lookupitem), [`LookupAutocomplete.OnAfterRenderAsync(bool)`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/#m-onafterrenderasync-bool), [`LookupAutocomplete`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/), [`LookupCascade.OnParametersSetAsync()`](/classes/platform/modularblazor-abstractions/lookups/lookupcascade/#m-onparameterssetasync), [`LookupCascade.SelectAsync(int, LookupItem)`](/classes/platform/modularblazor-abstractions/lookups/lookupcascade/#m-selectasync-int-lookupitem), [`LookupCascade`](/classes/platform/modularblazor-abstractions/lookups/lookupcascade/), [`LookupPicker.AddFilterAsync()`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/#m-addfilterasync), [`LookupPicker.ToggleAsync(LookupItem)`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/#m-toggleasync-lookupitem), [`LookupPicker`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/)
 
 **Source:** [Lookups.cs, line 7](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Lookups/Lookups.cs#L7) · [class source](#source-code)
 
@@ -122,7 +124,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`ContentCategorySource.ToCategory(LookupItem)`](/classes/module-organization/module-organization/model/contentcategorysource/#m-tocategory-lookupitem), [`ContentCategorySourceTests.Item(int)`](/classes/module-organization/module-organization-tests/root/contentcategorysourcetests/#m-item-int)
 
 **Source:** [Lookups.cs, line 9](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Lookups/Lookups.cs#L9) · [class source](#source-code)
 
@@ -135,7 +137,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`LookupAutocomplete.OnAfterRenderAsync(bool)`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/#m-onafterrenderasync-bool), [`LookupAutocomplete`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/), [`LookupPicker.AddFilterAsync()`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/#m-addfilterasync), [`LookupPicker`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/)
+**Used by:** [`ContentCategorySource.ToCategory(LookupItem)`](/classes/module-organization/module-organization/model/contentcategorysource/#m-tocategory-lookupitem), [`LookupAutocomplete.OnAfterRenderAsync(bool)`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/#m-onafterrenderasync-bool), [`LookupAutocomplete`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/), [`LookupPicker.AddFilterAsync()`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/#m-addfilterasync), [`LookupPicker`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/)
 
 **Source:** [Lookups.cs, line 7](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Lookups/Lookups.cs#L7) · [class source](#source-code)
 

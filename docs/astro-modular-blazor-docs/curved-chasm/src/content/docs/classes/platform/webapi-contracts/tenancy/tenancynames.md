@@ -21,12 +21,17 @@ _No other code units._
 
 ## Used by
 
+- [`ForeignTenantApi.RequestTenant`](/classes/module-organization/webapi-modules-organization-integrationtests/root/foreigntenantapi-requesttenant/)
+- [`ForeignTenantApi.TestAuthentication`](/classes/module-organization/webapi-modules-organization-integrationtests/root/foreigntenantapi-testauthentication/)
+- [`ForeignTenantApi`](/classes/module-organization/webapi-modules-organization-integrationtests/root/foreigntenantapi/)
 - [`ForeignTenantTests`](/classes/platform/webapi-tests/tenancy/foreigntenanttests/)
 - [`IntegrationNames`](/classes/platform/webapi-contracts/messaging/integrationnames/)
 - [`LiveHub`](/classes/platform/webapi/live/livehub/)
 - [`LookupClient`](/classes/platform/webapi/lookups/lookupclient/)
 - [`PlatformClaims`](/classes/platform/webapi-contracts/security/platformclaims/)
 - [`RabbitMqLiveBus`](/classes/platform/webapi/live/rabbitmqlivebus/)
+- [`RunRecordAccessTests`](/classes/platform/webapi-tests/security/runrecordaccesstests/)
+- [`RunRecordAccess`](/classes/platform/webapi/security/runrecordaccess/)
 - [`TenantResolutionMiddleware`](/classes/platform/webapi/tenancy/tenantresolutionmiddleware/)
 
 ## Source code
@@ -69,7 +74,7 @@ public static class TenancyNames
 **Purpose.** Access-token claim holding the one tenant the token was issued for (see the auth design).
 
 **Uses:** _none_  
-**Used by:** [`LiveHub.OnConnectedAsync()`](/classes/platform/webapi/live/livehub/#m-onconnectedasync), [`PlatformClaims.Tenant`](/classes/platform/webapi-contracts/security/platformclaims/#m-tenant), [`TenantResolutionMiddleware.InvokeAsync(HttpContext)`](/classes/platform/webapi/tenancy/tenantresolutionmiddleware/#m-invokeasync-httpcontext)
+**Used by:** [`ForeignTenantApi.RequestTenant.Resolve(HttpContext, string)`](/classes/module-organization/webapi-modules-organization-integrationtests/root/foreigntenantapi-requesttenant/#m-resolve-httpcontext-string), [`ForeignTenantApi.TestAuthentication.HandleAuthenticateAsync()`](/classes/module-organization/webapi-modules-organization-integrationtests/root/foreigntenantapi-testauthentication/#m-handleauthenticateasync), [`LiveHub.OnConnectedAsync()`](/classes/platform/webapi/live/livehub/#m-onconnectedasync), [`PlatformClaims.Tenant`](/classes/platform/webapi-contracts/security/platformclaims/#m-tenant), [`TenantResolutionMiddleware.InvokeAsync(HttpContext)`](/classes/platform/webapi/tenancy/tenantresolutionmiddleware/#m-invokeasync-httpcontext)
 
 **Source:** [Tenancy.cs, line 14](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Tenancy/Tenancy.cs#L14) · [class source](#source-code)
 
@@ -82,7 +87,7 @@ public static class TenancyNames
 **Purpose.** Request header that names the tenant (API clients, the lab, service-to-service calls).
 
 **Uses:** _none_  
-**Used by:** [`ForeignTenantTests.GetAsync(string, string, string, string)`](/classes/platform/webapi-tests/tenancy/foreigntenanttests/#m-getasync-string-string-string-string), [`LookupClient.RemoteAsync<TResult>(string, string, string, Func<HttpClient, string, Task<HttpResponseMessage>>, Func<HttpResponseMessage, Task<TResult>>)`](/classes/platform/webapi/lookups/lookupclient/#m-remoteasync-tresult-string-string-string-func-httpclient-string-task-httpresponsemessage-func-httpresponsemessage-task-tresult), [`TenantResolutionMiddleware.InvokeAsync(HttpContext)`](/classes/platform/webapi/tenancy/tenantresolutionmiddleware/#m-invokeasync-httpcontext)
+**Used by:** [`ForeignTenantApi.RequestTenant.Resolve(HttpContext, string)`](/classes/module-organization/webapi-modules-organization-integrationtests/root/foreigntenantapi-requesttenant/#m-resolve-httpcontext-string), [`ForeignTenantApi.SendAsync(HttpMethod, string, HttpContent, Caller)`](/classes/module-organization/webapi-modules-organization-integrationtests/root/foreigntenantapi/#m-sendasync-httpmethod-string-httpcontent-caller), [`ForeignTenantTests.GetAsync(string, string, string, string)`](/classes/platform/webapi-tests/tenancy/foreigntenanttests/#m-getasync-string-string-string-string), [`LookupClient.RemoteAsync<TResult>(string, string, string, Func<HttpClient, string, Task<HttpResponseMessage>>, Func<HttpResponseMessage, Task<TResult>>)`](/classes/platform/webapi/lookups/lookupclient/#m-remoteasync-tresult-string-string-string-func-httpclient-string-task-httpresponsemessage-func-httpresponsemessage-task-tresult), [`RunRecordAccess.MayViewRunAsync(RunRecordRef, string, CancellationToken)`](/classes/platform/webapi/security/runrecordaccess/#m-mayviewrunasync-runrecordref-string-cancellationtoken), [`RunRecordAccessTests.The_records_module_is_asked_as_the_caller_in_the_callers_tenant()`](/classes/platform/webapi-tests/security/runrecordaccesstests/#m-the-records-module-is-asked-as-the-caller-in-the-callers-tenant), [`TenantResolutionMiddleware.InvokeAsync(HttpContext)`](/classes/platform/webapi/tenancy/tenantresolutionmiddleware/#m-invokeasync-httpcontext)
 
 **Source:** [Tenancy.cs, line 11](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Tenancy/Tenancy.cs#L11) · [class source](#source-code)
 

@@ -30,9 +30,12 @@ Reads are served from memory and never hit the database; after writing to the te
 
 ## Used by
 
+- [`ConnectorFlows.OneTenant`](/classes/module-organization/webapi-modules-organization-integrationtests/root/connectorflows-onetenant/)
+- [`ConnectorFlows`](/classes/module-organization/webapi-modules-organization-integrationtests/root/connectorflows/)
 - [`LiveHub`](/classes/platform/webapi/live/livehub/)
 - [`LiveTestHost`](/classes/platform/webapi-tests/live/livetesthost/)
 - [`MyWorkTests`](/classes/platform/webapi-integrationtests/root/myworktests/)
+- [`OrgConnector`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/orgconnector/)
 - [`OutboxInboxTests.Directory`](/classes/platform/webapi-tests/messaging/outboxinboxtests-directory/)
 - [`OutboxInboxTests`](/classes/platform/webapi-tests/messaging/outboxinboxtests/)
 - [`OutboxSweeper<TContext>`](/classes/platform/webapi-data/messaging/outboxsweeper-tcontext/)
@@ -94,7 +97,7 @@ public interface ITenantDirectory
 **Important notes.** Check [`TenantInfo.IsActive`](/classes/platform/webapi-contracts/tenancy/tenantinfo/#m-isactive) before doing work for a tenant.
 
 **Uses:** [`TenantInfo`](/classes/platform/webapi-contracts/tenancy/tenantinfo/)  
-**Used by:** [`OutboxSweeper<TContext>.SweepAsync(CancellationToken)`](/classes/platform/webapi-data/messaging/outboxsweeper-tcontext/#m-sweepasync-cancellationtoken), [`TenancyEndpoints.AddRoutes(IEndpointRouteBuilder)`](/classes/platform/webapi-modules-core-tenancy/root/tenancyendpoints/#m-addroutes-iendpointroutebuilder)
+**Used by:** [`OrgConnector.PublishSeedChangedAsync(string, IReadOnlyList<DeploymentSeedDto>, CancellationToken)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/orgconnector/#m-publishseedchangedasync-string-ireadonlylist-deploymentseeddto-cancellationtoken), [`OrgConnector.RunOnceAsync(CancellationToken)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/orgconnector/#m-runonceasync-cancellationtoken), [`OutboxSweeper<TContext>.SweepAsync(CancellationToken)`](/classes/platform/webapi-data/messaging/outboxsweeper-tcontext/#m-sweepasync-cancellationtoken), [`TenancyEndpoints.AddRoutes(IEndpointRouteBuilder)`](/classes/platform/webapi-modules-core-tenancy/root/tenancyendpoints/#m-addroutes-iendpointroutebuilder)
 
 **Source:** [Tenancy.cs, line 83](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Tenancy/Tenancy.cs#L83) · [class source](#source-code)
 

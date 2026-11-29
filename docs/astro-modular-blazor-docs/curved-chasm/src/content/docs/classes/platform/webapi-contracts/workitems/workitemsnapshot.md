@@ -193,7 +193,7 @@ public sealed record WorkItemSnapshot(
 **Purpose.** The organization unit the item belongs to, if any.
 
 **Uses:** _none_  
-**Used by:** [`WorkItemProjector.UpsertAsync(IntegrationEnvelope, WorkItemSnapshot, WorkItemAssignee, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/workitemprojector/#m-upsertasync-integrationenvelope-workitemsnapshot-workitemassignee-cancellationtoken)
+**Used by:** [`MyWorkTests.A_decision_for_a_shift_role_is_its_holders_while_their_shift_in_the_unit_runs()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-a-decision-for-a-shift-role-is-its-holders-while-their-shift-in-the-unit-runs), [`MyWorkTests.A_role_without_a_unit_or_on_another_type_of_item_is_still_nobodys()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-a-role-without-a-unit-or-on-another-type-of-item-is-still-nobodys), [`WorkItemProjector.UpsertAsync(IntegrationEnvelope, WorkItemSnapshot, WorkItemAssignee, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/workitemprojector/#m-upsertasync-integrationenvelope-workitemsnapshot-workitemassignee-cancellationtoken)
 
 **Source:** [WorkItems.cs, line 82](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/WorkItems/WorkItems.cs#L82) · [class source](#source-code)
 

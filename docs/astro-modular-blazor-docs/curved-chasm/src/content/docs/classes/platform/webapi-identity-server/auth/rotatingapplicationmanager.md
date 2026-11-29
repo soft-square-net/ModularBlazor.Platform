@@ -26,6 +26,7 @@ Also marks who manages an application ([`RotatingApplicationManager.ManagedBy`](
 
 - [`IdentitySeeder`](/classes/platform/webapi-identity-server/data/identityseeder/)
 - [`PlatformAdmin`](/classes/platform/webapi-identity-server/admin/platformadmin/)
+- [`StudioClientsTests`](/classes/platform/webapi-tests/security/studioclientstests/)
 
 ## Source code
 

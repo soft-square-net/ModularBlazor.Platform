@@ -39,12 +39,14 @@ _live = await Live.SubscribeAsync($"content:post:{Id}", OnMessageAsync, fromSequ
 
 ## Used by
 
+- [`DecisionNotices`](/classes/platform/modularblazor-blzwebclient/components/decisionnotices/)
 - [`LiveBadgeTests.FakeChannel`](/classes/platform/modularblazor-client-tests/root/livebadgetests-fakechannel/)
 - [`LiveBadgeTests`](/classes/platform/modularblazor-client-tests/root/livebadgetests/)
 - [`LiveBadge`](/classes/platform/layouts-default/shell/livebadge/)
 - [`LiveChannelExtensions`](/classes/platform/modularblazor-blzwebclient/services-live/livechannelextensions/)
 - [`LiveChannel`](/classes/platform/modularblazor-blzwebclient/services-live/livechannel/)
 - [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/)
+- [`Units`](/classes/module-organization/module-organization/pages/units/)
 
 ## Source code
 
@@ -97,7 +99,7 @@ public interface ILiveChannel
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`LiveState`](/classes/platform/modularblazor-abstractions/live/livestate/)  
-**Used by:** [`LiveBadge`](/classes/platform/layouts-default/shell/livebadge/)
+**Used by:** [`LiveBadge`](/classes/platform/layouts-default/shell/livebadge/), [`Units.SubscribeAsync(Guid)`](/classes/module-organization/module-organization/pages/units/#m-subscribeasync-guid), [`Units`](/classes/module-organization/module-organization/pages/units/)
 
 **Source:** [ILiveChannel.cs, line 96](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Live/ILiveChannel.cs#L96) · [class source](#source-code)
 
@@ -121,7 +123,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 - [`LiveSubscriptionException`](/classes/platform/modularblazor-abstractions/live/livesubscriptionexception/) — The channel is connected and the server refused the topic.
 
 **Uses:** [`LiveMessage`](/classes/platform/modularblazor-abstractions/live/livemessage/), [`LiveSubscribeOptions`](/classes/platform/modularblazor-abstractions/live/livesubscribeoptions/), `System.Func<T, TResult>`, `System.IAsyncDisposable`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`, `System.Threading.Tasks.Task`  
-**Used by:** [`MyWork.OnInitializedAsync()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-oninitializedasync), [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/)
+**Used by:** [`DecisionNotices.FollowAsync(Task<AuthenticationState>)`](/classes/platform/modularblazor-blzwebclient/components/decisionnotices/#m-followasync-task-authenticationstate), [`DecisionNotices`](/classes/platform/modularblazor-blzwebclient/components/decisionnotices/), [`MyWork.OnInitializedAsync()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-oninitializedasync), [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/), [`Units.SubscribeAsync(Guid)`](/classes/module-organization/module-organization/pages/units/#m-subscribeasync-guid), [`Units`](/classes/module-organization/module-organization/pages/units/)
 
 **Source:** [ILiveChannel.cs, lines 112–113](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Live/ILiveChannel.cs#L112-L113) · [class source](#source-code)
 

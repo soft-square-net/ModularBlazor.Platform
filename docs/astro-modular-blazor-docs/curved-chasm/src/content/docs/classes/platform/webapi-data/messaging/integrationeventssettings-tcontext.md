@@ -23,9 +23,11 @@ The options of one context's integration events (a module container singleton).
 
 ## Used by
 
+- [`ConnectorFlows`](/classes/module-organization/webapi-modules-organization-integrationtests/root/connectorflows/)
 - [`IntegrationEvents<TContext>`](/classes/platform/webapi-data/messaging/integrationevents-tcontext/)
 - [`IntegrationEventsServiceCollectionExtensions`](/classes/platform/webapi-data/root/integrationeventsservicecollectionextensions/)
 - [`OutboxSweeper<TContext>`](/classes/platform/webapi-data/messaging/outboxsweeper-tcontext/)
+- [`ReplicaDatabase`](/classes/module-organization/webapi-modules-organization-integrationtests/data/replicadatabase/)
 
 ## Source code
 
@@ -56,7 +58,7 @@ public sealed record IntegrationEventsSettings<TContext>(IntegrationEventsOption
 **Purpose.** The options of one context's integration events (a module container singleton).
 
 **Uses:** [`IntegrationEventsOptions`](/classes/platform/webapi-data/messaging/integrationeventsoptions/)  
-**Used by:** [`IntegrationEventsServiceCollectionExtensions.AddIntegrationEvents<TContext>(IServiceCollection, Action<IntegrationEventsOptions>)`](/classes/platform/webapi-data/root/integrationeventsservicecollectionextensions/#m-addintegrationevents-tcontext-iservicecollection-action-integrationeventsoptions)
+**Used by:** [`ConnectorFlows.ConnectorServices()`](/classes/module-organization/webapi-modules-organization-integrationtests/root/connectorflows/#m-connectorservices), [`IntegrationEventsServiceCollectionExtensions.AddIntegrationEvents<TContext>(IServiceCollection, Action<IntegrationEventsOptions>)`](/classes/platform/webapi-data/root/integrationeventsservicecollectionextensions/#m-addintegrationevents-tcontext-iservicecollection-action-integrationeventsoptions), [`ReplicaDatabase.NewSync(ReplicaDbContext)`](/classes/module-organization/webapi-modules-organization-integrationtests/data/replicadatabase/#m-newsync-replicadbcontext)
 
 **Source:** [IntegrationEventsServices.cs, line 73](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Data/Messaging/IntegrationEventsServices.cs#L73) · [class source](#source-code)
 

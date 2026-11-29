@@ -37,8 +37,12 @@ A tenant this deployment should have, as an outside system (the Organization ser
 ## Used by
 
 - [`AcceptAsIsPlacementPolicy`](/classes/platform/webapi/tenancy-seeds/acceptasisplacementpolicy/)
+- [`ConnectorFlows`](/classes/module-organization/webapi-modules-organization-integrationtests/root/connectorflows/)
 - [`ITenantPlacementPolicy`](/classes/platform/webapi-contracts/tenancy/itenantplacementpolicy/)
 - [`ITenantSeedSource`](/classes/platform/webapi-contracts/tenancy/itenantseedsource/)
+- [`OrgSeedSource`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/orgseedsource/)
+- [`SeedMappingTests`](/classes/module-organization/webapi-modules-organization-unittests/usecases/seedmappingtests/)
+- [`SeedMapping`](/classes/module-organization/webapi-modules-organization-usecases/connector/seedmapping/)
 - [`TenantSeedReconcilerTests.FakeSeedSource`](/classes/platform/webapi-tests/tenancy/tenantseedreconcilertests-fakeseedsource/)
 - [`TenantSeedReconcilerTests.Forward`](/classes/platform/webapi-tests/tenancy/tenantseedreconcilertests-forward/)
 - [`TenantSeedReconcilerTests.MoveTo`](/classes/platform/webapi-tests/tenancy/tenantseedreconcilertests-moveto/)
@@ -112,7 +116,7 @@ public sealed record TenantSeed(
 - `Extra` — Anything else the source wants to carry (branding, the unit-tree slice); the host ignores it.
 
 **Uses:** `System.Text.Json.JsonElement`  
-**Used by:** [`TenantSeedReconcilerTests.Seed(long, string, string[], string[], string)`](/classes/platform/webapi-tests/tenancy/tenantseedreconcilertests/#m-seed-long-string-string-string-string)
+**Used by:** [`SeedMapping.ToPlatform(DeploymentSeedDto)`](/classes/module-organization/webapi-modules-organization-usecases/connector/seedmapping/#m-toplatform-deploymentseeddto), [`TenantSeedReconcilerTests.Seed(long, string, string[], string[], string)`](/classes/platform/webapi-tests/tenancy/tenantseedreconcilertests/#m-seed-long-string-string-string-string)
 
 **Source:** [Seeds.cs, lines 38–49](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Tenancy/Seeds.cs#L38-L49) · [class source](#source-code)
 
@@ -127,7 +131,7 @@ public sealed record TenantSeed(
 **Purpose.** User ids (token subjects) that get a standing `access.grants.manage` grant in the tenant.
 
 **Uses:** _none_  
-**Used by:** [`TenantSeedReconciler.GrantAdminsAsync(IServiceProvider, TenantSeed, CancellationToken)`](/classes/platform/webapi/tenancy-seeds/tenantseedreconciler/#m-grantadminsasync-iserviceprovider-tenantseed-cancellationtoken)
+**Used by:** [`ConnectorFlows.TheSeedSourceServesTheDeploymentsSeedsAndReportsBack()`](/classes/module-organization/webapi-modules-organization-integrationtests/root/connectorflows/#m-theseedsourceservesthedeploymentsseedsandreportsback), [`SeedMappingTests.ADeploymentSeedIsThePlatformsSeedWithItsOrgAndUnitInExtra()`](/classes/module-organization/webapi-modules-organization-unittests/usecases/seedmappingtests/#m-adeploymentseedistheplatformsseedwithitsorgandunitinextra), [`TenantSeedReconciler.GrantAdminsAsync(IServiceProvider, TenantSeed, CancellationToken)`](/classes/platform/webapi/tenancy-seeds/tenantseedreconciler/#m-grantadminsasync-iserviceprovider-tenantseed-cancellationtoken)
 
 **Source:** [Seeds.cs, line 48](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Tenancy/Seeds.cs#L48) · [class source](#source-code)
 
@@ -140,7 +144,7 @@ public sealed record TenantSeed(
 **Purpose.** The requested placement: the database on that server.
 
 **Uses:** _none_  
-**Used by:** [`TenantSeed.RequestedPlacement`](/classes/platform/webapi-contracts/tenancy/tenantseed/#m-requestedplacement), [`TenantSeedReconcilerTests.A_new_version_updates_the_name_and_hosts_but_never_moves_the_database()`](/classes/platform/webapi-tests/tenancy/tenantseedreconcilertests/#m-a-new-version-updates-the-name-and-hosts-but-never-moves-the-database)
+**Used by:** [`ConnectorFlows.TheSeedSourceServesTheDeploymentsSeedsAndReportsBack()`](/classes/module-organization/webapi-modules-organization-integrationtests/root/connectorflows/#m-theseedsourceservesthedeploymentsseedsandreportsback), [`TenantSeed.RequestedPlacement`](/classes/platform/webapi-contracts/tenancy/tenantseed/#m-requestedplacement), [`TenantSeedReconcilerTests.A_new_version_updates_the_name_and_hosts_but_never_moves_the_database()`](/classes/platform/webapi-tests/tenancy/tenantseedreconcilertests/#m-a-new-version-updates-the-name-and-hosts-but-never-moves-the-database)
 
 **Source:** [Seeds.cs, line 46](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Tenancy/Seeds.cs#L46) · [class source](#source-code)
 
@@ -153,7 +157,7 @@ public sealed record TenantSeed(
 **Purpose.** The requested placement: a server the host knows (it may adjust or reject it).
 
 **Uses:** _none_  
-**Used by:** [`TenantSeed.RequestedPlacement`](/classes/platform/webapi-contracts/tenancy/tenantseed/#m-requestedplacement), [`TenantSeedReconcilerTests.An_unknown_database_server_or_a_foreign_tenant_is_rejected()`](/classes/platform/webapi-tests/tenancy/tenantseedreconcilertests/#m-an-unknown-database-server-or-a-foreign-tenant-is-rejected)
+**Used by:** [`ConnectorFlows.TheSeedSourceServesTheDeploymentsSeedsAndReportsBack()`](/classes/module-organization/webapi-modules-organization-integrationtests/root/connectorflows/#m-theseedsourceservesthedeploymentsseedsandreportsback), [`TenantSeed.RequestedPlacement`](/classes/platform/webapi-contracts/tenancy/tenantseed/#m-requestedplacement), [`TenantSeedReconcilerTests.An_unknown_database_server_or_a_foreign_tenant_is_rejected()`](/classes/platform/webapi-tests/tenancy/tenantseedreconcilertests/#m-an-unknown-database-server-or-a-foreign-tenant-is-rejected)
 
 **Source:** [Seeds.cs, line 45](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Tenancy/Seeds.cs#L45) · [class source](#source-code)
 
@@ -166,7 +170,7 @@ public sealed record TenantSeed(
 **Purpose.** The deployment that should host the tenant ([`TenantSeedNames.DeploymentIdKey`](/classes/platform/webapi-contracts/tenancy/tenantseednames/#m-deploymentidkey)).
 
 **Uses:** _none_  
-**Used by:** [`TenantSeedReconciler.ReconcileOnceAsync(CancellationToken)`](/classes/platform/webapi/tenancy-seeds/tenantseedreconciler/#m-reconcileonceasync-cancellationtoken)
+**Used by:** [`ConnectorFlows.TheSeedSourceServesTheDeploymentsSeedsAndReportsBack()`](/classes/module-organization/webapi-modules-organization-integrationtests/root/connectorflows/#m-theseedsourceservesthedeploymentsseedsandreportsback), [`SeedMappingTests.ADeploymentSeedIsThePlatformsSeedWithItsOrgAndUnitInExtra()`](/classes/module-organization/webapi-modules-organization-unittests/usecases/seedmappingtests/#m-adeploymentseedistheplatformsseedwithitsorgandunitinextra), [`TenantSeedReconciler.ReconcileOnceAsync(CancellationToken)`](/classes/platform/webapi/tenancy-seeds/tenantseedreconciler/#m-reconcileonceasync-cancellationtoken)
 
 **Source:** [Seeds.cs, line 41](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Tenancy/Seeds.cs#L41) · [class source](#source-code)
 
@@ -179,7 +183,7 @@ public sealed record TenantSeed(
 **Purpose.** Anything else the source wants to carry (branding, the unit-tree slice); the host ignores it.
 
 **Uses:** `System.Text.Json.JsonElement`  
-**Used by:** _no references in the documented code_
+**Used by:** [`ConnectorFlows.TheSeedSourceServesTheDeploymentsSeedsAndReportsBack()`](/classes/module-organization/webapi-modules-organization-integrationtests/root/connectorflows/#m-theseedsourceservesthedeploymentsseedsandreportsback), [`SeedMappingTests.ADeploymentSeedIsThePlatformsSeedWithItsOrgAndUnitInExtra()`](/classes/module-organization/webapi-modules-organization-unittests/usecases/seedmappingtests/#m-adeploymentseedistheplatformsseedwithitsorgandunitinextra)
 
 **Source:** [Seeds.cs, line 49](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Tenancy/Seeds.cs#L49) · [class source](#source-code)
 
@@ -205,7 +209,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** The seed's own id; a tenant created from a seed stays bound to it.
 
 **Uses:** _none_  
-**Used by:** [`TenantSeedReconciler.GrantAdminsAsync(IServiceProvider, TenantSeed, CancellationToken)`](/classes/platform/webapi/tenancy-seeds/tenantseedreconciler/#m-grantadminsasync-iserviceprovider-tenantseed-cancellationtoken), [`TenantSeedReconciler.Invalid(TenantSeed, TenantSeedState)`](/classes/platform/webapi/tenancy-seeds/tenantseedreconciler/#m-invalid-tenantseed-tenantseedstate), [`TenantSeedReconciler.ReconcileAsync(TenantSeed, ITenantSeedSource, CancellationToken)`](/classes/platform/webapi/tenancy-seeds/tenantseedreconciler/#m-reconcileasync-tenantseed-itenantseedsource-cancellationtoken), [`TenantSeedReconciler.ReconcileOnceAsync(CancellationToken)`](/classes/platform/webapi/tenancy-seeds/tenantseedreconciler/#m-reconcileonceasync-cancellationtoken), [`TenantSeedReconciler.RejectAsync(ITenantSeedSource, TenantSeed, string, CancellationToken)`](/classes/platform/webapi/tenancy-seeds/tenantseedreconciler/#m-rejectasync-itenantseedsource-tenantseed-string-cancellationtoken), [`TenantSeedReconciler.ReportAsync(ITenantSeedSource, TenantSeed, SeedStatus, TenantPlacement, string, CancellationToken)`](/classes/platform/webapi/tenancy-seeds/tenantseedreconciler/#m-reportasync-itenantseedsource-tenantseed-seedstatus-tenantplacement-string-cancellationtoken), [`TenantSeedReconcilerTests.An_unknown_database_server_or_a_foreign_tenant_is_rejected()`](/classes/platform/webapi-tests/tenancy/tenantseedreconcilertests/#m-an-unknown-database-server-or-a-foreign-tenant-is-rejected), [`TenantSeedReconcilerTests.Seeds_of_another_deployment_are_ignored_and_a_failed_report_is_retried()`](/classes/platform/webapi-tests/tenancy/tenantseedreconcilertests/#m-seeds-of-another-deployment-are-ignored-and-a-failed-report-is-retried)
+**Used by:** [`ConnectorFlows.TheSeedSourceServesTheDeploymentsSeedsAndReportsBack()`](/classes/module-organization/webapi-modules-organization-integrationtests/root/connectorflows/#m-theseedsourceservesthedeploymentsseedsandreportsback), [`SeedMappingTests.ADeploymentSeedIsThePlatformsSeedWithItsOrgAndUnitInExtra()`](/classes/module-organization/webapi-modules-organization-unittests/usecases/seedmappingtests/#m-adeploymentseedistheplatformsseedwithitsorgandunitinextra), [`TenantSeedReconciler.GrantAdminsAsync(IServiceProvider, TenantSeed, CancellationToken)`](/classes/platform/webapi/tenancy-seeds/tenantseedreconciler/#m-grantadminsasync-iserviceprovider-tenantseed-cancellationtoken), [`TenantSeedReconciler.Invalid(TenantSeed, TenantSeedState)`](/classes/platform/webapi/tenancy-seeds/tenantseedreconciler/#m-invalid-tenantseed-tenantseedstate), [`TenantSeedReconciler.ReconcileAsync(TenantSeed, ITenantSeedSource, CancellationToken)`](/classes/platform/webapi/tenancy-seeds/tenantseedreconciler/#m-reconcileasync-tenantseed-itenantseedsource-cancellationtoken), [`TenantSeedReconciler.ReconcileOnceAsync(CancellationToken)`](/classes/platform/webapi/tenancy-seeds/tenantseedreconciler/#m-reconcileonceasync-cancellationtoken), [`TenantSeedReconciler.RejectAsync(ITenantSeedSource, TenantSeed, string, CancellationToken)`](/classes/platform/webapi/tenancy-seeds/tenantseedreconciler/#m-rejectasync-itenantseedsource-tenantseed-string-cancellationtoken), [`TenantSeedReconciler.ReportAsync(ITenantSeedSource, TenantSeed, SeedStatus, TenantPlacement, string, CancellationToken)`](/classes/platform/webapi/tenancy-seeds/tenantseedreconciler/#m-reportasync-itenantseedsource-tenantseed-seedstatus-tenantplacement-string-cancellationtoken), [`TenantSeedReconcilerTests.An_unknown_database_server_or_a_foreign_tenant_is_rejected()`](/classes/platform/webapi-tests/tenancy/tenantseedreconcilertests/#m-an-unknown-database-server-or-a-foreign-tenant-is-rejected), [`TenantSeedReconcilerTests.Seeds_of_another_deployment_are_ignored_and_a_failed_report_is_retried()`](/classes/platform/webapi-tests/tenancy/tenantseedreconcilertests/#m-seeds-of-another-deployment-are-ignored-and-a-failed-report-is-retried)
 
 **Source:** [Seeds.cs, line 39](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Tenancy/Seeds.cs#L39) · [class source](#source-code)
 
@@ -231,7 +235,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`TenantSeedReconciler.Name(TenantSeed)`](/classes/platform/webapi/tenancy-seeds/tenantseedreconciler/#m-name-tenantseed)
+**Used by:** [`SeedMappingTests.ADeploymentSeedIsThePlatformsSeedWithItsOrgAndUnitInExtra()`](/classes/module-organization/webapi-modules-organization-unittests/usecases/seedmappingtests/#m-adeploymentseedistheplatformsseedwithitsorgandunitinextra), [`TenantSeedReconciler.Name(TenantSeed)`](/classes/platform/webapi/tenancy-seeds/tenantseedreconciler/#m-name-tenantseed)
 
 **Source:** [Seeds.cs, line 43](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Tenancy/Seeds.cs#L43) · [class source](#source-code)
 
@@ -244,7 +248,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`TenantPlacement.TenantPlacement(string, string)`](/classes/platform/webapi-contracts/tenancy/tenantplacement/#m-tenantplacement-string-string), [`TenantPlacement`](/classes/platform/webapi-contracts/tenancy/tenantplacement/), [`TenantSeed.DatabaseName`](/classes/platform/webapi-contracts/tenancy/tenantseed/#m-databasename), [`TenantSeed.DatabaseServer`](/classes/platform/webapi-contracts/tenancy/tenantseed/#m-databaseserver)  
-**Used by:** [`TenantSeedReconciler.ReconcileAsync(TenantSeed, ITenantSeedSource, CancellationToken)`](/classes/platform/webapi/tenancy-seeds/tenantseedreconciler/#m-reconcileasync-tenantseed-itenantseedsource-cancellationtoken)
+**Used by:** [`SeedMappingTests.ADeploymentSeedIsThePlatformsSeedWithItsOrgAndUnitInExtra()`](/classes/module-organization/webapi-modules-organization-unittests/usecases/seedmappingtests/#m-adeploymentseedistheplatformsseedwithitsorgandunitinextra), [`TenantSeedReconciler.ReconcileAsync(TenantSeed, ITenantSeedSource, CancellationToken)`](/classes/platform/webapi/tenancy-seeds/tenantseedreconciler/#m-reconcileasync-tenantseed-itenantseedsource-cancellationtoken)
 
 **Source:** [Seeds.cs, line 51](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Tenancy/Seeds.cs#L51) · [class source](#source-code)
 
@@ -257,7 +261,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** The tenant's id: lowercase letters, digits and '-', at most 40 characters.
 
 **Uses:** _none_  
-**Used by:** [`TenantSeedReconciler.GrantAdminsAsync(IServiceProvider, TenantSeed, CancellationToken)`](/classes/platform/webapi/tenancy-seeds/tenantseedreconciler/#m-grantadminsasync-iserviceprovider-tenantseed-cancellationtoken), [`TenantSeedReconciler.Invalid(TenantSeed, TenantSeedState)`](/classes/platform/webapi/tenancy-seeds/tenantseedreconciler/#m-invalid-tenantseed-tenantseedstate), [`TenantSeedReconciler.Name(TenantSeed)`](/classes/platform/webapi/tenancy-seeds/tenantseedreconciler/#m-name-tenantseed), [`TenantSeedReconciler.ReconcileAsync(TenantSeed, ITenantSeedSource, CancellationToken)`](/classes/platform/webapi/tenancy-seeds/tenantseedreconciler/#m-reconcileasync-tenantseed-itenantseedsource-cancellationtoken), [`TenantSeedReconciler.ReconcileOnceAsync(CancellationToken)`](/classes/platform/webapi/tenancy-seeds/tenantseedreconciler/#m-reconcileonceasync-cancellationtoken), [`TenantSeedReconciler.RejectAsync(ITenantSeedSource, TenantSeed, string, CancellationToken)`](/classes/platform/webapi/tenancy-seeds/tenantseedreconciler/#m-rejectasync-itenantseedsource-tenantseed-string-cancellationtoken), [`TenantSeedReconcilerTests.An_unknown_database_server_or_a_foreign_tenant_is_rejected()`](/classes/platform/webapi-tests/tenancy/tenantseedreconcilertests/#m-an-unknown-database-server-or-a-foreign-tenant-is-rejected), [`TenantSeedReconcilerTests.Seeds_of_another_deployment_are_ignored_and_a_failed_report_is_retried()`](/classes/platform/webapi-tests/tenancy/tenantseedreconcilertests/#m-seeds-of-another-deployment-are-ignored-and-a-failed-report-is-retried)
+**Used by:** [`ConnectorFlows.TheSeedSourceServesTheDeploymentsSeedsAndReportsBack()`](/classes/module-organization/webapi-modules-organization-integrationtests/root/connectorflows/#m-theseedsourceservesthedeploymentsseedsandreportsback), [`SeedMappingTests.ADeploymentSeedIsThePlatformsSeedWithItsOrgAndUnitInExtra()`](/classes/module-organization/webapi-modules-organization-unittests/usecases/seedmappingtests/#m-adeploymentseedistheplatformsseedwithitsorgandunitinextra), [`TenantSeedReconciler.GrantAdminsAsync(IServiceProvider, TenantSeed, CancellationToken)`](/classes/platform/webapi/tenancy-seeds/tenantseedreconciler/#m-grantadminsasync-iserviceprovider-tenantseed-cancellationtoken), [`TenantSeedReconciler.Invalid(TenantSeed, TenantSeedState)`](/classes/platform/webapi/tenancy-seeds/tenantseedreconciler/#m-invalid-tenantseed-tenantseedstate), [`TenantSeedReconciler.Name(TenantSeed)`](/classes/platform/webapi/tenancy-seeds/tenantseedreconciler/#m-name-tenantseed), [`TenantSeedReconciler.ReconcileAsync(TenantSeed, ITenantSeedSource, CancellationToken)`](/classes/platform/webapi/tenancy-seeds/tenantseedreconciler/#m-reconcileasync-tenantseed-itenantseedsource-cancellationtoken), [`TenantSeedReconciler.ReconcileOnceAsync(CancellationToken)`](/classes/platform/webapi/tenancy-seeds/tenantseedreconciler/#m-reconcileonceasync-cancellationtoken), [`TenantSeedReconciler.RejectAsync(ITenantSeedSource, TenantSeed, string, CancellationToken)`](/classes/platform/webapi/tenancy-seeds/tenantseedreconciler/#m-rejectasync-itenantseedsource-tenantseed-string-cancellationtoken), [`TenantSeedReconcilerTests.An_unknown_database_server_or_a_foreign_tenant_is_rejected()`](/classes/platform/webapi-tests/tenancy/tenantseedreconcilertests/#m-an-unknown-database-server-or-a-foreign-tenant-is-rejected), [`TenantSeedReconcilerTests.Seeds_of_another_deployment_are_ignored_and_a_failed_report_is_retried()`](/classes/platform/webapi-tests/tenancy/tenantseedreconcilertests/#m-seeds-of-another-deployment-are-ignored-and-a-failed-report-is-retried)
 
 **Source:** [Seeds.cs, line 42](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Tenancy/Seeds.cs#L42) · [class source](#source-code)
 
@@ -270,7 +274,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** Grows with every change of the seed. A seed version the tenant already has is a no-op.
 
 **Uses:** _none_  
-**Used by:** [`TenantSeedReconciler.ReconcileAsync(TenantSeed, ITenantSeedSource, CancellationToken)`](/classes/platform/webapi/tenancy-seeds/tenantseedreconciler/#m-reconcileasync-tenantseed-itenantseedsource-cancellationtoken), [`TenantSeedReconciler.ReconcileOnceAsync(CancellationToken)`](/classes/platform/webapi/tenancy-seeds/tenantseedreconciler/#m-reconcileonceasync-cancellationtoken), [`TenantSeedReconciler.RejectAsync(ITenantSeedSource, TenantSeed, string, CancellationToken)`](/classes/platform/webapi/tenancy-seeds/tenantseedreconciler/#m-rejectasync-itenantseedsource-tenantseed-string-cancellationtoken), [`TenantSeedReconciler.ReportAsync(ITenantSeedSource, TenantSeed, SeedStatus, TenantPlacement, string, CancellationToken)`](/classes/platform/webapi/tenancy-seeds/tenantseedreconciler/#m-reportasync-itenantseedsource-tenantseed-seedstatus-tenantplacement-string-cancellationtoken)
+**Used by:** [`ConnectorFlows.TheSeedSourceServesTheDeploymentsSeedsAndReportsBack()`](/classes/module-organization/webapi-modules-organization-integrationtests/root/connectorflows/#m-theseedsourceservesthedeploymentsseedsandreportsback), [`SeedMappingTests.ADeploymentSeedIsThePlatformsSeedWithItsOrgAndUnitInExtra()`](/classes/module-organization/webapi-modules-organization-unittests/usecases/seedmappingtests/#m-adeploymentseedistheplatformsseedwithitsorgandunitinextra), [`TenantSeedReconciler.ReconcileAsync(TenantSeed, ITenantSeedSource, CancellationToken)`](/classes/platform/webapi/tenancy-seeds/tenantseedreconciler/#m-reconcileasync-tenantseed-itenantseedsource-cancellationtoken), [`TenantSeedReconciler.ReconcileOnceAsync(CancellationToken)`](/classes/platform/webapi/tenancy-seeds/tenantseedreconciler/#m-reconcileonceasync-cancellationtoken), [`TenantSeedReconciler.RejectAsync(ITenantSeedSource, TenantSeed, string, CancellationToken)`](/classes/platform/webapi/tenancy-seeds/tenantseedreconciler/#m-rejectasync-itenantseedsource-tenantseed-string-cancellationtoken), [`TenantSeedReconciler.ReportAsync(ITenantSeedSource, TenantSeed, SeedStatus, TenantPlacement, string, CancellationToken)`](/classes/platform/webapi/tenancy-seeds/tenantseedreconciler/#m-reportasync-itenantseedsource-tenantseed-seedstatus-tenantplacement-string-cancellationtoken)
 
 **Source:** [Seeds.cs, line 40](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Tenancy/Seeds.cs#L40) · [class source](#source-code)
 

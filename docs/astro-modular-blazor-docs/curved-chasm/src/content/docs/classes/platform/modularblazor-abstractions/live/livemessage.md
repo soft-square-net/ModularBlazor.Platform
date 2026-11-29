@@ -27,6 +27,7 @@ A live message. [`LiveMessage.Payload`](/classes/platform/modularblazor-abstract
 
 ## Used by
 
+- [`DecisionNotices`](/classes/platform/modularblazor-blzwebclient/components/decisionnotices/)
 - [`HubLiveTransport`](/classes/platform/modularblazor-blzwebclient/services-live/hublivetransport/)
 - [`ILiveChannel`](/classes/platform/modularblazor-abstractions/live/ilivechannel/)
 - [`ILiveTransport`](/classes/platform/modularblazor-blzwebclient/services-live/ilivetransport/)
@@ -37,6 +38,7 @@ A live message. [`LiveMessage.Payload`](/classes/platform/modularblazor-abstract
 - [`LiveChannel`](/classes/platform/modularblazor-blzwebclient/services-live/livechannel/)
 - [`LiveEndToEndTests`](/classes/platform/webapi-tests/live/liveendtoendtests/)
 - [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/)
+- [`Units`](/classes/module-organization/module-organization/pages/units/)
 
 ## Source code
 
@@ -153,7 +155,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`MyWork.OnInitializedAsync()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-oninitializedasync), [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/)
+**Used by:** [`DecisionNotices.OnMessageAsync(LiveMessage)`](/classes/platform/modularblazor-blzwebclient/components/decisionnotices/#m-onmessageasync-livemessage), [`DecisionNotices`](/classes/platform/modularblazor-blzwebclient/components/decisionnotices/), [`MyWork.OnInitializedAsync()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-oninitializedasync), [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/)
 
 **Source:** [ILiveChannel.cs, line 36](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Live/ILiveChannel.cs#L36) · [class source](#source-code)
 
@@ -168,7 +170,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** The payload as `T` (web defaults: camelCase), or default when there is none.
 
 **Uses:** [`LiveMessage.Payload`](/classes/platform/modularblazor-abstractions/live/livemessage/#m-payload), [`LiveMessage.Web`](/classes/platform/modularblazor-abstractions/live/livemessage/#m-web), `System.Text.Json.JsonElement`, `System.Text.Json.JsonSerializerOptions`, `System.Text.Json.JsonSerializer`, `System.Text.Json.JsonValueKind`  
-**Used by:** _no references in the documented code_
+**Used by:** [`DecisionNotices.OnMessageAsync(LiveMessage)`](/classes/platform/modularblazor-blzwebclient/components/decisionnotices/#m-onmessageasync-livemessage), [`DecisionNotices`](/classes/platform/modularblazor-blzwebclient/components/decisionnotices/)
 
 **Source:** [ILiveChannel.cs, lines 41–44](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Live/ILiveChannel.cs#L41-L44) · [class source](#source-code)
 

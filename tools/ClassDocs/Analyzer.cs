@@ -282,7 +282,7 @@ public sealed class Analyzer(RepoConfig repo, string repoRoot, Action<string> lo
             if (!documented.Contains(id))
             {
                 var containing = symbol as INamedTypeSymbol ?? symbol.ContainingType;
-                if (containing is null || containing.SpecialType != SpecialType.None) continue;
+                if (containing is null || containing.SpecialType != SpecialType.None || containing.OriginalDefinition.IsTupleType) continue;
                 var typeId = containing.OriginalDefinition.GetDocumentationCommentId();
                 if (typeId is null) continue;
                 model.ExternalNames.TryAdd(typeId, containing.OriginalDefinition.ToDisplayString(FullTypeFormat));

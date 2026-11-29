@@ -9,7 +9,7 @@ description: "Keyed by the language: switching it renders the whole app again (l
 
 `class TypeInference`
 
-**Source:** [src/apps/blazor/ModularBlazor.BlzWebClient/App.razor](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/App.razor#L1-L119)
+**Source:** [src/apps/blazor/ModularBlazor.BlzWebClient/App.razor](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/App.razor#L1-L122)
 
 :::caution[Not documented yet]
 This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it serves) and `<note>` (important notes) to the source and regenerate.
@@ -30,7 +30,7 @@ _From a code comment:_ Keyed by the language: switching it renders the whole app
 ## Source code
 
 <details>
-<summary>Show the source code — <code>App.razor</code>, lines 1–119 · <a href="https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/App.razor#L1-L119">GitHub</a></summary>
+<summary>Show the source code — <code>App.razor</code>, lines 1–122 · <a href="https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/App.razor#L1-L122">GitHub</a></summary>
 
 ````razor
 @using Microsoft.AspNetCore.Components.Authorization
@@ -66,6 +66,9 @@ _From a code comment:_ Keyed by the language: switching it renders the whole app
 
   @* Dialogs opened through IModuleDialogs, above any page and layout. *@
   <ModuleDialogHost />
+
+  @* "A decision is waiting for you", on any page. *@
+  <DecisionNotices />
 </CascadingValue>
 @code {
 

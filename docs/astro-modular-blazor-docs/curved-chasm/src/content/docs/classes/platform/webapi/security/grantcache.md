@@ -20,7 +20,7 @@ Every grant (current and future) of a user in a tenant, cached per replica for a
 - [`AccessGrant`](/classes/platform/webapi-contracts/security/accessgrant/)
 - [`GrantCache.Entry`](/classes/platform/webapi/security/grantcache-entry/)
 - [`IGrantRepository`](/classes/platform/webapi/security/igrantrepository/)
-- External: `(T1, T2)`, `Microsoft.Extensions.DependencyInjection.AsyncServiceScope`, `Microsoft.Extensions.DependencyInjection.IServiceScopeFactory`, `Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions`, `System.Action<T1, T2>`, `System.Collections.Concurrent.ConcurrentDictionary<TKey, TValue>`, `System.Linq.Enumerable`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`, `System.TimeProvider`, `System.TimeSpan`
+- External: `Microsoft.Extensions.DependencyInjection.AsyncServiceScope`, `Microsoft.Extensions.DependencyInjection.IServiceScopeFactory`, `Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions`, `System.Action<T1, T2>`, `System.Collections.Concurrent.ConcurrentDictionary<TKey, TValue>`, `System.Linq.Enumerable`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`, `System.TimeProvider`, `System.TimeSpan`
 
 ## Used by
 
@@ -123,7 +123,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 
 **Purpose.** Drops cached grants of the users (all users of the tenant when null). Local only; see [`IGrantChangeBus`](/classes/platform/webapi/security/igrantchangebus/).
 
-**Uses:** [`GrantCache.Invalidated`](/classes/platform/webapi/security/grantcache/#m-invalidated), [`GrantCache._entries`](/classes/platform/webapi/security/grantcache/#m-entries), `(T1, T2)`, `System.Action<T1, T2>`, `System.Collections.Concurrent.ConcurrentDictionary<TKey, TValue>`, `System.Linq.Enumerable`  
+**Uses:** [`GrantCache.Invalidated`](/classes/platform/webapi/security/grantcache/#m-invalidated), [`GrantCache._entries`](/classes/platform/webapi/security/grantcache/#m-entries), `System.Action<T1, T2>`, `System.Collections.Concurrent.ConcurrentDictionary<TKey, TValue>`, `System.Linq.Enumerable`  
 **Used by:** [`GrantChangeSubscriber.ExecuteAsync(CancellationToken)`](/classes/platform/webapi/security/grantchangesubscriber/#m-executeasync-cancellationtoken), [`LocalGrantChangeBus.ChangedAsync(string, IReadOnlyCollection<string>, CancellationToken)`](/classes/platform/webapi/security/localgrantchangebus/#m-changedasync-string-ireadonlycollection-string-cancellationtoken), [`RabbitMqGrantChangeBus.ChangedAsync(string, IReadOnlyCollection<string>, CancellationToken)`](/classes/platform/webapi/security/rabbitmqgrantchangebus/#m-changedasync-string-ireadonlycollection-string-cancellationtoken)
 
 **Source:** [AccessScopes.cs, lines 59–64](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi/Security/AccessScopes.cs#L59-L64) · [class source](#source-code)

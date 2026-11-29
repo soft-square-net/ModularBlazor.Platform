@@ -25,8 +25,10 @@ What the caller (or another user) may do right now in the current tenant: grants
 - [`BrandingEndpoints`](/classes/platform/webapi-modules-core-branding/root/brandingendpoints/)
 - [`ClientModulesEndpoints`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulesendpoints/)
 - [`ForeignTenantTests`](/classes/platform/webapi-tests/tenancy/foreigntenanttests/)
+- [`GetLocalMembersHandler`](/classes/module-organization/webapi-modules-organization-usecases/local/getlocalmembershandler/)
 - [`IdentityEndpoints`](/classes/platform/webapi-modules-core-identity/root/identityendpoints/)
 - [`LiveTopicAuthorizer`](/classes/platform/webapi/live/livetopicauthorizer/)
+- [`LocalQueryTests`](/classes/module-organization/webapi-modules-organization-unittests/usecases/localquerytests/)
 - [`MenusEndpoints`](/classes/platform/webapi-modules-core-menus/root/menusendpoints/)
 - [`MyWorkEndpoints`](/classes/platform/webapi-modules-core-mywork/root/myworkendpoints/)
 - [`PermissionAuthorizationHandler`](/classes/platform/webapi/security/permissionauthorizationhandler/)
@@ -115,7 +117,7 @@ public interface IAccessScopes
 **Purpose.** The caller holds the permission for a resource with these scopes (e.g. its press and category).
 
 **Uses:** `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
-**Used by:** [`LiveTopicAuthorizer.AuthorizeAsync(TenantInfo, ClaimsPrincipal, string, CancellationToken)`](/classes/platform/webapi/live/livetopicauthorizer/#m-authorizeasync-tenantinfo-claimsprincipal-string-cancellationtoken)
+**Used by:** [`GetLocalMembersHandler.Handle(GetLocalMembersQuery, CancellationToken)`](/classes/module-organization/webapi-modules-organization-usecases/local/getlocalmembershandler/#m-handle-getlocalmembersquery-cancellationtoken), [`LiveTopicAuthorizer.AuthorizeAsync(TenantInfo, ClaimsPrincipal, string, CancellationToken)`](/classes/platform/webapi/live/livetopicauthorizer/#m-authorizeasync-tenantinfo-claimsprincipal-string-cancellationtoken), [`LocalQueryTests.MembersNeedOrgReadOnTheUnitOrAnAncestor()`](/classes/module-organization/webapi-modules-organization-unittests/usecases/localquerytests/#m-membersneedorgreadontheunitoranancestor)
 
 **Source:** [Security.cs, line 144](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Security/Security.cs#L144) · [class source](#source-code)
 

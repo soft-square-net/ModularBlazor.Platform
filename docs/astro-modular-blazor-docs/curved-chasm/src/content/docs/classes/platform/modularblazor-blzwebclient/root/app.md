@@ -11,7 +11,7 @@ description: "Keyed by the language: switching it renders the whole app again (l
 
 **Inherits:** `Microsoft.AspNetCore.Components.ComponentBase`  
 **Implements:** `IDisposable`  
-**Source:** [src/apps/blazor/ModularBlazor.BlzWebClient/App.razor](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/App.razor#L1-L119)
+**Source:** [src/apps/blazor/ModularBlazor.BlzWebClient/App.razor](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/App.razor#L1-L122)
 
 :::caution[Not documented yet]
 This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it serves) and `<note>` (important notes) to the source and regenerate.
@@ -24,6 +24,7 @@ _From a code comment:_ Keyed by the language: switching it renders the whole app
 ## Uses
 
 - [`ActiveModuleService`](/classes/platform/modularblazor-blzwebclient/services/activemoduleservice/)
+- [`DecisionNotices`](/classes/platform/modularblazor-blzwebclient/components/decisionnotices/)
 - [`ILocaleService`](/classes/platform/modularblazor-abstractions/localization/ilocaleservice/)
 - [`ModuleDescriptor`](/classes/platform/share-all/root/moduledescriptor/)
 - [`ModuleDialogHost`](/classes/platform/modularblazor-blzwebclient/components/moduledialoghost/)
@@ -38,6 +39,8 @@ _From a code comment:_ Keyed by the language: switching it renders the whole app
 
 - [`Authentication`](/classes/platform/modularblazor-blzwebclient/pages/authentication/)
 - [`ClientModules`](/classes/platform/modularblazor-blzwebclient/pages/clientmodules/)
+- [`DecisionDialog`](/classes/platform/modularblazor-blzwebclient/components/decisiondialog/)
+- [`DecisionNotices`](/classes/platform/modularblazor-blzwebclient/components/decisionnotices/)
 - [`DevModuleReloader`](/classes/platform/modularblazor-blzwebclient/services/devmodulereloader/)
 - [`Home`](/classes/platform/modularblazor-blzwebclient/pages/home/)
 - [`HostModules`](/classes/platform/modularblazor-blzwebclient/pages/hostmodules/)
@@ -53,7 +56,7 @@ _From a code comment:_ Keyed by the language: switching it renders the whole app
 ## Source code
 
 <details>
-<summary>Show the source code — <code>App.razor</code>, lines 1–119 · <a href="https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/App.razor#L1-L119">GitHub</a></summary>
+<summary>Show the source code — <code>App.razor</code>, lines 1–122 · <a href="https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/App.razor#L1-L122">GitHub</a></summary>
 
 ````razor
 @using Microsoft.AspNetCore.Components.Authorization
@@ -89,6 +92,9 @@ _From a code comment:_ Keyed by the language: switching it renders the whole app
 
   @* Dialogs opened through IModuleDialogs, above any page and layout. *@
   <ModuleDialogHost />
+
+  @* "A decision is waiting for you", on any page. *@
+  <DecisionNotices />
 </CascadingValue>
 @code {
 
@@ -210,7 +216,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ActiveModuleService`](/classes/platform/modularblazor-blzwebclient/services/activemoduleservice/), `Microsoft.AspNetCore.Components.InjectAttribute`  
 **Used by:** [`App.OnNavigateAsync(NavigationContext)`](/classes/platform/modularblazor-blzwebclient/root/app/#m-onnavigateasync-navigationcontext), [`App`](/classes/platform/modularblazor-blzwebclient/root/app/)
 
-**Source:** [App.razor, line 120](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/App.razor#L120) · [class source](#source-code)
+**Source:** [App.razor, line 123](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/App.razor#L123) · [class source](#source-code)
 
 <a id="m-authprovider"></a>
 
@@ -223,7 +229,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `Microsoft.AspNetCore.Components.Authorization.AuthenticationStateProvider`, `Microsoft.AspNetCore.Components.InjectAttribute`  
 **Used by:** [`App.OnNavigateAsync(NavigationContext)`](/classes/platform/modularblazor-blzwebclient/root/app/#m-onnavigateasync-navigationcontext), [`App`](/classes/platform/modularblazor-blzwebclient/root/app/)
 
-**Source:** [App.razor, line 120](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/App.razor#L120) · [class source](#source-code)
+**Source:** [App.razor, line 123](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/App.razor#L123) · [class source](#source-code)
 
 <a id="m-l"></a>
 
@@ -236,7 +242,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`App`](/classes/platform/modularblazor-blzwebclient/root/app/), `Microsoft.AspNetCore.Components.InjectAttribute`, `Microsoft.Extensions.Localization.IStringLocalizer<T>`  
 **Used by:** [`App`](/classes/platform/modularblazor-blzwebclient/root/app/)
 
-**Source:** [App.razor, line 120](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/App.razor#L120) · [class source](#source-code)
+**Source:** [App.razor, line 123](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/App.razor#L123) · [class source](#source-code)
 
 <a id="m-locale"></a>
 
@@ -249,7 +255,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ILocaleService`](/classes/platform/modularblazor-abstractions/localization/ilocaleservice/), `Microsoft.AspNetCore.Components.InjectAttribute`  
 **Used by:** [`App.Dispose()`](/classes/platform/modularblazor-blzwebclient/root/app/#m-dispose), [`App.OnInitialized()`](/classes/platform/modularblazor-blzwebclient/root/app/#m-oninitialized), [`App`](/classes/platform/modularblazor-blzwebclient/root/app/)
 
-**Source:** [App.razor, line 120](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/App.razor#L120) · [class source](#source-code)
+**Source:** [App.razor, line 123](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/App.razor#L123) · [class source](#source-code)
 
 <a id="m-modules"></a>
 
@@ -262,7 +268,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ModuleManager`](/classes/platform/modularblazor-blzwebclient/services/modulemanager/), `Microsoft.AspNetCore.Components.InjectAttribute`  
 **Used by:** [`App.OnNavigateAsync(NavigationContext)`](/classes/platform/modularblazor-blzwebclient/root/app/#m-onnavigateasync-navigationcontext), [`App`](/classes/platform/modularblazor-blzwebclient/root/app/)
 
-**Source:** [App.razor, line 120](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/App.razor#L120) · [class source](#source-code)
+**Source:** [App.razor, line 123](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/App.razor#L123) · [class source](#source-code)
 
 <a id="m-nav"></a>
 
@@ -275,7 +281,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `Microsoft.AspNetCore.Components.InjectAttribute`, `Microsoft.AspNetCore.Components.NavigationManager`  
 **Used by:** [`App.OnNavigateAsync(NavigationContext)`](/classes/platform/modularblazor-blzwebclient/root/app/#m-onnavigateasync-navigationcontext), [`App.RedirectToLogin(string)`](/classes/platform/modularblazor-blzwebclient/root/app/#m-redirecttologin-string), [`App`](/classes/platform/modularblazor-blzwebclient/root/app/)
 
-**Source:** [App.razor, line 120](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/App.razor#L120) · [class source](#source-code)
+**Source:** [App.razor, line 123](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/App.razor#L123) · [class source](#source-code)
 
 <a id="m-pagecontext"></a>
 
@@ -288,7 +294,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`PageContextService`](/classes/platform/modularblazor-blzwebclient/services/pagecontextservice/), `Microsoft.AspNetCore.Components.InjectAttribute`  
 **Used by:** [`App.OnNavigateAsync(NavigationContext)`](/classes/platform/modularblazor-blzwebclient/root/app/#m-onnavigateasync-navigationcontext), [`App`](/classes/platform/modularblazor-blzwebclient/root/app/)
 
-**Source:** [App.razor, line 120](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/App.razor#L120) · [class source](#source-code)
+**Source:** [App.razor, line 123](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/App.razor#L123) · [class source](#source-code)
 
 ## Methods
 
@@ -303,7 +309,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`App.Locale`](/classes/platform/modularblazor-blzwebclient/root/app/#m-locale), [`App.OnLocaleChanged()`](/classes/platform/modularblazor-blzwebclient/root/app/#m-onlocalechanged), [`ILocaleService.Changed`](/classes/platform/modularblazor-abstractions/localization/ilocaleservice/#m-changed)  
 **Used by:** _no references in the documented code_
 
-**Source:** [App.razor, line 41](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/App.razor#L41) · [class source](#source-code)
+**Source:** [App.razor, line 44](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/App.razor#L44) · [class source](#source-code)
 
 <a id="m-oninitialized"></a>
 
@@ -316,7 +322,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`App.Locale`](/classes/platform/modularblazor-blzwebclient/root/app/#m-locale), [`App.OnLocaleChanged()`](/classes/platform/modularblazor-blzwebclient/root/app/#m-onlocalechanged), [`ILocaleService.Changed`](/classes/platform/modularblazor-abstractions/localization/ilocaleservice/#m-changed)  
 **Used by:** _no references in the documented code_
 
-**Source:** [App.razor, line 37](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/App.razor#L37) · [class source](#source-code)
+**Source:** [App.razor, line 40](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/App.razor#L40) · [class source](#source-code)
 
 <a id="m-onlocalechanged"></a>
 
@@ -329,7 +335,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `Microsoft.AspNetCore.Components.ComponentBase`  
 **Used by:** [`App.Dispose()`](/classes/platform/modularblazor-blzwebclient/root/app/#m-dispose), [`App.OnInitialized()`](/classes/platform/modularblazor-blzwebclient/root/app/#m-oninitialized), [`App`](/classes/platform/modularblazor-blzwebclient/root/app/)
 
-**Source:** [App.razor, line 39](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/App.razor#L39) · [class source](#source-code)
+**Source:** [App.razor, line 42](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/App.razor#L42) · [class source](#source-code)
 
 <a id="m-onnavigateasync-navigationcontext"></a>
 
@@ -342,7 +348,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ActiveModuleService.NavigateAsync(ModuleDescriptor)`](/classes/platform/modularblazor-blzwebclient/services/activemoduleservice/#m-navigateasync-moduledescriptor), [`App.Active`](/classes/platform/modularblazor-blzwebclient/root/app/#m-active), [`App.AuthProvider`](/classes/platform/modularblazor-blzwebclient/root/app/#m-authprovider), [`App.Modules`](/classes/platform/modularblazor-blzwebclient/root/app/#m-modules), [`App.Nav`](/classes/platform/modularblazor-blzwebclient/root/app/#m-nav), [`App.PageContext`](/classes/platform/modularblazor-blzwebclient/root/app/#m-pagecontext), [`App.PublicPaths`](/classes/platform/modularblazor-blzwebclient/root/app/#m-publicpaths), [`App.RedirectToLogin(string)`](/classes/platform/modularblazor-blzwebclient/root/app/#m-redirecttologin-string), [`ModuleDescriptor.Id`](/classes/platform/share-all/root/moduledescriptor/#m-id), [`ModuleDescriptor.RequiresAuth`](/classes/platform/share-all/root/moduledescriptor/#m-requiresauth), [`ModuleDescriptor`](/classes/platform/share-all/root/moduledescriptor/), [`ModuleManager.EnsureCatalogForCurrentUserAsync()`](/classes/platform/modularblazor-blzwebclient/services/modulemanager/#m-ensurecatalogforcurrentuserasync), [`ModuleManager.EnsureLoadedAsync(string, CancellationToken)`](/classes/platform/modularblazor-blzwebclient/services/modulemanager/#m-ensureloadedasync-string-cancellationtoken), [`ModuleManager.FindByPath(string)`](/classes/platform/modularblazor-blzwebclient/services/modulemanager/#m-findbypath-string), [`ModuleManager.NormalizePath(string)`](/classes/platform/modularblazor-blzwebclient/services/modulemanager/#m-normalizepath-string), [`ModuleManager`](/classes/platform/modularblazor-blzwebclient/services/modulemanager/), [`PageContextService.Reset()`](/classes/platform/modularblazor-blzwebclient/services/pagecontextservice/#m-reset), `Microsoft.AspNetCore.Components.Authorization.AuthenticationStateProvider`, `Microsoft.AspNetCore.Components.Authorization.AuthenticationState`, `Microsoft.AspNetCore.Components.NavigationManager`, `Microsoft.AspNetCore.Components.Routing.NavigationContext`, `System.Collections.Generic.HashSet<T>`, `System.Console`, `System.Exception`, `System.IO.TextWriter`, `System.OperationCanceledException`, `System.Security.Claims.ClaimsPrincipal`, `System.Security.Principal.IIdentity`, `System.StringComparison`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task`, `System.Uri`  
 **Used by:** [`App`](/classes/platform/modularblazor-blzwebclient/root/app/)
 
-**Source:** [App.razor, lines 53–115](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/App.razor#L53-L115) · [class source](#source-code)
+**Source:** [App.razor, lines 56–118](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/App.razor#L56-L118) · [class source](#source-code)
 
 <a id="m-redirecttologin-string"></a>
 
@@ -355,7 +361,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`App.Nav`](/classes/platform/modularblazor-blzwebclient/root/app/#m-nav), `Microsoft.AspNetCore.Components.NavigationManager`, `System.Uri`  
 **Used by:** [`App.OnNavigateAsync(NavigationContext)`](/classes/platform/modularblazor-blzwebclient/root/app/#m-onnavigateasync-navigationcontext), [`App`](/classes/platform/modularblazor-blzwebclient/root/app/)
 
-**Source:** [App.razor, lines 117–118](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/App.razor#L117-L118) · [class source](#source-code)
+**Source:** [App.razor, lines 120–121](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/App.razor#L120-L121) · [class source](#source-code)
 
 ## Fields
 
@@ -370,5 +376,5 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `System.Collections.Generic.HashSet<T>`, `System.StringComparer`  
 **Used by:** [`App.OnNavigateAsync(NavigationContext)`](/classes/platform/modularblazor-blzwebclient/root/app/#m-onnavigateasync-navigationcontext), [`App`](/classes/platform/modularblazor-blzwebclient/root/app/)
 
-**Source:** [App.razor, lines 44–47](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/App.razor#L44-L47) · [class source](#source-code)
+**Source:** [App.razor, lines 47–50](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/App.razor#L47-L50) · [class source](#source-code)
 

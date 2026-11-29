@@ -29,6 +29,7 @@ _No other code units._
 - [`ModulePermissionSet`](/classes/platform/webapi-contracts/security/modulepermissionset/)
 - [`ModuleRecord`](/classes/platform/webapi/modularity/modulerecord/)
 - [`ModuleRuntime`](/classes/platform/webapi/modularity/moduleruntime/)
+- [`OrganizationPermissions`](/classes/module-organization/webapi-modules-organization-usecases/root/organizationpermissions/)
 - [`PlatformPermissions`](/classes/platform/webapi-contracts/security/platformpermissions/)
 - [`PlatformRolePermissions`](/classes/platform/webapi/security/platformrolepermissions/)
 
@@ -62,7 +63,7 @@ public sealed record PermissionDefinition(string Name, string? Description = nul
 **Purpose.** A permission a module declares in its manifest (shown in the permission catalog for role admin).
 
 **Uses:** _none_  
-**Used by:** [`BrandingModule.Manifest`](/classes/platform/webapi-modules-core-branding/root/brandingmodule/#m-manifest), [`MenusModule.Manifest`](/classes/platform/webapi-modules-core-menus/root/menusmodule/#m-manifest), [`PlatformPermissions.All`](/classes/platform/webapi-contracts/security/platformpermissions/#m-all)
+**Used by:** [`BrandingModule.Manifest`](/classes/platform/webapi-modules-core-branding/root/brandingmodule/#m-manifest), [`MenusModule.Manifest`](/classes/platform/webapi-modules-core-menus/root/menusmodule/#m-manifest), [`OrganizationPermissions.All`](/classes/module-organization/webapi-modules-organization-usecases/root/organizationpermissions/#m-all), [`PlatformPermissions.All`](/classes/platform/webapi-contracts/security/platformpermissions/#m-all)
 
 **Source:** [Security.cs, line 48](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Security/Security.cs#L48) · [class source](#source-code)
 

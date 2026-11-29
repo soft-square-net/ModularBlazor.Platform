@@ -22,7 +22,7 @@ The default settings of a client module (or of a module that only provides layou
 
 ## Used by
 
-_Not referenced by any documented code unit._
+- [`TextsAndStylesTests`](/classes/module-organization/module-organization-tests/root/textsandstylestests/)
 
 ## Source code
 
@@ -234,7 +234,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`TextsAndStylesTests.Keys()`](/classes/module-organization/module-organization-tests/root/textsandstylestests/#m-keys)
 
 **Source:** [Attributes.cs, line 63](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Attributes.cs#L63) · [class source](#source-code)
 

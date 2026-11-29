@@ -9,7 +9,7 @@ description: "sealed class MyWorkQuery in soft.square.net.WebApi.Modules.Core.My
 
 `class MyWorkQuery`
 
-**Source:** [src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkQuery.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkQuery.cs#L44-L126)
+**Source:** [src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkQuery.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkQuery.cs#L46-L146)
 
 :::caution[Not documented yet]
 This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it serves) and `<note>` (important notes) to the source and regenerate.
@@ -18,6 +18,8 @@ This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it 
 ## Uses
 
 - [`AccessGrant`](/classes/platform/webapi-contracts/security/accessgrant/)
+- [`DecisionAccess`](/classes/platform/webapi-contracts/decisions/decisionaccess/)
+- [`DecisionTasks`](/classes/platform/webapi-contracts/decisions/decisiontasks/)
 - [`GrantSources`](/classes/platform/webapi-contracts/security/grantsources/)
 - [`IGrantStore`](/classes/platform/webapi-contracts/security/igrantstore/)
 - [`IUnitMemberships`](/classes/platform/webapi-contracts/units/iunitmemberships/)
@@ -32,7 +34,7 @@ This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it 
 - [`WorkItemProjector`](/classes/platform/webapi-modules-core-mywork/root/workitemprojector/)
 - [`WorkItemRef`](/classes/platform/webapi-contracts/workitems/workitemref/)
 - [`WorkItemTypeDefinition`](/classes/platform/webapi-contracts/workitems/workitemtypedefinition/)
-- External: `(T1, T2)`, `Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions`, `System.Collections.Generic.CollectionExtensions`, `System.Collections.Generic.Dictionary<TKey, TValue>`, `System.Collections.Generic.List<T>`, `System.DateTimeOffset`, `System.Func<T, TResult>`, `System.Linq.Enumerable`, `System.Linq.Expressions.Expression<TDelegate>`, `System.Linq.IQueryable<T>`, `System.Linq.Queryable`, `System.Math`, `System.MemoryExtensions`, `System.StringComparer`, `System.StringComparison`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`, `System.TimeProvider`
+- External: `Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions`, `System.Collections.Generic.CollectionExtensions`, `System.Collections.Generic.Dictionary<TKey, TValue>`, `System.Collections.Generic.List<T>`, `System.DateTimeOffset`, `System.Func<T, TResult>`, `System.Linq.Enumerable`, `System.Linq.Expressions.Expression<TDelegate>`, `System.Linq.IQueryable<T>`, `System.Linq.Queryable`, `System.Math`, `System.MemoryExtensions`, `System.StringComparer`, `System.StringComparison`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`, `System.TimeProvider`
 
 ## Used by
 
@@ -42,7 +44,7 @@ This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it 
 ## Source code
 
 <details>
-<summary>Show the source code — <code>MyWorkQuery.cs</code>, lines 44–126 · <a href="https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkQuery.cs#L44-L126">GitHub</a></summary>
+<summary>Show the source code — <code>MyWorkQuery.cs</code>, lines 46–146 · <a href="https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkQuery.cs#L46-L146">GitHub</a></summary>
 
 ````csharp
 public sealed class MyWorkQuery(MyWorkDb db, IGrantStore grants, IUnitMemberships memberships, IWorkItemTypeCatalog catalog, TimeProvider clock)
@@ -52,7 +54,10 @@ public sealed class MyWorkQuery(MyWorkDb db, IGrantStore grants, IUnitMembership
 
     public async Task<MyWorkList> ListAsync(string userId, bool includeClosed, int skip, int take, CancellationToken ct)
     {
-        var shifts = await ShiftsOfAsync(userId, ct);
+        var now = clock.GetUtcNow();
+        var held = (await grants.ListAsync(userId, null, ct)).Where(g => g.UserId == userId && g.IsActiveAt(now)).ToArray();
+        var shifts = ShiftsOf(held);
+        var roles = ShiftRolesOf(held);
         var types = (await catalog.ListAsync(ct))
             .SelectMany(m => m.Types.Select(t => (m.ModuleId, Definition: t)))
             .ToDictionary(x => (x.ModuleId, x.Definition.Type), x => x.Definition);
@@ -60,12 +65,16 @@ public sealed class MyWorkQuery(MyWorkDb db, IGrantStore grants, IUnitMembership
         var user = nameof(WorkItemAssigneeKind.User).ToLowerInvariant();
         var shift = nameof(WorkItemAssigneeKind.Shift).ToLowerInvariant();
         var unit = nameof(WorkItemAssigneeKind.Unit).ToLowerInvariant();
+        var role = nameof(WorkItemAssigneeKind.Role).ToLowerInvariant();
         var units = await UnitsOfAsync(userId, unit, ct);
         var unitIds = units.Select(u => u.UnitId).ToArray();
         var query = db.Items.AsNoTracking().Where(e => e.RemovedAt == null
             && ((e.AssigneeKind == user && e.AssigneeId == userId)
                 || (e.AssigneeKind == shift && shifts.Contains(e.AssigneeId!))
-                || (e.AssigneeKind == unit && unitIds.Contains(e.AssigneeId!))));
+                || (e.AssigneeKind == unit && unitIds.Contains(e.AssigneeId!))
+                // A decision task for a shift role: only for those holding that role on a running shift of its unit now.
+                || (e.AssigneeKind == role && e.Type == DecisionTasks.WorkItemType && e.UnitId != null
+                    && roles.Contains(e.UnitId + RoleSeparator + e.AssigneeId))));
         if (!includeClosed)
             foreach (var ((module, type), definition) in types)
                 if (definition.ClosedStates.Count > 0)
@@ -108,20 +117,31 @@ public sealed class MyWorkQuery(MyWorkDb db, IGrantStore grants, IUnitMembership
     }
 
     /// <summary>
-    /// The shifts the user works now, from their own grants in the host: Shifts writes a grant with the source
+    /// The shifts the user works now, from their own active grants in the host: Shifts writes a grant with the source
     /// <c>shift:{id}</c> for each checked-in member, valid from check-in to check-out. So a member whose shift role gives
     /// no permission has no grant, and the shift's items are not theirs here.
     /// </summary>
-    private async Task<string[]> ShiftsOfAsync(string userId, CancellationToken ct)
+    private static string[] ShiftsOf(IEnumerable<AccessGrant> active)
     {
         var prefix = GrantSources.Shift("");
-        var now = clock.GetUtcNow();
-        return (await grants.ListAsync(userId, null, ct))
-            .Where(g => g.UserId == userId && g.IsActiveAt(now)
-                && g.Source.Length > prefix.Length && g.Source.StartsWith(prefix, StringComparison.Ordinal))
+        return active.Where(DecisionAccess.IsShiftGrant)
             .Select(g => g.Source[prefix.Length..])
             .Distinct(StringComparer.Ordinal)
             .Order(StringComparer.Ordinal)
+            .ToArray();
+    }
+
+    private const string RoleSeparator = "|";
+
+    /// <summary>"{unit}|{permission}" for each thing the user's running shifts grant them in a unit.</summary>
+    private static string[] ShiftRolesOf(IEnumerable<AccessGrant> active)
+    {
+        const string prefix = DecisionAccess.UnitScopeKind + ":";
+        return active.Where(g => DecisionAccess.IsShiftGrant(g) && g.Scope.StartsWith(prefix, StringComparison.Ordinal))
+            .Select(g => (Unit: g.Scope[prefix.Length..], g.Permission))
+            .Where(g => !g.Unit.Contains(RoleSeparator) && !g.Permission.Contains(RoleSeparator))
+            .Select(g => g.Unit + RoleSeparator + g.Permission)
+            .Distinct(StringComparer.Ordinal)
             .ToArray();
     }
 
@@ -139,10 +159,12 @@ public sealed class MyWorkQuery(MyWorkDb db, IGrantStore grants, IUnitMembership
 | [`MyWorkQuery(MyWorkDb, IGrantStore, IUnitMemberships, IWorkItemTypeCatalog, TimeProvider)`](#m-myworkquery-myworkdb-igrantstore-iunitmemberships-iworkitemtypecatalog-timeprovider) | constructor | public | _Not documented yet._ |
 | [`ListAsync(string, bool, int, int, CancellationToken)`](#m-listasync-string-bool-int-int-cancellationtoken) | method | public | _Not documented yet._ |
 | [`NotClosed(string, string, string[])`](#m-notclosed-string-string-string) | method | private static | _Not documented yet._ |
-| [`ShiftsOfAsync(string, CancellationToken)`](#m-shiftsofasync-string-cancellationtoken) | method | private | The shifts the user works now, from their own grants in the host: Shifts writes a grant with the source `shift:{id}` for each checked-in member, valid from check-in to check-out. |
+| [`ShiftRolesOf(IEnumerable<AccessGrant>)`](#m-shiftrolesof-ienumerable-accessgrant) | method | private static | "{unit}\|{permission}" for each thing the user's running shifts grant them in a unit. |
+| [`ShiftsOf(IEnumerable<AccessGrant>)`](#m-shiftsof-ienumerable-accessgrant) | method | private static | The shifts the user works now, from their own active grants in the host: Shifts writes a grant with the source `shift:{id}` for each checked-in member, valid from check-in to ch… |
 | [`UnitsOfAsync(string, string, CancellationToken)`](#m-unitsofasync-string-string-cancellationtoken) | method | private | The caller's units among those the tenant's items are assigned to. |
 | [`DefaultTake`](#m-defaulttake) | constant | public static | _Not documented yet._ |
 | [`MaxTake`](#m-maxtake) | constant | public static | _Not documented yet._ |
+| [`RoleSeparator`](#m-roleseparator) | constant | private static | _Not documented yet._ |
 
 ## Constructors
 
@@ -157,7 +179,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`IGrantStore`](/classes/platform/webapi-contracts/security/igrantstore/), [`IUnitMemberships`](/classes/platform/webapi-contracts/units/iunitmemberships/), [`IWorkItemTypeCatalog`](/classes/platform/webapi-contracts/workitems/iworkitemtypecatalog/), [`MyWorkDb`](/classes/platform/webapi-modules-core-mywork/root/myworkdb/), `System.TimeProvider`  
 **Used by:** _no references in the documented code_
 
-**Source:** [MyWorkQuery.cs, line 44](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkQuery.cs#L44) · [class source](#source-code)
+**Source:** [MyWorkQuery.cs, line 46](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkQuery.cs#L46) · [class source](#source-code)
 
 ## Methods
 
@@ -169,10 +191,10 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
-**Uses:** [`IWorkItemTypeCatalog.ListAsync(CancellationToken)`](/classes/platform/webapi-contracts/workitems/iworkitemtypecatalog/#m-listasync-cancellationtoken), [`MemberUnit.UnitId`](/classes/platform/webapi-contracts/units/memberunit/#m-unitid), [`ModuleWorkItemTypes.ModuleId`](/classes/platform/webapi-contracts/workitems/moduleworkitemtypes/#m-moduleid), [`ModuleWorkItemTypes.Types`](/classes/platform/webapi-contracts/workitems/moduleworkitemtypes/#m-types), [`MyWorkDb.Items`](/classes/platform/webapi-modules-core-mywork/root/myworkdb/#m-items), [`MyWorkItem.MyWorkItem(WorkItemRef, string, string, bool, WorkItemAssignee, DateTimeOffset?, string, string, DateTimeOffset)`](/classes/platform/webapi-modules-core-mywork/root/myworkitem/#m-myworkitem-workitemref-string-string-bool-workitemassignee-datetimeoffset-string-string-datetimeoffset), [`MyWorkItem.StateTitles`](/classes/platform/webapi-modules-core-mywork/root/myworkitem/#m-statetitles), [`MyWorkItem.TypeTitles`](/classes/platform/webapi-modules-core-mywork/root/myworkitem/#m-typetitles), [`MyWorkItem`](/classes/platform/webapi-modules-core-mywork/root/myworkitem/), [`MyWorkList.MyWorkList(IReadOnlyList<MyWorkItem>, int, IReadOnlyList<string>)`](/classes/platform/webapi-modules-core-mywork/root/myworklist/#m-myworklist-ireadonlylist-myworkitem-int-ireadonlylist-string), [`MyWorkList.Units`](/classes/platform/webapi-modules-core-mywork/root/myworklist/#m-units), [`MyWorkList`](/classes/platform/webapi-modules-core-mywork/root/myworklist/), [`MyWorkQuery.MaxTake`](/classes/platform/webapi-modules-core-mywork/root/myworkquery/#m-maxtake), [`MyWorkQuery.NotClosed(string, string, string[])`](/classes/platform/webapi-modules-core-mywork/root/myworkquery/#m-notclosed-string-string-string), [`MyWorkQuery.ShiftsOfAsync(string, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/myworkquery/#m-shiftsofasync-string-cancellationtoken), [`MyWorkQuery.UnitsOfAsync(string, string, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/myworkquery/#m-unitsofasync-string-string-cancellationtoken), [`WorkItemAssigneeKind.Shift`](/classes/platform/webapi-contracts/workitems/workitemassigneekind/#m-shift), [`WorkItemAssigneeKind.Unit`](/classes/platform/webapi-contracts/workitems/workitemassigneekind/#m-unit), [`WorkItemAssigneeKind.User`](/classes/platform/webapi-contracts/workitems/workitemassigneekind/#m-user), [`WorkItemAssigneeKind`](/classes/platform/webapi-contracts/workitems/workitemassigneekind/), [`WorkItemEntry.AssigneeId`](/classes/platform/webapi-modules-core-mywork/root/workitementry/#m-assigneeid), [`WorkItemEntry.AssigneeKind`](/classes/platform/webapi-modules-core-mywork/root/workitementry/#m-assigneekind), [`WorkItemEntry.ChangedAt`](/classes/platform/webapi-modules-core-mywork/root/workitementry/#m-changedat), [`WorkItemEntry.DueAt`](/classes/platform/webapi-modules-core-mywork/root/workitementry/#m-dueat), [`WorkItemEntry.ItemId`](/classes/platform/webapi-modules-core-mywork/root/workitementry/#m-itemid), [`WorkItemEntry.Module`](/classes/platform/webapi-modules-core-mywork/root/workitementry/#m-module), [`WorkItemEntry.RemovedAt`](/classes/platform/webapi-modules-core-mywork/root/workitementry/#m-removedat), [`WorkItemEntry.State`](/classes/platform/webapi-modules-core-mywork/root/workitementry/#m-state), [`WorkItemEntry.Title`](/classes/platform/webapi-modules-core-mywork/root/workitementry/#m-title), [`WorkItemEntry.Type`](/classes/platform/webapi-modules-core-mywork/root/workitementry/#m-type), [`WorkItemEntry.UnitId`](/classes/platform/webapi-modules-core-mywork/root/workitementry/#m-unitid), [`WorkItemProjector.AssigneeOf(WorkItemEntry)`](/classes/platform/webapi-modules-core-mywork/root/workitemprojector/#m-assigneeof-workitementry), [`WorkItemProjector`](/classes/platform/webapi-modules-core-mywork/root/workitemprojector/), [`WorkItemRef.WorkItemRef(string, string, string)`](/classes/platform/webapi-contracts/workitems/workitemref/#m-workitemref-string-string-string), [`WorkItemRef`](/classes/platform/webapi-contracts/workitems/workitemref/), [`WorkItemTypeDefinition.ClosedStates`](/classes/platform/webapi-contracts/workitems/workitemtypedefinition/#m-closedstates), [`WorkItemTypeDefinition.PageOf(string)`](/classes/platform/webapi-contracts/workitems/workitemtypedefinition/#m-pageof-string), [`WorkItemTypeDefinition.StateTitles`](/classes/platform/webapi-contracts/workitems/workitemtypedefinition/#m-statetitles), [`WorkItemTypeDefinition.Titles`](/classes/platform/webapi-contracts/workitems/workitemtypedefinition/#m-titles), [`WorkItemTypeDefinition.Type`](/classes/platform/webapi-contracts/workitems/workitemtypedefinition/#m-type), [`WorkItemTypeDefinition`](/classes/platform/webapi-contracts/workitems/workitemtypedefinition/), `(T1, T2)`, `Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions`, `System.Collections.Generic.CollectionExtensions`, `System.Collections.Generic.Dictionary<TKey, TValue>`, `System.Collections.Generic.List<T>`, `System.Linq.Enumerable`, `System.Linq.IQueryable<T>`, `System.Linq.Queryable`, `System.Math`, `System.MemoryExtensions`, `System.StringComparer`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
+**Uses:** [`AccessGrant.IsActiveAt(DateTimeOffset)`](/classes/platform/webapi-contracts/security/accessgrant/#m-isactiveat-datetimeoffset), [`AccessGrant.UserId`](/classes/platform/webapi-contracts/security/accessgrant/#m-userid), [`AccessGrant`](/classes/platform/webapi-contracts/security/accessgrant/), [`DecisionTasks.WorkItemType`](/classes/platform/webapi-contracts/decisions/decisiontasks/#m-workitemtype), [`DecisionTasks`](/classes/platform/webapi-contracts/decisions/decisiontasks/), [`IGrantStore.ListAsync(string, string, CancellationToken)`](/classes/platform/webapi-contracts/security/igrantstore/#m-listasync-string-string-cancellationtoken), [`IWorkItemTypeCatalog.ListAsync(CancellationToken)`](/classes/platform/webapi-contracts/workitems/iworkitemtypecatalog/#m-listasync-cancellationtoken), [`MemberUnit.UnitId`](/classes/platform/webapi-contracts/units/memberunit/#m-unitid), [`ModuleWorkItemTypes.ModuleId`](/classes/platform/webapi-contracts/workitems/moduleworkitemtypes/#m-moduleid), [`ModuleWorkItemTypes.Types`](/classes/platform/webapi-contracts/workitems/moduleworkitemtypes/#m-types), [`MyWorkDb.Items`](/classes/platform/webapi-modules-core-mywork/root/myworkdb/#m-items), [`MyWorkItem.MyWorkItem(WorkItemRef, string, string, bool, WorkItemAssignee, DateTimeOffset?, string, string, DateTimeOffset)`](/classes/platform/webapi-modules-core-mywork/root/myworkitem/#m-myworkitem-workitemref-string-string-bool-workitemassignee-datetimeoffset-string-string-datetimeoffset), [`MyWorkItem.StateTitles`](/classes/platform/webapi-modules-core-mywork/root/myworkitem/#m-statetitles), [`MyWorkItem.TypeTitles`](/classes/platform/webapi-modules-core-mywork/root/myworkitem/#m-typetitles), [`MyWorkItem`](/classes/platform/webapi-modules-core-mywork/root/myworkitem/), [`MyWorkList.MyWorkList(IReadOnlyList<MyWorkItem>, int, IReadOnlyList<string>)`](/classes/platform/webapi-modules-core-mywork/root/myworklist/#m-myworklist-ireadonlylist-myworkitem-int-ireadonlylist-string), [`MyWorkList.Units`](/classes/platform/webapi-modules-core-mywork/root/myworklist/#m-units), [`MyWorkList`](/classes/platform/webapi-modules-core-mywork/root/myworklist/), [`MyWorkQuery.MaxTake`](/classes/platform/webapi-modules-core-mywork/root/myworkquery/#m-maxtake), [`MyWorkQuery.NotClosed(string, string, string[])`](/classes/platform/webapi-modules-core-mywork/root/myworkquery/#m-notclosed-string-string-string), [`MyWorkQuery.RoleSeparator`](/classes/platform/webapi-modules-core-mywork/root/myworkquery/#m-roleseparator), [`MyWorkQuery.ShiftRolesOf(IEnumerable<AccessGrant>)`](/classes/platform/webapi-modules-core-mywork/root/myworkquery/#m-shiftrolesof-ienumerable-accessgrant), [`MyWorkQuery.ShiftsOf(IEnumerable<AccessGrant>)`](/classes/platform/webapi-modules-core-mywork/root/myworkquery/#m-shiftsof-ienumerable-accessgrant), [`MyWorkQuery.UnitsOfAsync(string, string, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/myworkquery/#m-unitsofasync-string-string-cancellationtoken), [`WorkItemAssigneeKind.Role`](/classes/platform/webapi-contracts/workitems/workitemassigneekind/#m-role), [`WorkItemAssigneeKind.Shift`](/classes/platform/webapi-contracts/workitems/workitemassigneekind/#m-shift), [`WorkItemAssigneeKind.Unit`](/classes/platform/webapi-contracts/workitems/workitemassigneekind/#m-unit), [`WorkItemAssigneeKind.User`](/classes/platform/webapi-contracts/workitems/workitemassigneekind/#m-user), [`WorkItemAssigneeKind`](/classes/platform/webapi-contracts/workitems/workitemassigneekind/), [`WorkItemEntry.AssigneeId`](/classes/platform/webapi-modules-core-mywork/root/workitementry/#m-assigneeid), [`WorkItemEntry.AssigneeKind`](/classes/platform/webapi-modules-core-mywork/root/workitementry/#m-assigneekind), [`WorkItemEntry.ChangedAt`](/classes/platform/webapi-modules-core-mywork/root/workitementry/#m-changedat), [`WorkItemEntry.DueAt`](/classes/platform/webapi-modules-core-mywork/root/workitementry/#m-dueat), [`WorkItemEntry.ItemId`](/classes/platform/webapi-modules-core-mywork/root/workitementry/#m-itemid), [`WorkItemEntry.Module`](/classes/platform/webapi-modules-core-mywork/root/workitementry/#m-module), [`WorkItemEntry.RemovedAt`](/classes/platform/webapi-modules-core-mywork/root/workitementry/#m-removedat), [`WorkItemEntry.State`](/classes/platform/webapi-modules-core-mywork/root/workitementry/#m-state), [`WorkItemEntry.Title`](/classes/platform/webapi-modules-core-mywork/root/workitementry/#m-title), [`WorkItemEntry.Type`](/classes/platform/webapi-modules-core-mywork/root/workitementry/#m-type), [`WorkItemEntry.UnitId`](/classes/platform/webapi-modules-core-mywork/root/workitementry/#m-unitid), [`WorkItemProjector.AssigneeOf(WorkItemEntry)`](/classes/platform/webapi-modules-core-mywork/root/workitemprojector/#m-assigneeof-workitementry), [`WorkItemProjector`](/classes/platform/webapi-modules-core-mywork/root/workitemprojector/), [`WorkItemRef.WorkItemRef(string, string, string)`](/classes/platform/webapi-contracts/workitems/workitemref/#m-workitemref-string-string-string), [`WorkItemRef`](/classes/platform/webapi-contracts/workitems/workitemref/), [`WorkItemTypeDefinition.ClosedStates`](/classes/platform/webapi-contracts/workitems/workitemtypedefinition/#m-closedstates), [`WorkItemTypeDefinition.PageOf(string)`](/classes/platform/webapi-contracts/workitems/workitemtypedefinition/#m-pageof-string), [`WorkItemTypeDefinition.StateTitles`](/classes/platform/webapi-contracts/workitems/workitemtypedefinition/#m-statetitles), [`WorkItemTypeDefinition.Titles`](/classes/platform/webapi-contracts/workitems/workitemtypedefinition/#m-titles), [`WorkItemTypeDefinition.Type`](/classes/platform/webapi-contracts/workitems/workitemtypedefinition/#m-type), [`WorkItemTypeDefinition`](/classes/platform/webapi-contracts/workitems/workitemtypedefinition/), `Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions`, `System.Collections.Generic.CollectionExtensions`, `System.Collections.Generic.Dictionary<TKey, TValue>`, `System.Collections.Generic.List<T>`, `System.DateTimeOffset`, `System.Linq.Enumerable`, `System.Linq.IQueryable<T>`, `System.Linq.Queryable`, `System.Math`, `System.MemoryExtensions`, `System.StringComparer`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`, `System.TimeProvider`  
 **Used by:** [`MyWorkEndpoints.AddRoutes(IEndpointRouteBuilder)`](/classes/platform/webapi-modules-core-mywork/root/myworkendpoints/#m-addroutes-iendpointroutebuilder)
 
-**Source:** [MyWorkQuery.cs, lines 49–88](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkQuery.cs#L49-L88) · [class source](#source-code)
+**Source:** [MyWorkQuery.cs, lines 51–97](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkQuery.cs#L51-L97) · [class source](#source-code)
 
 <a id="m-notclosed-string-string-string"></a>
 
@@ -185,20 +207,33 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`WorkItemEntry.Module`](/classes/platform/webapi-modules-core-mywork/root/workitementry/#m-module), [`WorkItemEntry.State`](/classes/platform/webapi-modules-core-mywork/root/workitementry/#m-state), [`WorkItemEntry.Type`](/classes/platform/webapi-modules-core-mywork/root/workitementry/#m-type), [`WorkItemEntry`](/classes/platform/webapi-modules-core-mywork/root/workitementry/), `System.Func<T, TResult>`, `System.Linq.Expressions.Expression<TDelegate>`, `System.MemoryExtensions`  
 **Used by:** [`MyWorkQuery.ListAsync(string, bool, int, int, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/myworkquery/#m-listasync-string-bool-int-int-cancellationtoken)
 
-**Source:** [MyWorkQuery.cs, lines 124–125](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkQuery.cs#L124-L125) · [class source](#source-code)
+**Source:** [MyWorkQuery.cs, lines 144–145](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkQuery.cs#L144-L145) · [class source](#source-code)
 
-<a id="m-shiftsofasync-string-cancellationtoken"></a>
+<a id="m-shiftrolesof-ienumerable-accessgrant"></a>
 
-### `ShiftsOfAsync(string, CancellationToken)`
+### `ShiftRolesOf(IEnumerable<AccessGrant>)`
 
-**method** · `private Task<string[]> ShiftsOfAsync(string userId, CancellationToken ct)`
+**method** · `private static string[] ShiftRolesOf(IEnumerable<AccessGrant> active)`
 
-**Purpose.** The shifts the user works now, from their own grants in the host: Shifts writes a grant with the source `shift:{id}` for each checked-in member, valid from check-in to check-out. So a member whose shift role gives no permission has no grant, and the shift's items are not theirs here.
+**Purpose.** "{unit}|{permission}" for each thing the user's running shifts grant them in a unit.
 
-**Uses:** [`AccessGrant.IsActiveAt(DateTimeOffset)`](/classes/platform/webapi-contracts/security/accessgrant/#m-isactiveat-datetimeoffset), [`AccessGrant.Source`](/classes/platform/webapi-contracts/security/accessgrant/#m-source), [`AccessGrant.UserId`](/classes/platform/webapi-contracts/security/accessgrant/#m-userid), [`GrantSources.Shift(string)`](/classes/platform/webapi-contracts/security/grantsources/#m-shift-string), [`GrantSources`](/classes/platform/webapi-contracts/security/grantsources/), [`IGrantStore.ListAsync(string, string, CancellationToken)`](/classes/platform/webapi-contracts/security/igrantstore/#m-listasync-string-string-cancellationtoken), `System.DateTimeOffset`, `System.Linq.Enumerable`, `System.StringComparer`, `System.StringComparison`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`, `System.TimeProvider`  
+**Uses:** [`AccessGrant.Permission`](/classes/platform/webapi-contracts/security/accessgrant/#m-permission), [`AccessGrant.Scope`](/classes/platform/webapi-contracts/security/accessgrant/#m-scope), [`AccessGrant`](/classes/platform/webapi-contracts/security/accessgrant/), [`DecisionAccess.IsShiftGrant(AccessGrant)`](/classes/platform/webapi-contracts/decisions/decisionaccess/#m-isshiftgrant-accessgrant), [`DecisionAccess.UnitScopeKind`](/classes/platform/webapi-contracts/decisions/decisionaccess/#m-unitscopekind), [`DecisionAccess`](/classes/platform/webapi-contracts/decisions/decisionaccess/), [`MyWorkQuery.RoleSeparator`](/classes/platform/webapi-modules-core-mywork/root/myworkquery/#m-roleseparator), `System.Linq.Enumerable`, `System.StringComparer`, `System.StringComparison`  
 **Used by:** [`MyWorkQuery.ListAsync(string, bool, int, int, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/myworkquery/#m-listasync-string-bool-int-int-cancellationtoken)
 
-**Source:** [MyWorkQuery.cs, lines 111–122](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkQuery.cs#L111-L122) · [class source](#source-code)
+**Source:** [MyWorkQuery.cs, lines 133–142](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkQuery.cs#L133-L142) · [class source](#source-code)
+
+<a id="m-shiftsof-ienumerable-accessgrant"></a>
+
+### `ShiftsOf(IEnumerable<AccessGrant>)`
+
+**method** · `private static string[] ShiftsOf(IEnumerable<AccessGrant> active)`
+
+**Purpose.** The shifts the user works now, from their own active grants in the host: Shifts writes a grant with the source `shift:{id}` for each checked-in member, valid from check-in to check-out. So a member whose shift role gives no permission has no grant, and the shift's items are not theirs here.
+
+**Uses:** [`AccessGrant.Source`](/classes/platform/webapi-contracts/security/accessgrant/#m-source), [`AccessGrant`](/classes/platform/webapi-contracts/security/accessgrant/), [`DecisionAccess.IsShiftGrant(AccessGrant)`](/classes/platform/webapi-contracts/decisions/decisionaccess/#m-isshiftgrant-accessgrant), [`DecisionAccess`](/classes/platform/webapi-contracts/decisions/decisionaccess/), [`GrantSources.Shift(string)`](/classes/platform/webapi-contracts/security/grantsources/#m-shift-string), [`GrantSources`](/classes/platform/webapi-contracts/security/grantsources/), `System.Linq.Enumerable`, `System.StringComparer`  
+**Used by:** [`MyWorkQuery.ListAsync(string, bool, int, int, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/myworkquery/#m-listasync-string-bool-int-int-cancellationtoken)
+
+**Source:** [MyWorkQuery.cs, lines 120–128](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkQuery.cs#L120-L128) · [class source](#source-code)
 
 <a id="m-unitsofasync-string-string-cancellationtoken"></a>
 
@@ -211,7 +246,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`IUnitMemberships.MemberOfAsync(string, IReadOnlyCollection<string>, CancellationToken)`](/classes/platform/webapi-contracts/units/iunitmemberships/#m-memberofasync-string-ireadonlycollection-string-cancellationtoken), [`MemberUnit.UnitId`](/classes/platform/webapi-contracts/units/memberunit/#m-unitid), [`MemberUnit`](/classes/platform/webapi-contracts/units/memberunit/), [`MyWorkDb.Items`](/classes/platform/webapi-modules-core-mywork/root/myworkdb/#m-items), [`WorkItemEntry.AssigneeId`](/classes/platform/webapi-modules-core-mywork/root/workitementry/#m-assigneeid), [`WorkItemEntry.AssigneeKind`](/classes/platform/webapi-modules-core-mywork/root/workitementry/#m-assigneekind), [`WorkItemEntry.RemovedAt`](/classes/platform/webapi-modules-core-mywork/root/workitementry/#m-removedat), `Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions`, `System.Collections.Generic.List<T>`, `System.Linq.Enumerable`, `System.Linq.Queryable`, `System.StringComparer`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
 **Used by:** [`MyWorkQuery.ListAsync(string, bool, int, int, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/myworkquery/#m-listasync-string-bool-int-int-cancellationtoken)
 
-**Source:** [MyWorkQuery.cs, lines 94–104](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkQuery.cs#L94-L104) · [class source](#source-code)
+**Source:** [MyWorkQuery.cs, lines 103–113](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkQuery.cs#L103-L113) · [class source](#source-code)
 
 ## Fields
 
@@ -226,7 +261,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`MyWorkEndpoints.AddRoutes(IEndpointRouteBuilder)`](/classes/platform/webapi-modules-core-mywork/root/myworkendpoints/#m-addroutes-iendpointroutebuilder)
 
-**Source:** [MyWorkQuery.cs, line 46](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkQuery.cs#L46) · [class source](#source-code)
+**Source:** [MyWorkQuery.cs, line 48](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkQuery.cs#L48) · [class source](#source-code)
 
 <a id="m-maxtake"></a>
 
@@ -239,5 +274,18 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`MyWorkQuery.ListAsync(string, bool, int, int, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/myworkquery/#m-listasync-string-bool-int-int-cancellationtoken)
 
-**Source:** [MyWorkQuery.cs, line 47](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkQuery.cs#L47) · [class source](#source-code)
+**Source:** [MyWorkQuery.cs, line 49](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkQuery.cs#L49) · [class source](#source-code)
+
+<a id="m-roleseparator"></a>
+
+### `RoleSeparator`
+
+**constant** · `private const string RoleSeparator = "|"`
+
+_Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
+
+**Uses:** _none_  
+**Used by:** [`MyWorkQuery.ListAsync(string, bool, int, int, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/myworkquery/#m-listasync-string-bool-int-int-cancellationtoken), [`MyWorkQuery.ShiftRolesOf(IEnumerable<AccessGrant>)`](/classes/platform/webapi-modules-core-mywork/root/myworkquery/#m-shiftrolesof-ienumerable-accessgrant)
+
+**Source:** [MyWorkQuery.cs, line 130](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkQuery.cs#L130) · [class source](#source-code)
 

@@ -10,7 +10,7 @@ description: "sealed record MyWorkList in soft.square.net.WebApi.Modules.Core.My
 `record MyWorkList`
 
 **Implements:** `System.IEquatable<T>`  
-**Source:** [src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkQuery.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkQuery.cs#L35-L42)
+**Source:** [src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkQuery.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkQuery.cs#L37-L44)
 
 :::caution[Not documented yet]
 This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it serves) and `<note>` (important notes) to the source and regenerate.
@@ -29,7 +29,7 @@ This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it 
 ## Source code
 
 <details>
-<summary>Show the source code — <code>MyWorkQuery.cs</code>, lines 35–42 · <a href="https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkQuery.cs#L35-L42">GitHub</a></summary>
+<summary>Show the source code — <code>MyWorkQuery.cs</code>, lines 37–44 · <a href="https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkQuery.cs#L37-L44">GitHub</a></summary>
 
 ````csharp
 public sealed record MyWorkList(IReadOnlyList<MyWorkItem> Items, int Total, IReadOnlyList<string> ShiftIds)
@@ -67,7 +67,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`MyWorkItem`](/classes/platform/webapi-modules-core-mywork/root/myworkitem/)  
 **Used by:** [`MyWorkQuery.ListAsync(string, bool, int, int, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/myworkquery/#m-listasync-string-bool-int-int-cancellationtoken)
 
-**Source:** [MyWorkQuery.cs, line 35](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkQuery.cs#L35) · [class source](#source-code)
+**Source:** [MyWorkQuery.cs, line 37](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkQuery.cs#L37) · [class source](#source-code)
 
 ## Properties
 
@@ -82,7 +82,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`MyWorkItem`](/classes/platform/webapi-modules-core-mywork/root/myworkitem/)  
 **Used by:** _no references in the documented code_
 
-**Source:** [MyWorkQuery.cs, line 35](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkQuery.cs#L35) · [class source](#source-code)
+**Source:** [MyWorkQuery.cs, line 37](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkQuery.cs#L37) · [class source](#source-code)
 
 <a id="m-shiftids"></a>
 
@@ -95,7 +95,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [MyWorkQuery.cs, line 35](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkQuery.cs#L35) · [class source](#source-code)
+**Source:** [MyWorkQuery.cs, line 37](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkQuery.cs#L37) · [class source](#source-code)
 
 <a id="m-total"></a>
 
@@ -108,7 +108,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [MyWorkQuery.cs, line 35](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkQuery.cs#L35) · [class source](#source-code)
+**Source:** [MyWorkQuery.cs, line 37](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkQuery.cs#L37) · [class source](#source-code)
 
 <a id="m-units"></a>
 
@@ -121,5 +121,5 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`MemberUnit`](/classes/platform/webapi-contracts/units/memberunit/)  
 **Used by:** [`MyWorkQuery.ListAsync(string, bool, int, int, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/myworkquery/#m-listasync-string-bool-int-int-cancellationtoken)
 
-**Source:** [MyWorkQuery.cs, line 41](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkQuery.cs#L41) · [class source](#source-code)
+**Source:** [MyWorkQuery.cs, line 43](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkQuery.cs#L43) · [class source](#source-code)
 

@@ -23,6 +23,7 @@ One module's declared work-item types.
 ## Used by
 
 - [`IWorkItemTypeCatalog`](/classes/platform/webapi-contracts/workitems/iworkitemtypecatalog/)
+- [`MyWorkLive`](/classes/platform/webapi-modules-core-mywork/root/myworklive/)
 - [`MyWorkQuery`](/classes/platform/webapi-modules-core-mywork/root/myworkquery/)
 - [`WorkItemTypeCatalog`](/classes/platform/webapi/security/workitemtypecatalog/)
 
@@ -71,7 +72,7 @@ public sealed record ModuleWorkItemTypes(string ModuleId, IReadOnlyList<WorkItem
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`MyWorkQuery.ListAsync(string, bool, int, int, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/myworkquery/#m-listasync-string-bool-int-int-cancellationtoken)
+**Used by:** [`MyWorkLive.DecisionRequestedAsync(WorkItemRef, string, WorkItemAssignee, string, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/myworklive/#m-decisionrequestedasync-workitemref-string-workitemassignee-string-cancellationtoken), [`MyWorkQuery.ListAsync(string, bool, int, int, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/myworkquery/#m-listasync-string-bool-int-int-cancellationtoken)
 
 **Source:** [WorkItemTypes.cs, line 57](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/WorkItems/WorkItemTypes.cs#L57) · [class source](#source-code)
 
@@ -84,7 +85,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`WorkItemTypeDefinition`](/classes/platform/webapi-contracts/workitems/workitemtypedefinition/)  
-**Used by:** [`MyWorkQuery.ListAsync(string, bool, int, int, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/myworkquery/#m-listasync-string-bool-int-int-cancellationtoken)
+**Used by:** [`MyWorkLive.DecisionRequestedAsync(WorkItemRef, string, WorkItemAssignee, string, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/myworklive/#m-decisionrequestedasync-workitemref-string-workitemassignee-string-cancellationtoken), [`MyWorkQuery.ListAsync(string, bool, int, int, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/myworkquery/#m-listasync-string-bool-int-int-cancellationtoken)
 
 **Source:** [WorkItemTypes.cs, line 57](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/WorkItems/WorkItemTypes.cs#L57) · [class source](#source-code)
 

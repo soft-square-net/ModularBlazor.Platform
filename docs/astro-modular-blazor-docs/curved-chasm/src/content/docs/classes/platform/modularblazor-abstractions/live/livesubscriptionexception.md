@@ -22,9 +22,11 @@ The server refused a subscription: `forbidden`, `unknown-topic`, `invalid-topic`
 
 ## Used by
 
+- [`DecisionNotices`](/classes/platform/modularblazor-blzwebclient/components/decisionnotices/)
 - [`LiveChannelTests`](/classes/platform/modularblazor-client-tests/root/livechanneltests/)
 - [`LiveChannel`](/classes/platform/modularblazor-blzwebclient/services-live/livechannel/)
 - [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/)
+- [`Units`](/classes/module-organization/module-organization/pages/units/)
 
 ## Source code
 

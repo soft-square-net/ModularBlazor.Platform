@@ -21,6 +21,7 @@ Given to an open dialog component as a cascading parameter: `[CascadingParameter
 
 ## Used by
 
+- [`DecisionDialog`](/classes/platform/modularblazor-blzwebclient/components/decisiondialog/)
 - [`ModuleDialogHost`](/classes/platform/modularblazor-blzwebclient/components/moduledialoghost/)
 - [`ModuleDialogService.OpenDialog`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice-opendialog/)
 
@@ -100,7 +101,7 @@ public interface IDialogReference
 **Purpose.** Closes the dialog without a result.
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`DecisionDialog`](/classes/platform/modularblazor-blzwebclient/components/decisiondialog/)
 
 **Source:** [ModuleDialogs.cs, line 237](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Dialogs/ModuleDialogs.cs#L237) · [class source](#source-code)
 
@@ -113,7 +114,7 @@ public interface IDialogReference
 **Purpose.** Closes the dialog with a result; the caller's [`IModuleDialogs.ShowAsync(string, object, DialogOptions, CancellationToken)`](/classes/platform/modularblazor-abstractions/root/imoduledialogs/#m-showasync-string-object-dialogoptions-cancellationtoken) gets it as JSON.
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`DecisionDialog.AnswerAsync(DecisionChoiceDto)`](/classes/platform/modularblazor-blzwebclient/components/decisiondialog/#m-answerasync-decisionchoicedto), [`DecisionDialog`](/classes/platform/modularblazor-blzwebclient/components/decisiondialog/)
 
 **Source:** [ModuleDialogs.cs, line 234](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Dialogs/ModuleDialogs.cs#L234) · [class source](#source-code)
 
@@ -126,7 +127,7 @@ public interface IDialogReference
 **Purpose.** The parameters in the dialog's own type (web JSON naming), or default when there are none.
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`DecisionDialog.OnInitializedAsync()`](/classes/platform/modularblazor-blzwebclient/components/decisiondialog/#m-oninitializedasync), [`DecisionDialog`](/classes/platform/modularblazor-blzwebclient/components/decisiondialog/)
 
 **Source:** [ModuleDialogs.cs, line 231](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Dialogs/ModuleDialogs.cs#L231) · [class source](#source-code)
 

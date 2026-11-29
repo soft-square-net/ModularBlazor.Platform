@@ -10,14 +10,14 @@ description: "Core module \"mywork\" (ships with every WebApi release): each per
 `class MyWorkModule`
 
 **Implements:** [`IRuntimeModule`](/classes/platform/webapi-contracts/root/iruntimemodule/)  
-**Source:** [src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkModule.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkModule.cs#L25-L59)
+**Source:** [src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkModule.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkModule.cs#L26-L60)
 
 ## Purpose
 
 Core module "mywork" (ships with every WebApi release): each person's list of work, whichever module owns it.
 
 - It reads every module's work-item events (assigned, state changed, removed) into a table per tenant. It knows no module's types: what a type's page is and which states are closed come from the owner's manifest ([`ModuleManifest.WorkItemTypes`](/classes/platform/webapi-contracts/root/modulemanifest/#m-workitemtypes)), read when the list is read.
-- `GET /api/my-work` lists the caller's items: assigned to them, or to a shift they are checked in to, which it works out from their own grants, or to a unit they are a current direct member of, which the module that knows the members says ([`IUnitMemberships`](/classes/platform/webapi-contracts/units/iunitmemberships/): Organization; without it unit items are left out). Never from anything the client sends. Listing an item gives no right to open or change it. Items assigned to a role are not listed: the platform cannot tell who holds one.
+- `GET /api/my-work` lists the caller's items: assigned to them, or to a shift they are checked in to, which it works out from their own grants, or to a unit they are a current direct member of, which the module that knows the members says ([`IUnitMemberships`](/classes/platform/webapi-contracts/units/iunitmemberships/): Organization; without it unit items are left out). Never from anything the client sends. Listing an item gives no right to open or change it. Items assigned to a role are not listed, with one exception: a decision task ([`DecisionTasks`](/classes/platform/webapi-contracts/decisions/decisiontasks/)) for a shift role in a unit is listed for those whose running shift of that unit grants the role.
 - Whoever's list changed gets the live message [`MyWorkLive.MessageType`](/classes/platform/webapi-modules-core-mywork/root/myworklive/#m-messagetype) on their `user:` topic.
 
 Only events published while the module runs are in the list: it has no way to ask a module for older items.
@@ -48,7 +48,7 @@ _Not referenced by any documented code unit._
 ## Source code
 
 <details>
-<summary>Show the source code — <code>MyWorkModule.cs</code>, lines 25–59 · <a href="https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkModule.cs#L25-L59">GitHub</a></summary>
+<summary>Show the source code — <code>MyWorkModule.cs</code>, lines 26–60 · <a href="https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkModule.cs#L26-L60">GitHub</a></summary>
 
 ````csharp
 public sealed class MyWorkModule : IRuntimeModule
@@ -65,7 +65,7 @@ public sealed class MyWorkModule : IRuntimeModule
     /// </summary>
     public const string MembershipChanged = "org.membership-changed.v1";
 
-    public ModuleManifest Manifest { get; } = new(Id, "My work", "1.1.0", "my-work")
+    public ModuleManifest Manifest { get; } = new(Id, "My work", "1.2.0", "my-work")
     {
         Description = "Core module: each person's work items from every module (assigned to them, to a shift they work or to a unit they belong to), kept current from events.",
         Subscriptions = [WorkItemEvents.AnyAssigned, WorkItemEvents.AnyStateChanged, WorkItemEvents.AnyRemoved, CheckedIn, CheckedOut, MembershipChanged]
@@ -114,7 +114,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ModuleManifest.Description`](/classes/platform/webapi-contracts/root/modulemanifest/#m-description), [`ModuleManifest.ModuleManifest(string, string, string, string)`](/classes/platform/webapi-contracts/root/modulemanifest/#m-modulemanifest-string-string-string-string), [`ModuleManifest.Subscriptions`](/classes/platform/webapi-contracts/root/modulemanifest/#m-subscriptions), [`ModuleManifest`](/classes/platform/webapi-contracts/root/modulemanifest/), [`MyWorkModule.CheckedIn`](/classes/platform/webapi-modules-core-mywork/root/myworkmodule/#m-checkedin), [`MyWorkModule.CheckedOut`](/classes/platform/webapi-modules-core-mywork/root/myworkmodule/#m-checkedout), [`MyWorkModule.Id`](/classes/platform/webapi-modules-core-mywork/root/myworkmodule/#m-id), [`MyWorkModule.MembershipChanged`](/classes/platform/webapi-modules-core-mywork/root/myworkmodule/#m-membershipchanged), [`WorkItemEvents.AnyAssigned`](/classes/platform/webapi-contracts/workitems/workitemevents/#m-anyassigned), [`WorkItemEvents.AnyRemoved`](/classes/platform/webapi-contracts/workitems/workitemevents/#m-anyremoved), [`WorkItemEvents.AnyStateChanged`](/classes/platform/webapi-contracts/workitems/workitemevents/#m-anystatechanged), [`WorkItemEvents`](/classes/platform/webapi-contracts/workitems/workitemevents/)  
 **Used by:** _no references in the documented code_
 
-**Source:** [MyWorkModule.cs, lines 39–43](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkModule.cs#L39-L43) · [class source](#source-code)
+**Source:** [MyWorkModule.cs, lines 40–44](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkModule.cs#L40-L44) · [class source](#source-code)
 
 ## Methods
 
@@ -129,7 +129,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`IntegrationEventsServiceCollectionExtensions.AddIntegrationEvents<TContext>(IServiceCollection, Action<IntegrationEventsOptions>)`](/classes/platform/webapi-data/root/integrationeventsservicecollectionextensions/#m-addintegrationevents-tcontext-iservicecollection-action-integrationeventsoptions), [`IntegrationServiceCollectionExtensions.AddIntegrationHandler<THandler>(IServiceCollection, string)`](/classes/platform/webapi-contracts/messaging/integrationservicecollectionextensions/#m-addintegrationhandler-thandler-iservicecollection-string), [`MembershipHandler`](/classes/platform/webapi-modules-core-mywork/root/membershiphandler/), [`MyWorkDb`](/classes/platform/webapi-modules-core-mywork/root/myworkdb/), [`MyWorkLiveRegistration.AddMyWorkLive(IServiceCollection)`](/classes/platform/webapi-modules-core-mywork/root/myworkliveregistration/#m-addmyworklive-iservicecollection), [`MyWorkModule.CheckedIn`](/classes/platform/webapi-modules-core-mywork/root/myworkmodule/#m-checkedin), [`MyWorkModule.CheckedOut`](/classes/platform/webapi-modules-core-mywork/root/myworkmodule/#m-checkedout), [`MyWorkModule.MembershipChanged`](/classes/platform/webapi-modules-core-mywork/root/myworkmodule/#m-membershipchanged), [`MyWorkQuery`](/classes/platform/webapi-modules-core-mywork/root/myworkquery/), [`ShiftAttendanceHandler`](/classes/platform/webapi-modules-core-mywork/root/shiftattendancehandler/), [`TenantDbServiceCollectionExtensions.AddTenantDbContext<TContext>(IServiceCollection)`](/classes/platform/webapi-data/root/tenantdbservicecollectionextensions/#m-addtenantdbcontext-tcontext-iservicecollection), [`WorkItemAssignedHandler`](/classes/platform/webapi-modules-core-mywork/root/workitemassignedhandler/), [`WorkItemEvents.AnyAssigned`](/classes/platform/webapi-contracts/workitems/workitemevents/#m-anyassigned), [`WorkItemEvents.AnyRemoved`](/classes/platform/webapi-contracts/workitems/workitemevents/#m-anyremoved), [`WorkItemEvents.AnyStateChanged`](/classes/platform/webapi-contracts/workitems/workitemevents/#m-anystatechanged), [`WorkItemEvents`](/classes/platform/webapi-contracts/workitems/workitemevents/), [`WorkItemProjector`](/classes/platform/webapi-modules-core-mywork/root/workitemprojector/), [`WorkItemRemovedHandler`](/classes/platform/webapi-modules-core-mywork/root/workitemremovedhandler/), [`WorkItemStateChangedHandler`](/classes/platform/webapi-modules-core-mywork/root/workitemstatechangedhandler/), `Microsoft.Extensions.Configuration.IConfiguration`, `Microsoft.Extensions.DependencyInjection.IServiceCollection`, `Microsoft.Extensions.DependencyInjection.ServiceCollectionServiceExtensions`  
 **Used by:** _no references in the documented code_
 
-**Source:** [MyWorkModule.cs, lines 45–58](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkModule.cs#L45-L58) · [class source](#source-code)
+**Source:** [MyWorkModule.cs, lines 46–59](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkModule.cs#L46-L59) · [class source](#source-code)
 
 ## Fields
 
@@ -144,7 +144,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`MyWorkModule.ConfigureServices(IServiceCollection, IConfiguration)`](/classes/platform/webapi-modules-core-mywork/root/myworkmodule/#m-configureservices-iservicecollection-iconfiguration), [`MyWorkModule.Manifest`](/classes/platform/webapi-modules-core-mywork/root/myworkmodule/#m-manifest)
 
-**Source:** [MyWorkModule.cs, line 30](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkModule.cs#L30) · [class source](#source-code)
+**Source:** [MyWorkModule.cs, line 31](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkModule.cs#L31) · [class source](#source-code)
 
 <a id="m-checkedout"></a>
 
@@ -157,7 +157,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`MyWorkModule.ConfigureServices(IServiceCollection, IConfiguration)`](/classes/platform/webapi-modules-core-mywork/root/myworkmodule/#m-configureservices-iservicecollection-iconfiguration), [`MyWorkModule.Manifest`](/classes/platform/webapi-modules-core-mywork/root/myworkmodule/#m-manifest)
 
-**Source:** [MyWorkModule.cs, line 31](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkModule.cs#L31) · [class source](#source-code)
+**Source:** [MyWorkModule.cs, line 32](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkModule.cs#L32) · [class source](#source-code)
 
 <a id="m-id"></a>
 
@@ -170,7 +170,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`MyWorkModule.Manifest`](/classes/platform/webapi-modules-core-mywork/root/myworkmodule/#m-manifest)
 
-**Source:** [MyWorkModule.cs, line 27](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkModule.cs#L27) · [class source](#source-code)
+**Source:** [MyWorkModule.cs, line 28](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkModule.cs#L28) · [class source](#source-code)
 
 <a id="m-membershipchanged"></a>
 
@@ -183,5 +183,5 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`MyWorkModule.ConfigureServices(IServiceCollection, IConfiguration)`](/classes/platform/webapi-modules-core-mywork/root/myworkmodule/#m-configureservices-iservicecollection-iconfiguration), [`MyWorkModule.Manifest`](/classes/platform/webapi-modules-core-mywork/root/myworkmodule/#m-manifest)
 
-**Source:** [MyWorkModule.cs, line 37](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkModule.cs#L37) · [class source](#source-code)
+**Source:** [MyWorkModule.cs, line 38](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkModule.cs#L38) · [class source](#source-code)
 

@@ -28,6 +28,8 @@ The culture is the app's default (Localization:DefaultCulture, Arabic) until the
 - [`LocaleService`](/classes/platform/modularblazor-blzwebclient/services/localeservice/)
 - [`LocaleSwitcher`](/classes/platform/modularblazor-abstractions/localization/localeswitcher/)
 - [`ModulePanelHost`](/classes/platform/modularblazor-blzwebclient/components/modulepanelhost/)
+- [`OrganizationPageBase`](/classes/module-organization/module-organization/root/organizationpagebase/)
+- [`OrgBar`](/classes/module-organization/module-organization/components/orgbar/)
 
 ## Source code
 
@@ -90,7 +92,7 @@ public interface ILocaleService
 **Purpose.** The current culture name, e.g. "ar".
 
 **Uses:** _none_  
-**Used by:** [`App`](/classes/platform/modularblazor-blzwebclient/root/app/), [`LocaleSwitcher`](/classes/platform/modularblazor-abstractions/localization/localeswitcher/), [`ModulePanelHost`](/classes/platform/modularblazor-blzwebclient/components/modulepanelhost/)
+**Used by:** [`App`](/classes/platform/modularblazor-blzwebclient/root/app/), [`LocaleSwitcher`](/classes/platform/modularblazor-abstractions/localization/localeswitcher/), [`ModulePanelHost`](/classes/platform/modularblazor-blzwebclient/components/modulepanelhost/), [`OrganizationPageBase.Name(string, string)`](/classes/module-organization/module-organization/root/organizationpagebase/#m-name-string-string), [`OrgBar`](/classes/module-organization/module-organization/components/orgbar/)
 
 **Source:** [ILocaleService.cs, line 23](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Localization/ILocaleService.cs#L23) · [class source](#source-code)
 
@@ -103,7 +105,7 @@ public interface ILocaleService
 **Purpose.** True when the current language is written right to left.
 
 **Uses:** _none_  
-**Used by:** [`LocaleSwitcher.Label`](/classes/platform/modularblazor-abstractions/localization/localeswitcher/#m-label), [`LocaleSwitcher`](/classes/platform/modularblazor-abstractions/localization/localeswitcher/), [`ModulePanelHost`](/classes/platform/modularblazor-blzwebclient/components/modulepanelhost/)
+**Used by:** [`LocaleSwitcher.Label`](/classes/platform/modularblazor-abstractions/localization/localeswitcher/#m-label), [`LocaleSwitcher`](/classes/platform/modularblazor-abstractions/localization/localeswitcher/), [`ModulePanelHost`](/classes/platform/modularblazor-blzwebclient/components/modulepanelhost/), [`OrganizationPageBase.IsRtl`](/classes/module-organization/module-organization/root/organizationpagebase/#m-isrtl)
 
 **Source:** [ILocaleService.cs, line 26](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Localization/ILocaleService.cs#L26) · [class source](#source-code)
 
@@ -133,7 +135,7 @@ public interface ILocaleService
 **Purpose.** Raised after a switch.
 
 **Uses:** `System.Action`  
-**Used by:** [`App.Dispose()`](/classes/platform/modularblazor-blzwebclient/root/app/#m-dispose), [`App.OnInitialized()`](/classes/platform/modularblazor-blzwebclient/root/app/#m-oninitialized), [`App`](/classes/platform/modularblazor-blzwebclient/root/app/), [`ModulePanelHost.Dispose()`](/classes/platform/modularblazor-blzwebclient/components/modulepanelhost/#m-dispose), [`ModulePanelHost.OnInitialized()`](/classes/platform/modularblazor-blzwebclient/components/modulepanelhost/#m-oninitialized), [`ModulePanelHost`](/classes/platform/modularblazor-blzwebclient/components/modulepanelhost/)
+**Used by:** [`App.Dispose()`](/classes/platform/modularblazor-blzwebclient/root/app/#m-dispose), [`App.OnInitialized()`](/classes/platform/modularblazor-blzwebclient/root/app/#m-oninitialized), [`App`](/classes/platform/modularblazor-blzwebclient/root/app/), [`ModulePanelHost.Dispose()`](/classes/platform/modularblazor-blzwebclient/components/modulepanelhost/#m-dispose), [`ModulePanelHost.OnInitialized()`](/classes/platform/modularblazor-blzwebclient/components/modulepanelhost/#m-oninitialized), [`ModulePanelHost`](/classes/platform/modularblazor-blzwebclient/components/modulepanelhost/), [`OrganizationPageBase.Dispose()`](/classes/module-organization/module-organization/root/organizationpagebase/#m-dispose), [`OrganizationPageBase.OnInitializedAsync()`](/classes/module-organization/module-organization/root/organizationpagebase/#m-oninitializedasync)
 
 **Source:** [ILocaleService.cs, line 35](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Localization/ILocaleService.cs#L35) · [class source](#source-code)
 

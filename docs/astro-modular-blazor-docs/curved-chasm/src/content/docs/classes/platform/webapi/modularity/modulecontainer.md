@@ -22,7 +22,7 @@ Rule that keeps modules unloadable: a service type that mentions a module type (
 
 - [`ModuleException`](/classes/platform/webapi/modularity/moduleexception/)
 - [`ModuleScope`](/classes/platform/webapi/modularity/modulescope/)
-- External: `(T1, T2)`, `Microsoft.Extensions.DependencyInjection.IServiceCollection`, `Microsoft.Extensions.DependencyInjection.IServiceProviderIsService`, `Microsoft.Extensions.DependencyInjection.ServiceDescriptor`, `Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions`, `System.ArgumentException`, `System.Collections.Concurrent.ConcurrentDictionary<TKey, TValue>`, `System.IAsyncDisposable`, `System.IServiceProvider`, `System.Lazy<T>`, `System.Linq.Enumerable`, `System.Runtime.Loader.AssemblyLoadContext`, `System.Threading.Tasks.ValueTask`, `System.Type`
+- External: `Microsoft.Extensions.DependencyInjection.IServiceCollection`, `Microsoft.Extensions.DependencyInjection.IServiceProviderIsService`, `Microsoft.Extensions.DependencyInjection.ServiceDescriptor`, `Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions`, `System.ArgumentException`, `System.Collections.Concurrent.ConcurrentDictionary<TKey, TValue>`, `System.IAsyncDisposable`, `System.IServiceProvider`, `System.Lazy<T>`, `System.Linq.Enumerable`, `System.Runtime.Loader.AssemblyLoadContext`, `System.Threading.Tasks.ValueTask`, `System.Type`
 
 ## Used by
 
@@ -275,7 +275,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
-**Uses:** [`ModuleContainer.Root`](/classes/platform/webapi/modularity/modulecontainer/#m-root), [`ModuleContainer._singletons`](/classes/platform/webapi/modularity/modulecontainer/#m-singletons), [`ModuleScope.Create(ServiceDescriptor, Type)`](/classes/platform/webapi/modularity/modulescope/#m-create-servicedescriptor-type), `(T1, T2)`, `Microsoft.Extensions.DependencyInjection.ServiceDescriptor`, `System.Collections.Concurrent.ConcurrentDictionary<TKey, TValue>`, `System.Lazy<T>`, `System.Type`  
+**Uses:** [`ModuleContainer.Root`](/classes/platform/webapi/modularity/modulecontainer/#m-root), [`ModuleContainer._singletons`](/classes/platform/webapi/modularity/modulecontainer/#m-singletons), [`ModuleScope.Create(ServiceDescriptor, Type)`](/classes/platform/webapi/modularity/modulescope/#m-create-servicedescriptor-type), `Microsoft.Extensions.DependencyInjection.ServiceDescriptor`, `System.Collections.Concurrent.ConcurrentDictionary<TKey, TValue>`, `System.Lazy<T>`, `System.Type`  
 **Used by:** [`ModuleScope.Resolve(ServiceDescriptor, Type)`](/classes/platform/webapi/modularity/modulescope/#m-resolve-servicedescriptor-type)
 
 **Source:** [ModuleContainer.cs, lines 76–77](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi/Modularity/ModuleContainer.cs#L76-L77) · [class source](#source-code)

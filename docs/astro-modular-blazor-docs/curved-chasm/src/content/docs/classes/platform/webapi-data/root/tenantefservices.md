@@ -25,6 +25,7 @@ The EF Core internal service providers of one module, one per engine it is used 
 
 ## Used by
 
+- [`InfrastructureServiceExtensions`](/classes/module-organization/webapi-modules-organization-infrastructure/root/infrastructureserviceextensions/)
 - [`TenantDbServiceCollectionExtensions`](/classes/platform/webapi-data/root/tenantdbservicecollectionextensions/)
 
 ## Source code
@@ -114,7 +115,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`DatabaseProviderAdapter.AddEntityFramework(IServiceCollection)`](/classes/platform/webapi-data/root/databaseprovideradapter/#m-addentityframework-iservicecollection), [`DatabaseProviderAdapter.For(DatabaseProvider)`](/classes/platform/webapi-data/root/databaseprovideradapter/#m-for-databaseprovider), [`DatabaseProviderAdapter`](/classes/platform/webapi-data/root/databaseprovideradapter/), [`DatabaseProvider`](/classes/platform/webapi-data/root/databaseprovider/), [`ProviderMigrationsAssembly`](/classes/platform/webapi-data/root/providermigrationsassembly/), [`TenantEfServices._disposed`](/classes/platform/webapi-data/root/tenantefservices/#m-disposed), [`TenantEfServices._providers`](/classes/platform/webapi-data/root/tenantefservices/#m-providers), `Microsoft.EntityFrameworkCore.Migrations.IMigrationsAssembly`, `Microsoft.Extensions.DependencyInjection.Extensions.ServiceCollectionDescriptorExtensions`, `Microsoft.Extensions.DependencyInjection.IServiceCollection`, `Microsoft.Extensions.DependencyInjection.ServiceCollectionContainerBuilderExtensions`, `Microsoft.Extensions.DependencyInjection.ServiceCollectionServiceExtensions`, `Microsoft.Extensions.DependencyInjection.ServiceCollection`, `Microsoft.Extensions.DependencyInjection.ServiceDescriptor`, `Microsoft.Extensions.DependencyInjection.ServiceProvider`, `System.Collections.Generic.Dictionary<TKey, TValue>`, `System.IServiceProvider`, `System.ObjectDisposedException`  
-**Used by:** [`TenantDbServiceCollectionExtensions.AddTenantDbContext<TContext>(IServiceCollection)`](/classes/platform/webapi-data/root/tenantdbservicecollectionextensions/#m-addtenantdbcontext-tcontext-iservicecollection)
+**Used by:** [`InfrastructureServiceExtensions.AddCentralStore(IServiceCollection, string, string)`](/classes/module-organization/webapi-modules-organization-infrastructure/root/infrastructureserviceextensions/#m-addcentralstore-iservicecollection-string-string), [`TenantDbServiceCollectionExtensions.AddTenantDbContext<TContext>(IServiceCollection)`](/classes/platform/webapi-data/root/tenantdbservicecollectionextensions/#m-addtenantdbcontext-tcontext-iservicecollection)
 
 **Source:** [TenantDbServiceCollectionExtensions.cs, lines 59–70](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Data/TenantDbServiceCollectionExtensions.cs#L59-L70) · [class source](#source-code)
 

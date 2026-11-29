@@ -34,6 +34,7 @@ Everything that differs between engines: connection strings, EF Core registratio
 - [`DatabaseLeaderLock`](/classes/platform/webapi/tenancy-seeds/databaseleaderlock/)
 - [`DatabaseProviderAdapter.Held`](/classes/platform/webapi-data/root/databaseprovideradapter-held/)
 - [`DatabaseServer`](/classes/platform/webapi-data/root/databaseserver/)
+- [`InfrastructureServiceExtensions`](/classes/module-organization/webapi-modules-organization-infrastructure/root/infrastructureserviceextensions/)
 - [`ModuleIsolation`](/classes/platform/webapi-data/root/moduleisolation/)
 - [`MySqlAdapter`](/classes/platform/webapi-data/root/mysqladapter/)
 - [`OracleAdapter`](/classes/platform/webapi-data/root/oracleadapter/)
@@ -517,7 +518,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** Configures the context for this engine (connection plus whatever the engine needs per connection).
 
 **Uses:** `Microsoft.EntityFrameworkCore.DbContextOptionsBuilder`  
-**Used by:** [`TenantDbDesignTime.Builder<TContext>(DatabaseProvider)`](/classes/platform/webapi-data/root/tenantdbdesigntime/#m-builder-tcontext-databaseprovider), [`TenantDbServiceCollectionExtensions.AddTenantDbContext<TContext>(IServiceCollection)`](/classes/platform/webapi-data/root/tenantdbservicecollectionextensions/#m-addtenantdbcontext-tcontext-iservicecollection), [`TenantStoreDbContext.Configure(DbContextOptionsBuilder, DatabaseServer)`](/classes/platform/webapi-data/root/tenantstoredbcontext/#m-configure-dbcontextoptionsbuilder-databaseserver)
+**Used by:** [`InfrastructureServiceExtensions.AddCentralStore(IServiceCollection, string, string)`](/classes/module-organization/webapi-modules-organization-infrastructure/root/infrastructureserviceextensions/#m-addcentralstore-iservicecollection-string-string), [`TenantDbDesignTime.Builder<TContext>(DatabaseProvider)`](/classes/platform/webapi-data/root/tenantdbdesigntime/#m-builder-tcontext-databaseprovider), [`TenantDbServiceCollectionExtensions.AddTenantDbContext<TContext>(IServiceCollection)`](/classes/platform/webapi-data/root/tenantdbservicecollectionextensions/#m-addtenantdbcontext-tcontext-iservicecollection), [`TenantStoreDbContext.Configure(DbContextOptionsBuilder, DatabaseServer)`](/classes/platform/webapi-data/root/tenantstoredbcontext/#m-configure-dbcontextoptionsbuilder-databaseserver)
 
 **Source:** [DatabaseProviders.cs, line 54](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Data/DatabaseProviders.cs#L54) · [class source](#source-code)
 

@@ -21,6 +21,7 @@ Display names for the user ids a page holds (the host provides it; modules injec
 
 ## Used by
 
+- [`DecisionDialog`](/classes/platform/modularblazor-blzwebclient/components/decisiondialog/)
 - [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/)
 - [`UserNameService`](/classes/platform/modularblazor-blzwebclient/services/usernameservice/)
 
@@ -60,7 +61,7 @@ public interface IUserNameService
 **Purpose.** The names of the ids that have one, by id. An id that is missing from the answer has no name the user may see (or names cannot be read just now): show the id, or a word such as "unknown user". It does not throw when the server cannot answer. Ask for all of a page's ids in one call; answers are kept for a few minutes.
 
 **Uses:** `System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
-**Used by:** [`MyWork.LoadAsync()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-loadasync), [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/)
+**Used by:** [`DecisionDialog.LoadAsync()`](/classes/platform/modularblazor-blzwebclient/components/decisiondialog/#m-loadasync), [`DecisionDialog`](/classes/platform/modularblazor-blzwebclient/components/decisiondialog/), [`MyWork.LoadAsync()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-loadasync), [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/)
 
 **Source:** [UserNames.cs, line 14](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Users/UserNames.cs#L14) · [class source](#source-code)
 

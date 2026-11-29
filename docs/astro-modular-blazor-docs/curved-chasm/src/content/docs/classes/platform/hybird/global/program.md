@@ -9,7 +9,7 @@ description: "Auto-generated public partial Program class for top-level statemen
 
 `class Program`
 
-**Source:** [src/Aspire/Hybird/AppHost.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/Aspire/Hybird/AppHost.cs#L13-L235)
+**Source:** [src/Aspire/Hybird/AppHost.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/Aspire/Hybird/AppHost.cs#L13-L267)
 
 ## Purpose
 
@@ -19,7 +19,7 @@ Auto-generated public partial Program class for top-level statement apps.
 
 - [`Deployment`](/classes/platform/hybird/global/deployment/)
 - [`LogsStack`](/classes/platform/hybird/global/logsstack/)
-- External: `Aspire.Hosting.ApplicationModel.IResourceBuilder<T>`, `Aspire.Hosting.ApplicationModel.ProjectResource`, `Aspire.Hosting.DistributedApplicationExecutionContext`, `Aspire.Hosting.DistributedApplication`, `Aspire.Hosting.IDistributedApplicationBuilder`, `Aspire.Hosting.IYarpConfigurationBuilder`, `Aspire.Hosting.MySqlBuilderExtensions`, `Aspire.Hosting.OracleDatabaseBuilderExtensions`, `Aspire.Hosting.ParameterResourceBuilderExtensions`, `Aspire.Hosting.PostgresBuilderExtensions`, `Aspire.Hosting.ProjectResourceBuilderExtensions`, `Aspire.Hosting.RabbitMQBuilderExtensions`, `Aspire.Hosting.RedisBuilderExtensions`, `Aspire.Hosting.ResourceBuilderExtensions`, `Aspire.Hosting.SqlServerBuilderExtensions`, `Aspire.Hosting.Yarp.Transforms.ForwardedTransformExtensions`, `Aspire.Hosting.Yarp.Transforms.PathTransformExtensions`, `Aspire.Hosting.Yarp.Transforms.RequestHeadersTransformExtensions`, `Aspire.Hosting.Yarp.YarpClusterExtensions`, `Aspire.Hosting.Yarp.YarpCluster`, `Aspire.Hosting.YarpResourceExtensions`, `Projects.ModularBlazor_BlzWebClient`, `Projects.WebApi_Identity_Server`, `Projects.WebApi`, `System.Action<T>`, `System.Collections.Generic.HashSet<T>`, `System.Collections.Generic.List<T>`, `System.Linq.Enumerable`, `System.StringSplitOptions`, `Yarp.ReverseProxy.Transforms.ForwardedTransformActions`
+- External: `Aspire.Hosting.ApplicationModel.IResourceBuilder<T>`, `Aspire.Hosting.ApplicationModel.ProjectResource`, `Aspire.Hosting.ApplicationModel.ReferenceExpression`, `Aspire.Hosting.DistributedApplicationExecutionContext`, `Aspire.Hosting.DistributedApplication`, `Aspire.Hosting.IDistributedApplicationBuilder`, `Aspire.Hosting.IYarpConfigurationBuilder`, `Aspire.Hosting.MySqlBuilderExtensions`, `Aspire.Hosting.OracleDatabaseBuilderExtensions`, `Aspire.Hosting.ParameterResourceBuilderExtensions`, `Aspire.Hosting.PostgresBuilderExtensions`, `Aspire.Hosting.ProjectResourceBuilderExtensions`, `Aspire.Hosting.RabbitMQBuilderExtensions`, `Aspire.Hosting.RedisBuilderExtensions`, `Aspire.Hosting.ResourceBuilderExtensions`, `Aspire.Hosting.SqlServerBuilderExtensions`, `Aspire.Hosting.Yarp.Transforms.ForwardedTransformExtensions`, `Aspire.Hosting.Yarp.Transforms.PathTransformExtensions`, `Aspire.Hosting.Yarp.Transforms.RequestHeadersTransformExtensions`, `Aspire.Hosting.Yarp.Transforms.ResponseTransformExtensions`, `Aspire.Hosting.Yarp.YarpClusterExtensions`, `Aspire.Hosting.Yarp.YarpCluster`, `Aspire.Hosting.YarpResourceExtensions`, `Projects.ModularBlazor_BlzWebClient`, `Projects.WebApi_Identity_Server`, `Projects.WebApi`, `System.Action<T>`, `System.Collections.Generic.HashSet<T>`, `System.Collections.Generic.List<T>`, `System.Linq.Enumerable`, `System.StringSplitOptions`, `Yarp.ReverseProxy.Transforms.ForwardedTransformActions`
 
 ## Used by
 
@@ -29,7 +29,7 @@ Auto-generated public partial Program class for top-level statement apps.
 ## Source code
 
 <details>
-<summary>Show the source code — <code>AppHost.cs</code>, lines 13–235 · <a href="https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/Aspire/Hybird/AppHost.cs#L13-L235">GitHub</a></summary>
+<summary>Show the source code — <code>AppHost.cs</code>, lines 13–267 · <a href="https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/Aspire/Hybird/AppHost.cs#L13-L267">GitHub</a></summary>
 
 ````csharp
 using Aspire.Hosting.Yarp;
@@ -120,6 +120,24 @@ var identity = builder.AddProject<Projects.WebApi_Identity_Server>("identity", l
     .WithHttpHealthCheck("/health");
 deploy.ConfigureIdentity(identity);
 
+// ---------------------------------------------------------------- Elsa Studio (optional)
+
+// Elsa Studio is a static Blazor app the Elsa module repository builds (studio/ElsaStudio.Host). It is hosted only when
+// Studio:Elsa:Address says where the gateway reaches it (the gateway is a container, so for a server on this machine:
+// --Studio:Elsa:Address=http://host.docker.internal:5095): the identity service
+// then registers its two clients (elsa-studio, and elsa-viewer for looking at a run) for the gateway's /studio/elsa/
+// address, and the gateway serves it there, framed by the Blazor client only.
+var studioAddress = builder.Configuration["Studio:Elsa:Address"];
+if (!string.IsNullOrWhiteSpace(studioAddress))
+{
+    foreach (var client in (string[])["ElsaStudioClient", "ElsaViewerClient"])
+        identity
+            .WithEnvironment($"Identity__{client}__RedirectUris__0",
+                ReferenceExpression.Create($"{deploy.GatewayUrl}/studio/elsa/authentication/login-callback"))
+            .WithEnvironment($"Identity__{client}__PostLogoutRedirectUris__0",
+                ReferenceExpression.Create($"{deploy.GatewayUrl}/studio/elsa/authentication/logout-callback"));
+}
+
 // ---------------------------------------------------------------- module pools (same image, different config)
 
 // Extracted modules: each runs in its own Api pool, and the gateway routes its prefix there (see the YARP routes below).
@@ -167,6 +185,18 @@ var gateway = builder.AddYarp("gateway")
         yarp.AddRoute("/api/shifts/{**catch-all}", salesCluster);
         yarp.AddRoute("/api/content/{**catch-all}", salesCluster);
         yarp.AddRoute("/api/elsa/{**catch-all}", workflowCluster);
+        if (!string.IsNullOrWhiteSpace(studioAddress))
+        {
+            // Same origin as /api/elsa/, so Studio calls the API directly. Only the gateway itself (the sign-in's hidden
+            // frame) and the Blazor client may frame it. Published, the client's origin is not known here as text:
+            // Studio:Elsa:FrameAncestor names it, and without it no other site may frame Studio.
+            var framedBy = builder.Configuration["Studio:Elsa:FrameAncestor"]
+                ?? (deploy.Publishing ? "" : $"http://localhost:{BlzWebClientPort}");
+            yarp.AddRoute("/studio/elsa/{**catch-all}", yarp.AddCluster("elsa-studio", [studioAddress]))
+                .WithTransformPathRemovePrefix("/studio/elsa")
+                .WithTransformResponseHeader("Content-Security-Policy", $"frame-ancestors 'self' {framedBy}".TrimEnd(),
+                    append: false);
+        }
         // The live hub (WebSockets; YARP upgrades and proxies them as they come). Any core replica serves any client:
         // the client skips negotiation, so one connection is one request and needs no sticky session, and every
         // replica receives every live message over the broker fanout "live", from whichever pool published it.
@@ -237,6 +267,8 @@ IResourceBuilder<ProjectResource>[] AddPool(string name, string role, int replic
             // Tokens from the identity service: JwtBearer reads its discovery document and JWKS (http in the lab).
             .WithEnvironment("Auth__Authority", deploy.IdentityIssuer)
             .WithEnvironment("Auth__Audience", "modular-webapi")
+            // Where a pool asks another module whether the caller may see a run's record (IRunRecordAccess).
+            .WithEnvironment("Runs__RecordCheckBaseUrl", deploy.GatewayUrl)
             // The Blazor WebAssembly client calls the gateway from its own origin; YARP passes the preflight through.
             .WithEnvironment("Cors__AllowedOrigins__0", deploy.ClientOrigin)
             .WaitFor(identity)
@@ -274,8 +306,8 @@ static YarpCluster Cluster(IYarpConfigurationBuilder yarp, string name, IResourc
 
 **Purpose.** _From a code comment:_ Hybrid architecture lab: the research target architecture as a runnable Aspire model.  Client ─► YARP gateway ─► module pools (one WebApi image; EnabledModules + Role per pool; replicas) │ ├─► broker (RabbitMQ)       integration events: outbox → topics → DLQ ├─► Redis                   cache, locks, data-protection keys, rate-limit counters └─► tenant data (Postgres)  tenant store + per-tenant databases  Observability: every replica exports OpenTelemetry (traces, metrics, logs) to the Aspire dashboard. Published (aspire publish), the same model becomes Docker Compose files or a Helm chart: see Deploy.cs. Not modelled locally: the CDN (static Blazor _framework files) and edge TLS; see README.md.
 
-**Uses:** [`Deployment.AddClient(int)`](/classes/platform/hybird/global/deployment/#m-addclient-int), [`Deployment.ClientOrigin`](/classes/platform/hybird/global/deployment/#m-clientorigin), [`Deployment.ConfigureGateway(IResourceBuilder<YarpResource>)`](/classes/platform/hybird/global/deployment/#m-configuregateway-iresourcebuilder-yarpresource), [`Deployment.ConfigureIdentity(IResourceBuilder<ProjectResource>)`](/classes/platform/hybird/global/deployment/#m-configureidentity-iresourcebuilder-projectresource), [`Deployment.ConfigurePoolReplica(IResourceBuilder<ProjectResource>)`](/classes/platform/hybird/global/deployment/#m-configurepoolreplica-iresourcebuilder-projectresource), [`Deployment.Deployment(IDistributedApplicationBuilder, int, int, int)`](/classes/platform/hybird/global/deployment/#m-deployment-idistributedapplicationbuilder-int-int-int), [`Deployment.GatewayUrl`](/classes/platform/hybird/global/deployment/#m-gatewayurl), [`Deployment.IdentityIssuer`](/classes/platform/hybird/global/deployment/#m-identityissuer), [`Deployment.Logs`](/classes/platform/hybird/global/deployment/#m-logs), [`Deployment.Publishing`](/classes/platform/hybird/global/deployment/#m-publishing), [`Deployment`](/classes/platform/hybird/global/deployment/), [`LogsStack.AddIfEnabled(IDistributedApplicationBuilder, Deployment)`](/classes/platform/hybird/global/logsstack/#m-addifenabled-idistributedapplicationbuilder-deployment), [`LogsStack`](/classes/platform/hybird/global/logsstack/), `Aspire.Hosting.ApplicationModel.IResourceBuilder<T>`, `Aspire.Hosting.ApplicationModel.ProjectResource`, `Aspire.Hosting.DistributedApplicationExecutionContext`, `Aspire.Hosting.DistributedApplication`, `Aspire.Hosting.IDistributedApplicationBuilder`, `Aspire.Hosting.IYarpConfigurationBuilder`, `Aspire.Hosting.MySqlBuilderExtensions`, `Aspire.Hosting.OracleDatabaseBuilderExtensions`, `Aspire.Hosting.ParameterResourceBuilderExtensions`, `Aspire.Hosting.PostgresBuilderExtensions`, `Aspire.Hosting.ProjectResourceBuilderExtensions`, `Aspire.Hosting.RabbitMQBuilderExtensions`, `Aspire.Hosting.RedisBuilderExtensions`, `Aspire.Hosting.ResourceBuilderExtensions`, `Aspire.Hosting.SqlServerBuilderExtensions`, `Aspire.Hosting.Yarp.Transforms.ForwardedTransformExtensions`, `Aspire.Hosting.Yarp.Transforms.PathTransformExtensions`, `Aspire.Hosting.Yarp.Transforms.RequestHeadersTransformExtensions`, `Aspire.Hosting.Yarp.YarpClusterExtensions`, `Aspire.Hosting.Yarp.YarpCluster`, `Aspire.Hosting.YarpResourceExtensions`, `Projects.ModularBlazor_BlzWebClient`, `Projects.WebApi_Identity_Server`, `Projects.WebApi`, `System.Action<T>`, `System.Collections.Generic.HashSet<T>`, `System.Collections.Generic.List<T>`, `System.Linq.Enumerable`, `System.StringSplitOptions`, `Yarp.ReverseProxy.Transforms.ForwardedTransformActions`  
+**Uses:** [`Deployment.AddClient(int)`](/classes/platform/hybird/global/deployment/#m-addclient-int), [`Deployment.ClientOrigin`](/classes/platform/hybird/global/deployment/#m-clientorigin), [`Deployment.ConfigureGateway(IResourceBuilder<YarpResource>)`](/classes/platform/hybird/global/deployment/#m-configuregateway-iresourcebuilder-yarpresource), [`Deployment.ConfigureIdentity(IResourceBuilder<ProjectResource>)`](/classes/platform/hybird/global/deployment/#m-configureidentity-iresourcebuilder-projectresource), [`Deployment.ConfigurePoolReplica(IResourceBuilder<ProjectResource>)`](/classes/platform/hybird/global/deployment/#m-configurepoolreplica-iresourcebuilder-projectresource), [`Deployment.Deployment(IDistributedApplicationBuilder, int, int, int)`](/classes/platform/hybird/global/deployment/#m-deployment-idistributedapplicationbuilder-int-int-int), [`Deployment.GatewayUrl`](/classes/platform/hybird/global/deployment/#m-gatewayurl), [`Deployment.IdentityIssuer`](/classes/platform/hybird/global/deployment/#m-identityissuer), [`Deployment.Logs`](/classes/platform/hybird/global/deployment/#m-logs), [`Deployment.Publishing`](/classes/platform/hybird/global/deployment/#m-publishing), [`Deployment`](/classes/platform/hybird/global/deployment/), [`LogsStack.AddIfEnabled(IDistributedApplicationBuilder, Deployment)`](/classes/platform/hybird/global/logsstack/#m-addifenabled-idistributedapplicationbuilder-deployment), [`LogsStack`](/classes/platform/hybird/global/logsstack/), `Aspire.Hosting.ApplicationModel.IResourceBuilder<T>`, `Aspire.Hosting.ApplicationModel.ProjectResource`, `Aspire.Hosting.ApplicationModel.ReferenceExpression`, `Aspire.Hosting.DistributedApplicationExecutionContext`, `Aspire.Hosting.DistributedApplication`, `Aspire.Hosting.IDistributedApplicationBuilder`, `Aspire.Hosting.IYarpConfigurationBuilder`, `Aspire.Hosting.MySqlBuilderExtensions`, `Aspire.Hosting.OracleDatabaseBuilderExtensions`, `Aspire.Hosting.ParameterResourceBuilderExtensions`, `Aspire.Hosting.PostgresBuilderExtensions`, `Aspire.Hosting.ProjectResourceBuilderExtensions`, `Aspire.Hosting.RabbitMQBuilderExtensions`, `Aspire.Hosting.RedisBuilderExtensions`, `Aspire.Hosting.ResourceBuilderExtensions`, `Aspire.Hosting.SqlServerBuilderExtensions`, `Aspire.Hosting.Yarp.Transforms.ForwardedTransformExtensions`, `Aspire.Hosting.Yarp.Transforms.PathTransformExtensions`, `Aspire.Hosting.Yarp.Transforms.RequestHeadersTransformExtensions`, `Aspire.Hosting.Yarp.Transforms.ResponseTransformExtensions`, `Aspire.Hosting.Yarp.YarpClusterExtensions`, `Aspire.Hosting.Yarp.YarpCluster`, `Aspire.Hosting.YarpResourceExtensions`, `Projects.ModularBlazor_BlzWebClient`, `Projects.WebApi_Identity_Server`, `Projects.WebApi`, `System.Action<T>`, `System.Collections.Generic.HashSet<T>`, `System.Collections.Generic.List<T>`, `System.Linq.Enumerable`, `System.StringSplitOptions`, `Yarp.ReverseProxy.Transforms.ForwardedTransformActions`  
 **Used by:** _no references in the documented code_
 
-**Source:** [AppHost.cs, lines 13–235](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/Aspire/Hybird/AppHost.cs#L13-L235) · [class source](#source-code)
+**Source:** [AppHost.cs, lines 13–267](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/Aspire/Hybird/AppHost.cs#L13-L267) · [class source](#source-code)
 

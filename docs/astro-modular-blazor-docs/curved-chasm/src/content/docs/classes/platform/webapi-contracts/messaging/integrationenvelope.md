@@ -34,6 +34,7 @@ An integration event as it travels between modules: plain data, never a module t
 
 ## Used by
 
+- [`ConnectorFlows`](/classes/module-organization/webapi-modules-organization-integrationtests/root/connectorflows/)
 - [`HostIntegrationHandlers`](/classes/platform/webapi/messaging/hostintegrationhandlers/)
 - [`HostIntegrationSubscriptionTests.RecordingHandler`](/classes/platform/webapi-tests/messaging/hostintegrationsubscriptiontests-recordinghandler/)
 - [`HostIntegrationSubscriptionTests`](/classes/platform/webapi-tests/messaging/hostintegrationsubscriptiontests/)
@@ -179,7 +180,7 @@ public sealed record IntegrationEnvelope(
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** `System.Text.Json.JsonElement`  
-**Used by:** [`IntegrationEnvelope.DataAs<T>()`](/classes/platform/webapi-contracts/messaging/integrationenvelope/#m-dataas-t), [`MembershipHandler.HandleAsync(IntegrationEnvelope, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/membershiphandler/#m-handleasync-integrationenvelope-cancellationtoken), [`ShiftAttendanceHandler.HandleAsync(IntegrationEnvelope, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/shiftattendancehandler/#m-handleasync-integrationenvelope-cancellationtoken)
+**Used by:** [`ConnectorFlows.AFeedEntryThatCommitsAfterAHigherOneIsAppliedOnce()`](/classes/module-organization/webapi-modules-organization-integrationtests/root/connectorflows/#m-afeedentrythatcommitsafterahigheroneisappliedonce), [`ConnectorFlows.ARemovedMemberIsNoLongerAMemberAfterTheSyncAndTheModuleSaysWhoChanged()`](/classes/module-organization/webapi-modules-organization-integrationtests/root/connectorflows/#m-aremovedmemberisnolongeramemberafterthesyncandthemodulesayswhochanged), [`ConnectorFlows.ASectionServingEveryCategoryMakesItsParentsCategoriesTheWildcard()`](/classes/module-organization/webapi-modules-organization-integrationtests/root/connectorflows/#m-asectionservingeverycategorymakesitsparentscategoriesthewildcard), [`IntegrationEnvelope.DataAs<T>()`](/classes/platform/webapi-contracts/messaging/integrationenvelope/#m-dataas-t), [`MembershipHandler.HandleAsync(IntegrationEnvelope, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/membershiphandler/#m-handleasync-integrationenvelope-cancellationtoken), [`ShiftAttendanceHandler.HandleAsync(IntegrationEnvelope, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/shiftattendancehandler/#m-handleasync-integrationenvelope-cancellationtoken)
 
 **Source:** [IntegrationEvents.cs, line 28](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Messaging/IntegrationEvents.cs#L28) · [class source](#source-code)
 
@@ -257,7 +258,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** What the event is about, e.g. the aggregate id ("post:42").
 
 **Uses:** _none_  
-**Used by:** [`OutboxInboxTests.The_sweeper_sends_unsent_rows_and_marks_them_sent()`](/classes/platform/webapi-tests/messaging/outboxinboxtests/#m-the-sweeper-sends-unsent-rows-and-marks-them-sent), [`WorkItemContractTests.Publishing_uses_the_owner_module_type_and_the_reference_as_subject()`](/classes/platform/webapi-tests/workitems/workitemcontracttests/#m-publishing-uses-the-owner-module-type-and-the-reference-as-subject)
+**Used by:** [`ConnectorFlows.ASectionServingEveryCategoryMakesItsParentsCategoriesTheWildcard()`](/classes/module-organization/webapi-modules-organization-integrationtests/root/connectorflows/#m-asectionservingeverycategorymakesitsparentscategoriesthewildcard), [`ConnectorFlows.Subjects(IEnumerable<OutboxMessage>, string)`](/classes/module-organization/webapi-modules-organization-integrationtests/root/connectorflows/#m-subjects-ienumerable-outboxmessage-string), [`OutboxInboxTests.The_sweeper_sends_unsent_rows_and_marks_them_sent()`](/classes/platform/webapi-tests/messaging/outboxinboxtests/#m-the-sweeper-sends-unsent-rows-and-marks-them-sent), [`WorkItemContractTests.Publishing_uses_the_owner_module_type_and_the_reference_as_subject()`](/classes/platform/webapi-tests/workitems/workitemcontracttests/#m-publishing-uses-the-owner-module-type-and-the-reference-as-subject)
 
 **Source:** [IntegrationEvents.cs, line 24](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Messaging/IntegrationEvents.cs#L24) · [class source](#source-code)
 
@@ -296,7 +297,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** The organization unit path ("/org/sector/dept"), when the event belongs to a unit.
 
 **Uses:** _none_  
-**Used by:** [`IntegrationTypesTests.Envelope_round_trips_with_its_data()`](/classes/platform/webapi-tests/messaging/integrationtypestests/#m-envelope-round-trips-with-its-data), [`WorkItemContractTests.Publishing_uses_the_owner_module_type_and_the_reference_as_subject()`](/classes/platform/webapi-tests/workitems/workitemcontracttests/#m-publishing-uses-the-owner-module-type-and-the-reference-as-subject)
+**Used by:** [`ConnectorFlows.TheReplicaHoldsTheTenantsSliceAndASecondSyncChangesNothing()`](/classes/module-organization/webapi-modules-organization-integrationtests/root/connectorflows/#m-thereplicaholdsthetenantssliceandasecondsyncchangesnothing), [`IntegrationTypesTests.Envelope_round_trips_with_its_data()`](/classes/platform/webapi-tests/messaging/integrationtypestests/#m-envelope-round-trips-with-its-data), [`WorkItemContractTests.Publishing_uses_the_owner_module_type_and_the_reference_as_subject()`](/classes/platform/webapi-tests/workitems/workitemcontracttests/#m-publishing-uses-the-owner-module-type-and-the-reference-as-subject)
 
 **Source:** [IntegrationEvents.cs, line 30](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Messaging/IntegrationEvents.cs#L30) · [class source](#source-code)
 
@@ -337,7 +338,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`IntegrationEnvelope.JsonOptions`](/classes/platform/webapi-contracts/messaging/integrationenvelope/#m-jsonoptions), [`IntegrationEnvelope`](/classes/platform/webapi-contracts/messaging/integrationenvelope/), `System.Text.Json.JsonException`, `System.Text.Json.JsonSerializer`  
-**Used by:** [`OutboxInboxTests.Events_a_handler_publishes_share_the_correlation_and_are_sent_after_commit()`](/classes/platform/webapi-tests/messaging/outboxinboxtests/#m-events-a-handler-publishes-share-the-correlation-and-are-sent-after-commit)
+**Used by:** [`ConnectorFlows.AFeedEntryThatCommitsAfterAHigherOneIsAppliedOnce()`](/classes/module-organization/webapi-modules-organization-integrationtests/root/connectorflows/#m-afeedentrythatcommitsafterahigheroneisappliedonce), [`ConnectorFlows.ARemovedMemberIsNoLongerAMemberAfterTheSyncAndTheModuleSaysWhoChanged()`](/classes/module-organization/webapi-modules-organization-integrationtests/root/connectorflows/#m-aremovedmemberisnolongeramemberafterthesyncandthemodulesayswhochanged), [`ConnectorFlows.ASectionServingEveryCategoryMakesItsParentsCategoriesTheWildcard()`](/classes/module-organization/webapi-modules-organization-integrationtests/root/connectorflows/#m-asectionservingeverycategorymakesitsparentscategoriesthewildcard), [`ConnectorFlows.Subjects(IEnumerable<OutboxMessage>, string)`](/classes/module-organization/webapi-modules-organization-integrationtests/root/connectorflows/#m-subjects-ienumerable-outboxmessage-string), [`ConnectorFlows.TheReplicaHoldsTheTenantsSliceAndASecondSyncChangesNothing()`](/classes/module-organization/webapi-modules-organization-integrationtests/root/connectorflows/#m-thereplicaholdsthetenantssliceandasecondsyncchangesnothing), [`OutboxInboxTests.Events_a_handler_publishes_share_the_correlation_and_are_sent_after_commit()`](/classes/platform/webapi-tests/messaging/outboxinboxtests/#m-events-a-handler-publishes-share-the-correlation-and-are-sent-after-commit)
 
 **Source:** [IntegrationEvents.cs, lines 45–47](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Messaging/IntegrationEvents.cs#L45-L47) · [class source](#source-code)
 

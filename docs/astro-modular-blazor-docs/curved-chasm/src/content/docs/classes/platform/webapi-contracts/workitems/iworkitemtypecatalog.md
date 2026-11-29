@@ -22,6 +22,7 @@ Every installed module's work-item types (a host service). It reads the module c
 
 ## Used by
 
+- [`MyWorkLive`](/classes/platform/webapi-modules-core-mywork/root/myworklive/)
 - [`MyWorkQuery`](/classes/platform/webapi-modules-core-mywork/root/myworkquery/)
 - [`SecurityHostExtensions`](/classes/platform/webapi/security/securityhostextensions/)
 - [`WorkItemTypeCatalog`](/classes/platform/webapi/security/workitemtypecatalog/)
@@ -57,7 +58,7 @@ public interface IWorkItemTypeCatalog
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`ModuleWorkItemTypes`](/classes/platform/webapi-contracts/workitems/moduleworkitemtypes/), `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
-**Used by:** [`MyWorkQuery.ListAsync(string, bool, int, int, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/myworkquery/#m-listasync-string-bool-int-int-cancellationtoken)
+**Used by:** [`MyWorkLive.DecisionRequestedAsync(WorkItemRef, string, WorkItemAssignee, string, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/myworklive/#m-decisionrequestedasync-workitemref-string-workitemassignee-string-cancellationtoken), [`MyWorkQuery.ListAsync(string, bool, int, int, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/myworkquery/#m-listasync-string-bool-int-int-cancellationtoken)
 
 **Source:** [WorkItemTypes.cs, line 65](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/WorkItems/WorkItemTypes.cs#L65) · [class source](#source-code)
 

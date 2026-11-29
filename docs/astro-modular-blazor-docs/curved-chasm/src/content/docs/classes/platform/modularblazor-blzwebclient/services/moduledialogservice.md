@@ -10,7 +10,7 @@ description: "The host's IModuleDialogs: finds the module that owns a dialog id 
 `class ModuleDialogService`
 
 **Implements:** [`IModuleDialogs`](/classes/platform/modularblazor-abstractions/root/imoduledialogs/), `IDisposable`  
-**Source:** [src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs#L16-L148)
+**Source:** [src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs#L17-L181)
 
 ## Purpose
 
@@ -19,6 +19,9 @@ The host's [`IModuleDialogs`](/classes/platform/modularblazor-abstractions/root/
 ## Uses
 
 - [`ActiveModuleService`](/classes/platform/modularblazor-blzwebclient/services/activemoduleservice/)
+- [`ClientDialogAttribute`](/classes/platform/modularblazor-abstractions/root/clientdialogattribute/)
+- [`DecisionDialog`](/classes/platform/modularblazor-blzwebclient/components/decisiondialog/)
+- [`DecisionRef`](/classes/platform/modularblazor-blzwebclient/services-decisions/decisionref/)
 - [`DialogIds`](/classes/platform/modularblazor-abstractions/root/dialogids/)
 - [`DialogOptions`](/classes/platform/modularblazor-abstractions/root/dialogoptions/)
 - [`DialogResult`](/classes/platform/modularblazor-abstractions/root/dialogresult/)
@@ -29,7 +32,7 @@ The host's [`IModuleDialogs`](/classes/platform/modularblazor-abstractions/root/
 - [`ModuleDialogService.OpenDialog`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice-opendialog/)
 - [`ModuleManager`](/classes/platform/modularblazor-blzwebclient/services/modulemanager/)
 - [`WindowOptions`](/classes/platform/modularblazor-abstractions/root/windowoptions/)
-- External: `Microsoft.AspNetCore.Components.NavigationManager`, `Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs`, `System.Action`, `System.ArgumentException`, `System.Collections.Generic.List<T>`, `System.Exception`, `System.Linq.Enumerable`, `System.OperationCanceledException`, `System.StringComparer`, `System.StringComparison`, `System.Threading.CancellationTokenRegistration`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`
+- External: `Microsoft.AspNetCore.Components.NavigationManager`, `Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs`, `System.Action`, `System.ArgumentException`, `System.Collections.Generic.Dictionary<TKey, TValue>`, `System.Collections.Generic.List<T>`, `System.Exception`, `System.Linq.Enumerable`, `System.OperationCanceledException`, `System.StringComparer`, `System.StringComparison`, `System.Threading.CancellationTokenRegistration`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`, `System.Type`
 
 ## Used by
 
@@ -39,7 +42,7 @@ The host's [`IModuleDialogs`](/classes/platform/modularblazor-abstractions/root/
 ## Source code
 
 <details>
-<summary>Show the source code — <code>ModuleDialogService.cs</code>, lines 16–148 · <a href="https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs#L16-L148">GitHub</a></summary>
+<summary>Show the source code — <code>ModuleDialogService.cs</code>, lines 17–181 · <a href="https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs#L17-L181">GitHub</a></summary>
 
 ````csharp
 public sealed class ModuleDialogService : IModuleDialogs, IDisposable
@@ -70,10 +73,22 @@ public sealed class ModuleDialogService : IModuleDialogs, IDisposable
     /// <summary>Raised when a dialog opens or closes.</summary>
     public event Action? Changed;
 
+    /// <summary>
+    /// The host's own dialogs, which any module may open like a module's: no module to load, and no entry in a catalog.
+    /// What the person may see in one is decided by the API it reads.
+    /// </summary>
+    private static readonly Dictionary<string, (Type Component, ClientDialogAttribute Info)> HostDialogs =
+        new(StringComparer.OrdinalIgnoreCase)
+        {
+            [DecisionRef.DialogId] = (typeof(Components.DecisionDialog),
+                new ClientDialogAttribute(DecisionRef.DialogId) { Title = "A decision", MaxWidth = "560px" })
+        };
+
     public bool IsAvailable(string dialogId)
-        => DialogIds.ModuleOf(dialogId) is { } moduleId && _modules.GetDescriptor(moduleId) is { } module
-           // A module listed by an older server has no dialog list: any id under it may exist.
-           && (module.Dialogs.Length == 0 || module.Dialogs.Any(d => string.Equals(d.Id, dialogId, StringComparison.OrdinalIgnoreCase)));
+        => HostDialogs.ContainsKey(dialogId)
+           || (DialogIds.ModuleOf(dialogId) is { } moduleId && _modules.GetDescriptor(moduleId) is { } module
+               // A module listed by an older server has no dialog list: any id under it may exist.
+               && (module.Dialogs.Length == 0 || module.Dialogs.Any(d => string.Equals(d.Id, dialogId, StringComparison.OrdinalIgnoreCase))));
 
     public IReadOnlyList<ModuleDialogInfo> FindProviders(string capability)
     {
@@ -92,6 +107,14 @@ public sealed class ModuleDialogService : IModuleDialogs, IDisposable
         CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(dialogId);
+        if (HostDialogs.TryGetValue(dialogId, out var own))
+        {
+            // A click beside it would throw away what the person typed: unless asked otherwise, only its buttons and Escape close it.
+            var resolved = DialogOptions.Resolve(options, own.Info) with { CloseOnOverlayClick = options?.CloseOnOverlayClick ?? false };
+            return await RunAsync(new OpenDialog(dialogId, DialogIds.ModuleOf(dialogId)!, own.Component,
+                DialogResult.ToJson(parameters), resolved), cancellationToken);
+        }
+
         var moduleId = DialogIds.ModuleOf(dialogId)
             ?? throw new ModuleDialogException($"'{dialogId}' is not a dialog id: use \"{{module id}}/{{name}}\".");
 
@@ -119,6 +142,19 @@ public sealed class ModuleDialogService : IModuleDialogs, IDisposable
         var dialog = new OpenDialog(dialogId, moduleId, type, DialogResult.ToJson(parameters), DialogOptions.Resolve(options, info));
 
         await _active.HoldAsync(moduleId); // the dialog's module styles, even on another module's page
+        try
+        {
+            return await RunAsync(dialog, cancellationToken);
+        }
+        finally
+        {
+            await _active.ReleaseAsync(moduleId);
+        }
+    }
+
+    /// <summary>Shows a dialog until it closes.</summary>
+    private async Task<DialogResult> RunAsync(OpenDialog dialog, CancellationToken cancellationToken)
+    {
         _open.Add(dialog);
         Changed?.Invoke();
 
@@ -131,7 +167,6 @@ public sealed class ModuleDialogService : IModuleDialogs, IDisposable
         {
             _open.Remove(dialog);
             Changed?.Invoke();
-            await _active.ReleaseAsync(moduleId);
         }
     }
 
@@ -192,8 +227,10 @@ public sealed class ModuleDialogService : IModuleDialogs, IDisposable
 | [`FindProvider(string)`](#m-findprovider-string) | method | public | _Not documented yet._ |
 | [`FindProviders(string)`](#m-findproviders-string) | method | public | _Not documented yet._ |
 | [`IsAvailable(string)`](#m-isavailable-string) | method | public | _Not documented yet._ |
+| [`RunAsync(OpenDialog, CancellationToken)`](#m-runasync-opendialog-cancellationtoken) | method | private | Shows a dialog until it closes. |
 | [`ShowAsync(string, object, DialogOptions, CancellationToken)`](#m-showasync-string-object-dialogoptions-cancellationtoken) | method | public | _Not documented yet._ |
 | [`Changed`](#m-changed) | event | public | Raised when a dialog opens or closes. |
+| [`HostDialogs`](#m-hostdialogs) | field | private static | The host's own dialogs, which any module may open like a module's: no module to load, and no entry in a catalog. |
 | [`_active`](#m-active) | field | private | _Not documented yet._ |
 | [`_modules`](#m-modules) | field | private | _Not documented yet._ |
 | [`_navigation`](#m-navigation) | field | private | _Not documented yet._ |
@@ -212,7 +249,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ActiveModuleService`](/classes/platform/modularblazor-blzwebclient/services/activemoduleservice/), [`ModuleDialogService.CancelAllOnNavigation(object, LocationChangedEventArgs)`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice/#m-cancelallonnavigation-object-locationchangedeventargs), [`ModuleDialogService._active`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice/#m-active), [`ModuleDialogService._modules`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice/#m-modules), [`ModuleDialogService._navigation`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice/#m-navigation), [`ModuleManager`](/classes/platform/modularblazor-blzwebclient/services/modulemanager/), `Microsoft.AspNetCore.Components.NavigationManager`  
 **Used by:** _no references in the documented code_
 
-**Source:** [ModuleDialogService.cs, lines 23–30](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs#L23-L30) · [class source](#source-code)
+**Source:** [ModuleDialogService.cs, lines 24–31](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs#L24-L31) · [class source](#source-code)
 
 ## Properties
 
@@ -227,7 +264,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ModuleDialogService.OpenDialog.IsWindow`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice-opendialog/#m-iswindow), [`ModuleDialogService.OpenDialog`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice-opendialog/), [`ModuleDialogService._open`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice/#m-open), `System.Linq.Enumerable`  
 **Used by:** [`ModuleDialogHost.FocusTopModalAsync()`](/classes/platform/modularblazor-blzwebclient/components/moduledialoghost/#m-focustopmodalasync), [`ModuleDialogHost`](/classes/platform/modularblazor-blzwebclient/components/moduledialoghost/)
 
-**Source:** [ModuleDialogService.cs, line 36](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs#L36) · [class source](#source-code)
+**Source:** [ModuleDialogService.cs, line 37](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs#L37) · [class source](#source-code)
 
 <a id="m-open-2"></a>
 
@@ -240,7 +277,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ModuleDialogService.OpenDialog`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice-opendialog/), [`ModuleDialogService._open`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice/#m-open)  
 **Used by:** [`ModuleDialogHost.AttachWindowsAsync()`](/classes/platform/modularblazor-blzwebclient/components/moduledialoghost/#m-attachwindowsasync), [`ModuleDialogHost.OnAfterRenderAsync(bool)`](/classes/platform/modularblazor-blzwebclient/components/moduledialoghost/#m-onafterrenderasync-bool), [`ModuleDialogHost`](/classes/platform/modularblazor-blzwebclient/components/moduledialoghost/)
 
-**Source:** [ModuleDialogService.cs, line 33](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs#L33) · [class source](#source-code)
+**Source:** [ModuleDialogService.cs, line 34](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs#L34) · [class source](#source-code)
 
 <a id="m-windows"></a>
 
@@ -253,7 +290,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ModuleDialogService.OpenDialog.IsWindow`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice-opendialog/#m-iswindow), [`ModuleDialogService.OpenDialog`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice-opendialog/), [`ModuleDialogService._open`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice/#m-open), `System.Linq.Enumerable`  
 **Used by:** [`ModuleDialogHost.AttachWindowsAsync()`](/classes/platform/modularblazor-blzwebclient/components/moduledialoghost/#m-attachwindowsasync), [`ModuleDialogHost`](/classes/platform/modularblazor-blzwebclient/components/moduledialoghost/)
 
-**Source:** [ModuleDialogService.cs, line 39](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs#L39) · [class source](#source-code)
+**Source:** [ModuleDialogService.cs, line 40](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs#L40) · [class source](#source-code)
 
 ## Methods
 
@@ -268,7 +305,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`DialogOptions.Window`](/classes/platform/modularblazor-abstractions/root/dialogoptions/#m-window), [`ModuleDialogService.OpenDialog.Cancel()`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice-opendialog/#m-cancel), [`ModuleDialogService.OpenDialog.Options`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice-opendialog/#m-options), [`ModuleDialogService.OpenDialog`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice-opendialog/), [`ModuleDialogService._open`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice/#m-open), [`WindowOptions.StayOpenOnNavigation`](/classes/platform/modularblazor-abstractions/root/windowoptions/#m-stayopenonnavigation), `Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs`, `System.Linq.Enumerable`  
 **Used by:** [`ModuleDialogService.Dispose()`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice/#m-dispose), [`ModuleDialogService.ModuleDialogService(ModuleManager, ActiveModuleService, NavigationManager)`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice/#m-moduledialogservice-modulemanager-activemoduleservice-navigationmanager)
 
-**Source:** [ModuleDialogService.cs, lines 109–113](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs#L109-L113) · [class source](#source-code)
+**Source:** [ModuleDialogService.cs, lines 142–146](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs#L142-L146) · [class source](#source-code)
 
 <a id="m-dispose"></a>
 
@@ -281,7 +318,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ModuleDialogService.CancelAllOnNavigation(object, LocationChangedEventArgs)`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice/#m-cancelallonnavigation-object-locationchangedeventargs), [`ModuleDialogService.OpenDialog.Cancel()`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice-opendialog/#m-cancel), [`ModuleDialogService.OpenDialog`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice-opendialog/), [`ModuleDialogService._navigation`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice/#m-navigation), [`ModuleDialogService._open`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice/#m-open), `Microsoft.AspNetCore.Components.NavigationManager`, `System.Linq.Enumerable`  
 **Used by:** _no references in the documented code_
 
-**Source:** [ModuleDialogService.cs, lines 115–119](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs#L115-L119) · [class source](#source-code)
+**Source:** [ModuleDialogService.cs, lines 148–152](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs#L148-L152) · [class source](#source-code)
 
 <a id="m-findprovider-string"></a>
 
@@ -294,7 +331,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ModuleDialogInfo.Id`](/classes/platform/share-all/root/moduledialoginfo/#m-id), [`ModuleDialogService.FindProviders(string)`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice/#m-findproviders-string), `System.Linq.Enumerable`  
 **Used by:** _no references in the documented code_
 
-**Source:** [ModuleDialogService.cs, line 60](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs#L60) · [class source](#source-code)
+**Source:** [ModuleDialogService.cs, line 73](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs#L73) · [class source](#source-code)
 
 <a id="m-findproviders-string"></a>
 
@@ -307,7 +344,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ModuleDescriptor.Dialogs`](/classes/platform/share-all/root/moduledescriptor/#m-dialogs), [`ModuleDialogInfo.HasCapability(string)`](/classes/platform/share-all/root/moduledialoginfo/#m-hascapability-string), [`ModuleDialogInfo.Id`](/classes/platform/share-all/root/moduledialoginfo/#m-id), [`ModuleDialogInfo.ModuleId`](/classes/platform/share-all/root/moduledialoginfo/#m-moduleid), [`ModuleDialogInfo`](/classes/platform/share-all/root/moduledialoginfo/), [`ModuleDialogService._modules`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice/#m-modules), [`ModuleManager.Catalog`](/classes/platform/modularblazor-blzwebclient/services/modulemanager/#m-catalog-2), `System.Linq.Enumerable`, `System.StringComparer`  
 **Used by:** [`ModuleDialogService.FindProvider(string)`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice/#m-findprovider-string)
 
-**Source:** [ModuleDialogService.cs, lines 49–58](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs#L49-L58) · [class source](#source-code)
+**Source:** [ModuleDialogService.cs, lines 62–71](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs#L62-L71) · [class source](#source-code)
 
 <a id="m-isavailable-string"></a>
 
@@ -317,10 +354,23 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
-**Uses:** [`DialogIds.ModuleOf(string)`](/classes/platform/modularblazor-abstractions/root/dialogids/#m-moduleof-string), [`DialogIds`](/classes/platform/modularblazor-abstractions/root/dialogids/), [`ModuleDescriptor.Dialogs`](/classes/platform/share-all/root/moduledescriptor/#m-dialogs), [`ModuleDialogInfo.Id`](/classes/platform/share-all/root/moduledialoginfo/#m-id), [`ModuleDialogService._modules`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice/#m-modules), [`ModuleManager.GetDescriptor(string)`](/classes/platform/modularblazor-blzwebclient/services/modulemanager/#m-getdescriptor-string), `System.Linq.Enumerable`, `System.StringComparison`  
+**Uses:** [`DialogIds.ModuleOf(string)`](/classes/platform/modularblazor-abstractions/root/dialogids/#m-moduleof-string), [`DialogIds`](/classes/platform/modularblazor-abstractions/root/dialogids/), [`ModuleDescriptor.Dialogs`](/classes/platform/share-all/root/moduledescriptor/#m-dialogs), [`ModuleDialogInfo.Id`](/classes/platform/share-all/root/moduledialoginfo/#m-id), [`ModuleDialogService.HostDialogs`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice/#m-hostdialogs), [`ModuleDialogService._modules`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice/#m-modules), [`ModuleManager.GetDescriptor(string)`](/classes/platform/modularblazor-blzwebclient/services/modulemanager/#m-getdescriptor-string), `System.Collections.Generic.Dictionary<TKey, TValue>`, `System.Linq.Enumerable`, `System.StringComparison`  
 **Used by:** _no references in the documented code_
 
-**Source:** [ModuleDialogService.cs, lines 44–47](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs#L44-L47) · [class source](#source-code)
+**Source:** [ModuleDialogService.cs, lines 56–60](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs#L56-L60) · [class source](#source-code)
+
+<a id="m-runasync-opendialog-cancellationtoken"></a>
+
+### `RunAsync(OpenDialog, CancellationToken)`
+
+**method** · `private Task<DialogResult> RunAsync(ModuleDialogService.OpenDialog dialog, CancellationToken cancellationToken)`
+
+**Purpose.** Shows a dialog until it closes.
+
+**Uses:** [`DialogResult`](/classes/platform/modularblazor-abstractions/root/dialogresult/), [`ModuleDialogService.Changed`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice/#m-changed), [`ModuleDialogService.OpenDialog.Cancel()`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice-opendialog/#m-cancel), [`ModuleDialogService.OpenDialog.Result`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice-opendialog/#m-result-2), [`ModuleDialogService.OpenDialog`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice-opendialog/), [`ModuleDialogService._open`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice/#m-open), `System.Action`, `System.Collections.Generic.List<T>`, `System.Threading.CancellationTokenRegistration`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
+**Used by:** [`ModuleDialogService.ShowAsync(string, object, DialogOptions, CancellationToken)`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice/#m-showasync-string-object-dialogoptions-cancellationtoken)
+
+**Source:** [ModuleDialogService.cs, lines 125–140](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs#L125-L140) · [class source](#source-code)
 
 <a id="m-showasync-string-object-dialogoptions-cancellationtoken"></a>
 
@@ -330,10 +380,10 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
-**Uses:** [`ActiveModuleService.HoldAsync(string)`](/classes/platform/modularblazor-blzwebclient/services/activemoduleservice/#m-holdasync-string), [`ActiveModuleService.ReleaseAsync(string)`](/classes/platform/modularblazor-blzwebclient/services/activemoduleservice/#m-releaseasync-string), [`DialogIds.ModuleOf(string)`](/classes/platform/modularblazor-abstractions/root/dialogids/#m-moduleof-string), [`DialogIds`](/classes/platform/modularblazor-abstractions/root/dialogids/), [`DialogOptions.Resolve(DialogOptions, ClientDialogAttribute)`](/classes/platform/modularblazor-abstractions/root/dialogoptions/#m-resolve-dialogoptions-clientdialogattribute), [`DialogOptions`](/classes/platform/modularblazor-abstractions/root/dialogoptions/), [`DialogResult.Cancel()`](/classes/platform/modularblazor-abstractions/root/dialogresult/#m-cancel), [`DialogResult.ToJson(object)`](/classes/platform/modularblazor-abstractions/root/dialogresult/#m-tojson-object), [`DialogResult`](/classes/platform/modularblazor-abstractions/root/dialogresult/), [`ModuleDialogException.ModuleDialogException(string, Exception)`](/classes/platform/modularblazor-abstractions/root/moduledialogexception/#m-moduledialogexception-string-exception), [`ModuleDialogException`](/classes/platform/modularblazor-abstractions/root/moduledialogexception/), [`ModuleDialogService.Changed`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice/#m-changed), [`ModuleDialogService.OpenDialog.Cancel()`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice-opendialog/#m-cancel), [`ModuleDialogService.OpenDialog.OpenDialog(string, string, Type, JsonElement?, DialogOptions)`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice-opendialog/#m-opendialog-string-string-type-jsonelement-dialogoptions), [`ModuleDialogService.OpenDialog.Result`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice-opendialog/#m-result-2), [`ModuleDialogService.OpenDialog`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice-opendialog/), [`ModuleDialogService._active`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice/#m-active), [`ModuleDialogService._modules`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice/#m-modules), [`ModuleDialogService._open`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice/#m-open), [`ModuleManager.EnsureLoadedAsync(string, CancellationToken)`](/classes/platform/modularblazor-blzwebclient/services/modulemanager/#m-ensureloadedasync-string-cancellationtoken), [`ModuleManager.GetDescriptor(string)`](/classes/platform/modularblazor-blzwebclient/services/modulemanager/#m-getdescriptor-string), [`ModuleManager.ResolveDialog(string)`](/classes/platform/modularblazor-blzwebclient/services/modulemanager/#m-resolvedialog-string), `System.Action`, `System.ArgumentException`, `System.Collections.Generic.List<T>`, `System.Exception`, `System.OperationCanceledException`, `System.Threading.CancellationTokenRegistration`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
+**Uses:** [`ActiveModuleService.HoldAsync(string)`](/classes/platform/modularblazor-blzwebclient/services/activemoduleservice/#m-holdasync-string), [`ActiveModuleService.ReleaseAsync(string)`](/classes/platform/modularblazor-blzwebclient/services/activemoduleservice/#m-releaseasync-string), [`DialogIds.ModuleOf(string)`](/classes/platform/modularblazor-abstractions/root/dialogids/#m-moduleof-string), [`DialogIds`](/classes/platform/modularblazor-abstractions/root/dialogids/), [`DialogOptions.CloseOnOverlayClick`](/classes/platform/modularblazor-abstractions/root/dialogoptions/#m-closeonoverlayclick), [`DialogOptions.Resolve(DialogOptions, ClientDialogAttribute)`](/classes/platform/modularblazor-abstractions/root/dialogoptions/#m-resolve-dialogoptions-clientdialogattribute), [`DialogOptions`](/classes/platform/modularblazor-abstractions/root/dialogoptions/), [`DialogResult.Cancel()`](/classes/platform/modularblazor-abstractions/root/dialogresult/#m-cancel), [`DialogResult.ToJson(object)`](/classes/platform/modularblazor-abstractions/root/dialogresult/#m-tojson-object), [`DialogResult`](/classes/platform/modularblazor-abstractions/root/dialogresult/), [`ModuleDialogException.ModuleDialogException(string, Exception)`](/classes/platform/modularblazor-abstractions/root/moduledialogexception/#m-moduledialogexception-string-exception), [`ModuleDialogException`](/classes/platform/modularblazor-abstractions/root/moduledialogexception/), [`ModuleDialogService.HostDialogs`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice/#m-hostdialogs), [`ModuleDialogService.OpenDialog.OpenDialog(string, string, Type, JsonElement?, DialogOptions)`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice-opendialog/#m-opendialog-string-string-type-jsonelement-dialogoptions), [`ModuleDialogService.OpenDialog`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice-opendialog/), [`ModuleDialogService.RunAsync(OpenDialog, CancellationToken)`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice/#m-runasync-opendialog-cancellationtoken), [`ModuleDialogService._active`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice/#m-active), [`ModuleDialogService._modules`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice/#m-modules), [`ModuleManager.EnsureLoadedAsync(string, CancellationToken)`](/classes/platform/modularblazor-blzwebclient/services/modulemanager/#m-ensureloadedasync-string-cancellationtoken), [`ModuleManager.GetDescriptor(string)`](/classes/platform/modularblazor-blzwebclient/services/modulemanager/#m-getdescriptor-string), [`ModuleManager.ResolveDialog(string)`](/classes/platform/modularblazor-blzwebclient/services/modulemanager/#m-resolvedialog-string), `System.ArgumentException`, `System.Collections.Generic.Dictionary<TKey, TValue>`, `System.Exception`, `System.OperationCanceledException`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
 **Used by:** _no references in the documented code_
 
-**Source:** [ModuleDialogService.cs, lines 62–107](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs#L62-L107) · [class source](#source-code)
+**Source:** [ModuleDialogService.cs, lines 75–122](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs#L75-L122) · [class source](#source-code)
 
 ## Events
 
@@ -346,11 +396,24 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** Raised when a dialog opens or closes.
 
 **Uses:** `System.Action`  
-**Used by:** [`ModuleDialogHost.DisposeAsync()`](/classes/platform/modularblazor-blzwebclient/components/moduledialoghost/#m-disposeasync), [`ModuleDialogHost.OnInitialized()`](/classes/platform/modularblazor-blzwebclient/components/moduledialoghost/#m-oninitialized), [`ModuleDialogHost`](/classes/platform/modularblazor-blzwebclient/components/moduledialoghost/), [`ModuleDialogService.ShowAsync(string, object, DialogOptions, CancellationToken)`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice/#m-showasync-string-object-dialogoptions-cancellationtoken)
+**Used by:** [`ModuleDialogHost.DisposeAsync()`](/classes/platform/modularblazor-blzwebclient/components/moduledialoghost/#m-disposeasync), [`ModuleDialogHost.OnInitialized()`](/classes/platform/modularblazor-blzwebclient/components/moduledialoghost/#m-oninitialized), [`ModuleDialogHost`](/classes/platform/modularblazor-blzwebclient/components/moduledialoghost/), [`ModuleDialogService.RunAsync(OpenDialog, CancellationToken)`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice/#m-runasync-opendialog-cancellationtoken)
 
-**Source:** [ModuleDialogService.cs, line 42](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs#L42) · [class source](#source-code)
+**Source:** [ModuleDialogService.cs, line 43](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs#L43) · [class source](#source-code)
 
 ## Fields
+
+<a id="m-hostdialogs"></a>
+
+### `HostDialogs`
+
+**field** · `private static readonly Dictionary<string, (Type Component, ClientDialogAttribute Info)> HostDialogs`
+
+**Purpose.** The host's own dialogs, which any module may open like a module's: no module to load, and no entry in a catalog. What the person may see in one is decided by the API it reads.
+
+**Uses:** [`ClientDialogAttribute.ClientDialogAttribute(string)`](/classes/platform/modularblazor-abstractions/root/clientdialogattribute/#m-clientdialogattribute-string), [`ClientDialogAttribute.MaxWidth`](/classes/platform/modularblazor-abstractions/root/clientdialogattribute/#m-maxwidth), [`ClientDialogAttribute.Title`](/classes/platform/modularblazor-abstractions/root/clientdialogattribute/#m-title), [`ClientDialogAttribute`](/classes/platform/modularblazor-abstractions/root/clientdialogattribute/), [`DecisionDialog`](/classes/platform/modularblazor-blzwebclient/components/decisiondialog/), [`DecisionRef.DialogId`](/classes/platform/modularblazor-blzwebclient/services-decisions/decisionref/#m-dialogid), [`DecisionRef`](/classes/platform/modularblazor-blzwebclient/services-decisions/decisionref/), `System.Collections.Generic.Dictionary<TKey, TValue>`, `System.StringComparer`, `System.Type`  
+**Used by:** [`ModuleDialogService.IsAvailable(string)`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice/#m-isavailable-string), [`ModuleDialogService.ShowAsync(string, object, DialogOptions, CancellationToken)`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice/#m-showasync-string-object-dialogoptions-cancellationtoken)
+
+**Source:** [ModuleDialogService.cs, lines 49–54](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs#L49-L54) · [class source](#source-code)
 
 <a id="m-active"></a>
 
@@ -363,7 +426,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ActiveModuleService`](/classes/platform/modularblazor-blzwebclient/services/activemoduleservice/)  
 **Used by:** [`ModuleDialogService.ModuleDialogService(ModuleManager, ActiveModuleService, NavigationManager)`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice/#m-moduledialogservice-modulemanager-activemoduleservice-navigationmanager), [`ModuleDialogService.ShowAsync(string, object, DialogOptions, CancellationToken)`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice/#m-showasync-string-object-dialogoptions-cancellationtoken)
 
-**Source:** [ModuleDialogService.cs, line 19](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs#L19) · [class source](#source-code)
+**Source:** [ModuleDialogService.cs, line 20](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs#L20) · [class source](#source-code)
 
 <a id="m-modules"></a>
 
@@ -376,7 +439,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ModuleManager`](/classes/platform/modularblazor-blzwebclient/services/modulemanager/)  
 **Used by:** [`ModuleDialogService.FindProviders(string)`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice/#m-findproviders-string), [`ModuleDialogService.IsAvailable(string)`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice/#m-isavailable-string), [`ModuleDialogService.ModuleDialogService(ModuleManager, ActiveModuleService, NavigationManager)`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice/#m-moduledialogservice-modulemanager-activemoduleservice-navigationmanager), [`ModuleDialogService.ShowAsync(string, object, DialogOptions, CancellationToken)`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice/#m-showasync-string-object-dialogoptions-cancellationtoken)
 
-**Source:** [ModuleDialogService.cs, line 18](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs#L18) · [class source](#source-code)
+**Source:** [ModuleDialogService.cs, line 19](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs#L19) · [class source](#source-code)
 
 <a id="m-navigation"></a>
 
@@ -389,7 +452,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `Microsoft.AspNetCore.Components.NavigationManager`  
 **Used by:** [`ModuleDialogService.Dispose()`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice/#m-dispose), [`ModuleDialogService.ModuleDialogService(ModuleManager, ActiveModuleService, NavigationManager)`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice/#m-moduledialogservice-modulemanager-activemoduleservice-navigationmanager)
 
-**Source:** [ModuleDialogService.cs, line 20](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs#L20) · [class source](#source-code)
+**Source:** [ModuleDialogService.cs, line 21](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs#L21) · [class source](#source-code)
 
 <a id="m-open"></a>
 
@@ -400,7 +463,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`ModuleDialogService.OpenDialog`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice-opendialog/), `System.Collections.Generic.List<T>`  
-**Used by:** [`ModuleDialogService.CancelAllOnNavigation(object, LocationChangedEventArgs)`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice/#m-cancelallonnavigation-object-locationchangedeventargs), [`ModuleDialogService.Dispose()`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice/#m-dispose), [`ModuleDialogService.Modals`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice/#m-modals), [`ModuleDialogService.Open`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice/#m-open-2), [`ModuleDialogService.ShowAsync(string, object, DialogOptions, CancellationToken)`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice/#m-showasync-string-object-dialogoptions-cancellationtoken), [`ModuleDialogService.Windows`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice/#m-windows)
+**Used by:** [`ModuleDialogService.CancelAllOnNavigation(object, LocationChangedEventArgs)`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice/#m-cancelallonnavigation-object-locationchangedeventargs), [`ModuleDialogService.Dispose()`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice/#m-dispose), [`ModuleDialogService.Modals`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice/#m-modals), [`ModuleDialogService.Open`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice/#m-open-2), [`ModuleDialogService.RunAsync(OpenDialog, CancellationToken)`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice/#m-runasync-opendialog-cancellationtoken), [`ModuleDialogService.Windows`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice/#m-windows)
 
-**Source:** [ModuleDialogService.cs, line 21](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs#L21) · [class source](#source-code)
+**Source:** [ModuleDialogService.cs, line 22](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs#L22) · [class source](#source-code)
 

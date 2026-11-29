@@ -33,6 +33,9 @@ Project **ModularBlazor.BlzWebClient** in repository [Platform](/classes/platfor
 
 | Type | Kind | Purpose |
 | --- | --- | --- |
+| [`DecisionDialog`](/classes/platform/modularblazor-blzwebclient/components/decisiondialog/) | class | The host's dialog "platform/decision": one decision task of any module (WebApi.Contracts Decisions/DecisionTasks.cs), shown in ModuleDialogHost's frame. |
+| [`DecisionNotices`](/classes/platform/modularblazor-blzwebclient/components/decisionnotices/) | class | "A question is waiting for you", on whatever page is open: the live message decision.requested on the user's own topic ("My work" sends it). |
+| [`DecisionNotices.Notice`](/classes/platform/modularblazor-blzwebclient/components/decisionnotices-notice/) | sealed record | "A question is waiting for you", on whatever page is open: the live message decision.requested on the user's own topic ("My work" sends it). |
 | [`ModuleDialogHost`](/classes/platform/modularblazor-blzwebclient/components/moduledialoghost/) | class | Renders the dialogs opened through IModuleDialogs, on top of whatever page and layout is showing. |
 | [`ModuleDialogHost.WindowInterop`](/classes/platform/modularblazor-blzwebclient/components/moduledialoghost-windowinterop/) | sealed class | One window's link to MudTail: its handle, and the events MudTail raises on it. |
 | [`ModuleLayoutHost`](/classes/platform/modularblazor-blzwebclient/components/modulelayouthost/) | class | _Not documented yet._ |
@@ -107,6 +110,19 @@ Project **ModularBlazor.BlzWebClient** in repository [Platform](/classes/platfor
 | [`UserNameService.Name`](/classes/platform/modularblazor-blzwebclient/services/usernameservice-name/) | sealed record | _Not documented yet._ |
 | [`UserPermissionsService`](/classes/platform/modularblazor-blzwebclient/services/userpermissionsservice/) | sealed class | The signed-in user's permissions in their tenant (IUserPermissions), from the identity core module's `GET api/identity/me` (grants active now, plus platform roles). |
 | [`UserPermissionsService.Me`](/classes/platform/modularblazor-blzwebclient/services/userpermissionsservice-me/) | sealed record | The part of the identity module's CurrentPrincipal this service reads. |
+
+## soft.square.net.ModularBlazor.BlzWebClient.Services.Decisions
+
+| Type | Kind | Purpose |
+| --- | --- | --- |
+| [`DecisionAnswerDto`](/classes/platform/modularblazor-blzwebclient/services-decisions/decisionanswerdto/) | sealed record | _Not documented yet._ |
+| [`DecisionChoiceDto`](/classes/platform/modularblazor-blzwebclient/services-decisions/decisionchoicedto/) | sealed record | The decision-task API's shapes (WebApi.Contracts Decisions/DecisionTasks.cs). |
+| [`DecisionForm`](/classes/platform/modularblazor-blzwebclient/services-decisions/decisionform/) | sealed class | What the person has typed, and the answer it makes. |
+| [`DecisionProblemDto`](/classes/platform/modularblazor-blzwebclient/services-decisions/decisionproblemdto/) | sealed record | _Not documented yet._ |
+| [`DecisionRef`](/classes/platform/modularblazor-blzwebclient/services-decisions/decisionref/) | sealed record | Which task: the owning module's route prefix and the task's id there. |
+| [`DecisionRequestedDto`](/classes/platform/modularblazor-blzwebclient/services-decisions/decisionrequesteddto/) | sealed record | The live message's payload. |
+| [`DecisionRunDto`](/classes/platform/modularblazor-blzwebclient/services-decisions/decisionrundto/) | sealed record | _Not documented yet._ |
+| [`DecisionTaskDto`](/classes/platform/modularblazor-blzwebclient/services-decisions/decisiontaskdto/) | sealed record | _Not documented yet._ |
 
 ## soft.square.net.ModularBlazor.BlzWebClient.Services.Live
 

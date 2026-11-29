@@ -25,13 +25,19 @@ The payload is JSON the module has already serialized with its own options (`Jso
 
 ## Used by
 
+- [`ConnectorFlows`](/classes/module-organization/webapi-modules-organization-integrationtests/root/connectorflows/)
 - [`LiveEndToEndTests`](/classes/platform/webapi-tests/live/liveendtoendtests/)
 - [`LiveHostExtensions`](/classes/platform/webapi/live/livehostextensions/)
 - [`LiveHubTests`](/classes/platform/webapi-tests/live/livehubtests/)
 - [`LiveNotifier`](/classes/platform/webapi/live/livenotifier/)
 - [`LiveReplicaFanoutTests`](/classes/platform/webapi-tests/live/livereplicafanouttests/)
 - [`LiveTestHost`](/classes/platform/webapi-tests/live/livetesthost/)
+- [`MemoryLiveNotifier`](/classes/module-organization/webapi-modules-organization-integrationtests/data/memorylivenotifier/)
 - [`MyWorkLive`](/classes/platform/webapi-modules-core-mywork/root/myworklive/)
+- [`OrganizationDatabase`](/classes/module-organization/webapi-modules-organization-integrationtests/data/organizationdatabase/)
+- [`OrgLiveNudges`](/classes/module-organization/webapi-modules-organization-infrastructure/data/orglivenudges/)
+- [`ReplicaDatabase`](/classes/module-organization/webapi-modules-organization-integrationtests/data/replicadatabase/)
+- [`ReplicaSync`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/replicasync/)
 
 ## Source code
 
@@ -73,7 +79,7 @@ public interface ILiveNotifier
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** `System.Text.Json.JsonElement`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task`  
-**Used by:** [`LiveEndToEndTests.A_page_receives_messages_across_replicas_and_catches_up_after_the_connection_drops()`](/classes/platform/webapi-tests/live/liveendtoendtests/#m-a-page-receives-messages-across-replicas-and-catches-up-after-the-connection-drops), [`LiveHubTests.A_grant_change_drops_the_topics_the_user_may_no_longer_receive()`](/classes/platform/webapi-tests/live/livehubtests/#m-a-grant-change-drops-the-topics-the-user-may-no-longer-receive), [`LiveHubTests.Bypass_a_module_topic_cannot_be_opened_with_a_scope_the_client_sends()`](/classes/platform/webapi-tests/live/livehubtests/#m-bypass-a-module-topic-cannot-be-opened-with-a-scope-the-client-sends), [`LiveHubTests.Messages_reach_the_topic_in_the_publishers_tenant_only()`](/classes/platform/webapi-tests/live/livehubtests/#m-messages-reach-the-topic-in-the-publishers-tenant-only), [`LiveHubTests.Unsubscribe_stops_the_messages()`](/classes/platform/webapi-tests/live/livehubtests/#m-unsubscribe-stops-the-messages), [`LiveReplicaFanoutTests.A_message_published_on_one_replica_reaches_clients_on_every_replica()`](/classes/platform/webapi-tests/live/livereplicafanouttests/#m-a-message-published-on-one-replica-reaches-clients-on-every-replica), [`MyWorkLive.SendAsync()`](/classes/platform/webapi-modules-core-mywork/root/myworklive/#m-sendasync)
+**Used by:** [`LiveEndToEndTests.A_page_receives_messages_across_replicas_and_catches_up_after_the_connection_drops()`](/classes/platform/webapi-tests/live/liveendtoendtests/#m-a-page-receives-messages-across-replicas-and-catches-up-after-the-connection-drops), [`LiveHubTests.A_grant_change_drops_the_topics_the_user_may_no_longer_receive()`](/classes/platform/webapi-tests/live/livehubtests/#m-a-grant-change-drops-the-topics-the-user-may-no-longer-receive), [`LiveHubTests.Bypass_a_module_topic_cannot_be_opened_with_a_scope_the_client_sends()`](/classes/platform/webapi-tests/live/livehubtests/#m-bypass-a-module-topic-cannot-be-opened-with-a-scope-the-client-sends), [`LiveHubTests.Messages_reach_the_topic_in_the_publishers_tenant_only()`](/classes/platform/webapi-tests/live/livehubtests/#m-messages-reach-the-topic-in-the-publishers-tenant-only), [`LiveHubTests.Unsubscribe_stops_the_messages()`](/classes/platform/webapi-tests/live/livehubtests/#m-unsubscribe-stops-the-messages), [`LiveReplicaFanoutTests.A_message_published_on_one_replica_reaches_clients_on_every_replica()`](/classes/platform/webapi-tests/live/livereplicafanouttests/#m-a-message-published-on-one-replica-reaches-clients-on-every-replica), [`MyWorkLive.SendAsync()`](/classes/platform/webapi-modules-core-mywork/root/myworklive/#m-sendasync), [`OrgLiveNudges.PublishAsync(IServiceProvider, IReadOnlyDictionary<Guid, List<OrgChange>>, CancellationToken)`](/classes/module-organization/webapi-modules-organization-infrastructure/data/orglivenudges/#m-publishasync-iserviceprovider-ireadonlydictionary-guid-list-orgchange-cancellationtoken), [`ReplicaSync.NotifyAsync(Guid, Changes, CancellationToken)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/replicasync/#m-notifyasync-guid-changes-cancellationtoken)
 
 **Source:** [Live.cs, line 111](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Live/Live.cs#L111) · [class source](#source-code)
 
@@ -90,7 +96,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 - `unitPath` — Unit ids from the root, separated by [`LiveTopics.UnitPathSeparator`](/classes/platform/webapi-contracts/live/livetopics/#m-unitpathseparator).
 
 **Uses:** `System.Text.Json.JsonElement`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task`  
-**Used by:** [`LiveHubTests.A_unit_message_fans_out_to_every_ancestor_without_their_sequence()`](/classes/platform/webapi-tests/live/livehubtests/#m-a-unit-message-fans-out-to-every-ancestor-without-their-sequence)
+**Used by:** [`LiveHubTests.A_unit_message_fans_out_to_every_ancestor_without_their_sequence()`](/classes/platform/webapi-tests/live/livehubtests/#m-a-unit-message-fans-out-to-every-ancestor-without-their-sequence), [`ReplicaSync.NotifyAsync(Guid, Changes, CancellationToken)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/replicasync/#m-notifyasync-guid-changes-cancellationtoken)
 
 **Source:** [Live.cs, line 115](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Live/Live.cs#L115) · [class source](#source-code)
 

@@ -68,7 +68,7 @@ public enum WorkItemAssigneeKind
 **Purpose.** Anyone holding a role (in the item's unit, when it has one).
 
 **Uses:** `System.Text.Json.Serialization.JsonStringEnumMemberNameAttribute`  
-**Used by:** [`WorkItemAssignee.Role(string)`](/classes/platform/webapi-contracts/workitems/workitemassignee/#m-role-string)
+**Used by:** [`MyWorkLive.PeopleAsync(WorkItemRef, WorkItemAssignee, string, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/myworklive/#m-peopleasync-workitemref-workitemassignee-string-cancellationtoken), [`MyWorkQuery.ListAsync(string, bool, int, int, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/myworkquery/#m-listasync-string-bool-int-int-cancellationtoken), [`WorkItemAssignee.Role(string)`](/classes/platform/webapi-contracts/workitems/workitemassignee/#m-role-string)
 
 **Source:** [WorkItems.cs, line 46](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/WorkItems/WorkItems.cs#L46) · [class source](#source-code)
 
@@ -81,7 +81,7 @@ public enum WorkItemAssigneeKind
 **Purpose.** Whoever works a shift (Shifts module): the shift's members see it until one of them takes it.
 
 **Uses:** `System.Text.Json.Serialization.JsonStringEnumMemberNameAttribute`  
-**Used by:** [`MyWorkLive.ItemChangedAsync(WorkItemRef, IEnumerable<WorkItemAssignee>, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/myworklive/#m-itemchangedasync-workitemref-ienumerable-workitemassignee-cancellationtoken), [`MyWorkQuery.ListAsync(string, bool, int, int, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/myworkquery/#m-listasync-string-bool-int-int-cancellationtoken), [`WorkItemAssignee.Shift(string)`](/classes/platform/webapi-contracts/workitems/workitemassignee/#m-shift-string)
+**Used by:** [`MyWorkLive.PeopleAsync(WorkItemRef, WorkItemAssignee, string, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/myworklive/#m-peopleasync-workitemref-workitemassignee-string-cancellationtoken), [`MyWorkQuery.ListAsync(string, bool, int, int, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/myworkquery/#m-listasync-string-bool-int-int-cancellationtoken), [`WorkItemAssignee.Shift(string)`](/classes/platform/webapi-contracts/workitems/workitemassignee/#m-shift-string)
 
 **Source:** [WorkItems.cs, line 44](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/WorkItems/WorkItems.cs#L44) · [class source](#source-code)
 
@@ -94,7 +94,7 @@ public enum WorkItemAssigneeKind
 **Purpose.** An organization unit as a whole (Organization module).
 
 **Uses:** `System.Text.Json.Serialization.JsonStringEnumMemberNameAttribute`  
-**Used by:** [`MyWorkLive.ItemChangedAsync(WorkItemRef, IEnumerable<WorkItemAssignee>, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/myworklive/#m-itemchangedasync-workitemref-ienumerable-workitemassignee-cancellationtoken), [`MyWorkQuery.ListAsync(string, bool, int, int, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/myworkquery/#m-listasync-string-bool-int-int-cancellationtoken), [`WorkItemAssignee.Unit(string)`](/classes/platform/webapi-contracts/workitems/workitemassignee/#m-unit-string)
+**Used by:** [`MyWorkLive.PeopleAsync(WorkItemRef, WorkItemAssignee, string, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/myworklive/#m-peopleasync-workitemref-workitemassignee-string-cancellationtoken), [`MyWorkQuery.ListAsync(string, bool, int, int, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/myworkquery/#m-listasync-string-bool-int-int-cancellationtoken), [`WorkItemAssignee.Unit(string)`](/classes/platform/webapi-contracts/workitems/workitemassignee/#m-unit-string)
 
 **Source:** [WorkItems.cs, line 48](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/WorkItems/WorkItems.cs#L48) · [class source](#source-code)
 
@@ -107,7 +107,7 @@ public enum WorkItemAssigneeKind
 **Purpose.** One person (the token subject).
 
 **Uses:** `System.Text.Json.Serialization.JsonStringEnumMemberNameAttribute`  
-**Used by:** [`MyWorkLive.ItemChangedAsync(WorkItemRef, IEnumerable<WorkItemAssignee>, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/myworklive/#m-itemchangedasync-workitemref-ienumerable-workitemassignee-cancellationtoken), [`MyWorkQuery.ListAsync(string, bool, int, int, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/myworkquery/#m-listasync-string-bool-int-int-cancellationtoken), [`WorkItemAssignee.User(string)`](/classes/platform/webapi-contracts/workitems/workitemassignee/#m-user-string)
+**Used by:** [`MyWorkLive.PeopleAsync(WorkItemRef, WorkItemAssignee, string, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/myworklive/#m-peopleasync-workitemref-workitemassignee-string-cancellationtoken), [`MyWorkQuery.ListAsync(string, bool, int, int, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/myworkquery/#m-listasync-string-bool-int-int-cancellationtoken), [`WorkItemAssignee.User(string)`](/classes/platform/webapi-contracts/workitems/workitemassignee/#m-user-string)
 
 **Source:** [WorkItems.cs, line 42](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/WorkItems/WorkItems.cs#L42) · [class source](#source-code)
 

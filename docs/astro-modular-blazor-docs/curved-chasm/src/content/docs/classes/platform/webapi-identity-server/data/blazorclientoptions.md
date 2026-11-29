@@ -9,7 +9,7 @@ description: "sealed class BlazorClientOptions in soft.square.net.WebApi.Identit
 
 `class BlazorClientOptions`
 
-**Source:** [src/WebApi/Identity/WebApi.Identity.Server/Data/IdentitySeeder.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Data/IdentitySeeder.cs#L23-L28)
+**Source:** [src/WebApi/Identity/WebApi.Identity.Server/Data/IdentitySeeder.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Data/IdentitySeeder.cs#L33-L38)
 
 :::caution[Not documented yet]
 This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it serves) and `<note>` (important notes) to the source and regenerate.
@@ -21,13 +21,15 @@ This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it 
 
 ## Used by
 
+- [`ConnectEndpoints`](/classes/platform/webapi-identity-server/auth/connectendpoints/)
 - [`IdentitySeeder`](/classes/platform/webapi-identity-server/data/identityseeder/)
 - [`IdentityServerOptions`](/classes/platform/webapi-identity-server/data/identityserveroptions/)
+- [`StudioClientsTests`](/classes/platform/webapi-tests/security/studioclientstests/)
 
 ## Source code
 
 <details>
-<summary>Show the source code — <code>IdentitySeeder.cs</code>, lines 23–28 · <a href="https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Data/IdentitySeeder.cs#L23-L28">GitHub</a></summary>
+<summary>Show the source code — <code>IdentitySeeder.cs</code>, lines 33–38 · <a href="https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Data/IdentitySeeder.cs#L33-L38">GitHub</a></summary>
 
 ````csharp
 public sealed class BlazorClientOptions
@@ -59,9 +61,9 @@ public sealed class BlazorClientOptions
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`IdentitySeeder.EnsureClientsAsync(IOpenIddictApplicationManager, IdentityServerOptions, ILogger, CancellationToken)`](/classes/platform/webapi-identity-server/data/identityseeder/#m-ensureclientsasync-iopeniddictapplicationmanager-identityserveroptions-ilogger-cancellationtoken)
+**Used by:** [`ConnectEndpoints.IsViewer(HttpContext, OpenIddictRequest)`](/classes/platform/webapi-identity-server/auth/connectendpoints/#m-isviewer-httpcontext-openiddictrequest), [`IdentitySeeder.EnsureClientsAsync(IOpenIddictApplicationManager, IdentityServerOptions, ILogger, CancellationToken)`](/classes/platform/webapi-identity-server/data/identityseeder/#m-ensureclientsasync-iopeniddictapplicationmanager-identityserveroptions-ilogger-cancellationtoken), [`IdentitySeeder.EnsureStudioClientAsync(IOpenIddictApplicationManager, BlazorClientOptions, string, string, ILogger, CancellationToken)`](/classes/platform/webapi-identity-server/data/identityseeder/#m-ensurestudioclientasync-iopeniddictapplicationmanager-blazorclientoptions-string-string-ilogger-cancellationtoken), [`IdentityServerOptions.ElsaStudioClient`](/classes/platform/webapi-identity-server/data/identityserveroptions/#m-elsastudioclient), [`IdentityServerOptions.ElsaViewerClient`](/classes/platform/webapi-identity-server/data/identityserveroptions/#m-elsaviewerclient)
 
-**Source:** [IdentitySeeder.cs, line 25](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Data/IdentitySeeder.cs#L25) · [class source](#source-code)
+**Source:** [IdentitySeeder.cs, line 35](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Data/IdentitySeeder.cs#L35) · [class source](#source-code)
 
 <a id="m-postlogoutredirecturis"></a>
 
@@ -72,9 +74,9 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** `System.Collections.Generic.List<T>`  
-**Used by:** [`IdentitySeeder.EnsureClientsAsync(IOpenIddictApplicationManager, IdentityServerOptions, ILogger, CancellationToken)`](/classes/platform/webapi-identity-server/data/identityseeder/#m-ensureclientsasync-iopeniddictapplicationmanager-identityserveroptions-ilogger-cancellationtoken)
+**Used by:** [`IdentitySeeder.EnsureClientsAsync(IOpenIddictApplicationManager, IdentityServerOptions, ILogger, CancellationToken)`](/classes/platform/webapi-identity-server/data/identityseeder/#m-ensureclientsasync-iopeniddictapplicationmanager-identityserveroptions-ilogger-cancellationtoken), [`IdentitySeeder.EnsureStudioClientAsync(IOpenIddictApplicationManager, BlazorClientOptions, string, string, ILogger, CancellationToken)`](/classes/platform/webapi-identity-server/data/identityseeder/#m-ensurestudioclientasync-iopeniddictapplicationmanager-blazorclientoptions-string-string-ilogger-cancellationtoken), [`StudioClientsTests.Configured(params string[])`](/classes/platform/webapi-tests/security/studioclientstests/#m-configured-params-string)
 
-**Source:** [IdentitySeeder.cs, line 27](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Data/IdentitySeeder.cs#L27) · [class source](#source-code)
+**Source:** [IdentitySeeder.cs, line 37](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Data/IdentitySeeder.cs#L37) · [class source](#source-code)
 
 <a id="m-redirecturis"></a>
 
@@ -85,7 +87,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** `System.Collections.Generic.List<T>`  
-**Used by:** [`IdentitySeeder.EnsureClientsAsync(IOpenIddictApplicationManager, IdentityServerOptions, ILogger, CancellationToken)`](/classes/platform/webapi-identity-server/data/identityseeder/#m-ensureclientsasync-iopeniddictapplicationmanager-identityserveroptions-ilogger-cancellationtoken)
+**Used by:** [`IdentitySeeder.EnsureClientsAsync(IOpenIddictApplicationManager, IdentityServerOptions, ILogger, CancellationToken)`](/classes/platform/webapi-identity-server/data/identityseeder/#m-ensureclientsasync-iopeniddictapplicationmanager-identityserveroptions-ilogger-cancellationtoken), [`IdentitySeeder.EnsureStudioClientAsync(IOpenIddictApplicationManager, BlazorClientOptions, string, string, ILogger, CancellationToken)`](/classes/platform/webapi-identity-server/data/identityseeder/#m-ensurestudioclientasync-iopeniddictapplicationmanager-blazorclientoptions-string-string-ilogger-cancellationtoken), [`StudioClientsTests.Configured(params string[])`](/classes/platform/webapi-tests/security/studioclientstests/#m-configured-params-string)
 
-**Source:** [IdentitySeeder.cs, line 26](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Data/IdentitySeeder.cs#L26) · [class source](#source-code)
+**Source:** [IdentitySeeder.cs, line 36](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Data/IdentitySeeder.cs#L36) · [class source](#source-code)
 
