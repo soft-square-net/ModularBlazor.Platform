@@ -5,16 +5,19 @@ sidebar:
   order: 4
 ---
 
-:::caution[Approved design, not shipped]
-The user approved this design on **2026-11-29**. It applies the general rules in
+:::note[State on 2026-11-29]
+The user approved this design and its steps. It applies the general rules in
 [Elsa Integrations](/backend/elsa-integrations/) to the newsroom.
 
-- **Step 1, the trial, is running now:** Elsa in each tenant's database, and Elsa Studio in a Studio tab.
-- **Steps 2 to 5 are planned.** The newsroom parts are in steps 3 (Content) and 4 (NewsRoom and Elsa), and each step
-  waits for the user's approval of its phase plan.
+- **Merged, switched off:** Content's part (step 3) and Elsa's engine, guards and default run workflows (step 4a).
+- **Open pull requests, not merged:** step 4b, NewsRoom's choice at approval. Until it is merged, NewsRoom does **not** choose or start the
+  run workflows.
+- **Not started:** the ContentDesigner Workflow panel (step 4c).
 
 What NewsRoom does today is in [Workflows and assignment](/modules/newsroom/workflows-and-assignment/) and
 [Proposals and projects](/modules/newsroom/proposals-and-projects/). Each section below ends with what is true today.
+See also [problems and decisions](/backend/workflow-decisions/) and
+[troubleshooting](/reference/workflow-troubleshooting/).
 :::
 
 ## Workflows per type and press
@@ -70,8 +73,9 @@ flowchart LR
 - **For posts with a run, only the workflow moves the state.** The owner cannot submit by hand before the post is
   processed.
 
-**Today:** the `newsroom-content` sub-workflow runs per content and the post waits on Content's own stages. There is no
-"processed" state. The owner submits the post.
+**Today:** the default run workflows `newsroom-run-post` and `newsroom-run-content` (step 4a) do this, and Content has
+the **Processed** state. They are started only by the test start until step 4b. Projects started by NewsRoom still run
+the workflows written in code, where the `newsroom-content` sub-workflow runs per content and the owner submits the post.
 
 ## Processing time
 
@@ -86,8 +90,10 @@ flowchart LR
   - the press value needs `content.manage` on the press;
   - a section override needs the unit's manager.
 
-**Today:** there are no processing times. The `Deadline` activity escalates a waiting step to the shift lead, then to
-the unit's managers.
+**Today:** Content stores processing times for presses and sections (step 3), with a system default of 24 hours, and the
+run workflows set task due times from them. The end time of a whole post is not set yet: NewsRoom passes none until
+step 4b. A late question alerts its holder, then the shift lead after 1 hour and the manager after 4 hours (defaults,
+editable in a copy of the workflow).
 
 ## Content lock
 
@@ -100,7 +106,15 @@ the unit's managers.
 - **ContentDesigner shows the lock:** the holder and the expiry. The studio is read-only while someone else holds the
   lock, and it refreshes the lock while you edit.
 
-**Today:** there is no content lock. Edits are checked by version, so the second save gets a 409.
+**Today:** Content has the locks (30 minutes without activity) and ContentDesigner shows them (step 3). They apply
+only while Content's `commandsOnly` switch is on and a run using the content is live. Otherwise edits are checked by
+version, so the second save gets a 409.
+
+## After a run is over
+
+When the run's project is killed or finished, the post follows the **manual rules again**, so a published post can be
+corrected and published again. The run may then only unschedule, unpublish and release locks. A schedule made by a
+killed run is not published on its own.
 
 ## Manual posts keep today's rules
 
@@ -145,13 +159,6 @@ No change is expected in Shifts, Organization or DynamicFields.
 
 ## Open questions
 
-The user still has to decide these. Until then, the plans use the defaults below.
-
-| # | Question | Default |
-| --- | --- | --- |
-| O2 | May workflows call outside web addresses? | No: the web request activities are removed |
-| O3 | How long until an unused lock expires? | 30 minutes without activity, as a setting |
-| O4 | Separate tasks for SEO and translation? | Not in the first version: one task per content item |
-| O5 | Is "processed" a visible state? | Yes, on the boards and in My work |
-
-Answered: one tenant can hold several presses (2026-11-29), so the press filter is required.
+The plan's questions use their defaults: no outside web requests (enforced while the press filter is on), locks end after
+30 minutes without activity, one task per content item, and **Processed** is a visible state. One tenant can hold several
+presses (2026-11-29). What is still undecided is in [Open items](/backend/workflow-decisions/#open-items).

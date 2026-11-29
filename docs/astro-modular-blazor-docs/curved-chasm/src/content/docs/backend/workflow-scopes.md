@@ -5,12 +5,12 @@ sidebar:
   order: 23
 ---
 
-:::caution[Approved design: step 1 trial, then steps 2 and 4]
-The scope filter is being tried in **step 1** (running now). Production code comes in **step 4**, which waits for its
-phase plan to be approved. Part of the [Elsa Integrations](/backend/elsa-integrations/) design.
+:::note[Built in step 4a, off by default]
+The press filter is merged in Module.Elsa behind `Elsa:PressFilter`. Part of the
+[Elsa Integrations](/backend/elsa-integrations/) design.
 
-**Today:** Elsa has no labels. Anyone with `workflow.view` sees every definition in the tenant, and anyone with
-`workflow.design` can change any of them.
+**With the filter off (default):** Elsa's API needs `workflow.view`, `workflow.design` or `workflow.run` **for the whole
+tenant**. A grant for one press or category opens nothing.
 :::
 
 ## Why a scope
@@ -21,23 +21,58 @@ label of the scope that owns it.
 
 | Label | Who owns it | Example |
 | --- | --- | --- |
-| `system` | The module that shipped it, as a file in its module folder | The newsroom's default post workflow |
-| A scope id | That scope's admins | A press id |
+| `system` | The whole tenant. It covers the workflows shipped with the module **and** the tenant's own ones. A definition with **no label** counts as `system` | The default `newsroom-run-post` |
+| A scope ID | That scope's admins | A press ID |
 
-Other modules choose their own scope: a company, a branch, a department.
+A definition keeps the label it was made with. The label is the `softsquare.press` custom property. Without it, a
+whole-tenant author gets `system`, an author of exactly one press gets that press, and an author of several must give it.
+**Every run also has its own press:** the press of its post. A run's label is that press, else its definition's label.
 
-## Who may do what in Studio
+Other modules will choose their own scope: a company, a branch, a department.
 
-| Action | Scope admin | Tenant admin |
+## Who may do what, with the filter on
+
+| Action | Press holder | Whole-tenant holder |
 | --- | --- | --- |
-| List, read, export | Own scope, plus the `system` defaults | All |
-| Create, import, publish, delete | Own scope | All |
-| Change a `system` default | No: make a copy in the scope, which records its base | No: a default changes only with a new module version |
-| Run, and see the instances and logs | Own scope's workflows | All |
+| List, read, export definitions | Its press's, and the **shipped** `system` ones (Module.Elsa #16) | All |
+| Create, import, publish, delete | Its press's | All |
+| Change a shipped default | No: copy it | No: a default changes only with a new module version |
+| Run a definition | Its press's | All |
+| See runs, instances and logs | Runs of its press, also of `system` workflows. A `system` run with no post stays hidden | All |
 | Relabel a definition | Refused | Refused |
 
-The check stands in front of **the whole Elsa API**, and it fails closed: a route that is not on the allow list is
-refused. So a new Elsa route is not reachable until someone lists it.
+A press needs the matching right: reading takes `workflow.view` (runs also `workflow.run`), changing takes
+`workflow.design`, running takes `workflow.run`.
+
+The check stands in front of **the whole Elsa API**, and it fails closed: a route that is not on its list is refused for
+everyone, tenant admins included. What a caller may not read answers 404; what they may read but not change answers 403.
+
+**What a press's author may use:** the newsroom run activities and run questions, and Elsa's flow and timing steps.
+Everything else is refused: the generic Ask user, the older newsroom activities, starting other workflows, publishing
+events and tasks. Web request activities are refused for every author while the filter is on. The full list is in the
+module's `docs/content-workflows.md`.
+
+**Known limits:** a press workflow's `Event` hears tenant-wide event names; the activity catalog is the same for
+everyone; a check for a unique name tells whether a name is taken; a press user reads its press's runs with no check
+that they may see the post.
+
+## Who gains and who loses
+
+With the filter **off**, nobody gains or loses a right in Elsa's API. With it **on**:
+
+- Whole-tenant `workflow.view` holders also read runs: the instance list, instances, journals, variables and execution
+  state (these needed `workflow.run`), and the activity execution report (it needed `workflow.design`).
+- Whole-tenant `workflow.run` holders also read activity executions, their summaries and report (these needed
+  `workflow.view` or `workflow.design`).
+- Press holders gain the access above; before, they had none. Grants for a press that already exist start working.
+- A call also needs the right that fits its route: `workflow.design` alone can no longer export a definition.
+- Someone without the needed whole-tenant right who holds a workflow right for a press is treated as a press holder for
+  that call.
+
+:::caution
+The extra access of **whole-tenant** holders was reported after step 4a. No approval of it is recorded. Get one before
+switching the filter on.
+:::
 
 ## Binding a run to a record
 
@@ -62,7 +97,7 @@ Behind all three, the owning module checks **the deciding person's own permissio
 [Workflows add no rights](/backend/elsa-integrations/#workflows-add-no-rights) and
 [Decision tasks](/backend/decision-tasks/).
 
-## Today's Elsa permissions
+## Elsa permissions by request
 
 | Request | Permission |
 | --- | --- |
@@ -71,4 +106,6 @@ Behind all three, the owning module checks **the deciding person's own permissio
 | Any other `GET` or `HEAD` | `workflow.view` |
 | Any other method | `workflow.design` |
 
-The whole permission catalog is in [Roles and permissions](/reference/roles-and-permissions/).
+With the filter on, the routes that only read runs take `workflow.view` **or** `workflow.run`, and HTTP workflow
+triggers (`/workflows/...`) are not mounted. The whole permission catalog is in
+[Roles and permissions](/reference/roles-and-permissions/).

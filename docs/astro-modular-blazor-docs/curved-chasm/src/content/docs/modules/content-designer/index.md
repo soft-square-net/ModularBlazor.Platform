@@ -115,6 +115,14 @@ The studio (`/contentdesigner/studio/{postId}`) is built on MudDock from UI.MudT
   from the server follow `Accept-Language`; without one, the platform's default culture, Arabic. Upload the client
   module again after an update: the platform reads the menu and pane titles at upload.
 
+## Content locks in the studio
+
+While Content's workflow switch is on and a live run uses a content (see
+[Content-type workflows](/modules/newsroom/content-type-workflows/#content-lock)), the studio shows who holds its lock and
+until when. It is read-only while someone else holds it, takes the lock when you start editing and refreshes your lock
+while you edit. Typing does not take back a lock you lost; Content enforces the lock in any case. The run's progress is
+not shown yet (step 4c).
+
 ## API
 
 Under `/api/contentdesigner`; every call except the render routes needs a signed-in caller in a tenant. Edits send

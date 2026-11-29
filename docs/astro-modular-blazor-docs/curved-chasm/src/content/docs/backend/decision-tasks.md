@@ -5,9 +5,9 @@ sidebar:
   order: 22
 ---
 
-:::note[Step 2: not released yet]
-This page describes **step 2** of the [Elsa Integrations](/backend/elsa-integrations/) design. The platform's part needs
-the platform release after `1.0.0-preview.10`, and **Ask user** needs a Module.Elsa built on it.
+:::note[Merged]
+This page describes **step 2** of the [Elsa Integrations](/backend/elsa-integrations/) design. The platform's part is in
+`1.0.0-preview.11`; **Ask user** is in Module.Elsa (merged, no module release made for this work).
 :::
 
 A decision task is how a workflow asks a person to choose: approve or return, pick a section, choose a workflow. The
@@ -69,13 +69,26 @@ supported.
   task: the workflow reads the answer from the stored task only.
 - Whoever answered may still read the task and their answer after their shift ends.
 
+## Questions of newsroom runs
+
+The newsroom's run workflows (step 4a) do **not** use the generic Ask user. Asking and doing what was answered is one
+activity (`AskToHandIn`, `AskToReview`, `AskToHandOver`, `AskToPublish`, `AskToTakeDown`):
+
+- the module writes the question in both languages and picks who is asked;
+- it stores with the task what the answer allows: the kind, the post, the press and the run;
+- the answer is used **once**: the command carries the task's ID;
+- if the post changed after the person opened the question, Content refuses and the person is asked again;
+- a workflow author places the question and sets its alert timers, and cannot change anything else.
+
+With the press filter on, a press author may not use the generic Ask user at all.
+
 ## What an answer may not do
 
 **An answer grants nothing.** When the workflow carries out the decision, for example publishing after a person chose
 "publish", the owning module checks that **person's** permission, as if they had called it themselves. So a workflow that
 sends a task to the wrong person cannot publish through them: the module refuses the command. See
 [Workflows add no rights](/backend/elsa-integrations/#workflows-add-no-rights). Step 2 stores who answered and gives it
-to the workflow; Content's commands that check that person are step 3.
+to the workflow; Content's workflow commands check that person (step 3).
 
 The question and the answer are also in the run's own state and history, which holders of a workflow permission can
 read. Do not put into a question or a field what they must not see.
@@ -124,9 +137,8 @@ It returns the run's status and start and end times, and for each step its **nam
 Nothing else: no definition, no workflow state or variables, no step inputs or outputs, no error texts, no names of
 people and no choices. Only modules listed in `Elsa:Timeline:RecordModules` (default `content`) are asked.
 
-:::note
-Content does not serve its `run-records` route yet. That is step 3, so no post shows a timeline before it.
-:::
+Content serves its `run-records/post/{id}/runs/{runId}` route since step 3. A post has a run only after a run was bound
+to it, and no page shows the timeline yet (step 4c).
 
 Elsa's own viewer, with the diagram and everything in it, stays for holders of a workflow permission, which today must
 be held for the whole tenant.
