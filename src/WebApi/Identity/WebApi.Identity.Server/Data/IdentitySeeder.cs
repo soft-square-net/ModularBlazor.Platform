@@ -18,6 +18,11 @@ public sealed class IdentityServerOptions
     /// Elsa Studio's own sign-in (a public client). Off by default: registered only when it has redirect URIs.
     /// </summary>
     public BlazorClientOptions ElsaStudioClient { get; set; } = new() { ClientId = "elsa-studio" };
+    /// <summary>
+    /// The client of Elsa Studio opened as a run viewer. The workflow module lets its tokens read a run and nothing else.
+    /// Off by default, like <see cref="ElsaStudioClient"/>.
+    /// </summary>
+    public BlazorClientOptions ElsaViewerClient { get; set; } = new() { ClientId = "elsa-viewer" };
     public ServiceClientOptions ElsaClient { get; set; } = new();
     /// <summary>The WebApi's identity-admin module: the only caller of the service admin API (scope identity.admin).</summary>
     public ServiceClientOptions AdminClient { get; set; } = new() { ClientId = "webapi-identity-admin" };
@@ -91,7 +96,8 @@ public static class IdentitySeeder
     /// identity service's own sign-in cookie.
     /// </summary>
     private static async Task EnsureElsaStudioClientAsync(
-        IOpenIddictApplicationManager applications, BlazorClientOptions options, ILogger logger, CancellationToken ct)
+        IOpenIddictApplicationManager applications, BlazorClientOptions options, string displayName, ILogger logger,
+        CancellationToken ct)
     {
         if (options.RedirectUris.Count == 0) return;
         var studio = new OpenIddictApplicationDescriptor
@@ -99,7 +105,7 @@ public static class IdentitySeeder
             ClientId = options.ClientId,
             ClientType = ClientTypes.Public,
             ConsentType = ConsentTypes.Implicit,
-            DisplayName = "Elsa Studio",
+            DisplayName = displayName,
             Permissions =
             {
                 Permissions.Endpoints.Authorization, Permissions.Endpoints.Token, Permissions.Endpoints.EndSession,
@@ -158,7 +164,8 @@ public static class IdentitySeeder
         foreach (var uri in options.BlazorClient.PostLogoutRedirectUris) blazor.PostLogoutRedirectUris.Add(new Uri(uri));
         await UpsertAsync(applications, blazor, ct, logger);
 
-        await EnsureElsaStudioClientAsync(applications, options.ElsaStudioClient, logger, ct);
+        await EnsureElsaStudioClientAsync(applications, options.ElsaStudioClient, "Elsa Studio", logger, ct);
+        await EnsureElsaStudioClientAsync(applications, options.ElsaViewerClient, "Elsa run viewer", logger, ct);
 
         // The WebApi's identity-admin module: client credentials, the service admin scope only. Not registered without
         // a secret (Development: appsettings.Development.json; elsewhere a secret store).
