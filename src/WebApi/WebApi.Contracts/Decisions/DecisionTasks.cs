@@ -11,7 +11,8 @@ namespace soft.square.net.WebApi.Contracts.Decisions;
 /// <see cref="WorkItemType"/> (so "My work" lists it and the client opens its dialog), serves it and takes the answer on
 /// <list type="bullet">
 /// <item><c>GET /api/{prefix}/decisions/{id}</c> answers a <see cref="DecisionTaskView"/>;</item>
-/// <item><c>POST /api/{prefix}/decisions/{id}/answer</c> takes a <see cref="DecisionAnswerRequest"/>.</item>
+/// <item><c>POST /api/{prefix}/decisions/{id}/answer</c> takes a <see cref="DecisionAnswerRequest"/> and answers 200 with
+/// the answered <see cref="DecisionTaskView"/>.</item>
 /// </list>
 /// Both routes ask only for a signed-in caller of the tenant and then <see cref="DecisionAccess"/>: a caller who may not
 /// answer gets 404, as for a task that does not exist. An answered or cancelled task is refused with 409 and a

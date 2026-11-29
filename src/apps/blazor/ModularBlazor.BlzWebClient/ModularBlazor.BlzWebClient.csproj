@@ -44,6 +44,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- What a decision task's fields may be, and what answers them: the server's own reader and validator, one file with
+         no dependencies, so the dialog and the module never disagree. -->
+    <Compile Include="..\..\..\WebApi\WebApi.Contracts\Decisions\DecisionSchema.cs" Link="Services\Decisions\DecisionSchema.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- Translations: i18n/{culture}.json, read by IStringLocalizer<T> (Share.All EmbeddedJsonStringLocalizerFactory). -->
     <Content Remove="i18n/**" />
     <EmbeddedResource Include="i18n/*.json" />

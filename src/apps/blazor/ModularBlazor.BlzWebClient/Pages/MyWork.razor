@@ -1,4 +1,6 @@
 @page "/my-work"
+@page "/my-work/decisions/{DecisionModule}/{DecisionId}"
+@using soft.square.net.ModularBlazor.BlzWebClient.Services.Decisions
 @using System.Globalization
 @using System.Net
 @using System.Net.Http.Json
@@ -14,13 +16,16 @@
 @inject ILiveChannel Live
 @inject IJSRuntime JS
 @inject IStringLocalizer<App> L
+@inject IModuleDialogs Dialogs
+@inject NavigationManager Nav
 
 @*
   "My work": the caller's own items from every module (GET /api/my-work, the mywork core module), grouped by state. The
   server decides which items are the caller's: assigned to them, to a shift they are checked in to, or to a unit they are
   a member of. An item links to its owner's page, which does its own access check. The list is read again on the live
   message my-work.changed, after a reconnect, and when the user comes back to the window (shift grants and memberships
-  also start and end by the clock, with no message).
+  also start and end by the clock, with no message). A decision task's page, my-work/decisions/{module}/{id}, is this
+  list with the task's dialog open over it.
 *@
 
 <PageTitle>@L["My work"]</PageTitle>
@@ -160,7 +165,37 @@
   private IJSObjectReference? _watcher;
   private DotNetObjectReference<MyWork>? _self;
 
+  [Parameter] public string? DecisionModule { get; set; }
+  [Parameter] public string? DecisionId { get; set; }
+
+  private DecisionRef? _asking; // the task whose dialog this page has open
+
   private static string Language => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+
+  protected override void OnParametersSet()
+  {
+    var wanted = DecisionModule is not null && DecisionId is not null ? new DecisionRef(DecisionModule, DecisionId) : null;
+    if (wanted is { IsSafe: true } && wanted != _asking && _userId is not null)
+    {
+      _asking = wanted;
+      _ = InvokeAsync(() => AskAsync(wanted));
+    }
+    else if (wanted is null) _asking = null;
+  }
+
+  private async Task AskAsync(DecisionRef task)
+  {
+    // After the navigation that brought us here is over: it closes the dialogs that are open while it runs.
+    await Task.Yield();
+    if (_gone.IsCancellationRequested) return;
+    var address = Nav.Uri;
+    await Dialogs.ShowAsync(DecisionRef.DialogId, task);
+    // Closed on this page: back to the plain list. Closed because the person went elsewhere: leave them there.
+    if (_gone.IsCancellationRequested || Nav.Uri != address) return;
+    _asking = null;
+    Nav.NavigateTo("my-work", replace: true);
+    await LoadAsync();
+  }
 
   protected override async Task OnInitializedAsync()
   {
@@ -291,6 +326,7 @@
         && (MyWorkView.Title(unit.Titles, Language) ?? MyWorkView.Title(unit.Titles, "en")) is { } title
             ? title
             : L["Your unit"],
+    "role" => L["Your role on a shift"],
     _ => assignee.Kind
   };
 

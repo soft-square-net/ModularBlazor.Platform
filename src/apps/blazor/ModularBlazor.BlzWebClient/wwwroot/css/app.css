@@ -179,6 +179,36 @@ small { color: var(--muted); }
 .module-dialog-close:hover, .module-dialog-close:focus-visible { background: var(--mud-palette-action-default-hover, rgba(0, 0, 0, .06)); }
 .module-dialog .mud-dialog:focus { outline: none; }
 
+/* The decision dialog (Components/DecisionDialog.razor): its body scrolls and its buttons wrap, on a phone too. */
+.module-dialog[data-dialog-id="platform/decision"] .mud-dialog { max-height: calc(100dvh - 32px); }
+.blz-decision { min-height: 0; overflow-wrap: anywhere; }
+.blz-decision-message { white-space: pre-line; }
+.blz-decision textarea { resize: vertical; }
+.blz-decision input[type="url"] { text-align: left; }
+.blz-decision .mud-checkbox input { flex: none; }
+.blz-decision-actions { flex-wrap: wrap; }
+@media (max-width: 480px) {
+  .blz-decision-actions { flex-direction: column-reverse; align-items: stretch; }
+  .blz-decision-actions .mud-button-root { justify-content: center; min-height: 44px; }
+  /* 1rem: a phone does not zoom the page when a field takes the focus. */
+  .blz-decision input.mud-input-slot, .blz-decision select.mud-input-slot, .blz-decision textarea.mud-input-slot { font-size: 1rem; }
+}
+
+/* "A decision is waiting for you" (Components/DecisionNotices.razor): below dialogs, never over the whole page. */
+.blz-notices {
+  position: fixed; inset-block-end: 16px; inset-inline-end: 16px; z-index: 1250;
+  display: flex; flex-direction: column; gap: 8px; width: min(360px, calc(100vw - 32px));
+}
+.blz-notices:empty { pointer-events: none; }
+.blz-notice {
+  padding: 12px 16px; border-radius: var(--mud-default-borderradius, 8px);
+  border: 1px solid var(--mud-palette-lines-default, var(--border));
+  background: var(--mud-palette-surface, var(--surface)); color: var(--mud-palette-text-primary, var(--text));
+}
+.blz-notice p { margin: 0 0 8px; overflow-wrap: anywhere; }
+.blz-notice p strong, .blz-notice p span { display: block; }
+.blz-notice-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+
 /* ---------- right-to-left ----------
    Arabic is the default language (<html dir="rtl">): the rules above use logical properties (inline-start/end), so
    they mirror themselves. Arabic letters join, so letter-spacing would break the words apart. */
