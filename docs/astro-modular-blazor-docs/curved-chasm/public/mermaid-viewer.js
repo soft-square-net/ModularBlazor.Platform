@@ -9,7 +9,15 @@ const ICONS = {
 	'zoom-in': 'M11 3a8 8 0 1 0 0 16a8 8 0 1 0 0-16zM21 21l-4.35-4.35M11 8v6M8 11h6',
 	fit: 'M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3M21 16v3a2 2 0 0 1-2 2h-3',
 	reset: 'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5',
+	fullscreen: 'M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7',
+	'exit-fullscreen': 'M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7',
 };
+
+// Element fullscreen where the browser has it. Otherwise (iPhone Safari, or a host that never answers the request)
+// the viewer covers the window instead, lifted into the top layer as a popover so the page's header can't cover it.
+const canFullscreen = () => typeof document.documentElement.requestFullscreen === 'function' && document.fullscreenEnabled !== false;
+const canPopover = typeof HTMLElement.prototype.showPopover === 'function';
+const FULLSCREEN_WAIT_MS = 1000;
 
 function makeIcon(path) {
 	const icon = document.createElementNS(SVG_NS, 'svg');
@@ -34,8 +42,8 @@ function setupViewer(viewer) {
 	if (!stage || !svg) return;
 	const arabic = document.documentElement.lang.startsWith('ar');
 	const labels = arabic
-		? { zoomIn: 'تكبير', zoomOut: 'تصغير', fit: 'ملاءمة العرض', reset: 'الحجم الأصلي', zoom: 'مستوى التكبير', tools: 'أدوات المخطط' }
-		: { zoomIn: 'Zoom in', zoomOut: 'Zoom out', fit: 'Fit to view', reset: 'Actual size', zoom: 'Zoom level', tools: 'Diagram tools' };
+		? { zoomIn: 'تكبير', zoomOut: 'تصغير', fit: 'ملاءمة العرض', reset: 'الحجم الأصلي', zoom: 'مستوى التكبير', tools: 'أدوات المخطط', fullscreen: 'ملء الشاشة', exitFullscreen: 'الخروج من ملء الشاشة' }
+		: { zoomIn: 'Zoom in', zoomOut: 'Zoom out', fit: 'Fit to view', reset: 'Actual size', zoom: 'Zoom level', tools: 'Diagram tools', fullscreen: 'Full screen', exitFullscreen: 'Exit full screen' };
 
 	const buttons = {};
 	let toolbar = viewer.querySelector(':scope > .mermaid-toolbar');
@@ -63,15 +71,22 @@ function setupViewer(viewer) {
 		indicator.textContent = '100%';
 		toolbar.append(indicator);
 		addButton('zoom-in', labels.zoomIn);
-		const divider = document.createElement('span');
-		divider.className = 'mermaid-toolbar-divider';
-		divider.setAttribute('aria-hidden', 'true');
-		toolbar.append(divider);
+		const addDivider = () => {
+			const divider = document.createElement('span');
+			divider.className = 'mermaid-toolbar-divider';
+			divider.setAttribute('aria-hidden', 'true');
+			toolbar.append(divider);
+		};
+		addDivider();
 		addButton('fit', labels.fit);
 		addButton('reset', labels.reset);
+		addDivider();
+		addButton('fullscreen', labels.fullscreen);
+		toolbar.lastElementChild.setAttribute('aria-pressed', 'false');
 		viewer.insertBefore(toolbar, stage);
 	}
 	for (const button of toolbar.querySelectorAll('[data-mermaid-action]')) buttons[button.dataset.mermaidAction] = button;
+	buttons.fullscreen ??= buttons['exit-fullscreen'];
 
 	viewer.dataset.ready = 'true';
 	let zoom = 1;
@@ -122,16 +137,79 @@ function setupViewer(viewer) {
 	function fit() {
 		const style = getComputedStyle(stage);
 		const availableWidth = stage.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
-		const availableHeight = Math.max(window.innerHeight * 0.7, 240);
-		const { left, width, height } = untransformedBox();
+		const availableHeight = maximized()
+			? stage.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom)
+			: Math.max(window.innerHeight * 0.7, 240);
+		const { left, top, width, height } = untransformedBox();
 		if (!width || !height) return reset();
 		const next = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Math.min(availableWidth / width, availableHeight / height)));
 		zoom = next;
 		const contentLeft = parseFloat(style.paddingLeft);
 		panX = contentLeft + (availableWidth - width * next) / 2 - left;
-		panY = 0;
+		// Full screen has a fixed height, so centre vertically too; inline the stage grows with the diagram.
+		panY = maximized() ? parseFloat(style.paddingTop) + (availableHeight - height * next) / 2 - top : 0;
 		render();
 	}
+
+	const maximized = () => document.fullscreenElement === viewer || viewer.classList.contains('is-maximized');
+
+	// Swap the button's icon and label, then fit the diagram to its new stage once the layout has settled.
+	function onMaximizeChange() {
+		const on = maximized();
+		const button = buttons.fullscreen;
+		if (button) {
+			const label = on ? labels.exitFullscreen : labels.fullscreen;
+			button.setAttribute('aria-label', label);
+			button.title = label;
+			button.setAttribute('aria-pressed', String(on));
+			button.dataset.mermaidAction = on ? 'exit-fullscreen' : 'fullscreen';
+			button.replaceChildren(makeIcon(ICONS[button.dataset.mermaidAction]));
+		}
+		requestAnimationFrame(() => {
+			if (on) { fit(); stage.focus({ preventScroll: true }); }
+			else reset();
+		});
+	}
+
+	function setOverlay(on) {
+		if (on === viewer.classList.contains('is-maximized')) return;
+		if (canPopover) {
+			if (on) { viewer.popover = 'manual'; viewer.showPopover(); }
+			else { viewer.hidePopover(); viewer.removeAttribute('popover'); }
+		}
+		viewer.classList.toggle('is-maximized', on);
+		document.documentElement.classList.toggle('mermaid-maximized', on);
+		onMaximizeChange();
+	}
+
+	let pending = 0;
+	function setMaximized(on) {
+		if (on === maximized()) return;
+		if (!on) {
+			if (document.fullscreenElement === viewer) document.exitFullscreen();
+			else setOverlay(false);
+			return;
+		}
+		if (!canFullscreen()) return setOverlay(true);
+		const request = ++pending;
+		viewer.requestFullscreen().catch(() => { if (request === pending) setOverlay(true); });
+		setTimeout(() => { if (request === pending && document.fullscreenElement !== viewer) setOverlay(true); }, FULLSCREEN_WAIT_MS);
+	}
+
+	let wasFullscreen = false;
+	document.addEventListener('fullscreenchange', () => {
+		// Only the viewer that entered or left full screen reacts.
+		const isFullscreen = document.fullscreenElement === viewer;
+		if (isFullscreen === wasFullscreen) return;
+		wasFullscreen = isFullscreen;
+		pending++; // a late answer to an earlier request no longer opens the overlay
+		if (isFullscreen && viewer.classList.contains('is-maximized')) {
+			viewer.classList.remove('is-maximized');
+			if (canPopover && viewer.matches(':popover-open')) { viewer.hidePopover(); viewer.removeAttribute('popover'); }
+			document.documentElement.classList.remove('mermaid-maximized');
+		}
+		onMaximizeChange();
+	});
 
 	toolbar.addEventListener('click', (event) => {
 		const button = event.target.closest('[data-mermaid-action]');
@@ -141,6 +219,8 @@ function setupViewer(viewer) {
 			case 'zoom-out': setZoom(zoom - ZOOM_STEP); break;
 			case 'fit': fit(); break;
 			case 'reset': reset(); break;
+			case 'fullscreen': setMaximized(true); break;
+			case 'exit-fullscreen': setMaximized(false); break;
 		}
 	});
 
@@ -178,6 +258,11 @@ function setupViewer(viewer) {
 		if (event.key === '-') { event.preventDefault(); setZoom(zoom - ZOOM_STEP); }
 		if (event.key === '0') { event.preventDefault(); reset(); }
 		if (event.key === 'f' || event.key === 'F') { event.preventDefault(); fit(); }
+	});
+
+	// The browser closes real full screen on Escape itself; the window overlay needs it done here.
+	document.addEventListener('keydown', (event) => {
+		if (event.key === 'Escape' && viewer.classList.contains('is-maximized')) setOverlay(false);
 	});
 
 	render();
