@@ -22,8 +22,14 @@ What the caller (or another user) may do right now in the current tenant: grants
 ## Used by
 
 - [`AccessScopes`](/classes/platform/webapi/security/accessscopes/)
+- [`AddCategoryHandler`](/classes/module-content/webapi-modules-content-usecases/categories-add/addcategoryhandler/)
+- [`AddPressHandlerHandle`](/classes/module-content/webapi-modules-content-unittests/usecases-presses/addpresshandlerhandle/)
+- [`AddPressHandler`](/classes/module-content/webapi-modules-content-usecases/presses-add/addpresshandler/)
 - [`BrandingEndpoints`](/classes/platform/webapi-modules-core-branding/root/brandingendpoints/)
 - [`ClientModulesEndpoints`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulesendpoints/)
+- [`ContentClockTicks`](/classes/module-content/webapi-modules-content-integrationtests/data/contentclockticks/)
+- [`CreatePostHandlerHandle`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/createposthandlerhandle/)
+- [`CutoverHandlers`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/cutoverhandlers/)
 - [`ForeignTenantTests`](/classes/platform/webapi-tests/tenancy/foreigntenanttests/)
 - [`GetLocalMembersHandler`](/classes/module-organization/webapi-modules-organization-usecases/local/getlocalmembershandler/)
 - [`IdentityEndpoints`](/classes/platform/webapi-modules-core-identity/root/identityendpoints/)
@@ -32,7 +38,16 @@ What the caller (or another user) may do right now in the current tenant: grants
 - [`MenusEndpoints`](/classes/platform/webapi-modules-core-menus/root/menusendpoints/)
 - [`MyWorkEndpoints`](/classes/platform/webapi-modules-core-mywork/root/myworkendpoints/)
 - [`PermissionAuthorizationHandler`](/classes/platform/webapi/security/permissionauthorizationhandler/)
+- [`PostAccess`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/)
+- [`PostActionsAndShifts`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postactionsandshifts/)
+- [`PostFilingHandlers`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postfilinghandlers/)
+- [`PostFilingStore`](/classes/module-content/webapi-modules-content-integrationtests/data/postfilingstore/)
+- [`PostFixture`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postfixture/)
+- [`PostKindHandlers`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postkindhandlers/)
 - [`SecurityHostExtensions`](/classes/platform/webapi/security/securityhostextensions/)
+- [`SharedContentHandlers`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/sharedcontenthandlers/)
+- [`ValidationAndEvents`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/)
+- [`WorkflowOwnsAssignment`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/workflowownsassignment/)
 
 ## Source code
 
@@ -89,7 +104,7 @@ public interface IAccessScopes
 **Purpose.** The caller's `sub`, or null when anonymous or outside a request.
 
 **Uses:** _none_  
-**Used by:** [`IdentityEndpoints.AddRoutes(IEndpointRouteBuilder)`](/classes/platform/webapi-modules-core-identity/root/identityendpoints/#m-addroutes-iendpointroutebuilder), [`MyWorkEndpoints.AddRoutes(IEndpointRouteBuilder)`](/classes/platform/webapi-modules-core-mywork/root/myworkendpoints/#m-addroutes-iendpointroutebuilder)
+**Used by:** [`ContentClockTicks.Clock(params string[])`](/classes/module-content/webapi-modules-content-integrationtests/data/contentclockticks/#m-clock-params-string), [`CutoverHandlers.TheClockHandsBackAReviewOnceTheReviewerHasBeenWithoutTheRightForTheGrace()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/cutoverhandlers/#m-theclockhandsbackareviewoncethereviewerhasbeenwithouttherightforthegrace), [`IdentityEndpoints.AddRoutes(IEndpointRouteBuilder)`](/classes/platform/webapi-modules-core-identity/root/identityendpoints/#m-addroutes-iendpointroutebuilder), [`MyWorkEndpoints.AddRoutes(IEndpointRouteBuilder)`](/classes/platform/webapi-modules-core-mywork/root/myworkendpoints/#m-addroutes-iendpointroutebuilder), [`PostAccess.Me`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/#m-me), [`PostFixture.PostFixture(string)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postfixture/#m-postfixture-string), [`PostFixture.SignIn(string)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postfixture/#m-signin-string), [`PostKindHandlers.TheClockPublishesUnderThePrefixKeptAtSchedulingWithoutAskingDynamicFields()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postkindhandlers/#m-theclockpublishesundertheprefixkeptatschedulingwithoutaskingdynamicfields)
 
 **Source:** [Security.cs, line 138](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Security/Security.cs#L138) · [class source](#source-code)
 
@@ -117,7 +132,7 @@ public interface IAccessScopes
 **Purpose.** The caller holds the permission for a resource with these scopes (e.g. its press and category).
 
 **Uses:** `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
-**Used by:** [`GetLocalMembersHandler.Handle(GetLocalMembersQuery, CancellationToken)`](/classes/module-organization/webapi-modules-organization-usecases/local/getlocalmembershandler/#m-handle-getlocalmembersquery-cancellationtoken), [`LiveTopicAuthorizer.AuthorizeAsync(TenantInfo, ClaimsPrincipal, string, CancellationToken)`](/classes/platform/webapi/live/livetopicauthorizer/#m-authorizeasync-tenantinfo-claimsprincipal-string-cancellationtoken), [`LocalQueryTests.MembersNeedOrgReadOnTheUnitOrAnAncestor()`](/classes/module-organization/webapi-modules-organization-unittests/usecases/localquerytests/#m-membersneedorgreadontheunitoranancestor)
+**Used by:** [`CreatePostHandlerHandle.CreatesADraftOwnedByTheCaller()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/createposthandlerhandle/#m-createsadraftownedbythecaller), [`GetLocalMembersHandler.Handle(GetLocalMembersQuery, CancellationToken)`](/classes/module-organization/webapi-modules-organization-usecases/local/getlocalmembershandler/#m-handle-getlocalmembersquery-cancellationtoken), [`LiveTopicAuthorizer.AuthorizeAsync(TenantInfo, ClaimsPrincipal, string, CancellationToken)`](/classes/platform/webapi/live/livetopicauthorizer/#m-authorizeasync-tenantinfo-claimsprincipal-string-cancellationtoken), [`LocalQueryTests.MembersNeedOrgReadOnTheUnitOrAnAncestor()`](/classes/module-organization/webapi-modules-organization-unittests/usecases/localquerytests/#m-membersneedorgreadontheunitoranancestor), [`PostAccess.HasAsync(string, IReadOnlyCollection<string>, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/#m-hasasync-string-ireadonlycollection-string-cancellationtoken), [`PostAccess.RequireAsync(string, IReadOnlyCollection<string>, string, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/#m-requireasync-string-ireadonlycollection-string-string-cancellationtoken), [`PostAccess.RequirePublisherAsync(Post, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/#m-requirepublisherasync-post-cancellationtoken), [`PostAccess.SeesAsync(IReadOnlyCollection<string>, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/#m-seesasync-ireadonlycollection-string-cancellationtoken), [`PostFixture.Allow(string)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postfixture/#m-allow-string)
 
 **Source:** [Security.cs, line 144](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Security/Security.cs#L144) · [class source](#source-code)
 
@@ -143,7 +158,7 @@ public interface IAccessScopes
 **Purpose.** The scopes the caller holds the permission in, for list filters. Contains [`AccessScope.Tenant`](/classes/platform/webapi-contracts/security/accessscope/#m-tenant) when it is tenant-wide; empty when not at all.
 
 **Uses:** `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
-**Used by:** _no references in the documented code_
+**Used by:** [`AddCategoryHandler.Handle(AddCategoryCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/categories-add/addcategoryhandler/#m-handle-addcategorycommand-cancellationtoken), [`AddPressHandler.Handle(AddPressCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/presses-add/addpresshandler/#m-handle-addpresscommand-cancellationtoken), [`AddPressHandlerHandle.ManageIn(params string[])`](/classes/module-content/webapi-modules-content-unittests/usecases-presses/addpresshandlerhandle/#m-managein-params-string), [`PostAccess.RequireTenantWideAsync(string, string, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/#m-requiretenantwideasync-string-string-cancellationtoken), [`PostAccess.WhereAsync(string[], CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/#m-whereasync-string-cancellationtoken), [`PostFilingHandlers.AUnitGrantListsThePostsOfThatUnitAndBelow()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postfilinghandlers/#m-aunitgrantliststhepostsofthatunitandbelow), [`PostFilingStore.TheListFilterOfAGrantRunsAsSql(string, string)`](/classes/module-content/webapi-modules-content-integrationtests/data/postfilingstore/#m-thelistfilterofagrantrunsassql-string-string), [`PostKindHandlers.ADuePostWhoseKindLostItsFieldStaysScheduled()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postkindhandlers/#m-aduepostwhosekindlostitsfieldstaysscheduled), [`SharedContentHandlers.PublishingAPipelineNeedsTheRightTenantWide()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/sharedcontenthandlers/#m-publishingapipelineneedstherighttenantwide), [`ValidationAndEvents.ThePipelineIsPublishedWithTodaysKeys()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-thepipelineispublishedwithtodayskeys)
 
 **Source:** [Security.cs, line 150](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Security/Security.cs#L150) · [class source](#source-code)
 
@@ -156,7 +171,7 @@ public interface IAccessScopes
 **Purpose.** Another user's right, e.g. the assignee of an article must be an Editor on an active shift.
 
 **Uses:** `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
-**Used by:** _no references in the documented code_
+**Used by:** [`CutoverHandlers.TheClockLeavesAReviewerWhoHoldsTheRight()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/cutoverhandlers/#m-theclockleavesareviewerwhoholdstheright), [`PostAccess.UserHasAsync(string, string, IReadOnlyCollection<string>, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/#m-userhasasync-string-string-ireadonlycollection-string-cancellationtoken), [`PostActionsAndShifts.ShiftAfterAssigningAsync(Post, params AccessGrant[])`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postactionsandshifts/#m-shiftafterassigningasync-post-params-accessgrant), [`WorkflowOwnsAssignment.MayReview(string)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/workflowownsassignment/#m-mayreview-string)
 
 **Source:** [Security.cs, line 156](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Security/Security.cs#L156) · [class source](#source-code)
 

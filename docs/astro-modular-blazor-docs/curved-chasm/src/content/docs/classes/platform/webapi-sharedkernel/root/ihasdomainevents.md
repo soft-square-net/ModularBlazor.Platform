@@ -22,7 +22,13 @@ An entity that collects domain events ([`AggregateRoot<TId>`](/classes/platform/
 ## Used by
 
 - [`AggregateRoot<TId>`](/classes/platform/webapi-sharedkernel/root/aggregateroot-tid/)
+- [`ContentItem`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/)
+- [`ContentWorkflow`](/classes/module-content/webapi-modules-content-unittests/core-contentaggregate/contentworkflow/)
+- [`FakeContentStore`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/)
+- [`PostSplitMigration`](/classes/module-content/webapi-modules-content-unittests/core-contentaggregate/postsplitmigration/)
+- [`PostWithContents`](/classes/module-content/webapi-modules-content-unittests/core-contentaggregate/postwithcontents/)
 - [`TenantDbContext`](/classes/platform/webapi-data/root/tenantdbcontext/)
+- [`WorkItemStages`](/classes/module-content/webapi-modules-content-unittests/core-contentaggregate/workitemstages/)
 
 ## Source code
 
@@ -59,7 +65,7 @@ public interface IHasDomainEvents
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`TenantDbContext.DispatchDomainEventsAsync(CancellationToken)`](/classes/platform/webapi-data/root/tenantdbcontext/#m-dispatchdomaineventsasync-cancellationtoken), [`TenantDbContext.HasPendingDomainEvents()`](/classes/platform/webapi-data/root/tenantdbcontext/#m-haspendingdomainevents)
+**Used by:** [`PostSplitMigration.ADraftsChildrenBecomeContentsInTheStartStage()`](/classes/module-content/webapi-modules-content-unittests/core-contentaggregate/postsplitmigration/#m-adraftschildrenbecomecontentsinthestartstage), [`TenantDbContext.DispatchDomainEventsAsync(CancellationToken)`](/classes/platform/webapi-data/root/tenantdbcontext/#m-dispatchdomaineventsasync-cancellationtoken), [`TenantDbContext.HasPendingDomainEvents()`](/classes/platform/webapi-data/root/tenantdbcontext/#m-haspendingdomainevents)
 
 **Source:** [DomainEvents.cs, line 13](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.SharedKernel/DomainEvents.cs#L13) · [class source](#source-code)
 
@@ -74,7 +80,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** Returns the pending events and forgets them. A method, so EF Core never tries to map it.
 
 **Uses:** [`IDomainEvent`](/classes/platform/webapi-sharedkernel/root/idomainevent/)  
-**Used by:** [`TenantDbContext.DispatchDomainEventsAsync(CancellationToken)`](/classes/platform/webapi-data/root/tenantdbcontext/#m-dispatchdomaineventsasync-cancellationtoken)
+**Used by:** [`ContentItem.TakeEvents()`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-takeevents), [`ContentWorkflow.Events(ContentItem)`](/classes/module-content/webapi-modules-content-unittests/core-contentaggregate/contentworkflow/#m-events-contentitem), [`FakeContentStore.SaveChangesAsync(CancellationToken)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-savechangesasync-cancellationtoken), [`PostWithContents.AttachingAndDetachingRaiseFeedEvents()`](/classes/module-content/webapi-modules-content-unittests/core-contentaggregate/postwithcontents/#m-attachinganddetachingraisefeedevents), [`TenantDbContext.DispatchDomainEventsAsync(CancellationToken)`](/classes/platform/webapi-data/root/tenantdbcontext/#m-dispatchdomaineventsasync-cancellationtoken), [`WorkItemStages.WorkItems(ContentItem)`](/classes/module-content/webapi-modules-content-unittests/core-contentaggregate/workitemstages/#m-workitems-contentitem)
 
 **Source:** [DomainEvents.cs, line 16](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.SharedKernel/DomainEvents.cs#L16) · [class source](#source-code)
 

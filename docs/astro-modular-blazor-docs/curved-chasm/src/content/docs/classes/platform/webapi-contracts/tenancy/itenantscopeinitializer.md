@@ -23,6 +23,8 @@ Sets the tenant of a scope that is not a request (a message, a job). Used by [`T
 
 - [`ConnectorFlows.ScopeTenant`](/classes/module-organization/webapi-modules-organization-integrationtests/root/connectorflows-scopetenant/)
 - [`ConnectorFlows`](/classes/module-organization/webapi-modules-organization-integrationtests/root/connectorflows/)
+- [`ContentClockTicks.ScopeTenant`](/classes/module-content/webapi-modules-content-integrationtests/data/contentclockticks-scopetenant/)
+- [`ContentClockTicks`](/classes/module-content/webapi-modules-content-integrationtests/data/contentclockticks/)
 - [`LiveScopeSourceTests`](/classes/platform/webapi-tests/live/livescopesourcetests/)
 - [`LiveTestHost`](/classes/platform/webapi-tests/live/livetesthost/)
 - [`LiveTopicAuthorizer`](/classes/platform/webapi/live/livetopicauthorizer/)

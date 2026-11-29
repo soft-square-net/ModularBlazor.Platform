@@ -23,7 +23,9 @@ _No other code units._
 ## Used by
 
 - [`BrandingModule`](/classes/platform/webapi-modules-core-branding/root/brandingmodule/)
+- [`ContentPermissions`](/classes/module-content/webapi-modules-content-usecases/root/contentpermissions/)
 - [`DevGrantSeeder`](/classes/platform/webapi/security/devgrantseeder/)
+- [`LivePostPublisherTests`](/classes/module-content/webapi-modules-content-unittests/live/livepostpublishertests/)
 - [`MenusModule`](/classes/platform/webapi-modules-core-menus/root/menusmodule/)
 - [`ModuleManifest`](/classes/platform/webapi-contracts/root/modulemanifest/)
 - [`ModulePermissionSet`](/classes/platform/webapi-contracts/security/modulepermissionset/)
@@ -63,7 +65,7 @@ public sealed record PermissionDefinition(string Name, string? Description = nul
 **Purpose.** A permission a module declares in its manifest (shown in the permission catalog for role admin).
 
 **Uses:** _none_  
-**Used by:** [`BrandingModule.Manifest`](/classes/platform/webapi-modules-core-branding/root/brandingmodule/#m-manifest), [`MenusModule.Manifest`](/classes/platform/webapi-modules-core-menus/root/menusmodule/#m-manifest), [`OrganizationPermissions.All`](/classes/module-organization/webapi-modules-organization-usecases/root/organizationpermissions/#m-all), [`PlatformPermissions.All`](/classes/platform/webapi-contracts/security/platformpermissions/#m-all)
+**Used by:** [`BrandingModule.Manifest`](/classes/platform/webapi-modules-core-branding/root/brandingmodule/#m-manifest), [`ContentPermissions.All`](/classes/module-content/webapi-modules-content-usecases/root/contentpermissions/#m-all), [`MenusModule.Manifest`](/classes/platform/webapi-modules-core-menus/root/menusmodule/#m-manifest), [`OrganizationPermissions.All`](/classes/module-organization/webapi-modules-organization-usecases/root/organizationpermissions/#m-all), [`PlatformPermissions.All`](/classes/platform/webapi-contracts/security/platformpermissions/#m-all)
 
 **Source:** [Security.cs, line 48](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Security/Security.cs#L48) · [class source](#source-code)
 
@@ -91,7 +93,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`DevGrantSeeder.EnsureAsync(string, string, string, List<DevGrant>, IPermissionCatalog, IGrantStore, CancellationToken)`](/classes/platform/webapi/security/devgrantseeder/#m-ensureasync-string-string-string-list-devgrant-ipermissioncatalog-igrantstore-cancellationtoken), [`ModuleRuntime.Inspect(string)`](/classes/platform/webapi/modularity/moduleruntime/#m-inspect-string), [`ModuleRuntime.Load(ModuleRecord)`](/classes/platform/webapi/modularity/moduleruntime/#m-load-modulerecord), [`PlatformPermissions.IsPlatform(string)`](/classes/platform/webapi-contracts/security/platformpermissions/#m-isplatform-string), [`PlatformRolePermissions.PlatformRolePermissions(IConfiguration)`](/classes/platform/webapi/security/platformrolepermissions/#m-platformrolepermissions-iconfiguration)
+**Used by:** [`DevGrantSeeder.EnsureAsync(string, string, string, List<DevGrant>, IPermissionCatalog, IGrantStore, CancellationToken)`](/classes/platform/webapi/security/devgrantseeder/#m-ensureasync-string-string-string-list-devgrant-ipermissioncatalog-igrantstore-cancellationtoken), [`LivePostPublisherTests.TheManifestDeclaresThePostTopicOnce()`](/classes/module-content/webapi-modules-content-unittests/live/livepostpublishertests/#m-themanifestdeclarestheposttopiconce), [`ModuleRuntime.Inspect(string)`](/classes/platform/webapi/modularity/moduleruntime/#m-inspect-string), [`ModuleRuntime.Load(ModuleRecord)`](/classes/platform/webapi/modularity/moduleruntime/#m-load-modulerecord), [`PlatformPermissions.IsPlatform(string)`](/classes/platform/webapi-contracts/security/platformpermissions/#m-isplatform-string), [`PlatformRolePermissions.PlatformRolePermissions(IConfiguration)`](/classes/platform/webapi/security/platformrolepermissions/#m-platformrolepermissions-iconfiguration)
 
 **Source:** [Security.cs, line 48](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Security/Security.cs#L48) · [class source](#source-code)
 

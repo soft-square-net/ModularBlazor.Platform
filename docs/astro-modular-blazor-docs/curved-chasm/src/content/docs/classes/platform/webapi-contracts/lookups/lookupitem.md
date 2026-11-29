@@ -22,6 +22,7 @@ This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it 
 
 ## Used by
 
+- [`ContentLookupsRegister.Builder<T>`](/classes/module-content/webapi-modules-content-unittests/web/contentlookupsregister-builder-t/)
 - [`ILookupClient`](/classes/platform/webapi-contracts/lookups/ilookupclient/)
 - [`ILookupDefinitionBuilder<T>`](/classes/platform/webapi-contracts/lookups/ilookupdefinitionbuilder-t/)
 - [`ILookupDefinition`](/classes/platform/webapi/lookups/ilookupdefinition/)

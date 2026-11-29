@@ -28,7 +28,15 @@ Handles one event type; register it in the module's `ConfigureServices`: `servic
 
 ## Used by
 
+- [`ContentDatabase`](/classes/module-content/webapi-modules-content-integrationtests/data/contentdatabase/)
 - [`DomainEventDispatcher`](/classes/platform/webapi-data/root/domaineventdispatcher/)
+- [`FeedEventsToOutbox`](/classes/module-content/webapi-modules-content-usecases/events/feedeventstooutbox/)
+- [`FeedWriter`](/classes/module-content/webapi-modules-content-usecases/contents/feedwriter/)
+- [`LiveVersionToOutbox`](/classes/module-content/webapi-modules-content-usecases/events/liveversiontooutbox/)
+- [`RecomposePostsOnContentChange`](/classes/module-content/webapi-modules-content-usecases/contents/recomposepostsoncontentchange/)
+- [`ServiceConfigs`](/classes/module-content/webapi-modules-content-web/configurations/serviceconfigs/)
+- [`WorkItemRemovalsToOutbox`](/classes/module-content/webapi-modules-content-usecases/events/workitemremovalstooutbox/)
+- [`WorkItemsToOutbox`](/classes/module-content/webapi-modules-content-usecases/events/workitemstooutbox/)
 
 ## Source code
 

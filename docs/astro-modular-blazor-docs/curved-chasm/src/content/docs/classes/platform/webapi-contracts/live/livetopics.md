@@ -35,6 +35,7 @@ Topic names. A topic is scoped to the caller's tenant by the hub; it never names
 - [`MyWorkLive`](/classes/platform/webapi-modules-core-mywork/root/myworklive/)
 - [`MyWorkTests`](/classes/platform/webapi-integrationtests/root/myworktests/)
 - [`OrganizationModule`](/classes/module-organization/webapi-modules-organization-web/root/organizationmodule/)
+- [`PostLive`](/classes/module-content/webapi-modules-content-usecases/live/postlive/)
 - [`UnitLiveScopes`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/unitlivescopes/)
 
 ## Source code
@@ -91,7 +92,7 @@ public static class LiveTopics
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`LiveHubTests.Topic_names()`](/classes/platform/webapi-tests/live/livehubtests/#m-topic-names)
+**Used by:** [`LiveHubTests.Topic_names()`](/classes/platform/webapi-tests/live/livehubtests/#m-topic-names), [`PostLive.TopicOf(int)`](/classes/module-content/webapi-modules-content-usecases/live/postlive/#m-topicof-int)
 
 **Source:** [Live.cs, line 85](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Live/Live.cs#L85) · [class source](#source-code)
 

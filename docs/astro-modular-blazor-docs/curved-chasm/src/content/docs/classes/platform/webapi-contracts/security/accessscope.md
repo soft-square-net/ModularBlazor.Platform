@@ -23,14 +23,25 @@ _No other code units._
 
 - [`AccessGrant`](/classes/platform/webapi-contracts/security/accessgrant/)
 - [`AccessScopes`](/classes/platform/webapi/security/accessscopes/)
+- [`AddCategoryHandler`](/classes/module-content/webapi-modules-content-usecases/categories-add/addcategoryhandler/)
+- [`AddPressHandlerHandle`](/classes/module-content/webapi-modules-content-unittests/usecases-presses/addpresshandlerhandle/)
+- [`AddPressHandler`](/classes/module-content/webapi-modules-content-usecases/presses-add/addpresshandler/)
+- [`ChangePostCategoriesHandler`](/classes/module-content/webapi-modules-content-usecases/posts-filing/changepostcategorieshandler/)
+- [`CreateContentHandler`](/classes/module-content/webapi-modules-content-usecases/contents/createcontenthandler/)
+- [`CreatePostHandler`](/classes/module-content/webapi-modules-content-usecases/posts-create/createposthandler/)
 - [`DecisionAccess`](/classes/platform/webapi-contracts/decisions/decisionaccess/)
 - [`DevGrant`](/classes/platform/webapi/security/devgrant/)
 - [`ForeignTenantTests`](/classes/platform/webapi-tests/tenancy/foreigntenanttests/)
 - [`InMemoryGrantRepository`](/classes/platform/webapi/security/inmemorygrantrepository/)
 - [`LiveTopicAuthorizer`](/classes/platform/webapi/live/livetopicauthorizer/)
 - [`MyWorkTests`](/classes/platform/webapi-integrationtests/root/myworktests/)
+- [`PostAccess`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/)
+- [`PostDetails`](/classes/module-content/webapi-modules-content-usecases/posts/postdetails/)
+- [`PostKindHandlers`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postkindhandlers/)
+- [`SharedContentHandlers`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/sharedcontenthandlers/)
 - [`TenantSeedReconcilerTests`](/classes/platform/webapi-tests/tenancy/tenantseedreconcilertests/)
 - [`TenantSeedReconciler`](/classes/platform/webapi/tenancy-seeds/tenantseedreconciler/)
+- [`ValidationAndEvents`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/)
 
 ## Source code
 
@@ -72,7 +83,7 @@ public static class AccessScope
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`ChangePostCategoriesHandler.Handle(ChangePostCategoriesCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts-filing/changepostcategorieshandler/#m-handle-changepostcategoriescommand-cancellationtoken), [`CreateContentHandler.Handle(CreateContentCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/createcontenthandler/#m-handle-createcontentcommand-cancellationtoken), [`CreatePostHandler.Handle(CreatePostCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts-create/createposthandler/#m-handle-createpostcommand-cancellationtoken), [`PostAccess.RequirePublisherAsync(Post, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/#m-requirepublisherasync-post-cancellationtoken), [`PostDetails.ActionsAsync(Post, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts/postdetails/#m-actionsasync-post-cancellationtoken)
 
 **Source:** [Security.cs, line 90](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Security/Security.cs#L90) · [class source](#source-code)
 
@@ -98,7 +109,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`AddPressHandlerHandle.ForbidsAManagerWithoutTheWholeTenant()`](/classes/module-content/webapi-modules-content-unittests/usecases-presses/addpresshandlerhandle/#m-forbidsamanagerwithoutthewholetenant), [`ChangePostCategoriesHandler.Handle(ChangePostCategoriesCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts-filing/changepostcategorieshandler/#m-handle-changepostcategoriescommand-cancellationtoken), [`CreateContentHandler.Handle(CreateContentCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/createcontenthandler/#m-handle-createcontentcommand-cancellationtoken), [`CreatePostHandler.Handle(CreatePostCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts-create/createposthandler/#m-handle-createpostcommand-cancellationtoken), [`PostDetails.ActionsAsync(Post, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts/postdetails/#m-actionsasync-post-cancellationtoken)
 
 **Source:** [Security.cs, line 88](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Security/Security.cs#L88) · [class source](#source-code)
 
@@ -113,7 +124,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`AccessGrant.Covers(IReadOnlyCollection<string>)`](/classes/platform/webapi-contracts/security/accessgrant/#m-covers-ireadonlycollection-string), [`AccessScopes.ScopesAsync(string, CancellationToken)`](/classes/platform/webapi/security/accessscopes/#m-scopesasync-string-cancellationtoken), [`DevGrant.Scope`](/classes/platform/webapi/security/devgrant/#m-scope), [`ForeignTenantTests.InitializeAsync()`](/classes/platform/webapi-tests/tenancy/foreigntenanttests/#m-initializeasync), [`InMemoryGrantRepository.InMemoryGrantRepository(IConfiguration)`](/classes/platform/webapi/security/inmemorygrantrepository/#m-inmemorygrantrepository-iconfiguration), [`MyWorkTests.A_decision_for_a_shift_role_is_its_holders_while_their_shift_in_the_unit_runs()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-a-decision-for-a-shift-role-is-its-holders-while-their-shift-in-the-unit-runs), [`MyWorkTests.Shift_items_are_the_callers_only_while_their_own_grant_of_the_shift_is_active()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-shift-items-are-the-callers-only-while-their-own-grant-of-the-shift-is-active), [`TenantSeedReconciler.GrantAdminsAsync(IServiceProvider, TenantSeed, CancellationToken)`](/classes/platform/webapi/tenancy-seeds/tenantseedreconciler/#m-grantadminsasync-iserviceprovider-tenantseed-cancellationtoken), [`TenantSeedReconcilerTests.A_seed_creates_the_tenant_grants_its_admins_and_reports_provisioned()`](/classes/platform/webapi-tests/tenancy/tenantseedreconcilertests/#m-a-seed-creates-the-tenant-grants-its-admins-and-reports-provisioned)
+**Used by:** [`AccessGrant.Covers(IReadOnlyCollection<string>)`](/classes/platform/webapi-contracts/security/accessgrant/#m-covers-ireadonlycollection-string), [`AccessScopes.ScopesAsync(string, CancellationToken)`](/classes/platform/webapi/security/accessscopes/#m-scopesasync-string-cancellationtoken), [`AddCategoryHandler.Handle(AddCategoryCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/categories-add/addcategoryhandler/#m-handle-addcategorycommand-cancellationtoken), [`AddPressHandler.Handle(AddPressCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/presses-add/addpresshandler/#m-handle-addpresscommand-cancellationtoken), [`AddPressHandlerHandle.AddsThePress()`](/classes/module-content/webapi-modules-content-unittests/usecases-presses/addpresshandlerhandle/#m-addsthepress), [`AddPressHandlerHandle.ConflictsWhenThePressExists()`](/classes/module-content/webapi-modules-content-unittests/usecases-presses/addpresshandlerhandle/#m-conflictswhenthepressexists), [`DevGrant.Scope`](/classes/platform/webapi/security/devgrant/#m-scope), [`ForeignTenantTests.InitializeAsync()`](/classes/platform/webapi-tests/tenancy/foreigntenanttests/#m-initializeasync), [`InMemoryGrantRepository.InMemoryGrantRepository(IConfiguration)`](/classes/platform/webapi/security/inmemorygrantrepository/#m-inmemorygrantrepository-iconfiguration), [`MyWorkTests.A_decision_for_a_shift_role_is_its_holders_while_their_shift_in_the_unit_runs()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-a-decision-for-a-shift-role-is-its-holders-while-their-shift-in-the-unit-runs), [`MyWorkTests.Shift_items_are_the_callers_only_while_their_own_grant_of_the_shift_is_active()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-shift-items-are-the-callers-only-while-their-own-grant-of-the-shift-is-active), [`PostAccess.RequireTenantWideAsync(string, string, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/#m-requiretenantwideasync-string-string-cancellationtoken), [`PostAccess.WhereAsync(string[], CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/#m-whereasync-string-cancellationtoken), [`PostKindHandlers.ADuePostWhoseKindLostItsFieldStaysScheduled()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postkindhandlers/#m-aduepostwhosekindlostitsfieldstaysscheduled), [`SharedContentHandlers.PublishingAPipelineNeedsTheRightTenantWide()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/sharedcontenthandlers/#m-publishingapipelineneedstherighttenantwide), [`TenantSeedReconciler.GrantAdminsAsync(IServiceProvider, TenantSeed, CancellationToken)`](/classes/platform/webapi/tenancy-seeds/tenantseedreconciler/#m-grantadminsasync-iserviceprovider-tenantseed-cancellationtoken), [`TenantSeedReconcilerTests.A_seed_creates_the_tenant_grants_its_admins_and_reports_provisioned()`](/classes/platform/webapi-tests/tenancy/tenantseedreconcilertests/#m-a-seed-creates-the-tenant-grants-its-admins-and-reports-provisioned), [`ValidationAndEvents.ThePipelineIsPublishedWithTodaysKeys()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-thepipelineispublishedwithtodayskeys)
 
 **Source:** [Security.cs, line 86](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Security/Security.cs#L86) · [class source](#source-code)
 

@@ -23,10 +23,20 @@ Reads and writes aggregates. Add/Update/Delete save immediately (Ardalis Reposit
 
 ## Used by
 
+- [`AddCategoryHandler`](/classes/module-content/webapi-modules-content-usecases/categories-add/addcategoryhandler/)
+- [`AddPressHandlerHandle`](/classes/module-content/webapi-modules-content-unittests/usecases-presses/addpresshandlerhandle/)
+- [`AddPressHandler`](/classes/module-content/webapi-modules-content-usecases/presses-add/addpresshandler/)
+- [`CreateContentHandler`](/classes/module-content/webapi-modules-content-usecases/contents/createcontenthandler/)
+- [`CreatePostHandler`](/classes/module-content/webapi-modules-content-usecases/posts-create/createposthandler/)
+- [`DuePublishing`](/classes/module-content/webapi-modules-content-usecases/clock/duepublishing/)
 - [`EfRepository<T>`](/classes/platform/webapi-data/root/efrepository-t/)
 - [`EfRepository<TContext, T>`](/classes/platform/webapi-data/root/efrepository-tcontext-t/)
 - [`InfrastructureServiceExtensions`](/classes/module-organization/webapi-modules-organization-infrastructure/root/infrastructureserviceextensions/)
 - [`OrganizationDatabase`](/classes/module-organization/webapi-modules-organization-integrationtests/data/organizationdatabase/)
+- [`PostChanges`](/classes/module-content/webapi-modules-content-usecases/posts/postchanges/)
+- [`PostFixture`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postfixture/)
+- [`PublishDuePostsHandler`](/classes/module-content/webapi-modules-content-usecases/posts-publishdue/publishduepostshandler/)
+- [`ReviewHandover`](/classes/module-content/webapi-modules-content-usecases/clock/reviewhandover/)
 - [`TenantDbServiceCollectionExtensions`](/classes/platform/webapi-data/root/tenantdbservicecollectionextensions/)
 
 ## Source code

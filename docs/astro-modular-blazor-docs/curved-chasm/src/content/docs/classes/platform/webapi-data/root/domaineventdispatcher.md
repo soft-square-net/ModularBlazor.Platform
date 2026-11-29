@@ -26,7 +26,9 @@ Unload-safe: nothing is cached here or in any static. A cache keyed by event typ
 
 ## Used by
 
+- [`ContentDatabase`](/classes/module-content/webapi-modules-content-integrationtests/data/contentdatabase/)
 - [`InfrastructureServiceExtensions`](/classes/module-organization/webapi-modules-organization-infrastructure/root/infrastructureserviceextensions/)
+- [`MigrationHarness`](/classes/module-content/webapi-modules-content-migrationtests/root/migrationharness/)
 - [`TenantDbContext`](/classes/platform/webapi-data/root/tenantdbcontext/)
 - [`TenantDbServiceCollectionExtensions`](/classes/platform/webapi-data/root/tenantdbservicecollectionextensions/)
 

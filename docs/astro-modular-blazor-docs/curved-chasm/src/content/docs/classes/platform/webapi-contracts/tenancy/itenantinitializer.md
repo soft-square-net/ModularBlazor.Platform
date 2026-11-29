@@ -22,6 +22,9 @@ Runs once for each active tenant after the module is loaded on a replica, and ag
 
 ## Used by
 
+- [`ContentBackfill`](/classes/module-content/webapi-modules-content-infrastructure/data/contentbackfill/)
+- [`ContentClockTenants`](/classes/module-content/webapi-modules-content-infrastructure/clock/contentclocktenants/)
+- [`InfrastructureServiceExtensions`](/classes/module-content/webapi-modules-content-infrastructure/root/infrastructureserviceextensions/)
 - [`InfrastructureServiceExtensions`](/classes/module-organization/webapi-modules-organization-infrastructure/root/infrastructureserviceextensions/)
 - [`ModuleTenantInitializer`](/classes/platform/webapi/tenancy/moduletenantinitializer/)
 - [`ReplicaInitializer`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/replicainitializer/)

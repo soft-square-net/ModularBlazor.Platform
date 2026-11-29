@@ -35,12 +35,14 @@ Everything that differs between engines: connection strings, EF Core registratio
 - [`DatabaseProviderAdapter.Held`](/classes/platform/webapi-data/root/databaseprovideradapter-held/)
 - [`DatabaseServer`](/classes/platform/webapi-data/root/databaseserver/)
 - [`InfrastructureServiceExtensions`](/classes/module-organization/webapi-modules-organization-infrastructure/root/infrastructureserviceextensions/)
+- [`MigrationHarness`](/classes/module-content/webapi-modules-content-migrationtests/root/migrationharness/)
 - [`ModuleIsolation`](/classes/platform/webapi-data/root/moduleisolation/)
 - [`MySqlAdapter`](/classes/platform/webapi-data/root/mysqladapter/)
 - [`OracleAdapter`](/classes/platform/webapi-data/root/oracleadapter/)
 - [`PostgreSqlAdapter`](/classes/platform/webapi-data/root/postgresqladapter/)
 - [`ProviderMigrationsAssembly`](/classes/platform/webapi-data/root/providermigrationsassembly/)
 - [`SqlServerAdapter`](/classes/platform/webapi-data/root/sqlserveradapter/)
+- [`TenantDatabaseClockLock`](/classes/module-content/webapi-modules-content-infrastructure/clock/tenantdatabaseclocklock/)
 - [`TenantDatabases`](/classes/platform/webapi-data/root/tenantdatabases/)
 - [`TenantDbContext`](/classes/platform/webapi-data/root/tenantdbcontext/)
 - [`TenantDbDesignTime`](/classes/platform/webapi-data/root/tenantdbdesigntime/)
@@ -388,7 +390,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`DatabaseProviderAdapter.All`](/classes/platform/webapi-data/root/databaseprovideradapter/#m-all), [`DatabaseProviderAdapter`](/classes/platform/webapi-data/root/databaseprovideradapter/), [`DatabaseProvider`](/classes/platform/webapi-data/root/databaseprovider/)  
-**Used by:** [`DatabaseServer.Adapter`](/classes/platform/webapi-data/root/databaseserver/#m-adapter), [`TenantDbDesignTime.Builder<TContext>(DatabaseProvider)`](/classes/platform/webapi-data/root/tenantdbdesigntime/#m-builder-tcontext-databaseprovider), [`TenantEfServices.For(DatabaseProvider)`](/classes/platform/webapi-data/root/tenantefservices/#m-for-databaseprovider)
+**Used by:** [`DatabaseServer.Adapter`](/classes/platform/webapi-data/root/databaseserver/#m-adapter), [`MigrationHarness.Context(string)`](/classes/module-content/webapi-modules-content-migrationtests/root/migrationharness/#m-context-string), [`MigrationHarness.CutoverAsync(string)`](/classes/module-content/webapi-modules-content-migrationtests/root/migrationharness/#m-cutoverasync-string), [`TenantDbDesignTime.Builder<TContext>(DatabaseProvider)`](/classes/platform/webapi-data/root/tenantdbdesigntime/#m-builder-tcontext-databaseprovider), [`TenantEfServices.For(DatabaseProvider)`](/classes/platform/webapi-data/root/tenantefservices/#m-for-databaseprovider)
 
 **Source:** [DatabaseProviders.cs, line 36](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Data/DatabaseProviders.cs#L36) · [class source](#source-code)
 
@@ -427,7 +429,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** Where a tenant's migration lock is taken: the tenant's own database, unless the engine needs the server account.
 
 **Uses:** _none_  
-**Used by:** [`TenantDatabases.LockAsync(TenantInfo, string, CancellationToken)`](/classes/platform/webapi-data/root/tenantdatabases/#m-lockasync-tenantinfo-string-cancellationtoken)
+**Used by:** [`MigrationHarness.CutoverAsync(string)`](/classes/module-content/webapi-modules-content-migrationtests/root/migrationharness/#m-cutoverasync-string), [`TenantDatabaseClockLock.TryAcquireAsync(TenantInfo, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/clock/tenantdatabaseclocklock/#m-tryacquireasync-tenantinfo-cancellationtoken), [`TenantDatabases.LockAsync(TenantInfo, string, CancellationToken)`](/classes/platform/webapi-data/root/tenantdatabases/#m-lockasync-tenantinfo-string-cancellationtoken)
 
 **Source:** [DatabaseProviders.cs, line 65](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Data/DatabaseProviders.cs#L65) · [class source](#source-code)
 
@@ -505,7 +507,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** The same lock as [`DatabaseProviderAdapter.LockAsync(string, string, CancellationToken)`](/classes/platform/webapi-data/root/databaseprovideradapter/#m-lockasync-string-string-cancellationtoken), without waiting: null when another session holds it. Used for leader election (one replica runs a job, the others skip the cycle).
 
 **Uses:** [`DatabaseProviderAdapter.CreateConnection(string)`](/classes/platform/webapi-data/root/databaseprovideradapter/#m-createconnection-string), [`DatabaseProviderAdapter.Held.Held(DatabaseProviderAdapter, DbConnection, string)`](/classes/platform/webapi-data/root/databaseprovideradapter-held/#m-held-databaseprovideradapter-dbconnection-string), [`DatabaseProviderAdapter.Held`](/classes/platform/webapi-data/root/databaseprovideradapter-held/), [`DatabaseProviderAdapter.TryAcquireAsync(DbConnection, string, CancellationToken)`](/classes/platform/webapi-data/root/databaseprovideradapter/#m-tryacquireasync-dbconnection-string-cancellationtoken), `System.Data.Common.DbConnection`, `System.IAsyncDisposable`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
-**Used by:** [`DatabaseLeaderLock.TryAcquireAsync(string, TimeSpan, CancellationToken)`](/classes/platform/webapi/tenancy-seeds/databaseleaderlock/#m-tryacquireasync-string-timespan-cancellationtoken)
+**Used by:** [`DatabaseLeaderLock.TryAcquireAsync(string, TimeSpan, CancellationToken)`](/classes/platform/webapi/tenancy-seeds/databaseleaderlock/#m-tryacquireasync-string-timespan-cancellationtoken), [`MigrationHarness.CutoverAsync(string)`](/classes/module-content/webapi-modules-content-migrationtests/root/migrationharness/#m-cutoverasync-string), [`TenantDatabaseClockLock.TryAcquireAsync(TenantInfo, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/clock/tenantdatabaseclocklock/#m-tryacquireasync-tenantinfo-cancellationtoken)
 
 **Source:** [DatabaseProviders.cs, lines 88–103](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Data/DatabaseProviders.cs#L88-L103) · [class source](#source-code)
 
@@ -518,7 +520,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** Configures the context for this engine (connection plus whatever the engine needs per connection).
 
 **Uses:** `Microsoft.EntityFrameworkCore.DbContextOptionsBuilder`  
-**Used by:** [`InfrastructureServiceExtensions.AddCentralStore(IServiceCollection, string, string)`](/classes/module-organization/webapi-modules-organization-infrastructure/root/infrastructureserviceextensions/#m-addcentralstore-iservicecollection-string-string), [`TenantDbDesignTime.Builder<TContext>(DatabaseProvider)`](/classes/platform/webapi-data/root/tenantdbdesigntime/#m-builder-tcontext-databaseprovider), [`TenantDbServiceCollectionExtensions.AddTenantDbContext<TContext>(IServiceCollection)`](/classes/platform/webapi-data/root/tenantdbservicecollectionextensions/#m-addtenantdbcontext-tcontext-iservicecollection), [`TenantStoreDbContext.Configure(DbContextOptionsBuilder, DatabaseServer)`](/classes/platform/webapi-data/root/tenantstoredbcontext/#m-configure-dbcontextoptionsbuilder-databaseserver)
+**Used by:** [`InfrastructureServiceExtensions.AddCentralStore(IServiceCollection, string, string)`](/classes/module-organization/webapi-modules-organization-infrastructure/root/infrastructureserviceextensions/#m-addcentralstore-iservicecollection-string-string), [`MigrationHarness.Context(string)`](/classes/module-content/webapi-modules-content-migrationtests/root/migrationharness/#m-context-string), [`TenantDbDesignTime.Builder<TContext>(DatabaseProvider)`](/classes/platform/webapi-data/root/tenantdbdesigntime/#m-builder-tcontext-databaseprovider), [`TenantDbServiceCollectionExtensions.AddTenantDbContext<TContext>(IServiceCollection)`](/classes/platform/webapi-data/root/tenantdbservicecollectionextensions/#m-addtenantdbcontext-tcontext-iservicecollection), [`TenantStoreDbContext.Configure(DbContextOptionsBuilder, DatabaseServer)`](/classes/platform/webapi-data/root/tenantstoredbcontext/#m-configure-dbcontextoptionsbuilder-databaseserver)
 
 **Source:** [DatabaseProviders.cs, line 54](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Data/DatabaseProviders.cs#L54) · [class source](#source-code)
 

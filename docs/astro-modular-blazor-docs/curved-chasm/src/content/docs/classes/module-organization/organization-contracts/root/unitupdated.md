@@ -23,6 +23,7 @@ Data of [`OrgEvents.UnitUpdated`](/classes/module-organization/organization-cont
 ## Used by
 
 - [`FeedEvents`](/classes/module-organization/webapi-modules-organization-usecases/root/feedevents/)
+- [`OrgUnitEventsHandler`](/classes/module-content/webapi-modules-content-usecases/units/orguniteventshandler/)
 - [`ReplicaSync`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/replicasync/)
 
 ## Source code
@@ -69,7 +70,7 @@ public sealed record UnitUpdated(OrgUnitSnapshot Unit);
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`OrgUnitSnapshot`](/classes/module-organization/organization-contracts/root/orgunitsnapshot/)  
-**Used by:** [`ReplicaSync.Apply(ReplicaSet, FeedEntryDto, Changes, bool)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/replicasync/#m-apply-replicaset-feedentrydto-changes-bool)
+**Used by:** [`OrgUnitEventsHandler.HandleAsync(IntegrationEnvelope, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/units/orguniteventshandler/#m-handleasync-integrationenvelope-cancellationtoken), [`ReplicaSync.Apply(ReplicaSet, FeedEntryDto, Changes, bool)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/replicasync/#m-apply-replicaset-feedentrydto-changes-bool)
 
 **Source:** [OrgEvents.cs, line 52](https://github.com/soft-square-net/ModularBlazor.Module.Organization/blob/main/src/Organization.Contracts/OrgEvents.cs#L52) · [class source](#source-code)
 

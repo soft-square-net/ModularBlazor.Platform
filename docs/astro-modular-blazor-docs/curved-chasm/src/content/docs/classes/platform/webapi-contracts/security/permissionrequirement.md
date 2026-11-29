@@ -26,6 +26,7 @@ Satisfied when the caller holds at least one of the permissions in the current t
 - [`ModuleAuthorization`](/classes/platform/webapi/modularity/moduleauthorization/)
 - [`PermissionAuthorizationHandler`](/classes/platform/webapi/security/permissionauthorizationhandler/)
 - [`PermissionEndpointExtensions`](/classes/platform/webapi-contracts/security/permissionendpointextensions/)
+- [`WorkflowOwnsAssignment`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/workflowownsassignment/)
 
 ## Source code
 
@@ -77,7 +78,7 @@ public sealed class PermissionRequirement(IReadOnlyList<string> anyOf) : IAuthor
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`ModuleAuthorization.Validate(string, IReadOnlySet<string>, IEnumerable<Endpoint>, AssemblyLoadContext)`](/classes/platform/webapi/modularity/moduleauthorization/#m-validate-string-ireadonlyset-string-ienumerable-endpoint-assemblyloadcontext), [`PermissionAuthorizationHandler.HandleRequirementAsync(AuthorizationHandlerContext, PermissionRequirement)`](/classes/platform/webapi/security/permissionauthorizationhandler/#m-handlerequirementasync-authorizationhandlercontext-permissionrequirement), [`PermissionRequirement.ToString()`](/classes/platform/webapi-contracts/security/permissionrequirement/#m-tostring)
+**Used by:** [`ModuleAuthorization.Validate(string, IReadOnlySet<string>, IEnumerable<Endpoint>, AssemblyLoadContext)`](/classes/platform/webapi/modularity/moduleauthorization/#m-validate-string-ireadonlyset-string-ienumerable-endpoint-assemblyloadcontext), [`PermissionAuthorizationHandler.HandleRequirementAsync(AuthorizationHandlerContext, PermissionRequirement)`](/classes/platform/webapi/security/permissionauthorizationhandler/#m-handlerequirementasync-authorizationhandlercontext-permissionrequirement), [`PermissionRequirement.ToString()`](/classes/platform/webapi-contracts/security/permissionrequirement/#m-tostring), [`WorkflowOwnsAssignment.TheEndpointsLetEitherPermissionIn(string, string, string)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/workflowownsassignment/#m-theendpointsleteitherpermissionin-string-string-string)
 
 **Source:** [Security.cs, line 57](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Security/Security.cs#L57) · [class source](#source-code)
 

@@ -34,7 +34,9 @@ What other modules know of a work item: carried by the work-item events, enough 
 
 ## Used by
 
+- [`ContentEventPublisher`](/classes/module-content/webapi-modules-content-usecases/events/contenteventpublisher/)
 - [`MyWorkTests`](/classes/platform/webapi-integrationtests/root/myworktests/)
+- [`ValidationAndEvents`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/)
 - [`WorkItemAssigned`](/classes/platform/webapi-contracts/workitems/workitemassigned/)
 - [`WorkItemContractTests`](/classes/platform/webapi-tests/workitems/workitemcontracttests/)
 - [`WorkItemEvents`](/classes/platform/webapi-contracts/workitems/workitemevents/)
@@ -100,7 +102,7 @@ public sealed record WorkItemSnapshot(
 - `UnitId` — The organization unit the item belongs to, if any.
 
 **Uses:** [`WorkItemAssignee`](/classes/platform/webapi-contracts/workitems/workitemassignee/), [`WorkItemRef`](/classes/platform/webapi-contracts/workitems/workitemref/), `System.DateTimeOffset`  
-**Used by:** [`MyWorkTests.A_type_no_module_declares_is_listed_open_and_without_a_page()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-a-type-no-module-declares-is-listed-open-and-without-a-page), [`MyWorkTests.Snapshot(WorkItemRef, string, WorkItemAssignee, DateTimeOffset?)`](/classes/platform/webapi-integrationtests/root/myworktests/#m-snapshot-workitemref-string-workitemassignee-datetimeoffset), [`WorkItemContractTests.Item`](/classes/platform/webapi-tests/workitems/workitemcontracttests/#m-item)
+**Used by:** [`ContentEventPublisher.WorkItem(ContentWorkItemChanged)`](/classes/module-content/webapi-modules-content-usecases/events/contenteventpublisher/#m-workitem-contentworkitemchanged), [`MyWorkTests.A_type_no_module_declares_is_listed_open_and_without_a_page()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-a-type-no-module-declares-is-listed-open-and-without-a-page), [`MyWorkTests.Snapshot(WorkItemRef, string, WorkItemAssignee, DateTimeOffset?)`](/classes/platform/webapi-integrationtests/root/myworktests/#m-snapshot-workitemref-string-workitemassignee-datetimeoffset), [`WorkItemContractTests.Item`](/classes/platform/webapi-tests/workitems/workitemcontracttests/#m-item)
 
 **Source:** [WorkItems.cs, lines 76–82](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/WorkItems/WorkItems.cs#L76-L82) · [class source](#source-code)
 
@@ -115,7 +117,7 @@ public sealed record WorkItemSnapshot(
 **Purpose.** Who it is assigned to now; null when unassigned.
 
 **Uses:** [`WorkItemAssignee`](/classes/platform/webapi-contracts/workitems/workitemassignee/)  
-**Used by:** [`WorkItemProjector.Stored(WorkItemSnapshot)`](/classes/platform/webapi-modules-core-mywork/root/workitemprojector/#m-stored-workitemsnapshot)
+**Used by:** [`ValidationAndEvents.TheWorkItemEventsCarryTheSnapshot()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-theworkitemeventscarrythesnapshot), [`WorkItemProjector.Stored(WorkItemSnapshot)`](/classes/platform/webapi-modules-core-mywork/root/workitemprojector/#m-stored-workitemsnapshot)
 
 **Source:** [WorkItems.cs, line 80](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/WorkItems/WorkItems.cs#L80) · [class source](#source-code)
 
@@ -128,7 +130,7 @@ public sealed record WorkItemSnapshot(
 **Purpose.** When it is due, if it has a deadline.
 
 **Uses:** `System.DateTimeOffset`  
-**Used by:** [`WorkItemProjector.UpsertAsync(IntegrationEnvelope, WorkItemSnapshot, WorkItemAssignee, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/workitemprojector/#m-upsertasync-integrationenvelope-workitemsnapshot-workitemassignee-cancellationtoken)
+**Used by:** [`ValidationAndEvents.TheWorkItemEventsCarryTheSnapshot()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-theworkitemeventscarrythesnapshot), [`WorkItemProjector.UpsertAsync(IntegrationEnvelope, WorkItemSnapshot, WorkItemAssignee, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/workitemprojector/#m-upsertasync-integrationenvelope-workitemsnapshot-workitemassignee-cancellationtoken)
 
 **Source:** [WorkItems.cs, line 81](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/WorkItems/WorkItems.cs#L81) · [class source](#source-code)
 
@@ -141,7 +143,7 @@ public sealed record WorkItemSnapshot(
 **Purpose.** The item.
 
 **Uses:** [`WorkItemRef`](/classes/platform/webapi-contracts/workitems/workitemref/)  
-**Used by:** [`MyWorkTests.AssignedAsync(WorkItemSnapshot, WorkItemAssignee, DateTimeOffset)`](/classes/platform/webapi-integrationtests/root/myworktests/#m-assignedasync-workitemsnapshot-workitemassignee-datetimeoffset), [`MyWorkTests.StateAsync(WorkItemSnapshot, string, DateTimeOffset)`](/classes/platform/webapi-integrationtests/root/myworktests/#m-stateasync-workitemsnapshot-string-datetimeoffset), [`WorkItemEvents.PublishWorkItemAssigned(IIntegrationEvents, WorkItemSnapshot, WorkItemAssignee, string, string)`](/classes/platform/webapi-contracts/workitems/workitemevents/#m-publishworkitemassigned-iintegrationevents-workitemsnapshot-workitemassignee-string-string), [`WorkItemEvents.PublishWorkItemStateChanged(IIntegrationEvents, WorkItemSnapshot, string, string, string)`](/classes/platform/webapi-contracts/workitems/workitemevents/#m-publishworkitemstatechanged-iintegrationevents-workitemsnapshot-string-string-string), [`WorkItemProjector.Stored(WorkItemSnapshot)`](/classes/platform/webapi-modules-core-mywork/root/workitemprojector/#m-stored-workitemsnapshot), [`WorkItemProjector.UpsertAsync(IntegrationEnvelope, WorkItemSnapshot, WorkItemAssignee, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/workitemprojector/#m-upsertasync-integrationenvelope-workitemsnapshot-workitemassignee-cancellationtoken)
+**Used by:** [`MyWorkTests.AssignedAsync(WorkItemSnapshot, WorkItemAssignee, DateTimeOffset)`](/classes/platform/webapi-integrationtests/root/myworktests/#m-assignedasync-workitemsnapshot-workitemassignee-datetimeoffset), [`MyWorkTests.StateAsync(WorkItemSnapshot, string, DateTimeOffset)`](/classes/platform/webapi-integrationtests/root/myworktests/#m-stateasync-workitemsnapshot-string-datetimeoffset), [`ValidationAndEvents.TheWorkItemEventsCarryTheSnapshot()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-theworkitemeventscarrythesnapshot), [`WorkItemEvents.PublishWorkItemAssigned(IIntegrationEvents, WorkItemSnapshot, WorkItemAssignee, string, string)`](/classes/platform/webapi-contracts/workitems/workitemevents/#m-publishworkitemassigned-iintegrationevents-workitemsnapshot-workitemassignee-string-string), [`WorkItemEvents.PublishWorkItemStateChanged(IIntegrationEvents, WorkItemSnapshot, string, string, string)`](/classes/platform/webapi-contracts/workitems/workitemevents/#m-publishworkitemstatechanged-iintegrationevents-workitemsnapshot-string-string-string), [`WorkItemProjector.Stored(WorkItemSnapshot)`](/classes/platform/webapi-modules-core-mywork/root/workitemprojector/#m-stored-workitemsnapshot), [`WorkItemProjector.UpsertAsync(IntegrationEnvelope, WorkItemSnapshot, WorkItemAssignee, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/workitemprojector/#m-upsertasync-integrationenvelope-workitemsnapshot-workitemassignee-cancellationtoken)
 
 **Source:** [WorkItems.cs, line 77](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/WorkItems/WorkItems.cs#L77) · [class source](#source-code)
 
@@ -167,7 +169,7 @@ public sealed record WorkItemSnapshot(
 **Purpose.** The owning module's state name (e.g. `InProgress`); only the owner gives it a meaning.
 
 **Uses:** _none_  
-**Used by:** [`WorkItemProjector.UpsertAsync(IntegrationEnvelope, WorkItemSnapshot, WorkItemAssignee, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/workitemprojector/#m-upsertasync-integrationenvelope-workitemsnapshot-workitemassignee-cancellationtoken)
+**Used by:** [`ValidationAndEvents.AValidActionPublishesTheWorkItemStateChange()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-avalidactionpublishestheworkitemstatechange), [`ValidationAndEvents.TheWorkItemEventsCarryTheSnapshot()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-theworkitemeventscarrythesnapshot), [`WorkItemProjector.UpsertAsync(IntegrationEnvelope, WorkItemSnapshot, WorkItemAssignee, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/workitemprojector/#m-upsertasync-integrationenvelope-workitemsnapshot-workitemassignee-cancellationtoken)
 
 **Source:** [WorkItems.cs, line 79](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/WorkItems/WorkItems.cs#L79) · [class source](#source-code)
 
@@ -180,7 +182,7 @@ public sealed record WorkItemSnapshot(
 **Purpose.** A short, human-readable title.
 
 **Uses:** _none_  
-**Used by:** [`WorkItemProjector.UpsertAsync(IntegrationEnvelope, WorkItemSnapshot, WorkItemAssignee, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/workitemprojector/#m-upsertasync-integrationenvelope-workitemsnapshot-workitemassignee-cancellationtoken), [`WorkItemTypeTests.A_snapshot_from_an_older_module_has_no_sequence()`](/classes/platform/webapi-tests/workitems/workitemtypetests/#m-a-snapshot-from-an-older-module-has-no-sequence)
+**Used by:** [`ValidationAndEvents.AValidActionPublishesTheWorkItemStateChange()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-avalidactionpublishestheworkitemstatechange), [`ValidationAndEvents.TheWorkItemEventsCarryTheSnapshot()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-theworkitemeventscarrythesnapshot), [`WorkItemProjector.UpsertAsync(IntegrationEnvelope, WorkItemSnapshot, WorkItemAssignee, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/workitemprojector/#m-upsertasync-integrationenvelope-workitemsnapshot-workitemassignee-cancellationtoken), [`WorkItemTypeTests.A_snapshot_from_an_older_module_has_no_sequence()`](/classes/platform/webapi-tests/workitems/workitemtypetests/#m-a-snapshot-from-an-older-module-has-no-sequence)
 
 **Source:** [WorkItems.cs, line 78](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/WorkItems/WorkItems.cs#L78) · [class source](#source-code)
 
@@ -193,7 +195,7 @@ public sealed record WorkItemSnapshot(
 **Purpose.** The organization unit the item belongs to, if any.
 
 **Uses:** _none_  
-**Used by:** [`MyWorkTests.A_decision_for_a_shift_role_is_its_holders_while_their_shift_in_the_unit_runs()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-a-decision-for-a-shift-role-is-its-holders-while-their-shift-in-the-unit-runs), [`MyWorkTests.A_role_without_a_unit_or_on_another_type_of_item_is_still_nobodys()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-a-role-without-a-unit-or-on-another-type-of-item-is-still-nobodys), [`WorkItemProjector.UpsertAsync(IntegrationEnvelope, WorkItemSnapshot, WorkItemAssignee, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/workitemprojector/#m-upsertasync-integrationenvelope-workitemsnapshot-workitemassignee-cancellationtoken)
+**Used by:** [`MyWorkTests.A_decision_for_a_shift_role_is_its_holders_while_their_shift_in_the_unit_runs()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-a-decision-for-a-shift-role-is-its-holders-while-their-shift-in-the-unit-runs), [`MyWorkTests.A_role_without_a_unit_or_on_another_type_of_item_is_still_nobodys()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-a-role-without-a-unit-or-on-another-type-of-item-is-still-nobodys), [`ValidationAndEvents.TheWorkItemEventsCarryTheSnapshot()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-theworkitemeventscarrythesnapshot), [`WorkItemProjector.UpsertAsync(IntegrationEnvelope, WorkItemSnapshot, WorkItemAssignee, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/workitemprojector/#m-upsertasync-integrationenvelope-workitemsnapshot-workitemassignee-cancellationtoken)
 
 **Source:** [WorkItems.cs, line 82](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/WorkItems/WorkItems.cs#L82) · [class source](#source-code)
 

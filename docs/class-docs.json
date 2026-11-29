@@ -33,6 +33,19 @@
         "playground/*.csproj"
       ],
       "exclude": []
+    },
+    {
+      "name": "Module.Content",
+      "slug": "module-content",
+      "root": "../Module.Content",
+      "github": "https://github.com/soft-square-net/ModularBlazor.Module.Content",
+      "branch": "main",
+      "include": [
+        "src/**/*.csproj",
+        "tests/**/*.csproj",
+        "playground/*.csproj"
+      ],
+      "exclude": []
     }
   ]
 }
