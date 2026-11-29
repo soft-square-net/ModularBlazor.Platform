@@ -9,7 +9,7 @@ description: "sealed record IntegrationTypesTests.UnitCreated in soft.square.net
 
 `record IntegrationTypesTests.UnitCreated`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [tests/WebApi.Tests/Messaging/IntegrationTypesTests.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/tests/WebApi.Tests/Messaging/IntegrationTypesTests.cs#L85)
 
 :::caution[Not documented yet]

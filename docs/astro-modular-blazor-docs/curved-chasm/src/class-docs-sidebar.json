@@ -18,6 +18,1700 @@
           "slug": "classes/platform"
         },
         {
+          "label": "ClientModules.Fixture",
+          "collapsed": true,
+          "items": [
+            {
+              "label": "Project overview",
+              "slug": "classes/platform/clientmodules-fixture"
+            },
+            {
+              "label": "ClientModules.Fixture",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "Bell",
+                  "slug": "classes/platform/clientmodules-fixture/root/bell"
+                },
+                {
+                  "label": "FixtureLayout",
+                  "slug": "classes/platform/clientmodules-fixture/root/fixturelayout"
+                },
+                {
+                  "label": "Home",
+                  "slug": "classes/platform/clientmodules-fixture/root/home"
+                }
+              ]
+            },
+            {
+              "label": "ClientModules.Fixture.Dialogs",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "Confirm",
+                  "slug": "classes/platform/clientmodules-fixture/dialogs/confirm"
+                },
+                {
+                  "label": "PickFile",
+                  "slug": "classes/platform/clientmodules-fixture/dialogs/pickfile"
+                },
+                {
+                  "label": "Steal",
+                  "slug": "classes/platform/clientmodules-fixture/dialogs/steal"
+                }
+              ]
+            },
+            {
+              "label": "ClientModules.Fixture.Panels",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "Chat",
+                  "slug": "classes/platform/clientmodules-fixture/panels/chat"
+                },
+                {
+                  "label": "Comments",
+                  "slug": "classes/platform/clientmodules-fixture/panels/comments"
+                },
+                {
+                  "label": "Outer",
+                  "slug": "classes/platform/clientmodules-fixture/panels/outer"
+                },
+                {
+                  "label": "Outer.Nested",
+                  "slug": "classes/platform/clientmodules-fixture/panels/outer-nested"
+                },
+                {
+                  "label": "Status",
+                  "slug": "classes/platform/clientmodules-fixture/panels/status"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "ClientModules.Tests",
+          "collapsed": true,
+          "items": [
+            {
+              "label": "Project overview",
+              "slug": "classes/platform/clientmodules-tests"
+            },
+            {
+              "label": "ClientModules.Tests",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "BrandingTests",
+                  "slug": "classes/platform/clientmodules-tests/root/brandingtests"
+                },
+                {
+                  "label": "DialogWindowTests",
+                  "slug": "classes/platform/clientmodules-tests/root/dialogwindowtests"
+                },
+                {
+                  "label": "FolderSwapTests",
+                  "slug": "classes/platform/clientmodules-tests/root/folderswaptests"
+                },
+                {
+                  "label": "InspectorShellTests",
+                  "slug": "classes/platform/clientmodules-tests/root/inspectorshelltests"
+                },
+                {
+                  "label": "ManifestPermissionTests",
+                  "slug": "classes/platform/clientmodules-tests/root/manifestpermissiontests"
+                },
+                {
+                  "label": "ModuleAssetTests",
+                  "slug": "classes/platform/clientmodules-tests/root/moduleassettests"
+                },
+                {
+                  "label": "ModuleAssetTests.Environment",
+                  "slug": "classes/platform/clientmodules-tests/root/moduleassettests-environment"
+                },
+                {
+                  "label": "PickerTests",
+                  "slug": "classes/platform/clientmodules-tests/root/pickertests"
+                },
+                {
+                  "label": "PickerTests.CatalogDialogs",
+                  "slug": "classes/platform/clientmodules-tests/root/pickertests-catalogdialogs"
+                },
+                {
+                  "label": "PickerTests.OldDialogs",
+                  "slug": "classes/platform/clientmodules-tests/root/pickertests-olddialogs"
+                },
+                {
+                  "label": "PublicSiteStylesheetTests",
+                  "slug": "classes/platform/clientmodules-tests/root/publicsitestylesheettests"
+                },
+                {
+                  "label": "ShellContributionTests",
+                  "slug": "classes/platform/clientmodules-tests/root/shellcontributiontests"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "EventsFixture.Publisher",
+          "collapsed": true,
+          "items": [
+            {
+              "label": "Project overview",
+              "slug": "classes/platform/eventsfixture-publisher"
+            },
+            {
+              "label": "EventsFixture.Publisher",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "Initial",
+                  "slug": "classes/platform/eventsfixture-publisher/root/initial"
+                },
+                {
+                  "label": "Order",
+                  "slug": "classes/platform/eventsfixture-publisher/root/order"
+                },
+                {
+                  "label": "OrderEndpoints",
+                  "slug": "classes/platform/eventsfixture-publisher/root/orderendpoints"
+                },
+                {
+                  "label": "OrderPlaced",
+                  "slug": "classes/platform/eventsfixture-publisher/root/orderplaced"
+                },
+                {
+                  "label": "PublisherDb",
+                  "slug": "classes/platform/eventsfixture-publisher/root/publisherdb"
+                },
+                {
+                  "label": "PublisherModule",
+                  "slug": "classes/platform/eventsfixture-publisher/root/publishermodule"
+                },
+                {
+                  "label": "TableUnitMemberships",
+                  "slug": "classes/platform/eventsfixture-publisher/root/tableunitmemberships"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "EventsFixture.Subscriber",
+          "collapsed": true,
+          "items": [
+            {
+              "label": "Project overview",
+              "slug": "classes/platform/eventsfixture-subscriber"
+            },
+            {
+              "label": "EventsFixture.Subscriber",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "Initial",
+                  "slug": "classes/platform/eventsfixture-subscriber/root/initial"
+                },
+                {
+                  "label": "OrderHandler",
+                  "slug": "classes/platform/eventsfixture-subscriber/root/orderhandler"
+                },
+                {
+                  "label": "OrderPlacedCopy",
+                  "slug": "classes/platform/eventsfixture-subscriber/root/orderplacedcopy"
+                },
+                {
+                  "label": "Received",
+                  "slug": "classes/platform/eventsfixture-subscriber/root/received"
+                },
+                {
+                  "label": "SubscriberDb",
+                  "slug": "classes/platform/eventsfixture-subscriber/root/subscriberdb"
+                },
+                {
+                  "label": "SubscriberModule",
+                  "slug": "classes/platform/eventsfixture-subscriber/root/subscribermodule"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Hybird",
+          "collapsed": true,
+          "items": [
+            {
+              "label": "Project overview",
+              "slug": "classes/platform/hybird"
+            },
+            {
+              "label": "(global)",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "Deployment",
+                  "slug": "classes/platform/hybird/global/deployment"
+                },
+                {
+                  "label": "LogsStack",
+                  "slug": "classes/platform/hybird/global/logsstack"
+                },
+                {
+                  "label": "Program",
+                  "slug": "classes/platform/hybird/global/program"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Layouts.Admin",
+          "collapsed": true,
+          "items": [
+            {
+              "label": "Project overview",
+              "slug": "classes/platform/layouts-admin"
+            },
+            {
+              "label": "Layouts.Admin",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "AdminLayout",
+                  "slug": "classes/platform/layouts-admin/root/adminlayout"
+                },
+                {
+                  "label": "_Imports",
+                  "slug": "classes/platform/layouts-admin/root/imports"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Layouts.Default",
+          "collapsed": true,
+          "items": [
+            {
+              "label": "Project overview",
+              "slug": "classes/platform/layouts-default"
+            },
+            {
+              "label": "Layouts.Default",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "DefaultLayout",
+                  "slug": "classes/platform/layouts-default/root/defaultlayout"
+                },
+                {
+                  "label": "_Imports",
+                  "slug": "classes/platform/layouts-default/root/imports"
+                }
+              ]
+            },
+            {
+              "label": "Layouts.Default.Shell",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "ContextPanel",
+                  "slug": "classes/platform/layouts-default/shell/contextpanel"
+                },
+                {
+                  "label": "ContributionHost",
+                  "slug": "classes/platform/layouts-default/shell/contributionhost"
+                },
+                {
+                  "label": "DockBar",
+                  "slug": "classes/platform/layouts-default/shell/dockbar"
+                },
+                {
+                  "label": "HeaderActions",
+                  "slug": "classes/platform/layouts-default/shell/headeractions"
+                },
+                {
+                  "label": "LiveBadge",
+                  "slug": "classes/platform/layouts-default/shell/livebadge"
+                },
+                {
+                  "label": "NavTree",
+                  "slug": "classes/platform/layouts-default/shell/navtree"
+                },
+                {
+                  "label": "ShellIcon",
+                  "slug": "classes/platform/layouts-default/shell/shellicon"
+                },
+                {
+                  "label": "ShellState",
+                  "slug": "classes/platform/layouts-default/shell/shellstate"
+                },
+                {
+                  "label": "ThemeDrawer",
+                  "slug": "classes/platform/layouts-default/shell/themedrawer"
+                },
+                {
+                  "label": "ThemeDrawer.Theme",
+                  "slug": "classes/platform/layouts-default/shell/themedrawer-theme"
+                },
+                {
+                  "label": "UserMenu",
+                  "slug": "classes/platform/layouts-default/shell/usermenu"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Layouts.Public",
+          "collapsed": true,
+          "items": [
+            {
+              "label": "Project overview",
+              "slug": "classes/platform/layouts-public"
+            },
+            {
+              "label": "Layouts.Public",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "PublicLayout",
+                  "slug": "classes/platform/layouts-public/root/publiclayout"
+                },
+                {
+                  "label": "_Imports",
+                  "slug": "classes/platform/layouts-public/root/imports"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "ModularBlazor.Abstractions",
+          "collapsed": true,
+          "items": [
+            {
+              "label": "Project overview",
+              "slug": "classes/platform/modularblazor-abstractions"
+            },
+            {
+              "label": "ModularBlazor.Abstractions",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "ClientDialogAttribute",
+                  "slug": "classes/platform/modularblazor-abstractions/root/clientdialogattribute"
+                },
+                {
+                  "label": "ClientModuleAttribute",
+                  "slug": "classes/platform/modularblazor-abstractions/root/clientmoduleattribute"
+                },
+                {
+                  "label": "DialogIds",
+                  "slug": "classes/platform/modularblazor-abstractions/root/dialogids"
+                },
+                {
+                  "label": "DialogOptions",
+                  "slug": "classes/platform/modularblazor-abstractions/root/dialogoptions"
+                },
+                {
+                  "label": "DialogResult",
+                  "slug": "classes/platform/modularblazor-abstractions/root/dialogresult"
+                },
+                {
+                  "label": "HostModuleAttribute",
+                  "slug": "classes/platform/modularblazor-abstractions/root/hostmoduleattribute"
+                },
+                {
+                  "label": "HttpClientNames",
+                  "slug": "classes/platform/modularblazor-abstractions/root/httpclientnames"
+                },
+                {
+                  "label": "IDialogReference",
+                  "slug": "classes/platform/modularblazor-abstractions/root/idialogreference"
+                },
+                {
+                  "label": "IModuleAdminApi",
+                  "slug": "classes/platform/modularblazor-abstractions/root/imoduleadminapi"
+                },
+                {
+                  "label": "IModuleDialogs",
+                  "slug": "classes/platform/modularblazor-abstractions/root/imoduledialogs"
+                },
+                {
+                  "label": "IModuleNavigation",
+                  "slug": "classes/platform/modularblazor-abstractions/root/imodulenavigation"
+                },
+                {
+                  "label": "LayoutKeyAttribute",
+                  "slug": "classes/platform/modularblazor-abstractions/root/layoutkeyattribute"
+                },
+                {
+                  "label": "MenuGroupAttribute",
+                  "slug": "classes/platform/modularblazor-abstractions/root/menugroupattribute"
+                },
+                {
+                  "label": "MenuLinkAttribute",
+                  "slug": "classes/platform/modularblazor-abstractions/root/menulinkattribute"
+                },
+                {
+                  "label": "ModuleAdminException",
+                  "slug": "classes/platform/modularblazor-abstractions/root/moduleadminexception"
+                },
+                {
+                  "label": "ModuleDialogException",
+                  "slug": "classes/platform/modularblazor-abstractions/root/moduledialogexception"
+                },
+                {
+                  "label": "ModulePackageInfo",
+                  "slug": "classes/platform/modularblazor-abstractions/root/modulepackageinfo"
+                },
+                {
+                  "label": "PickedItem",
+                  "slug": "classes/platform/modularblazor-abstractions/root/pickeditem"
+                },
+                {
+                  "label": "PickerCapabilities",
+                  "slug": "classes/platform/modularblazor-abstractions/root/pickercapabilities"
+                },
+                {
+                  "label": "PickerDialogExtensions",
+                  "slug": "classes/platform/modularblazor-abstractions/root/pickerdialogextensions"
+                },
+                {
+                  "label": "PickerParameters",
+                  "slug": "classes/platform/modularblazor-abstractions/root/pickerparameters"
+                },
+                {
+                  "label": "PickerResult",
+                  "slug": "classes/platform/modularblazor-abstractions/root/pickerresult"
+                },
+                {
+                  "label": "UseLayoutAttribute",
+                  "slug": "classes/platform/modularblazor-abstractions/root/uselayoutattribute"
+                },
+                {
+                  "label": "WindowOptions",
+                  "slug": "classes/platform/modularblazor-abstractions/root/windowoptions"
+                }
+              ]
+            },
+            {
+              "label": "ModularBlazor.Abstractions.Api",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "ApiClient",
+                  "slug": "classes/platform/modularblazor-abstractions/api/apiclient"
+                },
+                {
+                  "label": "ApiClient.ObjectResponseResult<T>",
+                  "slug": "classes/platform/modularblazor-abstractions/api/apiclient-objectresponseresult-t"
+                },
+                {
+                  "label": "ApiException",
+                  "slug": "classes/platform/modularblazor-abstractions/api/apiexception"
+                },
+                {
+                  "label": "ApiException<TResult>",
+                  "slug": "classes/platform/modularblazor-abstractions/api/apiexception-tresult"
+                },
+                {
+                  "label": "ApiKeyDto",
+                  "slug": "classes/platform/modularblazor-abstractions/api/apikeydto"
+                },
+                {
+                  "label": "AssignRolesRequest",
+                  "slug": "classes/platform/modularblazor-abstractions/api/assignrolesrequest"
+                },
+                {
+                  "label": "ChangePasswordCommand",
+                  "slug": "classes/platform/modularblazor-abstractions/api/changepasswordcommand"
+                },
+                {
+                  "label": "CreateApiKeyCommand",
+                  "slug": "classes/platform/modularblazor-abstractions/api/createapikeycommand"
+                },
+                {
+                  "label": "CreatedApiKeyDto",
+                  "slug": "classes/platform/modularblazor-abstractions/api/createdapikeydto"
+                },
+                {
+                  "label": "CreateRoleCommand",
+                  "slug": "classes/platform/modularblazor-abstractions/api/createrolecommand"
+                },
+                {
+                  "label": "CreateTenantCommand",
+                  "slug": "classes/platform/modularblazor-abstractions/api/createtenantcommand"
+                },
+                {
+                  "label": "CreateUserCommand",
+                  "slug": "classes/platform/modularblazor-abstractions/api/createusercommand"
+                },
+                {
+                  "label": "DatabaseProvider",
+                  "slug": "classes/platform/modularblazor-abstractions/api/databaseprovider"
+                },
+                {
+                  "label": "HttpValidationProblemDetails",
+                  "slug": "classes/platform/modularblazor-abstractions/api/httpvalidationproblemdetails"
+                },
+                {
+                  "label": "IApiClient",
+                  "slug": "classes/platform/modularblazor-abstractions/api/iapiclient"
+                },
+                {
+                  "label": "LoginCommand",
+                  "slug": "classes/platform/modularblazor-abstractions/api/logincommand"
+                },
+                {
+                  "label": "ModuleDescriptor",
+                  "slug": "classes/platform/modularblazor-abstractions/api/moduledescriptor"
+                },
+                {
+                  "label": "ModuleKind",
+                  "slug": "classes/platform/modularblazor-abstractions/api/modulekind"
+                },
+                {
+                  "label": "ModuleManifest",
+                  "slug": "classes/platform/modularblazor-abstractions/api/modulemanifest"
+                },
+                {
+                  "label": "ModuleNavItem",
+                  "slug": "classes/platform/modularblazor-abstractions/api/modulenavitem"
+                },
+                {
+                  "label": "ModulePackageDto",
+                  "slug": "classes/platform/modularblazor-abstractions/api/modulepackagedto"
+                },
+                {
+                  "label": "ModuleTarget",
+                  "slug": "classes/platform/modularblazor-abstractions/api/moduletarget"
+                },
+                {
+                  "label": "PagedResponseOfApiKeyDto",
+                  "slug": "classes/platform/modularblazor-abstractions/api/pagedresponseofapikeydto"
+                },
+                {
+                  "label": "PagedResponseOfRoleDto",
+                  "slug": "classes/platform/modularblazor-abstractions/api/pagedresponseofroledto"
+                },
+                {
+                  "label": "PagedResponseOfTenantDto",
+                  "slug": "classes/platform/modularblazor-abstractions/api/pagedresponseoftenantdto"
+                },
+                {
+                  "label": "PagedResponseOfTenantProvisioningDto",
+                  "slug": "classes/platform/modularblazor-abstractions/api/pagedresponseoftenantprovisioningdto"
+                },
+                {
+                  "label": "PagedResponseOfUserDto",
+                  "slug": "classes/platform/modularblazor-abstractions/api/pagedresponseofuserdto"
+                },
+                {
+                  "label": "ProblemDetails",
+                  "slug": "classes/platform/modularblazor-abstractions/api/problemdetails"
+                },
+                {
+                  "label": "RefreshTokenCommand",
+                  "slug": "classes/platform/modularblazor-abstractions/api/refreshtokencommand"
+                },
+                {
+                  "label": "RenewTenantRequest",
+                  "slug": "classes/platform/modularblazor-abstractions/api/renewtenantrequest"
+                },
+                {
+                  "label": "ResetPasswordRequest",
+                  "slug": "classes/platform/modularblazor-abstractions/api/resetpasswordrequest"
+                },
+                {
+                  "label": "RevokeRefreshTokenCommand",
+                  "slug": "classes/platform/modularblazor-abstractions/api/revokerefreshtokencommand"
+                },
+                {
+                  "label": "RoleDetailDto",
+                  "slug": "classes/platform/modularblazor-abstractions/api/roledetaildto"
+                },
+                {
+                  "label": "RoleDto",
+                  "slug": "classes/platform/modularblazor-abstractions/api/roledto"
+                },
+                {
+                  "label": "SetConfigurationRequest",
+                  "slug": "classes/platform/modularblazor-abstractions/api/setconfigurationrequest"
+                },
+                {
+                  "label": "SetEnabledRequest",
+                  "slug": "classes/platform/modularblazor-abstractions/api/setenabledrequest"
+                },
+                {
+                  "label": "SetPermissionsRequest",
+                  "slug": "classes/platform/modularblazor-abstractions/api/setpermissionsrequest"
+                },
+                {
+                  "label": "TenantDto",
+                  "slug": "classes/platform/modularblazor-abstractions/api/tenantdto"
+                },
+                {
+                  "label": "TenantProvisioningDto",
+                  "slug": "classes/platform/modularblazor-abstractions/api/tenantprovisioningdto"
+                },
+                {
+                  "label": "TenantResult",
+                  "slug": "classes/platform/modularblazor-abstractions/api/tenantresult"
+                },
+                {
+                  "label": "ToggleStatusRequest",
+                  "slug": "classes/platform/modularblazor-abstractions/api/togglestatusrequest"
+                },
+                {
+                  "label": "TokenResult",
+                  "slug": "classes/platform/modularblazor-abstractions/api/tokenresult"
+                },
+                {
+                  "label": "UpdateRoleRequest",
+                  "slug": "classes/platform/modularblazor-abstractions/api/updaterolerequest"
+                },
+                {
+                  "label": "UpdateUserRequest",
+                  "slug": "classes/platform/modularblazor-abstractions/api/updateuserrequest"
+                },
+                {
+                  "label": "UploadModulePackageForm",
+                  "slug": "classes/platform/modularblazor-abstractions/api/uploadmodulepackageform"
+                },
+                {
+                  "label": "UserDetailDto",
+                  "slug": "classes/platform/modularblazor-abstractions/api/userdetaildto"
+                },
+                {
+                  "label": "UserDto",
+                  "slug": "classes/platform/modularblazor-abstractions/api/userdto"
+                }
+              ]
+            },
+            {
+              "label": "ModularBlazor.Abstractions.Auth",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "IAuthenticationService",
+                  "slug": "classes/platform/modularblazor-abstractions/auth/iauthenticationservice"
+                },
+                {
+                  "label": "ICurrentUserService",
+                  "slug": "classes/platform/modularblazor-abstractions/auth/icurrentuserservice"
+                },
+                {
+                  "label": "UserInfo",
+                  "slug": "classes/platform/modularblazor-abstractions/auth/userinfo"
+                }
+              ]
+            },
+            {
+              "label": "ModularBlazor.Abstractions.Live",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "ILiveChannel",
+                  "slug": "classes/platform/modularblazor-abstractions/live/ilivechannel"
+                },
+                {
+                  "label": "LiveMessage",
+                  "slug": "classes/platform/modularblazor-abstractions/live/livemessage"
+                },
+                {
+                  "label": "LiveResync",
+                  "slug": "classes/platform/modularblazor-abstractions/live/liveresync"
+                },
+                {
+                  "label": "LiveResyncReason",
+                  "slug": "classes/platform/modularblazor-abstractions/live/liveresyncreason"
+                },
+                {
+                  "label": "LiveState",
+                  "slug": "classes/platform/modularblazor-abstractions/live/livestate"
+                },
+                {
+                  "label": "LiveSubscribeOptions",
+                  "slug": "classes/platform/modularblazor-abstractions/live/livesubscribeoptions"
+                },
+                {
+                  "label": "LiveSubscriptionException",
+                  "slug": "classes/platform/modularblazor-abstractions/live/livesubscriptionexception"
+                }
+              ]
+            },
+            {
+              "label": "ModularBlazor.Abstractions.Localization",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "ILocaleService",
+                  "slug": "classes/platform/modularblazor-abstractions/localization/ilocaleservice"
+                },
+                {
+                  "label": "LocaleInfo",
+                  "slug": "classes/platform/modularblazor-abstractions/localization/localeinfo"
+                },
+                {
+                  "label": "LocaleSwitcher",
+                  "slug": "classes/platform/modularblazor-abstractions/localization/localeswitcher"
+                }
+              ]
+            },
+            {
+              "label": "ModularBlazor.Abstractions.Lookups",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "ILookupService",
+                  "slug": "classes/platform/modularblazor-abstractions/lookups/ilookupservice"
+                },
+                {
+                  "label": "LookupAutocomplete",
+                  "slug": "classes/platform/modularblazor-abstractions/lookups/lookupautocomplete"
+                },
+                {
+                  "label": "LookupCascade",
+                  "slug": "classes/platform/modularblazor-abstractions/lookups/lookupcascade"
+                },
+                {
+                  "label": "LookupCascade.Level",
+                  "slug": "classes/platform/modularblazor-abstractions/lookups/lookupcascade-level"
+                },
+                {
+                  "label": "LookupDescriptor",
+                  "slug": "classes/platform/modularblazor-abstractions/lookups/lookupdescriptor"
+                },
+                {
+                  "label": "LookupFilter",
+                  "slug": "classes/platform/modularblazor-abstractions/lookups/lookupfilter"
+                },
+                {
+                  "label": "LookupFilterField",
+                  "slug": "classes/platform/modularblazor-abstractions/lookups/lookupfilterfield"
+                },
+                {
+                  "label": "LookupItem",
+                  "slug": "classes/platform/modularblazor-abstractions/lookups/lookupitem"
+                },
+                {
+                  "label": "LookupOps",
+                  "slug": "classes/platform/modularblazor-abstractions/lookups/lookupops"
+                },
+                {
+                  "label": "LookupPage",
+                  "slug": "classes/platform/modularblazor-abstractions/lookups/lookuppage"
+                },
+                {
+                  "label": "LookupPicker",
+                  "slug": "classes/platform/modularblazor-abstractions/lookups/lookuppicker"
+                },
+                {
+                  "label": "LookupQuery",
+                  "slug": "classes/platform/modularblazor-abstractions/lookups/lookupquery"
+                }
+              ]
+            },
+            {
+              "label": "ModularBlazor.Abstractions.Menus",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "IMenuBadges",
+                  "slug": "classes/platform/modularblazor-abstractions/menus/imenubadges"
+                },
+                {
+                  "label": "IMenuService",
+                  "slug": "classes/platform/modularblazor-abstractions/menus/imenuservice"
+                },
+                {
+                  "label": "MenuNode",
+                  "slug": "classes/platform/modularblazor-abstractions/menus/menunode"
+                },
+                {
+                  "label": "MenuZone",
+                  "slug": "classes/platform/modularblazor-abstractions/menus/menuzone"
+                }
+              ]
+            },
+            {
+              "label": "ModularBlazor.Abstractions.MudTail",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "MudTailDataTable",
+                  "slug": "classes/platform/modularblazor-abstractions/mudtail/mudtaildatatable"
+                },
+                {
+                  "label": "MudTailDiffEditor",
+                  "slug": "classes/platform/modularblazor-abstractions/mudtail/mudtaildiffeditor"
+                },
+                {
+                  "label": "MudTailRuntime",
+                  "slug": "classes/platform/modularblazor-abstractions/mudtail/mudtailruntime"
+                }
+              ]
+            },
+            {
+              "label": "ModularBlazor.Abstractions.ScriptManager",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "BlazorScriptInjector",
+                  "slug": "classes/platform/modularblazor-abstractions/scriptmanager/blazorscriptinjector"
+                },
+                {
+                  "label": "RclAssetReader",
+                  "slug": "classes/platform/modularblazor-abstractions/scriptmanager/rclassetreader"
+                }
+              ]
+            },
+            {
+              "label": "ModularBlazor.Abstractions.Shell",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "ContextPanelAttribute",
+                  "slug": "classes/platform/modularblazor-abstractions/shell/contextpanelattribute"
+                },
+                {
+                  "label": "ContributionContext",
+                  "slug": "classes/platform/modularblazor-abstractions/shell/contributioncontext"
+                },
+                {
+                  "label": "DockAttribute",
+                  "slug": "classes/platform/modularblazor-abstractions/shell/dockattribute"
+                },
+                {
+                  "label": "DockPanelAttribute",
+                  "slug": "classes/platform/modularblazor-abstractions/shell/dockpanelattribute"
+                },
+                {
+                  "label": "HeaderActionAttribute",
+                  "slug": "classes/platform/modularblazor-abstractions/shell/headeractionattribute"
+                },
+                {
+                  "label": "IBranding",
+                  "slug": "classes/platform/modularblazor-abstractions/shell/ibranding"
+                },
+                {
+                  "label": "IPageContext",
+                  "slug": "classes/platform/modularblazor-abstractions/shell/ipagecontext"
+                },
+                {
+                  "label": "IShellContributions",
+                  "slug": "classes/platform/modularblazor-abstractions/shell/ishellcontributions"
+                },
+                {
+                  "label": "IStudioPanels",
+                  "slug": "classes/platform/modularblazor-abstractions/shell/istudiopanels"
+                },
+                {
+                  "label": "IUserPermissions",
+                  "slug": "classes/platform/modularblazor-abstractions/shell/iuserpermissions"
+                },
+                {
+                  "label": "LayoutInfoAttribute",
+                  "slug": "classes/platform/modularblazor-abstractions/shell/layoutinfoattribute"
+                },
+                {
+                  "label": "LayoutRoles",
+                  "slug": "classes/platform/modularblazor-abstractions/shell/layoutroles"
+                },
+                {
+                  "label": "LayoutSections",
+                  "slug": "classes/platform/modularblazor-abstractions/shell/layoutsections"
+                },
+                {
+                  "label": "PageHeader",
+                  "slug": "classes/platform/modularblazor-abstractions/shell/pageheader"
+                },
+                {
+                  "label": "ShellContributionAttribute",
+                  "slug": "classes/platform/modularblazor-abstractions/shell/shellcontributionattribute"
+                },
+                {
+                  "label": "StudioPanels",
+                  "slug": "classes/platform/modularblazor-abstractions/shell/studiopanels"
+                }
+              ]
+            },
+            {
+              "label": "ModularBlazor.Abstractions.Storage",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "ILocalStorageProvider",
+                  "slug": "classes/platform/modularblazor-abstractions/storage/ilocalstorageprovider"
+                }
+              ]
+            },
+            {
+              "label": "ModularBlazor.Abstractions.Users",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "IUserNameService",
+                  "slug": "classes/platform/modularblazor-abstractions/users/iusernameservice"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "ModularBlazor.BlzWebClient",
+          "collapsed": true,
+          "items": [
+            {
+              "label": "Project overview",
+              "slug": "classes/platform/modularblazor-blzwebclient"
+            },
+            {
+              "label": "(global)",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "Program",
+                  "slug": "classes/platform/modularblazor-blzwebclient/global/program"
+                }
+              ]
+            },
+            {
+              "label": "ModularBlazor.BlzWebClient",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "App",
+                  "slug": "classes/platform/modularblazor-blzwebclient/root/app"
+                },
+                {
+                  "label": "_Imports",
+                  "slug": "classes/platform/modularblazor-blzwebclient/root/imports"
+                }
+              ]
+            },
+            {
+              "label": "ModularBlazor.BlzWebClient.Auth",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "AuthServiceExtensions",
+                  "slug": "classes/platform/modularblazor-blzwebclient/auth/authserviceextensions"
+                },
+                {
+                  "label": "CurrentUserService",
+                  "slug": "classes/platform/modularblazor-blzwebclient/auth/currentuserservice"
+                },
+                {
+                  "label": "OidcAuthenticationService",
+                  "slug": "classes/platform/modularblazor-blzwebclient/auth/oidcauthenticationservice"
+                },
+                {
+                  "label": "OidcClaimsPrincipalFactory",
+                  "slug": "classes/platform/modularblazor-blzwebclient/auth/oidcclaimsprincipalfactory"
+                }
+              ]
+            },
+            {
+              "label": "ModularBlazor.BlzWebClient.Components",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "ModuleDialogHost",
+                  "slug": "classes/platform/modularblazor-blzwebclient/components/moduledialoghost"
+                },
+                {
+                  "label": "ModuleDialogHost.WindowInterop",
+                  "slug": "classes/platform/modularblazor-blzwebclient/components/moduledialoghost-windowinterop"
+                },
+                {
+                  "label": "ModuleLayoutHost",
+                  "slug": "classes/platform/modularblazor-blzwebclient/components/modulelayouthost"
+                },
+                {
+                  "label": "ModulePanelHost",
+                  "slug": "classes/platform/modularblazor-blzwebclient/components/modulepanelhost"
+                },
+                {
+                  "label": "ModuleRouteView",
+                  "slug": "classes/platform/modularblazor-blzwebclient/components/modulerouteview"
+                }
+              ]
+            },
+            {
+              "label": "ModularBlazor.BlzWebClient.Pages",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "Authentication",
+                  "slug": "classes/platform/modularblazor-blzwebclient/pages/authentication"
+                },
+                {
+                  "label": "Authentication.Status",
+                  "slug": "classes/platform/modularblazor-blzwebclient/pages/authentication-status"
+                },
+                {
+                  "label": "ClientModules",
+                  "slug": "classes/platform/modularblazor-blzwebclient/pages/clientmodules"
+                },
+                {
+                  "label": "ClientModules.SettingsForm",
+                  "slug": "classes/platform/modularblazor-blzwebclient/pages/clientmodules-settingsform"
+                },
+                {
+                  "label": "Home",
+                  "slug": "classes/platform/modularblazor-blzwebclient/pages/home"
+                },
+                {
+                  "label": "Home.Row",
+                  "slug": "classes/platform/modularblazor-blzwebclient/pages/home-row"
+                },
+                {
+                  "label": "HostModules",
+                  "slug": "classes/platform/modularblazor-blzwebclient/pages/hostmodules"
+                },
+                {
+                  "label": "Login",
+                  "slug": "classes/platform/modularblazor-blzwebclient/pages/login"
+                },
+                {
+                  "label": "Menus",
+                  "slug": "classes/platform/modularblazor-blzwebclient/pages/menus"
+                },
+                {
+                  "label": "Menus.EntryDraft",
+                  "slug": "classes/platform/modularblazor-blzwebclient/pages/menus-entrydraft"
+                },
+                {
+                  "label": "Menus.ItemDraft",
+                  "slug": "classes/platform/modularblazor-blzwebclient/pages/menus-itemdraft"
+                },
+                {
+                  "label": "ModuleError",
+                  "slug": "classes/platform/modularblazor-blzwebclient/pages/moduleerror"
+                },
+                {
+                  "label": "MyWork",
+                  "slug": "classes/platform/modularblazor-blzwebclient/pages/mywork"
+                }
+              ]
+            },
+            {
+              "label": "ModularBlazor.BlzWebClient.Services",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "AcceptLanguageHandler",
+                  "slug": "classes/platform/modularblazor-blzwebclient/services/acceptlanguagehandler"
+                },
+                {
+                  "label": "ActiveModuleService",
+                  "slug": "classes/platform/modularblazor-blzwebclient/services/activemoduleservice"
+                },
+                {
+                  "label": "ActiveModuleService.ScriptSpec",
+                  "slug": "classes/platform/modularblazor-blzwebclient/services/activemoduleservice-scriptspec"
+                },
+                {
+                  "label": "ActiveModuleService.StyleSpec",
+                  "slug": "classes/platform/modularblazor-blzwebclient/services/activemoduleservice-stylespec"
+                },
+                {
+                  "label": "BrandingService",
+                  "slug": "classes/platform/modularblazor-blzwebclient/services/brandingservice"
+                },
+                {
+                  "label": "BrandingService.BrandDto",
+                  "slug": "classes/platform/modularblazor-blzwebclient/services/brandingservice-branddto"
+                },
+                {
+                  "label": "BrandingService.Cached",
+                  "slug": "classes/platform/modularblazor-blzwebclient/services/brandingservice-cached"
+                },
+                {
+                  "label": "DevModuleReloader",
+                  "slug": "classes/platform/modularblazor-blzwebclient/services/devmodulereloader"
+                },
+                {
+                  "label": "DllPackageReader",
+                  "slug": "classes/platform/modularblazor-blzwebclient/services/dllpackagereader"
+                },
+                {
+                  "label": "EmbeddedAssetReader",
+                  "slug": "classes/platform/modularblazor-blzwebclient/services/embeddedassetreader"
+                },
+                {
+                  "label": "HostModulesApi",
+                  "slug": "classes/platform/modularblazor-blzwebclient/services/hostmodulesapi"
+                },
+                {
+                  "label": "IModulePackageReader",
+                  "slug": "classes/platform/modularblazor-blzwebclient/services/imodulepackagereader"
+                },
+                {
+                  "label": "LocaleService",
+                  "slug": "classes/platform/modularblazor-blzwebclient/services/localeservice"
+                },
+                {
+                  "label": "LookupService",
+                  "slug": "classes/platform/modularblazor-blzwebclient/services/lookupservice"
+                },
+                {
+                  "label": "MenuBadgeService",
+                  "slug": "classes/platform/modularblazor-blzwebclient/services/menubadgeservice"
+                },
+                {
+                  "label": "MenuCustomizations",
+                  "slug": "classes/platform/modularblazor-blzwebclient/services/menucustomizations"
+                },
+                {
+                  "label": "MenuService",
+                  "slug": "classes/platform/modularblazor-blzwebclient/services/menuservice"
+                },
+                {
+                  "label": "ModuleAssetSet",
+                  "slug": "classes/platform/modularblazor-blzwebclient/services/moduleassetset"
+                },
+                {
+                  "label": "ModuleAssetStore",
+                  "slug": "classes/platform/modularblazor-blzwebclient/services/moduleassetstore"
+                },
+                {
+                  "label": "ModuleCache",
+                  "slug": "classes/platform/modularblazor-blzwebclient/services/modulecache"
+                },
+                {
+                  "label": "ModuleCatalogSource",
+                  "slug": "classes/platform/modularblazor-blzwebclient/services/modulecatalogsource"
+                },
+                {
+                  "label": "ModuleDialogService",
+                  "slug": "classes/platform/modularblazor-blzwebclient/services/moduledialogservice"
+                },
+                {
+                  "label": "ModuleDialogService.OpenDialog",
+                  "slug": "classes/platform/modularblazor-blzwebclient/services/moduledialogservice-opendialog"
+                },
+                {
+                  "label": "ModuleLoadContext",
+                  "slug": "classes/platform/modularblazor-blzwebclient/services/moduleloadcontext"
+                },
+                {
+                  "label": "ModuleManager",
+                  "slug": "classes/platform/modularblazor-blzwebclient/services/modulemanager"
+                },
+                {
+                  "label": "ModuleManager.Entry",
+                  "slug": "classes/platform/modularblazor-blzwebclient/services/modulemanager-entry"
+                },
+                {
+                  "label": "ModuleManager.LoadedModule",
+                  "slug": "classes/platform/modularblazor-blzwebclient/services/modulemanager-loadedmodule"
+                },
+                {
+                  "label": "ModuleOptions",
+                  "slug": "classes/platform/modularblazor-blzwebclient/services/moduleoptions"
+                },
+                {
+                  "label": "ModulePackage",
+                  "slug": "classes/platform/modularblazor-blzwebclient/services/modulepackage"
+                },
+                {
+                  "label": "MyWorkAssigneeDto",
+                  "slug": "classes/platform/modularblazor-blzwebclient/services/myworkassigneedto"
+                },
+                {
+                  "label": "MyWorkGroup",
+                  "slug": "classes/platform/modularblazor-blzwebclient/services/myworkgroup"
+                },
+                {
+                  "label": "MyWorkItemDto",
+                  "slug": "classes/platform/modularblazor-blzwebclient/services/myworkitemdto"
+                },
+                {
+                  "label": "MyWorkListDto",
+                  "slug": "classes/platform/modularblazor-blzwebclient/services/myworklistdto"
+                },
+                {
+                  "label": "MyWorkRefDto",
+                  "slug": "classes/platform/modularblazor-blzwebclient/services/myworkrefdto"
+                },
+                {
+                  "label": "MyWorkUnitDto",
+                  "slug": "classes/platform/modularblazor-blzwebclient/services/myworkunitdto"
+                },
+                {
+                  "label": "MyWorkView",
+                  "slug": "classes/platform/modularblazor-blzwebclient/services/myworkview"
+                },
+                {
+                  "label": "NuPkgContent",
+                  "slug": "classes/platform/modularblazor-blzwebclient/services/nupkgcontent"
+                },
+                {
+                  "label": "NuPkgPackageReader",
+                  "slug": "classes/platform/modularblazor-blzwebclient/services/nupkgpackagereader"
+                },
+                {
+                  "label": "NuPkgReader",
+                  "slug": "classes/platform/modularblazor-blzwebclient/services/nupkgreader"
+                },
+                {
+                  "label": "PageContextService",
+                  "slug": "classes/platform/modularblazor-blzwebclient/services/pagecontextservice"
+                },
+                {
+                  "label": "ShellContributionService",
+                  "slug": "classes/platform/modularblazor-blzwebclient/services/shellcontributionservice"
+                },
+                {
+                  "label": "StudioPanelService",
+                  "slug": "classes/platform/modularblazor-blzwebclient/services/studiopanelservice"
+                },
+                {
+                  "label": "UserNameService",
+                  "slug": "classes/platform/modularblazor-blzwebclient/services/usernameservice"
+                },
+                {
+                  "label": "UserNameService.Name",
+                  "slug": "classes/platform/modularblazor-blzwebclient/services/usernameservice-name"
+                },
+                {
+                  "label": "UserPermissionsService",
+                  "slug": "classes/platform/modularblazor-blzwebclient/services/userpermissionsservice"
+                },
+                {
+                  "label": "UserPermissionsService.Me",
+                  "slug": "classes/platform/modularblazor-blzwebclient/services/userpermissionsservice-me"
+                }
+              ]
+            },
+            {
+              "label": "ModularBlazor.BlzWebClient.Services.Live",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "HubLiveTransport",
+                  "slug": "classes/platform/modularblazor-blzwebclient/services-live/hublivetransport"
+                },
+                {
+                  "label": "ILiveTransport",
+                  "slug": "classes/platform/modularblazor-blzwebclient/services-live/ilivetransport"
+                },
+                {
+                  "label": "LiveChannel",
+                  "slug": "classes/platform/modularblazor-blzwebclient/services-live/livechannel"
+                },
+                {
+                  "label": "LiveChannel.Subscription",
+                  "slug": "classes/platform/modularblazor-blzwebclient/services-live/livechannel-subscription"
+                },
+                {
+                  "label": "LiveChannel.TopicState",
+                  "slug": "classes/platform/modularblazor-blzwebclient/services-live/livechannel-topicstate"
+                },
+                {
+                  "label": "LiveChannelExtensions",
+                  "slug": "classes/platform/modularblazor-blzwebclient/services-live/livechannelextensions"
+                },
+                {
+                  "label": "LiveChannelOptions",
+                  "slug": "classes/platform/modularblazor-blzwebclient/services-live/livechanneloptions"
+                },
+                {
+                  "label": "LiveJoinResult",
+                  "slug": "classes/platform/modularblazor-blzwebclient/services-live/livejoinresult"
+                }
+              ]
+            },
+            {
+              "label": "__Blazor.soft.square.net.ModularBlazor.BlzWebClient.App",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "TypeInference",
+                  "slug": "classes/platform/modularblazor-blzwebclient/blazor-soft-square-net-modularblazor-blzwebclient-app/typeinference"
+                }
+              ]
+            },
+            {
+              "label": "__Blazor.soft.square.net.ModularBlazor.BlzWebClient.Components.ModuleDialogHost",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "TypeInference",
+                  "slug": "classes/platform/modularblazor-blzwebclient/blazor-soft-square-net-modularblazor-blzwebclient-components-moduledialoghost/typeinference"
+                }
+              ]
+            },
+            {
+              "label": "__Blazor.soft.square.net.ModularBlazor.BlzWebClient.Components.ModulePanelHost",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "TypeInference",
+                  "slug": "classes/platform/modularblazor-blzwebclient/blazor-soft-square-net-modularblazor-blzwebclient-components-modulepanelhost/typeinference"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "ModularBlazor.Client.Tests",
+          "collapsed": true,
+          "items": [
+            {
+              "label": "Project overview",
+              "slug": "classes/platform/modularblazor-client-tests"
+            },
+            {
+              "label": "ModularBlazor.Client.Tests",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "DiffEditorTests",
+                  "slug": "classes/platform/modularblazor-client-tests/root/diffeditortests"
+                },
+                {
+                  "label": "LiveBadgeTests",
+                  "slug": "classes/platform/modularblazor-client-tests/root/livebadgetests"
+                },
+                {
+                  "label": "LiveBadgeTests.FakeChannel",
+                  "slug": "classes/platform/modularblazor-client-tests/root/livebadgetests-fakechannel"
+                },
+                {
+                  "label": "LiveBadgeTests.KeyLocalizer<T>",
+                  "slug": "classes/platform/modularblazor-client-tests/root/livebadgetests-keylocalizer-t"
+                },
+                {
+                  "label": "LiveChannelTests",
+                  "slug": "classes/platform/modularblazor-client-tests/root/livechanneltests"
+                },
+                {
+                  "label": "LiveChannelTests.FakeTransport",
+                  "slug": "classes/platform/modularblazor-client-tests/root/livechanneltests-faketransport"
+                },
+                {
+                  "label": "MyWorkViewTests",
+                  "slug": "classes/platform/modularblazor-client-tests/root/myworkviewtests"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Module.Admin",
+          "collapsed": true,
+          "items": [
+            {
+              "label": "Project overview",
+              "slug": "classes/platform/module-admin"
+            },
+            {
+              "label": "Module.Admin",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "AdminHome",
+                  "slug": "classes/platform/module-admin/root/adminhome"
+                },
+                {
+                  "label": "AdminHome.Area",
+                  "slug": "classes/platform/module-admin/root/adminhome-area"
+                },
+                {
+                  "label": "Members",
+                  "slug": "classes/platform/module-admin/root/members"
+                },
+                {
+                  "label": "Members.InviteForm",
+                  "slug": "classes/platform/module-admin/root/members-inviteform"
+                },
+                {
+                  "label": "Members.Member",
+                  "slug": "classes/platform/module-admin/root/members-member"
+                },
+                {
+                  "label": "Members.Tenant",
+                  "slug": "classes/platform/module-admin/root/members-tenant"
+                },
+                {
+                  "label": "_Imports",
+                  "slug": "classes/platform/module-admin/root/imports"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Module.Tenants",
+          "collapsed": true,
+          "items": [
+            {
+              "label": "Project overview",
+              "slug": "classes/platform/module-tenants"
+            },
+            {
+              "label": "Module.Tenants",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "TenancyPageBase",
+                  "slug": "classes/platform/module-tenants/root/tenancypagebase"
+                },
+                {
+                  "label": "_Imports",
+                  "slug": "classes/platform/module-tenants/root/imports"
+                }
+              ]
+            },
+            {
+              "label": "Module.Tenants.Pages",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "TenantDetail",
+                  "slug": "classes/platform/module-tenants/pages/tenantdetail"
+                },
+                {
+                  "label": "TenantDetail.NewForm",
+                  "slug": "classes/platform/module-tenants/pages/tenantdetail-newform"
+                },
+                {
+                  "label": "Tenants",
+                  "slug": "classes/platform/module-tenants/pages/tenants"
+                },
+                {
+                  "label": "Tenants.TenantForm",
+                  "slug": "classes/platform/module-tenants/pages/tenants-tenantform"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Share.All",
+          "collapsed": true,
+          "items": [
+            {
+              "label": "Project overview",
+              "slug": "classes/platform/share-all"
+            },
+            {
+              "label": "Share.All",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "BrandInfo",
+                  "slug": "classes/platform/share-all/root/brandinfo"
+                },
+                {
+                  "label": "DetectedModuleKind",
+                  "slug": "classes/platform/share-all/root/detectedmodulekind"
+                },
+                {
+                  "label": "DockPanelAreas",
+                  "slug": "classes/platform/share-all/root/dockpanelareas"
+                },
+                {
+                  "label": "HostDependencyPlanItem",
+                  "slug": "classes/platform/share-all/root/hostdependencyplanitem"
+                },
+                {
+                  "label": "HostDependencyRequest",
+                  "slug": "classes/platform/share-all/root/hostdependencyrequest"
+                },
+                {
+                  "label": "HostDependencyState",
+                  "slug": "classes/platform/share-all/root/hostdependencystate"
+                },
+                {
+                  "label": "HostModuleSettings",
+                  "slug": "classes/platform/share-all/root/hostmodulesettings"
+                },
+                {
+                  "label": "MenuBadge",
+                  "slug": "classes/platform/share-all/root/menubadge"
+                },
+                {
+                  "label": "MenuBadgeTones",
+                  "slug": "classes/platform/share-all/root/menubadgetones"
+                },
+                {
+                  "label": "MenuItem",
+                  "slug": "classes/platform/share-all/root/menuitem"
+                },
+                {
+                  "label": "MenuItemKinds",
+                  "slug": "classes/platform/share-all/root/menuitemkinds"
+                },
+                {
+                  "label": "MenuZones",
+                  "slug": "classes/platform/share-all/root/menuzones"
+                },
+                {
+                  "label": "ModuleDescriptor",
+                  "slug": "classes/platform/share-all/root/moduledescriptor"
+                },
+                {
+                  "label": "ModuleDialogInfo",
+                  "slug": "classes/platform/share-all/root/moduledialoginfo"
+                },
+                {
+                  "label": "ModuleInspectionDto",
+                  "slug": "classes/platform/share-all/root/moduleinspectiondto"
+                },
+                {
+                  "label": "ModuleKind",
+                  "slug": "classes/platform/share-all/root/modulekind"
+                },
+                {
+                  "label": "ModuleManifest",
+                  "slug": "classes/platform/share-all/root/modulemanifest"
+                },
+                {
+                  "label": "ModuleNavItem",
+                  "slug": "classes/platform/share-all/root/modulenavitem"
+                },
+                {
+                  "label": "ModuleRegistrationDto",
+                  "slug": "classes/platform/share-all/root/moduleregistrationdto"
+                },
+                {
+                  "label": "ModuleRegistrationRequest",
+                  "slug": "classes/platform/share-all/root/moduleregistrationrequest"
+                },
+                {
+                  "label": "ModuleRouteDto",
+                  "slug": "classes/platform/share-all/root/moduleroutedto"
+                },
+                {
+                  "label": "RegistrationPlanDto",
+                  "slug": "classes/platform/share-all/root/registrationplandto"
+                },
+                {
+                  "label": "ShellContribution",
+                  "slug": "classes/platform/share-all/root/shellcontribution"
+                },
+                {
+                  "label": "ShellContributionKinds",
+                  "slug": "classes/platform/share-all/root/shellcontributionkinds"
+                },
+                {
+                  "label": "ThemeModes",
+                  "slug": "classes/platform/share-all/root/thememodes"
+                }
+              ]
+            },
+            {
+              "label": "Share.All.Abstractions",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "PluginLoadContext",
+                  "slug": "classes/platform/share-all/abstractions/pluginloadcontext"
+                }
+              ]
+            },
+            {
+              "label": "Share.All.Abstractions.Interfaces",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "IRecursiveDataItem<TId, TSelf>",
+                  "slug": "classes/platform/share-all/abstractions-interfaces/irecursivedataitem-tid-tself"
+                }
+              ]
+            },
+            {
+              "label": "Share.All.Authorization",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "AppConstants",
+                  "slug": "classes/platform/share-all/authorization/appconstants"
+                },
+                {
+                  "label": "ClaimsPrincipalExtensions",
+                  "slug": "classes/platform/share-all/authorization/claimsprincipalextensions"
+                },
+                {
+                  "label": "IdentityConstants",
+                  "slug": "classes/platform/share-all/authorization/identityconstants"
+                },
+                {
+                  "label": "TenantConstants",
+                  "slug": "classes/platform/share-all/authorization/tenantconstants"
+                },
+                {
+                  "label": "TenantConstants.Root",
+                  "slug": "classes/platform/share-all/authorization/tenantconstants-root"
+                },
+                {
+                  "label": "UsrActions",
+                  "slug": "classes/platform/share-all/authorization/usractions"
+                },
+                {
+                  "label": "UsrClaims",
+                  "slug": "classes/platform/share-all/authorization/usrclaims"
+                },
+                {
+                  "label": "UsrPermission",
+                  "slug": "classes/platform/share-all/authorization/usrpermission"
+                },
+                {
+                  "label": "UsrPermissions",
+                  "slug": "classes/platform/share-all/authorization/usrpermissions"
+                },
+                {
+                  "label": "UsrResources",
+                  "slug": "classes/platform/share-all/authorization/usrresources"
+                },
+                {
+                  "label": "UsrRoles",
+                  "slug": "classes/platform/share-all/authorization/usrroles"
+                }
+              ]
+            },
+            {
+              "label": "Share.All.Localization",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "EmbeddedJsonStringLocalizer",
+                  "slug": "classes/platform/share-all/localization/embeddedjsonstringlocalizer"
+                },
+                {
+                  "label": "EmbeddedJsonStringLocalizerFactory",
+                  "slug": "classes/platform/share-all/localization/embeddedjsonstringlocalizerfactory"
+                },
+                {
+                  "label": "TextCatalog",
+                  "slug": "classes/platform/share-all/localization/textcatalog"
+                },
+                {
+                  "label": "TextDirection",
+                  "slug": "classes/platform/share-all/localization/textdirection"
+                }
+              ]
+            },
+            {
+              "label": "Share.All.Notifications",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "Notification",
+                  "slug": "classes/platform/share-all/notifications/notification"
+                }
+              ]
+            }
+          ]
+        },
+        {
           "label": "WebApi",
           "collapsed": true,
           "items": [

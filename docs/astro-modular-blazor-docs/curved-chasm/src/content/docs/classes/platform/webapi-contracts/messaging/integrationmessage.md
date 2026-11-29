@@ -9,7 +9,7 @@ description: "An outgoing integration event, as bytes for the broker."
 
 `record IntegrationMessage`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/WebApi.Contracts/Messaging/IntegrationEvents.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Messaging/IntegrationEvents.cs#L195)
 
 ## Purpose

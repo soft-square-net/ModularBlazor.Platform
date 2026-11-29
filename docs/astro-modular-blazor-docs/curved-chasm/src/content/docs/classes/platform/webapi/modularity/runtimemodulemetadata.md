@@ -9,7 +9,7 @@ description: "Endpoint metadata that marks which runtime module owns an endpoint
 
 `record RuntimeModuleMetadata`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/WebApi/Modularity/ModuleEndpointDataSource.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi/Modularity/ModuleEndpointDataSource.cs#L66)
 
 ## Purpose

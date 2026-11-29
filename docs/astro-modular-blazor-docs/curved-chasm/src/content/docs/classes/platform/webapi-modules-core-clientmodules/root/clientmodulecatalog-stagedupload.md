@@ -9,7 +9,7 @@ description: "sealed record ClientModuleCatalog.StagedUpload in soft.square.net.
 
 `record ClientModuleCatalog.StagedUpload`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleCatalog.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleCatalog.cs#L419)
 
 :::caution[Not documented yet]

@@ -9,7 +9,7 @@ description: "An event a module gave up on."
 
 `record DeadLetter`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/WebApi/Messaging/DeadLetters.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi/Messaging/DeadLetters.cs#L14)
 
 ## Purpose

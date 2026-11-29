@@ -9,7 +9,7 @@ description: "One sign-in of a member in a tenant: the tenant-bound ad-hoc autho
 
 `record SessionDetails`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/Identity/WebApi.Identity.Server/Admin/Sessions.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Admin/Sessions.cs#L20-L33)
 
 ## Purpose

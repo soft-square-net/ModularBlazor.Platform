@@ -28,6 +28,8 @@ Entry point of a module the host loads at runtime from an uploaded .dll, .zip or
 - [`MenusModule`](/classes/platform/webapi-modules-core-menus/root/menusmodule/)
 - [`ModuleRuntime`](/classes/platform/webapi/modularity/moduleruntime/)
 - [`MyWorkModule`](/classes/platform/webapi-modules-core-mywork/root/myworkmodule/)
+- [`PublisherModule`](/classes/platform/eventsfixture-publisher/root/publishermodule/)
+- [`SubscriberModule`](/classes/platform/eventsfixture-subscriber/root/subscribermodule/)
 - [`TenancyModule`](/classes/platform/webapi-modules-core-tenancy/root/tenancymodule/)
 
 ## Source code

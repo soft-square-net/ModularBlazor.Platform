@@ -9,7 +9,7 @@ description: "An organization unit a user is a member of."
 
 `record MemberUnit`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/WebApi.Contracts/Units/UnitMemberships.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Units/UnitMemberships.cs#L6)
 
 ## Purpose
@@ -34,6 +34,7 @@ An organization unit a user is a member of.
 - [`MyWorkQuery`](/classes/platform/webapi-modules-core-mywork/root/myworkquery/)
 - [`MyWorkTests.MyWork`](/classes/platform/webapi-integrationtests/root/myworktests-mywork/)
 - [`MyWorkTests`](/classes/platform/webapi-integrationtests/root/myworktests/)
+- [`TableUnitMemberships`](/classes/platform/eventsfixture-publisher/root/tableunitmemberships/)
 - [`UnitMemberships`](/classes/platform/webapi/security/unitmemberships/)
 - [`UnitMembershipTests.Fake`](/classes/platform/webapi-tests/security/unitmembershiptests-fake/)
 - [`UnitMembershipTests`](/classes/platform/webapi-tests/security/unitmembershiptests/)
@@ -73,7 +74,7 @@ public sealed record MemberUnit(string UnitId, IReadOnlyDictionary<string, strin
 - `Titles` — The unit's name by language (`en`, `ar`), when the provider has one.
 
 **Uses:** `System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>`  
-**Used by:** [`UnitMembershipTests.Fake.MemberOfAsync(string, IReadOnlyCollection<string>, CancellationToken)`](/classes/platform/webapi-tests/security/unitmembershiptests-fake/#m-memberofasync-string-ireadonlycollection-string-cancellationtoken)
+**Used by:** [`TableUnitMemberships.MemberOfAsync(string, IReadOnlyCollection<string>, CancellationToken)`](/classes/platform/eventsfixture-publisher/root/tableunitmemberships/#m-memberofasync-string-ireadonlycollection-string-cancellationtoken), [`UnitMembershipTests.Fake.MemberOfAsync(string, IReadOnlyCollection<string>, CancellationToken)`](/classes/platform/webapi-tests/security/unitmembershiptests-fake/#m-memberofasync-string-ireadonlycollection-string-cancellationtoken)
 
 **Source:** [UnitMemberships.cs, line 6](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Units/UnitMemberships.cs#L6) · [class source](#source-code)
 

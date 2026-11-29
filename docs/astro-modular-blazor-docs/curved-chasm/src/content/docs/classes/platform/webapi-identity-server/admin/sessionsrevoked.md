@@ -9,7 +9,7 @@ description: "sealed record SessionsRevoked in soft.square.net.WebApi.Identity.S
 
 `record SessionsRevoked`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/Identity/WebApi.Identity.Server/Admin/Sessions.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Admin/Sessions.cs#L35)
 
 :::caution[Not documented yet]

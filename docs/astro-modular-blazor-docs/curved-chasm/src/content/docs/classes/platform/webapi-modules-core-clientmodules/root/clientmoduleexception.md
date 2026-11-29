@@ -26,6 +26,7 @@ A rule the catalog refuses; [`ClientModuleException.StatusCode`](/classes/platfo
 - [`ClientModuleCatalog`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulecatalog/)
 - [`ClientModuleInspector`](/classes/platform/webapi-modules-core-clientmodules/root/clientmoduleinspector/)
 - [`ClientModulesEndpoints`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulesendpoints/)
+- [`InspectorShellTests`](/classes/platform/clientmodules-tests/root/inspectorshelltests/)
 
 ## Source code
 

@@ -30,6 +30,8 @@ A membership is not a permission: it grants no right to open or change anything.
 
 ## Used by
 
+- [`PublisherModule`](/classes/platform/eventsfixture-publisher/root/publishermodule/)
+- [`TableUnitMemberships`](/classes/platform/eventsfixture-publisher/root/tableunitmemberships/)
 - [`UnitMembershipSources`](/classes/platform/webapi/security/unitmembershipsources/)
 - [`UnitMemberships`](/classes/platform/webapi/security/unitmemberships/)
 - [`UnitMembershipTests.Fake`](/classes/platform/webapi-tests/security/unitmembershiptests-fake/)

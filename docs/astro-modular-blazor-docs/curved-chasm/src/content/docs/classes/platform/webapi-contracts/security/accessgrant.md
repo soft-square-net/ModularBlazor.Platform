@@ -9,7 +9,7 @@ description: "A permission in a scope for a user, inside one tenant, optionally 
 
 `record AccessGrant`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/WebApi.Contracts/Security/Security.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Security/Security.cs#L109-L125)
 
 ## Purpose

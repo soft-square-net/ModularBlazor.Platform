@@ -9,7 +9,7 @@ description: "A client of this service."
 
 `record ApplicationDetails`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/Identity/WebApi.Identity.Server/Admin/PlatformAdmin.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Admin/PlatformAdmin.cs#L29-L34)
 
 ## Purpose

@@ -9,7 +9,7 @@ description: "One stored file of a version: its name, SHA-256 (hex, lowercase) a
 
 `record ClientModuleFile`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleModels.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleModels.cs#L139)
 
 ## Purpose

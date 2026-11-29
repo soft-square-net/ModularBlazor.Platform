@@ -9,7 +9,7 @@ description: "A paid (or granted) period of a tenant: from TenantSubscription.St
 
 `record TenantSubscription`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/WebApi.Contracts/Tenancy/Subscriptions.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Tenancy/Subscriptions.cs#L26-L38)
 
 ## Purpose

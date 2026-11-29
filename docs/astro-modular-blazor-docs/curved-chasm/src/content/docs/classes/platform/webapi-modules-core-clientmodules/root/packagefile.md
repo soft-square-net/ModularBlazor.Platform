@@ -9,7 +9,7 @@ description: "A file of a package as it will be stored."
 
 `record PackageFile`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleInspector.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleInspector.cs#L15-L19)
 
 ## Purpose

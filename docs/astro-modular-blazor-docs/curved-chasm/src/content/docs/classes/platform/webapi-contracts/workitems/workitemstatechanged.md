@@ -9,7 +9,7 @@ description: "Data of {module}.work-item-state-changed.v1: the item after the ch
 
 `record WorkItemStateChanged`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/WebApi.Contracts/WorkItems/WorkItems.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/WorkItems/WorkItems.cs#L96)
 
 ## Purpose

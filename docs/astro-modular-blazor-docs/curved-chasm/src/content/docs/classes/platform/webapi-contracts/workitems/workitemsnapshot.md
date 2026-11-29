@@ -9,7 +9,7 @@ description: "What other modules know of a work item: carried by the work-item e
 
 `record WorkItemSnapshot`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/WebApi.Contracts/WorkItems/WorkItems.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/WorkItems/WorkItems.cs#L76-L90)
 
 ## Purpose

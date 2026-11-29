@@ -9,7 +9,7 @@ description: "A module as seen by the replica that answered."
 
 `record ModuleStatus`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/WebApi/Modularity/ModuleRegistry.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi/Modularity/ModuleRegistry.cs#L78-L88)
 
 ## Purpose

@@ -9,7 +9,7 @@ description: "sealed record InstallClientModule in soft.square.net.WebApi.Module
 
 `record InstallClientModule`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleModels.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleModels.cs#L304)
 
 :::caution[Not documented yet]
@@ -24,6 +24,7 @@ This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it 
 
 - [`ClientModuleCatalog`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulecatalog/)
 - [`ClientModulesEndpoints`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulesendpoints/)
+- [`ModuleAssetTests`](/classes/platform/clientmodules-tests/root/moduleassettests/)
 
 ## Source code
 
@@ -56,7 +57,7 @@ public sealed record InstallClientModule(ClientModuleSettings? Settings = null, 
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`ClientModuleSettings`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulesettings/)  
-**Used by:** _no references in the documented code_
+**Used by:** [`ModuleAssetTests.Install(ClientModuleCatalog, string, byte[])`](/classes/platform/clientmodules-tests/root/moduleassettests/#m-install-clientmodulecatalog-string-byte)
 
 **Source:** [ClientModuleModels.cs, line 304](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleModels.cs#L304) · [class source](#source-code)
 

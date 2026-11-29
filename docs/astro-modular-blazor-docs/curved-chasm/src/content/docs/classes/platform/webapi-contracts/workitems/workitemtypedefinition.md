@@ -9,7 +9,7 @@ description: "What a module declares about one type of its work items (ModuleMan
 
 `record WorkItemTypeDefinition`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/WebApi.Contracts/WorkItems/WorkItemTypes.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/WorkItems/WorkItemTypes.cs#L10-L54)
 
 ## Purpose
@@ -32,6 +32,7 @@ What a module declares about one type of its work items ([`ModuleManifest.WorkIt
 - [`ModuleRuntime`](/classes/platform/webapi/modularity/moduleruntime/)
 - [`ModuleWorkItemTypes`](/classes/platform/webapi-contracts/workitems/moduleworkitemtypes/)
 - [`MyWorkQuery`](/classes/platform/webapi-modules-core-mywork/root/myworkquery/)
+- [`PublisherModule`](/classes/platform/eventsfixture-publisher/root/publishermodule/)
 - [`WorkItemTypeTests`](/classes/platform/webapi-tests/workitems/workitemtypetests/)
 
 ## Source code
@@ -118,7 +119,7 @@ public sealed record WorkItemTypeDefinition(string Type)
 - `Type` — [`WorkItemRef.Type`](/classes/platform/webapi-contracts/workitems/workitemref/#m-type); the module is the manifest's own id, which is also the [`WorkItemRef.Module`](/classes/platform/webapi-contracts/workitems/workitemref/#m-module) of the module's events.
 
 **Uses:** _none_  
-**Used by:** [`WorkItemTypeTests.A_manifest_may_declare_types_with_and_without_a_page()`](/classes/platform/webapi-tests/workitems/workitemtypetests/#m-a-manifest-may-declare-types-with-and-without-a-page), [`WorkItemTypeTests.Bad_declarations_are_refused()`](/classes/platform/webapi-tests/workitems/workitemtypetests/#m-bad-declarations-are-refused), [`WorkItemTypeTests.The_id_is_escaped_into_the_page()`](/classes/platform/webapi-tests/workitems/workitemtypetests/#m-the-id-is-escaped-into-the-page)
+**Used by:** [`PublisherModule.Manifest`](/classes/platform/eventsfixture-publisher/root/publishermodule/#m-manifest), [`WorkItemTypeTests.A_manifest_may_declare_types_with_and_without_a_page()`](/classes/platform/webapi-tests/workitems/workitemtypetests/#m-a-manifest-may-declare-types-with-and-without-a-page), [`WorkItemTypeTests.Bad_declarations_are_refused()`](/classes/platform/webapi-tests/workitems/workitemtypetests/#m-bad-declarations-are-refused), [`WorkItemTypeTests.The_id_is_escaped_into_the_page()`](/classes/platform/webapi-tests/workitems/workitemtypetests/#m-the-id-is-escaped-into-the-page)
 
 **Source:** [WorkItemTypes.cs, line 10](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/WorkItems/WorkItemTypes.cs#L10) · [class source](#source-code)
 
@@ -133,7 +134,7 @@ public sealed record WorkItemTypeDefinition(string Type)
 **Purpose.** The states, exactly as the events name them, in which an item needs no more work (done, cancelled). Lists leave such items out unless asked. Applied when a list is read, so a new version of the module covers old items too.
 
 **Uses:** _none_  
-**Used by:** [`ModuleRuntime.ValidateWorkItemTypes(IReadOnlyList<WorkItemTypeDefinition>)`](/classes/platform/webapi/modularity/moduleruntime/#m-validateworkitemtypes-ireadonlylist-workitemtypedefinition), [`MyWorkQuery.ListAsync(string, bool, int, int, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/myworkquery/#m-listasync-string-bool-int-int-cancellationtoken), [`WorkItemTypeTests.A_manifest_may_declare_types_with_and_without_a_page()`](/classes/platform/webapi-tests/workitems/workitemtypetests/#m-a-manifest-may-declare-types-with-and-without-a-page), [`WorkItemTypeTests.Bad_declarations_are_refused()`](/classes/platform/webapi-tests/workitems/workitemtypetests/#m-bad-declarations-are-refused)
+**Used by:** [`ModuleRuntime.ValidateWorkItemTypes(IReadOnlyList<WorkItemTypeDefinition>)`](/classes/platform/webapi/modularity/moduleruntime/#m-validateworkitemtypes-ireadonlylist-workitemtypedefinition), [`MyWorkQuery.ListAsync(string, bool, int, int, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/myworkquery/#m-listasync-string-bool-int-int-cancellationtoken), [`PublisherModule.Manifest`](/classes/platform/eventsfixture-publisher/root/publishermodule/#m-manifest), [`WorkItemTypeTests.A_manifest_may_declare_types_with_and_without_a_page()`](/classes/platform/webapi-tests/workitems/workitemtypetests/#m-a-manifest-may-declare-types-with-and-without-a-page), [`WorkItemTypeTests.Bad_declarations_are_refused()`](/classes/platform/webapi-tests/workitems/workitemtypetests/#m-bad-declarations-are-refused)
 
 **Source:** [WorkItemTypes.cs, line 25](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/WorkItems/WorkItemTypes.cs#L25) · [class source](#source-code)
 
@@ -146,7 +147,7 @@ public sealed record WorkItemTypeDefinition(string Type)
 **Purpose.** The item's page in the client app, relative and without a leading '/', with `{id}` where [`WorkItemRef.Id`](/classes/platform/webapi-contracts/workitems/workitemref/#m-id) goes (URL-escaped), e.g. `newsroom/projects/{id}`. Null: the type has no page.
 
 **Uses:** _none_  
-**Used by:** [`ModuleRuntime.ValidateWorkItemTypes(IReadOnlyList<WorkItemTypeDefinition>)`](/classes/platform/webapi/modularity/moduleruntime/#m-validateworkitemtypes-ireadonlylist-workitemtypedefinition), [`WorkItemTypeDefinition.PageOf(string)`](/classes/platform/webapi-contracts/workitems/workitemtypedefinition/#m-pageof-string), [`WorkItemTypeTests.A_manifest_may_declare_types_with_and_without_a_page()`](/classes/platform/webapi-tests/workitems/workitemtypetests/#m-a-manifest-may-declare-types-with-and-without-a-page), [`WorkItemTypeTests.Bad_declarations_are_refused()`](/classes/platform/webapi-tests/workitems/workitemtypetests/#m-bad-declarations-are-refused), [`WorkItemTypeTests.The_id_is_escaped_into_the_page()`](/classes/platform/webapi-tests/workitems/workitemtypetests/#m-the-id-is-escaped-into-the-page)
+**Used by:** [`ModuleRuntime.ValidateWorkItemTypes(IReadOnlyList<WorkItemTypeDefinition>)`](/classes/platform/webapi/modularity/moduleruntime/#m-validateworkitemtypes-ireadonlylist-workitemtypedefinition), [`PublisherModule.Manifest`](/classes/platform/eventsfixture-publisher/root/publishermodule/#m-manifest), [`WorkItemTypeDefinition.PageOf(string)`](/classes/platform/webapi-contracts/workitems/workitemtypedefinition/#m-pageof-string), [`WorkItemTypeTests.A_manifest_may_declare_types_with_and_without_a_page()`](/classes/platform/webapi-tests/workitems/workitemtypetests/#m-a-manifest-may-declare-types-with-and-without-a-page), [`WorkItemTypeTests.Bad_declarations_are_refused()`](/classes/platform/webapi-tests/workitems/workitemtypetests/#m-bad-declarations-are-refused), [`WorkItemTypeTests.The_id_is_escaped_into_the_page()`](/classes/platform/webapi-tests/workitems/workitemtypetests/#m-the-id-is-escaped-into-the-page)
 
 **Source:** [WorkItemTypes.cs, line 19](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/WorkItems/WorkItemTypes.cs#L19) · [class source](#source-code)
 
@@ -159,7 +160,7 @@ public sealed record WorkItemTypeDefinition(string Type)
 **Purpose.** The names of states by language, keyed by the state exactly as the events name it, e.g. `["InProduction"] = { ["en"] = "In production", ["ar"] = "قيد الإنتاج" }`. For a state (or language) left out, lists make a readable name from the state's own.
 
 **Uses:** `System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>`  
-**Used by:** [`ModuleRuntime.ValidateWorkItemTypes(IReadOnlyList<WorkItemTypeDefinition>)`](/classes/platform/webapi/modularity/moduleruntime/#m-validateworkitemtypes-ireadonlylist-workitemtypedefinition), [`MyWorkQuery.ListAsync(string, bool, int, int, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/myworkquery/#m-listasync-string-bool-int-int-cancellationtoken)
+**Used by:** [`ModuleRuntime.ValidateWorkItemTypes(IReadOnlyList<WorkItemTypeDefinition>)`](/classes/platform/webapi/modularity/moduleruntime/#m-validateworkitemtypes-ireadonlylist-workitemtypedefinition), [`MyWorkQuery.ListAsync(string, bool, int, int, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/myworkquery/#m-listasync-string-bool-int-int-cancellationtoken), [`PublisherModule.Manifest`](/classes/platform/eventsfixture-publisher/root/publishermodule/#m-manifest)
 
 **Source:** [WorkItemTypes.cs, line 35](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/WorkItems/WorkItemTypes.cs#L35) · [class source](#source-code)
 
@@ -172,7 +173,7 @@ public sealed record WorkItemTypeDefinition(string Type)
 **Purpose.** The type's name by language (`en`, `ar`), for lists. Null: lists make a name from [`WorkItemTypeDefinition.Type`](/classes/platform/webapi-contracts/workitems/workitemtypedefinition/#m-type).
 
 **Uses:** `System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>`  
-**Used by:** [`ModuleRuntime.ValidateWorkItemTypes(IReadOnlyList<WorkItemTypeDefinition>)`](/classes/platform/webapi/modularity/moduleruntime/#m-validateworkitemtypes-ireadonlylist-workitemtypedefinition), [`MyWorkQuery.ListAsync(string, bool, int, int, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/myworkquery/#m-listasync-string-bool-int-int-cancellationtoken)
+**Used by:** [`ModuleRuntime.ValidateWorkItemTypes(IReadOnlyList<WorkItemTypeDefinition>)`](/classes/platform/webapi/modularity/moduleruntime/#m-validateworkitemtypes-ireadonlylist-workitemtypedefinition), [`MyWorkQuery.ListAsync(string, bool, int, int, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/myworkquery/#m-listasync-string-bool-int-int-cancellationtoken), [`PublisherModule.Manifest`](/classes/platform/eventsfixture-publisher/root/publishermodule/#m-manifest)
 
 **Source:** [WorkItemTypes.cs, line 28](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/WorkItems/WorkItemTypes.cs#L28) · [class source](#source-code)
 

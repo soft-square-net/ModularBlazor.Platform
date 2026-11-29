@@ -80,7 +80,11 @@ public sealed class Analyzer(RepoConfig repo, string repoRoot, Action<string> lo
             var projectDir = Path.GetDirectoryName(project.FilePath!)!;
             var projectName = Path.GetFileNameWithoutExtension(project.FilePath!);
             var errors = compilation.GetDiagnostics().Count(d => d.Severity == DiagnosticSeverity.Error);
-            log($"  {projectName}: {(errors == 0 ? "compiles" : errors + " compile errors (cross references may be incomplete)")}");
+            var generated = compilation.SyntaxTrees.Count(t => RazorFile(t) is not null);
+            log($"  {projectName}: {(errors == 0 ? "compiles" : errors + " compile errors (cross references may be incomplete)")}"
+                + (generated > 0 ? $", {generated} Razor components" : ""));
+            foreach (var error in compilation.GetDiagnostics().Where(d => d.Severity == DiagnosticSeverity.Error).Take(3))
+                log("    " + error);
 
             foreach (var type in AllTypes(compilation.Assembly.GlobalNamespace))
             {
@@ -117,8 +121,22 @@ public sealed class Analyzer(RepoConfig repo, string repoRoot, Action<string> lo
         doc.InterfaceIds.AddRange(type.Interfaces.Select(i => i.OriginalDefinition.GetDocumentationCommentId()!).Where(i => i is not null));
         FillDocs(doc, type);
 
-        foreach (var reference in type.DeclaringSyntaxReferences.Where(r => IsOwnFile(r.SyntaxTree.FilePath, projectDir)))
-            doc.Sources.Add(Source(reference.GetSyntax()));
+        foreach (var reference in type.DeclaringSyntaxReferences)
+        {
+            var file = TypeFile(reference.SyntaxTree);
+            if (file is null || !IsOwnFile(file, projectDir)) continue;
+            if (!IsRazor(file)) doc.Sources.Add(Source(reference.GetSyntax()));
+            else if (doc.Sources.All(s => s.File != Rel(file)))
+            {
+                var whole = WholeFile(file); // a component: its .razor file
+                doc.Sources.Add(whole);
+                // Fallback text: the first paragraph of the component's first @* ... *@ comment.
+                var comment = System.Text.RegularExpressions.Regex.Match(whole.Code, @"@\*(.*?)\*@", System.Text.RegularExpressions.RegexOptions.Singleline);
+                if (doc.CodeComment is null && comment.Success
+                    && comment.Groups[1].Value.Trim().Split("\n\n")[0] is { Length: > 0 } first && !first.Contains("──") && !first.Contains("--"))
+                    doc.CodeComment = System.Text.RegularExpressions.Regex.Replace(first, @"\s+", " ").Trim();
+            }
+        }
 
         var anchors = new HashSet<string>(StringComparer.Ordinal);
         foreach (var member in type.GetMembers())
@@ -138,8 +156,21 @@ public sealed class Analyzer(RepoConfig repo, string repoRoot, Action<string> lo
                 Anchor = Unique(anchors, "m-" + Slug.Of(label)),
             };
             FillDocs(md, member);
-            foreach (var reference in member.DeclaringSyntaxReferences.Where(r => IsOwnFile(r.SyntaxTree.FilePath, projectDir)))
-                md.Sources.Add(Source(MemberSourceNode(reference.GetSyntax())));
+            foreach (var reference in member.DeclaringSyntaxReferences)
+            {
+                var node = MemberSourceNode(reference.GetSyntax());
+                var file = MemberFile(node.GetLocation());
+                if (file is null && RazorFile(reference.SyntaxTree) is not null)
+                {
+                    // @inject and similar: the declaration itself is not mapped, its name is.
+                    var name = member.Locations.FirstOrDefault(l => l.SourceTree == reference.SyntaxTree);
+                    if (name is not null && MemberFile(name) is { } razor && IsOwnFile(razor, projectDir))
+                        md.Sources.Add(MappedSource(name.SourceTree!.GetRoot().FindNode(name.SourceSpan), razor));
+                    continue;
+                }
+                if (file is null || !IsOwnFile(file, projectDir)) continue;
+                md.Sources.Add(IsRazor(file) ? MappedSource(node, file) : Source(node));
+            }
             doc.Members.Add(md);
         }
 
@@ -207,6 +238,8 @@ public sealed class Analyzer(RepoConfig repo, string repoRoot, Action<string> lo
             var node = reference.GetSyntax();
             IEnumerable<SyntaxNode> parts = node switch
             {
+                // A component's generated class: its markup (components, services, parameters) is code there too.
+                _ when RazorFile(reference.SyntaxTree) is not null => [node],
                 TypeDeclarationSyntax t => t.AttributeLists.Cast<SyntaxNode>()
                     .Concat(t.BaseList is null ? [] : [t.BaseList])
                     .Concat(t.ConstraintClauses)
@@ -317,7 +350,66 @@ public sealed class Analyzer(RepoConfig repo, string repoRoot, Action<string> lo
     } && member.GetDocumentationCommentId() is not null;
 
     private IEnumerable<Location> OwnLocations(ISymbol symbol, string projectDir) =>
-        symbol.Locations.Where(l => l.IsInSource && IsOwnFile(l.SourceTree!.FilePath, projectDir));
+        symbol.Locations.Where(l => l.IsInSource
+            && (symbol is INamedTypeSymbol ? TypeFile(l.SourceTree!) : MemberFile(l)) is { } file && IsOwnFile(file, projectDir));
+
+    // ---------- Razor components ----------
+    // A component's class is generated by the Razor source generator: its tree has no file on disk, but names the
+    // .razor file in its "#pragma checksum" line, and members written in @code map back to it through #line.
+
+    private readonly Dictionary<SyntaxTree, string?> _razorFiles = [];
+
+    private static bool IsRazor(string file) => file.EndsWith(".razor", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>The .razor file a generated tree was produced from, or null.</summary>
+    private string? RazorFile(SyntaxTree tree)
+    {
+        if (_razorFiles.TryGetValue(tree, out var cached)) return cached;
+        string? result = null;
+        if (!File.Exists(tree.FilePath))
+        {
+            var match = System.Text.RegularExpressions.Regex.Match(tree.GetText().ToString(), "#pragma checksum \"([^\"]+\\.razor)\"");
+            if (match.Success && File.Exists(match.Groups[1].Value)) result = Path.GetFullPath(match.Groups[1].Value);
+        }
+        return _razorFiles[tree] = result;
+    }
+
+    /// <summary>The file a type is written in: its .cs file, or the .razor file of a component.</summary>
+    private string? TypeFile(SyntaxTree tree) => File.Exists(tree.FilePath) ? tree.FilePath : RazorFile(tree);
+
+    /// <summary>The file a member is written in: its .cs file, or the .razor file when it is declared in @code (or @inject).</summary>
+    private string? MemberFile(Location location)
+    {
+        var tree = location.SourceTree!;
+        if (File.Exists(tree.FilePath)) return tree.FilePath;
+        if (RazorFile(tree) is not { } razor) return null;
+        var mapped = location.GetMappedLineSpan();
+        return mapped.HasMappedPath && File.Exists(mapped.Path) && string.Equals(Path.GetFullPath(mapped.Path), razor, StringComparison.OrdinalIgnoreCase)
+            ? razor : null;
+    }
+
+    private SourcePart WholeFile(string file)
+    {
+        var text = File.ReadAllText(file).Replace("\r\n", "\n").TrimEnd();
+        return new SourcePart { File = Rel(file), StartLine = 1, EndLine = text.Count(c => c == '\n') + 1, Code = text, Language = "razor" };
+    }
+
+    private SourcePart MappedSource(SyntaxNode node, string file)
+    {
+        var span = node.SyntaxTree.GetMappedLineSpan(node.Span);
+        var lines = File.ReadAllText(file).Replace("\r\n", "\n").Split('\n');
+        var start = Math.Clamp(span.StartLinePosition.Line, 0, lines.Length - 1);
+        var end = Math.Clamp(Math.Max(span.EndLinePosition.Line, start), start, lines.Length - 1);
+        var slice = lines[start..(end + 1)];
+        var indent = slice[0].Length - slice[0].TrimStart().Length;
+        return new SourcePart
+        {
+            File = Rel(file),
+            StartLine = start + 1,
+            EndLine = end + 1,
+            Code = string.Join("\n", slice.Select(l => l.Length >= indent && l[..indent].Trim().Length == 0 ? l[indent..] : l.TrimStart())).TrimEnd(),
+        };
+    }
 
     private static bool IsOwnFile(string path, string projectDir)
     {

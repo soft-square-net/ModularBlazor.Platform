@@ -9,7 +9,7 @@ description: "An uploaded image: the url to put in a layer's LogoUrl, LogoDarkUr
 
 `record BrandAsset`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/Modules/Core/WebApi.Modules.Core.Branding/BrandingModels.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.Branding/BrandingModels.cs#L90)
 
 ## Purpose

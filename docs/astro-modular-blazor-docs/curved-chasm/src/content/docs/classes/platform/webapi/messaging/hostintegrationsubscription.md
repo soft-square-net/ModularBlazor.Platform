@@ -9,7 +9,7 @@ description: "A host handler type registered for an event type pattern."
 
 `record HostIntegrationSubscription`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/WebApi/Messaging/HostIntegrationSubscriptions.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi/Messaging/HostIntegrationSubscriptions.cs#L30)
 
 ## Purpose

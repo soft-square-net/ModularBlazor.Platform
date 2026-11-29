@@ -29,6 +29,16 @@ The pages are never edited by hand. The text comes from the `///` comments in th
 
 `<inheritdoc/>` is followed to the base or interface member. A plain `//` comment right above a declaration is shown as a fallback. Without either, the page says **Not documented yet**.
 
+## Razor components
+
+A component's class is produced by the SDK's Razor source generator, so the tool finds its `.razor` file from the generated code:
+- The page shows the whole `.razor` file as the source.
+- Members written in `@code` or `@inject` link to their lines in the `.razor` file.
+- "Uses" includes the components and services used in the markup.
+- Without `///` comments, the first paragraph of the file's first `@* … *@` comment is shown as the purpose.
+
+Keep the Roslyn packages at the version the installed .NET SDK ships (`sdk/<version>/Roslyn`). If they are older, the Razor generator cannot load: the components get no pages, and code that uses them reports compile errors in the log.
+
 ## How it works
 
 1. `Program.cs` reads `docs/class-docs.json`, finds each repository's `.csproj` files from its globs, and restores them.

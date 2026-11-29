@@ -9,7 +9,7 @@ description: "sealed record MemberNamesInput in soft.square.net.WebApi.Identity.
 
 `record MemberNamesInput`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/Identity/WebApi.Identity.Server/Admin/MembershipAdminEndpoints.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Admin/MembershipAdminEndpoints.cs#L15-L18)
 
 :::caution[Not documented yet]

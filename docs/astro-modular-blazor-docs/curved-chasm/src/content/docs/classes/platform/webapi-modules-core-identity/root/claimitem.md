@@ -9,7 +9,7 @@ description: "sealed record ClaimItem in soft.square.net.WebApi.Modules.Core.Ide
 
 `record ClaimItem`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/Modules/Core/WebApi.Modules.Core.Identity/IdentityModule.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.Identity/IdentityModule.cs#L33)
 
 :::caution[Not documented yet]

@@ -1,6 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Generates the "App Classes Structure" pages of the Astro docs from the C# sources (Roslyn).
+  <!-- Keep the Roslyn version at the one the .NET SDK ships (sdk/<version>/Roslyn), or the SDK's Razor source generator
+       cannot load and components get no pages.
+       Generates the "App Classes Structure" pages of the Astro docs from the C# sources (Roslyn).
        Run it through docs/generate-class-docs.ps1; see README.md. -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
@@ -11,8 +13,8 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.Build.Locator" Version="1.7.8" />
-    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="5.0.0" />
-    <PackageReference Include="Microsoft.CodeAnalysis.Workspaces.MSBuild" Version="5.0.0" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="5.9.0" />
+    <PackageReference Include="Microsoft.CodeAnalysis.Workspaces.MSBuild" Version="5.9.0" />
   </ItemGroup>
 
 </Project>

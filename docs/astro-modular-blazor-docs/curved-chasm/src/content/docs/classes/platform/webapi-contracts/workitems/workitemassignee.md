@@ -9,7 +9,7 @@ description: "The assignee of a work item: a user, a shift, a role or a unit, by
 
 `record WorkItemAssignee`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/WebApi.Contracts/WorkItems/WorkItems.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/WorkItems/WorkItems.cs#L52-L64)
 
 ## Purpose

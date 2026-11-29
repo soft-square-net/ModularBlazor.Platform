@@ -9,7 +9,7 @@ description: "Why a token for a user and tenant is refused."
 
 `record IssueRefusal`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/Identity/WebApi.Identity.Server/Auth/TokenIssuer.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Auth/TokenIssuer.cs#L35)
 
 ## Purpose

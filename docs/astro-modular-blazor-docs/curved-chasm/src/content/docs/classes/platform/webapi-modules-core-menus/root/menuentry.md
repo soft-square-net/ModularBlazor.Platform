@@ -9,7 +9,7 @@ description: "A link or group as the client shows it: an administrator's item wi
 
 `record MenuEntry`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/Modules/Core/WebApi.Modules.Core.Menus/MenuModels.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.Menus/MenuModels.cs#L74-L84)
 
 ## Purpose

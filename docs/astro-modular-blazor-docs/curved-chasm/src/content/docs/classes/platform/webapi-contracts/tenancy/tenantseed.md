@@ -9,7 +9,7 @@ description: "A tenant this deployment should have, as an outside system (the Or
 
 `record TenantSeed`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/WebApi.Contracts/Tenancy/Seeds.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Tenancy/Seeds.cs#L38-L52)
 
 ## Purpose

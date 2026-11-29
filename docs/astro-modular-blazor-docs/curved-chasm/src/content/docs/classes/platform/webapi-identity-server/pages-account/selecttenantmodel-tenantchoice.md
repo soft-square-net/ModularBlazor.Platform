@@ -9,7 +9,7 @@ description: "sealed record SelectTenantModel.TenantChoice in soft.square.net.We
 
 `record SelectTenantModel.TenantChoice`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/Identity/WebApi.Identity.Server/Pages/Account/SelectTenant.cshtml.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Pages/Account/SelectTenant.cshtml.cs#L16)
 
 :::caution[Not documented yet]

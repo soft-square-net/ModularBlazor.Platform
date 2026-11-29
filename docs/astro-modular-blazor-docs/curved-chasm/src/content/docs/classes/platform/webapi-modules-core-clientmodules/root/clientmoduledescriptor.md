@@ -9,7 +9,7 @@ description: "One module of the client manifest: the shape of the client app's m
 
 `record ClientModuleDescriptor`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleModels.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleModels.cs#L220-L249)
 
 ## Purpose
@@ -29,6 +29,8 @@ One module of the client manifest: the shape of the client app's module descript
 
 - [`ClientModuleCatalog`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulecatalog/)
 - [`ClientModuleManifest`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulemanifest/)
+- [`ManifestPermissionTests`](/classes/platform/clientmodules-tests/root/manifestpermissiontests/)
+- [`ModuleAssetTests`](/classes/platform/clientmodules-tests/root/moduleassettests/)
 
 ## Source code
 
@@ -113,7 +115,7 @@ public sealed record ClientModuleDescriptor(
 **Purpose.** One module of the client manifest: the shape of the client app's module descriptor. URLs are relative to the WebApi base address (the gateway) and carry the file's hash, so a cached copy is never stale.
 
 **Uses:** [`ClientModuleContribution`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulecontribution/), [`ClientModuleLoadStrategy`](/classes/platform/webapi-modules-core-clientmodules/root/clientmoduleloadstrategy/), [`ClientModuleMenuItem`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulemenuitem/), [`ClientModuleNavItem`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulenavitem/), `System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>`  
-**Used by:** [`ClientModuleCatalog.Describe(ClientModuleRecord)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulecatalog/#m-describe-clientmodulerecord)
+**Used by:** [`ClientModuleCatalog.Describe(ClientModuleRecord)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulecatalog/#m-describe-clientmodulerecord), [`ManifestPermissionTests.Module(string, ClientModuleMenuItem[], ClientModuleContribution[])`](/classes/platform/clientmodules-tests/root/manifestpermissiontests/#m-module-string-clientmodulemenuitem-clientmodulecontribution)
 
 **Source:** [ClientModuleModels.cs, lines 220–245](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleModels.cs#L220-L245) · [class source](#source-code)
 
@@ -128,7 +130,7 @@ public sealed record ClientModuleDescriptor(
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`ModuleAssetTests.An_installed_module_s_files_are_served_from_its_asset_base()`](/classes/platform/clientmodules-tests/root/moduleassettests/#m-an-installed-module-s-files-are-served-from-its-asset-base), [`ModuleAssetTests.Versions_installed_before_extraction_get_their_files_on_the_next_start()`](/classes/platform/clientmodules-tests/root/moduleassettests/#m-versions-installed-before-extraction-get-their-files-on-the-next-start)
 
 **Source:** [ClientModuleModels.cs, line 243](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleModels.cs#L243) · [class source](#source-code)
 
@@ -141,7 +143,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** `System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>`  
-**Used by:** _no references in the documented code_
+**Used by:** [`ModuleAssetTests.An_installed_module_s_files_are_served_from_its_asset_base()`](/classes/platform/clientmodules-tests/root/moduleassettests/#m-an-installed-module-s-files-are-served-from-its-asset-base)
 
 **Source:** [ClientModuleModels.cs, line 244](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleModels.cs#L244) · [class source](#source-code)
 
@@ -167,7 +169,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`ClientModuleContribution`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulecontribution/)  
-**Used by:** [`ClientModuleCatalog.FilterByPermissions(List<ClientModuleDescriptor>, IReadOnlySet<string>)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulecatalog/#m-filterbypermissions-list-clientmoduledescriptor-ireadonlyset-string)
+**Used by:** [`ClientModuleCatalog.FilterByPermissions(List<ClientModuleDescriptor>, IReadOnlySet<string>)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulecatalog/#m-filterbypermissions-list-clientmoduledescriptor-ireadonlyset-string), [`ManifestPermissionTests.Contributions_need_one_of_their_permissions()`](/classes/platform/clientmodules-tests/root/manifestpermissiontests/#m-contributions-need-one-of-their-permissions), [`ManifestPermissionTests.Studio_dock_panels_need_one_of_their_permissions_and_keep_their_studio()`](/classes/platform/clientmodules-tests/root/manifestpermissiontests/#m-studio-dock-panels-need-one-of-their-permissions-and-keep-their-studio)
 
 **Source:** [ClientModuleModels.cs, line 242](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleModels.cs#L242) · [class source](#source-code)
 
@@ -193,7 +195,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** The dialogs it provides, so a caller can find one by capability before the module is downloaded.
 
 **Uses:** [`ClientModuleDialog`](/classes/platform/webapi-modules-core-clientmodules/root/clientmoduledialog/)  
-**Used by:** [`ClientModuleCatalog.Describe(ClientModuleRecord)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulecatalog/#m-describe-clientmodulerecord)
+**Used by:** [`ClientModuleCatalog.Describe(ClientModuleRecord)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulecatalog/#m-describe-clientmodulerecord), [`ManifestPermissionTests.Studio_dock_panels_need_one_of_their_permissions_and_keep_their_studio()`](/classes/platform/clientmodules-tests/root/manifestpermissiontests/#m-studio-dock-panels-need-one-of-their-permissions-and-keep-their-studio)
 
 **Source:** [ClientModuleModels.cs, line 248](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleModels.cs#L248) · [class source](#source-code)
 
@@ -245,7 +247,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`ModuleAssetTests.Described(ClientModuleCatalog)`](/classes/platform/clientmodules-tests/root/moduleassettests/#m-described-clientmodulecatalog)
 
 **Source:** [ClientModuleModels.cs, line 221](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleModels.cs#L221) · [class source](#source-code)
 
@@ -310,7 +312,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`ClientModuleMenuItem`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulemenuitem/)  
-**Used by:** [`ClientModuleCatalog.FilterByPermissions(List<ClientModuleDescriptor>, IReadOnlySet<string>)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulecatalog/#m-filterbypermissions-list-clientmoduledescriptor-ireadonlyset-string)
+**Used by:** [`ClientModuleCatalog.FilterByPermissions(List<ClientModuleDescriptor>, IReadOnlySet<string>)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulecatalog/#m-filterbypermissions-list-clientmoduledescriptor-ireadonlyset-string), [`ManifestPermissionTests.MenuIds(IEnumerable<ClientModuleDescriptor>)`](/classes/platform/clientmodules-tests/root/manifestpermissiontests/#m-menuids-ienumerable-clientmoduledescriptor)
 
 **Source:** [ClientModuleModels.cs, line 241](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleModels.cs#L241) · [class source](#source-code)
 
@@ -349,7 +351,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`ModuleAssetTests.An_installed_module_s_files_are_served_from_its_asset_base()`](/classes/platform/clientmodules-tests/root/moduleassettests/#m-an-installed-module-s-files-are-served-from-its-asset-base)
 
 **Source:** [ClientModuleModels.cs, line 245](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleModels.cs#L245) · [class source](#source-code)
 

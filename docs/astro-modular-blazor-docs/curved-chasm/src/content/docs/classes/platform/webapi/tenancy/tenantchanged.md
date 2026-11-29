@@ -9,7 +9,7 @@ description: "Published after a tenant was written to the tenant store; every re
 
 `record TenantChanged`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/WebApi/Tenancy/TenantChangeBus.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi/Tenancy/TenantChangeBus.cs#L9)
 
 ## Purpose

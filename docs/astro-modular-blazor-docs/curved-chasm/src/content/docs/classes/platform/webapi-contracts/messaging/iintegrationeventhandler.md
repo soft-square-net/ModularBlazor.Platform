@@ -27,6 +27,7 @@ A handler runs in a tenant scope of the module's container, inside one transacti
 - [`IntegrationInbox<TContext>`](/classes/platform/webapi-data/messaging/integrationinbox-tcontext/)
 - [`IntegrationServiceCollectionExtensions`](/classes/platform/webapi-contracts/messaging/integrationservicecollectionextensions/)
 - [`MembershipHandler`](/classes/platform/webapi-modules-core-mywork/root/membershiphandler/)
+- [`OrderHandler`](/classes/platform/eventsfixture-subscriber/root/orderhandler/)
 - [`OutboxInboxTests.NoteHandler`](/classes/platform/webapi-tests/messaging/outboxinboxtests-notehandler/)
 - [`ShiftAttendanceHandler`](/classes/platform/webapi-modules-core-mywork/root/shiftattendancehandler/)
 - [`WorkItemAssignedHandler`](/classes/platform/webapi-modules-core-mywork/root/workitemassignedhandler/)

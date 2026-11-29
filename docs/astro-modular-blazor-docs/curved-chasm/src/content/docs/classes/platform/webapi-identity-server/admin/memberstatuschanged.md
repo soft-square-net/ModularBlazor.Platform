@@ -9,7 +9,7 @@ description: "sealed record MemberStatusChanged in soft.square.net.WebApi.Identi
 
 `record MemberStatusChanged`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/Identity/WebApi.Identity.Server/Admin/Memberships.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Admin/Memberships.cs#L34)
 
 :::caution[Not documented yet]

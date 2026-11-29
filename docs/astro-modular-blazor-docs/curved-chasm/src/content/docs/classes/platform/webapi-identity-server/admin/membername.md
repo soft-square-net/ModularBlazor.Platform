@@ -9,7 +9,7 @@ description: "A member as the other members of the tenant see them."
 
 `record MemberName`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/Identity/WebApi.Identity.Server/Admin/Memberships.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Admin/Memberships.cs#L38)
 
 ## Purpose

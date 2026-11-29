@@ -9,7 +9,7 @@ description: "A live topic kind and the active module that declares it."
 
 `record DeclaredLiveTopic`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/WebApi/Live/LiveTopicAuthorizer.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi/Live/LiveTopicAuthorizer.cs#L12)
 
 ## Purpose

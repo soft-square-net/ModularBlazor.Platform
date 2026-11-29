@@ -9,7 +9,7 @@ description: "A person's name as others in the tenant see it."
 
 `record UserDisplayName`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/WebApi.Contracts/Security/UserNames.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Security/UserNames.cs#L4)
 
 ## Purpose

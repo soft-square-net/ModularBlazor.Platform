@@ -9,7 +9,7 @@ description: "A tenant as the platform sees it."
 
 `record TenantInfo`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/WebApi.Contracts/Tenancy/Tenancy.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Tenancy/Tenancy.cs#L27-L30)
 
 ## Purpose

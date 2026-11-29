@@ -9,7 +9,7 @@ description: "One filter chip: Name contains \"SKU\", KindId in [25, 26], Quanti
 
 `record LookupFilter`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/WebApi.Contracts/Lookups/Lookups.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Lookups/Lookups.cs#L122)
 
 ## Purpose

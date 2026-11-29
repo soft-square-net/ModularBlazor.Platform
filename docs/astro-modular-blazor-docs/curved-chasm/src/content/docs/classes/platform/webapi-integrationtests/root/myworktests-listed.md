@@ -9,7 +9,7 @@ description: "sealed record MyWorkTests.Listed in soft.square.net.WebApi.Integra
 
 `record MyWorkTests.Listed`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [tests/WebApi.IntegrationTests/MyWorkTests.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/tests/WebApi.IntegrationTests/MyWorkTests.cs#L421-L426)
 
 :::caution[Not documented yet]

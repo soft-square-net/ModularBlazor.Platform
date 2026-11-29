@@ -27,6 +27,7 @@ How a client module's files are shipped. A .zip upload is stored as [`ClientModu
 - [`ClientModuleUpload`](/classes/platform/webapi-modules-core-clientmodules/root/clientmoduleupload/)
 - [`ClientModuleVersion`](/classes/platform/webapi-modules-core-clientmodules/root/clientmoduleversion/)
 - [`InspectedPackage`](/classes/platform/webapi-modules-core-clientmodules/root/inspectedpackage/)
+- [`ModuleAssetTests`](/classes/platform/clientmodules-tests/root/moduleassettests/)
 
 ## Source code
 
@@ -58,7 +59,7 @@ public enum ClientModuleKind { Dll, NuPkg }
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`ClientModuleCatalog.AddVersion(List<ClientModuleRecord>, InspectedPackage, ClientModuleSettings, bool, bool, bool, string, string)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulecatalog/#m-addversion-list-clientmodulerecord-inspectedpackage-clientmodulesettings-bool-bool-bool-string-string), [`ClientModuleInspector.FromAssemblies(List<PackageFile>, string, string)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmoduleinspector/#m-fromassemblies-list-packagefile-string-string)
+**Used by:** [`ClientModuleCatalog.AddVersion(List<ClientModuleRecord>, InspectedPackage, ClientModuleSettings, bool, bool, bool, string, string)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulecatalog/#m-addversion-list-clientmodulerecord-inspectedpackage-clientmodulesettings-bool-bool-bool-string-string), [`ClientModuleInspector.FromAssemblies(List<PackageFile>, string, string)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmoduleinspector/#m-fromassemblies-list-packagefile-string-string), [`ModuleAssetTests.Embedded_files_are_extracted_without_loading_the_assembly()`](/classes/platform/clientmodules-tests/root/moduleassettests/#m-embedded-files-are-extracted-without-loading-the-assembly)
 
 **Source:** [ClientModuleModels.cs, line 7](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleModels.cs#L7) · [class source](#source-code)
 
@@ -71,7 +72,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`ClientModuleAssets.Extract(ClientModuleKind, IEnumerable<(string Name, byte[] Content)>)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmoduleassets/#m-extract-clientmodulekind-ienumerable-string-name-byte-content), [`ClientModuleCatalog.Describe(ClientModuleRecord)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulecatalog/#m-describe-clientmodulerecord), [`ClientModuleInspector.FromNuPkg(byte[])`](/classes/platform/webapi-modules-core-clientmodules/root/clientmoduleinspector/#m-fromnupkg-byte), [`InspectedPackage.PackageHash`](/classes/platform/webapi-modules-core-clientmodules/root/inspectedpackage/#m-packagehash)
+**Used by:** [`ClientModuleAssets.Extract(ClientModuleKind, IEnumerable<(string Name, byte[] Content)>)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmoduleassets/#m-extract-clientmodulekind-ienumerable-string-name-byte-content), [`ClientModuleCatalog.Describe(ClientModuleRecord)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulecatalog/#m-describe-clientmodulerecord), [`ClientModuleInspector.FromNuPkg(byte[])`](/classes/platform/webapi-modules-core-clientmodules/root/clientmoduleinspector/#m-fromnupkg-byte), [`InspectedPackage.PackageHash`](/classes/platform/webapi-modules-core-clientmodules/root/inspectedpackage/#m-packagehash), [`ModuleAssetTests.A_nupkg_s_static_web_assets_win_over_embedded_ones()`](/classes/platform/clientmodules-tests/root/moduleassettests/#m-a-nupkg-s-static-web-assets-win-over-embedded-ones)
 
 **Source:** [ClientModuleModels.cs, line 7](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleModels.cs#L7) · [class source](#source-code)
 

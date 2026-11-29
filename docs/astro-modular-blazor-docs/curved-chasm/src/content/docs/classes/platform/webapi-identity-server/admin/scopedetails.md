@@ -9,7 +9,7 @@ description: "A scope a client may ask for; BuiltIn: a standard OpenID Connect s
 
 `record ScopeDetails`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/Identity/WebApi.Identity.Server/Admin/PlatformAdmin.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Admin/PlatformAdmin.cs#L44)
 
 ## Purpose

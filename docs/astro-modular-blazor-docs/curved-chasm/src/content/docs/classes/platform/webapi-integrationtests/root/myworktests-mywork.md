@@ -9,7 +9,7 @@ description: "The API's shape as a client reads it."
 
 `record MyWorkTests.MyWork`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [tests/WebApi.IntegrationTests/MyWorkTests.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/tests/WebApi.IntegrationTests/MyWorkTests.cs#L419)
 
 :::caution[Not documented yet]

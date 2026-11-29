@@ -228,7 +228,7 @@ public sealed class Renderer
         var lines = source.StartLine == source.EndLine ? $"line {source.StartLine}" : $"lines {source.StartLine}–{source.EndLine}";
         sb.Append("<details>\n<summary>").Append(label).Append(" — <code>").Append(Path.GetFileName(source.File)).Append("</code>, ").Append(lines)
           .Append(" · <a href=\"").Append(GithubUrl(repo, source)).Append("\">GitHub</a></summary>\n\n");
-        sb.Append("````csharp\n").Append(source.Code).Append("\n````\n\n</details>\n\n");
+        sb.Append("````").Append(source.Language).Append('\n').Append(source.Code).Append("\n````\n\n</details>\n\n");
     }
 
     // ---------- references ----------

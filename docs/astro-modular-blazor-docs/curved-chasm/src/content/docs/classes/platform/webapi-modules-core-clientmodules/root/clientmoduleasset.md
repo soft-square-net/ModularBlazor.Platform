@@ -9,7 +9,7 @@ description: "One static file of a version (css, js, a font...), by its path und
 
 `record ClientModuleAsset`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleAssets.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleAssets.cs#L11)
 
 ## Purpose

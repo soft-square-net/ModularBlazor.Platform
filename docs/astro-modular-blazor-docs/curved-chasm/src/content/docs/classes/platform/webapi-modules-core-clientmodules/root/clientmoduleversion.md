@@ -9,7 +9,7 @@ description: "An installed version."
 
 `record ClientModuleVersion`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleModels.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleModels.cs#L142-L191)
 
 ## Purpose
@@ -31,6 +31,7 @@ An installed version. Files are stored under files/{id}/{version}/.
 
 - [`ClientModuleCatalog`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulecatalog/)
 - [`ClientModuleRecord`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulerecord/)
+- [`ModuleAssetTests`](/classes/platform/clientmodules-tests/root/moduleassettests/)
 
 ## Source code
 
@@ -125,7 +126,7 @@ public sealed record ClientModuleVersion
 **Purpose.** The static files taken out of the package (wwwroot: css, js, fonts...), stored under files/{id}/{version}/assets/ and served from real URLs. Null: installed before assets were extracted (done on the next start).
 
 **Uses:** [`ClientModuleAsset`](/classes/platform/webapi-modules-core-clientmodules/root/clientmoduleasset/)  
-**Used by:** [`ClientModuleCatalog.AddVersion(List<ClientModuleRecord>, InspectedPackage, ClientModuleSettings, bool, bool, bool, string, string)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulecatalog/#m-addversion-list-clientmodulerecord-inspectedpackage-clientmodulesettings-bool-bool-bool-string-string), [`ClientModuleCatalog.Describe(ClientModuleRecord)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulecatalog/#m-describe-clientmodulerecord), [`ClientModuleCatalog.ExtractMissingAssetsAsync(CancellationToken)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulecatalog/#m-extractmissingassetsasync-cancellationtoken), [`ClientModuleCatalog.ResolveAsset(string, string, string, string)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulecatalog/#m-resolveasset-string-string-string-string)
+**Used by:** [`ClientModuleCatalog.AddVersion(List<ClientModuleRecord>, InspectedPackage, ClientModuleSettings, bool, bool, bool, string, string)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulecatalog/#m-addversion-list-clientmodulerecord-inspectedpackage-clientmodulesettings-bool-bool-bool-string-string), [`ClientModuleCatalog.Describe(ClientModuleRecord)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulecatalog/#m-describe-clientmodulerecord), [`ClientModuleCatalog.ExtractMissingAssetsAsync(CancellationToken)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulecatalog/#m-extractmissingassetsasync-cancellationtoken), [`ClientModuleCatalog.ResolveAsset(string, string, string, string)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulecatalog/#m-resolveasset-string-string-string-string), [`ModuleAssetTests.Versions_installed_before_extraction_get_their_files_on_the_next_start()`](/classes/platform/clientmodules-tests/root/moduleassettests/#m-versions-installed-before-extraction-get-their-files-on-the-next-start)
 
 **Source:** [ClientModuleModels.cs, line 187](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleModels.cs#L187) · [class source](#source-code)
 

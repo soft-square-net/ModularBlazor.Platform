@@ -9,7 +9,7 @@ description: "A permission a module declares in its manifest (shown in the permi
 
 `record PermissionDefinition`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/WebApi.Contracts/Security/Security.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Security/Security.cs#L48)
 
 ## Purpose

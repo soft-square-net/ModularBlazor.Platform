@@ -26,6 +26,7 @@ This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it 
 - [`IntegrationEventsSettings<TContext>`](/classes/platform/webapi-data/messaging/integrationeventssettings-tcontext/)
 - [`OutboxInboxTests`](/classes/platform/webapi-tests/messaging/outboxinboxtests/)
 - [`OutboxSweeper<TContext>`](/classes/platform/webapi-data/messaging/outboxsweeper-tcontext/)
+- [`PublisherModule`](/classes/platform/eventsfixture-publisher/root/publishermodule/)
 
 ## Source code
 
@@ -113,7 +114,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** Rows younger than this are left to the after-commit send (so the sweeper does not race it).
 
 **Uses:** `System.TimeSpan`  
-**Used by:** [`OutboxInboxTests.InitializeAsync()`](/classes/platform/webapi-tests/messaging/outboxinboxtests/#m-initializeasync), [`OutboxSweeper<TContext>.SweepTenantAsync(TenantInfo, bool, CancellationToken)`](/classes/platform/webapi-data/messaging/outboxsweeper-tcontext/#m-sweeptenantasync-tenantinfo-bool-cancellationtoken)
+**Used by:** [`OutboxInboxTests.InitializeAsync()`](/classes/platform/webapi-tests/messaging/outboxinboxtests/#m-initializeasync), [`OutboxSweeper<TContext>.SweepTenantAsync(TenantInfo, bool, CancellationToken)`](/classes/platform/webapi-data/messaging/outboxsweeper-tcontext/#m-sweeptenantasync-tenantinfo-bool-cancellationtoken), [`PublisherModule.ConfigureServices(IServiceCollection, IConfiguration)`](/classes/platform/eventsfixture-publisher/root/publishermodule/#m-configureservices-iservicecollection-iconfiguration)
 
 **Source:** [IntegrationEventsServices.cs, line 64](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Data/Messaging/IntegrationEventsServices.cs#L64) · [class source](#source-code)
 
@@ -126,7 +127,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** How often the sweeper looks for unsent rows in every active tenant.
 
 **Uses:** `System.TimeSpan`  
-**Used by:** [`OutboxSweeper<TContext>.SweepAsync(CancellationToken)`](/classes/platform/webapi-data/messaging/outboxsweeper-tcontext/#m-sweepasync-cancellationtoken)
+**Used by:** [`OutboxSweeper<TContext>.SweepAsync(CancellationToken)`](/classes/platform/webapi-data/messaging/outboxsweeper-tcontext/#m-sweepasync-cancellationtoken), [`PublisherModule.ConfigureServices(IServiceCollection, IConfiguration)`](/classes/platform/eventsfixture-publisher/root/publishermodule/#m-configureservices-iservicecollection-iconfiguration)
 
 **Source:** [IntegrationEventsServices.cs, line 61](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Data/Messaging/IntegrationEventsServices.cs#L61) · [class source](#source-code)
 

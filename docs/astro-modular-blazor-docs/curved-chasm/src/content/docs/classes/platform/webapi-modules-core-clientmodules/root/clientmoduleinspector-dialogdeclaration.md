@@ -9,7 +9,7 @@ description: "One [ClientDialog] as written on a component: the component's type
 
 `record ClientModuleInspector.DialogDeclaration`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleInspector.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleInspector.cs#L559)
 
 ## Purpose

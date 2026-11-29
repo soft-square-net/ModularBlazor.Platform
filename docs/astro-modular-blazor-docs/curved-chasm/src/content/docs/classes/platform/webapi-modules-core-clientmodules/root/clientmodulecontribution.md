@@ -9,7 +9,7 @@ description: "A header action, dock, context panel or studio dock panel the modu
 
 `record ClientModuleContribution`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleModels.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleModels.cs#L66-L88)
 
 ## Purpose
@@ -37,6 +37,9 @@ A header action, dock, context panel or studio dock panel the module declares ([
 - [`ClientModuleUpload`](/classes/platform/webapi-modules-core-clientmodules/root/clientmoduleupload/)
 - [`ClientModuleVersion`](/classes/platform/webapi-modules-core-clientmodules/root/clientmoduleversion/)
 - [`InspectedPackage`](/classes/platform/webapi-modules-core-clientmodules/root/inspectedpackage/)
+- [`InspectorShellTests`](/classes/platform/clientmodules-tests/root/inspectorshelltests/)
+- [`ManifestPermissionTests`](/classes/platform/clientmodules-tests/root/manifestpermissiontests/)
+- [`ShellContributionTests`](/classes/platform/clientmodules-tests/root/shellcontributiontests/)
 
 ## Source code
 
@@ -111,7 +114,7 @@ public sealed record ClientModuleContribution(
 - `ForContext` — Context panels: page-context keys ("content.post").
 
 **Uses:** `System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>`  
-**Used by:** [`ClientModuleInspector.Contributions(string, IReadOnlyList<ContributionDeclaration>, IReadOnlySet<string>, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>>, List<string>)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmoduleinspector/#m-contributions-string-ireadonlylist-contributiondeclaration-ireadonlyset-string-ireadonlydictionary-string-ireadonlydictionary-string-string-list-string)
+**Used by:** [`ClientModuleInspector.Contributions(string, IReadOnlyList<ContributionDeclaration>, IReadOnlySet<string>, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>>, List<string>)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmoduleinspector/#m-contributions-string-ireadonlylist-contributiondeclaration-ireadonlyset-string-ireadonlydictionary-string-ireadonlydictionary-string-string-list-string), [`ManifestPermissionTests.Dock(string, params string[])`](/classes/platform/clientmodules-tests/root/manifestpermissiontests/#m-dock-string-params-string), [`ManifestPermissionTests.Studio_dock_panels_need_one_of_their_permissions_and_keep_their_studio()`](/classes/platform/clientmodules-tests/root/manifestpermissiontests/#m-studio-dock-panels-need-one-of-their-permissions-and-keep-their-studio), [`ShellContributionTests.Dock_panel_fields_and_dialogs_travel_in_the_manifest_json()`](/classes/platform/clientmodules-tests/root/shellcontributiontests/#m-dock-panel-fields-and-dialogs-travel-in-the-manifest-json)
 
 **Source:** [ClientModuleModels.cs, lines 66–78](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleModels.cs#L66-L78) · [class source](#source-code)
 
@@ -126,7 +129,7 @@ public sealed record ClientModuleContribution(
 **Purpose.** Dock panels: "left", "right" or "bottom" for a tool pane; null for a document.
 
 **Uses:** _none_  
-**Used by:** [`ClientModuleInspector.Contributions(string, IReadOnlyList<ContributionDeclaration>, IReadOnlySet<string>, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>>, List<string>)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmoduleinspector/#m-contributions-string-ireadonlylist-contributiondeclaration-ireadonlyset-string-ireadonlydictionary-string-ireadonlydictionary-string-string-list-string)
+**Used by:** [`ClientModuleInspector.Contributions(string, IReadOnlyList<ContributionDeclaration>, IReadOnlySet<string>, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>>, List<string>)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmoduleinspector/#m-contributions-string-ireadonlylist-contributiondeclaration-ireadonlyset-string-ireadonlydictionary-string-ireadonlydictionary-string-string-list-string), [`InspectorShellTests.Reads_studio_dock_panels()`](/classes/platform/clientmodules-tests/root/inspectorshelltests/#m-reads-studio-dock-panels), [`ManifestPermissionTests.Studio_dock_panels_need_one_of_their_permissions_and_keep_their_studio()`](/classes/platform/clientmodules-tests/root/manifestpermissiontests/#m-studio-dock-panels-need-one-of-their-permissions-and-keep-their-studio), [`ShellContributionTests.Dock_panel_fields_and_dialogs_travel_in_the_manifest_json()`](/classes/platform/clientmodules-tests/root/shellcontributiontests/#m-dock-panel-fields-and-dialogs-travel-in-the-manifest-json)
 
 **Source:** [ClientModuleModels.cs, line 84](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleModels.cs#L84) · [class source](#source-code)
 
@@ -139,7 +142,7 @@ public sealed record ClientModuleContribution(
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`InspectorShellTests.Reads_header_actions_docks_and_context_panels()`](/classes/platform/clientmodules-tests/root/inspectorshelltests/#m-reads-header-actions-docks-and-context-panels), [`InspectorShellTests.Reads_studio_dock_panels()`](/classes/platform/clientmodules-tests/root/inspectorshelltests/#m-reads-studio-dock-panels)
 
 **Source:** [ClientModuleModels.cs, line 75](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleModels.cs#L75) · [class source](#source-code)
 
@@ -152,7 +155,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`InspectorShellTests.Reads_header_actions_docks_and_context_panels()`](/classes/platform/clientmodules-tests/root/inspectorshelltests/#m-reads-header-actions-docks-and-context-panels)
 
 **Source:** [ClientModuleModels.cs, line 76](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleModels.cs#L76) · [class source](#source-code)
 
@@ -165,7 +168,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** Full name of the component type in the module's own assembly.
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`InspectorShellTests.Reads_header_actions_docks_and_context_panels()`](/classes/platform/clientmodules-tests/root/inspectorshelltests/#m-reads-header-actions-docks-and-context-panels), [`InspectorShellTests.Reads_studio_dock_panels()`](/classes/platform/clientmodules-tests/root/inspectorshelltests/#m-reads-studio-dock-panels)
 
 **Source:** [ClientModuleModels.cs, line 70](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleModels.cs#L70) · [class source](#source-code)
 
@@ -178,7 +181,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** Dock panels: opens as a document tab in the centre.
 
 **Uses:** _none_  
-**Used by:** [`ClientModuleInspector.Contributions(string, IReadOnlyList<ContributionDeclaration>, IReadOnlySet<string>, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>>, List<string>)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmoduleinspector/#m-contributions-string-ireadonlylist-contributiondeclaration-ireadonlyset-string-ireadonlydictionary-string-ireadonlydictionary-string-string-list-string)
+**Used by:** [`ClientModuleInspector.Contributions(string, IReadOnlyList<ContributionDeclaration>, IReadOnlySet<string>, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>>, List<string>)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmoduleinspector/#m-contributions-string-ireadonlylist-contributiondeclaration-ireadonlyset-string-ireadonlydictionary-string-ireadonlydictionary-string-string-list-string), [`InspectorShellTests.Reads_studio_dock_panels()`](/classes/platform/clientmodules-tests/root/inspectorshelltests/#m-reads-studio-dock-panels), [`ShellContributionTests.Dock_panel_fields_and_dialogs_travel_in_the_manifest_json()`](/classes/platform/clientmodules-tests/root/shellcontributiontests/#m-dock-panel-fields-and-dialogs-travel-in-the-manifest-json)
 
 **Source:** [ClientModuleModels.cs, line 87](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleModels.cs#L87) · [class source](#source-code)
 
@@ -191,7 +194,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** Context panels: page-context keys ("content.post").
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`InspectorShellTests.Context_panels_keep_valid_routes_and_keys_only()`](/classes/platform/clientmodules-tests/root/inspectorshelltests/#m-context-panels-keep-valid-routes-and-keys-only), [`InspectorShellTests.Reads_studio_dock_panels()`](/classes/platform/clientmodules-tests/root/inspectorshelltests/#m-reads-studio-dock-panels)
 
 **Source:** [ClientModuleModels.cs, line 78](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleModels.cs#L78) · [class source](#source-code)
 
@@ -204,7 +207,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** Context panels: page path patterns ('*' one segment, a final '**' the rest).
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`InspectorShellTests.Context_panels_keep_valid_routes_and_keys_only()`](/classes/platform/clientmodules-tests/root/inspectorshelltests/#m-context-panels-keep-valid-routes-and-keys-only)
 
 **Source:** [ClientModuleModels.cs, line 77](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleModels.cs#L77) · [class source](#source-code)
 
@@ -217,7 +220,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** Dock panels: the studio key ("contentdesigner").
 
 **Uses:** _none_  
-**Used by:** [`ClientModuleInspector.Contributions(string, IReadOnlyList<ContributionDeclaration>, IReadOnlySet<string>, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>>, List<string>)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmoduleinspector/#m-contributions-string-ireadonlylist-contributiondeclaration-ireadonlyset-string-ireadonlydictionary-string-ireadonlydictionary-string-string-list-string)
+**Used by:** [`ClientModuleInspector.Contributions(string, IReadOnlyList<ContributionDeclaration>, IReadOnlySet<string>, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>>, List<string>)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmoduleinspector/#m-contributions-string-ireadonlylist-contributiondeclaration-ireadonlyset-string-ireadonlydictionary-string-ireadonlydictionary-string-string-list-string), [`InspectorShellTests.Reads_studio_dock_panels()`](/classes/platform/clientmodules-tests/root/inspectorshelltests/#m-reads-studio-dock-panels), [`ManifestPermissionTests.Studio_dock_panels_need_one_of_their_permissions_and_keep_their_studio()`](/classes/platform/clientmodules-tests/root/manifestpermissiontests/#m-studio-dock-panels-need-one-of-their-permissions-and-keep-their-studio), [`ShellContributionTests.Dock_panel_fields_and_dialogs_travel_in_the_manifest_json()`](/classes/platform/clientmodules-tests/root/shellcontributiontests/#m-dock-panel-fields-and-dialogs-travel-in-the-manifest-json)
 
 **Source:** [ClientModuleModels.cs, line 81](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleModels.cs#L81) · [class source](#source-code)
 
@@ -230,7 +233,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`InspectorShellTests.Reads_header_actions_docks_and_context_panels()`](/classes/platform/clientmodules-tests/root/inspectorshelltests/#m-reads-header-actions-docks-and-context-panels)
 
 **Source:** [ClientModuleModels.cs, line 71](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleModels.cs#L71) · [class source](#source-code)
 
@@ -243,7 +246,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** "{moduleId}:{localId}".
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`InspectorShellTests.A_dock_panel_without_a_studio_is_left_out()`](/classes/platform/clientmodules-tests/root/inspectorshelltests/#m-a-dock-panel-without-a-studio-is-left-out), [`InspectorShellTests.Context_panels_keep_valid_routes_and_keys_only()`](/classes/platform/clientmodules-tests/root/inspectorshelltests/#m-context-panels-keep-valid-routes-and-keys-only), [`InspectorShellTests.Leaves_out_entries_that_cannot_work()`](/classes/platform/clientmodules-tests/root/inspectorshelltests/#m-leaves-out-entries-that-cannot-work), [`InspectorShellTests.Reads_header_actions_docks_and_context_panels()`](/classes/platform/clientmodules-tests/root/inspectorshelltests/#m-reads-header-actions-docks-and-context-panels), [`InspectorShellTests.Reads_studio_dock_panels()`](/classes/platform/clientmodules-tests/root/inspectorshelltests/#m-reads-studio-dock-panels), [`ManifestPermissionTests.Contributions_need_one_of_their_permissions()`](/classes/platform/clientmodules-tests/root/manifestpermissiontests/#m-contributions-need-one-of-their-permissions), [`ManifestPermissionTests.Studio_dock_panels_need_one_of_their_permissions_and_keep_their_studio()`](/classes/platform/clientmodules-tests/root/manifestpermissiontests/#m-studio-dock-panels-need-one-of-their-permissions-and-keep-their-studio)
 
 **Source:** [ClientModuleModels.cs, line 67](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleModels.cs#L67) · [class source](#source-code)
 
@@ -256,7 +259,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** "header-action", "dock" or "context-panel".
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`InspectorShellTests.Context_panels_keep_valid_routes_and_keys_only()`](/classes/platform/clientmodules-tests/root/inspectorshelltests/#m-context-panels-keep-valid-routes-and-keys-only), [`InspectorShellTests.Reads_header_actions_docks_and_context_panels()`](/classes/platform/clientmodules-tests/root/inspectorshelltests/#m-reads-header-actions-docks-and-context-panels), [`InspectorShellTests.Reads_studio_dock_panels()`](/classes/platform/clientmodules-tests/root/inspectorshelltests/#m-reads-studio-dock-panels)
 
 **Source:** [ClientModuleModels.cs, line 68](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleModels.cs#L68) · [class source](#source-code)
 
@@ -269,7 +272,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`InspectorShellTests.Reads_header_actions_docks_and_context_panels()`](/classes/platform/clientmodules-tests/root/inspectorshelltests/#m-reads-header-actions-docks-and-context-panels), [`InspectorShellTests.Reads_studio_dock_panels()`](/classes/platform/clientmodules-tests/root/inspectorshelltests/#m-reads-studio-dock-panels)
 
 **Source:** [ClientModuleModels.cs, line 72](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleModels.cs#L72) · [class source](#source-code)
 
@@ -282,7 +285,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`ClientModuleCatalog.FilterByPermissions(List<ClientModuleDescriptor>, IReadOnlySet<string>)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulecatalog/#m-filterbypermissions-list-clientmoduledescriptor-ireadonlyset-string)
+**Used by:** [`ClientModuleCatalog.FilterByPermissions(List<ClientModuleDescriptor>, IReadOnlySet<string>)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulecatalog/#m-filterbypermissions-list-clientmoduledescriptor-ireadonlyset-string), [`InspectorShellTests.Reads_header_actions_docks_and_context_panels()`](/classes/platform/clientmodules-tests/root/inspectorshelltests/#m-reads-header-actions-docks-and-context-panels), [`InspectorShellTests.Reads_studio_dock_panels()`](/classes/platform/clientmodules-tests/root/inspectorshelltests/#m-reads-studio-dock-panels)
 
 **Source:** [ClientModuleModels.cs, line 74](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleModels.cs#L74) · [class source](#source-code)
 

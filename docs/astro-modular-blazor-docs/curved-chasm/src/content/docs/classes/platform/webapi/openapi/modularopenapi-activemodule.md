@@ -9,7 +9,7 @@ description: "sealed record ModularOpenApi.ActiveModule in soft.square.net.WebAp
 
 `record ModularOpenApi.ActiveModule`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/WebApi/OpenApi/ModularOpenApi.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi/OpenApi/ModularOpenApi.cs#L192)
 
 :::caution[Not documented yet]

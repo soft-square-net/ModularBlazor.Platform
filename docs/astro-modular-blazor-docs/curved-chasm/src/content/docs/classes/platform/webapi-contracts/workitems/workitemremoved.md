@@ -9,7 +9,7 @@ description: "Data of {module}.work-item-removed.v1: the item was deleted, archi
 
 `record WorkItemRemoved`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/WebApi.Contracts/WorkItems/WorkItems.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/WorkItems/WorkItems.cs#L103-L110)
 
 ## Purpose

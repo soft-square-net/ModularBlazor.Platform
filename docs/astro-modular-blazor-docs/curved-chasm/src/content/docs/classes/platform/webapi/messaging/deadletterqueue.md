@@ -9,7 +9,7 @@ description: "A module's dead-letter queue in this replica's pool."
 
 `record DeadLetterQueue`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/WebApi/Messaging/DeadLetters.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi/Messaging/DeadLetters.cs#L11)
 
 ## Purpose

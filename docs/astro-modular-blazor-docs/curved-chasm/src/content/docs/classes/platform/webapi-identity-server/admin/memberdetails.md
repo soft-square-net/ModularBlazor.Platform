@@ -9,7 +9,7 @@ description: "A member of one tenant, with what an admin needs to know about the
 
 `record MemberDetails`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/Identity/WebApi.Identity.Server/Admin/Memberships.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Admin/Memberships.cs#L17-L31)
 
 ## Purpose

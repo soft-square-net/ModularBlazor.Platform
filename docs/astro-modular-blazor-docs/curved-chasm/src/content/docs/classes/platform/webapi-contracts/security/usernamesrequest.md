@@ -9,7 +9,7 @@ description: "The body of POST /api/identity/users/names."
 
 `record UserNamesRequest`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/WebApi.Contracts/Security/UserNames.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Security/UserNames.cs#L7)
 
 ## Purpose

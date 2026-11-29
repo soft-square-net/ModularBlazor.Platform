@@ -9,7 +9,7 @@ description: "The brand the client applies: the layers combined over the built-i
 
 `record EffectiveBrand`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/Modules/Core/WebApi.Modules.Core.Branding/BrandingModels.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.Branding/BrandingModels.cs#L74-L87)
 
 ## Purpose
@@ -25,6 +25,7 @@ _No other code units._
 - [`BrandAdminView`](/classes/platform/webapi-modules-core-branding/root/brandadminview/)
 - [`BrandingEndpoints`](/classes/platform/webapi-modules-core-branding/root/brandingendpoints/)
 - [`BrandingStore`](/classes/platform/webapi-modules-core-branding/root/brandingstore/)
+- [`BrandingTests`](/classes/platform/clientmodules-tests/root/brandingtests/)
 - [`BrandRules`](/classes/platform/webapi-modules-core-branding/root/brandrules/)
 
 ## Source code
@@ -96,7 +97,7 @@ public sealed record EffectiveBrand(
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`BrandingTests.The_tenant_layer_wins_field_by_field_over_the_platform_and_the_default()`](/classes/platform/clientmodules-tests/root/brandingtests/#m-the-tenant-layer-wins-field-by-field-over-the-platform-and-the-default)
 
 **Source:** [BrandingModels.cs, line 86](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.Branding/BrandingModels.cs#L86) · [class source](#source-code)
 
@@ -109,7 +110,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`BrandingTests.The_tenant_layer_wins_field_by_field_over_the_platform_and_the_default()`](/classes/platform/clientmodules-tests/root/brandingtests/#m-the-tenant-layer-wins-field-by-field-over-the-platform-and-the-default)
 
 **Source:** [BrandingModels.cs, line 87](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.Branding/BrandingModels.cs#L87) · [class source](#source-code)
 
@@ -122,7 +123,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`BrandingTests.A_tenant_that_narrows_the_modes_moves_the_default_into_them()`](/classes/platform/clientmodules-tests/root/brandingtests/#m-a-tenant-that-narrows-the-modes-moves-the-default-into-them), [`BrandingTests.The_tenant_layer_wins_field_by_field_over_the_platform_and_the_default()`](/classes/platform/clientmodules-tests/root/brandingtests/#m-the-tenant-layer-wins-field-by-field-over-the-platform-and-the-default)
 
 **Source:** [BrandingModels.cs, line 85](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.Branding/BrandingModels.cs#L85) · [class source](#source-code)
 
@@ -135,7 +136,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`BrandingEndpoints.AddRoutes(IEndpointRouteBuilder)`](/classes/platform/webapi-modules-core-branding/root/brandingendpoints/#m-addroutes-iendpointroutebuilder), [`BrandRules.Combine(BrandLayer, BrandLayer)`](/classes/platform/webapi-modules-core-branding/root/brandrules/#m-combine-brandlayer-brandlayer)
+**Used by:** [`BrandingEndpoints.AddRoutes(IEndpointRouteBuilder)`](/classes/platform/webapi-modules-core-branding/root/brandingendpoints/#m-addroutes-iendpointroutebuilder), [`BrandingTests.The_etag_follows_the_brand()`](/classes/platform/clientmodules-tests/root/brandingtests/#m-the-etag-follows-the-brand), [`BrandRules.Combine(BrandLayer, BrandLayer)`](/classes/platform/webapi-modules-core-branding/root/brandrules/#m-combine-brandlayer-brandlayer)
 
 **Source:** [BrandingModels.cs, line 75](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.Branding/BrandingModels.cs#L75) · [class source](#source-code)
 
@@ -200,7 +201,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`BrandingTests.The_tenant_layer_wins_field_by_field_over_the_platform_and_the_default()`](/classes/platform/clientmodules-tests/root/brandingtests/#m-the-tenant-layer-wins-field-by-field-over-the-platform-and-the-default)
 
 **Source:** [BrandingModels.cs, line 76](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.Branding/BrandingModels.cs#L76) · [class source](#source-code)
 
@@ -213,7 +214,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`BrandingTests.The_tenant_layer_wins_field_by_field_over_the_platform_and_the_default()`](/classes/platform/clientmodules-tests/root/brandingtests/#m-the-tenant-layer-wins-field-by-field-over-the-platform-and-the-default)
 
 **Source:** [BrandingModels.cs, line 81](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.Branding/BrandingModels.cs#L81) · [class source](#source-code)
 
@@ -226,7 +227,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`BrandingTests.The_tenant_layer_wins_field_by_field_over_the_platform_and_the_default()`](/classes/platform/clientmodules-tests/root/brandingtests/#m-the-tenant-layer-wins-field-by-field-over-the-platform-and-the-default)
 
 **Source:** [BrandingModels.cs, line 83](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.Branding/BrandingModels.cs#L83) · [class source](#source-code)
 
@@ -239,7 +240,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`BrandingTests.The_tenant_layer_wins_field_by_field_over_the_platform_and_the_default()`](/classes/platform/clientmodules-tests/root/brandingtests/#m-the-tenant-layer-wins-field-by-field-over-the-platform-and-the-default)
 
 **Source:** [BrandingModels.cs, line 82](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.Branding/BrandingModels.cs#L82) · [class source](#source-code)
 
