@@ -10,7 +10,7 @@ description: "Data of content.post-unit-changed.v1: the post's unit now (null: n
 `record PostUnitChanged`
 
 **Implements:** `System.IEquatable<T>`  
-**Source:** [src/Content.Contracts/ContentEvents.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L105-L106)
+**Source:** [src/Content.Contracts/ContentEvents.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L113-L114)
 
 ## Purpose
 
@@ -28,7 +28,7 @@ Data of `content.post-unit-changed.v1`: the post's unit now (null: none) and bef
 ## Source code
 
 <details>
-<summary>Show the source code — <code>ContentEvents.cs</code>, lines 105–106 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L105-L106">GitHub</a></summary>
+<summary>Show the source code — <code>ContentEvents.cs</code>, lines 113–114 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L113-L114">GitHub</a></summary>
 
 ````csharp
 public sealed record PostUnitChanged(int PostId, string PublicId, int Version, string PressId, string PrimaryCategoryId,
@@ -65,7 +65,7 @@ public sealed record PostUnitChanged(int PostId, string PublicId, int Version, s
 **Uses:** `System.Guid`  
 **Used by:** [`ContentEventPublisher.UnitChanged(Post, Guid?)`](/classes/module-content/webapi-modules-content-usecases/events/contenteventpublisher/#m-unitchanged-post-guid)
 
-**Source:** [ContentEvents.cs, lines 105–106](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L105-L106) · [class source](#source-code)
+**Source:** [ContentEvents.cs, lines 113–114](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L113-L114) · [class source](#source-code)
 
 ## Properties
 
@@ -80,7 +80,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`PostFilingHandlers.TheWorkflowPutsAPostInAUnitThatServesItsCategoryAndPublishesTheChange()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postfilinghandlers/#m-theworkflowputsapostinaunitthatservesitscategoryandpublishesthechange)
 
-**Source:** [ContentEvents.cs, line 106](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L106) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 114](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L114) · [class source](#source-code)
 
 <a id="m-postid"></a>
 
@@ -93,7 +93,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`PostFilingHandlers.TheWorkflowPutsAPostInAUnitThatServesItsCategoryAndPublishesTheChange()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postfilinghandlers/#m-theworkflowputsapostinaunitthatservesitscategoryandpublishesthechange)
 
-**Source:** [ContentEvents.cs, line 105](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L105) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 113](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L113) · [class source](#source-code)
 
 <a id="m-pressid"></a>
 
@@ -106,7 +106,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentEvents.cs, line 105](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L105) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 113](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L113) · [class source](#source-code)
 
 <a id="m-previousunitid"></a>
 
@@ -119,7 +119,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `System.Guid`  
 **Used by:** [`PostFilingHandlers.TheWorkflowPutsAPostInAUnitThatServesItsCategoryAndPublishesTheChange()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postfilinghandlers/#m-theworkflowputsapostinaunitthatservesitscategoryandpublishesthechange)
 
-**Source:** [ContentEvents.cs, line 106](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L106) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 114](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L114) · [class source](#source-code)
 
 <a id="m-primarycategoryid"></a>
 
@@ -132,7 +132,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentEvents.cs, line 105](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L105) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 113](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L113) · [class source](#source-code)
 
 <a id="m-publicid"></a>
 
@@ -145,7 +145,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentEvents.cs, line 105](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L105) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 113](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L113) · [class source](#source-code)
 
 <a id="m-unitid"></a>
 
@@ -158,7 +158,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `System.Guid`  
 **Used by:** [`PostFilingHandlers.TheWorkflowPutsAPostInAUnitThatServesItsCategoryAndPublishesTheChange()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postfilinghandlers/#m-theworkflowputsapostinaunitthatservesitscategoryandpublishesthechange)
 
-**Source:** [ContentEvents.cs, line 106](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L106) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 114](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L114) · [class source](#source-code)
 
 <a id="m-unitpath"></a>
 
@@ -171,7 +171,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`PostFilingHandlers.TheWorkflowPutsAPostInAUnitThatServesItsCategoryAndPublishesTheChange()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postfilinghandlers/#m-theworkflowputsapostinaunitthatservesitscategoryandpublishesthechange)
 
-**Source:** [ContentEvents.cs, line 106](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L106) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 114](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L114) · [class source](#source-code)
 
 <a id="m-version"></a>
 
@@ -184,5 +184,5 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentEvents.cs, line 105](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L105) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 113](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L113) · [class source](#source-code)
 

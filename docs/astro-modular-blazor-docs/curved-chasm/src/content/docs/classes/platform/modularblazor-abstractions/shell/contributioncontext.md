@@ -29,8 +29,12 @@ _No other code units._
 
 ## Used by
 
+- [`AssistantPanel`](/classes/module-ai/module-ai/panels/assistantpanel/)
 - [`ContributionHost`](/classes/platform/layouts-default/shell/contributionhost/)
 - [`ModulePanelHost`](/classes/platform/modularblazor-blzwebclient/components/modulepanelhost/)
+- [`StudioPanelBase`](/classes/module-contentdesigner/module-contentdesigner/studio/studiopanelbase/)
+- [`StudioPaneTests`](/classes/module-newsroom/module-newsroom-tests/root/studiopanetests/)
+- [`WorkflowStatusPanel`](/classes/module-newsroom/module-newsroom/panels/workflowstatuspanel/)
 
 ## Source code
 
@@ -97,7 +101,7 @@ public sealed record ContributionContext(string ContributionId, string? ContextK
 **Purpose.** That key's value, e.g. the id of the post the page has selected.
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`AssistantPanel.PostId`](/classes/module-ai/module-ai/panels/assistantpanel/#m-postid), [`AssistantPanel`](/classes/module-ai/module-ai/panels/assistantpanel/), [`StudioPanelBase.PostId`](/classes/module-contentdesigner/module-contentdesigner/studio/studiopanelbase/#m-postid), [`WorkflowStatusPanel.FollowAsync()`](/classes/module-newsroom/module-newsroom/panels/workflowstatuspanel/#m-followasync), [`WorkflowStatusPanel`](/classes/module-newsroom/module-newsroom/panels/workflowstatuspanel/)
 
 **Source:** [LayoutContract.cs, line 56](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Shell/LayoutContract.cs#L56) · [class source](#source-code)
 

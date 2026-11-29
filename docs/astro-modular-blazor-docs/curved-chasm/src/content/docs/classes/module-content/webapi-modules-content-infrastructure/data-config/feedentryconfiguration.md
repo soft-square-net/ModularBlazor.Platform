@@ -10,7 +10,7 @@ description: "The outbox of the change feed."
 `class FeedEntryConfiguration`
 
 **Implements:** `Microsoft.EntityFrameworkCore.IEntityTypeConfiguration<TEntity>`  
-**Source:** [src/WebApi.Modules.Content.Infrastructure/Data/Config/SharedContentConfigurations.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/Config/SharedContentConfigurations.cs#L105-L120)
+**Source:** [src/WebApi.Modules.Content.Infrastructure/Data/Config/SharedContentConfigurations.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/Config/SharedContentConfigurations.cs#L112-L127)
 
 ## Purpose
 
@@ -31,7 +31,7 @@ _Not referenced by any documented code unit._
 ## Source code
 
 <details>
-<summary>Show the source code — <code>SharedContentConfigurations.cs</code>, lines 105–120 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/Config/SharedContentConfigurations.cs#L105-L120">GitHub</a></summary>
+<summary>Show the source code — <code>SharedContentConfigurations.cs</code>, lines 112–127 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/Config/SharedContentConfigurations.cs#L112-L127">GitHub</a></summary>
 
 ````csharp
 public sealed class FeedEntryConfiguration : IEntityTypeConfiguration<FeedEntry>
@@ -73,5 +73,5 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentItem.StageLength`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-stagelength), [`ContentItem`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/), [`DataSchemaConstants.UserIdLength`](/classes/module-content/webapi-modules-content-infrastructure/data-config/dataschemaconstants/#m-useridlength), [`DataSchemaConstants`](/classes/module-content/webapi-modules-content-infrastructure/data-config/dataschemaconstants/), [`EntityBase<TId>.Id`](/classes/platform/webapi-sharedkernel/root/entitybase-tid/#m-id), [`FeedEntry.At`](/classes/module-content/webapi-modules-content-core/feedaggregate/feedentry/#m-at), [`FeedEntry.By`](/classes/module-content/webapi-modules-content-core/feedaggregate/feedentry/#m-by), [`FeedEntry.ContentId`](/classes/module-content/webapi-modules-content-core/feedaggregate/feedentry/#m-contentid), [`FeedEntry.DetailLength`](/classes/module-content/webapi-modules-content-core/feedaggregate/feedentry/#m-detaillength), [`FeedEntry.Detail`](/classes/module-content/webapi-modules-content-core/feedaggregate/feedentry/#m-detail), [`FeedEntry.PostId`](/classes/module-content/webapi-modules-content-core/feedaggregate/feedentry/#m-postid), [`FeedEntry.PostState`](/classes/module-content/webapi-modules-content-core/feedaggregate/feedentry/#m-poststate), [`FeedEntry.Stage`](/classes/module-content/webapi-modules-content-core/feedaggregate/feedentry/#m-stage), [`FeedEntry.TypeLength`](/classes/module-content/webapi-modules-content-core/feedaggregate/feedentry/#m-typelength), [`FeedEntry.Type`](/classes/module-content/webapi-modules-content-core/feedaggregate/feedentry/#m-type), [`FeedEntry`](/classes/module-content/webapi-modules-content-core/feedaggregate/feedentry/), `Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder<TEntity>`, `Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder<TProperty>`, `Microsoft.EntityFrameworkCore.RelationalEntityTypeBuilderExtensions`  
 **Used by:** _no references in the documented code_
 
-**Source:** [SharedContentConfigurations.cs, lines 107–119](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/Config/SharedContentConfigurations.cs#L107-L119) · [class source](#source-code)
+**Source:** [SharedContentConfigurations.cs, lines 114–126](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/Config/SharedContentConfigurations.cs#L114-L126) · [class source](#source-code)
 

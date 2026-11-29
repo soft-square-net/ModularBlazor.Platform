@@ -10,7 +10,7 @@ description: "One entry of PostDetail.History."
 `record PostEventDto`
 
 **Implements:** `System.IEquatable<T>`  
-**Source:** [src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L44)
+**Source:** [src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L46)
 
 ## Purpose
 
@@ -29,7 +29,7 @@ One entry of [`PostDetail.History`](/classes/module-content/webapi-modules-conte
 ## Source code
 
 <details>
-<summary>Show the source code — <code>PostDetail.cs</code>, line 44 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L44">GitHub</a></summary>
+<summary>Show the source code — <code>PostDetail.cs</code>, line 46 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L46">GitHub</a></summary>
 
 ````csharp
 public sealed record PostEventDto(DateTimeOffset At, string Actor, string Action, PostState State, string? Detail);
@@ -59,9 +59,9 @@ public sealed record PostEventDto(DateTimeOffset At, string Actor, string Action
 **Purpose.** One entry of [`PostDetail.History`](/classes/module-content/webapi-modules-content-usecases/posts/postdetail/#m-history).
 
 **Uses:** [`PostState`](/classes/module-content/webapi-modules-content-core/postaggregate/poststate/), `System.DateTimeOffset`  
-**Used by:** [`PostDetails.ToDetail(Post, IReadOnlyDictionary<Guid, ContentItem>, string, PostActions)`](/classes/module-content/webapi-modules-content-usecases/posts/postdetails/#m-todetail-post-ireadonlydictionary-guid-contentitem-string-postactions)
+**Used by:** [`PostDetails.ToDetail(Post, IReadOnlyDictionary<Guid, ContentItem>, IReadOnlyDictionary<Guid, ContentLockDto>, string, PostActions)`](/classes/module-content/webapi-modules-content-usecases/posts/postdetails/#m-todetail-post-ireadonlydictionary-guid-contentitem-ireadonlydictionary-guid-contentlockdto-string-postactions)
 
-**Source:** [PostDetail.cs, line 44](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L44) · [class source](#source-code)
+**Source:** [PostDetail.cs, line 46](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L46) · [class source](#source-code)
 
 ## Properties
 
@@ -76,7 +76,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [PostDetail.cs, line 44](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L44) · [class source](#source-code)
+**Source:** [PostDetail.cs, line 46](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L46) · [class source](#source-code)
 
 <a id="m-actor"></a>
 
@@ -89,7 +89,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [PostDetail.cs, line 44](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L44) · [class source](#source-code)
+**Source:** [PostDetail.cs, line 46](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L46) · [class source](#source-code)
 
 <a id="m-at"></a>
 
@@ -102,7 +102,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `System.DateTimeOffset`  
 **Used by:** _no references in the documented code_
 
-**Source:** [PostDetail.cs, line 44](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L44) · [class source](#source-code)
+**Source:** [PostDetail.cs, line 46](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L46) · [class source](#source-code)
 
 <a id="m-detail"></a>
 
@@ -115,7 +115,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [PostDetail.cs, line 44](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L44) · [class source](#source-code)
+**Source:** [PostDetail.cs, line 46](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L46) · [class source](#source-code)
 
 <a id="m-state"></a>
 
@@ -128,5 +128,5 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`PostState`](/classes/module-content/webapi-modules-content-core/postaggregate/poststate/)  
 **Used by:** _no references in the documented code_
 
-**Source:** [PostDetail.cs, line 44](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L44) · [class source](#source-code)
+**Source:** [PostDetail.cs, line 46](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L46) · [class source](#source-code)
 

@@ -9,7 +9,7 @@ description: "What PostPublication.Change says."
 
 `class PostPublicationChanges`
 
-**Source:** [src/Content.Contracts/ContentEvents.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L120-L130)
+**Source:** [src/Content.Contracts/ContentEvents.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L128-L138)
 
 ## Purpose
 
@@ -22,12 +22,13 @@ _No other code units._
 ## Used by
 
 - [`ContentEventPublisher`](/classes/module-content/webapi-modules-content-usecases/events/contenteventpublisher/)
+- [`PublicationEventTests`](/classes/module-site/webapi-modules-site-integrationtests/data/publicationeventtests/)
 - [`PublishedAddresses`](/classes/module-content/webapi-modules-content-integrationtests/data/publishedaddresses/)
 
 ## Source code
 
 <details>
-<summary>Show the source code — <code>ContentEvents.cs</code>, lines 120–130 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L120-L130">GitHub</a></summary>
+<summary>Show the source code — <code>ContentEvents.cs</code>, lines 128–138 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L128-L138">GitHub</a></summary>
 
 ````csharp
 public static class PostPublicationChanges
@@ -67,7 +68,7 @@ public static class PostPublicationChanges
 **Uses:** _none_  
 **Used by:** [`ContentEventPublisher.LiveVersion(PostLiveChanged, IReadOnlyList<PostAddress>, IReadOnlyList<string>)`](/classes/module-content/webapi-modules-content-usecases/events/contenteventpublisher/#m-liveversion-postlivechanged-ireadonlylist-postaddress-ireadonlylist-string), [`PublishedAddresses.FilingALivePostTellsItsNewCategories()`](/classes/module-content/webapi-modules-content-integrationtests/data/publishedaddresses/#m-filingaliveposttellsitsnewcategories)
 
-**Source:** [ContentEvents.cs, line 129](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L129) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 137](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L137) · [class source](#source-code)
 
 <a id="m-published"></a>
 
@@ -78,9 +79,9 @@ public static class PostPublicationChanges
 **Purpose.** It went live (`content.post-published.v1`).
 
 **Uses:** _none_  
-**Used by:** [`ContentEventPublisher.LiveVersion(PostLiveChanged, IReadOnlyList<PostAddress>, IReadOnlyList<string>)`](/classes/module-content/webapi-modules-content-usecases/events/contenteventpublisher/#m-liveversion-postlivechanged-ireadonlylist-postaddress-ireadonlylist-string), [`PublishedAddresses.APublishedPostResolvesAtEachOfItsAddressesInThatCulture()`](/classes/module-content/webapi-modules-content-integrationtests/data/publishedaddresses/#m-apublishedpostresolvesateachofitsaddressesinthatculture)
+**Used by:** [`ContentEventPublisher.LiveVersion(PostLiveChanged, IReadOnlyList<PostAddress>, IReadOnlyList<string>)`](/classes/module-content/webapi-modules-content-usecases/events/contenteventpublisher/#m-liveversion-postlivechanged-ireadonlylist-postaddress-ireadonlylist-string), [`PublicationEventTests.Publication(int)`](/classes/module-site/webapi-modules-site-integrationtests/data/publicationeventtests/#m-publication-int), [`PublishedAddresses.APublishedPostResolvesAtEachOfItsAddressesInThatCulture()`](/classes/module-content/webapi-modules-content-integrationtests/data/publishedaddresses/#m-apublishedpostresolvesateachofitsaddressesinthatculture)
 
-**Source:** [ContentEvents.cs, line 123](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L123) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 131](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L131) · [class source](#source-code)
 
 <a id="m-republished"></a>
 
@@ -93,7 +94,7 @@ public static class PostPublicationChanges
 **Uses:** _none_  
 **Used by:** [`ContentEventPublisher.LiveVersion(PostLiveChanged, IReadOnlyList<PostAddress>, IReadOnlyList<string>)`](/classes/module-content/webapi-modules-content-usecases/events/contenteventpublisher/#m-liveversion-postlivechanged-ireadonlylist-postaddress-ireadonlylist-string), [`PublishedAddresses.ADraftSlugChangesNothingPublicUntilItIsPublishedThenTheOldAddressRedirects()`](/classes/module-content/webapi-modules-content-integrationtests/data/publishedaddresses/#m-adraftslugchangesnothingpublicuntilitispublishedthentheoldaddressredirects)
 
-**Source:** [ContentEvents.cs, line 125](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L125) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 133](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L133) · [class source](#source-code)
 
 <a id="m-translations"></a>
 
@@ -106,5 +107,5 @@ public static class PostPublicationChanges
 **Uses:** _none_  
 **Used by:** [`ContentEventPublisher.LiveVersion(PostLiveChanged, IReadOnlyList<PostAddress>, IReadOnlyList<string>)`](/classes/module-content/webapi-modules-content-usecases/events/contenteventpublisher/#m-liveversion-postlivechanged-ireadonlylist-postaddress-ireadonlylist-string), [`PublishedAddresses.ALiveAddressWinsOverAnEarlierPostsRedirectFromIt()`](/classes/module-content/webapi-modules-content-integrationtests/data/publishedaddresses/#m-aliveaddresswinsoveranearlierpostsredirectfromit)
 
-**Source:** [ContentEvents.cs, line 127](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L127) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 135](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L135) · [class source](#source-code)
 

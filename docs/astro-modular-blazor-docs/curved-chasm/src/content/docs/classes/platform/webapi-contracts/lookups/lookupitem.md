@@ -29,7 +29,9 @@ This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it 
 - [`LookupClient`](/classes/platform/webapi/lookups/lookupclient/)
 - [`LookupDefinition<T>`](/classes/platform/webapi/lookups/lookupdefinition-t/)
 - [`LookupDefinitionTests`](/classes/platform/webapi-tests/lookups/lookupdefinitiontests/)
+- [`LookupFieldTests.Owner`](/classes/module-dynamicfields/webapi-modules-dynamicfields-unittests/core-fieldaggregate/lookupfieldtests-owner/)
 - [`LookupPage`](/classes/platform/webapi-contracts/lookups/lookuppage/)
+- [`LookupReferences`](/classes/module-dynamicfields/webapi-modules-dynamicfields-usecases/content/lookupreferences/)
 
 ## Source code
 
@@ -69,7 +71,7 @@ public sealed record LookupItem(string Key, string Text)
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`LookupDefinition<T>.ToItem(LookupRow)`](/classes/platform/webapi/lookups/lookupdefinition-t/#m-toitem-lookuprow)
+**Used by:** [`LookupDefinition<T>.ToItem(LookupRow)`](/classes/platform/webapi/lookups/lookupdefinition-t/#m-toitem-lookuprow), [`LookupFieldTests.Owner.Items`](/classes/module-dynamicfields/webapi-modules-dynamicfields-unittests/core-fieldaggregate/lookupfieldtests-owner/#m-items)
 
 **Source:** [Lookups.cs, line 107](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Lookups/Lookups.cs#L107) · [class source](#source-code)
 
@@ -97,7 +99,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`LookupDefinition<T>.ToItem(LookupRow)`](/classes/platform/webapi/lookups/lookupdefinition-t/#m-toitem-lookuprow), [`LookupDefinitionTests.Hierarchy_lists_roots_then_children_with_has_children_and_parent_keys()`](/classes/platform/webapi-tests/lookups/lookupdefinitiontests/#m-hierarchy-lists-roots-then-children-with-has-children-and-parent-keys)
+**Used by:** [`LookupDefinition<T>.ToItem(LookupRow)`](/classes/platform/webapi/lookups/lookupdefinition-t/#m-toitem-lookuprow), [`LookupDefinitionTests.Hierarchy_lists_roots_then_children_with_has_children_and_parent_keys()`](/classes/platform/webapi-tests/lookups/lookupdefinitiontests/#m-hierarchy-lists-roots-then-children-with-has-children-and-parent-keys), [`LookupFieldTests.Owner.Items`](/classes/module-dynamicfields/webapi-modules-dynamicfields-unittests/core-fieldaggregate/lookupfieldtests-owner/#m-items), [`LookupReferences.CheckAsync(IEnumerable<(ContentNode Node, FieldSnapshot Field, string At)>, ILookupClient, List<ContentIssue>, CancellationToken)`](/classes/module-dynamicfields/webapi-modules-dynamicfields-usecases/content/lookupreferences/#m-checkasync-ienumerable-contentnode-node-fieldsnapshot-field-string-at-ilookupclient-list-contentissue-cancellationtoken)
 
 **Source:** [Lookups.cs, line 110](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Lookups/Lookups.cs#L110) · [class source](#source-code)
 
@@ -110,7 +112,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** The stored value, as a string.
 
 **Uses:** _none_  
-**Used by:** [`LookupDefinitionTests.Empty_query_lists_the_first_page_in_order_with_the_fixed_filter()`](/classes/platform/webapi-tests/lookups/lookupdefinitiontests/#m-empty-query-lists-the-first-page-in-order-with-the-fixed-filter), [`LookupDefinitionTests.Filters_combine_with_and_and_report_the_total()`](/classes/platform/webapi-tests/lookups/lookupdefinitiontests/#m-filters-combine-with-and-and-report-the-total), [`LookupDefinitionTests.Hierarchy_lists_roots_then_children_with_has_children_and_parent_keys()`](/classes/platform/webapi-tests/lookups/lookupdefinitiontests/#m-hierarchy-lists-roots-then-children-with-has-children-and-parent-keys), [`LookupDefinitionTests.Resolve_returns_existing_keys_that_pass_the_fixed_and_given_filters()`](/classes/platform/webapi-tests/lookups/lookupdefinitiontests/#m-resolve-returns-existing-keys-that-pass-the-fixed-and-given-filters), [`LookupDefinitionTests.Search_is_case_insensitive_on_the_search_fields_and_narrowable()`](/classes/platform/webapi-tests/lookups/lookupdefinitiontests/#m-search-is-case-insensitive-on-the-search-fields-and-narrowable)
+**Used by:** [`LookupDefinitionTests.Empty_query_lists_the_first_page_in_order_with_the_fixed_filter()`](/classes/platform/webapi-tests/lookups/lookupdefinitiontests/#m-empty-query-lists-the-first-page-in-order-with-the-fixed-filter), [`LookupDefinitionTests.Filters_combine_with_and_and_report_the_total()`](/classes/platform/webapi-tests/lookups/lookupdefinitiontests/#m-filters-combine-with-and-and-report-the-total), [`LookupDefinitionTests.Hierarchy_lists_roots_then_children_with_has_children_and_parent_keys()`](/classes/platform/webapi-tests/lookups/lookupdefinitiontests/#m-hierarchy-lists-roots-then-children-with-has-children-and-parent-keys), [`LookupDefinitionTests.Resolve_returns_existing_keys_that_pass_the_fixed_and_given_filters()`](/classes/platform/webapi-tests/lookups/lookupdefinitiontests/#m-resolve-returns-existing-keys-that-pass-the-fixed-and-given-filters), [`LookupDefinitionTests.Search_is_case_insensitive_on_the_search_fields_and_narrowable()`](/classes/platform/webapi-tests/lookups/lookupdefinitiontests/#m-search-is-case-insensitive-on-the-search-fields-and-narrowable), [`LookupFieldTests.Owner.ResolveAsync(string, IReadOnlyCollection<string>, IReadOnlyList<LookupFilter>, CancellationToken)`](/classes/module-dynamicfields/webapi-modules-dynamicfields-unittests/core-fieldaggregate/lookupfieldtests-owner/#m-resolveasync-string-ireadonlycollection-string-ireadonlylist-lookupfilter-cancellationtoken), [`LookupReferences.CheckAsync(IEnumerable<(ContentNode Node, FieldSnapshot Field, string At)>, ILookupClient, List<ContentIssue>, CancellationToken)`](/classes/module-dynamicfields/webapi-modules-dynamicfields-usecases/content/lookupreferences/#m-checkasync-ienumerable-contentnode-node-fieldsnapshot-field-string-at-ilookupclient-list-contentissue-cancellationtoken)
 
 **Source:** [Lookups.cs, line 107](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Lookups/Lookups.cs#L107) · [class source](#source-code)
 
@@ -123,7 +125,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`LookupDefinition<T>.ToItem(LookupRow)`](/classes/platform/webapi/lookups/lookupdefinition-t/#m-toitem-lookuprow), [`LookupDefinitionTests.Hierarchy_lists_roots_then_children_with_has_children_and_parent_keys()`](/classes/platform/webapi-tests/lookups/lookupdefinitiontests/#m-hierarchy-lists-roots-then-children-with-has-children-and-parent-keys)
+**Used by:** [`LookupDefinition<T>.ToItem(LookupRow)`](/classes/platform/webapi/lookups/lookupdefinition-t/#m-toitem-lookuprow), [`LookupDefinitionTests.Hierarchy_lists_roots_then_children_with_has_children_and_parent_keys()`](/classes/platform/webapi-tests/lookups/lookupdefinitiontests/#m-hierarchy-lists-roots-then-children-with-has-children-and-parent-keys), [`LookupFieldTests.Owner.Items`](/classes/module-dynamicfields/webapi-modules-dynamicfields-unittests/core-fieldaggregate/lookupfieldtests-owner/#m-items), [`LookupReferences.CheckAsync(IEnumerable<(ContentNode Node, FieldSnapshot Field, string At)>, ILookupClient, List<ContentIssue>, CancellationToken)`](/classes/module-dynamicfields/webapi-modules-dynamicfields-usecases/content/lookupreferences/#m-checkasync-ienumerable-contentnode-node-fieldsnapshot-field-string-at-ilookupclient-list-contentissue-cancellationtoken)
 
 **Source:** [Lookups.cs, line 109](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Lookups/Lookups.cs#L109) · [class source](#source-code)
 
@@ -136,7 +138,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`LookupDefinition<T>.ToItem(LookupRow)`](/classes/platform/webapi/lookups/lookupdefinition-t/#m-toitem-lookuprow), [`LookupDefinitionTests.Empty_query_lists_the_first_page_in_order_with_the_fixed_filter()`](/classes/platform/webapi-tests/lookups/lookupdefinitiontests/#m-empty-query-lists-the-first-page-in-order-with-the-fixed-filter), [`LookupDefinitionTests.Hierarchy_lists_roots_then_children_with_has_children_and_parent_keys()`](/classes/platform/webapi-tests/lookups/lookupdefinitiontests/#m-hierarchy-lists-roots-then-children-with-has-children-and-parent-keys), [`LookupDefinitionTests.The_culture_picks_its_text()`](/classes/platform/webapi-tests/lookups/lookupdefinitiontests/#m-the-culture-picks-its-text)
+**Used by:** [`LookupDefinition<T>.ToItem(LookupRow)`](/classes/platform/webapi/lookups/lookupdefinition-t/#m-toitem-lookuprow), [`LookupDefinitionTests.Empty_query_lists_the_first_page_in_order_with_the_fixed_filter()`](/classes/platform/webapi-tests/lookups/lookupdefinitiontests/#m-empty-query-lists-the-first-page-in-order-with-the-fixed-filter), [`LookupDefinitionTests.Hierarchy_lists_roots_then_children_with_has_children_and_parent_keys()`](/classes/platform/webapi-tests/lookups/lookupdefinitiontests/#m-hierarchy-lists-roots-then-children-with-has-children-and-parent-keys), [`LookupDefinitionTests.The_culture_picks_its_text()`](/classes/platform/webapi-tests/lookups/lookupdefinitiontests/#m-the-culture-picks-its-text), [`LookupReferences.CheckAsync(IEnumerable<(ContentNode Node, FieldSnapshot Field, string At)>, ILookupClient, List<ContentIssue>, CancellationToken)`](/classes/module-dynamicfields/webapi-modules-dynamicfields-usecases/content/lookupreferences/#m-checkasync-ienumerable-contentnode-node-fieldsnapshot-field-string-at-ilookupclient-list-contentissue-cancellationtoken)
 
 **Source:** [Lookups.cs, line 107](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Lookups/Lookups.cs#L107) · [class source](#source-code)
 

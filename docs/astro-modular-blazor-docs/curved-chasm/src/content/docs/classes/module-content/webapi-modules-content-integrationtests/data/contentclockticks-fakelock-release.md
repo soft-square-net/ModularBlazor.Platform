@@ -10,7 +10,7 @@ description: "sealed class ContentClockTicks.FakeLock.Release in soft.square.net
 `class ContentClockTicks.FakeLock.Release`
 
 **Implements:** `System.IAsyncDisposable`  
-**Source:** [tests/WebApi.Modules.Content.IntegrationTests/Data/ContentClockTicks.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.IntegrationTests/Data/ContentClockTicks.cs#L218-L225)
+**Source:** [tests/WebApi.Modules.Content.IntegrationTests/Data/ContentClockTicks.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.IntegrationTests/Data/ContentClockTicks.cs#L257-L264)
 
 :::caution[Not documented yet]
 This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it serves) and `<note>` (important notes) to the source and regenerate.
@@ -28,7 +28,7 @@ This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it 
 ## Source code
 
 <details>
-<summary>Show the source code — <code>ContentClockTicks.cs</code>, lines 218–225 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.IntegrationTests/Data/ContentClockTicks.cs#L218-L225">GitHub</a></summary>
+<summary>Show the source code — <code>ContentClockTicks.cs</code>, lines 257–264 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.IntegrationTests/Data/ContentClockTicks.cs#L257-L264">GitHub</a></summary>
 
 ````csharp
 private sealed class Release(FakeLock owner) : IAsyncDisposable
@@ -63,7 +63,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentClockTicks.FakeLock`](/classes/module-content/webapi-modules-content-integrationtests/data/contentclockticks-fakelock/)  
 **Used by:** [`ContentClockTicks.FakeLock.TryAcquireAsync(TenantInfo, CancellationToken)`](/classes/module-content/webapi-modules-content-integrationtests/data/contentclockticks-fakelock/#m-tryacquireasync-tenantinfo-cancellationtoken)
 
-**Source:** [ContentClockTicks.cs, line 218](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.IntegrationTests/Data/ContentClockTicks.cs#L218) · [class source](#source-code)
+**Source:** [ContentClockTicks.cs, line 257](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.IntegrationTests/Data/ContentClockTicks.cs#L257) · [class source](#source-code)
 
 ## Methods
 
@@ -78,5 +78,5 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentClockTicks.FakeLock.Held`](/classes/module-content/webapi-modules-content-integrationtests/data/contentclockticks-fakelock/#m-held), `System.Threading.Tasks.ValueTask`  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentClockTicks.cs, lines 220–224](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.IntegrationTests/Data/ContentClockTicks.cs#L220-L224) · [class source](#source-code)
+**Source:** [ContentClockTicks.cs, lines 259–263](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.IntegrationTests/Data/ContentClockTicks.cs#L259-L263) · [class source](#source-code)
 

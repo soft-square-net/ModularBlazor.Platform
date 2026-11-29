@@ -25,17 +25,23 @@ Topic names. A topic is scoped to the caller's tenant by the hub; it never names
 
 ## Used by
 
+- [`AiJobRunner`](/classes/module-ai/webapi-modules-ai-infrastructure/jobs/aijobrunner/)
+- [`HostLiveMessenger`](/classes/module-elsa/webapi-modules-elsa-infrastructure/newsroom-platform/hostlivemessenger/)
 - [`LiveHubTests`](/classes/platform/webapi-tests/live/livehubtests/)
+- [`LiveJobOutput`](/classes/module-ai/webapi-modules-ai-infrastructure/jobs/livejoboutput/)
 - [`LiveNotifier`](/classes/platform/webapi/live/livenotifier/)
+- [`LiveNudgeHandler`](/classes/module-newsroom/webapi-modules-newsroom-usecases/live/livenudgehandler/)
 - [`LiveTestHost.FakeTopicCatalog`](/classes/platform/webapi-tests/live/livetesthost-faketopiccatalog/)
 - [`LiveTopicAuthorizer`](/classes/platform/webapi/live/livetopicauthorizer/)
 - [`MemoryLiveNotifier`](/classes/module-organization/webapi-modules-organization-integrationtests/data/memorylivenotifier/)
 - [`ModuleLiveTopicCatalog`](/classes/platform/webapi/live/modulelivetopiccatalog/)
+- [`ModuleNameEvents`](/classes/moduletemplate/webapi-modules-modulename-usecases/root/modulenameevents/)
 - [`ModuleRuntime`](/classes/platform/webapi/modularity/moduleruntime/)
 - [`MyWorkLive`](/classes/platform/webapi-modules-core-mywork/root/myworklive/)
 - [`MyWorkTests`](/classes/platform/webapi-integrationtests/root/myworktests/)
 - [`OrganizationModule`](/classes/module-organization/webapi-modules-organization-web/root/organizationmodule/)
 - [`PostLive`](/classes/module-content/webapi-modules-content-usecases/live/postlive/)
+- [`ShiftLive`](/classes/module-shifts/webapi-modules-shifts-infrastructure/live/shiftlive/)
 - [`UnitLiveScopes`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/unitlivescopes/)
 
 ## Source code
@@ -92,7 +98,7 @@ public static class LiveTopics
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`LiveHubTests.Topic_names()`](/classes/platform/webapi-tests/live/livehubtests/#m-topic-names), [`PostLive.TopicOf(int)`](/classes/module-content/webapi-modules-content-usecases/live/postlive/#m-topicof-int)
+**Used by:** [`LiveHubTests.Topic_names()`](/classes/platform/webapi-tests/live/livehubtests/#m-topic-names), [`LiveNudgeHandler.SendAsync<T>(ILiveNotifier, string, T, CancellationToken, params string[])`](/classes/module-newsroom/webapi-modules-newsroom-usecases/live/livenudgehandler/#m-sendasync-t-ilivenotifier-string-t-cancellationtoken-params-string), [`ModuleNameEvents.NoteTopic(int)`](/classes/moduletemplate/webapi-modules-modulename-usecases/root/modulenameevents/#m-notetopic-int), [`PostLive.TopicOf(int)`](/classes/module-content/webapi-modules-content-usecases/live/postlive/#m-topicof-int)
 
 **Source:** [Live.cs, line 85](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Live/Live.cs#L85) · [class source](#source-code)
 
@@ -105,7 +111,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`LiveTopics.UnitKind`](/classes/platform/webapi-contracts/live/livetopics/#m-unitkind)  
-**Used by:** [`LiveTopics.UnitAndAncestors(string)`](/classes/platform/webapi-contracts/live/livetopics/#m-unitandancestors-string)
+**Used by:** [`LiveNudgeHandler.SendAsync<T>(ILiveNotifier, string, T, CancellationToken, params string[])`](/classes/module-newsroom/webapi-modules-newsroom-usecases/live/livenudgehandler/#m-sendasync-t-ilivenotifier-string-t-cancellationtoken-params-string), [`LiveTopics.UnitAndAncestors(string)`](/classes/platform/webapi-contracts/live/livetopics/#m-unitandancestors-string)
 
 **Source:** [Live.cs, line 83](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Live/Live.cs#L83) · [class source](#source-code)
 
@@ -131,7 +137,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`LiveTopics.UserKind`](/classes/platform/webapi-contracts/live/livetopics/#m-userkind)  
-**Used by:** [`MyWorkLive.SendAsync()`](/classes/platform/webapi-modules-core-mywork/root/myworklive/#m-sendasync), [`MyWorkTests.ConnectAsync(string)`](/classes/platform/webapi-integrationtests/root/myworktests/#m-connectasync-string)
+**Used by:** [`AiJobRunner.PublishAsync(ILiveNotifier, AiJob, string, object)`](/classes/module-ai/webapi-modules-ai-infrastructure/jobs/aijobrunner/#m-publishasync-ilivenotifier-aijob-string-object), [`HostLiveMessenger.ToUserAsync(string, string, string, JsonElement, CancellationToken)`](/classes/module-elsa/webapi-modules-elsa-infrastructure/newsroom-platform/hostlivemessenger/#m-touserasync-string-string-string-jsonelement-cancellationtoken), [`LiveJobOutput.FlushAsync(CancellationToken)`](/classes/module-ai/webapi-modules-ai-infrastructure/jobs/livejoboutput/#m-flushasync-cancellationtoken), [`MyWorkLive.SendAsync()`](/classes/platform/webapi-modules-core-mywork/root/myworklive/#m-sendasync), [`MyWorkTests.ConnectAsync(string)`](/classes/platform/webapi-integrationtests/root/myworktests/#m-connectasync-string), [`ShiftLive.ChangedAsync(int, string, IReadOnlyCollection<string>, CancellationToken)`](/classes/module-shifts/webapi-modules-shifts-infrastructure/live/shiftlive/#m-changedasync-int-string-ireadonlycollection-string-cancellationtoken)
 
 **Source:** [Live.cs, line 81](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Live/Live.cs#L81) · [class source](#source-code)
 

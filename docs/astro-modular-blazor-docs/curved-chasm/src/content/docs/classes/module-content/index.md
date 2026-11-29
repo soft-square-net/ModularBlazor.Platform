@@ -12,10 +12,10 @@ The documented projects of [Module.Content](https://github.com/soft-square-net/M
 | [Content.Contracts](/classes/module-content/content-contracts/) | 1 | 16 | 16 (100%) |
 | [Content.Playground](/classes/module-content/content-playground/) | 1 | 1 | 1 (100%) |
 | [Module.Content](/classes/module-content/module-content/) | 2 | 20 | 11 (55%) |
-| [WebApi.Modules.Content.Core](/classes/module-content/webapi-modules-content-core/) | 9 | 59 | 58 (98%) |
-| [WebApi.Modules.Content.Infrastructure](/classes/module-content/webapi-modules-content-infrastructure/) | 5 | 35 | 23 (65%) |
-| [WebApi.Modules.Content.IntegrationTests](/classes/module-content/webapi-modules-content-integrationtests/) | 2 | 21 | 13 (61%) |
+| [WebApi.Modules.Content.Core](/classes/module-content/webapi-modules-content-core/) | 10 | 64 | 63 (98%) |
+| [WebApi.Modules.Content.Infrastructure](/classes/module-content/webapi-modules-content-infrastructure/) | 5 | 38 | 26 (68%) |
+| [WebApi.Modules.Content.IntegrationTests](/classes/module-content/webapi-modules-content-integrationtests/) | 2 | 22 | 14 (63%) |
 | [WebApi.Modules.Content.MigrationTests](/classes/module-content/webapi-modules-content-migrationtests/) | 1 | 6 | 5 (83%) |
-| [WebApi.Modules.Content.UnitTests](/classes/module-content/webapi-modules-content-unittests/) | 10 | 44 | 29 (65%) |
-| [WebApi.Modules.Content.UseCases](/classes/module-content/webapi-modules-content-usecases/) | 38 | 179 | 135 (75%) |
-| [WebApi.Modules.Content.Web](/classes/module-content/webapi-modules-content-web/) | 8 | 78 | 76 (97%) |
+| [WebApi.Modules.Content.UnitTests](/classes/module-content/webapi-modules-content-unittests/) | 11 | 52 | 37 (71%) |
+| [WebApi.Modules.Content.UseCases](/classes/module-content/webapi-modules-content-usecases/) | 40 | 226 | 165 (73%) |
+| [WebApi.Modules.Content.Web](/classes/module-content/webapi-modules-content-web/) | 9 | 95 | 93 (97%) |

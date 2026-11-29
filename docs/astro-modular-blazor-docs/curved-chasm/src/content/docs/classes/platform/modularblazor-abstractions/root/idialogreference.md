@@ -22,8 +22,14 @@ Given to an open dialog component as a cascading parameter: `[CascadingParameter
 ## Used by
 
 - [`DecisionDialog`](/classes/platform/modularblazor-blzwebclient/components/decisiondialog/)
+- [`EditContentDialog`](/classes/module-dynamicfields/module-dynamicfields/dialogs/editcontentdialog/)
 - [`ModuleDialogHost`](/classes/platform/modularblazor-blzwebclient/components/moduledialoghost/)
 - [`ModuleDialogService.OpenDialog`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice-opendialog/)
+- [`PickConceptsDialog`](/classes/module-keywords/module-keywords/dialogs/pickconceptsdialog/)
+- [`PickFilesDialog`](/classes/module-storage/module-storage/dialogs/pickfilesdialog/)
+- [`PickFolderDialog`](/classes/module-storage/module-storage/dialogs/pickfolderdialog/)
+- [`PickTermsDialog`](/classes/module-taxonomies/module-taxonomies/dialogs/picktermsdialog/)
+- [`TranslateContentDialog`](/classes/module-dynamicfields/module-dynamicfields/dialogs/translatecontentdialog/)
 
 ## Source code
 
@@ -101,7 +107,7 @@ public interface IDialogReference
 **Purpose.** Closes the dialog without a result.
 
 **Uses:** _none_  
-**Used by:** [`DecisionDialog`](/classes/platform/modularblazor-blzwebclient/components/decisiondialog/)
+**Used by:** [`DecisionDialog`](/classes/platform/modularblazor-blzwebclient/components/decisiondialog/), [`EditContentDialog`](/classes/module-dynamicfields/module-dynamicfields/dialogs/editcontentdialog/), [`PickConceptsDialog`](/classes/module-keywords/module-keywords/dialogs/pickconceptsdialog/), [`PickFilesDialog`](/classes/module-storage/module-storage/dialogs/pickfilesdialog/), [`PickFolderDialog`](/classes/module-storage/module-storage/dialogs/pickfolderdialog/), [`PickTermsDialog`](/classes/module-taxonomies/module-taxonomies/dialogs/picktermsdialog/), [`TranslateContentDialog`](/classes/module-dynamicfields/module-dynamicfields/dialogs/translatecontentdialog/)
 
 **Source:** [ModuleDialogs.cs, line 237](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Dialogs/ModuleDialogs.cs#L237) · [class source](#source-code)
 
@@ -114,7 +120,7 @@ public interface IDialogReference
 **Purpose.** Closes the dialog with a result; the caller's [`IModuleDialogs.ShowAsync(string, object, DialogOptions, CancellationToken)`](/classes/platform/modularblazor-abstractions/root/imoduledialogs/#m-showasync-string-object-dialogoptions-cancellationtoken) gets it as JSON.
 
 **Uses:** _none_  
-**Used by:** [`DecisionDialog.AnswerAsync(DecisionChoiceDto)`](/classes/platform/modularblazor-blzwebclient/components/decisiondialog/#m-answerasync-decisionchoicedto), [`DecisionDialog`](/classes/platform/modularblazor-blzwebclient/components/decisiondialog/)
+**Used by:** [`DecisionDialog.AnswerAsync(DecisionChoiceDto)`](/classes/platform/modularblazor-blzwebclient/components/decisiondialog/#m-answerasync-decisionchoicedto), [`DecisionDialog`](/classes/platform/modularblazor-blzwebclient/components/decisiondialog/), [`EditContentDialog.SaveAsync()`](/classes/module-dynamicfields/module-dynamicfields/dialogs/editcontentdialog/#m-saveasync), [`EditContentDialog`](/classes/module-dynamicfields/module-dynamicfields/dialogs/editcontentdialog/), [`PickConceptsDialog.Done()`](/classes/module-keywords/module-keywords/dialogs/pickconceptsdialog/#m-done), [`PickConceptsDialog`](/classes/module-keywords/module-keywords/dialogs/pickconceptsdialog/), [`PickFilesDialog.Done()`](/classes/module-storage/module-storage/dialogs/pickfilesdialog/#m-done), [`PickFilesDialog`](/classes/module-storage/module-storage/dialogs/pickfilesdialog/), [`PickFolderDialog.Done()`](/classes/module-storage/module-storage/dialogs/pickfolderdialog/#m-done), [`PickFolderDialog`](/classes/module-storage/module-storage/dialogs/pickfolderdialog/), [`PickTermsDialog.Done()`](/classes/module-taxonomies/module-taxonomies/dialogs/picktermsdialog/#m-done), [`PickTermsDialog`](/classes/module-taxonomies/module-taxonomies/dialogs/picktermsdialog/), [`TranslateContentDialog.SaveAsync()`](/classes/module-dynamicfields/module-dynamicfields/dialogs/translatecontentdialog/#m-saveasync), [`TranslateContentDialog`](/classes/module-dynamicfields/module-dynamicfields/dialogs/translatecontentdialog/)
 
 **Source:** [ModuleDialogs.cs, line 234](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Dialogs/ModuleDialogs.cs#L234) · [class source](#source-code)
 
@@ -127,7 +133,7 @@ public interface IDialogReference
 **Purpose.** The parameters in the dialog's own type (web JSON naming), or default when there are none.
 
 **Uses:** _none_  
-**Used by:** [`DecisionDialog.OnInitializedAsync()`](/classes/platform/modularblazor-blzwebclient/components/decisiondialog/#m-oninitializedasync), [`DecisionDialog`](/classes/platform/modularblazor-blzwebclient/components/decisiondialog/)
+**Used by:** [`DecisionDialog.OnInitializedAsync()`](/classes/platform/modularblazor-blzwebclient/components/decisiondialog/#m-oninitializedasync), [`DecisionDialog`](/classes/platform/modularblazor-blzwebclient/components/decisiondialog/), [`EditContentDialog.OnAfterRenderAsync(bool)`](/classes/module-dynamicfields/module-dynamicfields/dialogs/editcontentdialog/#m-onafterrenderasync-bool), [`EditContentDialog`](/classes/module-dynamicfields/module-dynamicfields/dialogs/editcontentdialog/), [`PickConceptsDialog.OnAfterRenderAsync(bool)`](/classes/module-keywords/module-keywords/dialogs/pickconceptsdialog/#m-onafterrenderasync-bool), [`PickConceptsDialog`](/classes/module-keywords/module-keywords/dialogs/pickconceptsdialog/), [`PickFilesDialog.OnInitialized()`](/classes/module-storage/module-storage/dialogs/pickfilesdialog/#m-oninitialized), [`PickFilesDialog`](/classes/module-storage/module-storage/dialogs/pickfilesdialog/), [`PickFolderDialog.OnInitialized()`](/classes/module-storage/module-storage/dialogs/pickfolderdialog/#m-oninitialized), [`PickFolderDialog`](/classes/module-storage/module-storage/dialogs/pickfolderdialog/), [`PickTermsDialog.OnAfterRenderAsync(bool)`](/classes/module-taxonomies/module-taxonomies/dialogs/picktermsdialog/#m-onafterrenderasync-bool), [`PickTermsDialog`](/classes/module-taxonomies/module-taxonomies/dialogs/picktermsdialog/), [`TranslateContentDialog.OnAfterRenderAsync(bool)`](/classes/module-dynamicfields/module-dynamicfields/dialogs/translatecontentdialog/#m-onafterrenderasync-bool), [`TranslateContentDialog`](/classes/module-dynamicfields/module-dynamicfields/dialogs/translatecontentdialog/)
 
 **Source:** [ModuleDialogs.cs, line 231](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Dialogs/ModuleDialogs.cs#L231) · [class source](#source-code)
 

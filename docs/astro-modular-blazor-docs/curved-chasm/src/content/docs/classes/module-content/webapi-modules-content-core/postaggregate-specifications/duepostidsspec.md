@@ -25,6 +25,7 @@ The ids of due scheduled Posts after this id, in id order: those with the URL pr
 
 ## Used by
 
+- [`ContentClockTicks`](/classes/module-content/webapi-modules-content-integrationtests/data/contentclockticks/)
 - [`DuePublishing`](/classes/module-content/webapi-modules-content-usecases/clock/duepublishing/)
 - [`MigrationHarness`](/classes/module-content/webapi-modules-content-migrationtests/root/migrationharness/)
 
@@ -38,7 +39,7 @@ public sealed class DuePostIdsSpec : Specification<Post, int>
 {
     public DuePostIdsSpec(DateTimeOffset now, bool withPrefix, int afterId, int take) =>
         Query.Where(a => a.State == PostState.Scheduled && a.ScheduledFor <= now && (a.ScheduledUrlPrefix != null) == withPrefix
-                && a.Id > afterId)
+                && a.Id > afterId && !(a.ScheduledByRun && a.RunKilledAt != null))
             .OrderBy(a => a.Id).Take(take).Select(a => a.Id);
 }
 ````
@@ -61,8 +62,8 @@ public sealed class DuePostIdsSpec : Specification<Post, int>
 
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
-**Uses:** [`EntityBase<TId>.Id`](/classes/platform/webapi-sharedkernel/root/entitybase-tid/#m-id), [`Post.ScheduledFor`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-scheduledfor), [`Post.ScheduledUrlPrefix`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-scheduledurlprefix), [`Post.State`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-state), [`PostState.Scheduled`](/classes/module-content/webapi-modules-content-core/postaggregate/poststate/#m-scheduled), [`PostState`](/classes/module-content/webapi-modules-content-core/postaggregate/poststate/), `Ardalis.Specification.Specification<T, TResult>`, `Ardalis.Specification.SpecificationBuilderExtensions`, `System.DateTimeOffset`  
-**Used by:** [`DuePublishing.DueAsync(int, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/clock/duepublishing/#m-dueasync-int-cancellationtoken), [`DuePublishing.DueWithoutPrefixAsync(int, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/clock/duepublishing/#m-duewithoutprefixasync-int-cancellationtoken), [`MigrationHarness.CutoverAsync(string)`](/classes/module-content/webapi-modules-content-migrationtests/root/migrationharness/#m-cutoverasync-string)
+**Uses:** [`EntityBase<TId>.Id`](/classes/platform/webapi-sharedkernel/root/entitybase-tid/#m-id), [`Post.RunKilledAt`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-runkilledat), [`Post.ScheduledByRun`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-scheduledbyrun), [`Post.ScheduledFor`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-scheduledfor), [`Post.ScheduledUrlPrefix`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-scheduledurlprefix), [`Post.State`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-state), [`PostState.Scheduled`](/classes/module-content/webapi-modules-content-core/postaggregate/poststate/#m-scheduled), [`PostState`](/classes/module-content/webapi-modules-content-core/postaggregate/poststate/), `Ardalis.Specification.Specification<T, TResult>`, `Ardalis.Specification.SpecificationBuilderExtensions`, `System.DateTimeOffset`  
+**Used by:** [`ContentClockTicks.ATickAndPublishDueLeaveTheScheduleOfAKilledRunAlone()`](/classes/module-content/webapi-modules-content-integrationtests/data/contentclockticks/#m-atickandpublishdueleavethescheduleofakilledrunalone), [`DuePublishing.DueAsync(int, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/clock/duepublishing/#m-dueasync-int-cancellationtoken), [`DuePublishing.DueWithoutPrefixAsync(int, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/clock/duepublishing/#m-duewithoutprefixasync-int-cancellationtoken), [`MigrationHarness.CutoverAsync(string)`](/classes/module-content/webapi-modules-content-migrationtests/root/migrationharness/#m-cutoverasync-string), [`MigrationHarness.WorkflowAsync(string)`](/classes/module-content/webapi-modules-content-migrationtests/root/migrationharness/#m-workflowasync-string)
 
 **Source:** [DuePostIdsSpec.cs, lines 10–13](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/PostAggregate/Specifications/DuePostIdsSpec.cs#L10-L13) · [class source](#source-code)
 

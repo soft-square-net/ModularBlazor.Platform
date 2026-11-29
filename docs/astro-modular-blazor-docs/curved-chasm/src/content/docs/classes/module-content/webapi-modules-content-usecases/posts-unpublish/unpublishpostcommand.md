@@ -30,6 +30,7 @@ Takes a post's live version down (unpublish, or a takedown). Needs the publish r
 ## Used by
 
 - [`PostLiveVersion`](/classes/module-content/webapi-modules-content-unittests/core-postaggregate/postliveversion/)
+- [`RunOwnedPosts`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/runownedposts/)
 - [`UnpublishPostHandler`](/classes/module-content/webapi-modules-content-usecases/posts-unpublish/unpublishposthandler/)
 - [`Unpublish`](/classes/module-content/webapi-modules-content-web/posts/unpublish/)
 
@@ -70,7 +71,7 @@ public sealed record UnpublishPostCommand(int Id, int Version, string? Reason = 
 - `Note` — Why, for the post's history.
 
 **Uses:** _none_  
-**Used by:** [`PostLiveVersion.UnpublishingNeedsThePublishRightOnThePost()`](/classes/module-content/webapi-modules-content-unittests/core-postaggregate/postliveversion/#m-unpublishingneedsthepublishrightonthepost), [`Unpublish.HandleAsync(int, UnpublishRequest, ISender, CancellationToken)`](/classes/module-content/webapi-modules-content-web/posts/unpublish/#m-handleasync-int-unpublishrequest-isender-cancellationtoken)
+**Used by:** [`PostLiveVersion.UnpublishingNeedsThePublishRightOnThePost()`](/classes/module-content/webapi-modules-content-unittests/core-postaggregate/postliveversion/#m-unpublishingneedsthepublishrightonthepost), [`RunOwnedPosts.ThoseWhoMayTakeAPublishedPostDownStillMay()`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/runownedposts/#m-thosewhomaytakeapublishedpostdownstillmay), [`Unpublish.HandleAsync(int, UnpublishRequest, ISender, CancellationToken)`](/classes/module-content/webapi-modules-content-web/posts/unpublish/#m-handleasync-int-unpublishrequest-isender-cancellationtoken)
 
 **Source:** [UnpublishPost.cs, line 11](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Unpublish/UnpublishPost.cs#L11) · [class source](#source-code)
 

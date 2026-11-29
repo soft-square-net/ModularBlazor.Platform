@@ -22,6 +22,7 @@ _No other code units._
 
 ## Used by
 
+- [`DecisionService`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/decisionservice/)
 - [`DecisionTaskView`](/classes/platform/webapi-contracts/decisions/decisiontaskview/)
 
 ## Source code
@@ -54,7 +55,7 @@ public sealed record DecisionRunRef(string Module, string RunId);
 **Purpose.** The run of a process that asks: the module that runs it and the run's id there.
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`DecisionService.View(DecisionTaskRow, bool)`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/decisionservice/#m-view-decisiontaskrow-bool)
 
 **Source:** [DecisionTasks.cs, line 98](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Decisions/DecisionTasks.cs#L98) · [class source](#source-code)
 

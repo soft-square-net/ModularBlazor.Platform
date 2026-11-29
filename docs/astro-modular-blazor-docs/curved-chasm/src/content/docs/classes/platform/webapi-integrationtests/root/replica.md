@@ -20,7 +20,7 @@ One WebApi replica of pool "test" (in process), on the shared catalog, broker an
 
 - [`EventsInfrastructure`](/classes/platform/webapi-integrationtests/root/eventsinfrastructure/)
 - [`ModuleRuntime`](/classes/platform/webapi/modularity/moduleruntime/)
-- [`Program`](/classes/platform/webapi/global/program/)
+- [`Program`](/classes/readers/readers-samplepublisher/global/program/)
 - External: `Microsoft.AspNetCore.Hosting.HostingAbstractionsWebHostBuilderExtensions`, `Microsoft.AspNetCore.Hosting.IWebHostBuilder`, `Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory<TEntryPoint>`, `Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions`, `System.AppContext`, `System.Collections.Generic.Dictionary<TKey, TValue>`, `System.IO.Path`, `System.Net.Http.Headers.HttpHeaders`, `System.Net.Http.HttpClient`, `System.Net.Http.HttpResponseMessage`, `System.Net.HttpStatusCode`, `System.Threading.Tasks.Task<TResult>`
 
 ## Used by

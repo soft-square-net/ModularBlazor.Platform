@@ -23,7 +23,9 @@ The options of one context's integration events (a module container singleton).
 
 ## Used by
 
+- [`AttendanceOutbox.Scope`](/classes/module-shifts/webapi-modules-shifts-integrationtests/data/attendanceoutbox-scope/)
 - [`ConnectorFlows`](/classes/module-organization/webapi-modules-organization-integrationtests/root/connectorflows/)
+- [`DesignEventOutbox`](/classes/module-contentdesigner/webapi-modules-contentdesigner-integrationtests/data/designeventoutbox/)
 - [`IntegrationEvents<TContext>`](/classes/platform/webapi-data/messaging/integrationevents-tcontext/)
 - [`IntegrationEventsServiceCollectionExtensions`](/classes/platform/webapi-data/root/integrationeventsservicecollectionextensions/)
 - [`OutboxSweeper<TContext>`](/classes/platform/webapi-data/messaging/outboxsweeper-tcontext/)
@@ -58,7 +60,7 @@ public sealed record IntegrationEventsSettings<TContext>(IntegrationEventsOption
 **Purpose.** The options of one context's integration events (a module container singleton).
 
 **Uses:** [`IntegrationEventsOptions`](/classes/platform/webapi-data/messaging/integrationeventsoptions/)  
-**Used by:** [`ConnectorFlows.ConnectorServices()`](/classes/module-organization/webapi-modules-organization-integrationtests/root/connectorflows/#m-connectorservices), [`IntegrationEventsServiceCollectionExtensions.AddIntegrationEvents<TContext>(IServiceCollection, Action<IntegrationEventsOptions>)`](/classes/platform/webapi-data/root/integrationeventsservicecollectionextensions/#m-addintegrationevents-tcontext-iservicecollection-action-integrationeventsoptions), [`ReplicaDatabase.NewSync(ReplicaDbContext)`](/classes/module-organization/webapi-modules-organization-integrationtests/data/replicadatabase/#m-newsync-replicadbcontext)
+**Used by:** [`AttendanceOutbox.Scope.Scope(ShiftsDbContext, TimeProvider, string)`](/classes/module-shifts/webapi-modules-shifts-integrationtests/data/attendanceoutbox-scope/#m-scope-shiftsdbcontext-timeprovider-string), [`ConnectorFlows.ConnectorServices()`](/classes/module-organization/webapi-modules-organization-integrationtests/root/connectorflows/#m-connectorservices), [`DesignEventOutbox.Events(ContentDesignerDbContext)`](/classes/module-contentdesigner/webapi-modules-contentdesigner-integrationtests/data/designeventoutbox/#m-events-contentdesignerdbcontext), [`IntegrationEventsServiceCollectionExtensions.AddIntegrationEvents<TContext>(IServiceCollection, Action<IntegrationEventsOptions>)`](/classes/platform/webapi-data/root/integrationeventsservicecollectionextensions/#m-addintegrationevents-tcontext-iservicecollection-action-integrationeventsoptions), [`ReplicaDatabase.NewSync(ReplicaDbContext)`](/classes/module-organization/webapi-modules-organization-integrationtests/data/replicadatabase/#m-newsync-replicadbcontext)
 
 **Source:** [IntegrationEventsServices.cs, line 73](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Data/Messaging/IntegrationEventsServices.cs#L73) · [class source](#source-code)
 

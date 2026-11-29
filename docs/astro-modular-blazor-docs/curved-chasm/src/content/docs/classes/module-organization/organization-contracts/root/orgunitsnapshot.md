@@ -26,9 +26,14 @@ A unit as the unit events carry it. [`OrgUnitSnapshot.Categories`](/classes/modu
 - [`CentralFlows`](/classes/module-organization/webapi-modules-organization-integrationtests/root/centralflows/)
 - [`Mapping`](/classes/module-organization/webapi-modules-organization-usecases/root/mapping/)
 - [`OrgUnitEventsHandler`](/classes/module-content/webapi-modules-content-usecases/units/orguniteventshandler/)
+- [`OrgUnits`](/classes/module-shifts/webapi-modules-shifts-unittests/usecases-units/orgunits/)
 - [`ReplicaSync`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/replicasync/)
+- [`RoleDefinitionHandlersHandle`](/classes/module-shifts/webapi-modules-shifts-unittests/usecases-roles/roledefinitionhandlershandle/)
 - [`UnitCreated`](/classes/module-organization/organization-contracts/root/unitcreated/)
+- [`UnitManagerPlanning`](/classes/module-shifts/webapi-modules-shifts-unittests/usecases-shifts/unitmanagerplanning/)
 - [`UnitReplica`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/unitreplica/)
+- [`UnitShiftPlanning`](/classes/module-shifts/webapi-modules-shifts-unittests/usecases-shifts/unitshiftplanning/)
+- [`UnitStates`](/classes/module-shifts/webapi-modules-shifts-usecases/units/unitstates/)
 - [`UnitUpdated`](/classes/module-organization/organization-contracts/root/unitupdated/)
 
 ## Source code
@@ -74,7 +79,7 @@ public sealed record OrgUnitSnapshot(
 **Purpose.** A unit as the unit events carry it. [`OrgUnitSnapshot.Categories`](/classes/module-organization/organization-contracts/root/orgunitsnapshot/#m-categories): Content post category ids, or `["*"]` ([`UnitCategories.All`](/classes/module-organization/organization-contracts/root/unitcategories/#m-all)) for a Section that serves every category.
 
 **Uses:** [`TenantBindingKind`](/classes/module-organization/organization-contracts/root/tenantbindingkind/), `System.Guid`  
-**Used by:** [`Mapping.ToSnapshot(OrgUnit)`](/classes/module-organization/webapi-modules-organization-usecases/root/mapping/#m-tosnapshot-orgunit), [`UnitReplica.ToSnapshot()`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/unitreplica/#m-tosnapshot)
+**Used by:** [`Mapping.ToSnapshot(OrgUnit)`](/classes/module-organization/webapi-modules-organization-usecases/root/mapping/#m-tosnapshot-orgunit), [`OrgUnits.Snapshot(Guid, string, Guid?, string, int, string, IReadOnlyList<string>, IReadOnlyList<string>)`](/classes/module-shifts/webapi-modules-shifts-unittests/usecases-units/orgunits/#m-snapshot-guid-string-guid-string-int-string-ireadonlylist-string-ireadonlylist-string), [`UnitReplica.ToSnapshot()`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/unitreplica/#m-tosnapshot)
 
 **Source:** [OrgEvents.cs, lines 44–46](https://github.com/soft-square-net/ModularBlazor.Module.Organization/blob/main/src/Organization.Contracts/OrgEvents.cs#L44-L46) · [class source](#source-code)
 
@@ -89,7 +94,7 @@ public sealed record OrgUnitSnapshot(
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`TenantBindingKind`](/classes/module-organization/organization-contracts/root/tenantbindingkind/)  
-**Used by:** [`UnitReplica.Set(OrgUnitSnapshot)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/unitreplica/#m-set-orgunitsnapshot)
+**Used by:** [`OrgUnits.Directory(OrgUnitSnapshot)`](/classes/module-shifts/webapi-modules-shifts-unittests/usecases-units/orgunits/#m-directory-orgunitsnapshot), [`UnitReplica.Set(OrgUnitSnapshot)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/unitreplica/#m-set-orgunitsnapshot)
 
 **Source:** [OrgEvents.cs, line 46](https://github.com/soft-square-net/ModularBlazor.Module.Organization/blob/main/src/Organization.Contracts/OrgEvents.cs#L46) · [class source](#source-code)
 
@@ -102,7 +107,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`UnitReplica.Set(OrgUnitSnapshot)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/unitreplica/#m-set-orgunitsnapshot)
+**Used by:** [`OrgUnits.Directory(OrgUnitSnapshot)`](/classes/module-shifts/webapi-modules-shifts-unittests/usecases-units/orgunits/#m-directory-orgunitsnapshot), [`UnitReplica.Set(OrgUnitSnapshot)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/unitreplica/#m-set-orgunitsnapshot), [`UnitStates.From(OrgUnitSnapshot)`](/classes/module-shifts/webapi-modules-shifts-usecases/units/unitstates/#m-from-orgunitsnapshot)
 
 **Source:** [OrgEvents.cs, line 46](https://github.com/soft-square-net/ModularBlazor.Module.Organization/blob/main/src/Organization.Contracts/OrgEvents.cs#L46) · [class source](#source-code)
 
@@ -115,7 +120,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`UnitReplica.Set(OrgUnitSnapshot)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/unitreplica/#m-set-orgunitsnapshot)
+**Used by:** [`OrgUnits.Directory(OrgUnitSnapshot)`](/classes/module-shifts/webapi-modules-shifts-unittests/usecases-units/orgunits/#m-directory-orgunitsnapshot), [`UnitReplica.Set(OrgUnitSnapshot)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/unitreplica/#m-set-orgunitsnapshot), [`UnitStates.From(OrgUnitSnapshot)`](/classes/module-shifts/webapi-modules-shifts-usecases/units/unitstates/#m-from-orgunitsnapshot)
 
 **Source:** [OrgEvents.cs, line 45](https://github.com/soft-square-net/ModularBlazor.Module.Organization/blob/main/src/Organization.Contracts/OrgEvents.cs#L45) · [class source](#source-code)
 
@@ -128,7 +133,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`UnitReplica.Set(OrgUnitSnapshot)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/unitreplica/#m-set-orgunitsnapshot)
+**Used by:** [`OrgUnits.Directory(OrgUnitSnapshot)`](/classes/module-shifts/webapi-modules-shifts-unittests/usecases-units/orgunits/#m-directory-orgunitsnapshot), [`UnitReplica.Set(OrgUnitSnapshot)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/unitreplica/#m-set-orgunitsnapshot), [`UnitStates.From(OrgUnitSnapshot)`](/classes/module-shifts/webapi-modules-shifts-usecases/units/unitstates/#m-from-orgunitsnapshot)
 
 **Source:** [OrgEvents.cs, line 45](https://github.com/soft-square-net/ModularBlazor.Module.Organization/blob/main/src/Organization.Contracts/OrgEvents.cs#L45) · [class source](#source-code)
 
@@ -141,7 +146,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** `System.Guid`  
-**Used by:** [`UnitReplica.Set(OrgUnitSnapshot)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/unitreplica/#m-set-orgunitsnapshot)
+**Used by:** [`OrgUnits.Directory(OrgUnitSnapshot)`](/classes/module-shifts/webapi-modules-shifts-unittests/usecases-units/orgunits/#m-directory-orgunitsnapshot), [`UnitReplica.Set(OrgUnitSnapshot)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/unitreplica/#m-set-orgunitsnapshot), [`UnitStates.From(OrgUnitSnapshot)`](/classes/module-shifts/webapi-modules-shifts-usecases/units/unitstates/#m-from-orgunitsnapshot)
 
 **Source:** [OrgEvents.cs, line 45](https://github.com/soft-square-net/ModularBlazor.Module.Organization/blob/main/src/Organization.Contracts/OrgEvents.cs#L45) · [class source](#source-code)
 
@@ -154,7 +159,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** `System.Guid`  
-**Used by:** [`UnitReplica.Set(OrgUnitSnapshot)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/unitreplica/#m-set-orgunitsnapshot)
+**Used by:** [`OrgUnits.Directory(OrgUnitSnapshot)`](/classes/module-shifts/webapi-modules-shifts-unittests/usecases-units/orgunits/#m-directory-orgunitsnapshot), [`UnitReplica.Set(OrgUnitSnapshot)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/unitreplica/#m-set-orgunitsnapshot), [`UnitStates.From(OrgUnitSnapshot)`](/classes/module-shifts/webapi-modules-shifts-usecases/units/unitstates/#m-from-orgunitsnapshot)
 
 **Source:** [OrgEvents.cs, line 45](https://github.com/soft-square-net/ModularBlazor.Module.Organization/blob/main/src/Organization.Contracts/OrgEvents.cs#L45) · [class source](#source-code)
 
@@ -167,7 +172,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`CentralFlows.TheFeedPagesInOrderPerOrg()`](/classes/module-organization/webapi-modules-organization-integrationtests/root/centralflows/#m-thefeedpagesinorderperorg), [`UnitReplica.Set(OrgUnitSnapshot)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/unitreplica/#m-set-orgunitsnapshot)
+**Used by:** [`CentralFlows.TheFeedPagesInOrderPerOrg()`](/classes/module-organization/webapi-modules-organization-integrationtests/root/centralflows/#m-thefeedpagesinorderperorg), [`OrgUnits.Directory(OrgUnitSnapshot)`](/classes/module-shifts/webapi-modules-shifts-unittests/usecases-units/orgunits/#m-directory-orgunitsnapshot), [`UnitReplica.Set(OrgUnitSnapshot)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/unitreplica/#m-set-orgunitsnapshot), [`UnitStates.From(OrgUnitSnapshot)`](/classes/module-shifts/webapi-modules-shifts-usecases/units/unitstates/#m-from-orgunitsnapshot)
 
 **Source:** [OrgEvents.cs, line 45](https://github.com/soft-square-net/ModularBlazor.Module.Organization/blob/main/src/Organization.Contracts/OrgEvents.cs#L45) · [class source](#source-code)
 
@@ -180,7 +185,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`UnitReplica.Set(OrgUnitSnapshot)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/unitreplica/#m-set-orgunitsnapshot)
+**Used by:** [`OrgUnits.Directory(OrgUnitSnapshot)`](/classes/module-shifts/webapi-modules-shifts-unittests/usecases-units/orgunits/#m-directory-orgunitsnapshot), [`UnitReplica.Set(OrgUnitSnapshot)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/unitreplica/#m-set-orgunitsnapshot)
 
 **Source:** [OrgEvents.cs, line 46](https://github.com/soft-square-net/ModularBlazor.Module.Organization/blob/main/src/Organization.Contracts/OrgEvents.cs#L46) · [class source](#source-code)
 
@@ -193,7 +198,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`UnitReplica.Set(OrgUnitSnapshot)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/unitreplica/#m-set-orgunitsnapshot)
+**Used by:** [`OrgUnits.Directory(OrgUnitSnapshot)`](/classes/module-shifts/webapi-modules-shifts-unittests/usecases-units/orgunits/#m-directory-orgunitsnapshot), [`UnitReplica.Set(OrgUnitSnapshot)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/unitreplica/#m-set-orgunitsnapshot), [`UnitStates.From(OrgUnitSnapshot)`](/classes/module-shifts/webapi-modules-shifts-usecases/units/unitstates/#m-from-orgunitsnapshot)
 
 **Source:** [OrgEvents.cs, line 45](https://github.com/soft-square-net/ModularBlazor.Module.Organization/blob/main/src/Organization.Contracts/OrgEvents.cs#L45) · [class source](#source-code)
 
@@ -206,7 +211,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`UnitReplica.Set(OrgUnitSnapshot)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/unitreplica/#m-set-orgunitsnapshot)
+**Used by:** [`OrgUnits.Directory(OrgUnitSnapshot)`](/classes/module-shifts/webapi-modules-shifts-unittests/usecases-units/orgunits/#m-directory-orgunitsnapshot), [`UnitReplica.Set(OrgUnitSnapshot)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/unitreplica/#m-set-orgunitsnapshot), [`UnitStates.From(OrgUnitSnapshot)`](/classes/module-shifts/webapi-modules-shifts-usecases/units/unitstates/#m-from-orgunitsnapshot)
 
 **Source:** [OrgEvents.cs, line 46](https://github.com/soft-square-net/ModularBlazor.Module.Organization/blob/main/src/Organization.Contracts/OrgEvents.cs#L46) · [class source](#source-code)
 
@@ -219,7 +224,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`CentralFlows.TheFeedPagesInOrderPerOrg()`](/classes/module-organization/webapi-modules-organization-integrationtests/root/centralflows/#m-thefeedpagesinorderperorg), [`UnitReplica.Set(OrgUnitSnapshot)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/unitreplica/#m-set-orgunitsnapshot)
+**Used by:** [`CentralFlows.TheFeedPagesInOrderPerOrg()`](/classes/module-organization/webapi-modules-organization-integrationtests/root/centralflows/#m-thefeedpagesinorderperorg), [`OrgUnits.Directory(OrgUnitSnapshot)`](/classes/module-shifts/webapi-modules-shifts-unittests/usecases-units/orgunits/#m-directory-orgunitsnapshot), [`UnitReplica.Set(OrgUnitSnapshot)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/unitreplica/#m-set-orgunitsnapshot), [`UnitStates.From(OrgUnitSnapshot)`](/classes/module-shifts/webapi-modules-shifts-usecases/units/unitstates/#m-from-orgunitsnapshot)
 
 **Source:** [OrgEvents.cs, line 45](https://github.com/soft-square-net/ModularBlazor.Module.Organization/blob/main/src/Organization.Contracts/OrgEvents.cs#L45) · [class source](#source-code)
 
@@ -232,7 +237,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** `System.Guid`  
-**Used by:** [`OrgUnitEventsHandler.HandleAsync(IntegrationEnvelope, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/units/orguniteventshandler/#m-handleasync-integrationenvelope-cancellationtoken), [`ReplicaSync.ApplyUnit(ReplicaSet, FeedEntryDto, OrgUnitSnapshot, Changes, bool)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/replicasync/#m-applyunit-replicaset-feedentrydto-orgunitsnapshot-changes-bool), [`UnitReplica.Set(OrgUnitSnapshot)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/unitreplica/#m-set-orgunitsnapshot)
+**Used by:** [`OrgUnitEventsHandler.HandleAsync(IntegrationEnvelope, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/units/orguniteventshandler/#m-handleasync-integrationenvelope-cancellationtoken), [`OrgUnits.Directory(OrgUnitSnapshot)`](/classes/module-shifts/webapi-modules-shifts-unittests/usecases-units/orgunits/#m-directory-orgunitsnapshot), [`ReplicaSync.ApplyUnit(ReplicaSet, FeedEntryDto, OrgUnitSnapshot, Changes, bool)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/replicasync/#m-applyunit-replicaset-feedentrydto-orgunitsnapshot-changes-bool), [`UnitReplica.Set(OrgUnitSnapshot)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/unitreplica/#m-set-orgunitsnapshot), [`UnitStates.From(OrgUnitSnapshot)`](/classes/module-shifts/webapi-modules-shifts-usecases/units/unitstates/#m-from-orgunitsnapshot)
 
 **Source:** [OrgEvents.cs, line 45](https://github.com/soft-square-net/ModularBlazor.Module.Organization/blob/main/src/Organization.Contracts/OrgEvents.cs#L45) · [class source](#source-code)
 
@@ -245,7 +250,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`ReplicaSync.ApplyUnit(ReplicaSet, FeedEntryDto, OrgUnitSnapshot, Changes, bool)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/replicasync/#m-applyunit-replicaset-feedentrydto-orgunitsnapshot-changes-bool), [`UnitReplica.Set(OrgUnitSnapshot)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/unitreplica/#m-set-orgunitsnapshot)
+**Used by:** [`OrgUnits.Directory(OrgUnitSnapshot)`](/classes/module-shifts/webapi-modules-shifts-unittests/usecases-units/orgunits/#m-directory-orgunitsnapshot), [`ReplicaSync.ApplyUnit(ReplicaSet, FeedEntryDto, OrgUnitSnapshot, Changes, bool)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/replicasync/#m-applyunit-replicaset-feedentrydto-orgunitsnapshot-changes-bool), [`UnitReplica.Set(OrgUnitSnapshot)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/unitreplica/#m-set-orgunitsnapshot), [`UnitStates.From(OrgUnitSnapshot)`](/classes/module-shifts/webapi-modules-shifts-usecases/units/unitstates/#m-from-orgunitsnapshot)
 
 **Source:** [OrgEvents.cs, line 46](https://github.com/soft-square-net/ModularBlazor.Module.Organization/blob/main/src/Organization.Contracts/OrgEvents.cs#L46) · [class source](#source-code)
 

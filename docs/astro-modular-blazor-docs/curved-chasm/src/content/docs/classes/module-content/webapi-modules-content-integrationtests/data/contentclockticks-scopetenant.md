@@ -10,7 +10,7 @@ description: "sealed class ContentClockTicks.ScopeTenant in soft.square.net.WebA
 `class ContentClockTicks.ScopeTenant`
 
 **Implements:** [`ITenantScopeInitializer`](/classes/platform/webapi-contracts/tenancy/itenantscopeinitializer/)  
-**Source:** [tests/WebApi.Modules.Content.IntegrationTests/Data/ContentClockTicks.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.IntegrationTests/Data/ContentClockTicks.cs#L198-L202)
+**Source:** [tests/WebApi.Modules.Content.IntegrationTests/Data/ContentClockTicks.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.IntegrationTests/Data/ContentClockTicks.cs#L237-L241)
 
 :::caution[Not documented yet]
 This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it serves) and `<note>` (important notes) to the source and regenerate.
@@ -28,7 +28,7 @@ This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it 
 ## Source code
 
 <details>
-<summary>Show the source code — <code>ContentClockTicks.cs</code>, lines 198–202 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.IntegrationTests/Data/ContentClockTicks.cs#L198-L202">GitHub</a></summary>
+<summary>Show the source code — <code>ContentClockTicks.cs</code>, lines 237–241 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.IntegrationTests/Data/ContentClockTicks.cs#L237-L241">GitHub</a></summary>
 
 ````csharp
 private sealed class ScopeTenant : ITenantScopeInitializer
@@ -60,7 +60,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`ContentClockTicks.Clock(params string[])`](/classes/module-content/webapi-modules-content-integrationtests/data/contentclockticks/#m-clock-params-string), [`ContentClockTicks.ScopeTenant.Use(TenantInfo, string)`](/classes/module-content/webapi-modules-content-integrationtests/data/contentclockticks-scopetenant/#m-use-tenantinfo-string)
 
-**Source:** [ContentClockTicks.cs, line 200](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.IntegrationTests/Data/ContentClockTicks.cs#L200) · [class source](#source-code)
+**Source:** [ContentClockTicks.cs, line 239](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.IntegrationTests/Data/ContentClockTicks.cs#L239) · [class source](#source-code)
 
 ## Methods
 
@@ -75,5 +75,5 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentClockTicks.ScopeTenant.Id`](/classes/module-content/webapi-modules-content-integrationtests/data/contentclockticks-scopetenant/#m-id), [`TenantInfo.Id`](/classes/platform/webapi-contracts/tenancy/tenantinfo/#m-id), [`TenantInfo`](/classes/platform/webapi-contracts/tenancy/tenantinfo/)  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentClockTicks.cs, line 201](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.IntegrationTests/Data/ContentClockTicks.cs#L201) · [class source](#source-code)
+**Source:** [ContentClockTicks.cs, line 240](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.IntegrationTests/Data/ContentClockTicks.cs#L240) · [class source](#source-code)
 

@@ -10,7 +10,7 @@ description: "A public address of a post: /{prefix}/{slug} in one culture; no cu
 `record PostAddressRef`
 
 **Implements:** `System.IEquatable<T>`  
-**Source:** [src/Content.Contracts/ContentEvents.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L117)
+**Source:** [src/Content.Contracts/ContentEvents.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L125)
 
 ## Purpose
 
@@ -25,12 +25,13 @@ _No other code units._
 - [`ContentEventPublisher`](/classes/module-content/webapi-modules-content-usecases/events/contenteventpublisher/)
 - [`PostPublication`](/classes/module-content/content-contracts/root/postpublication/)
 - [`PostUnpublished`](/classes/module-content/content-contracts/root/postunpublished/)
+- [`PublicationEventTests`](/classes/module-site/webapi-modules-site-integrationtests/data/publicationeventtests/)
 - [`PublishedAddresses`](/classes/module-content/webapi-modules-content-integrationtests/data/publishedaddresses/)
 
 ## Source code
 
 <details>
-<summary>Show the source code — <code>ContentEvents.cs</code>, line 117 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L117">GitHub</a></summary>
+<summary>Show the source code — <code>ContentEvents.cs</code>, line 125 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L125">GitHub</a></summary>
 
 ````csharp
 public sealed record PostAddressRef(string? Culture, string Path);
@@ -57,9 +58,9 @@ public sealed record PostAddressRef(string? Culture, string Path);
 **Purpose.** A public address of a post: `/{prefix}/{slug}` in one culture; no culture for a post without slugs.
 
 **Uses:** _none_  
-**Used by:** [`ContentEventPublisher.Refs(IEnumerable<PostAddress>)`](/classes/module-content/webapi-modules-content-usecases/events/contenteventpublisher/#m-refs-ienumerable-postaddress), [`PublishedAddresses.ADraftSlugChangesNothingPublicUntilItIsPublishedThenTheOldAddressRedirects()`](/classes/module-content/webapi-modules-content-integrationtests/data/publishedaddresses/#m-adraftslugchangesnothingpublicuntilitispublishedthentheoldaddressredirects), [`PublishedAddresses.APostWithoutSlugsIsAddressedByItsPublicId()`](/classes/module-content/webapi-modules-content-integrationtests/data/publishedaddresses/#m-apostwithoutslugsisaddressedbyitspublicid), [`PublishedAddresses.APublishedPostResolvesAtEachOfItsAddressesInThatCulture()`](/classes/module-content/webapi-modules-content-integrationtests/data/publishedaddresses/#m-apublishedpostresolvesateachofitsaddressesinthatculture)
+**Used by:** [`ContentEventPublisher.Refs(IEnumerable<PostAddress>)`](/classes/module-content/webapi-modules-content-usecases/events/contenteventpublisher/#m-refs-ienumerable-postaddress), [`PublicationEventTests.Publication(int)`](/classes/module-site/webapi-modules-site-integrationtests/data/publicationeventtests/#m-publication-int), [`PublishedAddresses.ADraftSlugChangesNothingPublicUntilItIsPublishedThenTheOldAddressRedirects()`](/classes/module-content/webapi-modules-content-integrationtests/data/publishedaddresses/#m-adraftslugchangesnothingpublicuntilitispublishedthentheoldaddressredirects), [`PublishedAddresses.APostWithoutSlugsIsAddressedByItsPublicId()`](/classes/module-content/webapi-modules-content-integrationtests/data/publishedaddresses/#m-apostwithoutslugsisaddressedbyitspublicid), [`PublishedAddresses.APublishedPostResolvesAtEachOfItsAddressesInThatCulture()`](/classes/module-content/webapi-modules-content-integrationtests/data/publishedaddresses/#m-apublishedpostresolvesateachofitsaddressesinthatculture)
 
-**Source:** [ContentEvents.cs, line 117](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L117) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 125](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L125) · [class source](#source-code)
 
 ## Properties
 
@@ -74,7 +75,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentEvents.cs, line 117](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L117) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 125](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L125) · [class source](#source-code)
 
 <a id="m-path"></a>
 
@@ -87,5 +88,5 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`ContentEventPublisher.LiveVersion(PostLiveChanged, IReadOnlyList<PostAddress>, IReadOnlyList<string>)`](/classes/module-content/webapi-modules-content-usecases/events/contenteventpublisher/#m-liveversion-postlivechanged-ireadonlylist-postaddress-ireadonlylist-string), [`PublishedAddresses.ATakedownMakesEveryAddressGoneUntilThePostIsPublishedAgain()`](/classes/module-content/webapi-modules-content-integrationtests/data/publishedaddresses/#m-atakedownmakeseveryaddressgoneuntilthepostispublishedagain)
 
-**Source:** [ContentEvents.cs, line 117](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L117) · [class source](#source-code)
+**Source:** [ContentEvents.cs, line 125](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Content.Contracts/ContentEvents.cs#L125) · [class source](#source-code)
 

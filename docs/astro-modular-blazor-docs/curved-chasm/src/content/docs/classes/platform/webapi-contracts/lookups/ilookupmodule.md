@@ -36,6 +36,7 @@ The host maps `GET /api/{prefix}/lookups/{name}`, `GET .../{name}/keys` and `POS
 - [`GuardedLookups`](/classes/platform/webapi-tests/lookups/guardedlookups/)
 - [`InventoryLookups`](/classes/platform/webapi-tests/lookups/inventorylookups/)
 - [`LookupSet`](/classes/platform/webapi/lookups/lookupset/)
+- [`ShiftsLookups`](/classes/module-shifts/webapi-modules-shifts-web/root/shiftslookups/)
 
 ## Source code
 

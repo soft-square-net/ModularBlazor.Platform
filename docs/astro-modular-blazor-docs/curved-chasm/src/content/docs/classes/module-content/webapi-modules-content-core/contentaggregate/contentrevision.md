@@ -10,7 +10,7 @@ description: "One revision of a content's values (the version history)."
 `class ContentRevision`
 
 **Inherits:** [`EntityBase<TId>`](/classes/platform/webapi-sharedkernel/root/entitybase-tid/)  
-**Source:** [src/WebApi.Modules.Content.Core/ContentAggregate/ContentItem.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/ContentAggregate/ContentItem.cs#L322-L345)
+**Source:** [src/WebApi.Modules.Content.Core/ContentAggregate/ContentItem.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/ContentAggregate/ContentItem.cs#L448-L471)
 
 ## Purpose
 
@@ -40,7 +40,7 @@ One revision of a content's values (the version history). Append-only.
 ## Source code
 
 <details>
-<summary>Show the source code — <code>ContentItem.cs</code>, lines 322–345 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/ContentAggregate/ContentItem.cs#L322-L345">GitHub</a></summary>
+<summary>Show the source code — <code>ContentItem.cs</code>, lines 448–471 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/ContentAggregate/ContentItem.cs#L448-L471">GitHub</a></summary>
 
 ````csharp
 public sealed class ContentRevision : EntityBase<int>
@@ -99,7 +99,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentItem.cs, line 324](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/ContentAggregate/ContentItem.cs#L324) · [class source](#source-code)
+**Source:** [ContentItem.cs, line 450](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/ContentAggregate/ContentItem.cs#L450) · [class source](#source-code)
 
 <a id="m-contentrevision-int-string-int-string-string-datetimeoffset"></a>
 
@@ -112,7 +112,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentRevision.At`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentrevision/#m-at), [`ContentRevision.By`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentrevision/#m-by), [`ContentRevision.FieldKey`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentrevision/#m-fieldkey), [`ContentRevision.FieldVersion`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentrevision/#m-fieldversion), [`ContentRevision.Revision`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentrevision/#m-revision), [`ContentRevision.ValuesJson`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentrevision/#m-valuesjson), `System.DateTimeOffset`  
 **Used by:** [`ContentItem.SetValues(string, PostNode, DateTimeOffset)`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-setvalues-string-postnode-datetimeoffset)
 
-**Source:** [ContentItem.cs, lines 326–334](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/ContentAggregate/ContentItem.cs#L326-L334) · [class source](#source-code)
+**Source:** [ContentItem.cs, lines 452–460](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/ContentAggregate/ContentItem.cs#L452-L460) · [class source](#source-code)
 
 ## Properties
 
@@ -127,7 +127,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `System.DateTimeOffset`  
 **Used by:** [`ContentDetails.GetAsync(Guid, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/contentdetails/#m-getasync-guid-cancellationtoken), [`ContentRevision.ContentRevision(int, string, int, string, string, DateTimeOffset)`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentrevision/#m-contentrevision-int-string-int-string-string-datetimeoffset), [`GetContentRevisionHandler.Handle(GetContentRevisionQuery, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/getcontentrevisionhandler/#m-handle-getcontentrevisionquery-cancellationtoken)
 
-**Source:** [ContentItem.cs, line 342](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/ContentAggregate/ContentItem.cs#L342) · [class source](#source-code)
+**Source:** [ContentItem.cs, line 468](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/ContentAggregate/ContentItem.cs#L468) · [class source](#source-code)
 
 <a id="m-by"></a>
 
@@ -140,7 +140,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`ContentDetails.GetAsync(Guid, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/contentdetails/#m-getasync-guid-cancellationtoken), [`ContentRevision.ContentRevision(int, string, int, string, string, DateTimeOffset)`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentrevision/#m-contentrevision-int-string-int-string-string-datetimeoffset), [`ContentRevisionConfiguration.Configure(EntityTypeBuilder<ContentRevision>)`](/classes/module-content/webapi-modules-content-infrastructure/data-config/contentrevisionconfiguration/#m-configure-entitytypebuilder-contentrevision), [`ContentStore.WritersAsync(IReadOnlyList<PublishedPin>, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentstore/#m-writersasync-ireadonlylist-publishedpin-cancellationtoken), [`FakeContentStore.WritersAsync(IReadOnlyList<PublishedPin>, CancellationToken)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-writersasync-ireadonlylist-publishedpin-cancellationtoken), [`GetContentRevisionHandler.Handle(GetContentRevisionQuery, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/getcontentrevisionhandler/#m-handle-getcontentrevisionquery-cancellationtoken)
 
-**Source:** [ContentItem.cs, line 341](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/ContentAggregate/ContentItem.cs#L341) · [class source](#source-code)
+**Source:** [ContentItem.cs, line 467](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/ContentAggregate/ContentItem.cs#L467) · [class source](#source-code)
 
 <a id="m-contentid"></a>
 
@@ -153,7 +153,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `System.Guid`  
 **Used by:** [`ContentItemConfiguration.Configure(EntityTypeBuilder<ContentItem>)`](/classes/module-content/webapi-modules-content-infrastructure/data-config/contentitemconfiguration/#m-configure-entitytypebuilder-contentitem), [`ContentRevisionConfiguration.Configure(EntityTypeBuilder<ContentRevision>)`](/classes/module-content/webapi-modules-content-infrastructure/data-config/contentrevisionconfiguration/#m-configure-entitytypebuilder-contentrevision), [`ContentStore.RevisionAsync(Guid, int, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentstore/#m-revisionasync-guid-int-cancellationtoken), [`ContentStore.WritersAsync(IReadOnlyList<PublishedPin>, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentstore/#m-writersasync-ireadonlylist-publishedpin-cancellationtoken)
 
-**Source:** [ContentItem.cs, line 336](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/ContentAggregate/ContentItem.cs#L336) · [class source](#source-code)
+**Source:** [ContentItem.cs, line 462](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/ContentAggregate/ContentItem.cs#L462) · [class source](#source-code)
 
 <a id="m-fieldkey"></a>
 
@@ -166,7 +166,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`ContentDetails.GetAsync(Guid, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/contentdetails/#m-getasync-guid-cancellationtoken), [`ContentRevision.ContentRevision(int, string, int, string, string, DateTimeOffset)`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentrevision/#m-contentrevision-int-string-int-string-string-datetimeoffset), [`ContentRevisionConfiguration.Configure(EntityTypeBuilder<ContentRevision>)`](/classes/module-content/webapi-modules-content-infrastructure/data-config/contentrevisionconfiguration/#m-configure-entitytypebuilder-contentrevision), [`GetContentRevisionHandler.Handle(GetContentRevisionQuery, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/getcontentrevisionhandler/#m-handle-getcontentrevisionquery-cancellationtoken)
 
-**Source:** [ContentItem.cs, line 338](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/ContentAggregate/ContentItem.cs#L338) · [class source](#source-code)
+**Source:** [ContentItem.cs, line 464](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/ContentAggregate/ContentItem.cs#L464) · [class source](#source-code)
 
 <a id="m-fieldversion"></a>
 
@@ -179,7 +179,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`ContentDetails.GetAsync(Guid, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/contentdetails/#m-getasync-guid-cancellationtoken), [`ContentRevision.ContentRevision(int, string, int, string, string, DateTimeOffset)`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentrevision/#m-contentrevision-int-string-int-string-string-datetimeoffset), [`GetContentRevisionHandler.Handle(GetContentRevisionQuery, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/getcontentrevisionhandler/#m-handle-getcontentrevisionquery-cancellationtoken)
 
-**Source:** [ContentItem.cs, line 339](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/ContentAggregate/ContentItem.cs#L339) · [class source](#source-code)
+**Source:** [ContentItem.cs, line 465](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/ContentAggregate/ContentItem.cs#L465) · [class source](#source-code)
 
 <a id="m-node"></a>
 
@@ -192,7 +192,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentItem.ReadNode(string)`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-readnode-string), [`ContentItem`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/), [`ContentRevision.ValuesJson`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentrevision/#m-valuesjson), [`PostNode`](/classes/module-content/webapi-modules-content-core/postaggregate/postnode/)  
 **Used by:** [`ContentRevisionConfiguration.Configure(EntityTypeBuilder<ContentRevision>)`](/classes/module-content/webapi-modules-content-infrastructure/data-config/contentrevisionconfiguration/#m-configure-entitytypebuilder-contentrevision), [`FakeContentStore.RevisionAsync(Guid, int, CancellationToken)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-revisionasync-guid-int-cancellationtoken), [`GetContentRevisionHandler.Handle(GetContentRevisionQuery, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/getcontentrevisionhandler/#m-handle-getcontentrevisionquery-cancellationtoken), [`PostWithContents.Plan(Post, params ContentItem[])`](/classes/module-content/webapi-modules-content-unittests/core-contentaggregate/postwithcontents/#m-plan-post-params-contentitem), [`SharedContentsStore.StoresAPostWithItsContentsInOrder()`](/classes/module-content/webapi-modules-content-integrationtests/data/sharedcontentsstore/#m-storesapostwithitscontentsinorder)
 
-**Source:** [ContentItem.cs, line 344](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/ContentAggregate/ContentItem.cs#L344) · [class source](#source-code)
+**Source:** [ContentItem.cs, line 470](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/ContentAggregate/ContentItem.cs#L470) · [class source](#source-code)
 
 <a id="m-revision"></a>
 
@@ -205,7 +205,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`ContentDetails.GetAsync(Guid, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/contentdetails/#m-getasync-guid-cancellationtoken), [`ContentRevision.ContentRevision(int, string, int, string, string, DateTimeOffset)`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentrevision/#m-contentrevision-int-string-int-string-string-datetimeoffset), [`ContentRevisionConfiguration.Configure(EntityTypeBuilder<ContentRevision>)`](/classes/module-content/webapi-modules-content-infrastructure/data-config/contentrevisionconfiguration/#m-configure-entitytypebuilder-contentrevision), [`ContentStore.RevisionAsync(Guid, int, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentstore/#m-revisionasync-guid-int-cancellationtoken), [`ContentStore.WritersAsync(IReadOnlyList<PublishedPin>, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentstore/#m-writersasync-ireadonlylist-publishedpin-cancellationtoken), [`ContentWorkflow.ANewContentIsRevisionOneInTheStartStage()`](/classes/module-content/webapi-modules-content-unittests/core-contentaggregate/contentworkflow/#m-anewcontentisrevisiononeinthestartstage), [`FakeContentStore.RevisionAsync(Guid, int, CancellationToken)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-revisionasync-guid-int-cancellationtoken), [`FakeContentStore.WritersAsync(IReadOnlyList<PublishedPin>, CancellationToken)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-writersasync-ireadonlylist-publishedpin-cancellationtoken), [`GetContentRevisionHandler.Handle(GetContentRevisionQuery, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/getcontentrevisionhandler/#m-handle-getcontentrevisionquery-cancellationtoken), [`PostWithContents.Plan(Post, params ContentItem[])`](/classes/module-content/webapi-modules-content-unittests/core-contentaggregate/postwithcontents/#m-plan-post-params-contentitem)
 
-**Source:** [ContentItem.cs, line 337](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/ContentAggregate/ContentItem.cs#L337) · [class source](#source-code)
+**Source:** [ContentItem.cs, line 463](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/ContentAggregate/ContentItem.cs#L463) · [class source](#source-code)
 
 <a id="m-valuesjson"></a>
 
@@ -218,5 +218,5 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`ContentDbContext.ConfigureModel(ModelBuilder)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentdbcontext/#m-configuremodel-modelbuilder), [`ContentRevision.ContentRevision(int, string, int, string, string, DateTimeOffset)`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentrevision/#m-contentrevision-int-string-int-string-string-datetimeoffset), [`ContentRevision.Node`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentrevision/#m-node), [`ContentStore.RevisionAsync(Guid, int, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentstore/#m-revisionasync-guid-int-cancellationtoken)
 
-**Source:** [ContentItem.cs, line 340](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/ContentAggregate/ContentItem.cs#L340) · [class source](#source-code)
+**Source:** [ContentItem.cs, line 466](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/ContentAggregate/ContentItem.cs#L466) · [class source](#source-code)
 

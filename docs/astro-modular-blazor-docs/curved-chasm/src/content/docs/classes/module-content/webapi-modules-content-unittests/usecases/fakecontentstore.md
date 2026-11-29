@@ -10,7 +10,7 @@ description: "IContentStore in memory."
 `class FakeContentStore`
 
 **Implements:** [`IContentStore`](/classes/module-content/webapi-modules-content-usecases/contents/icontentstore/)  
-**Source:** [tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L13-L128)
+**Source:** [tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L14-L177)
 
 ## Purpose
 
@@ -37,23 +37,30 @@ description: "IContentStore in memory."
 - [`PostSlug`](/classes/module-content/webapi-modules-content-core/postaggregate/postslug/)
 - [`Post`](/classes/module-content/webapi-modules-content-core/postaggregate/post/)
 - [`PublishedPin`](/classes/module-content/webapi-modules-content-core/postaggregate/publishedpin/)
-- External: `System.Collections.Generic.List<T>`, `System.DateTimeOffset`, `System.Func<TResult>`, `System.Guid`, `System.Linq.Enumerable`, `System.StringComparer`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`, `System.Threading.Tasks.Task`
+- [`SectionProcessingTime`](/classes/module-content/webapi-modules-content-core/workflowaggregate/sectionprocessingtime/)
+- [`WorkflowCommandRecord`](/classes/module-content/webapi-modules-content-core/workflowaggregate/workflowcommandrecord/)
+- [`WorkflowSettings`](/classes/module-content/webapi-modules-content-core/workflowaggregate/workflowsettings/)
+- External: `System.Collections.Generic.List<T>`, `System.DateTimeOffset`, `System.Func<T, TResult>`, `System.Func<TResult>`, `System.Guid`, `System.Linq.Enumerable`, `System.StringComparer`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`, `System.Threading.Tasks.Task`
 
 ## Used by
 
 - [`ContentActions`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/contentactions/)
+- [`ContentLockHandling`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/contentlockhandling/)
 - [`CutoverHandlers`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/cutoverhandlers/)
 - [`LivePostPublisherTests`](/classes/module-content/webapi-modules-content-unittests/live/livepostpublishertests/)
 - [`PostFilingHandlers`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postfilinghandlers/)
 - [`PostFixture`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postfixture/)
+- [`ProcessingTimeHandling`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/processingtimehandling/)
+- [`RunFixture`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/runfixture/)
 - [`SharedContentHandlers`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/sharedcontenthandlers/)
 - [`ValidationAndEvents`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/)
+- [`WorkflowCommandHandling`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/workflowcommandhandling/)
 - [`WorkflowOwnsAssignment`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/workflowownsassignment/)
 
 ## Source code
 
 <details>
-<summary>Show the source code — <code>FakeContentStore.cs</code>, lines 13–128 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L13-L128">GitHub</a></summary>
+<summary>Show the source code — <code>FakeContentStore.cs</code>, lines 14–177 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L14-L177">GitHub</a></summary>
 
 ````csharp
 public sealed class FakeContentStore : IContentStore
@@ -154,6 +161,54 @@ public sealed class FakeContentStore : IContentStore
         await work();
     }
 
+    public WorkflowSettings? Settings { get; set; }
+    public List<WorkflowCommandRecord> Commands { get; } = [];
+    public List<SectionProcessingTime> SectionTimes { get; } = [];
+
+    /// <summary>Turns the tenant's workflow switch on.</summary>
+    public void CommandsOn() => Settings = WorkflowSettings.Create(true, "admin", DateTimeOffset.UnixEpoch);
+
+    public Task<WorkflowSettings?> WorkflowSettingsAsync(CancellationToken ct) => Task.FromResult(Settings);
+    public void Add(WorkflowSettings settings) => Settings = settings;
+
+    public Task<WorkflowCommandRecord?> CommandAsync(int postId, string commandKey, CancellationToken ct) =>
+        Task.FromResult(Commands.FirstOrDefault(c => c.PostId == postId && c.CommandKey == commandKey));
+
+    public async Task<bool> SaveCommandAsync(WorkflowCommandRecord record, CancellationToken ct)
+    {
+        if (Commands.Any(c => c.PostId == record.PostId && c.CommandKey == record.CommandKey)) return false;
+        Commands.Add(record);
+        await SaveChangesAsync(ct);
+        return true;
+    }
+
+    private static bool Uses(Post post, Guid contentId, string? originPostId) =>
+        post.ContentLinks.Any(c => c.ContentId == contentId) || (originPostId != null && post.PublicId == originPostId);
+
+    public Task<string?> LockingRunAsync(Guid contentId, string? originPostId, int? postId, CancellationToken ct) =>
+        Task.FromResult(Posts.Where(p => p.RunId != null && p.RunKilledAt == null && (postId == null || p.Id == postId)
+                && !(p.WorkflowProjectEnded && p.WorkflowProjectId == p.RunProjectId) && Uses(p, contentId, originPostId))
+            .Select(p => p.RunId).FirstOrDefault());
+
+    public Task<bool> IsRunContentAsync(Guid contentId, string? originPostId, CancellationToken ct) =>
+        Task.FromResult(Posts.Any(p => p.RunId != null && Uses(p, contentId, originPostId)));
+
+    private Task<IReadOnlyList<ContentItem>> Where(Func<ContentItem, bool> match) =>
+        Task.FromResult<IReadOnlyList<ContentItem>>(Contents.Where(match).ToList());
+
+    public Task<IReadOnlyList<ContentItem>> LockedByAsync(string userId, CancellationToken ct) => Where(c => c.LockedBy == userId);
+    public Task<IReadOnlyList<ContentItem>> LockedByRunAsync(string runId, CancellationToken ct) => Where(c => c.LockRunId == runId);
+    public Task<IReadOnlyList<ContentItem>> LockedAsync(CancellationToken ct) => Where(c => c.LockedBy != null);
+
+    public Task<IReadOnlyList<Guid>> ExpiredLockIdsAsync(DateTimeOffset now, int take, CancellationToken ct) =>
+        Task.FromResult<IReadOnlyList<Guid>>(Contents.Where(c => c.LockExpiresAt <= now).Select(c => c.Id).Take(take).ToList());
+
+    public Task<IReadOnlyList<SectionProcessingTime>> SectionTimesAsync(string pressId, CancellationToken ct) =>
+        Task.FromResult<IReadOnlyList<SectionProcessingTime>>(SectionTimes.Where(t => t.PressId == pressId).ToList());
+
+    public void Add(SectionProcessingTime time) => SectionTimes.Add(time);
+    public void Remove(SectionProcessingTime time) => SectionTimes.Remove(time);
+
     public Task SaveChangesAsync(CancellationToken ct)
     {
         Saves++;
@@ -180,6 +235,7 @@ public sealed class FakeContentStore : IContentStore
 
 | Member | Kind | Access | Purpose |
 | --- | --- | --- | --- |
+| [`Commands`](#m-commands) | property | public | _Not documented yet._ |
 | [`Contents`](#m-contents) | property | public | _Not documented yet._ |
 | [`Feed`](#m-feed) | property | public | _Not documented yet._ |
 | [`Keys`](#m-keys) | property | public | _Not documented yet._ |
@@ -188,35 +244,66 @@ public sealed class FakeContentStore : IContentStore
 | [`Publisher`](#m-publisher) | property | public | When set, a save also hands its events to the integration publisher (as FeedEventsToOutbox and WorkItemsToOutbox do). |
 | [`RacingKey`](#m-racingkey) | property | public | Another request that writes this key while the next create is writing it. |
 | [`Saves`](#m-saves) | property | public | _Not documented yet._ |
+| [`SectionTimes`](#m-sectiontimes) | property | public | _Not documented yet._ |
+| [`Settings`](#m-settings) | property | public | _Not documented yet._ |
 | [`Transactions`](#m-transactions) | property | public | _Not documented yet._ |
 | [`Add(ContentItem)`](#m-add-contentitem) | method | public | _Not documented yet._ |
 | [`Add(FeedEntry)`](#m-add-feedentry) | method | public | _Not documented yet._ |
 | [`Add(Pipeline)`](#m-add-pipeline) | method | public | _Not documented yet._ |
 | [`Add(PostCreateKey)`](#m-add-postcreatekey) | method | public | _Not documented yet._ |
+| [`Add(SectionProcessingTime)`](#m-add-sectionprocessingtime) | method | public | _Not documented yet._ |
+| [`Add(WorkflowSettings)`](#m-add-workflowsettings) | method | public | _Not documented yet._ |
 | [`AddressesWithSlugsAsync(IReadOnlyCollection<string>, CancellationToken)`](#m-addresseswithslugsasync-ireadonlycollection-string-cancellationtoken) | method | public | _Not documented yet._ |
+| [`CommandAsync(int, string, CancellationToken)`](#m-commandasync-int-string-cancellationtoken) | method | public | _Not documented yet._ |
+| [`CommandsOn()`](#m-commandson) | method | public | Turns the tenant's workflow switch on. |
 | [`ContentsAsync(IReadOnlyCollection<Guid>, CancellationToken)`](#m-contentsasync-ireadonlycollection-guid-cancellationtoken) | method | public | _Not documented yet._ |
 | [`ContentsInSectionAsync(string, CancellationToken)`](#m-contentsinsectionasync-string-cancellationtoken) | method | public | _Not documented yet._ |
 | [`ContentsInUnitTreeAsync(string, CancellationToken)`](#m-contentsinunittreeasync-string-cancellationtoken) | method | public | _Not documented yet._ |
 | [`CreateKeyAsync(string, CancellationToken)`](#m-createkeyasync-string-cancellationtoken) | method | public | _Not documented yet._ |
+| [`ExpiredLockIdsAsync(DateTimeOffset, int, CancellationToken)`](#m-expiredlockidsasync-datetimeoffset-int-cancellationtoken) | method | public | _Not documented yet._ |
 | [`FeedAsync(long, DateTimeOffset, int, int?, CancellationToken)`](#m-feedasync-long-datetimeoffset-int-int-cancellationtoken) | method | public | _Not documented yet._ |
 | [`InTransactionAsync(Func<Task>, CancellationToken)`](#m-intransactionasync-func-task-cancellationtoken) | method | public | _Not documented yet._ |
+| [`IsRunContentAsync(Guid, string, CancellationToken)`](#m-isruncontentasync-guid-string-cancellationtoken) | method | public | _Not documented yet._ |
 | [`IsUsedAsync(Guid, CancellationToken)`](#m-isusedasync-guid-cancellationtoken) | method | public | _Not documented yet._ |
 | [`IsWorkflowContentAsync(Guid, string, CancellationToken)`](#m-isworkflowcontentasync-guid-string-cancellationtoken) | method | public | _Not documented yet._ |
+| [`LockedAsync(CancellationToken)`](#m-lockedasync-cancellationtoken) | method | public | _Not documented yet._ |
+| [`LockedByAsync(string, CancellationToken)`](#m-lockedbyasync-string-cancellationtoken) | method | public | _Not documented yet._ |
+| [`LockedByRunAsync(string, CancellationToken)`](#m-lockedbyrunasync-string-cancellationtoken) | method | public | _Not documented yet._ |
+| [`LockingRunAsync(Guid, string, int?, CancellationToken)`](#m-lockingrunasync-guid-string-int-cancellationtoken) | method | public | _Not documented yet._ |
 | [`PipelineAsync(CancellationToken)`](#m-pipelineasync-cancellationtoken) | method | public | _Not documented yet._ |
 | [`PostIdsUsingAsync(IReadOnlyCollection<Guid>, CancellationToken)`](#m-postidsusingasync-ireadonlycollection-guid-cancellationtoken) | method | public | _Not documented yet._ |
 | [`PostScopesAsync(int, CancellationToken)`](#m-postscopesasync-int-cancellationtoken) | method | public | _Not documented yet._ |
 | [`PostsInUnitTreeAsync(string, CancellationToken)`](#m-postsinunittreeasync-string-cancellationtoken) | method | public | _Not documented yet._ |
 | [`PostsUsingAsync(Guid, CancellationToken)`](#m-postsusingasync-guid-cancellationtoken) | method | public | _Not documented yet._ |
 | [`Remove(ContentItem)`](#m-remove-contentitem) | method | public | _Not documented yet._ |
+| [`Remove(SectionProcessingTime)`](#m-remove-sectionprocessingtime) | method | public | _Not documented yet._ |
 | [`RevisionAsync(Guid, int, CancellationToken)`](#m-revisionasync-guid-int-cancellationtoken) | method | public | _Not documented yet._ |
 | [`SaveChangesAsync(CancellationToken)`](#m-savechangesasync-cancellationtoken) | method | public | _Not documented yet._ |
+| [`SaveCommandAsync(WorkflowCommandRecord, CancellationToken)`](#m-savecommandasync-workflowcommandrecord-cancellationtoken) | method | public | _Not documented yet._ |
+| [`SectionTimesAsync(string, CancellationToken)`](#m-sectiontimesasync-string-cancellationtoken) | method | public | _Not documented yet._ |
 | [`SlugOwnerAsync(string, string, int, CancellationToken)`](#m-slugownerasync-string-string-int-cancellationtoken) | method | public | _Not documented yet._ |
 | [`TrackedPostAsync(int, CancellationToken)`](#m-trackedpostasync-int-cancellationtoken) | method | public | _Not documented yet._ |
 | [`TryCreateOnceAsync(string, Func<Task>, CancellationToken)`](#m-trycreateonceasync-string-func-task-cancellationtoken) | method | public | _Not documented yet._ |
+| [`Uses(Post, Guid, string)`](#m-uses-post-guid-string) | method | private static | _Not documented yet._ |
+| [`Where(Func<ContentItem, bool>)`](#m-where-func-contentitem-bool) | method | private | _Not documented yet._ |
+| [`WorkflowSettingsAsync(CancellationToken)`](#m-workflowsettingsasync-cancellationtoken) | method | public | _Not documented yet._ |
 | [`WritersAsync(IReadOnlyList<PublishedPin>, CancellationToken)`](#m-writersasync-ireadonlylist-publishedpin-cancellationtoken) | method | public | _Not documented yet._ |
 | [`_removed`](#m-removed) | field | private | Removed contents whose events the next save still has to hand on. |
 
 ## Properties
+
+<a id="m-commands"></a>
+
+### `Commands`
+
+**property** · `public List<WorkflowCommandRecord> Commands { get; }`
+
+_Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
+
+**Uses:** [`WorkflowCommandRecord`](/classes/module-content/webapi-modules-content-core/workflowaggregate/workflowcommandrecord/), `System.Collections.Generic.List<T>`  
+**Used by:** [`FakeContentStore.CommandAsync(int, string, CancellationToken)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-commandasync-int-string-cancellationtoken), [`FakeContentStore.SaveCommandAsync(WorkflowCommandRecord, CancellationToken)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-savecommandasync-workflowcommandrecord-cancellationtoken), [`WorkflowCommandHandling.ARepeatedCommandChangesNothingAndTheSameIdForSomethingElseIsRefused()`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/workflowcommandhandling/#m-arepeatedcommandchangesnothingandthesameidforsomethingelseisrefused), [`WorkflowCommandHandling.EachStepNeedsTheDecidersOwnRight()`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/workflowcommandhandling/#m-eachstepneedsthedecidersownright), [`WorkflowCommandHandling.NothingRunsWhileTheTenantsSwitchIsOff()`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/workflowcommandhandling/#m-nothingrunswhilethetenantsswitchisoff), [`WorkflowCommandHandling.TheEnginesOwnRightsNeverStandInForTheDeciders()`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/workflowcommandhandling/#m-theenginesownrightsneverstandinforthedeciders)
+
+**Source:** [FakeContentStore.cs, line 113](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L113) · [class source](#source-code)
 
 <a id="m-contents"></a>
 
@@ -227,9 +314,9 @@ public sealed class FakeContentStore : IContentStore
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`ContentItem`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/), `System.Collections.Generic.List<T>`  
-**Used by:** [`ContentActions.Stored(string, string)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/contentactions/#m-stored-string-string), [`CutoverHandlers.AFirstAssigneeNeedsTheWorkflowWhileItOwnsAssignment(bool, bool, ResultStatus)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/cutoverhandlers/#m-afirstassigneeneedstheworkflowwhileitownsassignment-bool-bool-resultstatus), [`FakeContentStore.Add(ContentItem)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-add-contentitem), [`FakeContentStore.ContentsAsync(IReadOnlyCollection<Guid>, CancellationToken)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-contentsasync-ireadonlycollection-guid-cancellationtoken), [`FakeContentStore.ContentsInSectionAsync(string, CancellationToken)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-contentsinsectionasync-string-cancellationtoken), [`FakeContentStore.ContentsInUnitTreeAsync(string, CancellationToken)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-contentsinunittreeasync-string-cancellationtoken), [`FakeContentStore.Remove(ContentItem)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-remove-contentitem), [`FakeContentStore.RevisionAsync(Guid, int, CancellationToken)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-revisionasync-guid-int-cancellationtoken), [`FakeContentStore.SaveChangesAsync(CancellationToken)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-savechangesasync-cancellationtoken), [`FakeContentStore.WritersAsync(IReadOnlyList<PublishedPin>, CancellationToken)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-writersasync-ireadonlylist-publishedpin-cancellationtoken), [`PostFixture.PostFixture(string)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postfixture/#m-postfixture-string), [`SharedContentHandlers.ApprovingSendsThePostsContentsToTheDesk()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/sharedcontenthandlers/#m-approvingsendsthepostscontentstothedesk), [`SharedContentHandlers.AReferencedContentCannotBeDeleted()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/sharedcontenthandlers/#m-areferencedcontentcannotbedeleted), [`SharedContentHandlers.AWholeDocumentEditCannotChangeASharedContent()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/sharedcontenthandlers/#m-awholedocumenteditcannotchangeasharedcontent), [`SharedContentHandlers.AWholeDocumentEditRevisesAddsAndDetaches()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/sharedcontenthandlers/#m-awholedocumenteditrevisesaddsanddetaches), [`SharedContentHandlers.Content(string)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/sharedcontenthandlers/#m-content-string), [`SharedContentHandlers.CreatingAPostMakesAContentOfEachChild()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/sharedcontenthandlers/#m-creatingapostmakesacontentofeachchild), [`SharedContentHandlers.DesksPublishAcceptsWaitingContentsAndPinsThem()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/sharedcontenthandlers/#m-deskspublishacceptswaitingcontentsandpinsthem), [`ValidationAndEvents.ApprovingChecksTheWholePost()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-approvingchecksthewholepost), [`ValidationAndEvents.Content(string)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-content-string), [`WorkflowOwnsAssignment.TakeAsync(Step, bool, bool, bool)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/workflowownsassignment/#m-takeasync-step-bool-bool-bool)
+**Used by:** [`ContentActions.Stored(string, string)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/contentactions/#m-stored-string-string), [`CutoverHandlers.AFirstAssigneeNeedsTheWorkflowWhileItOwnsAssignment(bool, bool, ResultStatus)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/cutoverhandlers/#m-afirstassigneeneedstheworkflowwhileitownsassignment-bool-bool-resultstatus), [`FakeContentStore.Add(ContentItem)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-add-contentitem), [`FakeContentStore.ContentsAsync(IReadOnlyCollection<Guid>, CancellationToken)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-contentsasync-ireadonlycollection-guid-cancellationtoken), [`FakeContentStore.ContentsInSectionAsync(string, CancellationToken)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-contentsinsectionasync-string-cancellationtoken), [`FakeContentStore.ContentsInUnitTreeAsync(string, CancellationToken)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-contentsinunittreeasync-string-cancellationtoken), [`FakeContentStore.ExpiredLockIdsAsync(DateTimeOffset, int, CancellationToken)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-expiredlockidsasync-datetimeoffset-int-cancellationtoken), [`FakeContentStore.Remove(ContentItem)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-remove-contentitem), [`FakeContentStore.RevisionAsync(Guid, int, CancellationToken)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-revisionasync-guid-int-cancellationtoken), [`FakeContentStore.SaveChangesAsync(CancellationToken)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-savechangesasync-cancellationtoken), [`FakeContentStore.Where(Func<ContentItem, bool>)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-where-func-contentitem-bool), [`FakeContentStore.WritersAsync(IReadOnlyList<PublishedPin>, CancellationToken)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-writersasync-ireadonlylist-publishedpin-cancellationtoken), [`PostFixture.PostFixture(string)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postfixture/#m-postfixture-string), [`SharedContentHandlers.ApprovingSendsThePostsContentsToTheDesk()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/sharedcontenthandlers/#m-approvingsendsthepostscontentstothedesk), [`SharedContentHandlers.AReferencedContentCannotBeDeleted()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/sharedcontenthandlers/#m-areferencedcontentcannotbedeleted), [`SharedContentHandlers.AWholeDocumentEditCannotChangeASharedContent()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/sharedcontenthandlers/#m-awholedocumenteditcannotchangeasharedcontent), [`SharedContentHandlers.AWholeDocumentEditRevisesAddsAndDetaches()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/sharedcontenthandlers/#m-awholedocumenteditrevisesaddsanddetaches), [`SharedContentHandlers.Content(string)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/sharedcontenthandlers/#m-content-string), [`SharedContentHandlers.CreatingAPostMakesAContentOfEachChild()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/sharedcontenthandlers/#m-creatingapostmakesacontentofeachchild), [`SharedContentHandlers.DesksPublishAcceptsWaitingContentsAndPinsThem()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/sharedcontenthandlers/#m-deskspublishacceptswaitingcontentsandpinsthem), [`ValidationAndEvents.ApprovingChecksTheWholePost()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-approvingchecksthewholepost), [`ValidationAndEvents.Content(string)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-content-string), [`WorkflowOwnsAssignment.TakeAsync(Step, bool, bool, bool)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/workflowownsassignment/#m-takeasync-step-bool-bool-bool)
 
-**Source:** [FakeContentStore.cs, line 15](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L15) · [class source](#source-code)
+**Source:** [FakeContentStore.cs, line 16](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L16) · [class source](#source-code)
 
 <a id="m-feed"></a>
 
@@ -242,7 +329,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`FeedEntry`](/classes/module-content/webapi-modules-content-core/feedaggregate/feedentry/), `System.Collections.Generic.List<T>`  
 **Used by:** [`FakeContentStore.Add(FeedEntry)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-add-feedentry), [`FakeContentStore.FeedAsync(long, DateTimeOffset, int, int?, CancellationToken)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-feedasync-long-datetimeoffset-int-int-cancellationtoken), [`FakeContentStore.SaveChangesAsync(CancellationToken)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-savechangesasync-cancellationtoken), [`ValidationAndEvents.AnActionIntoReviewIsCheckedAndRefusedWithItsProblems()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-anactionintoreviewischeckedandrefusedwithitsproblems), [`ValidationAndEvents.DynamicFieldsDownIs503AndNothingMoves()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-dynamicfieldsdownis503andnothingmoves)
 
-**Source:** [FakeContentStore.cs, line 17](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L17) · [class source](#source-code)
+**Source:** [FakeContentStore.cs, line 18](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L18) · [class source](#source-code)
 
 <a id="m-keys"></a>
 
@@ -255,7 +342,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`PostCreateKey`](/classes/module-content/webapi-modules-content-core/postaggregate/postcreatekey/), `System.Collections.Generic.List<T>`  
 **Used by:** [`CutoverHandlers.ARepeatedCreateWithTheSameKeyReturnsTheFirstPost()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/cutoverhandlers/#m-arepeatedcreatewiththesamekeyreturnsthefirstpost), [`CutoverHandlers.WithoutAKeyEveryRequestMakesAPost(string)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/cutoverhandlers/#m-withoutakeyeveryrequestmakesapost-string), [`FakeContentStore.Add(PostCreateKey)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-add-postcreatekey), [`FakeContentStore.CreateKeyAsync(string, CancellationToken)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-createkeyasync-string-cancellationtoken), [`FakeContentStore.TryCreateOnceAsync(string, Func<Task>, CancellationToken)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-trycreateonceasync-string-func-task-cancellationtoken)
 
-**Source:** [FakeContentStore.cs, line 83](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L83) · [class source](#source-code)
+**Source:** [FakeContentStore.cs, line 84](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L84) · [class source](#source-code)
 
 <a id="m-pipeline"></a>
 
@@ -268,7 +355,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`Pipeline`](/classes/module-content/webapi-modules-content-core/pipelineaggregate/pipeline/)  
 **Used by:** [`FakeContentStore.Add(Pipeline)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-add-pipeline), [`FakeContentStore.PipelineAsync(CancellationToken)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-pipelineasync-cancellationtoken)
 
-**Source:** [FakeContentStore.cs, line 18](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L18) · [class source](#source-code)
+**Source:** [FakeContentStore.cs, line 19](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L19) · [class source](#source-code)
 
 <a id="m-posts"></a>
 
@@ -279,9 +366,9 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`Post`](/classes/module-content/webapi-modules-content-core/postaggregate/post/), `System.Collections.Generic.List<T>`  
-**Used by:** [`ContentActions.OnAWorkflowsContentOnlyTheWorkflowIsOfferedTheAssignment()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/contentactions/#m-onaworkflowscontentonlytheworkflowisofferedtheassignment), [`FakeContentStore.AddressesWithSlugsAsync(IReadOnlyCollection<string>, CancellationToken)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-addresseswithslugsasync-ireadonlycollection-string-cancellationtoken), [`FakeContentStore.IsUsedAsync(Guid, CancellationToken)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-isusedasync-guid-cancellationtoken), [`FakeContentStore.IsWorkflowContentAsync(Guid, string, CancellationToken)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-isworkflowcontentasync-guid-string-cancellationtoken), [`FakeContentStore.PostIdsUsingAsync(IReadOnlyCollection<Guid>, CancellationToken)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-postidsusingasync-ireadonlycollection-guid-cancellationtoken), [`FakeContentStore.PostScopesAsync(int, CancellationToken)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-postscopesasync-int-cancellationtoken), [`FakeContentStore.PostsInUnitTreeAsync(string, CancellationToken)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-postsinunittreeasync-string-cancellationtoken), [`FakeContentStore.PostsUsingAsync(Guid, CancellationToken)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-postsusingasync-guid-cancellationtoken), [`FakeContentStore.SaveChangesAsync(CancellationToken)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-savechangesasync-cancellationtoken), [`FakeContentStore.SlugOwnerAsync(string, string, int, CancellationToken)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-slugownerasync-string-string-int-cancellationtoken), [`FakeContentStore.TrackedPostAsync(int, CancellationToken)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-trackedpostasync-int-cancellationtoken), [`LivePostPublisherTests.StorePost(int, params Guid[])`](/classes/module-content/webapi-modules-content-unittests/live/livepostpublishertests/#m-storepost-int-params-guid), [`PostFixture.Stored(Post)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postfixture/#m-stored-post), [`WorkflowOwnsAssignment.TakeAsync(Step, bool, bool, bool)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/workflowownsassignment/#m-takeasync-step-bool-bool-bool)
+**Used by:** [`ContentActions.OnAWorkflowsContentOnlyTheWorkflowIsOfferedTheAssignment()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/contentactions/#m-onaworkflowscontentonlytheworkflowisofferedtheassignment), [`FakeContentStore.AddressesWithSlugsAsync(IReadOnlyCollection<string>, CancellationToken)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-addresseswithslugsasync-ireadonlycollection-string-cancellationtoken), [`FakeContentStore.IsRunContentAsync(Guid, string, CancellationToken)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-isruncontentasync-guid-string-cancellationtoken), [`FakeContentStore.IsUsedAsync(Guid, CancellationToken)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-isusedasync-guid-cancellationtoken), [`FakeContentStore.IsWorkflowContentAsync(Guid, string, CancellationToken)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-isworkflowcontentasync-guid-string-cancellationtoken), [`FakeContentStore.LockingRunAsync(Guid, string, int?, CancellationToken)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-lockingrunasync-guid-string-int-cancellationtoken), [`FakeContentStore.PostIdsUsingAsync(IReadOnlyCollection<Guid>, CancellationToken)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-postidsusingasync-ireadonlycollection-guid-cancellationtoken), [`FakeContentStore.PostScopesAsync(int, CancellationToken)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-postscopesasync-int-cancellationtoken), [`FakeContentStore.PostsInUnitTreeAsync(string, CancellationToken)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-postsinunittreeasync-string-cancellationtoken), [`FakeContentStore.PostsUsingAsync(Guid, CancellationToken)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-postsusingasync-guid-cancellationtoken), [`FakeContentStore.SaveChangesAsync(CancellationToken)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-savechangesasync-cancellationtoken), [`FakeContentStore.SlugOwnerAsync(string, string, int, CancellationToken)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-slugownerasync-string-string-int-cancellationtoken), [`FakeContentStore.TrackedPostAsync(int, CancellationToken)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-trackedpostasync-int-cancellationtoken), [`LivePostPublisherTests.StorePost(int, params Guid[])`](/classes/module-content/webapi-modules-content-unittests/live/livepostpublishertests/#m-storepost-int-params-guid), [`PostFixture.Stored(Post)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postfixture/#m-stored-post), [`WorkflowOwnsAssignment.TakeAsync(Step, bool, bool, bool)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/workflowownsassignment/#m-takeasync-step-bool-bool-bool)
 
-**Source:** [FakeContentStore.cs, line 16](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L16) · [class source](#source-code)
+**Source:** [FakeContentStore.cs, line 17](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L17) · [class source](#source-code)
 
 <a id="m-publisher"></a>
 
@@ -294,7 +381,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentEventPublisher`](/classes/module-content/webapi-modules-content-usecases/events/contenteventpublisher/)  
 **Used by:** [`FakeContentStore.SaveChangesAsync(CancellationToken)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-savechangesasync-cancellationtoken), [`PostFixture.PostFixture(string)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postfixture/#m-postfixture-string)
 
-**Source:** [FakeContentStore.cs, line 21](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L21) · [class source](#source-code)
+**Source:** [FakeContentStore.cs, line 22](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L22) · [class source](#source-code)
 
 <a id="m-racingkey"></a>
 
@@ -307,7 +394,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`PostCreateKey`](/classes/module-content/webapi-modules-content-core/postaggregate/postcreatekey/)  
 **Used by:** [`CutoverHandlers.ARequestThatLosesTheRaceForTheKeyReturnsTheWinnersPost()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/cutoverhandlers/#m-arequestthatlosestheraceforthekeyreturnsthewinnerspost), [`FakeContentStore.TryCreateOnceAsync(string, Func<Task>, CancellationToken)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-trycreateonceasync-string-func-task-cancellationtoken)
 
-**Source:** [FakeContentStore.cs, line 85](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L85) · [class source](#source-code)
+**Source:** [FakeContentStore.cs, line 86](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L86) · [class source](#source-code)
 
 <a id="m-saves"></a>
 
@@ -320,7 +407,33 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`CutoverHandlers.NewsRoomsProjectEventsSayWhichPostsTheWorkflowWorksOn()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/cutoverhandlers/#m-newsroomsprojecteventssaywhichpoststheworkflowworkson), [`FakeContentStore.SaveChangesAsync(CancellationToken)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-savechangesasync-cancellationtoken), [`PostFilingHandlers.AMovedSectionRemapsItsContentsToTheUnit()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postfilinghandlers/#m-amovedsectionremapsitscontentstotheunit)
 
-**Source:** [FakeContentStore.cs, line 19](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L19) · [class source](#source-code)
+**Source:** [FakeContentStore.cs, line 20](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L20) · [class source](#source-code)
+
+<a id="m-sectiontimes"></a>
+
+### `SectionTimes`
+
+**property** · `public List<SectionProcessingTime> SectionTimes { get; }`
+
+_Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
+
+**Uses:** [`SectionProcessingTime`](/classes/module-content/webapi-modules-content-core/workflowaggregate/sectionprocessingtime/), `System.Collections.Generic.List<T>`  
+**Used by:** [`FakeContentStore.Add(SectionProcessingTime)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-add-sectionprocessingtime), [`FakeContentStore.Remove(SectionProcessingTime)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-remove-sectionprocessingtime), [`FakeContentStore.SectionTimesAsync(string, CancellationToken)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-sectiontimesasync-string-cancellationtoken), [`ProcessingTimeHandling.EachTimeNeedsItsOwnRight()`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/processingtimehandling/#m-eachtimeneedsitsownright)
+
+**Source:** [FakeContentStore.cs, line 114](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L114) · [class source](#source-code)
+
+<a id="m-settings"></a>
+
+### `Settings`
+
+**property** · `public WorkflowSettings? Settings { get; set; }`
+
+_Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
+
+**Uses:** [`WorkflowSettings`](/classes/module-content/webapi-modules-content-core/workflowaggregate/workflowsettings/)  
+**Used by:** [`FakeContentStore.Add(WorkflowSettings)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-add-workflowsettings), [`FakeContentStore.CommandsOn()`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-commandson), [`FakeContentStore.WorkflowSettingsAsync(CancellationToken)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-workflowsettingsasync-cancellationtoken)
+
+**Source:** [FakeContentStore.cs, line 112](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L112) · [class source](#source-code)
 
 <a id="m-transactions"></a>
 
@@ -333,7 +446,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`FakeContentStore.InTransactionAsync(Func<Task>, CancellationToken)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-intransactionasync-func-task-cancellationtoken), [`ValidationAndEvents.CreatingAPostPublishesPostCreatedInOneTransaction()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-creatingapostpublishespostcreatedinonetransaction)
 
-**Source:** [FakeContentStore.cs, line 103](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L103) · [class source](#source-code)
+**Source:** [FakeContentStore.cs, line 104](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L104) · [class source](#source-code)
 
 ## Methods
 
@@ -346,9 +459,9 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`ContentItem`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/), [`FakeContentStore.Contents`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-contents), `System.Collections.Generic.List<T>`  
-**Used by:** [`PostFilingHandlers.AMovedSectionRemapsItsContentsToTheUnit()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postfilinghandlers/#m-amovedsectionremapsitscontentstotheunit), [`PostFilingHandlers.AMovedSectionWithoutTheUnitsPathIsSkipped()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postfilinghandlers/#m-amovedsectionwithouttheunitspathisskipped), [`PostFilingHandlers.AUnitMoveRebasesThePostsAndContentsBelowItAndForgetsTheUnit()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postfilinghandlers/#m-aunitmoverebasesthepostsandcontentsbelowitandforgetstheunit), [`PostFilingHandlers.TheWorkflowGivesAContentToAUnitThatServesItsCategory()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postfilinghandlers/#m-theworkflowgivesacontenttoaunitthatservesitscategory)
+**Used by:** [`PostFilingHandlers.AMovedSectionRemapsItsContentsToTheUnit()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postfilinghandlers/#m-amovedsectionremapsitscontentstotheunit), [`PostFilingHandlers.AMovedSectionWithoutTheUnitsPathIsSkipped()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postfilinghandlers/#m-amovedsectionwithouttheunitspathisskipped), [`PostFilingHandlers.AUnitMoveRebasesThePostsAndContentsBelowItAndForgetsTheUnit()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postfilinghandlers/#m-aunitmoverebasesthepostsandcontentsbelowitandforgetstheunit), [`PostFilingHandlers.TheWorkflowGivesAContentToAUnitThatServesItsCategory()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postfilinghandlers/#m-theworkflowgivesacontenttoaunitthatservesitscategory), [`RunFixture.Draft(params ContentItem[])`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/runfixture/#m-draft-params-contentitem), [`WorkflowCommandHandling.AForgedContentIdIsRefused()`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/workflowcommandhandling/#m-aforgedcontentidisrefused)
 
-**Source:** [FakeContentStore.cs, line 23](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L23) · [class source](#source-code)
+**Source:** [FakeContentStore.cs, line 24](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L24) · [class source](#source-code)
 
 <a id="m-add-feedentry"></a>
 
@@ -361,7 +474,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`FakeContentStore.Feed`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-feed), [`FeedEntry`](/classes/module-content/webapi-modules-content-core/feedaggregate/feedentry/), `System.Collections.Generic.List<T>`  
 **Used by:** _no references in the documented code_
 
-**Source:** [FakeContentStore.cs, line 31](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L31) · [class source](#source-code)
+**Source:** [FakeContentStore.cs, line 32](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L32) · [class source](#source-code)
 
 <a id="m-add-pipeline"></a>
 
@@ -374,7 +487,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`FakeContentStore.Pipeline`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-pipeline), [`Pipeline`](/classes/module-content/webapi-modules-content-core/pipelineaggregate/pipeline/)  
 **Used by:** _no references in the documented code_
 
-**Source:** [FakeContentStore.cs, line 32](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L32) · [class source](#source-code)
+**Source:** [FakeContentStore.cs, line 33](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L33) · [class source](#source-code)
 
 <a id="m-add-postcreatekey"></a>
 
@@ -387,7 +500,33 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`FakeContentStore.Keys`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-keys), [`PostCreateKey`](/classes/module-content/webapi-modules-content-core/postaggregate/postcreatekey/), `System.Collections.Generic.List<T>`  
 **Used by:** _no references in the documented code_
 
-**Source:** [FakeContentStore.cs, line 91](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L91) · [class source](#source-code)
+**Source:** [FakeContentStore.cs, line 92](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L92) · [class source](#source-code)
+
+<a id="m-add-sectionprocessingtime"></a>
+
+### `Add(SectionProcessingTime)`
+
+**method** · `public void Add(SectionProcessingTime time)`
+
+_Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
+
+**Uses:** [`FakeContentStore.SectionTimes`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-sectiontimes), [`SectionProcessingTime`](/classes/module-content/webapi-modules-content-core/workflowaggregate/sectionprocessingtime/), `System.Collections.Generic.List<T>`  
+**Used by:** _no references in the documented code_
+
+**Source:** [FakeContentStore.cs, line 157](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L157) · [class source](#source-code)
+
+<a id="m-add-workflowsettings"></a>
+
+### `Add(WorkflowSettings)`
+
+**method** · `public void Add(WorkflowSettings settings)`
+
+_Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
+
+**Uses:** [`FakeContentStore.Settings`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-settings), [`WorkflowSettings`](/classes/module-content/webapi-modules-content-core/workflowaggregate/workflowsettings/)  
+**Used by:** _no references in the documented code_
+
+**Source:** [FakeContentStore.cs, line 120](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L120) · [class source](#source-code)
 
 <a id="m-addresseswithslugsasync-ireadonlycollection-string-cancellationtoken"></a>
 
@@ -400,7 +539,33 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`FakeContentStore.Posts`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-posts), [`Post.Addresses`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-addresses-2), [`PostAddress.Slug`](/classes/module-content/webapi-modules-content-core/postaggregate/postaddress/#m-slug), [`PostAddress`](/classes/module-content/webapi-modules-content-core/postaggregate/postaddress/), `System.Linq.Enumerable`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`, `System.Threading.Tasks.Task`  
 **Used by:** _no references in the documented code_
 
-**Source:** [FakeContentStore.cs, lines 66–67](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L66-L67) · [class source](#source-code)
+**Source:** [FakeContentStore.cs, lines 67–68](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L67-L68) · [class source](#source-code)
+
+<a id="m-commandasync-int-string-cancellationtoken"></a>
+
+### `CommandAsync(int, string, CancellationToken)`
+
+**method** · `public Task<WorkflowCommandRecord?> CommandAsync(int postId, string commandKey, CancellationToken ct)`
+
+_Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
+
+**Uses:** [`FakeContentStore.Commands`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-commands), [`WorkflowCommandRecord.CommandKey`](/classes/module-content/webapi-modules-content-core/workflowaggregate/workflowcommandrecord/#m-commandkey), [`WorkflowCommandRecord.PostId`](/classes/module-content/webapi-modules-content-core/workflowaggregate/workflowcommandrecord/#m-postid), [`WorkflowCommandRecord`](/classes/module-content/webapi-modules-content-core/workflowaggregate/workflowcommandrecord/), `System.Linq.Enumerable`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`, `System.Threading.Tasks.Task`  
+**Used by:** _no references in the documented code_
+
+**Source:** [FakeContentStore.cs, lines 122–123](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L122-L123) · [class source](#source-code)
+
+<a id="m-commandson"></a>
+
+### `CommandsOn()`
+
+**method** · `public void CommandsOn()`
+
+**Purpose.** Turns the tenant's workflow switch on.
+
+**Uses:** [`FakeContentStore.Settings`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-settings), [`WorkflowSettings.Create(bool, string, DateTimeOffset)`](/classes/module-content/webapi-modules-content-core/workflowaggregate/workflowsettings/#m-create-bool-string-datetimeoffset), [`WorkflowSettings`](/classes/module-content/webapi-modules-content-core/workflowaggregate/workflowsettings/), `System.DateTimeOffset`  
+**Used by:** [`ContentLockHandling.ThereAreNoLocksWhileTheSwitchIsOffOrWithoutARun()`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/contentlockhandling/#m-therearenolockswhiletheswitchisofforwithoutarun), [`RunFixture.Bound(params ContentItem[])`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/runfixture/#m-bound-params-contentitem), [`WorkflowCommandHandling.APostWithoutARunTakesNoCommandButBinding()`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/workflowcommandhandling/#m-apostwithoutaruntakesnocommandbutbinding), [`WorkflowCommandHandling.BindingTakesTheDraftOfTheNamedProjectOnce()`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/workflowcommandhandling/#m-bindingtakesthedraftofthenamedprojectonce)
+
+**Source:** [FakeContentStore.cs, line 117](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L117) · [class source](#source-code)
 
 <a id="m-contentsasync-ireadonlycollection-guid-cancellationtoken"></a>
 
@@ -413,7 +578,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentItem`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/), [`EntityBase<TId>.Id`](/classes/platform/webapi-sharedkernel/root/entitybase-tid/#m-id), [`FakeContentStore.Contents`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-contents), `System.Guid`, `System.Linq.Enumerable`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`, `System.Threading.Tasks.Task`  
 **Used by:** _no references in the documented code_
 
-**Source:** [FakeContentStore.cs, lines 34–35](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L34-L35) · [class source](#source-code)
+**Source:** [FakeContentStore.cs, lines 35–36](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L35-L36) · [class source](#source-code)
 
 <a id="m-contentsinsectionasync-string-cancellationtoken"></a>
 
@@ -426,7 +591,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentItem.SectionId`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-sectionid), [`ContentItem.UnitId`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-unitid), [`ContentItem`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/), [`FakeContentStore.Contents`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-contents), `System.Linq.Enumerable`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`, `System.Threading.Tasks.Task`  
 **Used by:** _no references in the documented code_
 
-**Source:** [FakeContentStore.cs, lines 50–51](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L50-L51) · [class source](#source-code)
+**Source:** [FakeContentStore.cs, lines 51–52](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L51-L52) · [class source](#source-code)
 
 <a id="m-contentsinunittreeasync-string-cancellationtoken"></a>
 
@@ -439,7 +604,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentItem.UnitPath`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-unitpath), [`ContentItem`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/), [`FakeContentStore.Contents`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-contents), `System.Linq.Enumerable`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`, `System.Threading.Tasks.Task`  
 **Used by:** _no references in the documented code_
 
-**Source:** [FakeContentStore.cs, lines 56–57](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L56-L57) · [class source](#source-code)
+**Source:** [FakeContentStore.cs, lines 57–58](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L57-L58) · [class source](#source-code)
 
 <a id="m-createkeyasync-string-cancellationtoken"></a>
 
@@ -452,7 +617,20 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`FakeContentStore.Keys`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-keys), [`PostCreateKey.KeyHash`](/classes/module-content/webapi-modules-content-core/postaggregate/postcreatekey/#m-keyhash), [`PostCreateKey.OwnerId`](/classes/module-content/webapi-modules-content-core/postaggregate/postcreatekey/#m-ownerid), [`PostCreateKey.PostId`](/classes/module-content/webapi-modules-content-core/postaggregate/postcreatekey/#m-postid), `System.Linq.Enumerable`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`, `System.Threading.Tasks.Task`  
 **Used by:** _no references in the documented code_
 
-**Source:** [FakeContentStore.cs, lines 87–89](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L87-L89) · [class source](#source-code)
+**Source:** [FakeContentStore.cs, lines 88–90](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L88-L90) · [class source](#source-code)
+
+<a id="m-expiredlockidsasync-datetimeoffset-int-cancellationtoken"></a>
+
+### `ExpiredLockIdsAsync(DateTimeOffset, int, CancellationToken)`
+
+**method** · `public Task<IReadOnlyList<Guid>> ExpiredLockIdsAsync(DateTimeOffset now, int take, CancellationToken ct)`
+
+_Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
+
+**Uses:** [`ContentItem.LockExpiresAt`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-lockexpiresat), [`EntityBase<TId>.Id`](/classes/platform/webapi-sharedkernel/root/entitybase-tid/#m-id), [`FakeContentStore.Contents`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-contents), `System.DateTimeOffset`, `System.Guid`, `System.Linq.Enumerable`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`, `System.Threading.Tasks.Task`  
+**Used by:** _no references in the documented code_
+
+**Source:** [FakeContentStore.cs, lines 151–152](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L151-L152) · [class source](#source-code)
 
 <a id="m-feedasync-long-datetimeoffset-int-int-cancellationtoken"></a>
 
@@ -465,7 +643,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`FakeContentStore.Feed`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-feed), [`FeedEntry`](/classes/module-content/webapi-modules-content-core/feedaggregate/feedentry/), `System.DateTimeOffset`, `System.Linq.Enumerable`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`, `System.Threading.Tasks.Task`  
 **Used by:** _no references in the documented code_
 
-**Source:** [FakeContentStore.cs, lines 74–75](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L74-L75) · [class source](#source-code)
+**Source:** [FakeContentStore.cs, lines 75–76](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L75-L76) · [class source](#source-code)
 
 <a id="m-intransactionasync-func-task-cancellationtoken"></a>
 
@@ -478,7 +656,20 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`FakeContentStore.Transactions`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-transactions), `System.Func<TResult>`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task`  
 **Used by:** [`FakeContentStore.TryCreateOnceAsync(string, Func<Task>, CancellationToken)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-trycreateonceasync-string-func-task-cancellationtoken)
 
-**Source:** [FakeContentStore.cs, lines 105–109](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L105-L109) · [class source](#source-code)
+**Source:** [FakeContentStore.cs, lines 106–110](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L106-L110) · [class source](#source-code)
+
+<a id="m-isruncontentasync-guid-string-cancellationtoken"></a>
+
+### `IsRunContentAsync(Guid, string, CancellationToken)`
+
+**method** · `public Task<bool> IsRunContentAsync(Guid contentId, string? originPostId, CancellationToken ct)`
+
+_Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
+
+**Uses:** [`FakeContentStore.Posts`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-posts), [`FakeContentStore.Uses(Post, Guid, string)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-uses-post-guid-string), [`Post.RunId`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-runid), `System.Guid`, `System.Linq.Enumerable`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`, `System.Threading.Tasks.Task`  
+**Used by:** _no references in the documented code_
+
+**Source:** [FakeContentStore.cs, lines 141–142](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L141-L142) · [class source](#source-code)
 
 <a id="m-isusedasync-guid-cancellationtoken"></a>
 
@@ -491,7 +682,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`FakeContentStore.Posts`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-posts), [`Post.ContentLinks`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-contentlinks), [`PostContent.ContentId`](/classes/module-content/webapi-modules-content-core/postaggregate/postcontent/#m-contentid), `System.Guid`, `System.Linq.Enumerable`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`, `System.Threading.Tasks.Task`  
 **Used by:** _no references in the documented code_
 
-**Source:** [FakeContentStore.cs, line 59](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L59) · [class source](#source-code)
+**Source:** [FakeContentStore.cs, line 60](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L60) · [class source](#source-code)
 
 <a id="m-isworkflowcontentasync-guid-string-cancellationtoken"></a>
 
@@ -504,7 +695,59 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`FakeContentStore.Posts`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-posts), [`Post.ContentLinks`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-contentlinks), [`Post.IsWorkflowManaged`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-isworkflowmanaged), [`Post.PublicId`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-publicid), [`PostContent.ContentId`](/classes/module-content/webapi-modules-content-core/postaggregate/postcontent/#m-contentid), `System.Guid`, `System.Linq.Enumerable`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`, `System.Threading.Tasks.Task`  
 **Used by:** _no references in the documented code_
 
-**Source:** [FakeContentStore.cs, lines 79–81](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L79-L81) · [class source](#source-code)
+**Source:** [FakeContentStore.cs, lines 80–82](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L80-L82) · [class source](#source-code)
+
+<a id="m-lockedasync-cancellationtoken"></a>
+
+### `LockedAsync(CancellationToken)`
+
+**method** · `public Task<IReadOnlyList<ContentItem>> LockedAsync(CancellationToken ct)`
+
+_Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
+
+**Uses:** [`ContentItem.LockedBy`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-lockedby), [`ContentItem`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/), [`FakeContentStore.Where(Func<ContentItem, bool>)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-where-func-contentitem-bool), `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
+**Used by:** _no references in the documented code_
+
+**Source:** [FakeContentStore.cs, line 149](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L149) · [class source](#source-code)
+
+<a id="m-lockedbyasync-string-cancellationtoken"></a>
+
+### `LockedByAsync(string, CancellationToken)`
+
+**method** · `public Task<IReadOnlyList<ContentItem>> LockedByAsync(string userId, CancellationToken ct)`
+
+_Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
+
+**Uses:** [`ContentItem.LockedBy`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-lockedby), [`ContentItem`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/), [`FakeContentStore.Where(Func<ContentItem, bool>)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-where-func-contentitem-bool), `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
+**Used by:** _no references in the documented code_
+
+**Source:** [FakeContentStore.cs, line 147](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L147) · [class source](#source-code)
+
+<a id="m-lockedbyrunasync-string-cancellationtoken"></a>
+
+### `LockedByRunAsync(string, CancellationToken)`
+
+**method** · `public Task<IReadOnlyList<ContentItem>> LockedByRunAsync(string runId, CancellationToken ct)`
+
+_Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
+
+**Uses:** [`ContentItem.LockRunId`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-lockrunid), [`ContentItem`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/), [`FakeContentStore.Where(Func<ContentItem, bool>)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-where-func-contentitem-bool), `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
+**Used by:** _no references in the documented code_
+
+**Source:** [FakeContentStore.cs, line 148](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L148) · [class source](#source-code)
+
+<a id="m-lockingrunasync-guid-string-int-cancellationtoken"></a>
+
+### `LockingRunAsync(Guid, string, int?, CancellationToken)`
+
+**method** · `public Task<string?> LockingRunAsync(Guid contentId, string? originPostId, int? postId, CancellationToken ct)`
+
+_Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
+
+**Uses:** [`EntityBase<TId>.Id`](/classes/platform/webapi-sharedkernel/root/entitybase-tid/#m-id), [`FakeContentStore.Posts`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-posts), [`FakeContentStore.Uses(Post, Guid, string)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-uses-post-guid-string), [`Post.RunId`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-runid), [`Post.RunKilledAt`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-runkilledat), [`Post.RunProjectId`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-runprojectid), [`Post.WorkflowProjectEnded`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-workflowprojectended), [`Post.WorkflowProjectId`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-workflowprojectid), `System.Guid`, `System.Linq.Enumerable`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`, `System.Threading.Tasks.Task`  
+**Used by:** _no references in the documented code_
+
+**Source:** [FakeContentStore.cs, lines 136–139](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L136-L139) · [class source](#source-code)
 
 <a id="m-pipelineasync-cancellationtoken"></a>
 
@@ -517,7 +760,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`FakeContentStore.Pipeline`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-pipeline), [`Pipeline`](/classes/module-content/webapi-modules-content-core/pipelineaggregate/pipeline/), `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`, `System.Threading.Tasks.Task`  
 **Used by:** _no references in the documented code_
 
-**Source:** [FakeContentStore.cs, line 61](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L61) · [class source](#source-code)
+**Source:** [FakeContentStore.cs, line 62](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L62) · [class source](#source-code)
 
 <a id="m-postidsusingasync-ireadonlycollection-guid-cancellationtoken"></a>
 
@@ -530,7 +773,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`EntityBase<TId>.Id`](/classes/platform/webapi-sharedkernel/root/entitybase-tid/#m-id), [`FakeContentStore.Posts`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-posts), [`Post.ContentLinks`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-contentlinks), [`PostContent.ContentId`](/classes/module-content/webapi-modules-content-core/postaggregate/postcontent/#m-contentid), `System.Guid`, `System.Linq.Enumerable`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`, `System.Threading.Tasks.Task`  
 **Used by:** _no references in the documented code_
 
-**Source:** [FakeContentStore.cs, lines 43–45](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L43-L45) · [class source](#source-code)
+**Source:** [FakeContentStore.cs, lines 44–46](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L44-L46) · [class source](#source-code)
 
 <a id="m-postscopesasync-int-cancellationtoken"></a>
 
@@ -543,7 +786,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`EntityBase<TId>.Id`](/classes/platform/webapi-sharedkernel/root/entitybase-tid/#m-id), [`FakeContentStore.Posts`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-posts), [`Post.Scopes`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-scopes), `System.Linq.Enumerable`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`, `System.Threading.Tasks.Task`  
 **Used by:** _no references in the documented code_
 
-**Source:** [FakeContentStore.cs, lines 47–48](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L47-L48) · [class source](#source-code)
+**Source:** [FakeContentStore.cs, lines 48–49](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L48-L49) · [class source](#source-code)
 
 <a id="m-postsinunittreeasync-string-cancellationtoken"></a>
 
@@ -556,7 +799,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`FakeContentStore.Posts`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-posts), [`Post.UnitPath`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-unitpath), [`Post`](/classes/module-content/webapi-modules-content-core/postaggregate/post/), `System.Linq.Enumerable`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`, `System.Threading.Tasks.Task`  
 **Used by:** _no references in the documented code_
 
-**Source:** [FakeContentStore.cs, lines 53–54](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L53-L54) · [class source](#source-code)
+**Source:** [FakeContentStore.cs, lines 54–55](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L54-L55) · [class source](#source-code)
 
 <a id="m-postsusingasync-guid-cancellationtoken"></a>
 
@@ -569,7 +812,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`FakeContentStore.Posts`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-posts), [`Post.ContentLinks`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-contentlinks), [`PostContent.ContentId`](/classes/module-content/webapi-modules-content-core/postaggregate/postcontent/#m-contentid), [`Post`](/classes/module-content/webapi-modules-content-core/postaggregate/post/), `System.Guid`, `System.Linq.Enumerable`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`, `System.Threading.Tasks.Task`  
 **Used by:** _no references in the documented code_
 
-**Source:** [FakeContentStore.cs, lines 40–41](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L40-L41) · [class source](#source-code)
+**Source:** [FakeContentStore.cs, lines 41–42](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L41-L42) · [class source](#source-code)
 
 <a id="m-remove-contentitem"></a>
 
@@ -582,7 +825,20 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentItem`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/), [`FakeContentStore.Contents`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-contents), [`FakeContentStore._removed`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-removed), `System.Collections.Generic.List<T>`  
 **Used by:** _no references in the documented code_
 
-**Source:** [FakeContentStore.cs, lines 26–30](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L26-L30) · [class source](#source-code)
+**Source:** [FakeContentStore.cs, lines 27–31](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L27-L31) · [class source](#source-code)
+
+<a id="m-remove-sectionprocessingtime"></a>
+
+### `Remove(SectionProcessingTime)`
+
+**method** · `public void Remove(SectionProcessingTime time)`
+
+_Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
+
+**Uses:** [`FakeContentStore.SectionTimes`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-sectiontimes), [`SectionProcessingTime`](/classes/module-content/webapi-modules-content-core/workflowaggregate/sectionprocessingtime/), `System.Collections.Generic.List<T>`  
+**Used by:** _no references in the documented code_
+
+**Source:** [FakeContentStore.cs, line 158](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L158) · [class source](#source-code)
 
 <a id="m-revisionasync-guid-int-cancellationtoken"></a>
 
@@ -595,7 +851,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentItem.Revisions`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-revisions-2), [`ContentRevision.Node`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentrevision/#m-node), [`ContentRevision.Revision`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentrevision/#m-revision), [`EntityBase<TId>.Id`](/classes/platform/webapi-sharedkernel/root/entitybase-tid/#m-id), [`FakeContentStore.Contents`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-contents), [`PostNode`](/classes/module-content/webapi-modules-content-core/postaggregate/postnode/), `System.Guid`, `System.Linq.Enumerable`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`, `System.Threading.Tasks.Task`  
 **Used by:** _no references in the documented code_
 
-**Source:** [FakeContentStore.cs, lines 37–38](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L37-L38) · [class source](#source-code)
+**Source:** [FakeContentStore.cs, lines 38–39](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L38-L39) · [class source](#source-code)
 
 <a id="m-savechangesasync-cancellationtoken"></a>
 
@@ -606,9 +862,35 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`ContentEventPublisher.Feed(FeedEvent)`](/classes/module-content/webapi-modules-content-usecases/events/contenteventpublisher/#m-feed-feedevent), [`ContentEventPublisher.WorkItem(ContentWorkItemChanged)`](/classes/module-content/webapi-modules-content-usecases/events/contenteventpublisher/#m-workitem-contentworkitemchanged), [`ContentEventPublisher.WorkItemRemoved(ContentWorkItemRemoved)`](/classes/module-content/webapi-modules-content-usecases/events/contenteventpublisher/#m-workitemremoved-contentworkitemremoved), [`ContentWorkItemChanged`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentworkitemchanged/), [`ContentWorkItemRemoved`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentworkitemremoved/), [`FakeContentStore.Contents`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-contents), [`FakeContentStore.Feed`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-feed), [`FakeContentStore.Posts`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-posts), [`FakeContentStore.Publisher`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-publisher), [`FakeContentStore.Saves`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-saves), [`FakeContentStore._removed`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-removed), [`FeedEntry.From(FeedEvent)`](/classes/module-content/webapi-modules-content-core/feedaggregate/feedentry/#m-from-feedevent), [`FeedEntry`](/classes/module-content/webapi-modules-content-core/feedaggregate/feedentry/), [`FeedEvent`](/classes/module-content/webapi-modules-content-core/feedaggregate/feedevent/), [`IDomainEvent`](/classes/platform/webapi-sharedkernel/root/idomainevent/), [`IHasDomainEvents.TakeDomainEvents()`](/classes/platform/webapi-sharedkernel/root/ihasdomainevents/#m-takedomainevents), [`IHasDomainEvents`](/classes/platform/webapi-sharedkernel/root/ihasdomainevents/), `System.Collections.Generic.List<T>`, `System.Linq.Enumerable`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task`  
+**Used by:** [`FakeContentStore.SaveCommandAsync(WorkflowCommandRecord, CancellationToken)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-savecommandasync-workflowcommandrecord-cancellationtoken)
+
+**Source:** [FakeContentStore.cs, lines 160–176](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L160-L176) · [class source](#source-code)
+
+<a id="m-savecommandasync-workflowcommandrecord-cancellationtoken"></a>
+
+### `SaveCommandAsync(WorkflowCommandRecord, CancellationToken)`
+
+**method** · `public Task<bool> SaveCommandAsync(WorkflowCommandRecord record, CancellationToken ct)`
+
+_Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
+
+**Uses:** [`FakeContentStore.Commands`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-commands), [`FakeContentStore.SaveChangesAsync(CancellationToken)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-savechangesasync-cancellationtoken), [`WorkflowCommandRecord.CommandKey`](/classes/module-content/webapi-modules-content-core/workflowaggregate/workflowcommandrecord/#m-commandkey), [`WorkflowCommandRecord.PostId`](/classes/module-content/webapi-modules-content-core/workflowaggregate/workflowcommandrecord/#m-postid), [`WorkflowCommandRecord`](/classes/module-content/webapi-modules-content-core/workflowaggregate/workflowcommandrecord/), `System.Collections.Generic.List<T>`, `System.Linq.Enumerable`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
 **Used by:** _no references in the documented code_
 
-**Source:** [FakeContentStore.cs, lines 111–127](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L111-L127) · [class source](#source-code)
+**Source:** [FakeContentStore.cs, lines 125–131](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L125-L131) · [class source](#source-code)
+
+<a id="m-sectiontimesasync-string-cancellationtoken"></a>
+
+### `SectionTimesAsync(string, CancellationToken)`
+
+**method** · `public Task<IReadOnlyList<SectionProcessingTime>> SectionTimesAsync(string pressId, CancellationToken ct)`
+
+_Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
+
+**Uses:** [`FakeContentStore.SectionTimes`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-sectiontimes), [`SectionProcessingTime.PressId`](/classes/module-content/webapi-modules-content-core/workflowaggregate/sectionprocessingtime/#m-pressid), [`SectionProcessingTime`](/classes/module-content/webapi-modules-content-core/workflowaggregate/sectionprocessingtime/), `System.Linq.Enumerable`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`, `System.Threading.Tasks.Task`  
+**Used by:** _no references in the documented code_
+
+**Source:** [FakeContentStore.cs, lines 154–155](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L154-L155) · [class source](#source-code)
 
 <a id="m-slugownerasync-string-string-int-cancellationtoken"></a>
 
@@ -621,7 +903,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`EntityBase<TId>.Id`](/classes/platform/webapi-sharedkernel/root/entitybase-tid/#m-id), [`FakeContentStore.Posts`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-posts), [`Post.Slugs`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-slugs-2), [`PostSlug.Culture`](/classes/module-content/webapi-modules-content-core/postaggregate/postslug/#m-culture), [`PostSlug.Slug`](/classes/module-content/webapi-modules-content-core/postaggregate/postslug/#m-slug), `System.Linq.Enumerable`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`, `System.Threading.Tasks.Task`  
 **Used by:** _no references in the documented code_
 
-**Source:** [FakeContentStore.cs, lines 63–64](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L63-L64) · [class source](#source-code)
+**Source:** [FakeContentStore.cs, lines 64–65](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L64-L65) · [class source](#source-code)
 
 <a id="m-trackedpostasync-int-cancellationtoken"></a>
 
@@ -634,7 +916,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`EntityBase<TId>.Id`](/classes/platform/webapi-sharedkernel/root/entitybase-tid/#m-id), [`FakeContentStore.Posts`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-posts), [`Post`](/classes/module-content/webapi-modules-content-core/postaggregate/post/), `System.Linq.Enumerable`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`, `System.Threading.Tasks.Task`  
 **Used by:** _no references in the documented code_
 
-**Source:** [FakeContentStore.cs, line 77](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L77) · [class source](#source-code)
+**Source:** [FakeContentStore.cs, line 78](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L78) · [class source](#source-code)
 
 <a id="m-trycreateonceasync-string-func-task-cancellationtoken"></a>
 
@@ -647,7 +929,46 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`FakeContentStore.InTransactionAsync(Func<Task>, CancellationToken)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-intransactionasync-func-task-cancellationtoken), [`FakeContentStore.Keys`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-keys), [`FakeContentStore.RacingKey`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-racingkey), [`PostCreateKey.KeyHash`](/classes/module-content/webapi-modules-content-core/postaggregate/postcreatekey/#m-keyhash), `System.Collections.Generic.List<T>`, `System.Func<TResult>`, `System.Linq.Enumerable`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`, `System.Threading.Tasks.Task`  
 **Used by:** _no references in the documented code_
 
-**Source:** [FakeContentStore.cs, lines 93–101](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L93-L101) · [class source](#source-code)
+**Source:** [FakeContentStore.cs, lines 94–102](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L94-L102) · [class source](#source-code)
+
+<a id="m-uses-post-guid-string"></a>
+
+### `Uses(Post, Guid, string)`
+
+**method** · `private static bool Uses(Post post, Guid contentId, string? originPostId)`
+
+_Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
+
+**Uses:** [`Post.ContentLinks`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-contentlinks), [`Post.PublicId`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-publicid), [`PostContent.ContentId`](/classes/module-content/webapi-modules-content-core/postaggregate/postcontent/#m-contentid), [`Post`](/classes/module-content/webapi-modules-content-core/postaggregate/post/), `System.Guid`, `System.Linq.Enumerable`  
+**Used by:** [`FakeContentStore.IsRunContentAsync(Guid, string, CancellationToken)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-isruncontentasync-guid-string-cancellationtoken), [`FakeContentStore.LockingRunAsync(Guid, string, int?, CancellationToken)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-lockingrunasync-guid-string-int-cancellationtoken)
+
+**Source:** [FakeContentStore.cs, lines 133–134](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L133-L134) · [class source](#source-code)
+
+<a id="m-where-func-contentitem-bool"></a>
+
+### `Where(Func<ContentItem, bool>)`
+
+**method** · `private Task<IReadOnlyList<ContentItem>> Where(Func<ContentItem, bool> match)`
+
+_Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
+
+**Uses:** [`ContentItem`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/), [`FakeContentStore.Contents`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-contents), `System.Func<T, TResult>`, `System.Linq.Enumerable`, `System.Threading.Tasks.Task<TResult>`, `System.Threading.Tasks.Task`  
+**Used by:** [`FakeContentStore.LockedAsync(CancellationToken)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-lockedasync-cancellationtoken), [`FakeContentStore.LockedByAsync(string, CancellationToken)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-lockedbyasync-string-cancellationtoken), [`FakeContentStore.LockedByRunAsync(string, CancellationToken)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-lockedbyrunasync-string-cancellationtoken)
+
+**Source:** [FakeContentStore.cs, lines 144–145](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L144-L145) · [class source](#source-code)
+
+<a id="m-workflowsettingsasync-cancellationtoken"></a>
+
+### `WorkflowSettingsAsync(CancellationToken)`
+
+**method** · `public Task<WorkflowSettings?> WorkflowSettingsAsync(CancellationToken ct)`
+
+_Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
+
+**Uses:** [`FakeContentStore.Settings`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-settings), [`WorkflowSettings`](/classes/module-content/webapi-modules-content-core/workflowaggregate/workflowsettings/), `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`, `System.Threading.Tasks.Task`  
+**Used by:** _no references in the documented code_
+
+**Source:** [FakeContentStore.cs, line 119](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L119) · [class source](#source-code)
 
 <a id="m-writersasync-ireadonlylist-publishedpin-cancellationtoken"></a>
 
@@ -660,7 +981,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentItem.CreatedBy`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-createdby), [`ContentItem.Revisions`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-revisions-2), [`ContentRevision.By`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentrevision/#m-by), [`ContentRevision.Revision`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentrevision/#m-revision), [`EntityBase<TId>.Id`](/classes/platform/webapi-sharedkernel/root/entitybase-tid/#m-id), [`FakeContentStore.Contents`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-contents), [`PublishedPin.ContentId`](/classes/module-content/webapi-modules-content-core/postaggregate/publishedpin/#m-contentid), [`PublishedPin.Revision`](/classes/module-content/webapi-modules-content-core/postaggregate/publishedpin/#m-revision), [`PublishedPin`](/classes/module-content/webapi-modules-content-core/postaggregate/publishedpin/), `System.Linq.Enumerable`, `System.StringComparer`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`, `System.Threading.Tasks.Task`  
 **Used by:** _no references in the documented code_
 
-**Source:** [FakeContentStore.cs, lines 69–72](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L69-L72) · [class source](#source-code)
+**Source:** [FakeContentStore.cs, lines 70–73](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L70-L73) · [class source](#source-code)
 
 ## Fields
 
@@ -675,5 +996,5 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentItem`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/), `System.Collections.Generic.List<T>`  
 **Used by:** [`FakeContentStore.Remove(ContentItem)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-remove-contentitem), [`FakeContentStore.SaveChangesAsync(CancellationToken)`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/#m-savechangesasync-cancellationtoken)
 
-**Source:** [FakeContentStore.cs, line 25](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L25) · [class source](#source-code)
+**Source:** [FakeContentStore.cs, line 26](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.UnitTests/UseCases/FakeContentStore.cs#L26) · [class source](#source-code)
 

@@ -22,7 +22,9 @@ What Content reads of NewsRoom's project events (`ProjectApproved`, `ProjectStat
 
 ## Used by
 
+- [`ContentLockHandling`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/contentlockhandling/)
 - [`NewsRoomProjectEventsHandler`](/classes/module-content/webapi-modules-content-usecases/newsroom/newsroomprojecteventshandler/)
+- [`RunOverPosts`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/runoverposts/)
 
 ## Source code
 
@@ -55,7 +57,7 @@ public sealed record NewsRoomProjectEvent(Guid ProjectId, int? PostId, string? S
 **Purpose.** What Content reads of NewsRoom's project events (`ProjectApproved`, `ProjectStateChanged`). Copied here, never referenced: NewsRoom is optional and no type is shared between modules. [`NewsRoomProjectEvent.State`](/classes/module-content/webapi-modules-content-usecases/newsroom/newsroomprojectevent/#m-state) is only in the state events.
 
 **Uses:** `System.Guid`  
-**Used by:** _no references in the documented code_
+**Used by:** [`ContentLockHandling.TheEndOfTheRunsProjectReleasesItsLocks(string, bool)`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/contentlockhandling/#m-theendoftherunsprojectreleasesitslocks-string-bool), [`RunOverPosts.EndAsync(Post, string)`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/runoverposts/#m-endasync-post-string)
 
 **Source:** [NewsRoomProjectEventsHandler.cs, line 11](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Newsroom/NewsRoomProjectEventsHandler.cs#L11) · [class source](#source-code)
 

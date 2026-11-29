@@ -22,6 +22,9 @@ The answer that won: who, when and what.
 
 ## Used by
 
+- [`AskUser`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/askuser/)
+- [`DecisionRuns`](/classes/module-elsa/webapi-modules-elsa-integrationtests/root/decisionruns/)
+- [`DecisionTaskRow`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/decisiontaskrow/)
 - [`DecisionTaskView`](/classes/platform/webapi-contracts/decisions/decisiontaskview/)
 
 ## Source code
@@ -60,7 +63,7 @@ public sealed record DecisionAnswerInfo(string Choice, string UserId, DateTimeOf
 **Purpose.** The answer that won: who, when and what.
 
 **Uses:** `System.DateTimeOffset`  
-**Used by:** _no references in the documented code_
+**Used by:** [`DecisionTaskRow.ReadAnswer()`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/decisiontaskrow/#m-readanswer)
 
 **Source:** [DecisionTasks.cs, line 110](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Decisions/DecisionTasks.cs#L110) · [class source](#source-code)
 
@@ -75,7 +78,7 @@ public sealed record DecisionAnswerInfo(string Choice, string UserId, DateTimeOf
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** `System.DateTimeOffset`  
-**Used by:** _no references in the documented code_
+**Used by:** [`AskUser.CompleteAsync(ActivityExecutionContext, DecisionTaskRow)`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/askuser/#m-completeasync-activityexecutioncontext-decisiontaskrow)
 
 **Source:** [DecisionTasks.cs, line 110](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Decisions/DecisionTasks.cs#L110) · [class source](#source-code)
 
@@ -88,7 +91,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`AskUser.CompleteAsync(ActivityExecutionContext, DecisionTaskRow)`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/askuser/#m-completeasync-activityexecutioncontext-decisiontaskrow), [`DecisionRuns.ARoleIsWhoeverHoldsItOnARunningShiftOfTheUnitNowAndTheFirstAnswerWins()`](/classes/module-elsa/webapi-modules-elsa-integrationtests/root/decisionruns/#m-aroleiswhoeverholdsitonarunningshiftoftheunitnowandthefirstanswerwins)
 
 **Source:** [DecisionTasks.cs, line 110](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Decisions/DecisionTasks.cs#L110) · [class source](#source-code)
 
@@ -101,7 +104,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** The fields answered, as the schema names them.
 
 **Uses:** `System.Text.Json.JsonElement`  
-**Used by:** _no references in the documented code_
+**Used by:** [`AskUser.CompleteAsync(ActivityExecutionContext, DecisionTaskRow)`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/askuser/#m-completeasync-activityexecutioncontext-decisiontaskrow), [`DecisionTaskRow.ReadAnswer()`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/decisiontaskrow/#m-readanswer)
 
 **Source:** [DecisionTasks.cs, line 113](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Decisions/DecisionTasks.cs#L113) · [class source](#source-code)
 
@@ -114,7 +117,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`AskUser.CompleteAsync(ActivityExecutionContext, DecisionTaskRow)`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/askuser/#m-completeasync-activityexecutioncontext-decisiontaskrow), [`DecisionRuns.ARoleIsWhoeverHoldsItOnARunningShiftOfTheUnitNowAndTheFirstAnswerWins()`](/classes/module-elsa/webapi-modules-elsa-integrationtests/root/decisionruns/#m-aroleiswhoeverholdsitonarunningshiftoftheunitnowandthefirstanswerwins), [`DecisionRuns.OnlyTheAskedUserAnswersAndTheRunGoesOnThroughTheirChoice()`](/classes/module-elsa/webapi-modules-elsa-integrationtests/root/decisionruns/#m-onlytheaskeduseranswersandtherungoesonthroughtheirchoice)
 
 **Source:** [DecisionTasks.cs, line 110](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Decisions/DecisionTasks.cs#L110) · [class source](#source-code)
 

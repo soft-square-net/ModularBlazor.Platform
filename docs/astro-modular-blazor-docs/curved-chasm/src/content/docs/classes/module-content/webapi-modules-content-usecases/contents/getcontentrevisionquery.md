@@ -10,7 +10,7 @@ description: "One revision of a content, with its values."
 `record GetContentRevisionQuery`
 
 **Implements:** `Mediator.IQuery<TResponse>`, `System.IEquatable<T>`  
-**Source:** [src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L43)
+**Source:** [src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L45)
 
 ## Purpose
 
@@ -29,7 +29,7 @@ One revision of a content, with its values.
 ## Source code
 
 <details>
-<summary>Show the source code — <code>ContentQueries.cs</code>, line 43 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L43">GitHub</a></summary>
+<summary>Show the source code — <code>ContentQueries.cs</code>, line 45 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L45">GitHub</a></summary>
 
 ````csharp
 public sealed record GetContentRevisionQuery(Guid Id, int Revision) : IQuery<Result<ContentRevisionDetail>>;
@@ -58,7 +58,7 @@ public sealed record GetContentRevisionQuery(Guid Id, int Revision) : IQuery<Res
 **Uses:** `System.Guid`  
 **Used by:** [`GetRevision.Map(IEndpointRouteBuilder)`](/classes/module-content/webapi-modules-content-web/contents/getrevision/#m-map-iendpointroutebuilder)
 
-**Source:** [ContentQueries.cs, line 43](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L43) · [class source](#source-code)
+**Source:** [ContentQueries.cs, line 45](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L45) · [class source](#source-code)
 
 ## Properties
 
@@ -73,7 +73,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `System.Guid`  
 **Used by:** [`GetContentRevisionHandler.Handle(GetContentRevisionQuery, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/getcontentrevisionhandler/#m-handle-getcontentrevisionquery-cancellationtoken)
 
-**Source:** [ContentQueries.cs, line 43](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L43) · [class source](#source-code)
+**Source:** [ContentQueries.cs, line 45](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L45) · [class source](#source-code)
 
 <a id="m-revision"></a>
 
@@ -86,5 +86,5 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`GetContentRevisionHandler.Handle(GetContentRevisionQuery, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/getcontentrevisionhandler/#m-handle-getcontentrevisionquery-cancellationtoken)
 
-**Source:** [ContentQueries.cs, line 43](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L43) · [class source](#source-code)
+**Source:** [ContentQueries.cs, line 45](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L45) · [class source](#source-code)
 

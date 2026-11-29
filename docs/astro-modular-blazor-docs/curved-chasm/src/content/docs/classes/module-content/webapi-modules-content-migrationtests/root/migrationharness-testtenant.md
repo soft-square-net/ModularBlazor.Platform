@@ -10,7 +10,7 @@ description: "sealed class MigrationHarness.TestTenant in soft.square.net.WebApi
 `class MigrationHarness.TestTenant`
 
 **Implements:** [`ITenantContext`](/classes/platform/webapi-contracts/tenancy/itenantcontext/)  
-**Source:** [tests/WebApi.Modules.Content.MigrationTests/MigrationHarness.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.MigrationTests/MigrationHarness.cs#L446-L450)
+**Source:** [tests/WebApi.Modules.Content.MigrationTests/MigrationHarness.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.MigrationTests/MigrationHarness.cs#L538-L542)
 
 :::caution[Not documented yet]
 This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it serves) and `<note>` (important notes) to the source and regenerate.
@@ -29,7 +29,7 @@ This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it 
 ## Source code
 
 <details>
-<summary>Show the source code — <code>MigrationHarness.cs</code>, lines 446–450 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.MigrationTests/MigrationHarness.cs#L446-L450">GitHub</a></summary>
+<summary>Show the source code — <code>MigrationHarness.cs</code>, lines 538–542 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.MigrationTests/MigrationHarness.cs#L538-L542">GitHub</a></summary>
 
 ````csharp
 private sealed class TestTenant(string id) : ITenantContext
@@ -62,7 +62,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`MigrationHarness.Context(string)`](/classes/module-content/webapi-modules-content-migrationtests/root/migrationharness/#m-context-string)
 
-**Source:** [MigrationHarness.cs, line 446](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.MigrationTests/MigrationHarness.cs#L446) · [class source](#source-code)
+**Source:** [MigrationHarness.cs, line 538](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.MigrationTests/MigrationHarness.cs#L538) · [class source](#source-code)
 
 ## Properties
 
@@ -77,7 +77,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [MigrationHarness.cs, line 449](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.MigrationTests/MigrationHarness.cs#L449) · [class source](#source-code)
+**Source:** [MigrationHarness.cs, line 541](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.MigrationTests/MigrationHarness.cs#L541) · [class source](#source-code)
 
 <a id="m-tenant"></a>
 
@@ -90,5 +90,5 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`TenantInfo.TenantInfo(string, string, TenantStatus, IReadOnlyList<string>, string, string)`](/classes/platform/webapi-contracts/tenancy/tenantinfo/#m-tenantinfo-string-string-tenantstatus-ireadonlylist-string-string-string), [`TenantInfo`](/classes/platform/webapi-contracts/tenancy/tenantinfo/), [`TenantStatus.Active`](/classes/platform/webapi-contracts/tenancy/tenantstatus/#m-active), [`TenantStatus`](/classes/platform/webapi-contracts/tenancy/tenantstatus/)  
 **Used by:** _no references in the documented code_
 
-**Source:** [MigrationHarness.cs, line 448](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.MigrationTests/MigrationHarness.cs#L448) · [class source](#source-code)
+**Source:** [MigrationHarness.cs, line 540](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.MigrationTests/MigrationHarness.cs#L540) · [class source](#source-code)
 

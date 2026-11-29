@@ -10,7 +10,7 @@ description: "sealed class AssignPostHandler in soft.square.net.WebApi.Modules.C
 `class AssignPostHandler`
 
 **Implements:** `Mediator.ICommandHandler<TCommand, TResponse>`  
-**Source:** [src/WebApi.Modules.Content.UseCases/Posts/Assign/AssignPostHandler.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Assign/AssignPostHandler.cs#L3-L18)
+**Source:** [src/WebApi.Modules.Content.UseCases/Posts/Assign/AssignPostHandler.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Assign/AssignPostHandler.cs#L3-L20)
 
 :::caution[Not documented yet]
 This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it serves) and `<note>` (important notes) to the source and regenerate.
@@ -26,6 +26,7 @@ This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it 
 - [`PostDetail`](/classes/module-content/webapi-modules-content-usecases/posts/postdetail/)
 - [`Post`](/classes/module-content/webapi-modules-content-core/postaggregate/post/)
 - [`ReviewShifts`](/classes/module-content/webapi-modules-content-usecases/posts/reviewshifts/)
+- [`WorkflowSwitch`](/classes/module-content/webapi-modules-content-usecases/workflow/workflowswitch/)
 - External: `Ardalis.Result.Result<T>`, `Ardalis.Result.Result`, `Ardalis.Result.ValidationError`, `Mediator.ICommandHandler<TCommand, TResponse>`, `System.Threading.CancellationToken`, `System.Threading.Tasks.ValueTask<TResult>`
 
 ## Used by
@@ -36,10 +37,10 @@ This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it 
 ## Source code
 
 <details>
-<summary>Show the source code — <code>AssignPostHandler.cs</code>, lines 3–18 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Assign/AssignPostHandler.cs#L3-L18">GitHub</a></summary>
+<summary>Show the source code — <code>AssignPostHandler.cs</code>, lines 3–20 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Assign/AssignPostHandler.cs#L3-L20">GitHub</a></summary>
 
 ````csharp
-public sealed class AssignPostHandler(PostChanges changes, PostAccess access, AssignmentRights rights, ReviewShifts shifts)
+public sealed class AssignPostHandler(PostChanges changes, PostAccess access, AssignmentRights rights, ReviewShifts shifts, WorkflowSwitch workflow)
     : ICommandHandler<AssignPostCommand, Result<PostDetail>>
 {
     public async ValueTask<Result<PostDetail>> Handle(AssignPostCommand command, CancellationToken ct) =>
@@ -47,6 +48,8 @@ public sealed class AssignPostHandler(PostChanges changes, PostAccess access, As
         {
             var manager = await rights.RequireAssignAsync(post, ct);
             if (!manager.IsSuccess) return manager;
+            var manual = await workflow.RequireManualAsync(post, "assign", ct);
+            if (!manual.IsSuccess) return manual;
             if (string.IsNullOrWhiteSpace(command.AssigneeId)) return Result.Invalid(new ValidationError(nameof(command.AssigneeId), "Name a reviewer."));
             if (!await access.UserHasAsync(command.AssigneeId, ContentPermissions.Review, post.Scopes, ct))
                 return Result.Conflict($"'{command.AssigneeId}' does not hold the review right for this post now (is their shift running?).");
@@ -63,20 +66,20 @@ public sealed class AssignPostHandler(PostChanges changes, PostAccess access, As
 
 | Member | Kind | Access | Purpose |
 | --- | --- | --- | --- |
-| [`AssignPostHandler(PostChanges, PostAccess, AssignmentRights, ReviewShifts)`](#m-assignposthandler-postchanges-postaccess-assignmentrights-reviewshifts) | constructor | public | _Not documented yet._ |
+| [`AssignPostHandler(PostChanges, PostAccess, AssignmentRights, ReviewShifts, WorkflowSwitch)`](#m-assignposthandler-postchanges-postaccess-assignmentrights-reviewshifts-workflowswitch) | constructor | public | _Not documented yet._ |
 | [`Handle(AssignPostCommand, CancellationToken)`](#m-handle-assignpostcommand-cancellationtoken) | method | public | _Not documented yet._ |
 
 ## Constructors
 
-<a id="m-assignposthandler-postchanges-postaccess-assignmentrights-reviewshifts"></a>
+<a id="m-assignposthandler-postchanges-postaccess-assignmentrights-reviewshifts-workflowswitch"></a>
 
-### `AssignPostHandler(PostChanges, PostAccess, AssignmentRights, ReviewShifts)`
+### `AssignPostHandler(PostChanges, PostAccess, AssignmentRights, ReviewShifts, WorkflowSwitch)`
 
-**constructor** · `public AssignPostHandler(PostChanges changes, PostAccess access, AssignmentRights rights, ReviewShifts shifts)`
+**constructor** · `public AssignPostHandler(PostChanges changes, PostAccess access, AssignmentRights rights, ReviewShifts shifts, WorkflowSwitch workflow)`
 
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
-**Uses:** [`AssignmentRights`](/classes/module-content/webapi-modules-content-usecases/posts/assignmentrights/), [`PostAccess`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/), [`PostChanges`](/classes/module-content/webapi-modules-content-usecases/posts/postchanges/), [`ReviewShifts`](/classes/module-content/webapi-modules-content-usecases/posts/reviewshifts/)  
+**Uses:** [`AssignmentRights`](/classes/module-content/webapi-modules-content-usecases/posts/assignmentrights/), [`PostAccess`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/), [`PostChanges`](/classes/module-content/webapi-modules-content-usecases/posts/postchanges/), [`ReviewShifts`](/classes/module-content/webapi-modules-content-usecases/posts/reviewshifts/), [`WorkflowSwitch`](/classes/module-content/webapi-modules-content-usecases/workflow/workflowswitch/)  
 **Used by:** [`PostActionsAndShifts.ShiftAfterAssigningAsync(Post, params AccessGrant[])`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postactionsandshifts/#m-shiftafterassigningasync-post-params-accessgrant), [`WorkflowOwnsAssignment.OnTheWorkflowStillAssignsOnlyAReviewerWhoMayReview()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/workflowownsassignment/#m-ontheworkflowstillassignsonlyareviewerwhomayreview), [`WorkflowOwnsAssignment.TakeAsync(Step, bool, bool, bool)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/workflowownsassignment/#m-takeasync-step-bool-bool-bool)
 
 **Source:** [AssignPostHandler.cs, line 3](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Assign/AssignPostHandler.cs#L3) · [class source](#source-code)
@@ -91,8 +94,8 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
-**Uses:** [`AssignmentRights.RequireAssignAsync(Post, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts/assignmentrights/#m-requireassignasync-post-cancellationtoken), [`AssignPostCommand.AssigneeId`](/classes/module-content/webapi-modules-content-usecases/posts-assign/assignpostcommand/#m-assigneeid), [`AssignPostCommand.Id`](/classes/module-content/webapi-modules-content-usecases/posts-assign/assignpostcommand/#m-id), [`AssignPostCommand.Version`](/classes/module-content/webapi-modules-content-usecases/posts-assign/assignpostcommand/#m-version), [`AssignPostCommand`](/classes/module-content/webapi-modules-content-usecases/posts-assign/assignpostcommand/), [`ContentPermissions.Review`](/classes/module-content/webapi-modules-content-usecases/root/contentpermissions/#m-review), [`ContentPermissions`](/classes/module-content/webapi-modules-content-usecases/root/contentpermissions/), [`Post.AcceptedShiftId`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-acceptedshiftid), [`Post.Assign(string, string, DateTimeOffset, string)`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-assign-string-string-datetimeoffset-string), [`Post.Scopes`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-scopes), [`PostAccess.Me`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/#m-me), [`PostAccess.Now`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/#m-now), [`PostAccess.UserHasAsync(string, string, IReadOnlyCollection<string>, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/#m-userhasasync-string-string-ireadonlycollection-string-cancellationtoken), [`PostChanges.ChangeAsync(int, int, Func<Post, Task<Result>>, CancellationToken, bool)`](/classes/module-content/webapi-modules-content-usecases/posts/postchanges/#m-changeasync-int-int-func-post-task-result-cancellationtoken-bool), [`PostDetail`](/classes/module-content/webapi-modules-content-usecases/posts/postdetail/), [`ReviewShifts.OfReviewAsync(string, IReadOnlyCollection<string>, string, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts/reviewshifts/#m-ofreviewasync-string-ireadonlycollection-string-string-cancellationtoken), `Ardalis.Result.Result<T>`, `Ardalis.Result.Result`, `Ardalis.Result.ValidationError`, `System.Threading.CancellationToken`, `System.Threading.Tasks.ValueTask<TResult>`  
+**Uses:** [`AssignmentRights.RequireAssignAsync(Post, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts/assignmentrights/#m-requireassignasync-post-cancellationtoken), [`AssignPostCommand.AssigneeId`](/classes/module-content/webapi-modules-content-usecases/posts-assign/assignpostcommand/#m-assigneeid), [`AssignPostCommand.Id`](/classes/module-content/webapi-modules-content-usecases/posts-assign/assignpostcommand/#m-id), [`AssignPostCommand.Version`](/classes/module-content/webapi-modules-content-usecases/posts-assign/assignpostcommand/#m-version), [`AssignPostCommand`](/classes/module-content/webapi-modules-content-usecases/posts-assign/assignpostcommand/), [`ContentPermissions.Review`](/classes/module-content/webapi-modules-content-usecases/root/contentpermissions/#m-review), [`ContentPermissions`](/classes/module-content/webapi-modules-content-usecases/root/contentpermissions/), [`Post.AcceptedShiftId`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-acceptedshiftid), [`Post.Assign(string, string, DateTimeOffset, string, bool)`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-assign-string-string-datetimeoffset-string-bool), [`Post.Scopes`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-scopes), [`PostAccess.Me`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/#m-me), [`PostAccess.Now`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/#m-now), [`PostAccess.UserHasAsync(string, string, IReadOnlyCollection<string>, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/#m-userhasasync-string-string-ireadonlycollection-string-cancellationtoken), [`PostChanges.ChangeAsync(int, int, Func<Post, Task<Result>>, CancellationToken, bool)`](/classes/module-content/webapi-modules-content-usecases/posts/postchanges/#m-changeasync-int-int-func-post-task-result-cancellationtoken-bool), [`PostDetail`](/classes/module-content/webapi-modules-content-usecases/posts/postdetail/), [`ReviewShifts.OfReviewAsync(string, IReadOnlyCollection<string>, string, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts/reviewshifts/#m-ofreviewasync-string-ireadonlycollection-string-string-cancellationtoken), [`WorkflowSwitch.RequireManualAsync(Post, string, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/workflow/workflowswitch/#m-requiremanualasync-post-string-cancellationtoken), `Ardalis.Result.Result<T>`, `Ardalis.Result.Result`, `Ardalis.Result.ValidationError`, `System.Threading.CancellationToken`, `System.Threading.Tasks.ValueTask<TResult>`  
 **Used by:** [`PostActionsAndShifts.ShiftAfterAssigningAsync(Post, params AccessGrant[])`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postactionsandshifts/#m-shiftafterassigningasync-post-params-accessgrant), [`WorkflowOwnsAssignment.OnTheWorkflowStillAssignsOnlyAReviewerWhoMayReview()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/workflowownsassignment/#m-ontheworkflowstillassignsonlyareviewerwhomayreview), [`WorkflowOwnsAssignment.TakeAsync(Step, bool, bool, bool)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/workflowownsassignment/#m-takeasync-step-bool-bool-bool)
 
-**Source:** [AssignPostHandler.cs, lines 6–17](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Assign/AssignPostHandler.cs#L6-L17) · [class source](#source-code)
+**Source:** [AssignPostHandler.cs, lines 6–19](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Assign/AssignPostHandler.cs#L6-L19) · [class source](#source-code)
 

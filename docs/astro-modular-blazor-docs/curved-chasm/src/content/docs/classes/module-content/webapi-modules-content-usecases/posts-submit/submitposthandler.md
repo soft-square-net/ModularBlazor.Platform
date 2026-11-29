@@ -10,7 +10,7 @@ description: "sealed class SubmitPostHandler in soft.square.net.WebApi.Modules.C
 `class SubmitPostHandler`
 
 **Implements:** `Mediator.ICommandHandler<TCommand, TResponse>`  
-**Source:** [src/WebApi.Modules.Content.UseCases/Posts/Submit/SubmitPostHandler.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Submit/SubmitPostHandler.cs#L3-L11)
+**Source:** [src/WebApi.Modules.Content.UseCases/Posts/Submit/SubmitPostHandler.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Submit/SubmitPostHandler.cs#L3-L17)
 
 :::caution[Not documented yet]
 This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it serves) and `<note>` (important notes) to the source and regenerate.
@@ -23,25 +23,34 @@ This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it 
 - [`PostDetail`](/classes/module-content/webapi-modules-content-usecases/posts/postdetail/)
 - [`Post`](/classes/module-content/webapi-modules-content-core/postaggregate/post/)
 - [`SubmitPostCommand`](/classes/module-content/webapi-modules-content-usecases/posts-submit/submitpostcommand/)
-- External: `Ardalis.Result.Result<T>`, `Ardalis.Result.Result`, `Mediator.ICommandHandler<TCommand, TResponse>`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task`, `System.Threading.Tasks.ValueTask<TResult>`
+- [`WorkflowSwitch`](/classes/module-content/webapi-modules-content-usecases/workflow/workflowswitch/)
+- External: `Ardalis.Result.Result<T>`, `Ardalis.Result.Result`, `Mediator.ICommandHandler<TCommand, TResponse>`, `System.Threading.CancellationToken`, `System.Threading.Tasks.ValueTask<TResult>`
 
 ## Used by
 
 - [`PostChangesChangeAsync`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postchangeschangeasync/)
+- [`RunOverPosts`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/runoverposts/)
+- [`RunOwnedPosts`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/runownedposts/)
 
 ## Source code
 
 <details>
-<summary>Show the source code — <code>SubmitPostHandler.cs</code>, lines 3–11 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Submit/SubmitPostHandler.cs#L3-L11">GitHub</a></summary>
+<summary>Show the source code — <code>SubmitPostHandler.cs</code>, lines 3–17 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Submit/SubmitPostHandler.cs#L3-L17">GitHub</a></summary>
 
 ````csharp
-public sealed class SubmitPostHandler(PostChanges changes, PostAccess access) : ICommandHandler<SubmitPostCommand, Result<PostDetail>>
+public sealed class SubmitPostHandler(PostChanges changes, PostAccess access, WorkflowSwitch workflow)
+    : ICommandHandler<SubmitPostCommand, Result<PostDetail>>
 {
     public async ValueTask<Result<PostDetail>> Handle(SubmitPostCommand command, CancellationToken ct) =>
-        await changes.ChangeAsync(command.Id, command.Version, post =>
+        await changes.ChangeAsync(command.Id, command.Version, async post =>
         {
+            if (post.OwnerId == access.Me) // anyone else gets the aggregate's refusal
+            {
+                var manual = await workflow.RequireManualAsync(post, "submit", ct);
+                if (!manual.IsSuccess) return manual;
+            }
             post.Submit(access.Me, access.Now);
-            return Task.FromResult(Result.Success());
+            return Result.Success();
         }, ct);
 }
 ````
@@ -52,21 +61,21 @@ public sealed class SubmitPostHandler(PostChanges changes, PostAccess access) : 
 
 | Member | Kind | Access | Purpose |
 | --- | --- | --- | --- |
-| [`SubmitPostHandler(PostChanges, PostAccess)`](#m-submitposthandler-postchanges-postaccess) | constructor | public | _Not documented yet._ |
+| [`SubmitPostHandler(PostChanges, PostAccess, WorkflowSwitch)`](#m-submitposthandler-postchanges-postaccess-workflowswitch) | constructor | public | _Not documented yet._ |
 | [`Handle(SubmitPostCommand, CancellationToken)`](#m-handle-submitpostcommand-cancellationtoken) | method | public | _Not documented yet._ |
 
 ## Constructors
 
-<a id="m-submitposthandler-postchanges-postaccess"></a>
+<a id="m-submitposthandler-postchanges-postaccess-workflowswitch"></a>
 
-### `SubmitPostHandler(PostChanges, PostAccess)`
+### `SubmitPostHandler(PostChanges, PostAccess, WorkflowSwitch)`
 
-**constructor** · `public SubmitPostHandler(PostChanges changes, PostAccess access)`
+**constructor** · `public SubmitPostHandler(PostChanges changes, PostAccess access, WorkflowSwitch workflow)`
 
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
-**Uses:** [`PostAccess`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/), [`PostChanges`](/classes/module-content/webapi-modules-content-usecases/posts/postchanges/)  
-**Used by:** [`PostChangesChangeAsync.SubmitSavesAndReturnsTheNewVersion()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postchangeschangeasync/#m-submitsavesandreturnsthenewversion)
+**Uses:** [`PostAccess`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/), [`PostChanges`](/classes/module-content/webapi-modules-content-usecases/posts/postchanges/), [`WorkflowSwitch`](/classes/module-content/webapi-modules-content-usecases/workflow/workflowswitch/)  
+**Used by:** [`PostChangesChangeAsync.SubmitSavesAndReturnsTheNewVersion()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postchangeschangeasync/#m-submitsavesandreturnsthenewversion), [`RunOverPosts.Submit(Post)`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/runoverposts/#m-submit-post), [`RunOwnedPosts.Submit(Post)`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/runownedposts/#m-submit-post)
 
 **Source:** [SubmitPostHandler.cs, line 3](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Submit/SubmitPostHandler.cs#L3) · [class source](#source-code)
 
@@ -80,8 +89,8 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
-**Uses:** [`Post.Submit(string, DateTimeOffset)`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-submit-string-datetimeoffset), [`PostAccess.Me`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/#m-me), [`PostAccess.Now`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/#m-now), [`PostChanges.ChangeAsync(int, int, Func<Post, Task<Result>>, CancellationToken, bool)`](/classes/module-content/webapi-modules-content-usecases/posts/postchanges/#m-changeasync-int-int-func-post-task-result-cancellationtoken-bool), [`PostDetail`](/classes/module-content/webapi-modules-content-usecases/posts/postdetail/), [`SubmitPostCommand.Id`](/classes/module-content/webapi-modules-content-usecases/posts-submit/submitpostcommand/#m-id), [`SubmitPostCommand.Version`](/classes/module-content/webapi-modules-content-usecases/posts-submit/submitpostcommand/#m-version), [`SubmitPostCommand`](/classes/module-content/webapi-modules-content-usecases/posts-submit/submitpostcommand/), `Ardalis.Result.Result<T>`, `Ardalis.Result.Result`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task`, `System.Threading.Tasks.ValueTask<TResult>`  
-**Used by:** [`PostChangesChangeAsync.SubmitSavesAndReturnsTheNewVersion()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postchangeschangeasync/#m-submitsavesandreturnsthenewversion)
+**Uses:** [`Post.OwnerId`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-ownerid), [`Post.Submit(string, DateTimeOffset, bool)`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-submit-string-datetimeoffset-bool), [`PostAccess.Me`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/#m-me), [`PostAccess.Now`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/#m-now), [`PostChanges.ChangeAsync(int, int, Func<Post, Task<Result>>, CancellationToken, bool)`](/classes/module-content/webapi-modules-content-usecases/posts/postchanges/#m-changeasync-int-int-func-post-task-result-cancellationtoken-bool), [`PostDetail`](/classes/module-content/webapi-modules-content-usecases/posts/postdetail/), [`SubmitPostCommand.Id`](/classes/module-content/webapi-modules-content-usecases/posts-submit/submitpostcommand/#m-id), [`SubmitPostCommand.Version`](/classes/module-content/webapi-modules-content-usecases/posts-submit/submitpostcommand/#m-version), [`SubmitPostCommand`](/classes/module-content/webapi-modules-content-usecases/posts-submit/submitpostcommand/), [`WorkflowSwitch.RequireManualAsync(Post, string, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/workflow/workflowswitch/#m-requiremanualasync-post-string-cancellationtoken), `Ardalis.Result.Result<T>`, `Ardalis.Result.Result`, `System.Threading.CancellationToken`, `System.Threading.Tasks.ValueTask<TResult>`  
+**Used by:** [`PostChangesChangeAsync.SubmitSavesAndReturnsTheNewVersion()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postchangeschangeasync/#m-submitsavesandreturnsthenewversion), [`RunOverPosts.Submit(Post)`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/runoverposts/#m-submit-post), [`RunOwnedPosts.Submit(Post)`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/runownedposts/#m-submit-post)
 
-**Source:** [SubmitPostHandler.cs, lines 5–10](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Submit/SubmitPostHandler.cs#L5-L10) · [class source](#source-code)
+**Source:** [SubmitPostHandler.cs, lines 6–16](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Submit/SubmitPostHandler.cs#L6-L16) · [class source](#source-code)
 

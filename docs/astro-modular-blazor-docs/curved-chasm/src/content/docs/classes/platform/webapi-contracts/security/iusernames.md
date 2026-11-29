@@ -22,10 +22,13 @@ Display names of members of the current tenant, from the identity service (a hos
 
 ## Used by
 
+- [`ActionTests`](/classes/module-readers/webapi-modules-readers-integrationtests/root/actiontests/)
 - [`IdentityEndpoints`](/classes/platform/webapi-modules-core-identity/root/identityendpoints/)
 - [`IdentityServiceUserNamesTests`](/classes/platform/webapi-tests/security/identityserviceusernamestests/)
 - [`IdentityServiceUserNames`](/classes/platform/webapi/security/identityserviceusernames/)
+- [`Lab`](/classes/module-readers/webapi-modules-readers-integrationtests/root/lab/)
 - [`SecurityHostExtensions`](/classes/platform/webapi/security/securityhostextensions/)
+- [`SendBreakingHandler`](/classes/module-readers/webapi-modules-readers-usecases/breaking/sendbreakinghandler/)
 
 ## Source code
 
@@ -65,7 +68,7 @@ public interface IUserNames
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`UserDisplayName`](/classes/platform/webapi-contracts/security/userdisplayname/), `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
-**Used by:** [`IdentityEndpoints.AddRoutes(IEndpointRouteBuilder)`](/classes/platform/webapi-modules-core-identity/root/identityendpoints/#m-addroutes-iendpointroutebuilder)
+**Used by:** [`ActionTests.An_address_or_an_id_is_never_sent_as_a_name(string)`](/classes/module-readers/webapi-modules-readers-integrationtests/root/actiontests/#m-an-address-or-an-id-is-never-sent-as-a-name-string), [`IdentityEndpoints.AddRoutes(IEndpointRouteBuilder)`](/classes/platform/webapi-modules-core-identity/root/identityendpoints/#m-addroutes-iendpointroutebuilder), [`Lab.Lab()`](/classes/module-readers/webapi-modules-readers-integrationtests/root/lab/#m-lab), [`SendBreakingHandler.NameAsync(string, CancellationToken)`](/classes/module-readers/webapi-modules-readers-usecases/breaking/sendbreakinghandler/#m-nameasync-string-cancellationtoken)
 
 **Source:** [UserNames.cs, line 23](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Security/UserNames.cs#L23) · [class source](#source-code)
 

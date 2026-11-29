@@ -25,6 +25,7 @@ A unit either owns a tenant (through one of the org's tenant seeds) or lives in 
 - [`DirectoryUnitDto`](/classes/module-organization/organization-contracts/root/directoryunitdto/)
 - [`LocalQueryTests`](/classes/module-organization/webapi-modules-organization-unittests/usecases/localquerytests/)
 - [`OrgUnitSnapshot`](/classes/module-organization/organization-contracts/root/orgunitsnapshot/)
+- [`OrgUnits`](/classes/module-shifts/webapi-modules-shifts-unittests/usecases-units/orgunits/)
 - [`OrgUnit`](/classes/module-organization/webapi-modules-organization-core/orgunitaggregate/orgunit/)
 - [`RemoveUnitHandler`](/classes/module-organization/webapi-modules-organization-usecases/units/removeunithandler/)
 - [`TenantBindingDto`](/classes/module-organization/organization-contracts/root/tenantbindingdto/)
@@ -62,7 +63,7 @@ public enum TenantBindingKind { Inherit, OwnTenant }
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`LocalQueryTests.Unit`](/classes/module-organization/webapi-modules-organization-unittests/usecases/localquerytests/#m-unit), [`OrgUnit.InheritTenant(DateTimeOffset)`](/classes/module-organization/webapi-modules-organization-core/orgunitaggregate/orgunit/#m-inherittenant-datetimeoffset), [`OrgUnit.New(Guid, Guid, UnitType, DateTimeOffset)`](/classes/module-organization/webapi-modules-organization-core/orgunitaggregate/orgunit/#m-new-guid-guid-unittype-datetimeoffset)
+**Used by:** [`LocalQueryTests.Unit`](/classes/module-organization/webapi-modules-organization-unittests/usecases/localquerytests/#m-unit), [`OrgUnit.InheritTenant(DateTimeOffset)`](/classes/module-organization/webapi-modules-organization-core/orgunitaggregate/orgunit/#m-inherittenant-datetimeoffset), [`OrgUnit.New(Guid, Guid, UnitType, DateTimeOffset)`](/classes/module-organization/webapi-modules-organization-core/orgunitaggregate/orgunit/#m-new-guid-guid-unittype-datetimeoffset), [`OrgUnits.Snapshot(Guid, string, Guid?, string, int, string, IReadOnlyList<string>, IReadOnlyList<string>)`](/classes/module-shifts/webapi-modules-shifts-unittests/usecases-units/orgunits/#m-snapshot-guid-string-guid-string-int-string-ireadonlylist-string-ireadonlylist-string)
 
 **Source:** [Dtos.cs, line 11](https://github.com/soft-square-net/ModularBlazor.Module.Organization/blob/main/src/Organization.Contracts/Dtos.cs#L11) · [class source](#source-code)
 

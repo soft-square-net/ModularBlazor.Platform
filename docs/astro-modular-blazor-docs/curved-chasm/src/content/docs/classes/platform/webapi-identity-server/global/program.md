@@ -37,6 +37,7 @@ Auto-generated public partial Program class for top-level statement apps.
 ## Used by
 
 - [`LoginModel`](/classes/platform/webapi-identity-server/pages-account/loginmodel/)
+- [`ReadersApp`](/classes/readers/readers-api-tests/root/readersapp/)
 - [`Replica`](/classes/platform/webapi-integrationtests/root/replica/)
 
 ## Source code

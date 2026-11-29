@@ -10,7 +10,7 @@ description: "One Post with its whole history, as its owner, reviewer or Desk se
 `record PostDetail`
 
 **Implements:** `System.IEquatable<T>`  
-**Source:** [src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L20-L28)
+**Source:** [src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L22-L30)
 
 ## Purpose
 
@@ -21,6 +21,8 @@ One Post with its whole history, as its owner, reviewer or Desk sees it. [`PostD
 [`PostDetail.AcceptedShiftId`](/classes/module-content/webapi-modules-content-usecases/posts/postdetail/#m-acceptedshiftid) is the shift that holds the review work, when known: named at accept, then the one whose grant gives the assigned reviewer the review; null once the post is returned or back in the queue.
 
 [`PostDetail.CategoryId`](/classes/module-content/webapi-modules-content-usecases/posts/postdetail/#m-categoryid) is the primary category, the first of [`PostDetail.Categories`](/classes/module-content/webapi-modules-content-usecases/posts/postdetail/#m-categories) (all of the post's press). [`PostDetail.UnitId`](/classes/module-content/webapi-modules-content-usecases/posts/postdetail/#m-unitid)/[`PostDetail.UnitPath`](/classes/module-content/webapi-modules-content-usecases/posts/postdetail/#m-unitpath): the Organization unit the post belongs to, set by the workflow only (read-only for everyone else); null when it has none.
+
+[`PostDetail.RunId`](/classes/module-content/webapi-modules-content-usecases/posts/postdetail/#m-runid): the workflow run the post is bound to, if any; while the run is live and the tenant's workflow commands are on, only that run moves its state, and [`PostDetail.Actions`](/classes/module-content/webapi-modules-content-usecases/posts/postdetail/#m-actions) says so.
 
 ## Uses
 
@@ -81,6 +83,8 @@ One Post with its whole history, as its owner, reviewer or Desk sees it. [`PostD
 - [`ReturnPostCommand`](/classes/module-content/webapi-modules-content-usecases/posts-return/returnpostcommand/)
 - [`ReturnPostHandler`](/classes/module-content/webapi-modules-content-usecases/posts-return/returnposthandler/)
 - [`Return`](/classes/module-content/webapi-modules-content-web/posts/return/)
+- [`RunOverPosts`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/runoverposts/)
+- [`RunOwnedPosts`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/runownedposts/)
 - [`SchedulePostCommand`](/classes/module-content/webapi-modules-content-usecases/posts-schedule/schedulepostcommand/)
 - [`SchedulePostHandler`](/classes/module-content/webapi-modules-content-usecases/posts-schedule/scheduleposthandler/)
 - [`Schedule`](/classes/module-content/webapi-modules-content-web/posts/schedule/)
@@ -113,7 +117,7 @@ One Post with its whole history, as its owner, reviewer or Desk sees it. [`PostD
 ## Source code
 
 <details>
-<summary>Show the source code — <code>PostDetail.cs</code>, lines 20–28 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L20-L28">GitHub</a></summary>
+<summary>Show the source code — <code>PostDetail.cs</code>, lines 22–30 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L22-L30">GitHub</a></summary>
 
 ````csharp
 public sealed record PostDetail(int Id, string PostKind, string PressId, string CategoryId, string Title, string Body, string OwnerId, PostState State,
@@ -124,7 +128,7 @@ public sealed record PostDetail(int Id, string PostKind, string PressId, string 
     string? TransferredFromShift, IReadOnlyList<PostEventDto> History, string PublicId, string Permalink,
     string SchemaId, int SchemaVersion, PostDocument Document, IReadOnlyList<PostTranslation> Translations,
     IReadOnlyList<PostContentDto> Contents, IReadOnlyDictionary<string, string> Slugs, string? UrlPrefix, string? CanonicalPath,
-    IReadOnlyList<string> Categories, Guid? UnitId, string? UnitPath, PostActions Actions);
+    IReadOnlyList<string> Categories, Guid? UnitId, string? UnitPath, PostActions Actions, string? RunId);
 ````
 
 </details>
@@ -133,7 +137,7 @@ public sealed record PostDetail(int Id, string PostKind, string PressId, string 
 
 | Member | Kind | Access | Purpose |
 | --- | --- | --- | --- |
-| [`PostDetail(int, string, string, string, string, string, string, PostState, int, DateTimeOffset, DateTimeOffset, DateTimeOffset?, bool, string, DateTimeOffset?, string, string, string, DateTimeOffset?, string, DateTimeOffset?, string, string, string, string, IReadOnlyList<PostEventDto>, string, string, string, int, PostDocument, IReadOnlyList<PostTranslation>, IReadOnlyList<PostContentDto>, IReadOnlyDictionary<string, string>, string, string, IReadOnlyList<string>, Guid?, string, PostActions)`](#m-postdetail-int-string-string-string-string-string-string-poststate-int-datetimeoffset-datetimeoffset-datetimeoffset-bool-string-datetimeoffset-string-string-string-datetimeoffset-string-datetimeoffset-string-string-string-string-ireadonlylist-posteventdto-string-string-string-int-postdocument-ireadonlylist-posttranslation-ireadonlylist-postcontentdto-ireadonlydictionary-string-string-string-string-ireadonlylist-string-guid-string-postactions) | constructor | public | One Post with its whole history, as its owner, reviewer or Desk sees it. |
+| [`PostDetail(int, string, string, string, string, string, string, PostState, int, DateTimeOffset, DateTimeOffset, DateTimeOffset?, bool, string, DateTimeOffset?, string, string, string, DateTimeOffset?, string, DateTimeOffset?, string, string, string, string, IReadOnlyList<PostEventDto>, string, string, string, int, PostDocument, IReadOnlyList<PostTranslation>, IReadOnlyList<PostContentDto>, IReadOnlyDictionary<string, string>, string, string, IReadOnlyList<string>, Guid?, string, PostActions, string)`](#m-postdetail-int-string-string-string-string-string-string-poststate-int-datetimeoffset-datetimeoffset-datetimeoffset-bool-string-datetimeoffset-string-string-string-datetimeoffset-string-datetimeoffset-string-string-string-string-ireadonlylist-posteventdto-string-string-string-int-postdocument-ireadonlylist-posttranslation-ireadonlylist-postcontentdto-ireadonlydictionary-string-string-string-string-ireadonlylist-string-guid-string-postactions-string) | constructor | public | One Post with its whole history, as its owner, reviewer or Desk sees it. |
 | [`AcceptedAt`](#m-acceptedat) | property | public | _Not documented yet._ |
 | [`AcceptedBy`](#m-acceptedby) | property | public | _Not documented yet._ |
 | [`AcceptedShiftId`](#m-acceptedshiftid) | property | public | _Not documented yet._ |
@@ -159,6 +163,7 @@ public sealed record PostDetail(int Id, string PostKind, string PressId, string 
 | [`PublishedBy`](#m-publishedby) | property | public | _Not documented yet._ |
 | [`PublishedTitle`](#m-publishedtitle) | property | public | _Not documented yet._ |
 | [`ReviewerId`](#m-reviewerid) | property | public | _Not documented yet._ |
+| [`RunId`](#m-runid) | property | public | _Not documented yet._ |
 | [`ScheduledBy`](#m-scheduledby) | property | public | _Not documented yet._ |
 | [`ScheduledFor`](#m-scheduledfor) | property | public | _Not documented yet._ |
 | [`SchemaId`](#m-schemaid) | property | public | _Not documented yet._ |
@@ -177,11 +182,11 @@ public sealed record PostDetail(int Id, string PostKind, string PressId, string 
 
 ## Constructors
 
-<a id="m-postdetail-int-string-string-string-string-string-string-poststate-int-datetimeoffset-datetimeoffset-datetimeoffset-bool-string-datetimeoffset-string-string-string-datetimeoffset-string-datetimeoffset-string-string-string-string-ireadonlylist-posteventdto-string-string-string-int-postdocument-ireadonlylist-posttranslation-ireadonlylist-postcontentdto-ireadonlydictionary-string-string-string-string-ireadonlylist-string-guid-string-postactions"></a>
+<a id="m-postdetail-int-string-string-string-string-string-string-poststate-int-datetimeoffset-datetimeoffset-datetimeoffset-bool-string-datetimeoffset-string-string-string-datetimeoffset-string-datetimeoffset-string-string-string-string-ireadonlylist-posteventdto-string-string-string-int-postdocument-ireadonlylist-posttranslation-ireadonlylist-postcontentdto-ireadonlydictionary-string-string-string-string-ireadonlylist-string-guid-string-postactions-string"></a>
 
-### `PostDetail(int, string, string, string, string, string, string, PostState, int, DateTimeOffset, DateTimeOffset, DateTimeOffset?, bool, string, DateTimeOffset?, string, string, string, DateTimeOffset?, string, DateTimeOffset?, string, string, string, string, IReadOnlyList<PostEventDto>, string, string, string, int, PostDocument, IReadOnlyList<PostTranslation>, IReadOnlyList<PostContentDto>, IReadOnlyDictionary<string, string>, string, string, IReadOnlyList<string>, Guid?, string, PostActions)`
+### `PostDetail(int, string, string, string, string, string, string, PostState, int, DateTimeOffset, DateTimeOffset, DateTimeOffset?, bool, string, DateTimeOffset?, string, string, string, DateTimeOffset?, string, DateTimeOffset?, string, string, string, string, IReadOnlyList<PostEventDto>, string, string, string, int, PostDocument, IReadOnlyList<PostTranslation>, IReadOnlyList<PostContentDto>, IReadOnlyDictionary<string, string>, string, string, IReadOnlyList<string>, Guid?, string, PostActions, string)`
 
-**constructor** · `public PostDetail(int Id, string PostKind, string PressId, string CategoryId, string Title, string Body, string OwnerId, PostState State, int Version, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt, DateTimeOffset? SubmittedAt, bool OwnerMayEdit, string? AcceptedBy, DateTimeOffset? AcceptedAt, string? AcceptedShiftId, string? AssigneeId, string? ReviewerId, DateTimeOffset? ScheduledFor, string? ScheduledBy, DateTimeOffset? PublishedAt, string? PublishedBy, string? PublishedTitle, string? PublishedBody, string? TransferredFromShift, IReadOnlyList<PostEventDto> History, string PublicId, string Permalink, string SchemaId, int SchemaVersion, PostDocument Document, IReadOnlyList<PostTranslation> Translations, IReadOnlyList<PostContentDto> Contents, IReadOnlyDictionary<string, string> Slugs, string? UrlPrefix, string? CanonicalPath, IReadOnlyList<string> Categories, Guid? UnitId, string? UnitPath, PostActions Actions)`
+**constructor** · `public PostDetail(int Id, string PostKind, string PressId, string CategoryId, string Title, string Body, string OwnerId, PostState State, int Version, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt, DateTimeOffset? SubmittedAt, bool OwnerMayEdit, string? AcceptedBy, DateTimeOffset? AcceptedAt, string? AcceptedShiftId, string? AssigneeId, string? ReviewerId, DateTimeOffset? ScheduledFor, string? ScheduledBy, DateTimeOffset? PublishedAt, string? PublishedBy, string? PublishedTitle, string? PublishedBody, string? TransferredFromShift, IReadOnlyList<PostEventDto> History, string PublicId, string Permalink, string SchemaId, int SchemaVersion, PostDocument Document, IReadOnlyList<PostTranslation> Translations, IReadOnlyList<PostContentDto> Contents, IReadOnlyDictionary<string, string> Slugs, string? UrlPrefix, string? CanonicalPath, IReadOnlyList<string> Categories, Guid? UnitId, string? UnitPath, PostActions Actions, string? RunId)`
 
 **Purpose.** One Post with its whole history, as its owner, reviewer or Desk sees it. [`PostDetail.Document`](/classes/module-content/webapi-modules-content-usecases/posts/postdetail/#m-document) is the working document (root values and the contents' current revisions); [`PostDetail.Contents`](/classes/module-content/webapi-modules-content-usecases/posts/postdetail/#m-contents) the contents it uses, in reading order, with their stage and pins; [`PostDetail.Slugs`](/classes/module-content/webapi-modules-content-usecases/posts/postdetail/#m-slugs) its URL slug per culture.
 
@@ -191,10 +196,12 @@ public sealed record PostDetail(int Id, string PostKind, string PressId, string 
 
 [`PostDetail.CategoryId`](/classes/module-content/webapi-modules-content-usecases/posts/postdetail/#m-categoryid) is the primary category, the first of [`PostDetail.Categories`](/classes/module-content/webapi-modules-content-usecases/posts/postdetail/#m-categories) (all of the post's press). [`PostDetail.UnitId`](/classes/module-content/webapi-modules-content-usecases/posts/postdetail/#m-unitid)/[`PostDetail.UnitPath`](/classes/module-content/webapi-modules-content-usecases/posts/postdetail/#m-unitpath): the Organization unit the post belongs to, set by the workflow only (read-only for everyone else); null when it has none.
 
-**Uses:** [`PostActions`](/classes/module-content/webapi-modules-content-usecases/posts/postactions/), [`PostContentDto`](/classes/module-content/webapi-modules-content-usecases/contents/postcontentdto/), [`PostDocument`](/classes/module-content/webapi-modules-content-core/postaggregate/postdocument/), [`PostEventDto`](/classes/module-content/webapi-modules-content-usecases/posts/posteventdto/), [`PostState`](/classes/module-content/webapi-modules-content-core/postaggregate/poststate/), [`PostTranslation`](/classes/module-content/webapi-modules-content-core/postaggregate/posttranslation/), `System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>`, `System.DateTimeOffset`, `System.Guid`  
-**Used by:** [`PostDetails.ToDetail(Post, IReadOnlyDictionary<Guid, ContentItem>, string, PostActions)`](/classes/module-content/webapi-modules-content-usecases/posts/postdetails/#m-todetail-post-ireadonlydictionary-guid-contentitem-string-postactions)
+[`PostDetail.RunId`](/classes/module-content/webapi-modules-content-usecases/posts/postdetail/#m-runid): the workflow run the post is bound to, if any; while the run is live and the tenant's workflow commands are on, only that run moves its state, and [`PostDetail.Actions`](/classes/module-content/webapi-modules-content-usecases/posts/postdetail/#m-actions) says so.
 
-**Source:** [PostDetail.cs, lines 20–28](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L20-L28) · [class source](#source-code)
+**Uses:** [`PostActions`](/classes/module-content/webapi-modules-content-usecases/posts/postactions/), [`PostContentDto`](/classes/module-content/webapi-modules-content-usecases/contents/postcontentdto/), [`PostDocument`](/classes/module-content/webapi-modules-content-core/postaggregate/postdocument/), [`PostEventDto`](/classes/module-content/webapi-modules-content-usecases/posts/posteventdto/), [`PostState`](/classes/module-content/webapi-modules-content-core/postaggregate/poststate/), [`PostTranslation`](/classes/module-content/webapi-modules-content-core/postaggregate/posttranslation/), `System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>`, `System.DateTimeOffset`, `System.Guid`  
+**Used by:** [`PostDetails.ToDetail(Post, IReadOnlyDictionary<Guid, ContentItem>, IReadOnlyDictionary<Guid, ContentLockDto>, string, PostActions)`](/classes/module-content/webapi-modules-content-usecases/posts/postdetails/#m-todetail-post-ireadonlydictionary-guid-contentitem-ireadonlydictionary-guid-contentlockdto-string-postactions)
+
+**Source:** [PostDetail.cs, lines 22–30](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L22-L30) · [class source](#source-code)
 
 ## Properties
 
@@ -209,7 +216,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `System.DateTimeOffset`  
 **Used by:** _no references in the documented code_
 
-**Source:** [PostDetail.cs, line 22](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L22) · [class source](#source-code)
+**Source:** [PostDetail.cs, line 24](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L24) · [class source](#source-code)
 
 <a id="m-acceptedby"></a>
 
@@ -222,7 +229,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [PostDetail.cs, line 21](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L21) · [class source](#source-code)
+**Source:** [PostDetail.cs, line 23](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L23) · [class source](#source-code)
 
 <a id="m-acceptedshiftid"></a>
 
@@ -235,7 +242,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`PostActionsAndShifts.ShiftAfterAssigningAsync(Post, params AccessGrant[])`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postactionsandshifts/#m-shiftafterassigningasync-post-params-accessgrant)
 
-**Source:** [PostDetail.cs, line 22](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L22) · [class source](#source-code)
+**Source:** [PostDetail.cs, line 24](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L24) · [class source](#source-code)
 
 <a id="m-actions"></a>
 
@@ -246,9 +253,9 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`PostActions`](/classes/module-content/webapi-modules-content-usecases/posts/postactions/)  
-**Used by:** [`PostActionsAndShifts.ActionsAsync(Post, string, bool, params string[])`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postactionsandshifts/#m-actionsasync-post-string-bool-params-string), [`PostActionsAndShifts.TheOwnerEditsADraftAndASubmissionOnlyWithinTheWindow()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postactionsandshifts/#m-theownereditsadraftandasubmissiononlywithinthewindow), [`PostActionsAndShifts.TheReviewerOnTheDeskNeedsTheEditorRightToPublishButNotToUnschedule()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postactionsandshifts/#m-therevieweronthedeskneedstheeditorrighttopublishbutnottounschedule), [`PostLiveVersion.UnpublishingNeedsThePublishRightOnThePost()`](/classes/module-content/webapi-modules-content-unittests/core-postaggregate/postliveversion/#m-unpublishingneedsthepublishrightonthepost), [`WorkflowOwnsAssignment.OnTheAssignedReviewerMayReturnTheWorkflowsPost()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/workflowownsassignment/#m-ontheassignedreviewermayreturntheworkflowspost)
+**Used by:** [`PostActionsAndShifts.ActionsAsync(Post, string, bool, params string[])`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postactionsandshifts/#m-actionsasync-post-string-bool-params-string), [`PostActionsAndShifts.TheOwnerEditsADraftAndASubmissionOnlyWithinTheWindow()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postactionsandshifts/#m-theownereditsadraftandasubmissiononlywithinthewindow), [`PostActionsAndShifts.TheReviewerOnTheDeskNeedsTheEditorRightToPublishButNotToUnschedule()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postactionsandshifts/#m-therevieweronthedeskneedstheeditorrighttopublishbutnottounschedule), [`PostLiveVersion.UnpublishingNeedsThePublishRightOnThePost()`](/classes/module-content/webapi-modules-content-unittests/core-postaggregate/postliveversion/#m-unpublishingneedsthepublishrightonthepost), [`RunOverPosts.AfterARunIsOverAPostGivesNobodyMoreThanOneWithoutARun(string)`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/runoverposts/#m-afterarunisoverapostgivesnobodymorethanonewithoutarun-string), [`RunOwnedPosts.ThePageOffersNoManualStepOfARunsPost()`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/runownedposts/#m-thepageoffersnomanualstepofarunspost), [`WorkflowOwnsAssignment.OnTheAssignedReviewerMayReturnTheWorkflowsPost()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/workflowownsassignment/#m-ontheassignedreviewermayreturntheworkflowspost)
 
-**Source:** [PostDetail.cs, line 28](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L28) · [class source](#source-code)
+**Source:** [PostDetail.cs, line 30](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L30) · [class source](#source-code)
 
 <a id="m-assigneeid"></a>
 
@@ -261,7 +268,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [PostDetail.cs, line 23](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L23) · [class source](#source-code)
+**Source:** [PostDetail.cs, line 25](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L25) · [class source](#source-code)
 
 <a id="m-body"></a>
 
@@ -274,7 +281,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`PostRootHandlers.ABodyHeldOnlyByTheOldRootMovesToTheBody()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postroothandlers/#m-abodyheldonlybytheoldrootmovestothebody), [`PostRootHandlers.ANewPostGetsARootOfItsKindWithTheTitleAsItsHeadline()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postroothandlers/#m-anewpostgetsarootofitskindwiththetitleasitsheadline), [`PostRootHandlers.ATranslatedBodyOfTheSameTextStaysWithThePlainBody()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postroothandlers/#m-atranslatedbodyofthesametextstayswiththeplainbody), [`PostRootHandlers.SettingTheValuesGivesALegacyPostItsKindsRootAndLosesNothing()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postroothandlers/#m-settingthevaluesgivesalegacypostitskindsrootandlosesnothing)
 
-**Source:** [PostDetail.cs, line 20](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L20) · [class source](#source-code)
+**Source:** [PostDetail.cs, line 22](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L22) · [class source](#source-code)
 
 <a id="m-canonicalpath"></a>
 
@@ -287,7 +294,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`PostKindHandlers.ALegacyKindWithoutAFieldCanBeEditedButNotPublishedOrScheduled()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postkindhandlers/#m-alegacykindwithoutafieldcanbeeditedbutnotpublishedorscheduled), [`PostKindHandlers.CreatingAcceptsAnOldEnumNameAndReturnsTheKeyAndItsPrefix()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postkindhandlers/#m-creatingacceptsanoldenumnameandreturnsthekeyanditsprefix), [`PostKindHandlers.PublishingKeepsTheKindsPrefixAndGivesTheCanonicalPath()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postkindhandlers/#m-publishingkeepsthekindsprefixandgivesthecanonicalpath), [`PostLiveVersion.UnpublishingNeedsThePublishRightOnThePost()`](/classes/module-content/webapi-modules-content-unittests/core-postaggregate/postliveversion/#m-unpublishingneedsthepublishrightonthepost)
 
-**Source:** [PostDetail.cs, line 27](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L27) · [class source](#source-code)
+**Source:** [PostDetail.cs, line 29](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L29) · [class source](#source-code)
 
 <a id="m-categories"></a>
 
@@ -300,7 +307,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`PostFilingHandlers.TheOwnerFilesADraftInMoreCategoriesOfItsPress()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postfilinghandlers/#m-theownerfilesadraftinmorecategoriesofitspress)
 
-**Source:** [PostDetail.cs, line 28](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L28) · [class source](#source-code)
+**Source:** [PostDetail.cs, line 30](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L30) · [class source](#source-code)
 
 <a id="m-categoryid"></a>
 
@@ -313,7 +320,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`PostFilingHandlers.TheOwnerFilesADraftInMoreCategoriesOfItsPress()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postfilinghandlers/#m-theownerfilesadraftinmorecategoriesofitspress)
 
-**Source:** [PostDetail.cs, line 20](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L20) · [class source](#source-code)
+**Source:** [PostDetail.cs, line 22](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L22) · [class source](#source-code)
 
 <a id="m-contents"></a>
 
@@ -326,7 +333,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`PostContentDto`](/classes/module-content/webapi-modules-content-usecases/contents/postcontentdto/)  
 **Used by:** [`SharedContentHandlers.TheDetailListsTheContentsWithTheirStage()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/sharedcontenthandlers/#m-thedetailliststhecontentswiththeirstage)
 
-**Source:** [PostDetail.cs, line 27](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L27) · [class source](#source-code)
+**Source:** [PostDetail.cs, line 29](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L29) · [class source](#source-code)
 
 <a id="m-createdat"></a>
 
@@ -339,7 +346,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `System.DateTimeOffset`  
 **Used by:** [`CreatePostHandlerHandle.CreatesADraftOwnedByTheCaller()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/createposthandlerhandle/#m-createsadraftownedbythecaller)
 
-**Source:** [PostDetail.cs, line 21](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L21) · [class source](#source-code)
+**Source:** [PostDetail.cs, line 23](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L23) · [class source](#source-code)
 
 <a id="m-document"></a>
 
@@ -352,7 +359,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`PostDocument`](/classes/module-content/webapi-modules-content-core/postaggregate/postdocument/)  
 **Used by:** [`PostRootHandlers.ADocumentThatWasGivenIsKept()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postroothandlers/#m-adocumentthatwasgiveniskept), [`PostRootHandlers.AKindWithoutAHeadlineGetsAnEmptyRoot()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postroothandlers/#m-akindwithoutaheadlinegetsanemptyroot), [`PostRootHandlers.ANewPostGetsARootOfItsKindWithTheTitleAsItsHeadline()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postroothandlers/#m-anewpostgetsarootofitskindwiththetitleasitsheadline), [`PostRootHandlers.SettingTheValuesGivesALegacyPostItsKindsRootAndLosesNothing()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postroothandlers/#m-settingthevaluesgivesalegacypostitskindsrootandlosesnothing), [`SharedContentHandlers.AWholeDocumentEditRevisesAddsAndDetaches()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/sharedcontenthandlers/#m-awholedocumenteditrevisesaddsanddetaches), [`SharedContentHandlers.TheDetailListsTheContentsWithTheirStage()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/sharedcontenthandlers/#m-thedetailliststhecontentswiththeirstage)
 
-**Source:** [PostDetail.cs, line 26](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L26) · [class source](#source-code)
+**Source:** [PostDetail.cs, line 28](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L28) · [class source](#source-code)
 
 <a id="m-history"></a>
 
@@ -365,7 +372,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`PostEventDto`](/classes/module-content/webapi-modules-content-usecases/posts/posteventdto/)  
 **Used by:** _no references in the documented code_
 
-**Source:** [PostDetail.cs, line 25](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L25) · [class source](#source-code)
+**Source:** [PostDetail.cs, line 27](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L27) · [class source](#source-code)
 
 <a id="m-id"></a>
 
@@ -378,7 +385,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`Create.HandleAsync(NewPost, string, ISender, CancellationToken)`](/classes/module-content/webapi-modules-content-web/posts/create/#m-handleasync-newpost-string-isender-cancellationtoken), [`CutoverHandlers.ARepeatedCreateWithTheSameKeyReturnsTheFirstPost()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/cutoverhandlers/#m-arepeatedcreatewiththesamekeyreturnsthefirstpost), [`CutoverHandlers.ARequestThatLosesTheRaceForTheKeyReturnsTheWinnersPost()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/cutoverhandlers/#m-arequestthatlosestheraceforthekeyreturnsthewinnerspost)
 
-**Source:** [PostDetail.cs, line 20](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L20) · [class source](#source-code)
+**Source:** [PostDetail.cs, line 22](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L22) · [class source](#source-code)
 
 <a id="m-ownerid"></a>
 
@@ -391,7 +398,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`CreatePostHandlerHandle.CreatesADraftOwnedByTheCaller()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/createposthandlerhandle/#m-createsadraftownedbythecaller)
 
-**Source:** [PostDetail.cs, line 20](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L20) · [class source](#source-code)
+**Source:** [PostDetail.cs, line 22](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L22) · [class source](#source-code)
 
 <a id="m-ownermayedit"></a>
 
@@ -404,7 +411,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`PostChangesChangeAsync.SubmitSavesAndReturnsTheNewVersion()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postchangeschangeasync/#m-submitsavesandreturnsthenewversion)
 
-**Source:** [PostDetail.cs, line 21](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L21) · [class source](#source-code)
+**Source:** [PostDetail.cs, line 23](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L23) · [class source](#source-code)
 
 <a id="m-permalink"></a>
 
@@ -417,7 +424,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [PostDetail.cs, line 25](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L25) · [class source](#source-code)
+**Source:** [PostDetail.cs, line 27](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L27) · [class source](#source-code)
 
 <a id="m-postkind"></a>
 
@@ -430,7 +437,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`PostKindHandlers.CreatingAcceptsAnOldEnumNameAndReturnsTheKeyAndItsPrefix()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postkindhandlers/#m-creatingacceptsanoldenumnameandreturnsthekeyanditsprefix)
 
-**Source:** [PostDetail.cs, line 20](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L20) · [class source](#source-code)
+**Source:** [PostDetail.cs, line 22](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L22) · [class source](#source-code)
 
 <a id="m-pressid"></a>
 
@@ -443,7 +450,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [PostDetail.cs, line 20](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L20) · [class source](#source-code)
+**Source:** [PostDetail.cs, line 22](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L22) · [class source](#source-code)
 
 <a id="m-publicid"></a>
 
@@ -456,7 +463,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [PostDetail.cs, line 25](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L25) · [class source](#source-code)
+**Source:** [PostDetail.cs, line 27](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L27) · [class source](#source-code)
 
 <a id="m-publishedat"></a>
 
@@ -469,7 +476,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `System.DateTimeOffset`  
 **Used by:** [`PostLiveVersion.UnpublishingNeedsThePublishRightOnThePost()`](/classes/module-content/webapi-modules-content-unittests/core-postaggregate/postliveversion/#m-unpublishingneedsthepublishrightonthepost)
 
-**Source:** [PostDetail.cs, line 24](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L24) · [class source](#source-code)
+**Source:** [PostDetail.cs, line 26](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L26) · [class source](#source-code)
 
 <a id="m-publishedbody"></a>
 
@@ -482,7 +489,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [PostDetail.cs, line 24](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L24) · [class source](#source-code)
+**Source:** [PostDetail.cs, line 26](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L26) · [class source](#source-code)
 
 <a id="m-publishedby"></a>
 
@@ -495,7 +502,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [PostDetail.cs, line 24](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L24) · [class source](#source-code)
+**Source:** [PostDetail.cs, line 26](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L26) · [class source](#source-code)
 
 <a id="m-publishedtitle"></a>
 
@@ -508,7 +515,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [PostDetail.cs, line 24](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L24) · [class source](#source-code)
+**Source:** [PostDetail.cs, line 26](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L26) · [class source](#source-code)
 
 <a id="m-reviewerid"></a>
 
@@ -521,7 +528,20 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [PostDetail.cs, line 23](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L23) · [class source](#source-code)
+**Source:** [PostDetail.cs, line 25](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L25) · [class source](#source-code)
+
+<a id="m-runid"></a>
+
+### `RunId`
+
+**property** · `public string? RunId { get; init; }`
+
+_Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
+
+**Uses:** _none_  
+**Used by:** [`RunOwnedPosts.ThePageOffersNoManualStepOfARunsPost()`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/runownedposts/#m-thepageoffersnomanualstepofarunspost)
+
+**Source:** [PostDetail.cs, line 30](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L30) · [class source](#source-code)
 
 <a id="m-scheduledby"></a>
 
@@ -534,7 +554,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [PostDetail.cs, line 23](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L23) · [class source](#source-code)
+**Source:** [PostDetail.cs, line 25](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L25) · [class source](#source-code)
 
 <a id="m-scheduledfor"></a>
 
@@ -547,7 +567,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `System.DateTimeOffset`  
 **Used by:** _no references in the documented code_
 
-**Source:** [PostDetail.cs, line 23](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L23) · [class source](#source-code)
+**Source:** [PostDetail.cs, line 25](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L25) · [class source](#source-code)
 
 <a id="m-schemaid"></a>
 
@@ -560,7 +580,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`PostRootHandlers.AKindWithoutAHeadlineGetsAnEmptyRoot()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postroothandlers/#m-akindwithoutaheadlinegetsanemptyroot), [`PostRootHandlers.ANewPostGetsARootOfItsKindWithTheTitleAsItsHeadline()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postroothandlers/#m-anewpostgetsarootofitskindwiththetitleasitsheadline), [`PostRootHandlers.SettingTheValuesGivesALegacyPostItsKindsRootAndLosesNothing()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postroothandlers/#m-settingthevaluesgivesalegacypostitskindsrootandlosesnothing)
 
-**Source:** [PostDetail.cs, line 26](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L26) · [class source](#source-code)
+**Source:** [PostDetail.cs, line 28](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L28) · [class source](#source-code)
 
 <a id="m-schemaversion"></a>
 
@@ -573,7 +593,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`PostRootHandlers.ANewPostGetsARootOfItsKindWithTheTitleAsItsHeadline()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postroothandlers/#m-anewpostgetsarootofitskindwiththetitleasitsheadline)
 
-**Source:** [PostDetail.cs, line 26](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L26) · [class source](#source-code)
+**Source:** [PostDetail.cs, line 28](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L28) · [class source](#source-code)
 
 <a id="m-slugs"></a>
 
@@ -586,7 +606,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>`  
 **Used by:** _no references in the documented code_
 
-**Source:** [PostDetail.cs, line 27](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L27) · [class source](#source-code)
+**Source:** [PostDetail.cs, line 29](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L29) · [class source](#source-code)
 
 <a id="m-state"></a>
 
@@ -599,7 +619,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`PostState`](/classes/module-content/webapi-modules-content-core/postaggregate/poststate/)  
 **Used by:** [`CreatePostHandlerHandle.CreatesADraftOwnedByTheCaller()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/createposthandlerhandle/#m-createsadraftownedbythecaller), [`PostChangesChangeAsync.SubmitSavesAndReturnsTheNewVersion()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postchangeschangeasync/#m-submitsavesandreturnsthenewversion), [`SharedContentHandlers.DesksPublishAcceptsWaitingContentsAndPinsThem()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/sharedcontenthandlers/#m-deskspublishacceptswaitingcontentsandpinsthem), [`WorkflowOwnsAssignment.OnTheAssignedReviewerMayReturnTheWorkflowsPost()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/workflowownsassignment/#m-ontheassignedreviewermayreturntheworkflowspost)
 
-**Source:** [PostDetail.cs, line 20](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L20) · [class source](#source-code)
+**Source:** [PostDetail.cs, line 22](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L22) · [class source](#source-code)
 
 <a id="m-submittedat"></a>
 
@@ -612,7 +632,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `System.DateTimeOffset`  
 **Used by:** _no references in the documented code_
 
-**Source:** [PostDetail.cs, line 21](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L21) · [class source](#source-code)
+**Source:** [PostDetail.cs, line 23](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L23) · [class source](#source-code)
 
 <a id="m-title"></a>
 
@@ -625,7 +645,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`PostRootHandlers.SettingTheValuesGivesALegacyPostItsKindsRootAndLosesNothing()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postroothandlers/#m-settingthevaluesgivesalegacypostitskindsrootandlosesnothing)
 
-**Source:** [PostDetail.cs, line 20](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L20) · [class source](#source-code)
+**Source:** [PostDetail.cs, line 22](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L22) · [class source](#source-code)
 
 <a id="m-transferredfromshift"></a>
 
@@ -638,7 +658,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [PostDetail.cs, line 25](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L25) · [class source](#source-code)
+**Source:** [PostDetail.cs, line 27](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L27) · [class source](#source-code)
 
 <a id="m-translations"></a>
 
@@ -651,7 +671,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`PostTranslation`](/classes/module-content/webapi-modules-content-core/postaggregate/posttranslation/)  
 **Used by:** [`PostRootHandlers.ATranslatedBodyOfTheSameTextStaysWithThePlainBody()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postroothandlers/#m-atranslatedbodyofthesametextstayswiththeplainbody), [`PostRootHandlers.SettingTheValuesGivesALegacyPostItsKindsRootAndLosesNothing()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postroothandlers/#m-settingthevaluesgivesalegacypostitskindsrootandlosesnothing)
 
-**Source:** [PostDetail.cs, line 26](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L26) · [class source](#source-code)
+**Source:** [PostDetail.cs, line 28](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L28) · [class source](#source-code)
 
 <a id="m-unitid"></a>
 
@@ -664,7 +684,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `System.Guid`  
 **Used by:** [`PostFilingHandlers.TheWorkflowPutsAPostInAUnitThatServesItsCategoryAndPublishesTheChange()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postfilinghandlers/#m-theworkflowputsapostinaunitthatservesitscategoryandpublishesthechange)
 
-**Source:** [PostDetail.cs, line 28](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L28) · [class source](#source-code)
+**Source:** [PostDetail.cs, line 30](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L30) · [class source](#source-code)
 
 <a id="m-unitpath"></a>
 
@@ -677,7 +697,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`PostFilingHandlers.TheWorkflowPutsAPostInAUnitThatServesItsCategoryAndPublishesTheChange()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postfilinghandlers/#m-theworkflowputsapostinaunitthatservesitscategoryandpublishesthechange)
 
-**Source:** [PostDetail.cs, line 28](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L28) · [class source](#source-code)
+**Source:** [PostDetail.cs, line 30](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L30) · [class source](#source-code)
 
 <a id="m-updatedat"></a>
 
@@ -690,7 +710,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `System.DateTimeOffset`  
 **Used by:** _no references in the documented code_
 
-**Source:** [PostDetail.cs, line 21](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L21) · [class source](#source-code)
+**Source:** [PostDetail.cs, line 23](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L23) · [class source](#source-code)
 
 <a id="m-urlprefix"></a>
 
@@ -703,7 +723,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`PostKindHandlers.ALegacyKindWithoutAFieldCanBeEditedButNotPublishedOrScheduled()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postkindhandlers/#m-alegacykindwithoutafieldcanbeeditedbutnotpublishedorscheduled), [`PostKindHandlers.CreatingAcceptsAnOldEnumNameAndReturnsTheKeyAndItsPrefix()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postkindhandlers/#m-creatingacceptsanoldenumnameandreturnsthekeyanditsprefix), [`PostKindHandlers.PublishingKeepsTheKindsPrefixAndGivesTheCanonicalPath()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postkindhandlers/#m-publishingkeepsthekindsprefixandgivesthecanonicalpath)
 
-**Source:** [PostDetail.cs, line 27](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L27) · [class source](#source-code)
+**Source:** [PostDetail.cs, line 29](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L29) · [class source](#source-code)
 
 <a id="m-version"></a>
 
@@ -716,5 +736,5 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`PostChangesChangeAsync.SubmitSavesAndReturnsTheNewVersion()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postchangeschangeasync/#m-submitsavesandreturnsthenewversion)
 
-**Source:** [PostDetail.cs, line 21](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L21) · [class source](#source-code)
+**Source:** [PostDetail.cs, line 23](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/PostDetail.cs#L23) · [class source](#source-code)
 

@@ -28,7 +28,8 @@ Why an answer was refused.
 
 ## Used by
 
-_Not referenced by any documented code unit._
+- [`DecisionResult`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/decisionresult/)
+- [`DecisionRuns`](/classes/module-elsa/webapi-modules-elsa-integrationtests/root/decisionruns/)
 
 ## Source code
 
@@ -79,7 +80,7 @@ public sealed record DecisionProblem(string Code)
 - `Code` — [`DecisionProblem.Closed`](/classes/platform/webapi-contracts/decisions/decisionproblem/#m-closed) or [`DecisionProblem.Invalid`](/classes/platform/webapi-contracts/decisions/decisionproblem/#m-invalid).
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`DecisionResult.Closed(DecisionTaskState)`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/decisionresult/#m-closed-decisiontaskstate), [`DecisionResult.Invalid(IReadOnlyList<DecisionFieldError>)`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/decisionresult/#m-invalid-ireadonlylist-decisionfielderror)
 
 **Source:** [DecisionTasks.cs, line 151](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Decisions/DecisionTasks.cs#L151) · [class source](#source-code)
 
@@ -107,7 +108,7 @@ public sealed record DecisionProblem(string Code)
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`DecisionFieldError`](/classes/platform/webapi-contracts/decisions/decisionfielderror/)  
-**Used by:** _no references in the documented code_
+**Used by:** [`DecisionResult.Invalid(IReadOnlyList<DecisionFieldError>)`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/decisionresult/#m-invalid-ireadonlylist-decisionfielderror), [`DecisionRuns.OnlyTheAskedUserAnswersAndTheRunGoesOnThroughTheirChoice()`](/classes/module-elsa/webapi-modules-elsa-integrationtests/root/decisionruns/#m-onlytheaskeduseranswersandtherungoesonthroughtheirchoice)
 
 **Source:** [DecisionTasks.cs, line 162](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Decisions/DecisionTasks.cs#L162) · [class source](#source-code)
 
@@ -120,7 +121,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** The task's state, for [`DecisionProblem.Closed`](/classes/platform/webapi-contracts/decisions/decisionproblem/#m-closed).
 
 **Uses:** [`DecisionTaskState`](/classes/platform/webapi-contracts/decisions/decisiontaskstate/)  
-**Used by:** _no references in the documented code_
+**Used by:** [`DecisionResult.Closed(DecisionTaskState)`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/decisionresult/#m-closed-decisiontaskstate), [`DecisionRuns.ACancelledRunTakesItsQuestionBack()`](/classes/module-elsa/webapi-modules-elsa-integrationtests/root/decisionruns/#m-acancelledruntakesitsquestionback), [`DecisionRuns.OnlyTheAskedUserAnswersAndTheRunGoesOnThroughTheirChoice()`](/classes/module-elsa/webapi-modules-elsa-integrationtests/root/decisionruns/#m-onlytheaskeduseranswersandtherungoesonthroughtheirchoice)
 
 **Source:** [DecisionTasks.cs, line 160](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Decisions/DecisionTasks.cs#L160) · [class source](#source-code)
 
@@ -135,7 +136,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** 409: the task was answered (the first answer wins) or cancelled.
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`DecisionResult.Closed(DecisionTaskState)`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/decisionresult/#m-closed-decisiontaskstate)
 
 **Source:** [DecisionTasks.cs, line 154](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Decisions/DecisionTasks.cs#L154) · [class source](#source-code)
 
@@ -148,7 +149,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** 400: the choice is not one of the task's, or a field does not fit the schema.
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`DecisionResult.Invalid(IReadOnlyList<DecisionFieldError>)`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/decisionresult/#m-invalid-ireadonlylist-decisionfielderror)
 
 **Source:** [DecisionTasks.cs, line 157](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Decisions/DecisionTasks.cs#L157) · [class source](#source-code)
 

@@ -10,15 +10,16 @@ description: "One content with its values, revisions and history."
 `record ContentDetail`
 
 **Implements:** `System.IEquatable<T>`  
-**Source:** [src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L23-L27)
+**Source:** [src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L25-L30)
 
 ## Purpose
 
-One content with its values, revisions and history. [`ContentDetail.Actions`](/classes/module-content/webapi-modules-content-usecases/contents/contentdetail/#m-actions): the pipeline actions the caller may take now; [`ContentDetail.CanEdit`](/classes/module-content/webapi-modules-content-usecases/contents/contentdetail/#m-canedit): whether the caller may change its values now; [`ContentDetail.CanAssign`](/classes/module-content/webapi-modules-content-usecases/contents/contentdetail/#m-canassign): whether they may give it to someone (`POST /contents/{id}/assign`). All three are hints: each step is checked again when it is taken, and may still be refused (values DynamicFields finds invalid, a change made meanwhile). [`ContentDetail.UnitId`](/classes/module-content/webapi-modules-content-usecases/contents/contentdetail/#m-unitid)/[`ContentDetail.UnitPath`](/classes/module-content/webapi-modules-content-usecases/contents/contentdetail/#m-unitpath): the Organization unit that works on it (set by the workflow), else [`ContentDetail.SectionId`](/classes/module-content/webapi-modules-content-usecases/contents/contentdetail/#m-sectionid) (a Shifts section, legacy).
+One content with its values, revisions and history. [`ContentDetail.Actions`](/classes/module-content/webapi-modules-content-usecases/contents/contentdetail/#m-actions): the pipeline actions the caller may take now; [`ContentDetail.CanEdit`](/classes/module-content/webapi-modules-content-usecases/contents/contentdetail/#m-canedit): whether the caller may change its values now; [`ContentDetail.CanAssign`](/classes/module-content/webapi-modules-content-usecases/contents/contentdetail/#m-canassign): whether they may give it to someone (`POST /contents/{id}/assign`). All three are hints: each step is checked again when it is taken, and may still be refused (values DynamicFields finds invalid, a change made meanwhile). [`ContentDetail.UnitId`](/classes/module-content/webapi-modules-content-usecases/contents/contentdetail/#m-unitid)/[`ContentDetail.UnitPath`](/classes/module-content/webapi-modules-content-usecases/contents/contentdetail/#m-unitpath): the Organization unit that works on it (set by the workflow), else [`ContentDetail.SectionId`](/classes/module-content/webapi-modules-content-usecases/contents/contentdetail/#m-sectionid) (a Shifts section, legacy). [`ContentDetail.Lock`](/classes/module-content/webapi-modules-content-usecases/contents/contentdetail/#m-lock): who works on it for a workflow run now; while it is someone else, nothing may be changed, which the three hints say. [`ContentDetail.DueAt`](/classes/module-content/webapi-modules-content-usecases/contents/contentdetail/#m-dueat): when the assignee's task is due.
 
 ## Uses
 
 - [`ContentHistoryDto`](/classes/module-content/webapi-modules-content-usecases/contents/contenthistorydto/)
+- [`ContentLockDto`](/classes/module-content/webapi-modules-content-usecases/contents/contentlockdto/)
 - [`ContentRevisionInfo`](/classes/module-content/webapi-modules-content-usecases/contents/contentrevisioninfo/)
 - [`PostNode`](/classes/module-content/webapi-modules-content-core/postaggregate/postnode/)
 - External: `System.DateTimeOffset`, `System.Guid`
@@ -50,14 +51,15 @@ One content with its values, revisions and history. [`ContentDetail.Actions`](/c
 ## Source code
 
 <details>
-<summary>Show the source code — <code>ContentDtos.cs</code>, lines 23–27 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L23-L27">GitHub</a></summary>
+<summary>Show the source code — <code>ContentDtos.cs</code>, lines 25–30 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L25-L30">GitHub</a></summary>
 
 ````csharp
 public sealed record ContentDetail(Guid Id, string NodeId, string FieldKey, int FieldVersion, string PostKind, PostNode Values,
     string PressId, string CategoryId, string? OriginPostId, string? SectionId, string? AssigneeId, string CreatedBy,
     DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt, string Stage, int Revision, int? AcceptedRevision, string? ReviewNote,
     DateTimeOffset? ArchivedAt, int Version, IReadOnlyList<ContentRevisionInfo> Revisions, IReadOnlyList<ContentHistoryDto> History,
-    IReadOnlyList<string> Actions, bool CanEdit, Guid? UnitId, string? UnitPath, bool CanAssign, string Title);
+    IReadOnlyList<string> Actions, bool CanEdit, Guid? UnitId, string? UnitPath, bool CanAssign, string Title, DateTimeOffset? DueAt,
+    ContentLockDto? Lock);
 ````
 
 </details>
@@ -66,7 +68,7 @@ public sealed record ContentDetail(Guid Id, string NodeId, string FieldKey, int 
 
 | Member | Kind | Access | Purpose |
 | --- | --- | --- | --- |
-| [`ContentDetail(Guid, string, string, int, string, PostNode, string, string, string, string, string, string, DateTimeOffset, DateTimeOffset, string, int, int?, string, DateTimeOffset?, int, IReadOnlyList<ContentRevisionInfo>, IReadOnlyList<ContentHistoryDto>, IReadOnlyList<string>, bool, Guid?, string, bool, string)`](#m-contentdetail-guid-string-string-int-string-postnode-string-string-string-string-string-string-datetimeoffset-datetimeoffset-string-int-int-string-datetimeoffset-int-ireadonlylist-contentrevisioninfo-ireadonlylist-contenthistorydto-ireadonlylist-string-bool-guid-string-bool-string) | constructor | public | One content with its values, revisions and history. |
+| [`ContentDetail(Guid, string, string, int, string, PostNode, string, string, string, string, string, string, DateTimeOffset, DateTimeOffset, string, int, int?, string, DateTimeOffset?, int, IReadOnlyList<ContentRevisionInfo>, IReadOnlyList<ContentHistoryDto>, IReadOnlyList<string>, bool, Guid?, string, bool, string, DateTimeOffset?, ContentLockDto)`](#m-contentdetail-guid-string-string-int-string-postnode-string-string-string-string-string-string-datetimeoffset-datetimeoffset-string-int-int-string-datetimeoffset-int-ireadonlylist-contentrevisioninfo-ireadonlylist-contenthistorydto-ireadonlylist-string-bool-guid-string-bool-string-datetimeoffset-contentlockdto) | constructor | public | One content with its values, revisions and history. |
 | [`AcceptedRevision`](#m-acceptedrevision) | property | public | _Not documented yet._ |
 | [`Actions`](#m-actions) | property | public | _Not documented yet._ |
 | [`ArchivedAt`](#m-archivedat) | property | public | _Not documented yet._ |
@@ -76,10 +78,12 @@ public sealed record ContentDetail(Guid Id, string NodeId, string FieldKey, int 
 | [`CategoryId`](#m-categoryid) | property | public | _Not documented yet._ |
 | [`CreatedAt`](#m-createdat) | property | public | _Not documented yet._ |
 | [`CreatedBy`](#m-createdby) | property | public | _Not documented yet._ |
+| [`DueAt`](#m-dueat) | property | public | _Not documented yet._ |
 | [`FieldKey`](#m-fieldkey) | property | public | _Not documented yet._ |
 | [`FieldVersion`](#m-fieldversion) | property | public | _Not documented yet._ |
 | [`History`](#m-history) | property | public | _Not documented yet._ |
 | [`Id`](#m-id) | property | public | _Not documented yet._ |
+| [`Lock`](#m-lock) | property | public | _Not documented yet._ |
 | [`NodeId`](#m-nodeid) | property | public | _Not documented yet._ |
 | [`OriginPostId`](#m-originpostid) | property | public | _Not documented yet._ |
 | [`PostKind`](#m-postkind) | property | public | _Not documented yet._ |
@@ -98,18 +102,18 @@ public sealed record ContentDetail(Guid Id, string NodeId, string FieldKey, int 
 
 ## Constructors
 
-<a id="m-contentdetail-guid-string-string-int-string-postnode-string-string-string-string-string-string-datetimeoffset-datetimeoffset-string-int-int-string-datetimeoffset-int-ireadonlylist-contentrevisioninfo-ireadonlylist-contenthistorydto-ireadonlylist-string-bool-guid-string-bool-string"></a>
+<a id="m-contentdetail-guid-string-string-int-string-postnode-string-string-string-string-string-string-datetimeoffset-datetimeoffset-string-int-int-string-datetimeoffset-int-ireadonlylist-contentrevisioninfo-ireadonlylist-contenthistorydto-ireadonlylist-string-bool-guid-string-bool-string-datetimeoffset-contentlockdto"></a>
 
-### `ContentDetail(Guid, string, string, int, string, PostNode, string, string, string, string, string, string, DateTimeOffset, DateTimeOffset, string, int, int?, string, DateTimeOffset?, int, IReadOnlyList<ContentRevisionInfo>, IReadOnlyList<ContentHistoryDto>, IReadOnlyList<string>, bool, Guid?, string, bool, string)`
+### `ContentDetail(Guid, string, string, int, string, PostNode, string, string, string, string, string, string, DateTimeOffset, DateTimeOffset, string, int, int?, string, DateTimeOffset?, int, IReadOnlyList<ContentRevisionInfo>, IReadOnlyList<ContentHistoryDto>, IReadOnlyList<string>, bool, Guid?, string, bool, string, DateTimeOffset?, ContentLockDto)`
 
-**constructor** · `public ContentDetail(Guid Id, string NodeId, string FieldKey, int FieldVersion, string PostKind, PostNode Values, string PressId, string CategoryId, string? OriginPostId, string? SectionId, string? AssigneeId, string CreatedBy, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt, string Stage, int Revision, int? AcceptedRevision, string? ReviewNote, DateTimeOffset? ArchivedAt, int Version, IReadOnlyList<ContentRevisionInfo> Revisions, IReadOnlyList<ContentHistoryDto> History, IReadOnlyList<string> Actions, bool CanEdit, Guid? UnitId, string? UnitPath, bool CanAssign, string Title)`
+**constructor** · `public ContentDetail(Guid Id, string NodeId, string FieldKey, int FieldVersion, string PostKind, PostNode Values, string PressId, string CategoryId, string? OriginPostId, string? SectionId, string? AssigneeId, string CreatedBy, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt, string Stage, int Revision, int? AcceptedRevision, string? ReviewNote, DateTimeOffset? ArchivedAt, int Version, IReadOnlyList<ContentRevisionInfo> Revisions, IReadOnlyList<ContentHistoryDto> History, IReadOnlyList<string> Actions, bool CanEdit, Guid? UnitId, string? UnitPath, bool CanAssign, string Title, DateTimeOffset? DueAt, ContentLockDto? Lock)`
 
-**Purpose.** One content with its values, revisions and history. [`ContentDetail.Actions`](/classes/module-content/webapi-modules-content-usecases/contents/contentdetail/#m-actions): the pipeline actions the caller may take now; [`ContentDetail.CanEdit`](/classes/module-content/webapi-modules-content-usecases/contents/contentdetail/#m-canedit): whether the caller may change its values now; [`ContentDetail.CanAssign`](/classes/module-content/webapi-modules-content-usecases/contents/contentdetail/#m-canassign): whether they may give it to someone (`POST /contents/{id}/assign`). All three are hints: each step is checked again when it is taken, and may still be refused (values DynamicFields finds invalid, a change made meanwhile). [`ContentDetail.UnitId`](/classes/module-content/webapi-modules-content-usecases/contents/contentdetail/#m-unitid)/[`ContentDetail.UnitPath`](/classes/module-content/webapi-modules-content-usecases/contents/contentdetail/#m-unitpath): the Organization unit that works on it (set by the workflow), else [`ContentDetail.SectionId`](/classes/module-content/webapi-modules-content-usecases/contents/contentdetail/#m-sectionid) (a Shifts section, legacy).
+**Purpose.** One content with its values, revisions and history. [`ContentDetail.Actions`](/classes/module-content/webapi-modules-content-usecases/contents/contentdetail/#m-actions): the pipeline actions the caller may take now; [`ContentDetail.CanEdit`](/classes/module-content/webapi-modules-content-usecases/contents/contentdetail/#m-canedit): whether the caller may change its values now; [`ContentDetail.CanAssign`](/classes/module-content/webapi-modules-content-usecases/contents/contentdetail/#m-canassign): whether they may give it to someone (`POST /contents/{id}/assign`). All three are hints: each step is checked again when it is taken, and may still be refused (values DynamicFields finds invalid, a change made meanwhile). [`ContentDetail.UnitId`](/classes/module-content/webapi-modules-content-usecases/contents/contentdetail/#m-unitid)/[`ContentDetail.UnitPath`](/classes/module-content/webapi-modules-content-usecases/contents/contentdetail/#m-unitpath): the Organization unit that works on it (set by the workflow), else [`ContentDetail.SectionId`](/classes/module-content/webapi-modules-content-usecases/contents/contentdetail/#m-sectionid) (a Shifts section, legacy). [`ContentDetail.Lock`](/classes/module-content/webapi-modules-content-usecases/contents/contentdetail/#m-lock): who works on it for a workflow run now; while it is someone else, nothing may be changed, which the three hints say. [`ContentDetail.DueAt`](/classes/module-content/webapi-modules-content-usecases/contents/contentdetail/#m-dueat): when the assignee's task is due.
 
-**Uses:** [`ContentHistoryDto`](/classes/module-content/webapi-modules-content-usecases/contents/contenthistorydto/), [`ContentRevisionInfo`](/classes/module-content/webapi-modules-content-usecases/contents/contentrevisioninfo/), [`PostNode`](/classes/module-content/webapi-modules-content-core/postaggregate/postnode/), `System.DateTimeOffset`, `System.Guid`  
+**Uses:** [`ContentHistoryDto`](/classes/module-content/webapi-modules-content-usecases/contents/contenthistorydto/), [`ContentLockDto`](/classes/module-content/webapi-modules-content-usecases/contents/contentlockdto/), [`ContentRevisionInfo`](/classes/module-content/webapi-modules-content-usecases/contents/contentrevisioninfo/), [`PostNode`](/classes/module-content/webapi-modules-content-core/postaggregate/postnode/), `System.DateTimeOffset`, `System.Guid`  
 **Used by:** [`ContentDetails.GetAsync(Guid, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/contentdetails/#m-getasync-guid-cancellationtoken)
 
-**Source:** [ContentDtos.cs, lines 23–27](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L23-L27) · [class source](#source-code)
+**Source:** [ContentDtos.cs, lines 25–30](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L25-L30) · [class source](#source-code)
 
 ## Properties
 
@@ -124,7 +128,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentDtos.cs, line 25](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L25) · [class source](#source-code)
+**Source:** [ContentDtos.cs, line 27](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L27) · [class source](#source-code)
 
 <a id="m-actions"></a>
 
@@ -137,7 +141,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`ContentActions.AnArchivedContentOffersNothing()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/contentactions/#m-anarchivedcontentoffersnothing), [`ContentActions.TheDeskReviewsAcceptsAndReturnsASubmittedContent()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/contentactions/#m-thedeskreviewsacceptsandreturnsasubmittedcontent), [`ContentActions.TheWriterOfAnAssignedContentEditsAndSubmitsItAndNothingElse()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/contentactions/#m-thewriterofanassignedcontenteditsandsubmitsitandnothingelse), [`SharedContentHandlers.TheDetailListsTheActionsTheCallerMayTake()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/sharedcontenthandlers/#m-thedetailliststheactionsthecallermaytake)
 
-**Source:** [ContentDtos.cs, line 27](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L27) · [class source](#source-code)
+**Source:** [ContentDtos.cs, line 29](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L29) · [class source](#source-code)
 
 <a id="m-archivedat"></a>
 
@@ -150,7 +154,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `System.DateTimeOffset`  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentDtos.cs, line 26](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L26) · [class source](#source-code)
+**Source:** [ContentDtos.cs, line 28](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L28) · [class source](#source-code)
 
 <a id="m-assigneeid"></a>
 
@@ -163,7 +167,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentDtos.cs, line 24](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L24) · [class source](#source-code)
+**Source:** [ContentDtos.cs, line 26](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L26) · [class source](#source-code)
 
 <a id="m-canassign"></a>
 
@@ -176,7 +180,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`ContentActions.AnArchivedContentOffersNothing()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/contentactions/#m-anarchivedcontentoffersnothing), [`ContentActions.AssigningIsOfferedByTheRuleTheAssignmentChecks(bool, string, bool)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/contentactions/#m-assigningisofferedbytheruletheassignmentchecks-bool-string-bool), [`ContentActions.OnAWorkflowsContentOnlyTheWorkflowIsOfferedTheAssignment()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/contentactions/#m-onaworkflowscontentonlytheworkflowisofferedtheassignment), [`ContentActions.TheDeskReviewsAcceptsAndReturnsASubmittedContent()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/contentactions/#m-thedeskreviewsacceptsandreturnsasubmittedcontent), [`ContentActions.TheWriterOfAnAssignedContentEditsAndSubmitsItAndNothingElse()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/contentactions/#m-thewriterofanassignedcontenteditsandsubmitsitandnothingelse)
 
-**Source:** [ContentDtos.cs, line 27](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L27) · [class source](#source-code)
+**Source:** [ContentDtos.cs, line 29](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L29) · [class source](#source-code)
 
 <a id="m-canedit"></a>
 
@@ -189,7 +193,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`ContentActions.AnArchivedContentOffersNothing()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/contentactions/#m-anarchivedcontentoffersnothing), [`ContentActions.TheDeskReviewsAcceptsAndReturnsASubmittedContent()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/contentactions/#m-thedeskreviewsacceptsandreturnsasubmittedcontent), [`ContentActions.TheWriterOfAnAssignedContentEditsAndSubmitsItAndNothingElse()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/contentactions/#m-thewriterofanassignedcontenteditsandsubmitsitandnothingelse), [`SharedContentHandlers.TheDetailListsTheActionsTheCallerMayTake()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/sharedcontenthandlers/#m-thedetailliststheactionsthecallermaytake)
 
-**Source:** [ContentDtos.cs, line 27](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L27) · [class source](#source-code)
+**Source:** [ContentDtos.cs, line 29](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L29) · [class source](#source-code)
 
 <a id="m-categoryid"></a>
 
@@ -202,7 +206,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentDtos.cs, line 24](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L24) · [class source](#source-code)
+**Source:** [ContentDtos.cs, line 26](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L26) · [class source](#source-code)
 
 <a id="m-createdat"></a>
 
@@ -215,7 +219,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `System.DateTimeOffset`  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentDtos.cs, line 25](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L25) · [class source](#source-code)
+**Source:** [ContentDtos.cs, line 27](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L27) · [class source](#source-code)
 
 <a id="m-createdby"></a>
 
@@ -228,7 +232,20 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentDtos.cs, line 24](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L24) · [class source](#source-code)
+**Source:** [ContentDtos.cs, line 26](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L26) · [class source](#source-code)
+
+<a id="m-dueat"></a>
+
+### `DueAt`
+
+**property** · `public DateTimeOffset? DueAt { get; init; }`
+
+_Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
+
+**Uses:** `System.DateTimeOffset`  
+**Used by:** _no references in the documented code_
+
+**Source:** [ContentDtos.cs, line 29](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L29) · [class source](#source-code)
 
 <a id="m-fieldkey"></a>
 
@@ -241,7 +258,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentDtos.cs, line 23](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L23) · [class source](#source-code)
+**Source:** [ContentDtos.cs, line 25](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L25) · [class source](#source-code)
 
 <a id="m-fieldversion"></a>
 
@@ -254,7 +271,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentDtos.cs, line 23](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L23) · [class source](#source-code)
+**Source:** [ContentDtos.cs, line 25](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L25) · [class source](#source-code)
 
 <a id="m-history"></a>
 
@@ -267,7 +284,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentHistoryDto`](/classes/module-content/webapi-modules-content-usecases/contents/contenthistorydto/)  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentDtos.cs, line 26](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L26) · [class source](#source-code)
+**Source:** [ContentDtos.cs, line 28](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L28) · [class source](#source-code)
 
 <a id="m-id"></a>
 
@@ -280,7 +297,20 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `System.Guid`  
 **Used by:** [`Create.Map(IEndpointRouteBuilder)`](/classes/module-content/webapi-modules-content-web/contents/create/#m-map-iendpointroutebuilder)
 
-**Source:** [ContentDtos.cs, line 23](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L23) · [class source](#source-code)
+**Source:** [ContentDtos.cs, line 25](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L25) · [class source](#source-code)
+
+<a id="m-lock"></a>
+
+### `Lock`
+
+**property** · `public ContentLockDto? Lock { get; init; }`
+
+_Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
+
+**Uses:** [`ContentLockDto`](/classes/module-content/webapi-modules-content-usecases/contents/contentlockdto/)  
+**Used by:** _no references in the documented code_
+
+**Source:** [ContentDtos.cs, line 30](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L30) · [class source](#source-code)
 
 <a id="m-nodeid"></a>
 
@@ -293,7 +323,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentDtos.cs, line 23](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L23) · [class source](#source-code)
+**Source:** [ContentDtos.cs, line 25](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L25) · [class source](#source-code)
 
 <a id="m-originpostid"></a>
 
@@ -306,7 +336,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentDtos.cs, line 24](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L24) · [class source](#source-code)
+**Source:** [ContentDtos.cs, line 26](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L26) · [class source](#source-code)
 
 <a id="m-postkind"></a>
 
@@ -319,7 +349,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentDtos.cs, line 23](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L23) · [class source](#source-code)
+**Source:** [ContentDtos.cs, line 25](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L25) · [class source](#source-code)
 
 <a id="m-pressid"></a>
 
@@ -332,7 +362,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentDtos.cs, line 24](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L24) · [class source](#source-code)
+**Source:** [ContentDtos.cs, line 26](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L26) · [class source](#source-code)
 
 <a id="m-reviewnote"></a>
 
@@ -345,7 +375,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentDtos.cs, line 25](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L25) · [class source](#source-code)
+**Source:** [ContentDtos.cs, line 27](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L27) · [class source](#source-code)
 
 <a id="m-revision"></a>
 
@@ -358,7 +388,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentDtos.cs, line 25](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L25) · [class source](#source-code)
+**Source:** [ContentDtos.cs, line 27](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L27) · [class source](#source-code)
 
 <a id="m-revisions"></a>
 
@@ -371,7 +401,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentRevisionInfo`](/classes/module-content/webapi-modules-content-usecases/contents/contentrevisioninfo/)  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentDtos.cs, line 26](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L26) · [class source](#source-code)
+**Source:** [ContentDtos.cs, line 28](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L28) · [class source](#source-code)
 
 <a id="m-sectionid"></a>
 
@@ -384,7 +414,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentDtos.cs, line 24](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L24) · [class source](#source-code)
+**Source:** [ContentDtos.cs, line 26](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L26) · [class source](#source-code)
 
 <a id="m-stage"></a>
 
@@ -397,7 +427,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`SharedContentHandlers.OnlyWhomThePipelineNamesMayAct()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/sharedcontenthandlers/#m-onlywhomthepipelinenamesmayact), [`ValidationAndEvents.AWorkActionIsNotChecked()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-aworkactionisnotchecked)
 
-**Source:** [ContentDtos.cs, line 25](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L25) · [class source](#source-code)
+**Source:** [ContentDtos.cs, line 27](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L27) · [class source](#source-code)
 
 <a id="m-title"></a>
 
@@ -410,7 +440,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`ContentActions.TheWriterOfAnAssignedContentEditsAndSubmitsItAndNothingElse()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/contentactions/#m-thewriterofanassignedcontenteditsandsubmitsitandnothingelse)
 
-**Source:** [ContentDtos.cs, line 27](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L27) · [class source](#source-code)
+**Source:** [ContentDtos.cs, line 29](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L29) · [class source](#source-code)
 
 <a id="m-unitid"></a>
 
@@ -423,7 +453,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `System.Guid`  
 **Used by:** [`PostFilingHandlers.TheWorkflowGivesAContentToAUnitThatServesItsCategory()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postfilinghandlers/#m-theworkflowgivesacontenttoaunitthatservesitscategory)
 
-**Source:** [ContentDtos.cs, line 27](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L27) · [class source](#source-code)
+**Source:** [ContentDtos.cs, line 29](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L29) · [class source](#source-code)
 
 <a id="m-unitpath"></a>
 
@@ -436,7 +466,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentDtos.cs, line 27](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L27) · [class source](#source-code)
+**Source:** [ContentDtos.cs, line 29](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L29) · [class source](#source-code)
 
 <a id="m-updatedat"></a>
 
@@ -449,7 +479,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `System.DateTimeOffset`  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentDtos.cs, line 25](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L25) · [class source](#source-code)
+**Source:** [ContentDtos.cs, line 27](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L27) · [class source](#source-code)
 
 <a id="m-values"></a>
 
@@ -462,7 +492,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`PostNode`](/classes/module-content/webapi-modules-content-core/postaggregate/postnode/)  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentDtos.cs, line 23](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L23) · [class source](#source-code)
+**Source:** [ContentDtos.cs, line 25](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L25) · [class source](#source-code)
 
 <a id="m-version"></a>
 
@@ -475,5 +505,5 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentDtos.cs, line 26](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L26) · [class source](#source-code)
+**Source:** [ContentDtos.cs, line 28](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentDtos.cs#L28) · [class source](#source-code)
 

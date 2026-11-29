@@ -9,7 +9,7 @@ description: "What Desk's publish (or schedule) of a post does to its contents: 
 
 `class DeskPublishing`
 
-**Source:** [src/WebApi.Modules.Content.UseCases/Posts/DeskPublishing.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/DeskPublishing.cs#L12-L24)
+**Source:** [src/WebApi.Modules.Content.UseCases/Posts/DeskPublishing.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/DeskPublishing.cs#L12-L27)
 
 ## Purpose
 
@@ -33,25 +33,29 @@ What Desk's publish (or schedule) of a post does to its contents: those waiting 
 
 - [`PostFixture`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postfixture/)
 - [`PublishPostHandler`](/classes/module-content/webapi-modules-content-usecases/posts-publish/publishposthandler/)
+- [`RunWorkflowCommandHandler`](/classes/module-content/webapi-modules-content-usecases/workflow/runworkflowcommandhandler/)
 - [`SchedulePostHandler`](/classes/module-content/webapi-modules-content-usecases/posts-schedule/scheduleposthandler/)
 - [`ServiceConfigs`](/classes/module-content/webapi-modules-content-web/configurations/serviceconfigs/)
 
 ## Source code
 
 <details>
-<summary>Show the source code — <code>DeskPublishing.cs</code>, lines 12–24 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/DeskPublishing.cs#L12-L24">GitHub</a></summary>
+<summary>Show the source code — <code>DeskPublishing.cs</code>, lines 12–27 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/DeskPublishing.cs#L12-L27">GitHub</a></summary>
 
 ````csharp
 public sealed class DeskPublishing(PostContents contents, ContentPipelines pipelines, ContentAccess access)
 {
-    public async Task<PublishPlan> PlanAsync(Post post, CancellationToken ct)
+    /// <param name="actingAs">The person whose decision a workflow command carries out: the contents are accepted by them,
+    /// with their rights. Null: the caller.</param>
+    public async Task<PublishPlan> PlanAsync(Post post, CancellationToken ct, string? actingAs = null)
     {
+        var by = actingAs ?? access.Me;
         var items = await contents.LoadAsync(post, ct);
         var pipeline = await pipelines.CurrentAsync(ct);
         foreach (var content in items.Values.Where(c => !c.IsArchived))
             if (ContentPipelines.StageOf(pipeline, content).Kind == StageKind.Review && pipeline.AcceptFrom(content.Stage) is { } accept
-                && await access.MatchesAsync(content, accept.Who, ct))
-                content.Act(access.Me, accept, null, access.Now);
+                && await access.UserMatchesAsync(content, accept.Who, by, ct))
+                content.Act(by, accept, null, access.Now);
         return await contents.PlanAsync(post, items, ct);
     }
 }
@@ -64,7 +68,7 @@ public sealed class DeskPublishing(PostContents contents, ContentPipelines pipel
 | Member | Kind | Access | Purpose |
 | --- | --- | --- | --- |
 | [`DeskPublishing(PostContents, ContentPipelines, ContentAccess)`](#m-deskpublishing-postcontents-contentpipelines-contentaccess) | constructor | public | What Desk's publish (or schedule) of a post does to its contents: those waiting in a review stage are accepted by this Desk user (the pipeline's pinning action, when the user ma… |
-| [`PlanAsync(Post, CancellationToken)`](#m-planasync-post-cancellationtoken) | method | public | _Not documented yet._ |
+| [`PlanAsync(Post, CancellationToken, string)`](#m-planasync-post-cancellationtoken-string) | method | public | _Not documented yet._ |
 
 ## Constructors
 
@@ -83,16 +87,16 @@ public sealed class DeskPublishing(PostContents contents, ContentPipelines pipel
 
 ## Methods
 
-<a id="m-planasync-post-cancellationtoken"></a>
+<a id="m-planasync-post-cancellationtoken-string"></a>
 
-### `PlanAsync(Post, CancellationToken)`
+### `PlanAsync(Post, CancellationToken, string)`
 
-**method** · `public Task<PublishPlan> PlanAsync(Post post, CancellationToken ct)`
+**method** · `public Task<PublishPlan> PlanAsync(Post post, CancellationToken ct, string? actingAs = null)`
 
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
-**Uses:** [`ContentAccess.MatchesAsync(ContentItem, IReadOnlyList<string>, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/contentaccess/#m-matchesasync-contentitem-ireadonlylist-string-cancellationtoken), [`ContentAccess.Me`](/classes/module-content/webapi-modules-content-usecases/contents/contentaccess/#m-me), [`ContentAccess.Now`](/classes/module-content/webapi-modules-content-usecases/contents/contentaccess/#m-now), [`ContentItem.Act(string, PipelineAction, string, DateTimeOffset)`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-act-string-pipelineaction-string-datetimeoffset), [`ContentItem.IsArchived`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-isarchived), [`ContentItem.Stage`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-stage), [`ContentItem`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/), [`ContentPipelines.CurrentAsync(CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/contentpipelines/#m-currentasync-cancellationtoken), [`ContentPipelines.StageOf(PipelineDefinition, ContentItem)`](/classes/module-content/webapi-modules-content-usecases/contents/contentpipelines/#m-stageof-pipelinedefinition-contentitem), [`ContentPipelines`](/classes/module-content/webapi-modules-content-usecases/contents/contentpipelines/), [`PipelineAction.Who`](/classes/module-content/webapi-modules-content-core/pipelineaggregate/pipelineaction/#m-who), [`PipelineDefinition.AcceptFrom(string)`](/classes/module-content/webapi-modules-content-core/pipelineaggregate/pipelinedefinition/#m-acceptfrom-string), [`PipelineDefinition`](/classes/module-content/webapi-modules-content-core/pipelineaggregate/pipelinedefinition/), [`PipelineStage.Kind`](/classes/module-content/webapi-modules-content-core/pipelineaggregate/pipelinestage/#m-kind), [`PostContents.LoadAsync(Post, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/postcontents/#m-loadasync-post-cancellationtoken), [`PostContents.PlanAsync(Post, IReadOnlyDictionary<Guid, ContentItem>, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/postcontents/#m-planasync-post-ireadonlydictionary-guid-contentitem-cancellationtoken), [`Post`](/classes/module-content/webapi-modules-content-core/postaggregate/post/), [`PublishPlan`](/classes/module-content/webapi-modules-content-core/postaggregate/publishplan/), [`StageKind.Review`](/classes/module-content/webapi-modules-content-core/pipelineaggregate/stagekind/#m-review), [`StageKind`](/classes/module-content/webapi-modules-content-core/pipelineaggregate/stagekind/), `System.Collections.Generic.Dictionary<TKey, TValue>`, `System.Linq.Enumerable`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
-**Used by:** [`PublishPostHandler.Handle(PublishPostCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts-publish/publishposthandler/#m-handle-publishpostcommand-cancellationtoken), [`SchedulePostHandler.Handle(SchedulePostCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts-schedule/scheduleposthandler/#m-handle-schedulepostcommand-cancellationtoken)
+**Uses:** [`ContentAccess.Me`](/classes/module-content/webapi-modules-content-usecases/contents/contentaccess/#m-me), [`ContentAccess.Now`](/classes/module-content/webapi-modules-content-usecases/contents/contentaccess/#m-now), [`ContentAccess.UserMatchesAsync(ContentItem, IReadOnlyList<string>, string, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/contentaccess/#m-usermatchesasync-contentitem-ireadonlylist-string-string-cancellationtoken), [`ContentItem.Act(string, PipelineAction, string, DateTimeOffset)`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-act-string-pipelineaction-string-datetimeoffset), [`ContentItem.IsArchived`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-isarchived), [`ContentItem.Stage`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-stage), [`ContentItem`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/), [`ContentPipelines.CurrentAsync(CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/contentpipelines/#m-currentasync-cancellationtoken), [`ContentPipelines.StageOf(PipelineDefinition, ContentItem)`](/classes/module-content/webapi-modules-content-usecases/contents/contentpipelines/#m-stageof-pipelinedefinition-contentitem), [`ContentPipelines`](/classes/module-content/webapi-modules-content-usecases/contents/contentpipelines/), [`PipelineAction.Who`](/classes/module-content/webapi-modules-content-core/pipelineaggregate/pipelineaction/#m-who), [`PipelineDefinition.AcceptFrom(string)`](/classes/module-content/webapi-modules-content-core/pipelineaggregate/pipelinedefinition/#m-acceptfrom-string), [`PipelineDefinition`](/classes/module-content/webapi-modules-content-core/pipelineaggregate/pipelinedefinition/), [`PipelineStage.Kind`](/classes/module-content/webapi-modules-content-core/pipelineaggregate/pipelinestage/#m-kind), [`PostContents.LoadAsync(Post, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/postcontents/#m-loadasync-post-cancellationtoken), [`PostContents.PlanAsync(Post, IReadOnlyDictionary<Guid, ContentItem>, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/postcontents/#m-planasync-post-ireadonlydictionary-guid-contentitem-cancellationtoken), [`Post`](/classes/module-content/webapi-modules-content-core/postaggregate/post/), [`PublishPlan`](/classes/module-content/webapi-modules-content-core/postaggregate/publishplan/), [`StageKind.Review`](/classes/module-content/webapi-modules-content-core/pipelineaggregate/stagekind/#m-review), [`StageKind`](/classes/module-content/webapi-modules-content-core/pipelineaggregate/stagekind/), `System.Collections.Generic.Dictionary<TKey, TValue>`, `System.Linq.Enumerable`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
+**Used by:** [`PublishPostHandler.Handle(PublishPostCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts-publish/publishposthandler/#m-handle-publishpostcommand-cancellationtoken), [`RunWorkflowCommandHandler.ApplyAsync(Post, WorkflowCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/workflow/runworkflowcommandhandler/#m-applyasync-post-workflowcommand-cancellationtoken), [`RunWorkflowCommandHandler.PublishAsync(Post, WorkflowCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/workflow/runworkflowcommandhandler/#m-publishasync-post-workflowcommand-cancellationtoken), [`SchedulePostHandler.Handle(SchedulePostCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts-schedule/scheduleposthandler/#m-handle-schedulepostcommand-cancellationtoken)
 
-**Source:** [DeskPublishing.cs, lines 14–23](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/DeskPublishing.cs#L14-L23) · [class source](#source-code)
+**Source:** [DeskPublishing.cs, lines 16–26](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/DeskPublishing.cs#L16-L26) · [class source](#source-code)
 

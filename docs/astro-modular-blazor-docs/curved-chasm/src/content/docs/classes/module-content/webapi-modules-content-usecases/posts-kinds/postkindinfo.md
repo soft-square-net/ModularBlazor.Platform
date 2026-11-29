@@ -41,6 +41,7 @@ _No other code units._
 - [`PostRootHandlers`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postroothandlers/)
 - [`PublishDuePostsHandler`](/classes/module-content/webapi-modules-content-usecases/posts-publishdue/publishduepostshandler/)
 - [`PublishPostHandler`](/classes/module-content/webapi-modules-content-usecases/posts-publish/publishposthandler/)
+- [`RunWorkflowCommandHandler`](/classes/module-content/webapi-modules-content-usecases/workflow/runworkflowcommandhandler/)
 - [`SchedulePostHandler`](/classes/module-content/webapi-modules-content-usecases/posts-schedule/scheduleposthandler/)
 
 ## Source code
@@ -134,7 +135,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`PostKindRules.UrlPrefixOrNullAsync(string, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts-kinds/postkindrules/#m-urlprefixornullasync-string-cancellationtoken), [`PublishDuePostsHandler.Handle(PublishDuePostsCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts-publishdue/publishduepostshandler/#m-handle-publishduepostscommand-cancellationtoken), [`PublishPostHandler.Handle(PublishPostCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts-publish/publishposthandler/#m-handle-publishpostcommand-cancellationtoken), [`SchedulePostHandler.Handle(SchedulePostCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts-schedule/scheduleposthandler/#m-handle-schedulepostcommand-cancellationtoken)
+**Used by:** [`PostKindRules.UrlPrefixOrNullAsync(string, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts-kinds/postkindrules/#m-urlprefixornullasync-string-cancellationtoken), [`PublishDuePostsHandler.Handle(PublishDuePostsCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts-publishdue/publishduepostshandler/#m-handle-publishduepostscommand-cancellationtoken), [`PublishPostHandler.Handle(PublishPostCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts-publish/publishposthandler/#m-handle-publishpostcommand-cancellationtoken), [`RunWorkflowCommandHandler.ApplyAsync(Post, WorkflowCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/workflow/runworkflowcommandhandler/#m-applyasync-post-workflowcommand-cancellationtoken), [`RunWorkflowCommandHandler.PublishAsync(Post, WorkflowCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/workflow/runworkflowcommandhandler/#m-publishasync-post-workflowcommand-cancellationtoken), [`SchedulePostHandler.Handle(SchedulePostCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts-schedule/scheduleposthandler/#m-handle-schedulepostcommand-cancellationtoken)
 
 **Source:** [PostKindCatalog.cs, line 8](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Kinds/PostKindCatalog.cs#L8) · [class source](#source-code)
 

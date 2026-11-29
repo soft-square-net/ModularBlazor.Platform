@@ -24,6 +24,8 @@ Data of [`OrgEvents.MembershipChanged`](/classes/module-organization/organizatio
 
 - [`CentralFlows`](/classes/module-organization/webapi-modules-organization-integrationtests/root/centralflows/)
 - [`FeedEvents`](/classes/module-organization/webapi-modules-organization-usecases/root/feedevents/)
+- [`OrgEventsHandler`](/classes/module-shifts/webapi-modules-shifts-usecases/units/orgeventshandler/)
+- [`OrgUnits`](/classes/module-shifts/webapi-modules-shifts-unittests/usecases-units/orgunits/)
 - [`ReplicaSync`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/replicasync/)
 
 ## Source code
@@ -70,7 +72,7 @@ public sealed record MembershipChanged(
 **Purpose.** Data of [`OrgEvents.MembershipChanged`](/classes/module-organization/organization-contracts/root/orgevents/#m-membershipchanged): the membership as it is now ([`MembershipChanged.Removed`](/classes/module-organization/organization-contracts/root/membershipchanged/#m-removed): it no longer exists). [`MembershipChanged.Permissions`](/classes/module-organization/organization-contracts/root/membershipchanged/#m-permissions) are its position's, which the connector turns into standing grants on `unit:{UnitId}`.
 
 **Uses:** `System.DateTimeOffset`, `System.Guid`  
-**Used by:** [`FeedEvents.MembershipChanged(OrgFeed, Membership, Person, OrgUnit, PositionDefinition, bool)`](/classes/module-organization/webapi-modules-organization-usecases/root/feedevents/#m-membershipchanged-orgfeed-membership-person-orgunit-positiondefinition-bool)
+**Used by:** [`FeedEvents.MembershipChanged(OrgFeed, Membership, Person, OrgUnit, PositionDefinition, bool)`](/classes/module-organization/webapi-modules-organization-usecases/root/feedevents/#m-membershipchanged-orgfeed-membership-person-orgunit-positiondefinition-bool), [`OrgUnits.MembershipOn(Guid, string)`](/classes/module-shifts/webapi-modules-shifts-unittests/usecases-units/orgunits/#m-membershipon-guid-string)
 
 **Source:** [OrgEvents.cs, lines 64–66](https://github.com/soft-square-net/ModularBlazor.Module.Organization/blob/main/src/Organization.Contracts/OrgEvents.cs#L64-L66) · [class source](#source-code)
 
@@ -241,7 +243,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** `System.Guid`  
-**Used by:** [`ReplicaSync.ApplyMembership(ReplicaSet, FeedEntryDto, MembershipChanged, Changes, bool)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/replicasync/#m-applymembership-replicaset-feedentrydto-membershipchanged-changes-bool)
+**Used by:** [`OrgEventsHandler.HandleAsync(IntegrationEnvelope, CancellationToken)`](/classes/module-shifts/webapi-modules-shifts-usecases/units/orgeventshandler/#m-handleasync-integrationenvelope-cancellationtoken), [`ReplicaSync.ApplyMembership(ReplicaSet, FeedEntryDto, MembershipChanged, Changes, bool)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/replicasync/#m-applymembership-replicaset-feedentrydto-membershipchanged-changes-bool)
 
 **Source:** [OrgEvents.cs, line 65](https://github.com/soft-square-net/ModularBlazor.Module.Organization/blob/main/src/Organization.Contracts/OrgEvents.cs#L65) · [class source](#source-code)
 

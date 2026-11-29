@@ -23,6 +23,7 @@ An integration event this module has handled (table `integration_inbox` in the m
 
 - [`IntegrationInbox<TContext>`](/classes/platform/webapi-data/messaging/integrationinbox-tcontext/)
 - [`IntegrationTables`](/classes/platform/webapi-data/messaging/integrationtables/)
+- [`MigrationHarness`](/classes/module-newsroom/webapi-modules-newsroom-migrationtests/root/migrationharness/)
 - [`OutboxInboxTests`](/classes/platform/webapi-tests/messaging/outboxinboxtests/)
 - [`OutboxSweeper<TContext>`](/classes/platform/webapi-data/messaging/outboxsweeper-tcontext/)
 

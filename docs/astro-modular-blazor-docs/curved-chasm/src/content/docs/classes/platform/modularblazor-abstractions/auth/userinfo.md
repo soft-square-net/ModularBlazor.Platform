@@ -27,6 +27,7 @@ What modules and layouts may know about the signed-in user (read from the access
 - [`BrandingService`](/classes/platform/modularblazor-blzwebclient/services/brandingservice/)
 - [`ClientModules`](/classes/platform/modularblazor-blzwebclient/pages/clientmodules/)
 - [`CurrentUserService`](/classes/platform/modularblazor-blzwebclient/auth/currentuserservice/)
+- [`Dashboard`](/classes/samples/module-dashboard/root/dashboard/)
 - [`Home`](/classes/platform/modularblazor-blzwebclient/pages/home/)
 - [`HostModules`](/classes/platform/modularblazor-blzwebclient/pages/hostmodules/)
 - [`ICurrentUserService`](/classes/platform/modularblazor-abstractions/auth/icurrentuserservice/)
@@ -112,7 +113,7 @@ public sealed class UserInfo
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`AdminHome`](/classes/platform/module-admin/root/adminhome/), [`AdminLayout`](/classes/platform/layouts-admin/root/adminlayout/), [`Home`](/classes/platform/modularblazor-blzwebclient/pages/home/), [`Login`](/classes/platform/modularblazor-blzwebclient/pages/login/), [`PublicLayout`](/classes/platform/layouts-public/root/publiclayout/), [`UserInfo.FromClaimsPrincipal(ClaimsPrincipal)`](/classes/platform/modularblazor-abstractions/auth/userinfo/#m-fromclaimsprincipal-claimsprincipal), [`UserInfo.ToClaimsPrincipal()`](/classes/platform/modularblazor-abstractions/auth/userinfo/#m-toclaimsprincipal), [`UserMenu`](/classes/platform/layouts-default/shell/usermenu/)
+**Used by:** [`AdminHome`](/classes/platform/module-admin/root/adminhome/), [`AdminLayout`](/classes/platform/layouts-admin/root/adminlayout/), [`Dashboard`](/classes/samples/module-dashboard/root/dashboard/), [`Home`](/classes/platform/modularblazor-blzwebclient/pages/home/), [`Login`](/classes/platform/modularblazor-blzwebclient/pages/login/), [`PublicLayout`](/classes/platform/layouts-public/root/publiclayout/), [`UserInfo.FromClaimsPrincipal(ClaimsPrincipal)`](/classes/platform/modularblazor-abstractions/auth/userinfo/#m-fromclaimsprincipal-claimsprincipal), [`UserInfo.ToClaimsPrincipal()`](/classes/platform/modularblazor-abstractions/auth/userinfo/#m-toclaimsprincipal), [`UserMenu`](/classes/platform/layouts-default/shell/usermenu/)
 
 **Source:** [UserInfo.cs, line 9](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Auth/UserInfo.cs#L9) · [class source](#source-code)
 

@@ -25,7 +25,9 @@ The studio lists the panels for its key ([`IStudioPanels`](/classes/platform/mod
 
 ## Used by
 
-_Not referenced by any documented code unit._
+- [`StudioPaneTests`](/classes/module-newsroom/module-newsroom-tests/root/studiopanetests/)
+- [`TextsAndStylesTests`](/classes/module-newsroom/module-newsroom-tests/root/textsandstylestests/)
+- [`TranslationTests`](/classes/module-contentdesigner/module-contentdesigner-tests/root/translationtests/)
 
 ## Source code
 
@@ -93,7 +95,7 @@ The studio lists the panels for its key ([`IStudioPanels`](/classes/platform/mod
 **Purpose.** Where a tool pane goes first: `DockPanelAreas.Left`, `Right` (the default) or `Bottom`.
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`StudioPaneTests.The_pane_is_declared_for_the_posts_of_the_content_designer()`](/classes/module-newsroom/module-newsroom-tests/root/studiopanetests/#m-the-pane-is-declared-for-the-posts-of-the-content-designer)
 
 **Source:** [ShellAttributes.cs, line 95](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Shell/ShellAttributes.cs#L95) · [class source](#source-code)
 
@@ -106,7 +108,7 @@ The studio lists the panels for its key ([`IStudioPanels`](/classes/platform/mod
 **Purpose.** True: it opens as a document tab in the centre, one per item (an editor, a preview), not as a tool pane.
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`StudioPaneTests.The_pane_is_declared_for_the_posts_of_the_content_designer()`](/classes/module-newsroom/module-newsroom-tests/root/studiopanetests/#m-the-pane-is-declared-for-the-posts-of-the-content-designer)
 
 **Source:** [ShellAttributes.cs, line 98](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Shell/ShellAttributes.cs#L98) · [class source](#source-code)
 
@@ -119,7 +121,7 @@ The studio lists the panels for its key ([`IStudioPanels`](/classes/platform/mod
 **Purpose.** Context keys ("{module}.{entity}", e.g. "content.post") it is for: the studio shows it only while its current item has one of them. None: always, in that studio.
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`StudioPaneTests.The_pane_is_declared_for_the_posts_of_the_content_designer()`](/classes/module-newsroom/module-newsroom-tests/root/studiopanetests/#m-the-pane-is-declared-for-the-posts-of-the-content-designer)
 
 **Source:** [ShellAttributes.cs, line 92](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Shell/ShellAttributes.cs#L92) · [class source](#source-code)
 
@@ -132,7 +134,7 @@ The studio lists the panels for its key ([`IStudioPanels`](/classes/platform/mod
 **Purpose.** The studio's key (lower case, e.g. "contentdesigner"); the studio module declares it as a constant.
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`StudioPaneTests.The_pane_is_declared_for_the_posts_of_the_content_designer()`](/classes/module-newsroom/module-newsroom-tests/root/studiopanetests/#m-the-pane-is-declared-for-the-posts-of-the-content-designer)
 
 **Source:** [ShellAttributes.cs, line 86](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Shell/ShellAttributes.cs#L86) · [class source](#source-code)
 

@@ -22,6 +22,8 @@ Options of one subscription. There are no scopes to send: the server authorizes 
 
 ## Used by
 
+- [`AssistantPanel`](/classes/module-ai/module-ai/panels/assistantpanel/)
+- [`HotReloadTests.FakeLive`](/classes/module-contentdesigner/module-contentdesigner-tests/root/hotreloadtests-fakelive/)
 - [`ILiveChannel`](/classes/platform/modularblazor-abstractions/live/ilivechannel/)
 - [`LiveBadgeTests.FakeChannel`](/classes/platform/modularblazor-client-tests/root/livebadgetests-fakechannel/)
 - [`LiveChannel.Subscription`](/classes/platform/modularblazor-blzwebclient/services-live/livechannel-subscription/)
@@ -29,6 +31,10 @@ Options of one subscription. There are no scopes to send: the server authorizes 
 - [`LiveChannel`](/classes/platform/modularblazor-blzwebclient/services-live/livechannel/)
 - [`LiveEndToEndTests`](/classes/platform/webapi-tests/live/liveendtoendtests/)
 - [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/)
+- [`NewsRoomPageBase`](/classes/module-newsroom/module-newsroom/root/newsroompagebase/)
+- [`ShiftLiveTopicsTests.Channel`](/classes/module-shifts/module-shifts-tests/root/shiftlivetopicstests-channel/)
+- [`ShiftLiveTopics`](/classes/module-shifts/module-shifts/model/shiftlivetopics/)
+- [`StudioHotReload`](/classes/module-contentdesigner/module-contentdesigner/studio/studiohotreload/)
 - [`Units`](/classes/module-organization/module-organization/pages/units/)
 
 ## Source code
@@ -67,7 +73,7 @@ public sealed class LiveSubscribeOptions
 **Purpose.** Called when this subscription must catch up (besides [`ILiveChannel.Resync`](/classes/platform/modularblazor-abstractions/live/ilivechannel/#m-resync)).
 
 **Uses:** [`LiveResync`](/classes/platform/modularblazor-abstractions/live/liveresync/), `System.Func<T, TResult>`, `System.Threading.Tasks.Task`  
-**Used by:** [`LiveChannel.RaiseResyncAsync(Subscription, LiveResyncReason, long?)`](/classes/platform/modularblazor-blzwebclient/services-live/livechannel/#m-raiseresyncasync-subscription-liveresyncreason-long), [`LiveChannelTests.Duplicates_are_dropped_and_a_gap_resyncs_from_the_last_sequence_seen()`](/classes/platform/modularblazor-client-tests/root/livechanneltests/#m-duplicates-are-dropped-and-a-gap-resyncs-from-the-last-sequence-seen), [`LiveEndToEndTests.A_page_receives_messages_across_replicas_and_catches_up_after_the_connection_drops()`](/classes/platform/webapi-tests/live/liveendtoendtests/#m-a-page-receives-messages-across-replicas-and-catches-up-after-the-connection-drops), [`MyWork.OnInitializedAsync()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-oninitializedasync), [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/), [`Units.SubscribeAsync(Guid)`](/classes/module-organization/module-organization/pages/units/#m-subscribeasync-guid), [`Units`](/classes/module-organization/module-organization/pages/units/)
+**Used by:** [`AssistantPanel.EnsureSubscribedAsync()`](/classes/module-ai/module-ai/panels/assistantpanel/#m-ensuresubscribedasync), [`AssistantPanel`](/classes/module-ai/module-ai/panels/assistantpanel/), [`HotReloadTests.FakeLive.RaiseAsync(LiveResyncReason)`](/classes/module-contentdesigner/module-contentdesigner-tests/root/hotreloadtests-fakelive/#m-raiseasync-liveresyncreason), [`LiveChannel.RaiseResyncAsync(Subscription, LiveResyncReason, long?)`](/classes/platform/modularblazor-blzwebclient/services-live/livechannel/#m-raiseresyncasync-subscription-liveresyncreason-long), [`LiveChannelTests.Duplicates_are_dropped_and_a_gap_resyncs_from_the_last_sequence_seen()`](/classes/platform/modularblazor-client-tests/root/livechanneltests/#m-duplicates-are-dropped-and-a-gap-resyncs-from-the-last-sequence-seen), [`LiveEndToEndTests.A_page_receives_messages_across_replicas_and_catches_up_after_the_connection_drops()`](/classes/platform/webapi-tests/live/liveendtoendtests/#m-a-page-receives-messages-across-replicas-and-catches-up-after-the-connection-drops), [`MyWork.OnInitializedAsync()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-oninitializedasync), [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/), [`NewsRoomPageBase.WatchBoardsAsync(IEnumerable<Guid>)`](/classes/module-newsroom/module-newsroom/root/newsroompagebase/#m-watchboardsasync-ienumerable-guid), [`ShiftLiveTopics.SetAsync(IEnumerable<string>)`](/classes/module-shifts/module-shifts/model/shiftlivetopics/#m-setasync-ienumerable-string), [`StudioHotReload.JoinAsync(CancellationToken)`](/classes/module-contentdesigner/module-contentdesigner/studio/studiohotreload/#m-joinasync-cancellationtoken), [`Units.SubscribeAsync(Guid)`](/classes/module-organization/module-organization/pages/units/#m-subscribeasync-guid), [`Units`](/classes/module-organization/module-organization/pages/units/)
 
 **Source:** [ILiveChannel.cs, line 60](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Live/ILiveChannel.cs#L60) · [class source](#source-code)
 
@@ -80,7 +86,7 @@ public sealed class LiveSubscribeOptions
 **Purpose.** Called when the server refused or dropped the topic (the user lost the right), with the reason.
 
 **Uses:** `System.Func<T, TResult>`, `System.Threading.Tasks.Task`  
-**Used by:** [`LiveChannel.ReportRevokedAsync(TopicState, string)`](/classes/platform/modularblazor-blzwebclient/services-live/livechannel/#m-reportrevokedasync-topicstate-string), [`LiveChannelTests.A_topic_refused_on_connect_or_revoked_later_is_reported_to_its_subscriptions()`](/classes/platform/modularblazor-client-tests/root/livechanneltests/#m-a-topic-refused-on-connect-or-revoked-later-is-reported-to-its-subscriptions), [`Units.SubscribeAsync(Guid)`](/classes/module-organization/module-organization/pages/units/#m-subscribeasync-guid), [`Units`](/classes/module-organization/module-organization/pages/units/)
+**Used by:** [`HotReloadTests.FakeLive.RevokeAsync(string)`](/classes/module-contentdesigner/module-contentdesigner-tests/root/hotreloadtests-fakelive/#m-revokeasync-string), [`LiveChannel.ReportRevokedAsync(TopicState, string)`](/classes/platform/modularblazor-blzwebclient/services-live/livechannel/#m-reportrevokedasync-topicstate-string), [`LiveChannelTests.A_topic_refused_on_connect_or_revoked_later_is_reported_to_its_subscriptions()`](/classes/platform/modularblazor-client-tests/root/livechanneltests/#m-a-topic-refused-on-connect-or-revoked-later-is-reported-to-its-subscriptions), [`ShiftLiveTopics.SetAsync(IEnumerable<string>)`](/classes/module-shifts/module-shifts/model/shiftlivetopics/#m-setasync-ienumerable-string), [`StudioHotReload.JoinAsync(CancellationToken)`](/classes/module-contentdesigner/module-contentdesigner/studio/studiohotreload/#m-joinasync-cancellationtoken), [`Units.SubscribeAsync(Guid)`](/classes/module-organization/module-organization/pages/units/#m-subscribeasync-guid), [`Units`](/classes/module-organization/module-organization/pages/units/)
 
 **Source:** [ILiveChannel.cs, line 63](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Live/ILiveChannel.cs#L63) · [class source](#source-code)
 

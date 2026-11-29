@@ -64,6 +64,7 @@ This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it 
 ## Used by
 
 - [`LoginModel`](/classes/platform/webapi-identity-server/pages-account/loginmodel/)
+- [`ReadersApp`](/classes/readers/readers-api-tests/root/readersapp/)
 - [`Replica`](/classes/platform/webapi-integrationtests/root/replica/)
 
 ## Source code

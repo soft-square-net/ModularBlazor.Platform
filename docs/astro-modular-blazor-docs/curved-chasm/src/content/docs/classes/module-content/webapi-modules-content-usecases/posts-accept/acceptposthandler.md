@@ -10,7 +10,7 @@ description: "sealed class AcceptPostHandler in soft.square.net.WebApi.Modules.C
 `class AcceptPostHandler`
 
 **Implements:** `Mediator.ICommandHandler<TCommand, TResponse>`  
-**Source:** [src/WebApi.Modules.Content.UseCases/Posts/Accept/AcceptPostHandler.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Accept/AcceptPostHandler.cs#L3-L13)
+**Source:** [src/WebApi.Modules.Content.UseCases/Posts/Accept/AcceptPostHandler.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Accept/AcceptPostHandler.cs#L3-L16)
 
 :::caution[Not documented yet]
 This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it serves) and `<note>` (important notes) to the source and regenerate.
@@ -24,6 +24,7 @@ This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it 
 - [`PostChanges`](/classes/module-content/webapi-modules-content-usecases/posts/postchanges/)
 - [`PostDetail`](/classes/module-content/webapi-modules-content-usecases/posts/postdetail/)
 - [`Post`](/classes/module-content/webapi-modules-content-core/postaggregate/post/)
+- [`WorkflowSwitch`](/classes/module-content/webapi-modules-content-usecases/workflow/workflowswitch/)
 - External: `Ardalis.Result.Result<T>`, `Ardalis.Result.Result`, `Mediator.ICommandHandler<TCommand, TResponse>`, `System.Threading.CancellationToken`, `System.Threading.Tasks.ValueTask<TResult>`
 
 ## Used by
@@ -33,16 +34,19 @@ This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it 
 ## Source code
 
 <details>
-<summary>Show the source code — <code>AcceptPostHandler.cs</code>, lines 3–13 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Accept/AcceptPostHandler.cs#L3-L13">GitHub</a></summary>
+<summary>Show the source code — <code>AcceptPostHandler.cs</code>, lines 3–16 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Accept/AcceptPostHandler.cs#L3-L16">GitHub</a></summary>
 
 ````csharp
-public sealed class AcceptPostHandler(PostChanges changes, PostAccess access, AssignmentRights rights) : ICommandHandler<AcceptPostCommand, Result<PostDetail>>
+public sealed class AcceptPostHandler(PostChanges changes, PostAccess access, AssignmentRights rights, WorkflowSwitch workflow)
+    : ICommandHandler<AcceptPostCommand, Result<PostDetail>>
 {
     public async ValueTask<Result<PostDetail>> Handle(AcceptPostCommand command, CancellationToken ct) =>
         await changes.ChangeAsync(command.Id, command.Version, async post =>
         {
             var manager = await rights.RequireAcceptAsync(post, ct);
             if (!manager.IsSuccess) return manager;
+            var manual = await workflow.RequireManualAsync(post, "accept", ct);
+            if (!manual.IsSuccess) return manual;
             post.Accept(access.Me, command.ShiftId, access.Now);
             return Result.Success();
         }, ct);
@@ -55,20 +59,20 @@ public sealed class AcceptPostHandler(PostChanges changes, PostAccess access, As
 
 | Member | Kind | Access | Purpose |
 | --- | --- | --- | --- |
-| [`AcceptPostHandler(PostChanges, PostAccess, AssignmentRights)`](#m-acceptposthandler-postchanges-postaccess-assignmentrights) | constructor | public | _Not documented yet._ |
+| [`AcceptPostHandler(PostChanges, PostAccess, AssignmentRights, WorkflowSwitch)`](#m-acceptposthandler-postchanges-postaccess-assignmentrights-workflowswitch) | constructor | public | _Not documented yet._ |
 | [`Handle(AcceptPostCommand, CancellationToken)`](#m-handle-acceptpostcommand-cancellationtoken) | method | public | _Not documented yet._ |
 
 ## Constructors
 
-<a id="m-acceptposthandler-postchanges-postaccess-assignmentrights"></a>
+<a id="m-acceptposthandler-postchanges-postaccess-assignmentrights-workflowswitch"></a>
 
-### `AcceptPostHandler(PostChanges, PostAccess, AssignmentRights)`
+### `AcceptPostHandler(PostChanges, PostAccess, AssignmentRights, WorkflowSwitch)`
 
-**constructor** · `public AcceptPostHandler(PostChanges changes, PostAccess access, AssignmentRights rights)`
+**constructor** · `public AcceptPostHandler(PostChanges changes, PostAccess access, AssignmentRights rights, WorkflowSwitch workflow)`
 
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
-**Uses:** [`AssignmentRights`](/classes/module-content/webapi-modules-content-usecases/posts/assignmentrights/), [`PostAccess`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/), [`PostChanges`](/classes/module-content/webapi-modules-content-usecases/posts/postchanges/)  
+**Uses:** [`AssignmentRights`](/classes/module-content/webapi-modules-content-usecases/posts/assignmentrights/), [`PostAccess`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/), [`PostChanges`](/classes/module-content/webapi-modules-content-usecases/posts/postchanges/), [`WorkflowSwitch`](/classes/module-content/webapi-modules-content-usecases/workflow/workflowswitch/)  
 **Used by:** [`WorkflowOwnsAssignment.TakeAsync(Step, bool, bool, bool)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/workflowownsassignment/#m-takeasync-step-bool-bool-bool)
 
 **Source:** [AcceptPostHandler.cs, line 3](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Accept/AcceptPostHandler.cs#L3) · [class source](#source-code)
@@ -83,8 +87,8 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
-**Uses:** [`AcceptPostCommand.Id`](/classes/module-content/webapi-modules-content-usecases/posts-accept/acceptpostcommand/#m-id), [`AcceptPostCommand.ShiftId`](/classes/module-content/webapi-modules-content-usecases/posts-accept/acceptpostcommand/#m-shiftid), [`AcceptPostCommand.Version`](/classes/module-content/webapi-modules-content-usecases/posts-accept/acceptpostcommand/#m-version), [`AcceptPostCommand`](/classes/module-content/webapi-modules-content-usecases/posts-accept/acceptpostcommand/), [`AssignmentRights.RequireAcceptAsync(Post, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts/assignmentrights/#m-requireacceptasync-post-cancellationtoken), [`Post.Accept(string, string, DateTimeOffset)`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-accept-string-string-datetimeoffset), [`PostAccess.Me`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/#m-me), [`PostAccess.Now`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/#m-now), [`PostChanges.ChangeAsync(int, int, Func<Post, Task<Result>>, CancellationToken, bool)`](/classes/module-content/webapi-modules-content-usecases/posts/postchanges/#m-changeasync-int-int-func-post-task-result-cancellationtoken-bool), [`PostDetail`](/classes/module-content/webapi-modules-content-usecases/posts/postdetail/), `Ardalis.Result.Result<T>`, `Ardalis.Result.Result`, `System.Threading.CancellationToken`, `System.Threading.Tasks.ValueTask<TResult>`  
+**Uses:** [`AcceptPostCommand.Id`](/classes/module-content/webapi-modules-content-usecases/posts-accept/acceptpostcommand/#m-id), [`AcceptPostCommand.ShiftId`](/classes/module-content/webapi-modules-content-usecases/posts-accept/acceptpostcommand/#m-shiftid), [`AcceptPostCommand.Version`](/classes/module-content/webapi-modules-content-usecases/posts-accept/acceptpostcommand/#m-version), [`AcceptPostCommand`](/classes/module-content/webapi-modules-content-usecases/posts-accept/acceptpostcommand/), [`AssignmentRights.RequireAcceptAsync(Post, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts/assignmentrights/#m-requireacceptasync-post-cancellationtoken), [`Post.Accept(string, string, DateTimeOffset, bool)`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-accept-string-string-datetimeoffset-bool), [`PostAccess.Me`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/#m-me), [`PostAccess.Now`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/#m-now), [`PostChanges.ChangeAsync(int, int, Func<Post, Task<Result>>, CancellationToken, bool)`](/classes/module-content/webapi-modules-content-usecases/posts/postchanges/#m-changeasync-int-int-func-post-task-result-cancellationtoken-bool), [`PostDetail`](/classes/module-content/webapi-modules-content-usecases/posts/postdetail/), [`WorkflowSwitch.RequireManualAsync(Post, string, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/workflow/workflowswitch/#m-requiremanualasync-post-string-cancellationtoken), `Ardalis.Result.Result<T>`, `Ardalis.Result.Result`, `System.Threading.CancellationToken`, `System.Threading.Tasks.ValueTask<TResult>`  
 **Used by:** [`WorkflowOwnsAssignment.TakeAsync(Step, bool, bool, bool)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/workflowownsassignment/#m-takeasync-step-bool-bool-bool)
 
-**Source:** [AcceptPostHandler.cs, lines 5–12](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Accept/AcceptPostHandler.cs#L5-L12) · [class source](#source-code)
+**Source:** [AcceptPostHandler.cs, lines 6–15](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Accept/AcceptPostHandler.cs#L6-L15) · [class source](#source-code)
 

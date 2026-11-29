@@ -24,6 +24,7 @@ This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it 
 
 - [`ContentCategorySourceTests`](/classes/module-organization/module-organization-tests/root/contentcategorysourcetests/)
 - [`ILookupService`](/classes/platform/modularblazor-abstractions/lookups/ilookupservice/)
+- [`LookupBindingEditor`](/classes/module-dynamicfields/module-dynamicfields/builder/lookupbindingeditor/)
 - [`LookupPicker`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/)
 - [`LookupService`](/classes/platform/modularblazor-blzwebclient/services/lookupservice/)
 
@@ -107,7 +108,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`LookupBindingEditor`](/classes/module-dynamicfields/module-dynamicfields/builder/lookupbindingeditor/)
 
 **Source:** [Lookups.cs, line 45](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Lookups/Lookups.cs#L45) · [class source](#source-code)
 
@@ -120,7 +121,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`LookupFilterField`](/classes/platform/modularblazor-abstractions/lookups/lookupfilterfield/)  
-**Used by:** [`LookupPicker.ChipText(LookupFilter)`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/#m-chiptext-lookupfilter), [`LookupPicker.Field`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/#m-field-2), [`LookupPicker.OnParametersSetAsync()`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/#m-onparameterssetasync), [`LookupPicker`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/)
+**Used by:** [`LookupBindingEditor.AddFilter()`](/classes/module-dynamicfields/module-dynamicfields/builder/lookupbindingeditor/#m-addfilter), [`LookupBindingEditor.FilterFieldChanged(PresetFilterRow, string)`](/classes/module-dynamicfields/module-dynamicfields/builder/lookupbindingeditor/#m-filterfieldchanged-presetfilterrow-string), [`LookupBindingEditor`](/classes/module-dynamicfields/module-dynamicfields/builder/lookupbindingeditor/), [`LookupPicker.ChipText(LookupFilter)`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/#m-chiptext-lookupfilter), [`LookupPicker.Field`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/#m-field-2), [`LookupPicker.OnParametersSetAsync()`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/#m-onparameterssetasync), [`LookupPicker`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/)
 
 **Source:** [Lookups.cs, line 48](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Lookups/Lookups.cs#L48) · [class source](#source-code)
 
@@ -133,7 +134,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** "{prefix}.{name}".
 
 **Uses:** _none_  
-**Used by:** [`LookupService.FindAsync(string, CancellationToken)`](/classes/platform/modularblazor-blzwebclient/services/lookupservice/#m-findasync-string-cancellationtoken)
+**Used by:** [`LookupBindingEditor.LookupChanged(ChangeEventArgs)`](/classes/module-dynamicfields/module-dynamicfields/builder/lookupbindingeditor/#m-lookupchanged-changeeventargs), [`LookupBindingEditor.OnInitializedAsync()`](/classes/module-dynamicfields/module-dynamicfields/builder/lookupbindingeditor/#m-oninitializedasync), [`LookupBindingEditor`](/classes/module-dynamicfields/module-dynamicfields/builder/lookupbindingeditor/), [`LookupService.FindAsync(string, CancellationToken)`](/classes/platform/modularblazor-blzwebclient/services/lookupservice/#m-findasync-string-cancellationtoken)
 
 **Source:** [Lookups.cs, line 41](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Lookups/Lookups.cs#L41) · [class source](#source-code)
 
@@ -146,7 +147,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`LookupBindingEditor.LookupChanged(ChangeEventArgs)`](/classes/module-dynamicfields/module-dynamicfields/builder/lookupbindingeditor/#m-lookupchanged-changeeventargs), [`LookupBindingEditor`](/classes/module-dynamicfields/module-dynamicfields/builder/lookupbindingeditor/)
 
 **Source:** [Lookups.cs, line 44](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Lookups/Lookups.cs#L44) · [class source](#source-code)
 
@@ -159,7 +160,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`LookupBindingEditor`](/classes/module-dynamicfields/module-dynamicfields/builder/lookupbindingeditor/)
 
 **Source:** [Lookups.cs, line 42](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Lookups/Lookups.cs#L42) · [class source](#source-code)
 
@@ -185,7 +186,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`LookupBindingEditor`](/classes/module-dynamicfields/module-dynamicfields/builder/lookupbindingeditor/)
 
 **Source:** [Lookups.cs, line 50](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Lookups/Lookups.cs#L50) · [class source](#source-code)
 
@@ -198,7 +199,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** null, "dependent" or "tree".
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`LookupBindingEditor.LookupChanged(ChangeEventArgs)`](/classes/module-dynamicfields/module-dynamicfields/builder/lookupbindingeditor/#m-lookupchanged-changeeventargs), [`LookupBindingEditor`](/classes/module-dynamicfields/module-dynamicfields/builder/lookupbindingeditor/)
 
 **Source:** [Lookups.cs, line 51](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Lookups/Lookups.cs#L51) · [class source](#source-code)
 
@@ -224,7 +225,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`LookupBindingEditor`](/classes/module-dynamicfields/module-dynamicfields/builder/lookupbindingeditor/)
 
 **Source:** [Lookups.cs, line 47](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Lookups/Lookups.cs#L47) · [class source](#source-code)
 

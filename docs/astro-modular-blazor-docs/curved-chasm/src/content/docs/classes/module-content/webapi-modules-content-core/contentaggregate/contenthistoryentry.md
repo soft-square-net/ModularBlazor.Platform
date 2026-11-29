@@ -10,7 +10,7 @@ description: "One entry of a content's audit trail: who did what, when, and the 
 `class ContentHistoryEntry`
 
 **Inherits:** [`EntityBase<TId>`](/classes/platform/webapi-sharedkernel/root/entitybase-tid/)  
-**Source:** [src/WebApi.Modules.Content.Core/ContentAggregate/ContentItem.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/ContentAggregate/ContentItem.cs#L348-L366)
+**Source:** [src/WebApi.Modules.Content.Core/ContentAggregate/ContentItem.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/ContentAggregate/ContentItem.cs#L474-L492)
 
 ## Purpose
 
@@ -26,6 +26,7 @@ One entry of a content's audit trail: who did what, when, and the stage it led t
 - [`ContentDetails`](/classes/module-content/webapi-modules-content-usecases/contents/contentdetails/)
 - [`ContentHistoryConfiguration`](/classes/module-content/webapi-modules-content-infrastructure/data-config/contenthistoryconfiguration/)
 - [`ContentItem`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/)
+- [`ContentLockHandling`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/contentlockhandling/)
 - [`ContentWorkflow`](/classes/module-content/webapi-modules-content-unittests/core-contentaggregate/contentworkflow/)
 - [`SharedContentsStore`](/classes/module-content/webapi-modules-content-integrationtests/data/sharedcontentsstore/)
 - [`WorkItemStages`](/classes/module-content/webapi-modules-content-unittests/core-contentaggregate/workitemstages/)
@@ -33,7 +34,7 @@ One entry of a content's audit trail: who did what, when, and the stage it led t
 ## Source code
 
 <details>
-<summary>Show the source code — <code>ContentItem.cs</code>, lines 348–366 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/ContentAggregate/ContentItem.cs#L348-L366">GitHub</a></summary>
+<summary>Show the source code — <code>ContentItem.cs</code>, lines 474–492 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/ContentAggregate/ContentItem.cs#L474-L492">GitHub</a></summary>
 
 ````csharp
 public sealed class ContentHistoryEntry : EntityBase<int>
@@ -84,7 +85,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentItem.cs, line 350](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/ContentAggregate/ContentItem.cs#L350) · [class source](#source-code)
+**Source:** [ContentItem.cs, line 476](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/ContentAggregate/ContentItem.cs#L476) · [class source](#source-code)
 
 <a id="m-contenthistoryentry-datetimeoffset-string-string-string-string"></a>
 
@@ -97,7 +98,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentHistoryEntry.Action`](/classes/module-content/webapi-modules-content-core/contentaggregate/contenthistoryentry/#m-action), [`ContentHistoryEntry.Actor`](/classes/module-content/webapi-modules-content-core/contentaggregate/contenthistoryentry/#m-actor), [`ContentHistoryEntry.At`](/classes/module-content/webapi-modules-content-core/contentaggregate/contenthistoryentry/#m-at), [`ContentHistoryEntry.Detail`](/classes/module-content/webapi-modules-content-core/contentaggregate/contenthistoryentry/#m-detail), [`ContentHistoryEntry.Stage`](/classes/module-content/webapi-modules-content-core/contentaggregate/contenthistoryentry/#m-stage), `System.DateTimeOffset`  
 **Used by:** [`ContentItem.Record(string, string, DateTimeOffset, string)`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-record-string-string-datetimeoffset-string)
 
-**Source:** [ContentItem.cs, lines 352–359](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/ContentAggregate/ContentItem.cs#L352-L359) · [class source](#source-code)
+**Source:** [ContentItem.cs, lines 478–485](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/ContentAggregate/ContentItem.cs#L478-L485) · [class source](#source-code)
 
 ## Properties
 
@@ -110,9 +111,9 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`ContentDetails.GetAsync(Guid, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/contentdetails/#m-getasync-guid-cancellationtoken), [`ContentHistoryConfiguration.Configure(EntityTypeBuilder<ContentHistoryEntry>)`](/classes/module-content/webapi-modules-content-infrastructure/data-config/contenthistoryconfiguration/#m-configure-entitytypebuilder-contenthistoryentry), [`ContentHistoryEntry.ContentHistoryEntry(DateTimeOffset, string, string, string, string)`](/classes/module-content/webapi-modules-content-core/contentaggregate/contenthistoryentry/#m-contenthistoryentry-datetimeoffset-string-string-string-string), [`ContentWorkflow.AcceptPinsTheCurrentRevision()`](/classes/module-content/webapi-modules-content-unittests/core-contentaggregate/contentworkflow/#m-acceptpinsthecurrentrevision), [`SharedContentsStore.StoresAPostWithItsContentsInOrder()`](/classes/module-content/webapi-modules-content-integrationtests/data/sharedcontentsstore/#m-storesapostwithitscontentsinorder)
+**Used by:** [`ContentDetails.GetAsync(Guid, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/contentdetails/#m-getasync-guid-cancellationtoken), [`ContentHistoryConfiguration.Configure(EntityTypeBuilder<ContentHistoryEntry>)`](/classes/module-content/webapi-modules-content-infrastructure/data-config/contenthistoryconfiguration/#m-configure-entitytypebuilder-contenthistoryentry), [`ContentHistoryEntry.ContentHistoryEntry(DateTimeOffset, string, string, string, string)`](/classes/module-content/webapi-modules-content-core/contentaggregate/contenthistoryentry/#m-contenthistoryentry-datetimeoffset-string-string-string-string), [`ContentLockHandling.OfTwoWhoMayEditTheSecondIsRefusedUntilTheLockExpires()`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/contentlockhandling/#m-oftwowhomayeditthesecondisrefuseduntilthelockexpires), [`ContentWorkflow.AcceptPinsTheCurrentRevision()`](/classes/module-content/webapi-modules-content-unittests/core-contentaggregate/contentworkflow/#m-acceptpinsthecurrentrevision), [`SharedContentsStore.StoresAPostWithItsContentsInOrder()`](/classes/module-content/webapi-modules-content-integrationtests/data/sharedcontentsstore/#m-storesapostwithitscontentsinorder)
 
-**Source:** [ContentItem.cs, line 363](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/ContentAggregate/ContentItem.cs#L363) · [class source](#source-code)
+**Source:** [ContentItem.cs, line 489](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/ContentAggregate/ContentItem.cs#L489) · [class source](#source-code)
 
 <a id="m-actor"></a>
 
@@ -123,9 +124,9 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`ContentDetails.GetAsync(Guid, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/contentdetails/#m-getasync-guid-cancellationtoken), [`ContentHistoryConfiguration.Configure(EntityTypeBuilder<ContentHistoryEntry>)`](/classes/module-content/webapi-modules-content-infrastructure/data-config/contenthistoryconfiguration/#m-configure-entitytypebuilder-contenthistoryentry), [`ContentHistoryEntry.ContentHistoryEntry(DateTimeOffset, string, string, string, string)`](/classes/module-content/webapi-modules-content-core/contentaggregate/contenthistoryentry/#m-contenthistoryentry-datetimeoffset-string-string-string-string)
+**Used by:** [`ContentDetails.GetAsync(Guid, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/contentdetails/#m-getasync-guid-cancellationtoken), [`ContentHistoryConfiguration.Configure(EntityTypeBuilder<ContentHistoryEntry>)`](/classes/module-content/webapi-modules-content-infrastructure/data-config/contenthistoryconfiguration/#m-configure-entitytypebuilder-contenthistoryentry), [`ContentHistoryEntry.ContentHistoryEntry(DateTimeOffset, string, string, string, string)`](/classes/module-content/webapi-modules-content-core/contentaggregate/contenthistoryentry/#m-contenthistoryentry-datetimeoffset-string-string-string-string), [`ContentLockHandling.TheUnitsManagerOrATenantAdminForcesItWithAReason()`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/contentlockhandling/#m-theunitsmanageroratenantadminforcesitwithareason)
 
-**Source:** [ContentItem.cs, line 362](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/ContentAggregate/ContentItem.cs#L362) · [class source](#source-code)
+**Source:** [ContentItem.cs, line 488](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/ContentAggregate/ContentItem.cs#L488) · [class source](#source-code)
 
 <a id="m-at"></a>
 
@@ -138,7 +139,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `System.DateTimeOffset`  
 **Used by:** [`ContentDetails.GetAsync(Guid, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/contentdetails/#m-getasync-guid-cancellationtoken), [`ContentHistoryEntry.ContentHistoryEntry(DateTimeOffset, string, string, string, string)`](/classes/module-content/webapi-modules-content-core/contentaggregate/contenthistoryentry/#m-contenthistoryentry-datetimeoffset-string-string-string-string)
 
-**Source:** [ContentItem.cs, line 361](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/ContentAggregate/ContentItem.cs#L361) · [class source](#source-code)
+**Source:** [ContentItem.cs, line 487](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/ContentAggregate/ContentItem.cs#L487) · [class source](#source-code)
 
 <a id="m-detail"></a>
 
@@ -149,9 +150,9 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`ContentDetails.GetAsync(Guid, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/contentdetails/#m-getasync-guid-cancellationtoken), [`ContentHistoryConfiguration.Configure(EntityTypeBuilder<ContentHistoryEntry>)`](/classes/module-content/webapi-modules-content-infrastructure/data-config/contenthistoryconfiguration/#m-configure-entitytypebuilder-contenthistoryentry), [`ContentHistoryEntry.ContentHistoryEntry(DateTimeOffset, string, string, string, string)`](/classes/module-content/webapi-modules-content-core/contentaggregate/contenthistoryentry/#m-contenthistoryentry-datetimeoffset-string-string-string-string)
+**Used by:** [`ContentDetails.GetAsync(Guid, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/contentdetails/#m-getasync-guid-cancellationtoken), [`ContentHistoryConfiguration.Configure(EntityTypeBuilder<ContentHistoryEntry>)`](/classes/module-content/webapi-modules-content-infrastructure/data-config/contenthistoryconfiguration/#m-configure-entitytypebuilder-contenthistoryentry), [`ContentHistoryEntry.ContentHistoryEntry(DateTimeOffset, string, string, string, string)`](/classes/module-content/webapi-modules-content-core/contentaggregate/contenthistoryentry/#m-contenthistoryentry-datetimeoffset-string-string-string-string), [`ContentLockHandling.ActivityKeepsTheLockAndWithoutItTheLockEnds()`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/contentlockhandling/#m-activitykeepsthelockandwithoutitthelockends), [`ContentLockHandling.TheUnitsManagerOrATenantAdminForcesItWithAReason()`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/contentlockhandling/#m-theunitsmanageroratenantadminforcesitwithareason)
 
-**Source:** [ContentItem.cs, line 365](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/ContentAggregate/ContentItem.cs#L365) · [class source](#source-code)
+**Source:** [ContentItem.cs, line 491](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/ContentAggregate/ContentItem.cs#L491) · [class source](#source-code)
 
 <a id="m-stage"></a>
 
@@ -164,5 +165,5 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`ContentDetails.GetAsync(Guid, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/contentdetails/#m-getasync-guid-cancellationtoken), [`ContentHistoryConfiguration.Configure(EntityTypeBuilder<ContentHistoryEntry>)`](/classes/module-content/webapi-modules-content-infrastructure/data-config/contenthistoryconfiguration/#m-configure-entitytypebuilder-contenthistoryentry), [`ContentHistoryEntry.ContentHistoryEntry(DateTimeOffset, string, string, string, string)`](/classes/module-content/webapi-modules-content-core/contentaggregate/contenthistoryentry/#m-contenthistoryentry-datetimeoffset-string-string-string-string), [`WorkItemStages.TheWholeWayThroughThePipeline()`](/classes/module-content/webapi-modules-content-unittests/core-contentaggregate/workitemstages/#m-thewholewaythroughthepipeline)
 
-**Source:** [ContentItem.cs, line 364](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/ContentAggregate/ContentItem.cs#L364) · [class source](#source-code)
+**Source:** [ContentItem.cs, line 490](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/ContentAggregate/ContentItem.cs#L490) · [class source](#source-code)
 

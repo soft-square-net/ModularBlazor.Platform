@@ -10,7 +10,7 @@ description: "Desk publishes now: the post's contents waiting for the Desk are a
 `class PublishPostHandler`
 
 **Implements:** `Mediator.ICommandHandler<TCommand, TResponse>`  
-**Source:** [src/WebApi.Modules.Content.UseCases/Posts/Publish/PublishPostHandler.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Publish/PublishPostHandler.cs#L12-L30)
+**Source:** [src/WebApi.Modules.Content.UseCases/Posts/Publish/PublishPostHandler.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Publish/PublishPostHandler.cs#L12-L32)
 
 ## Purpose
 
@@ -28,28 +28,32 @@ Desk publishes now: the post's contents waiting for the Desk are accepted first,
 - [`Post`](/classes/module-content/webapi-modules-content-core/postaggregate/post/)
 - [`PublishPostCommand`](/classes/module-content/webapi-modules-content-usecases/posts-publish/publishpostcommand/)
 - [`ResultExtensions`](/classes/module-content/webapi-modules-content-usecases/root/resultextensions/)
+- [`WorkflowSwitch`](/classes/module-content/webapi-modules-content-usecases/workflow/workflowswitch/)
 - External: `Ardalis.Result.Result<T>`, `Ardalis.Result.Result`, `Mediator.ICommandHandler<TCommand, TResponse>`, `System.Threading.CancellationToken`, `System.Threading.Tasks.ValueTask<TResult>`
 
 ## Used by
 
 - [`PostKindHandlers`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postkindhandlers/)
+- [`RunOverPosts`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/runoverposts/)
 - [`SharedContentHandlers`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/sharedcontenthandlers/)
 - [`ValidationAndEvents`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/)
 
 ## Source code
 
 <details>
-<summary>Show the source code — <code>PublishPostHandler.cs</code>, lines 12–30 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Publish/PublishPostHandler.cs#L12-L30">GitHub</a></summary>
+<summary>Show the source code — <code>PublishPostHandler.cs</code>, lines 12–32 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Publish/PublishPostHandler.cs#L12-L32">GitHub</a></summary>
 
 ````csharp
 public sealed class PublishPostHandler(PostChanges changes, PostAccess access, DeskPublishing desk, PostKindRules kinds,
-    ContentValidation validation) : ICommandHandler<PublishPostCommand, Result<PostDetail>>
+    ContentValidation validation, WorkflowSwitch workflow) : ICommandHandler<PublishPostCommand, Result<PostDetail>>
 {
     public async ValueTask<Result<PostDetail>> Handle(PublishPostCommand command, CancellationToken ct) =>
         await changes.ChangeAsync(command.Id, command.Version, async post =>
         {
             var publisher = await access.RequirePublisherAsync(post, ct);
             if (!publisher.IsSuccess) return publisher;
+            var manual = await workflow.RequireManualAsync(post, "publish", ct);
+            if (!manual.IsSuccess) return manual;
             var kind = await kinds.ForPublishingAsync(post, ct); // D3: no published root field, no URL, no publication
             if (!kind.IsSuccess) return kind.AsResult();
             if (post.CanBePublished) // otherwise the aggregate refuses the state (409) before anything is checked
@@ -69,21 +73,21 @@ public sealed class PublishPostHandler(PostChanges changes, PostAccess access, D
 
 | Member | Kind | Access | Purpose |
 | --- | --- | --- | --- |
-| [`PublishPostHandler(PostChanges, PostAccess, DeskPublishing, PostKindRules, ContentValidation)`](#m-publishposthandler-postchanges-postaccess-deskpublishing-postkindrules-contentvalidation) | constructor | public | Desk publishes now: the post's contents waiting for the Desk are accepted first, then every required content must be accepted; the published document is assembled from the accep… |
+| [`PublishPostHandler(PostChanges, PostAccess, DeskPublishing, PostKindRules, ContentValidation, WorkflowSwitch)`](#m-publishposthandler-postchanges-postaccess-deskpublishing-postkindrules-contentvalidation-workflowswitch) | constructor | public | Desk publishes now: the post's contents waiting for the Desk are accepted first, then every required content must be accepted; the published document is assembled from the accep… |
 | [`Handle(PublishPostCommand, CancellationToken)`](#m-handle-publishpostcommand-cancellationtoken) | method | public | _Not documented yet._ |
 
 ## Constructors
 
-<a id="m-publishposthandler-postchanges-postaccess-deskpublishing-postkindrules-contentvalidation"></a>
+<a id="m-publishposthandler-postchanges-postaccess-deskpublishing-postkindrules-contentvalidation-workflowswitch"></a>
 
-### `PublishPostHandler(PostChanges, PostAccess, DeskPublishing, PostKindRules, ContentValidation)`
+### `PublishPostHandler(PostChanges, PostAccess, DeskPublishing, PostKindRules, ContentValidation, WorkflowSwitch)`
 
-**constructor** · `public PublishPostHandler(PostChanges changes, PostAccess access, DeskPublishing desk, PostKindRules kinds, ContentValidation validation)`
+**constructor** · `public PublishPostHandler(PostChanges changes, PostAccess access, DeskPublishing desk, PostKindRules kinds, ContentValidation validation, WorkflowSwitch workflow)`
 
 **Purpose.** Desk publishes now: the post's contents waiting for the Desk are accepted first, then every required content must be accepted; the published document is assembled from the accepted revisions, which the post pins. The post's kind must be a published DynamicFields root post field: its URL prefix is kept with the live version. DynamicFields first checks the whole post ([`ContentValidation.CheckPostAsync(Post, string, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/validation/contentvalidation/#m-checkpostasync-post-string-cancellationtoken)).
 
-**Uses:** [`ContentValidation`](/classes/module-content/webapi-modules-content-usecases/validation/contentvalidation/), [`DeskPublishing`](/classes/module-content/webapi-modules-content-usecases/posts/deskpublishing/), [`PostAccess`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/), [`PostChanges`](/classes/module-content/webapi-modules-content-usecases/posts/postchanges/), [`PostKindRules`](/classes/module-content/webapi-modules-content-usecases/posts-kinds/postkindrules/)  
-**Used by:** [`PostKindHandlers.PublishAsync(Post)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postkindhandlers/#m-publishasync-post), [`SharedContentHandlers.PublishAsync(Post)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/sharedcontenthandlers/#m-publishasync-post), [`ValidationAndEvents.AValidPostIsApprovedAndPublished()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-avalidpostisapprovedandpublished), [`ValidationAndEvents.PublishingWhileDynamicFieldsIsDownIs503()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-publishingwhiledynamicfieldsisdownis503)
+**Uses:** [`ContentValidation`](/classes/module-content/webapi-modules-content-usecases/validation/contentvalidation/), [`DeskPublishing`](/classes/module-content/webapi-modules-content-usecases/posts/deskpublishing/), [`PostAccess`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/), [`PostChanges`](/classes/module-content/webapi-modules-content-usecases/posts/postchanges/), [`PostKindRules`](/classes/module-content/webapi-modules-content-usecases/posts-kinds/postkindrules/), [`WorkflowSwitch`](/classes/module-content/webapi-modules-content-usecases/workflow/workflowswitch/)  
+**Used by:** [`PostKindHandlers.PublishAsync(Post)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postkindhandlers/#m-publishasync-post), [`RunOverPosts.Publish(Post)`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/runoverposts/#m-publish-post), [`SharedContentHandlers.PublishAsync(Post)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/sharedcontenthandlers/#m-publishasync-post), [`ValidationAndEvents.AValidPostIsApprovedAndPublished()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-avalidpostisapprovedandpublished), [`ValidationAndEvents.PublishingWhileDynamicFieldsIsDownIs503()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-publishingwhiledynamicfieldsisdownis503)
 
 **Source:** [PublishPostHandler.cs, lines 12–13](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Publish/PublishPostHandler.cs#L12-L13) · [class source](#source-code)
 
@@ -97,8 +101,8 @@ public sealed class PublishPostHandler(PostChanges changes, PostAccess access, D
 
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
-**Uses:** [`ContentValidation.CheckPostAsync(Post, string, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/validation/contentvalidation/#m-checkpostasync-post-string-cancellationtoken), [`DeskPublishing.PlanAsync(Post, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts/deskpublishing/#m-planasync-post-cancellationtoken), [`Post.CanBePublished`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-canbepublished), [`Post.Publish(string, DateTimeOffset, PublishPlan, string)`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-publish-string-datetimeoffset-publishplan-string), [`PostAccess.Me`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/#m-me), [`PostAccess.Now`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/#m-now), [`PostAccess.RequirePublisherAsync(Post, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/#m-requirepublisherasync-post-cancellationtoken), [`PostChanges.ChangeAsync(int, int, Func<Post, Task<Result>>, CancellationToken, bool)`](/classes/module-content/webapi-modules-content-usecases/posts/postchanges/#m-changeasync-int-int-func-post-task-result-cancellationtoken-bool), [`PostDetail`](/classes/module-content/webapi-modules-content-usecases/posts/postdetail/), [`PostKindInfo.UrlPrefix`](/classes/module-content/webapi-modules-content-usecases/posts-kinds/postkindinfo/#m-urlprefix), [`PostKindRules.ForPublishingAsync(Post, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts-kinds/postkindrules/#m-forpublishingasync-post-cancellationtoken), [`PublishPostCommand.Id`](/classes/module-content/webapi-modules-content-usecases/posts-publish/publishpostcommand/#m-id), [`PublishPostCommand.Version`](/classes/module-content/webapi-modules-content-usecases/posts-publish/publishpostcommand/#m-version), [`PublishPostCommand`](/classes/module-content/webapi-modules-content-usecases/posts-publish/publishpostcommand/), [`ResultExtensions.AsResult(IResult)`](/classes/module-content/webapi-modules-content-usecases/root/resultextensions/#m-asresult-iresult), `Ardalis.Result.Result<T>`, `Ardalis.Result.Result`, `System.Threading.CancellationToken`, `System.Threading.Tasks.ValueTask<TResult>`  
-**Used by:** [`PostKindHandlers.PublishAsync(Post)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postkindhandlers/#m-publishasync-post), [`SharedContentHandlers.PublishAsync(Post)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/sharedcontenthandlers/#m-publishasync-post), [`ValidationAndEvents.AValidPostIsApprovedAndPublished()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-avalidpostisapprovedandpublished), [`ValidationAndEvents.PublishingWhileDynamicFieldsIsDownIs503()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-publishingwhiledynamicfieldsisdownis503)
+**Uses:** [`ContentValidation.CheckPostAsync(Post, string, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/validation/contentvalidation/#m-checkpostasync-post-string-cancellationtoken), [`DeskPublishing.PlanAsync(Post, CancellationToken, string)`](/classes/module-content/webapi-modules-content-usecases/posts/deskpublishing/#m-planasync-post-cancellationtoken-string), [`Post.CanBePublished`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-canbepublished), [`Post.Publish(string, DateTimeOffset, PublishPlan, string, bool)`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-publish-string-datetimeoffset-publishplan-string-bool), [`PostAccess.Me`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/#m-me), [`PostAccess.Now`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/#m-now), [`PostAccess.RequirePublisherAsync(Post, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/#m-requirepublisherasync-post-cancellationtoken), [`PostChanges.ChangeAsync(int, int, Func<Post, Task<Result>>, CancellationToken, bool)`](/classes/module-content/webapi-modules-content-usecases/posts/postchanges/#m-changeasync-int-int-func-post-task-result-cancellationtoken-bool), [`PostDetail`](/classes/module-content/webapi-modules-content-usecases/posts/postdetail/), [`PostKindInfo.UrlPrefix`](/classes/module-content/webapi-modules-content-usecases/posts-kinds/postkindinfo/#m-urlprefix), [`PostKindRules.ForPublishingAsync(Post, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts-kinds/postkindrules/#m-forpublishingasync-post-cancellationtoken), [`PublishPostCommand.Id`](/classes/module-content/webapi-modules-content-usecases/posts-publish/publishpostcommand/#m-id), [`PublishPostCommand.Version`](/classes/module-content/webapi-modules-content-usecases/posts-publish/publishpostcommand/#m-version), [`PublishPostCommand`](/classes/module-content/webapi-modules-content-usecases/posts-publish/publishpostcommand/), [`ResultExtensions.AsResult(IResult)`](/classes/module-content/webapi-modules-content-usecases/root/resultextensions/#m-asresult-iresult), [`WorkflowSwitch.RequireManualAsync(Post, string, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/workflow/workflowswitch/#m-requiremanualasync-post-string-cancellationtoken), `Ardalis.Result.Result<T>`, `Ardalis.Result.Result`, `System.Threading.CancellationToken`, `System.Threading.Tasks.ValueTask<TResult>`  
+**Used by:** [`PostKindHandlers.PublishAsync(Post)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postkindhandlers/#m-publishasync-post), [`RunOverPosts.Publish(Post)`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/runoverposts/#m-publish-post), [`SharedContentHandlers.PublishAsync(Post)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/sharedcontenthandlers/#m-publishasync-post), [`ValidationAndEvents.AValidPostIsApprovedAndPublished()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-avalidpostisapprovedandpublished), [`ValidationAndEvents.PublishingWhileDynamicFieldsIsDownIs503()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-publishingwhiledynamicfieldsisdownis503)
 
-**Source:** [PublishPostHandler.cs, lines 15–29](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Publish/PublishPostHandler.cs#L15-L29) · [class source](#source-code)
+**Source:** [PublishPostHandler.cs, lines 15–31](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Publish/PublishPostHandler.cs#L15-L31) · [class source](#source-code)
 

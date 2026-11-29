@@ -10,7 +10,7 @@ description: "Make a content in the library (the caller needs the author right i
 `record CreateContentCommand`
 
 **Implements:** `Mediator.ICommand<TResponse>`, `System.IEquatable<T>`  
-**Source:** [src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L36-L37)
+**Source:** [src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L37-L38)
 
 ## Purpose
 
@@ -31,7 +31,7 @@ Make a content in the library (the caller needs the author right in its category
 ## Source code
 
 <details>
-<summary>Show the source code — <code>ContentCommands.cs</code>, lines 36–37 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L36-L37">GitHub</a></summary>
+<summary>Show the source code — <code>ContentCommands.cs</code>, lines 37–38 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L37-L38">GitHub</a></summary>
 
 ````csharp
 public sealed record CreateContentCommand(string? CategoryId, PostNode Values, string? SectionId = null, string? AssigneeId = null,
@@ -67,7 +67,7 @@ public sealed record CreateContentCommand(string? CategoryId, PostNode Values, s
 **Uses:** [`PostNode`](/classes/module-content/webapi-modules-content-core/postaggregate/postnode/)  
 **Used by:** [`Create.Map(IEndpointRouteBuilder)`](/classes/module-content/webapi-modules-content-web/contents/create/#m-map-iendpointroutebuilder), [`CutoverHandlers.AFirstAssigneeNeedsTheWorkflowWhileItOwnsAssignment(bool, bool, ResultStatus)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/cutoverhandlers/#m-afirstassigneeneedstheworkflowwhileitownsassignment-bool-bool-resultstatus)
 
-**Source:** [ContentCommands.cs, lines 36–37](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L36-L37) · [class source](#source-code)
+**Source:** [ContentCommands.cs, lines 37–38](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L37-L38) · [class source](#source-code)
 
 ## Properties
 
@@ -82,7 +82,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`CreateContentHandler.Handle(CreateContentCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/createcontenthandler/#m-handle-createcontentcommand-cancellationtoken)
 
-**Source:** [ContentCommands.cs, line 36](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L36) · [class source](#source-code)
+**Source:** [ContentCommands.cs, line 37](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L37) · [class source](#source-code)
 
 <a id="m-categoryid"></a>
 
@@ -95,7 +95,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`CreateContentHandler.Handle(CreateContentCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/createcontenthandler/#m-handle-createcontentcommand-cancellationtoken)
 
-**Source:** [ContentCommands.cs, line 36](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L36) · [class source](#source-code)
+**Source:** [ContentCommands.cs, line 37](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L37) · [class source](#source-code)
 
 <a id="m-index"></a>
 
@@ -108,7 +108,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`CreateContentHandler.Handle(CreateContentCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/createcontenthandler/#m-handle-createcontentcommand-cancellationtoken)
 
-**Source:** [ContentCommands.cs, line 37](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L37) · [class source](#source-code)
+**Source:** [ContentCommands.cs, line 38](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L38) · [class source](#source-code)
 
 <a id="m-postid"></a>
 
@@ -121,7 +121,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`CreateContentHandler.Handle(CreateContentCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/createcontenthandler/#m-handle-createcontentcommand-cancellationtoken)
 
-**Source:** [ContentCommands.cs, line 37](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L37) · [class source](#source-code)
+**Source:** [ContentCommands.cs, line 38](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L38) · [class source](#source-code)
 
 <a id="m-postversion"></a>
 
@@ -134,7 +134,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`CreateContentHandler.Handle(CreateContentCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/createcontenthandler/#m-handle-createcontentcommand-cancellationtoken)
 
-**Source:** [ContentCommands.cs, line 37](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L37) · [class source](#source-code)
+**Source:** [ContentCommands.cs, line 38](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L38) · [class source](#source-code)
 
 <a id="m-required"></a>
 
@@ -147,7 +147,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`CreateContentHandler.Handle(CreateContentCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/createcontenthandler/#m-handle-createcontentcommand-cancellationtoken)
 
-**Source:** [ContentCommands.cs, line 37](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L37) · [class source](#source-code)
+**Source:** [ContentCommands.cs, line 38](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L38) · [class source](#source-code)
 
 <a id="m-sectionid"></a>
 
@@ -160,7 +160,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`CreateContentHandler.Handle(CreateContentCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/createcontenthandler/#m-handle-createcontentcommand-cancellationtoken)
 
-**Source:** [ContentCommands.cs, line 36](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L36) · [class source](#source-code)
+**Source:** [ContentCommands.cs, line 37](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L37) · [class source](#source-code)
 
 <a id="m-values"></a>
 
@@ -173,5 +173,5 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`PostNode`](/classes/module-content/webapi-modules-content-core/postaggregate/postnode/)  
 **Used by:** [`CreateContentHandler.Handle(CreateContentCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/createcontenthandler/#m-handle-createcontentcommand-cancellationtoken)
 
-**Source:** [ContentCommands.cs, line 36](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L36) · [class source](#source-code)
+**Source:** [ContentCommands.cs, line 37](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L37) · [class source](#source-code)
 

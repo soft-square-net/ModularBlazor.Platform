@@ -10,7 +10,7 @@ description: "sealed class ListContentsHandler in soft.square.net.WebApi.Modules
 `class ListContentsHandler`
 
 **Implements:** `Mediator.IQueryHandler<TQuery, TResponse>`  
-**Source:** [src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L66-L85)
+**Source:** [src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L68-L88)
 
 :::caution[Not documented yet]
 This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it serves) and `<note>` (important notes) to the source and regenerate.
@@ -21,14 +21,16 @@ This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it 
 - [`ContentAccess`](/classes/module-content/webapi-modules-content-usecases/contents/contentaccess/)
 - [`ContentItem`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/)
 - [`ContentListSpec`](/classes/module-content/webapi-modules-content-usecases/contents/contentlistspec/)
+- [`ContentLockViews`](/classes/module-content/webapi-modules-content-usecases/contents/contentlockviews/)
 - [`ContentPermissions`](/classes/module-content/webapi-modules-content-usecases/root/contentpermissions/)
 - [`ContentSummary`](/classes/module-content/webapi-modules-content-usecases/contents/contentsummary/)
+- [`EntityBase<TId>`](/classes/platform/webapi-sharedkernel/root/entitybase-tid/)
 - [`IReadRepository<T>`](/classes/platform/webapi-sharedkernel/root/ireadrepository-t/)
 - [`ListContentsQuery`](/classes/module-content/webapi-modules-content-usecases/contents/listcontentsquery/)
 - [`PermissionPlaces`](/classes/module-content/webapi-modules-content-usecases/posts/permissionplaces/)
 - [`PostAccess`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/)
 - [`UnitFilter`](/classes/module-content/webapi-modules-content-usecases/posts/unitfilter/)
-- External: `Ardalis.Result.Result<T>`, `Ardalis.Specification.IReadRepositoryBase<T>`, `Mediator.IQueryHandler<TQuery, TResponse>`, `System.Collections.Generic.List<T>`, `System.Func<T, TResult>`, `System.Linq.Enumerable`, `System.Linq.Expressions.Expression<TDelegate>`, `System.Math`, `System.MemoryExtensions`, `System.Threading.CancellationToken`, `System.Threading.Tasks.ValueTask<TResult>`
+- External: `Ardalis.Result.Result<T>`, `Ardalis.Specification.IReadRepositoryBase<T>`, `Mediator.IQueryHandler<TQuery, TResponse>`, `System.Collections.Generic.CollectionExtensions`, `System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>`, `System.Collections.Generic.List<T>`, `System.Func<T, TResult>`, `System.Linq.Enumerable`, `System.Linq.Expressions.Expression<TDelegate>`, `System.Math`, `System.MemoryExtensions`, `System.Threading.CancellationToken`, `System.Threading.Tasks.ValueTask<TResult>`
 
 ## Used by
 
@@ -37,10 +39,10 @@ _Not referenced by any documented code unit._
 ## Source code
 
 <details>
-<summary>Show the source code — <code>ContentQueries.cs</code>, lines 66–85 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L66-L85">GitHub</a></summary>
+<summary>Show the source code — <code>ContentQueries.cs</code>, lines 68–88 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L68-L88">GitHub</a></summary>
 
 ````csharp
-public sealed class ListContentsHandler(IReadRepository<ContentItem> reader, ContentAccess access)
+public sealed class ListContentsHandler(IReadRepository<ContentItem> reader, ContentAccess access, ContentLockViews locks)
     : IQueryHandler<ListContentsQuery, Result<IReadOnlyList<ContentSummary>>>
 {
     public const int MaxTake = 200;
@@ -57,7 +59,8 @@ public sealed class ListContentsHandler(IReadRepository<ContentItem> reader, Con
                 c => c.CreatedBy == me || c.AssigneeId == me || presses.Contains(c.PressId) || categories.Contains(c.CategoryId),
                 places.Units, c => c.UnitPath);
         var contents = await reader.ListAsync(new ContentListSpec(visible, query with { Take = Math.Clamp(query.Take, 1, MaxTake) }), ct);
-        return (contents ?? []).Select(ContentSummary.From).ToList();
+        var held = await locks.ViewsAsync(contents ?? [], ct);
+        return (contents ?? []).Select(c => ContentSummary.From(c, held.GetValueOrDefault(c.Id))).ToList();
     }
 }
 ````
@@ -68,24 +71,24 @@ public sealed class ListContentsHandler(IReadRepository<ContentItem> reader, Con
 
 | Member | Kind | Access | Purpose |
 | --- | --- | --- | --- |
-| [`ListContentsHandler(IReadRepository<ContentItem>, ContentAccess)`](#m-listcontentshandler-ireadrepository-contentitem-contentaccess) | constructor | public | _Not documented yet._ |
+| [`ListContentsHandler(IReadRepository<ContentItem>, ContentAccess, ContentLockViews)`](#m-listcontentshandler-ireadrepository-contentitem-contentaccess-contentlockviews) | constructor | public | _Not documented yet._ |
 | [`Handle(ListContentsQuery, CancellationToken)`](#m-handle-listcontentsquery-cancellationtoken) | method | public | _Not documented yet._ |
 | [`MaxTake`](#m-maxtake) | constant | public static | _Not documented yet._ |
 
 ## Constructors
 
-<a id="m-listcontentshandler-ireadrepository-contentitem-contentaccess"></a>
+<a id="m-listcontentshandler-ireadrepository-contentitem-contentaccess-contentlockviews"></a>
 
-### `ListContentsHandler(IReadRepository<ContentItem>, ContentAccess)`
+### `ListContentsHandler(IReadRepository<ContentItem>, ContentAccess, ContentLockViews)`
 
-**constructor** · `public ListContentsHandler(IReadRepository<ContentItem> reader, ContentAccess access)`
+**constructor** · `public ListContentsHandler(IReadRepository<ContentItem> reader, ContentAccess access, ContentLockViews locks)`
 
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
-**Uses:** [`ContentAccess`](/classes/module-content/webapi-modules-content-usecases/contents/contentaccess/), [`ContentItem`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/), [`IReadRepository<T>`](/classes/platform/webapi-sharedkernel/root/ireadrepository-t/)  
+**Uses:** [`ContentAccess`](/classes/module-content/webapi-modules-content-usecases/contents/contentaccess/), [`ContentItem`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/), [`ContentLockViews`](/classes/module-content/webapi-modules-content-usecases/contents/contentlockviews/), [`IReadRepository<T>`](/classes/platform/webapi-sharedkernel/root/ireadrepository-t/)  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentQueries.cs, line 66](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L66) · [class source](#source-code)
+**Source:** [ContentQueries.cs, line 68](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L68) · [class source](#source-code)
 
 ## Methods
 
@@ -97,10 +100,10 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
-**Uses:** [`ContentAccess.Me`](/classes/module-content/webapi-modules-content-usecases/contents/contentaccess/#m-me), [`ContentAccess.Posts`](/classes/module-content/webapi-modules-content-usecases/contents/contentaccess/#m-posts), [`ContentItem.AssigneeId`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-assigneeid), [`ContentItem.CategoryId`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-categoryid), [`ContentItem.CreatedBy`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-createdby), [`ContentItem.PressId`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-pressid), [`ContentItem.UnitPath`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-unitpath), [`ContentItem`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/), [`ContentListSpec.ContentListSpec(Expression<Func<ContentItem, bool>>, ListContentsQuery)`](/classes/module-content/webapi-modules-content-usecases/contents/contentlistspec/#m-contentlistspec-expression-func-contentitem-bool-listcontentsquery), [`ContentListSpec`](/classes/module-content/webapi-modules-content-usecases/contents/contentlistspec/), [`ContentPermissions.Author`](/classes/module-content/webapi-modules-content-usecases/root/contentpermissions/#m-author), [`ContentPermissions.Review`](/classes/module-content/webapi-modules-content-usecases/root/contentpermissions/#m-review), [`ContentPermissions`](/classes/module-content/webapi-modules-content-usecases/root/contentpermissions/), [`ContentSummary.From(ContentItem)`](/classes/module-content/webapi-modules-content-usecases/contents/contentsummary/#m-from-contentitem), [`ContentSummary`](/classes/module-content/webapi-modules-content-usecases/contents/contentsummary/), [`ListContentsHandler.MaxTake`](/classes/module-content/webapi-modules-content-usecases/contents/listcontentshandler/#m-maxtake), [`ListContentsQuery.Take`](/classes/module-content/webapi-modules-content-usecases/contents/listcontentsquery/#m-take), [`ListContentsQuery`](/classes/module-content/webapi-modules-content-usecases/contents/listcontentsquery/), [`PermissionPlaces.Categories`](/classes/module-content/webapi-modules-content-usecases/posts/permissionplaces/#m-categories), [`PermissionPlaces.Presses`](/classes/module-content/webapi-modules-content-usecases/posts/permissionplaces/#m-presses), [`PermissionPlaces.Tenant`](/classes/module-content/webapi-modules-content-usecases/posts/permissionplaces/#m-tenant), [`PermissionPlaces.Units`](/classes/module-content/webapi-modules-content-usecases/posts/permissionplaces/#m-units), [`PermissionPlaces`](/classes/module-content/webapi-modules-content-usecases/posts/permissionplaces/), [`PostAccess.SeeingPermissions`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/#m-seeingpermissions), [`PostAccess.WhereAsync(string[], CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/#m-whereasync-string-cancellationtoken), [`PostAccess`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/), [`UnitFilter.Or<T>(Expression<Func<T, bool>>, IReadOnlyCollection<string>, Expression<Func<T, string>>)`](/classes/module-content/webapi-modules-content-usecases/posts/unitfilter/#m-or-t-expression-func-t-bool-ireadonlycollection-string-expression-func-t-string), [`UnitFilter`](/classes/module-content/webapi-modules-content-usecases/posts/unitfilter/), `Ardalis.Result.Result<T>`, `Ardalis.Specification.IReadRepositoryBase<T>`, `System.Collections.Generic.List<T>`, `System.Func<T, TResult>`, `System.Linq.Enumerable`, `System.Linq.Expressions.Expression<TDelegate>`, `System.Math`, `System.MemoryExtensions`, `System.Threading.CancellationToken`, `System.Threading.Tasks.ValueTask<TResult>`  
+**Uses:** [`ContentAccess.Me`](/classes/module-content/webapi-modules-content-usecases/contents/contentaccess/#m-me), [`ContentAccess.Posts`](/classes/module-content/webapi-modules-content-usecases/contents/contentaccess/#m-posts), [`ContentItem.AssigneeId`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-assigneeid), [`ContentItem.CategoryId`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-categoryid), [`ContentItem.CreatedBy`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-createdby), [`ContentItem.PressId`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-pressid), [`ContentItem.UnitPath`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-unitpath), [`ContentItem`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/), [`ContentListSpec.ContentListSpec(Expression<Func<ContentItem, bool>>, ListContentsQuery)`](/classes/module-content/webapi-modules-content-usecases/contents/contentlistspec/#m-contentlistspec-expression-func-contentitem-bool-listcontentsquery), [`ContentListSpec`](/classes/module-content/webapi-modules-content-usecases/contents/contentlistspec/), [`ContentLockViews.ViewsAsync(IEnumerable<ContentItem>, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/contentlockviews/#m-viewsasync-ienumerable-contentitem-cancellationtoken), [`ContentPermissions.Author`](/classes/module-content/webapi-modules-content-usecases/root/contentpermissions/#m-author), [`ContentPermissions.Review`](/classes/module-content/webapi-modules-content-usecases/root/contentpermissions/#m-review), [`ContentPermissions`](/classes/module-content/webapi-modules-content-usecases/root/contentpermissions/), [`ContentSummary.From(ContentItem, ContentLockDto)`](/classes/module-content/webapi-modules-content-usecases/contents/contentsummary/#m-from-contentitem-contentlockdto), [`ContentSummary`](/classes/module-content/webapi-modules-content-usecases/contents/contentsummary/), [`EntityBase<TId>.Id`](/classes/platform/webapi-sharedkernel/root/entitybase-tid/#m-id), [`ListContentsHandler.MaxTake`](/classes/module-content/webapi-modules-content-usecases/contents/listcontentshandler/#m-maxtake), [`ListContentsQuery.Take`](/classes/module-content/webapi-modules-content-usecases/contents/listcontentsquery/#m-take), [`ListContentsQuery`](/classes/module-content/webapi-modules-content-usecases/contents/listcontentsquery/), [`PermissionPlaces.Categories`](/classes/module-content/webapi-modules-content-usecases/posts/permissionplaces/#m-categories), [`PermissionPlaces.Presses`](/classes/module-content/webapi-modules-content-usecases/posts/permissionplaces/#m-presses), [`PermissionPlaces.Tenant`](/classes/module-content/webapi-modules-content-usecases/posts/permissionplaces/#m-tenant), [`PermissionPlaces.Units`](/classes/module-content/webapi-modules-content-usecases/posts/permissionplaces/#m-units), [`PermissionPlaces`](/classes/module-content/webapi-modules-content-usecases/posts/permissionplaces/), [`PostAccess.SeeingPermissions`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/#m-seeingpermissions), [`PostAccess.WhereAsync(string[], CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/#m-whereasync-string-cancellationtoken), [`PostAccess`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/), [`UnitFilter.Or<T>(Expression<Func<T, bool>>, IReadOnlyCollection<string>, Expression<Func<T, string>>)`](/classes/module-content/webapi-modules-content-usecases/posts/unitfilter/#m-or-t-expression-func-t-bool-ireadonlycollection-string-expression-func-t-string), [`UnitFilter`](/classes/module-content/webapi-modules-content-usecases/posts/unitfilter/), `Ardalis.Result.Result<T>`, `Ardalis.Specification.IReadRepositoryBase<T>`, `System.Collections.Generic.CollectionExtensions`, `System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>`, `System.Collections.Generic.List<T>`, `System.Func<T, TResult>`, `System.Linq.Enumerable`, `System.Linq.Expressions.Expression<TDelegate>`, `System.Math`, `System.MemoryExtensions`, `System.Threading.CancellationToken`, `System.Threading.Tasks.ValueTask<TResult>`  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentQueries.cs, lines 71–84](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L71-L84) · [class source](#source-code)
+**Source:** [ContentQueries.cs, lines 73–87](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L73-L87) · [class source](#source-code)
 
 ## Fields
 
@@ -115,5 +118,5 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`ListContentsHandler.Handle(ListContentsQuery, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/listcontentshandler/#m-handle-listcontentsquery-cancellationtoken)
 
-**Source:** [ContentQueries.cs, line 69](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L69) · [class source](#source-code)
+**Source:** [ContentQueries.cs, line 71](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L71) · [class source](#source-code)
 

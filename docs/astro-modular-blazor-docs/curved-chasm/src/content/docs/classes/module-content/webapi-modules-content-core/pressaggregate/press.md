@@ -11,7 +11,7 @@ description: "A press (newspaper or magazine) of the tenant."
 
 **Inherits:** [`AggregateRoot<TId>`](/classes/platform/webapi-sharedkernel/root/aggregateroot-tid/)  
 **Implements:** [`ITenantOwned`](/classes/platform/webapi-sharedkernel/root/itenantowned/)  
-**Source:** [src/WebApi.Modules.Content.Core/PressAggregate/Press.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/PressAggregate/Press.cs#L6-L16)
+**Source:** [src/WebApi.Modules.Content.Core/PressAggregate/Press.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/PressAggregate/Press.cs#L6-L21)
 
 ## Purpose
 
@@ -23,6 +23,7 @@ A press (newspaper or magazine) of the tenant. Its id is a slug and appears in g
 - [`EntityBase<TId>`](/classes/platform/webapi-sharedkernel/root/entitybase-tid/)
 - [`ITenantOwned`](/classes/platform/webapi-sharedkernel/root/itenantowned/)
 - [`Names`](/classes/module-content/webapi-modules-content-core/common/names/)
+- [`ProcessingTimeRules`](/classes/module-content/webapi-modules-content-core/common/processingtimerules/)
 - [`Slugs`](/classes/module-content/webapi-modules-content-core/common/slugs/)
 
 ## Used by
@@ -34,6 +35,7 @@ A press (newspaper or magazine) of the tenant. Its id is a slug and appears in g
 - [`ContentDbContext`](/classes/module-content/webapi-modules-content-infrastructure/data/contentdbcontext/)
 - [`CutoverStore`](/classes/module-content/webapi-modules-content-integrationtests/data/cutoverstore/)
 - [`EfRepositoryPosts`](/classes/module-content/webapi-modules-content-integrationtests/data/efrepositoryposts/)
+- [`GetProcessingTimesHandler`](/classes/module-content/webapi-modules-content-usecases/workflow/getprocessingtimeshandler/)
 - [`IntegrationOutbox`](/classes/module-content/webapi-modules-content-integrationtests/data/integrationoutbox/)
 - [`ListPressesHandler`](/classes/module-content/webapi-modules-content-usecases/presses-list/listpresseshandler/)
 - [`LiveNudges`](/classes/module-content/webapi-modules-content-integrationtests/data/livenudges/)
@@ -41,13 +43,18 @@ A press (newspaper or magazine) of the tenant. Its id is a slug and appears in g
 - [`PostFilingStore`](/classes/module-content/webapi-modules-content-integrationtests/data/postfilingstore/)
 - [`PressConfiguration`](/classes/module-content/webapi-modules-content-infrastructure/data-config/pressconfiguration/)
 - [`PressCreate`](/classes/module-content/webapi-modules-content-unittests/core-pressaggregate/presscreate/)
+- [`ProcessingTimeHandling`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/processingtimehandling/)
 - [`PublishedAddresses`](/classes/module-content/webapi-modules-content-integrationtests/data/publishedaddresses/)
+- [`ResolveProcessingTimeHandler`](/classes/module-content/webapi-modules-content-usecases/workflow/resolveprocessingtimehandler/)
+- [`SetPressProcessingTimeHandler`](/classes/module-content/webapi-modules-content-usecases/workflow/setpressprocessingtimehandler/)
+- [`SetSectionProcessingTimeHandler`](/classes/module-content/webapi-modules-content-usecases/workflow/setsectionprocessingtimehandler/)
 - [`SharedContentsStore`](/classes/module-content/webapi-modules-content-integrationtests/data/sharedcontentsstore/)
+- [`WorkflowStore`](/classes/module-content/webapi-modules-content-integrationtests/data/workflowstore/)
 
 ## Source code
 
 <details>
-<summary>Show the source code — <code>Press.cs</code>, lines 6–16 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/PressAggregate/Press.cs#L6-L16">GitHub</a></summary>
+<summary>Show the source code — <code>Press.cs</code>, lines 6–21 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/PressAggregate/Press.cs#L6-L21">GitHub</a></summary>
 
 ````csharp
 public sealed class Press : AggregateRoot<string>, ITenantOwned
@@ -60,6 +67,11 @@ public sealed class Press : AggregateRoot<string>, ITenantOwned
     public static Press Create(string id, string name) => new() { Id = Slugs.Require(id, "press"), Name = Names.Require(name, "press") };
 
     public void Rename(string name) => Name = Names.Require(name, "press");
+
+    /// <summary>How long the press gives a task, in minutes, where a section sets nothing else; null: the system default.</summary>
+    public int? ProcessingMinutes { get; private set; }
+
+    public void SetProcessingMinutes(int? minutes) => ProcessingMinutes = ProcessingTimeRules.Require(minutes);
 }
 ````
 
@@ -71,9 +83,11 @@ public sealed class Press : AggregateRoot<string>, ITenantOwned
 | --- | --- | --- | --- |
 | [`Press()`](#m-press) | constructor | private | _Not documented yet._ |
 | [`Name`](#m-name) | property | public | _Not documented yet._ |
+| [`ProcessingMinutes`](#m-processingminutes) | property | public | How long the press gives a task, in minutes, where a section sets nothing else; null: the system default. |
 | [`TenantId`](#m-tenantid) | property | public | _Not documented yet._ |
 | [`Create(string, string)`](#m-create-string-string) | method | public static | _Not documented yet._ |
 | [`Rename(string)`](#m-rename-string) | method | public | _Not documented yet._ |
+| [`SetProcessingMinutes(int?)`](#m-setprocessingminutes-int) | method | public | _Not documented yet._ |
 
 ## Constructors
 
@@ -105,6 +119,19 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 
 **Source:** [Press.cs, line 11](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/PressAggregate/Press.cs#L11) · [class source](#source-code)
 
+<a id="m-processingminutes"></a>
+
+### `ProcessingMinutes`
+
+**property** · `public int? ProcessingMinutes { get; private set; }`
+
+**Purpose.** How long the press gives a task, in minutes, where a section sets nothing else; null: the system default.
+
+**Uses:** _none_  
+**Used by:** [`GetProcessingTimesHandler.Handle(GetProcessingTimesQuery, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/workflow/getprocessingtimeshandler/#m-handle-getprocessingtimesquery-cancellationtoken), [`Press.SetProcessingMinutes(int?)`](/classes/module-content/webapi-modules-content-core/pressaggregate/press/#m-setprocessingminutes-int), [`ProcessingTimeHandling.EachTimeNeedsItsOwnRight()`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/processingtimehandling/#m-eachtimeneedsitsownright), [`ResolveProcessingTimeHandler.Handle(ResolveProcessingTimeQuery, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/workflow/resolveprocessingtimehandler/#m-handle-resolveprocessingtimequery-cancellationtoken)
+
+**Source:** [Press.cs, line 18](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/PressAggregate/Press.cs#L18) · [class source](#source-code)
+
 <a id="m-tenantid"></a>
 
 ### `TenantId`
@@ -129,7 +156,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`EntityBase<TId>.Id`](/classes/platform/webapi-sharedkernel/root/entitybase-tid/#m-id), [`Names.Require(string, string)`](/classes/module-content/webapi-modules-content-core/common/names/#m-require-string-string), [`Names`](/classes/module-content/webapi-modules-content-core/common/names/), [`Press.Name`](/classes/module-content/webapi-modules-content-core/pressaggregate/press/#m-name), [`Press.Press()`](/classes/module-content/webapi-modules-content-core/pressaggregate/press/#m-press), [`Press`](/classes/module-content/webapi-modules-content-core/pressaggregate/press/), [`Slugs.Require(string, string)`](/classes/module-content/webapi-modules-content-core/common/slugs/#m-require-string-string), [`Slugs`](/classes/module-content/webapi-modules-content-core/common/slugs/)  
-**Used by:** [`AddPressHandler.Handle(AddPressCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/presses-add/addpresshandler/#m-handle-addpresscommand-cancellationtoken), [`AddPressHandlerHandle.ConflictsWhenThePressExists()`](/classes/module-content/webapi-modules-content-unittests/usecases-presses/addpresshandlerhandle/#m-conflictswhenthepressexists), [`ContentClockTicks.SeedInReviewAsync()`](/classes/module-content/webapi-modules-content-integrationtests/data/contentclockticks/#m-seedinreviewasync), [`ContentClockTicks.SeedScheduledAsync()`](/classes/module-content/webapi-modules-content-integrationtests/data/contentclockticks/#m-seedscheduledasync), [`CutoverStore.SeedCategoryAsync()`](/classes/module-content/webapi-modules-content-integrationtests/data/cutoverstore/#m-seedcategoryasync), [`EfRepositoryPosts.SeedPostAsync(string)`](/classes/module-content/webapi-modules-content-integrationtests/data/efrepositoryposts/#m-seedpostasync-string), [`IntegrationOutbox.AContentsChangesAreFeedRowsAndIntegrationEventsInOneSave()`](/classes/module-content/webapi-modules-content-integrationtests/data/integrationoutbox/#m-acontentschangesarefeedrowsandintegrationeventsinonesave), [`IntegrationOutbox.ArchivingOrDeletingPublishesTheWorkItemRemovalInTheSameSave(string)`](/classes/module-content/webapi-modules-content-integrationtests/data/integrationoutbox/#m-archivingordeletingpublishestheworkitemremovalinthesamesave-string), [`LiveNudges.SeedCategoryAsync()`](/classes/module-content/webapi-modules-content-integrationtests/data/livenudges/#m-seedcategoryasync), [`MigrationHarness.SeedAsync(string)`](/classes/module-content/webapi-modules-content-migrationtests/root/migrationharness/#m-seedasync-string), [`PostFilingStore.SeedAsync()`](/classes/module-content/webapi-modules-content-integrationtests/data/postfilingstore/#m-seedasync), [`PressCreate.AcceptsSlugIds(string)`](/classes/module-content/webapi-modules-content-unittests/core-pressaggregate/presscreate/#m-acceptsslugids-string), [`PressCreate.RejectsIdsThatAreNotSlugs(string)`](/classes/module-content/webapi-modules-content-unittests/core-pressaggregate/presscreate/#m-rejectsidsthatarenotslugs-string), [`PublishedAddresses.SeedAsync()`](/classes/module-content/webapi-modules-content-integrationtests/data/publishedaddresses/#m-seedasync), [`SharedContentsStore.SeedCategoryAsync()`](/classes/module-content/webapi-modules-content-integrationtests/data/sharedcontentsstore/#m-seedcategoryasync)
+**Used by:** [`AddPressHandler.Handle(AddPressCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/presses-add/addpresshandler/#m-handle-addpresscommand-cancellationtoken), [`AddPressHandlerHandle.ConflictsWhenThePressExists()`](/classes/module-content/webapi-modules-content-unittests/usecases-presses/addpresshandlerhandle/#m-conflictswhenthepressexists), [`ContentClockTicks.ATickAndPublishDueLeaveTheScheduleOfAKilledRunAlone()`](/classes/module-content/webapi-modules-content-integrationtests/data/contentclockticks/#m-atickandpublishdueleavethescheduleofakilledrunalone), [`ContentClockTicks.SeedInReviewAsync()`](/classes/module-content/webapi-modules-content-integrationtests/data/contentclockticks/#m-seedinreviewasync), [`ContentClockTicks.SeedScheduledAsync()`](/classes/module-content/webapi-modules-content-integrationtests/data/contentclockticks/#m-seedscheduledasync), [`CutoverStore.SeedCategoryAsync()`](/classes/module-content/webapi-modules-content-integrationtests/data/cutoverstore/#m-seedcategoryasync), [`EfRepositoryPosts.SeedPostAsync(string)`](/classes/module-content/webapi-modules-content-integrationtests/data/efrepositoryposts/#m-seedpostasync-string), [`IntegrationOutbox.AContentsChangesAreFeedRowsAndIntegrationEventsInOneSave()`](/classes/module-content/webapi-modules-content-integrationtests/data/integrationoutbox/#m-acontentschangesarefeedrowsandintegrationeventsinonesave), [`IntegrationOutbox.ArchivingOrDeletingPublishesTheWorkItemRemovalInTheSameSave(string)`](/classes/module-content/webapi-modules-content-integrationtests/data/integrationoutbox/#m-archivingordeletingpublishestheworkitemremovalinthesamesave-string), [`LiveNudges.SeedCategoryAsync()`](/classes/module-content/webapi-modules-content-integrationtests/data/livenudges/#m-seedcategoryasync), [`MigrationHarness.SeedAsync(string)`](/classes/module-content/webapi-modules-content-migrationtests/root/migrationharness/#m-seedasync-string), [`PostFilingStore.SeedAsync()`](/classes/module-content/webapi-modules-content-integrationtests/data/postfilingstore/#m-seedasync), [`PressCreate.AcceptsSlugIds(string)`](/classes/module-content/webapi-modules-content-unittests/core-pressaggregate/presscreate/#m-acceptsslugids-string), [`PressCreate.RejectsIdsThatAreNotSlugs(string)`](/classes/module-content/webapi-modules-content-unittests/core-pressaggregate/presscreate/#m-rejectsidsthatarenotslugs-string), [`ProcessingTimeHandling._press`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/processingtimehandling/#m-press), [`PublishedAddresses.SeedAsync()`](/classes/module-content/webapi-modules-content-integrationtests/data/publishedaddresses/#m-seedasync), [`SharedContentsStore.SeedCategoryAsync()`](/classes/module-content/webapi-modules-content-integrationtests/data/sharedcontentsstore/#m-seedcategoryasync), [`WorkflowStore.SeedCategoryAsync()`](/classes/module-content/webapi-modules-content-integrationtests/data/workflowstore/#m-seedcategoryasync)
 
 **Source:** [Press.cs, line 13](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/PressAggregate/Press.cs#L13) · [class source](#source-code)
 
@@ -145,4 +172,17 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Used by:** _no references in the documented code_
 
 **Source:** [Press.cs, line 15](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/PressAggregate/Press.cs#L15) · [class source](#source-code)
+
+<a id="m-setprocessingminutes-int"></a>
+
+### `SetProcessingMinutes(int?)`
+
+**method** · `public void SetProcessingMinutes(int? minutes)`
+
+_Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
+
+**Uses:** [`Press.ProcessingMinutes`](/classes/module-content/webapi-modules-content-core/pressaggregate/press/#m-processingminutes), [`ProcessingTimeRules.Require(int?)`](/classes/module-content/webapi-modules-content-core/common/processingtimerules/#m-require-int), [`ProcessingTimeRules`](/classes/module-content/webapi-modules-content-core/common/processingtimerules/)  
+**Used by:** [`SetPressProcessingTimeHandler.Handle(SetPressProcessingTimeCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/workflow/setpressprocessingtimehandler/#m-handle-setpressprocessingtimecommand-cancellationtoken)
+
+**Source:** [Press.cs, line 20](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/PressAggregate/Press.cs#L20) · [class source](#source-code)
 

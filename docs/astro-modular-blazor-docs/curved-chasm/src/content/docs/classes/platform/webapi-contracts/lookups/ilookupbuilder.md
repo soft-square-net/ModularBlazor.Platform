@@ -28,6 +28,7 @@ This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it 
 - [`ILookupModule`](/classes/platform/webapi-contracts/lookups/ilookupmodule/)
 - [`InventoryLookups`](/classes/platform/webapi-tests/lookups/inventorylookups/)
 - [`LookupSet.Builder`](/classes/platform/webapi/lookups/lookupset-builder/)
+- [`ShiftsLookups`](/classes/module-shifts/webapi-modules-shifts-web/root/shiftslookups/)
 
 ## Source code
 
@@ -61,7 +62,7 @@ public interface ILookupBuilder
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`ILookupDefinitionBuilder<T>`](/classes/platform/webapi-contracts/lookups/ilookupdefinitionbuilder-t/)  
-**Used by:** [`BrokenLookups.Register(ILookupBuilder)`](/classes/platform/webapi-tests/lookups/brokenlookups/#m-register-ilookupbuilder), [`ContentLookups.Register(ILookupBuilder)`](/classes/module-content/webapi-modules-content-web/lookups/contentlookups/#m-register-ilookupbuilder), [`GuardedLookups.Register(ILookupBuilder)`](/classes/platform/webapi-tests/lookups/guardedlookups/#m-register-ilookupbuilder), [`InventoryLookups.Register(ILookupBuilder)`](/classes/platform/webapi-tests/lookups/inventorylookups/#m-register-ilookupbuilder)
+**Used by:** [`BrokenLookups.Register(ILookupBuilder)`](/classes/platform/webapi-tests/lookups/brokenlookups/#m-register-ilookupbuilder), [`ContentLookups.Register(ILookupBuilder)`](/classes/module-content/webapi-modules-content-web/lookups/contentlookups/#m-register-ilookupbuilder), [`GuardedLookups.Register(ILookupBuilder)`](/classes/platform/webapi-tests/lookups/guardedlookups/#m-register-ilookupbuilder), [`InventoryLookups.Register(ILookupBuilder)`](/classes/platform/webapi-tests/lookups/inventorylookups/#m-register-ilookupbuilder), [`ShiftsLookups.Register(ILookupBuilder)`](/classes/module-shifts/webapi-modules-shifts-web/root/shiftslookups/#m-register-ilookupbuilder)
 
 **Source:** [Lookups.cs, line 27](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Lookups/Lookups.cs#L27) · [class source](#source-code)
 

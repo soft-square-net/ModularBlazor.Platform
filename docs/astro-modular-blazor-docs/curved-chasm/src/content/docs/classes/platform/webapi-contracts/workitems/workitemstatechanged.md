@@ -22,11 +22,14 @@ Data of `{module}.work-item-state-changed.v1`: the item after the change and the
 
 ## Used by
 
+- [`BoardTests`](/classes/module-newsroom/webapi-modules-newsroom-integrationtests/projects/boardtests/)
 - [`MyWorkTests`](/classes/platform/webapi-integrationtests/root/myworktests/)
 - [`ValidationAndEvents`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/)
 - [`WorkItemContractTests`](/classes/platform/webapi-tests/workitems/workitemcontracttests/)
 - [`WorkItemEvents`](/classes/platform/webapi-contracts/workitems/workitemevents/)
 - [`WorkItemStateChangedHandler`](/classes/platform/webapi-modules-core-mywork/root/workitemstatechangedhandler/)
+- [`WorkItemStateHandler`](/classes/module-newsroom/webapi-modules-newsroom-usecases/events/workitemstatehandler/)
+- [`WorkloadTests`](/classes/module-newsroom/webapi-modules-newsroom-integrationtests/workload/workloadtests/)
 
 ## Source code
 
@@ -58,7 +61,7 @@ public sealed record WorkItemStateChanged(WorkItemSnapshot Item, string Previous
 **Purpose.** Data of `{module}.work-item-state-changed.v1`: the item after the change and the state before it.
 
 **Uses:** [`WorkItemSnapshot`](/classes/platform/webapi-contracts/workitems/workitemsnapshot/)  
-**Used by:** [`MyWorkTests.StateAsync(WorkItemSnapshot, string, DateTimeOffset)`](/classes/platform/webapi-integrationtests/root/myworktests/#m-stateasync-workitemsnapshot-string-datetimeoffset), [`WorkItemEvents.PublishWorkItemStateChanged(IIntegrationEvents, WorkItemSnapshot, string, string, string)`](/classes/platform/webapi-contracts/workitems/workitemevents/#m-publishworkitemstatechanged-iintegrationevents-workitemsnapshot-string-string-string)
+**Used by:** [`MyWorkTests.StateAsync(WorkItemSnapshot, string, DateTimeOffset)`](/classes/platform/webapi-integrationtests/root/myworktests/#m-stateasync-workitemsnapshot-string-datetimeoffset), [`WorkItemEvents.PublishWorkItemStateChanged(IIntegrationEvents, WorkItemSnapshot, string, string, string)`](/classes/platform/webapi-contracts/workitems/workitemevents/#m-publishworkitemstatechanged-iintegrationevents-workitemsnapshot-string-string-string), [`WorkloadTests.StateAsync(Guid, string, string, DateTimeOffset)`](/classes/module-newsroom/webapi-modules-newsroom-integrationtests/workload/workloadtests/#m-stateasync-guid-string-string-datetimeoffset)
 
 **Source:** [WorkItems.cs, line 96](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/WorkItems/WorkItems.cs#L96) · [class source](#source-code)
 
@@ -73,7 +76,7 @@ public sealed record WorkItemStateChanged(WorkItemSnapshot Item, string Previous
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`WorkItemSnapshot`](/classes/platform/webapi-contracts/workitems/workitemsnapshot/)  
-**Used by:** [`ValidationAndEvents.AValidActionPublishesTheWorkItemStateChange()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-avalidactionpublishestheworkitemstatechange), [`ValidationAndEvents.TheWorkItemEventsCarryTheSnapshot()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-theworkitemeventscarrythesnapshot), [`WorkItemStateChangedHandler.HandleAsync(IntegrationEnvelope, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/workitemstatechangedhandler/#m-handleasync-integrationenvelope-cancellationtoken)
+**Used by:** [`BoardTests.EveryWorkItemEventIsOfTheDeclaredTypeAndCarriesTheProjectsVersion()`](/classes/module-newsroom/webapi-modules-newsroom-integrationtests/projects/boardtests/#m-everyworkitemeventisofthedeclaredtypeandcarriestheprojectsversion), [`ValidationAndEvents.AValidActionPublishesTheWorkItemStateChange()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-avalidactionpublishestheworkitemstatechange), [`ValidationAndEvents.TheWorkItemEventsCarryTheSnapshot()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-theworkitemeventscarrythesnapshot), [`WorkItemStateChangedHandler.HandleAsync(IntegrationEnvelope, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/workitemstatechangedhandler/#m-handleasync-integrationenvelope-cancellationtoken), [`WorkItemStateHandler.HandleAsync(IntegrationEnvelope, CancellationToken)`](/classes/module-newsroom/webapi-modules-newsroom-usecases/events/workitemstatehandler/#m-handleasync-integrationenvelope-cancellationtoken)
 
 **Source:** [WorkItems.cs, line 96](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/WorkItems/WorkItems.cs#L96) · [class source](#source-code)
 

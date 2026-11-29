@@ -31,6 +31,8 @@ The rules on the unit of a post or a content: the unit must exist in the tenant,
 
 - [`ChangePostCategoriesHandler`](/classes/module-content/webapi-modules-content-usecases/posts-filing/changepostcategorieshandler/)
 - [`PostFilingHandlers`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postfilinghandlers/)
+- [`RunFixture`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/runfixture/)
+- [`RunWorkflowCommandHandler`](/classes/module-content/webapi-modules-content-usecases/workflow/runworkflowcommandhandler/)
 - [`ServiceConfigs`](/classes/module-content/webapi-modules-content-web/configurations/serviceconfigs/)
 - [`SetContentUnitHandler`](/classes/module-content/webapi-modules-content-usecases/posts-filing/setcontentunithandler/)
 - [`SetPostUnitHandler`](/classes/module-content/webapi-modules-content-usecases/posts-filing/setpostunithandler/)
@@ -107,7 +109,7 @@ public sealed class UnitRules(IUnitLookup units, ILoggerFactory loggers)
 **Purpose.** The rules on the unit of a post or a content: the unit must exist in the tenant, and its categories must cover one of the post's categories (the content's category), `*` covering all. Who may set it (`content.unit.assign`) is checked by the use case.
 
 **Uses:** [`IUnitLookup`](/classes/module-content/webapi-modules-content-usecases/units/iunitlookup/), `Microsoft.Extensions.Logging.ILoggerFactory`  
-**Used by:** [`PostFilingHandlers.Rules`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postfilinghandlers/#m-rules)
+**Used by:** [`PostFilingHandlers.Rules`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postfilinghandlers/#m-rules), [`RunFixture.Handler()`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/runfixture/#m-handler)
 
 **Source:** [Units.cs, line 58](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Units/Units.cs#L58) · [class source](#source-code)
 
@@ -135,7 +137,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** The unit of a content may be set when it serves the content's category.
 
 **Uses:** [`ContentItem.CategoryId`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-categoryid), [`ContentItem`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/), [`UnitInfo`](/classes/module-content/webapi-modules-content-usecases/units/unitinfo/), [`UnitRules.ServingAsync(Guid, IReadOnlyCollection<string>, string, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/units/unitrules/#m-servingasync-guid-ireadonlycollection-string-string-cancellationtoken), `Ardalis.Result.Result<T>`, `System.Guid`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
-**Used by:** [`SetContentUnitHandler.Handle(SetContentUnitCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts-filing/setcontentunithandler/#m-handle-setcontentunitcommand-cancellationtoken)
+**Used by:** [`RunWorkflowCommandHandler.ApplyAsync(ContentItem, WorkflowCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/workflow/runworkflowcommandhandler/#m-applyasync-contentitem-workflowcommand-cancellationtoken), [`SetContentUnitHandler.Handle(SetContentUnitCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts-filing/setcontentunithandler/#m-handle-setcontentunitcommand-cancellationtoken)
 
 **Source:** [Units.cs, lines 80–81](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Units/Units.cs#L80-L81) · [class source](#source-code)
 
@@ -148,7 +150,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** The unit of a post may be set when it serves one of the post's categories.
 
 **Uses:** [`EntityBase<TId>.Id`](/classes/platform/webapi-sharedkernel/root/entitybase-tid/#m-id), [`Post.Categories`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-categories-2), [`Post`](/classes/module-content/webapi-modules-content-core/postaggregate/post/), [`UnitInfo`](/classes/module-content/webapi-modules-content-usecases/units/unitinfo/), [`UnitRules.ServingAsync(Guid, IReadOnlyCollection<string>, string, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/units/unitrules/#m-servingasync-guid-ireadonlycollection-string-string-cancellationtoken), `Ardalis.Result.Result<T>`, `System.Guid`, `System.Linq.Enumerable`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
-**Used by:** [`SetPostUnitHandler.Handle(SetPostUnitCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts-filing/setpostunithandler/#m-handle-setpostunitcommand-cancellationtoken)
+**Used by:** [`RunWorkflowCommandHandler.ApplyAsync(Post, WorkflowCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/workflow/runworkflowcommandhandler/#m-applyasync-post-workflowcommand-cancellationtoken), [`SetPostUnitHandler.Handle(SetPostUnitCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts-filing/setpostunithandler/#m-handle-setpostunitcommand-cancellationtoken)
 
 **Source:** [Units.cs, lines 76–77](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Units/Units.cs#L76-L77) · [class source](#source-code)
 

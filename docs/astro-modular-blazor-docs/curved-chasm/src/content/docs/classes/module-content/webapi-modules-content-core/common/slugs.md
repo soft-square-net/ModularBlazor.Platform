@@ -24,6 +24,7 @@ Validates the slug ids of presses and categories (they appear in grant scopes).
 
 - [`Category`](/classes/module-content/webapi-modules-content-core/categoryaggregate/category/)
 - [`Press`](/classes/module-content/webapi-modules-content-core/pressaggregate/press/)
+- [`SectionProcessingTime`](/classes/module-content/webapi-modules-content-core/workflowaggregate/sectionprocessingtime/)
 
 ## Source code
 
@@ -61,7 +62,7 @@ internal static partial class Slugs
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`DomainException.DomainException(string)`](/classes/platform/webapi-sharedkernel/root/domainexception/#m-domainexception-string), [`DomainException`](/classes/platform/webapi-sharedkernel/root/domainexception/), [`Slugs.Slug()`](/classes/module-content/webapi-modules-content-core/common/slugs/#m-slug), `System.Text.RegularExpressions.Regex`  
-**Used by:** [`Category.Create(string, string, string, string)`](/classes/module-content/webapi-modules-content-core/categoryaggregate/category/#m-create-string-string-string-string), [`Press.Create(string, string)`](/classes/module-content/webapi-modules-content-core/pressaggregate/press/#m-create-string-string)
+**Used by:** [`Category.Create(string, string, string, string)`](/classes/module-content/webapi-modules-content-core/categoryaggregate/category/#m-create-string-string-string-string), [`Press.Create(string, string)`](/classes/module-content/webapi-modules-content-core/pressaggregate/press/#m-create-string-string), [`SectionProcessingTime.Create(string, Guid, int, string, DateTimeOffset)`](/classes/module-content/webapi-modules-content-core/workflowaggregate/sectionprocessingtime/#m-create-string-guid-int-string-datetimeoffset)
 
 **Source:** [Slugs.cs, lines 8–9](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/Common/Slugs.cs#L8-L9) · [class source](#source-code)
 

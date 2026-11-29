@@ -28,6 +28,7 @@ Project **WebApi.Modules.Content.IntegrationTests** in repository [Module.Conten
 | [`PostFilingStore`](/classes/module-content/webapi-modules-content-integrationtests/data/postfilingstore/) | sealed class | A post's categories and unit, a content's unit, on a real database: the mapping (categories always loaded), the store's unit and section queries, the live scopes, and the list f… |
 | [`PublishedAddresses`](/classes/module-content/webapi-modules-content-integrationtests/data/publishedaddresses/) | sealed class | Wave 6 B1: the public addresses of posts (resolve, redirects, gone, the published list) and the events that tell what readers get, through the database and the outbox. |
 | [`SharedContentsStore`](/classes/module-content/webapi-modules-content-integrationtests/data/sharedcontentsstore/) | sealed class | Shared contents, post references, the feed and the migration's backfill, on a real database. |
+| [`WorkflowStore`](/classes/module-content/webapi-modules-content-integrationtests/data/workflowstore/) | sealed class | Runs, content locks, workflow commands and processing times on a real database. |
 
 ## soft.square.net.WebApi.Modules.Content.IntegrationTests.Http
 

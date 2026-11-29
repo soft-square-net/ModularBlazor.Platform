@@ -9,7 +9,7 @@ description: "Hands unfinished reviews on when a shift ends."
 
 `class ReviewHandover`
 
-**Source:** [src/WebApi.Modules.Content.UseCases/Clock/ReviewHandover.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Clock/ReviewHandover.cs#L15-L35)
+**Source:** [src/WebApi.Modules.Content.UseCases/Clock/ReviewHandover.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Clock/ReviewHandover.cs#L15-L37)
 
 ## Purpose
 
@@ -28,6 +28,7 @@ Hands unfinished reviews on when a shift ends. This module knows nothing of shif
 - [`PostState`](/classes/module-content/webapi-modules-content-core/postaggregate/poststate/)
 - [`Post`](/classes/module-content/webapi-modules-content-core/postaggregate/post/)
 - [`ReviewerCheck`](/classes/module-content/webapi-modules-content-core/postaggregate/reviewercheck/)
+- [`WorkflowSwitch`](/classes/module-content/webapi-modules-content-usecases/workflow/workflowswitch/)
 - External: `Ardalis.Specification.IReadRepositoryBase<T>`, `Ardalis.Specification.IRepositoryBase<T>`, `Microsoft.Extensions.Options.IOptions<TOptions>`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`
 
 ## Used by
@@ -36,16 +37,18 @@ Hands unfinished reviews on when a shift ends. This module knows nothing of shif
 - [`ContentClock`](/classes/module-content/webapi-modules-content-infrastructure/clock/contentclock/)
 - [`CutoverHandlers`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/cutoverhandlers/)
 - [`DuePublishing`](/classes/module-content/webapi-modules-content-usecases/clock/duepublishing/)
+- [`LockExpiry`](/classes/module-content/webapi-modules-content-usecases/clock/lockexpiry/)
 - [`PostKindHandlers`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postkindhandlers/)
 - [`ServiceConfigs`](/classes/module-content/webapi-modules-content-web/configurations/serviceconfigs/)
 
 ## Source code
 
 <details>
-<summary>Show the source code — <code>ReviewHandover.cs</code>, lines 15–35 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Clock/ReviewHandover.cs#L15-L35">GitHub</a></summary>
+<summary>Show the source code — <code>ReviewHandover.cs</code>, lines 15–37 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Clock/ReviewHandover.cs#L15-L37">GitHub</a></summary>
 
 ````csharp
-public sealed class ReviewHandover(IReadRepository<Post> reads, IRepository<Post> posts, PostAccess access, IOptions<ContentOptions> options)
+public sealed class ReviewHandover(IReadRepository<Post> reads, IRepository<Post> posts, PostAccess access, IOptions<ContentOptions> options,
+    WorkflowSwitch workflow)
 {
     /// <summary>Who the clock's changes are by, in the post's history and the change feed.</summary>
     public const string ClockActor = "content:clock";
@@ -60,6 +63,7 @@ public sealed class ReviewHandover(IReadRepository<Post> reads, IRepository<Post
     {
         var post = await posts.FirstOrDefaultAsync(new PostByIdSpec(postId), ct);
         if (post is not { State: PostState.InReview, AssigneeId: { } assignee }) return ReviewerCheck.Unchanged;
+        if (await workflow.OwnsAsync(post, ct)) return ReviewerCheck.Unchanged; // its workflow run reassigns it
         var holds = await access.UserHasAsync(assignee, ContentPermissions.Review, post.Scopes, ct);
         var result = post.CheckReviewer(ClockActor, holds, access.Now, options.Value.Newsroom.ReviewHandoverGrace);
         if (result != ReviewerCheck.Unchanged) await posts.UpdateAsync(post, ct);
@@ -74,7 +78,7 @@ public sealed class ReviewHandover(IReadRepository<Post> reads, IRepository<Post
 
 | Member | Kind | Access | Purpose |
 | --- | --- | --- | --- |
-| [`ReviewHandover(IReadRepository<Post>, IRepository<Post>, PostAccess, IOptions<ContentOptions>)`](#m-reviewhandover-ireadrepository-post-irepository-post-postaccess-ioptions-contentoptions) | constructor | public | Hands unfinished reviews on when a shift ends. |
+| [`ReviewHandover(IReadRepository<Post>, IRepository<Post>, PostAccess, IOptions<ContentOptions>, WorkflowSwitch)`](#m-reviewhandover-ireadrepository-post-irepository-post-postaccess-ioptions-contentoptions-workflowswitch) | constructor | public | Hands unfinished reviews on when a shift ends. |
 | [`CheckAsync(int, CancellationToken)`](#m-checkasync-int-cancellationtoken) | method | public | Checks one post's reviewer, and saves what changed. |
 | [`InReviewAsync(int, CancellationToken)`](#m-inreviewasync-int-cancellationtoken) | method | public | The next batch of posts in review, after this id. |
 | [`BatchSize`](#m-batchsize) | constant | public static | _Not documented yet._ |
@@ -82,18 +86,18 @@ public sealed class ReviewHandover(IReadRepository<Post> reads, IRepository<Post
 
 ## Constructors
 
-<a id="m-reviewhandover-ireadrepository-post-irepository-post-postaccess-ioptions-contentoptions"></a>
+<a id="m-reviewhandover-ireadrepository-post-irepository-post-postaccess-ioptions-contentoptions-workflowswitch"></a>
 
-### `ReviewHandover(IReadRepository<Post>, IRepository<Post>, PostAccess, IOptions<ContentOptions>)`
+### `ReviewHandover(IReadRepository<Post>, IRepository<Post>, PostAccess, IOptions<ContentOptions>, WorkflowSwitch)`
 
-**constructor** · `public ReviewHandover(IReadRepository<Post> reads, IRepository<Post> posts, PostAccess access, IOptions<ContentOptions> options)`
+**constructor** · `public ReviewHandover(IReadRepository<Post> reads, IRepository<Post> posts, PostAccess access, IOptions<ContentOptions> options, WorkflowSwitch workflow)`
 
 **Purpose.** Hands unfinished reviews on when a shift ends. This module knows nothing of shifts or of the workflow's desk reviews: it asks whether the assigned reviewer still holds the review right on the post (a shift's grants end with the shift). A reviewer found without it for [`NewsroomOptions.ReviewHandoverGrace`](/classes/module-content/webapi-modules-content-usecases/root/newsroomoptions/#m-reviewhandovergrace) loses the assignment and the post goes back to the review queue (Accepted). A desk review that is still deciding moves the post first, within the grace. Rights held through a platform role are not seen for another user, so assignment asks for a grant too.
 
-**Uses:** [`ContentOptions`](/classes/module-content/webapi-modules-content-usecases/root/contentoptions/), [`IReadRepository<T>`](/classes/platform/webapi-sharedkernel/root/ireadrepository-t/), [`IRepository<T>`](/classes/platform/webapi-sharedkernel/root/irepository-t/), [`PostAccess`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/), [`Post`](/classes/module-content/webapi-modules-content-core/postaggregate/post/), `Microsoft.Extensions.Options.IOptions<TOptions>`  
+**Uses:** [`ContentOptions`](/classes/module-content/webapi-modules-content-usecases/root/contentoptions/), [`IReadRepository<T>`](/classes/platform/webapi-sharedkernel/root/ireadrepository-t/), [`IRepository<T>`](/classes/platform/webapi-sharedkernel/root/irepository-t/), [`PostAccess`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/), [`Post`](/classes/module-content/webapi-modules-content-core/postaggregate/post/), [`WorkflowSwitch`](/classes/module-content/webapi-modules-content-usecases/workflow/workflowswitch/), `Microsoft.Extensions.Options.IOptions<TOptions>`  
 **Used by:** [`ContentClockTicks.Clock(params string[])`](/classes/module-content/webapi-modules-content-integrationtests/data/contentclockticks/#m-clock-params-string), [`CutoverHandlers.Handover(Post)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/cutoverhandlers/#m-handover-post)
 
-**Source:** [ReviewHandover.cs, line 15](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Clock/ReviewHandover.cs#L15) · [class source](#source-code)
+**Source:** [ReviewHandover.cs, lines 15–16](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Clock/ReviewHandover.cs#L15-L16) · [class source](#source-code)
 
 ## Methods
 
@@ -105,10 +109,10 @@ public sealed class ReviewHandover(IReadRepository<Post> reads, IRepository<Post
 
 **Purpose.** Checks one post's reviewer, and saves what changed.
 
-**Uses:** [`ContentOptions.Newsroom`](/classes/module-content/webapi-modules-content-usecases/root/contentoptions/#m-newsroom), [`ContentPermissions.Review`](/classes/module-content/webapi-modules-content-usecases/root/contentpermissions/#m-review), [`ContentPermissions`](/classes/module-content/webapi-modules-content-usecases/root/contentpermissions/), [`NewsroomOptions.ReviewHandoverGrace`](/classes/module-content/webapi-modules-content-usecases/root/newsroomoptions/#m-reviewhandovergrace), [`Post.AssigneeId`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-assigneeid), [`Post.CheckReviewer(string, bool, DateTimeOffset, TimeSpan)`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-checkreviewer-string-bool-datetimeoffset-timespan), [`Post.Scopes`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-scopes), [`Post.State`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-state), [`PostAccess.Now`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/#m-now), [`PostAccess.UserHasAsync(string, string, IReadOnlyCollection<string>, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/#m-userhasasync-string-string-ireadonlycollection-string-cancellationtoken), [`PostByIdSpec.PostByIdSpec(int)`](/classes/module-content/webapi-modules-content-core/postaggregate-specifications/postbyidspec/#m-postbyidspec-int), [`PostByIdSpec`](/classes/module-content/webapi-modules-content-core/postaggregate-specifications/postbyidspec/), [`PostState.InReview`](/classes/module-content/webapi-modules-content-core/postaggregate/poststate/#m-inreview), [`PostState`](/classes/module-content/webapi-modules-content-core/postaggregate/poststate/), [`Post`](/classes/module-content/webapi-modules-content-core/postaggregate/post/), [`ReviewerCheck.Unchanged`](/classes/module-content/webapi-modules-content-core/postaggregate/reviewercheck/#m-unchanged), [`ReviewerCheck`](/classes/module-content/webapi-modules-content-core/postaggregate/reviewercheck/), [`ReviewHandover.ClockActor`](/classes/module-content/webapi-modules-content-usecases/clock/reviewhandover/#m-clockactor), `Ardalis.Specification.IReadRepositoryBase<T>`, `Ardalis.Specification.IRepositoryBase<T>`, `Microsoft.Extensions.Options.IOptions<TOptions>`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
+**Uses:** [`ContentOptions.Newsroom`](/classes/module-content/webapi-modules-content-usecases/root/contentoptions/#m-newsroom), [`ContentPermissions.Review`](/classes/module-content/webapi-modules-content-usecases/root/contentpermissions/#m-review), [`ContentPermissions`](/classes/module-content/webapi-modules-content-usecases/root/contentpermissions/), [`NewsroomOptions.ReviewHandoverGrace`](/classes/module-content/webapi-modules-content-usecases/root/newsroomoptions/#m-reviewhandovergrace), [`Post.AssigneeId`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-assigneeid), [`Post.CheckReviewer(string, bool, DateTimeOffset, TimeSpan)`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-checkreviewer-string-bool-datetimeoffset-timespan), [`Post.Scopes`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-scopes), [`Post.State`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-state), [`PostAccess.Now`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/#m-now), [`PostAccess.UserHasAsync(string, string, IReadOnlyCollection<string>, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/#m-userhasasync-string-string-ireadonlycollection-string-cancellationtoken), [`PostByIdSpec.PostByIdSpec(int)`](/classes/module-content/webapi-modules-content-core/postaggregate-specifications/postbyidspec/#m-postbyidspec-int), [`PostByIdSpec`](/classes/module-content/webapi-modules-content-core/postaggregate-specifications/postbyidspec/), [`PostState.InReview`](/classes/module-content/webapi-modules-content-core/postaggregate/poststate/#m-inreview), [`PostState`](/classes/module-content/webapi-modules-content-core/postaggregate/poststate/), [`Post`](/classes/module-content/webapi-modules-content-core/postaggregate/post/), [`ReviewerCheck.Unchanged`](/classes/module-content/webapi-modules-content-core/postaggregate/reviewercheck/#m-unchanged), [`ReviewerCheck`](/classes/module-content/webapi-modules-content-core/postaggregate/reviewercheck/), [`ReviewHandover.ClockActor`](/classes/module-content/webapi-modules-content-usecases/clock/reviewhandover/#m-clockactor), [`WorkflowSwitch.OwnsAsync(Post, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/workflow/workflowswitch/#m-ownsasync-post-cancellationtoken), `Ardalis.Specification.IReadRepositoryBase<T>`, `Ardalis.Specification.IRepositoryBase<T>`, `Microsoft.Extensions.Options.IOptions<TOptions>`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
 **Used by:** [`ContentClock.HandOverReviewsAsync(TenantInfo, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/clock/contentclock/#m-handoverreviewsasync-tenantinfo-cancellationtoken), [`CutoverHandlers.TheClockHandsBackAReviewOnceTheReviewerHasBeenWithoutTheRightForTheGrace()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/cutoverhandlers/#m-theclockhandsbackareviewoncethereviewerhasbeenwithouttherightforthegrace), [`CutoverHandlers.TheClockLeavesAReviewerWhoHoldsTheRight()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/cutoverhandlers/#m-theclockleavesareviewerwhoholdstheright)
 
-**Source:** [ReviewHandover.cs, lines 26–34](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Clock/ReviewHandover.cs#L26-L34) · [class source](#source-code)
+**Source:** [ReviewHandover.cs, lines 27–36](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Clock/ReviewHandover.cs#L27-L36) · [class source](#source-code)
 
 <a id="m-inreviewasync-int-cancellationtoken"></a>
 
@@ -121,7 +125,7 @@ public sealed class ReviewHandover(IReadRepository<Post> reads, IRepository<Post
 **Uses:** [`InReviewPostIdsSpec.InReviewPostIdsSpec(int, int)`](/classes/module-content/webapi-modules-content-core/postaggregate-specifications/inreviewpostidsspec/#m-inreviewpostidsspec-int-int), [`InReviewPostIdsSpec`](/classes/module-content/webapi-modules-content-core/postaggregate-specifications/inreviewpostidsspec/), [`ReviewHandover.BatchSize`](/classes/module-content/webapi-modules-content-usecases/clock/reviewhandover/#m-batchsize), `Ardalis.Specification.IReadRepositoryBase<T>`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
 **Used by:** [`ContentClock.HandOverReviewsAsync(TenantInfo, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/clock/contentclock/#m-handoverreviewsasync-tenantinfo-cancellationtoken)
 
-**Source:** [ReviewHandover.cs, lines 22–23](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Clock/ReviewHandover.cs#L22-L23) · [class source](#source-code)
+**Source:** [ReviewHandover.cs, lines 23–24](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Clock/ReviewHandover.cs#L23-L24) · [class source](#source-code)
 
 ## Fields
 
@@ -136,7 +140,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`ContentClock.HandOverReviewsAsync(TenantInfo, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/clock/contentclock/#m-handoverreviewsasync-tenantinfo-cancellationtoken), [`ReviewHandover.InReviewAsync(int, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/clock/reviewhandover/#m-inreviewasync-int-cancellationtoken)
 
-**Source:** [ReviewHandover.cs, line 19](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Clock/ReviewHandover.cs#L19) · [class source](#source-code)
+**Source:** [ReviewHandover.cs, line 20](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Clock/ReviewHandover.cs#L20) · [class source](#source-code)
 
 <a id="m-clockactor"></a>
 
@@ -147,7 +151,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** Who the clock's changes are by, in the post's history and the change feed.
 
 **Uses:** _none_  
-**Used by:** [`ContentClockTicks.ATickHandsTheReviewBackEvenWhenAnotherTenantFails()`](/classes/module-content/webapi-modules-content-integrationtests/data/contentclockticks/#m-atickhandsthereviewbackevenwhenanothertenantfails), [`CutoverHandlers.TheClockHandsBackAReviewOnceTheReviewerHasBeenWithoutTheRightForTheGrace()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/cutoverhandlers/#m-theclockhandsbackareviewoncethereviewerhasbeenwithouttherightforthegrace), [`DuePublishing.PublishAsync(int, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/clock/duepublishing/#m-publishasync-int-cancellationtoken), [`PostKindHandlers.TheClockPublishesUnderThePrefixKeptAtSchedulingWithoutAskingDynamicFields()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postkindhandlers/#m-theclockpublishesundertheprefixkeptatschedulingwithoutaskingdynamicfields), [`ReviewHandover.CheckAsync(int, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/clock/reviewhandover/#m-checkasync-int-cancellationtoken)
+**Used by:** [`ContentClockTicks.ATickHandsTheReviewBackEvenWhenAnotherTenantFails()`](/classes/module-content/webapi-modules-content-integrationtests/data/contentclockticks/#m-atickhandsthereviewbackevenwhenanothertenantfails), [`CutoverHandlers.TheClockHandsBackAReviewOnceTheReviewerHasBeenWithoutTheRightForTheGrace()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/cutoverhandlers/#m-theclockhandsbackareviewoncethereviewerhasbeenwithouttherightforthegrace), [`DuePublishing.PublishAsync(int, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/clock/duepublishing/#m-publishasync-int-cancellationtoken), [`LockExpiry.ReleaseAsync(Guid, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/clock/lockexpiry/#m-releaseasync-guid-cancellationtoken), [`PostKindHandlers.TheClockPublishesUnderThePrefixKeptAtSchedulingWithoutAskingDynamicFields()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postkindhandlers/#m-theclockpublishesundertheprefixkeptatschedulingwithoutaskingdynamicfields), [`ReviewHandover.CheckAsync(int, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/clock/reviewhandover/#m-checkasync-int-cancellationtoken)
 
-**Source:** [ReviewHandover.cs, line 18](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Clock/ReviewHandover.cs#L18) · [class source](#source-code)
+**Source:** [ReviewHandover.cs, line 19](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Clock/ReviewHandover.cs#L19) · [class source](#source-code)
 

@@ -10,7 +10,7 @@ description: "sealed class ReturnPostHandler in soft.square.net.WebApi.Modules.C
 `class ReturnPostHandler`
 
 **Implements:** `Mediator.ICommandHandler<TCommand, TResponse>`  
-**Source:** [src/WebApi.Modules.Content.UseCases/Posts/Return/ReturnPostHandler.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Return/ReturnPostHandler.cs#L3-L14)
+**Source:** [src/WebApi.Modules.Content.UseCases/Posts/Return/ReturnPostHandler.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Return/ReturnPostHandler.cs#L3-L17)
 
 :::caution[Not documented yet]
 This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it serves) and `<note>` (important notes) to the source and regenerate.
@@ -24,6 +24,7 @@ This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it 
 - [`PostDetail`](/classes/module-content/webapi-modules-content-usecases/posts/postdetail/)
 - [`Post`](/classes/module-content/webapi-modules-content-core/postaggregate/post/)
 - [`ReturnPostCommand`](/classes/module-content/webapi-modules-content-usecases/posts-return/returnpostcommand/)
+- [`WorkflowSwitch`](/classes/module-content/webapi-modules-content-usecases/workflow/workflowswitch/)
 - External: `Ardalis.Result.Result<T>`, `Ardalis.Result.Result`, `Mediator.ICommandHandler<TCommand, TResponse>`, `System.Threading.CancellationToken`, `System.Threading.Tasks.ValueTask<TResult>`
 
 ## Used by
@@ -33,16 +34,19 @@ This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it 
 ## Source code
 
 <details>
-<summary>Show the source code — <code>ReturnPostHandler.cs</code>, lines 3–14 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Return/ReturnPostHandler.cs#L3-L14">GitHub</a></summary>
+<summary>Show the source code — <code>ReturnPostHandler.cs</code>, lines 3–17 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Return/ReturnPostHandler.cs#L3-L17">GitHub</a></summary>
 
 ````csharp
-public sealed class ReturnPostHandler(PostChanges changes, PostAccess access, AssignmentRights rights) : ICommandHandler<ReturnPostCommand, Result<PostDetail>>
+public sealed class ReturnPostHandler(PostChanges changes, PostAccess access, AssignmentRights rights, WorkflowSwitch workflow)
+    : ICommandHandler<ReturnPostCommand, Result<PostDetail>>
 {
     public async ValueTask<Result<PostDetail>> Handle(ReturnPostCommand command, CancellationToken ct) =>
         await changes.ChangeAsync(command.Id, command.Version, async post =>
         {
             var allowed = await rights.RequireReturnAsync(post, ct);
             if (!allowed.IsSuccess) return allowed;
+            var manual = await workflow.RequireManualAsync(post, "return", ct);
+            if (!manual.IsSuccess) return manual;
             post.Return(access.Me, command.Reason, access.Now);
             return Result.Success();
             // A reviewer who returns a post no longer sees it afterwards: still answer with what they did.
@@ -56,20 +60,20 @@ public sealed class ReturnPostHandler(PostChanges changes, PostAccess access, As
 
 | Member | Kind | Access | Purpose |
 | --- | --- | --- | --- |
-| [`ReturnPostHandler(PostChanges, PostAccess, AssignmentRights)`](#m-returnposthandler-postchanges-postaccess-assignmentrights) | constructor | public | _Not documented yet._ |
+| [`ReturnPostHandler(PostChanges, PostAccess, AssignmentRights, WorkflowSwitch)`](#m-returnposthandler-postchanges-postaccess-assignmentrights-workflowswitch) | constructor | public | _Not documented yet._ |
 | [`Handle(ReturnPostCommand, CancellationToken)`](#m-handle-returnpostcommand-cancellationtoken) | method | public | _Not documented yet._ |
 
 ## Constructors
 
-<a id="m-returnposthandler-postchanges-postaccess-assignmentrights"></a>
+<a id="m-returnposthandler-postchanges-postaccess-assignmentrights-workflowswitch"></a>
 
-### `ReturnPostHandler(PostChanges, PostAccess, AssignmentRights)`
+### `ReturnPostHandler(PostChanges, PostAccess, AssignmentRights, WorkflowSwitch)`
 
-**constructor** · `public ReturnPostHandler(PostChanges changes, PostAccess access, AssignmentRights rights)`
+**constructor** · `public ReturnPostHandler(PostChanges changes, PostAccess access, AssignmentRights rights, WorkflowSwitch workflow)`
 
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
-**Uses:** [`AssignmentRights`](/classes/module-content/webapi-modules-content-usecases/posts/assignmentrights/), [`PostAccess`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/), [`PostChanges`](/classes/module-content/webapi-modules-content-usecases/posts/postchanges/)  
+**Uses:** [`AssignmentRights`](/classes/module-content/webapi-modules-content-usecases/posts/assignmentrights/), [`PostAccess`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/), [`PostChanges`](/classes/module-content/webapi-modules-content-usecases/posts/postchanges/), [`WorkflowSwitch`](/classes/module-content/webapi-modules-content-usecases/workflow/workflowswitch/)  
 **Used by:** [`WorkflowOwnsAssignment.AReviewerDoesNotReturnOtherPosts(bool, bool)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/workflowownsassignment/#m-areviewerdoesnotreturnotherposts-bool-bool), [`WorkflowOwnsAssignment.ReturnTheWorkflowsPostAsync(string, params string[])`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/workflowownsassignment/#m-returntheworkflowspostasync-string-params-string), [`WorkflowOwnsAssignment.TakeAsync(Step, bool, bool, bool)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/workflowownsassignment/#m-takeasync-step-bool-bool-bool)
 
 **Source:** [ReturnPostHandler.cs, line 3](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Return/ReturnPostHandler.cs#L3) · [class source](#source-code)
@@ -84,8 +88,8 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
-**Uses:** [`AssignmentRights.RequireReturnAsync(Post, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts/assignmentrights/#m-requirereturnasync-post-cancellationtoken), [`Post.Return(string, string, DateTimeOffset)`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-return-string-string-datetimeoffset), [`PostAccess.Me`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/#m-me), [`PostAccess.Now`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/#m-now), [`PostChanges.ChangeAsync(int, int, Func<Post, Task<Result>>, CancellationToken, bool)`](/classes/module-content/webapi-modules-content-usecases/posts/postchanges/#m-changeasync-int-int-func-post-task-result-cancellationtoken-bool), [`PostDetail`](/classes/module-content/webapi-modules-content-usecases/posts/postdetail/), [`ReturnPostCommand.Id`](/classes/module-content/webapi-modules-content-usecases/posts-return/returnpostcommand/#m-id), [`ReturnPostCommand.Reason`](/classes/module-content/webapi-modules-content-usecases/posts-return/returnpostcommand/#m-reason), [`ReturnPostCommand.Version`](/classes/module-content/webapi-modules-content-usecases/posts-return/returnpostcommand/#m-version), [`ReturnPostCommand`](/classes/module-content/webapi-modules-content-usecases/posts-return/returnpostcommand/), `Ardalis.Result.Result<T>`, `Ardalis.Result.Result`, `System.Threading.CancellationToken`, `System.Threading.Tasks.ValueTask<TResult>`  
+**Uses:** [`AssignmentRights.RequireReturnAsync(Post, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts/assignmentrights/#m-requirereturnasync-post-cancellationtoken), [`Post.Return(string, string, DateTimeOffset)`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-return-string-string-datetimeoffset), [`PostAccess.Me`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/#m-me), [`PostAccess.Now`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/#m-now), [`PostChanges.ChangeAsync(int, int, Func<Post, Task<Result>>, CancellationToken, bool)`](/classes/module-content/webapi-modules-content-usecases/posts/postchanges/#m-changeasync-int-int-func-post-task-result-cancellationtoken-bool), [`PostDetail`](/classes/module-content/webapi-modules-content-usecases/posts/postdetail/), [`ReturnPostCommand.Id`](/classes/module-content/webapi-modules-content-usecases/posts-return/returnpostcommand/#m-id), [`ReturnPostCommand.Reason`](/classes/module-content/webapi-modules-content-usecases/posts-return/returnpostcommand/#m-reason), [`ReturnPostCommand.Version`](/classes/module-content/webapi-modules-content-usecases/posts-return/returnpostcommand/#m-version), [`ReturnPostCommand`](/classes/module-content/webapi-modules-content-usecases/posts-return/returnpostcommand/), [`WorkflowSwitch.RequireManualAsync(Post, string, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/workflow/workflowswitch/#m-requiremanualasync-post-string-cancellationtoken), `Ardalis.Result.Result<T>`, `Ardalis.Result.Result`, `System.Threading.CancellationToken`, `System.Threading.Tasks.ValueTask<TResult>`  
 **Used by:** [`WorkflowOwnsAssignment.AReviewerDoesNotReturnOtherPosts(bool, bool)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/workflowownsassignment/#m-areviewerdoesnotreturnotherposts-bool-bool), [`WorkflowOwnsAssignment.ReturnTheWorkflowsPostAsync(string, params string[])`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/workflowownsassignment/#m-returntheworkflowspostasync-string-params-string), [`WorkflowOwnsAssignment.TakeAsync(Step, bool, bool, bool)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/workflowownsassignment/#m-takeasync-step-bool-bool-bool)
 
-**Source:** [ReturnPostHandler.cs, lines 5–13](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Return/ReturnPostHandler.cs#L5-L13) · [class source](#source-code)
+**Source:** [ReturnPostHandler.cs, lines 6–16](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Return/ReturnPostHandler.cs#L6-L16) · [class source](#source-code)
 

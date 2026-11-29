@@ -10,7 +10,7 @@ description: "sealed class PipelineConfiguration in soft.square.net.WebApi.Modul
 `class PipelineConfiguration`
 
 **Implements:** `Microsoft.EntityFrameworkCore.IEntityTypeConfiguration<TEntity>`  
-**Source:** [src/WebApi.Modules.Content.Infrastructure/Data/Config/SharedContentConfigurations.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/Config/SharedContentConfigurations.cs#L92-L102)
+**Source:** [src/WebApi.Modules.Content.Infrastructure/Data/Config/SharedContentConfigurations.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/Config/SharedContentConfigurations.cs#L99-L109)
 
 :::caution[Not documented yet]
 This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it serves) and `<note>` (important notes) to the source and regenerate.
@@ -30,7 +30,7 @@ _Not referenced by any documented code unit._
 ## Source code
 
 <details>
-<summary>Show the source code — <code>SharedContentConfigurations.cs</code>, lines 92–102 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/Config/SharedContentConfigurations.cs#L92-L102">GitHub</a></summary>
+<summary>Show the source code — <code>SharedContentConfigurations.cs</code>, lines 99–109 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/Config/SharedContentConfigurations.cs#L99-L109">GitHub</a></summary>
 
 ````csharp
 public sealed class PipelineConfiguration : IEntityTypeConfiguration<Pipeline>
@@ -67,5 +67,5 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`DataSchemaConstants.UserIdLength`](/classes/module-content/webapi-modules-content-infrastructure/data-config/dataschemaconstants/#m-useridlength), [`DataSchemaConstants`](/classes/module-content/webapi-modules-content-infrastructure/data-config/dataschemaconstants/), [`Pipeline.Definition`](/classes/module-content/webapi-modules-content-core/pipelineaggregate/pipeline/#m-definition), [`Pipeline.Key`](/classes/module-content/webapi-modules-content-core/pipelineaggregate/pipeline/#m-key), [`Pipeline.UpdatedBy`](/classes/module-content/webapi-modules-content-core/pipelineaggregate/pipeline/#m-updatedby), [`Pipeline.Version`](/classes/module-content/webapi-modules-content-core/pipelineaggregate/pipeline/#m-version), [`PipelineDefinition.MaxKeyLength`](/classes/module-content/webapi-modules-content-core/pipelineaggregate/pipelinedefinition/#m-maxkeylength), [`PipelineDefinition`](/classes/module-content/webapi-modules-content-core/pipelineaggregate/pipelinedefinition/), [`Pipeline`](/classes/module-content/webapi-modules-content-core/pipelineaggregate/pipeline/), `Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder<TEntity>`, `Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder<TProperty>`, `Microsoft.EntityFrameworkCore.RelationalEntityTypeBuilderExtensions`  
 **Used by:** _no references in the documented code_
 
-**Source:** [SharedContentConfigurations.cs, lines 94–101](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/Config/SharedContentConfigurations.cs#L94-L101) · [class source](#source-code)
+**Source:** [SharedContentConfigurations.cs, lines 101–108](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/Config/SharedContentConfigurations.cs#L101-L108) · [class source](#source-code)
 

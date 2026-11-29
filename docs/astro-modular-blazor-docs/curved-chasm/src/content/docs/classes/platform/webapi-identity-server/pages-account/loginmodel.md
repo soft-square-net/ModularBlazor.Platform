@@ -19,7 +19,7 @@ This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it 
 ## Uses
 
 - [`ApplicationUser`](/classes/platform/webapi-identity-server/data/applicationuser/)
-- [`Program`](/classes/platform/webapi/global/program/)
+- [`Program`](/classes/readers/readers-samplepublisher/global/program/)
 - External: `Microsoft.AspNetCore.Identity.SignInManager<TUser>`, `Microsoft.AspNetCore.Identity.SignInResult`, `Microsoft.AspNetCore.Mvc.BindPropertyAttribute`, `Microsoft.AspNetCore.Mvc.IActionResult`, `Microsoft.AspNetCore.Mvc.IUrlHelper`, `Microsoft.AspNetCore.Mvc.RazorPages.PageModel`, `Microsoft.Extensions.Localization.IStringLocalizer<T>`, `System.Threading.Tasks.Task<TResult>`
 
 ## Used by
@@ -84,7 +84,7 @@ public sealed class LoginModel(SignInManager<ApplicationUser> signIn, IStringLoc
 
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
-**Uses:** [`ApplicationUser`](/classes/platform/webapi-identity-server/data/applicationuser/), [`Program`](/classes/platform/webapi/global/program/), `Microsoft.AspNetCore.Identity.SignInManager<TUser>`, `Microsoft.Extensions.Localization.IStringLocalizer<T>`  
+**Uses:** [`ApplicationUser`](/classes/platform/webapi-identity-server/data/applicationuser/), [`Program`](/classes/readers/readers-samplepublisher/global/program/), `Microsoft.AspNetCore.Identity.SignInManager<TUser>`, `Microsoft.Extensions.Localization.IStringLocalizer<T>`  
 **Used by:** _no references in the documented code_
 
 **Source:** [Login.cshtml.cs, line 9](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Pages/Account/Login.cshtml.cs#L9) · [class source](#source-code)

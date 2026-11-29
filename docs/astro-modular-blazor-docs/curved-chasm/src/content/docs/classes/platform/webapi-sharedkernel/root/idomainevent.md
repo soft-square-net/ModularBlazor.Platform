@@ -30,7 +30,16 @@ _No other code units._
 - [`IDomainEventHandler<TEvent>`](/classes/platform/webapi-sharedkernel/root/idomaineventhandler-tevent/)
 - [`IDomainEventHandler`](/classes/platform/webapi-sharedkernel/root/idomaineventhandler/)
 - [`IHasDomainEvents`](/classes/platform/webapi-sharedkernel/root/ihasdomainevents/)
+- [`ItemEvent`](/classes/module-storage/webapi-modules-storage-core/eventaggregate/itemevent/)
 - [`PostLiveChanged`](/classes/module-content/webapi-modules-content-core/postaggregate/postlivechanged/)
+- [`PostProjectTests`](/classes/module-newsroom/webapi-modules-newsroom-unittests/core/postprojecttests/)
+- [`ProjectDetailsWereChanged`](/classes/module-newsroom/webapi-modules-newsroom-core/postprojectaggregate/projectdetailswerechanged/)
+- [`ProjectStateWasChanged`](/classes/module-newsroom/webapi-modules-newsroom-core/postprojectaggregate/projectstatewaschanged/)
+- [`ProjectWasAssigned`](/classes/module-newsroom/webapi-modules-newsroom-core/postprojectaggregate/projectwasassigned/)
+- [`ProjectWasReady`](/classes/module-newsroom/webapi-modules-newsroom-core/postprojectaggregate/projectwasready/)
+- [`ProposalTests`](/classes/module-newsroom/webapi-modules-newsroom-unittests/core/proposaltests/)
+- [`ProposalWasDecided`](/classes/module-newsroom/webapi-modules-newsroom-core/proposalaggregate/proposalwasdecided/)
+- [`ProposalWasSubmitted`](/classes/module-newsroom/webapi-modules-newsroom-core/proposalaggregate/proposalwassubmitted/)
 - [`TenantDbContext`](/classes/platform/webapi-data/root/tenantdbcontext/)
 
 ## Source code

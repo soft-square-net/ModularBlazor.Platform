@@ -26,7 +26,11 @@ Seeing a run through this check is for a view made for it (what happened and whe
 
 ## Used by
 
+- [`DecisionRuns`](/classes/module-elsa/webapi-modules-elsa-integrationtests/root/decisionruns/)
+- [`FakeRunRecords`](/classes/module-elsa/webapi-modules-elsa-integrationtests/root/fakerunrecords/)
 - [`RunRecordAccess`](/classes/platform/webapi/security/runrecordaccess/)
+- [`RunRecord`](/classes/module-content/webapi-modules-content-web/workflow/runrecord/)
+- [`RunTimelineEndpoints`](/classes/module-elsa/webapi-modules-elsa-infrastructure/runs/runtimelineendpoints/)
 - [`SecurityHostExtensions`](/classes/platform/webapi/security/securityhostextensions/)
 
 ## Source code
@@ -73,7 +77,7 @@ public interface IRunRecordAccess
 **Purpose.** True only when the record's module answered 204. False for everything else: no signed-in caller, a bad reference, a module that is not installed or does not answer.
 
 **Uses:** [`RunRecordRef`](/classes/platform/webapi-contracts/runs/runrecordref/), `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
-**Used by:** _no references in the documented code_
+**Used by:** [`RunTimelineEndpoints.AddRoutes(IEndpointRouteBuilder)`](/classes/module-elsa/webapi-modules-elsa-infrastructure/runs/runtimelineendpoints/#m-addroutes-iendpointroutebuilder)
 
 **Source:** [RunRecords.cs, line 58](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Runs/RunRecords.cs#L58) · [class source](#source-code)
 
@@ -101,7 +105,7 @@ public interface IRunRecordAccess
 **Purpose.** The route a record's module serves, relative to its prefix.
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`RunRecord.Map(IEndpointRouteBuilder)`](/classes/module-content/webapi-modules-content-web/workflow/runrecord/#m-map-iendpointroutebuilder)
 
 **Source:** [RunRecords.cs, line 61](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Runs/RunRecords.cs#L61) · [class source](#source-code)
 

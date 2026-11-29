@@ -10,7 +10,7 @@ description: "Follows which posts the newsroom workflow is working on (Post.IsWo
 `class NewsRoomProjectEventsHandler`
 
 **Implements:** [`IIntegrationEventHandler`](/classes/platform/webapi-contracts/messaging/iintegrationeventhandler/)  
-**Source:** [src/WebApi.Modules.Content.UseCases/Newsroom/NewsRoomProjectEventsHandler.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Newsroom/NewsRoomProjectEventsHandler.cs#L18-L37)
+**Source:** [src/WebApi.Modules.Content.UseCases/Newsroom/NewsRoomProjectEventsHandler.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Newsroom/NewsRoomProjectEventsHandler.cs#L18-L44)
 
 ## Purpose
 
@@ -18,26 +18,30 @@ Follows which posts the newsroom workflow is working on (`Post.IsWorkflowManaged
 
 ## Uses
 
+- [`ContentItem`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/)
 - [`IContentStore`](/classes/module-content/webapi-modules-content-usecases/contents/icontentstore/)
 - [`IIntegrationEventHandler`](/classes/platform/webapi-contracts/messaging/iintegrationeventhandler/)
 - [`IntegrationEnvelope`](/classes/platform/webapi-contracts/messaging/integrationenvelope/)
 - [`NewsRoomProjectEvent`](/classes/module-content/webapi-modules-content-usecases/newsroom/newsroomprojectevent/)
 - [`Post`](/classes/module-content/webapi-modules-content-core/postaggregate/post/)
-- External: `Microsoft.Extensions.Logging.ILogger<TCategoryName>`, `Microsoft.Extensions.Logging.LoggerExtensions`, `System.Guid`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task`
+- External: `Microsoft.Extensions.Logging.ILogger<TCategoryName>`, `Microsoft.Extensions.Logging.LoggerExtensions`, `System.Guid`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task`, `System.TimeProvider`
 
 ## Used by
 
+- [`ContentLockHandling`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/contentlockhandling/)
 - [`ContentModule`](/classes/module-content/webapi-modules-content-web/root/contentmodule/)
 - [`CutoverHandlers`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/cutoverhandlers/)
 - [`InfrastructureServiceExtensions`](/classes/module-content/webapi-modules-content-infrastructure/root/infrastructureserviceextensions/)
+- [`RunOverPosts`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/runoverposts/)
 
 ## Source code
 
 <details>
-<summary>Show the source code — <code>NewsRoomProjectEventsHandler.cs</code>, lines 18–37 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Newsroom/NewsRoomProjectEventsHandler.cs#L18-L37">GitHub</a></summary>
+<summary>Show the source code — <code>NewsRoomProjectEventsHandler.cs</code>, lines 18–44 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Newsroom/NewsRoomProjectEventsHandler.cs#L18-L44">GitHub</a></summary>
 
 ````csharp
-public sealed class NewsRoomProjectEventsHandler(IContentStore store, ILogger<NewsRoomProjectEventsHandler> log) : IIntegrationEventHandler
+public sealed class NewsRoomProjectEventsHandler(IContentStore store, TimeProvider clock, ILogger<NewsRoomProjectEventsHandler> log)
+    : IIntegrationEventHandler
 {
     public const string Approved = "newsroom.project-approved.v1";
     public const string Reapproved = "newsroom.project-reapproved.v1";
@@ -54,7 +58,13 @@ public sealed class NewsRoomProjectEventsHandler(IContentStore store, ILogger<Ne
             log.LogWarning("Event {Id} ({Type}) names post {Post}, which this tenant does not have", envelope.Id, envelope.Type, postId);
             return;
         }
-        post.FollowWorkflowProject(data.ProjectId, ended: data.State is "Killed" or "Published");
+        var ended = data.State is "Killed" or "Published";
+        post.FollowWorkflowProject(data.ProjectId, ended);
+        if (!ended || post.RunId is not { } runId || post.RunProjectId != data.ProjectId) return;
+        // The run is over: its locks end, the post follows the manual rules again and the run may only take things back.
+        if (data.State == "Killed") post.NoteRunKilled(clock.GetUtcNow());
+        foreach (var content in await store.LockedByRunAsync(runId, ct))
+            content.ReleaseLock("system", data.State == "Killed" ? "the project was killed" : "the project was published", clock.GetUtcNow());
     }
 }
 ````
@@ -65,7 +75,7 @@ public sealed class NewsRoomProjectEventsHandler(IContentStore store, ILogger<Ne
 
 | Member | Kind | Access | Purpose |
 | --- | --- | --- | --- |
-| [`NewsRoomProjectEventsHandler(IContentStore, ILogger<NewsRoomProjectEventsHandler>)`](#m-newsroomprojecteventshandler-icontentstore-ilogger-newsroomprojecteventshandler) | constructor | public | Follows which posts the newsroom workflow is working on (`Post.IsWorkflowManaged`): a post is, from the first event that names it with a project, until the project is Killed or … |
+| [`NewsRoomProjectEventsHandler(IContentStore, TimeProvider, ILogger<NewsRoomProjectEventsHandler>)`](#m-newsroomprojecteventshandler-icontentstore-timeprovider-ilogger-newsroomprojecteventshandler) | constructor | public | Follows which posts the newsroom workflow is working on (`Post.IsWorkflowManaged`): a post is, from the first event that names it with a project, until the project is Killed or … |
 | [`Types`](#m-types) | property | public static | _Not documented yet._ |
 | [`HandleAsync(IntegrationEnvelope, CancellationToken)`](#m-handleasync-integrationenvelope-cancellationtoken) | method | public | _Not documented yet._ |
 | [`Approved`](#m-approved) | constant | public static | _Not documented yet._ |
@@ -74,16 +84,16 @@ public sealed class NewsRoomProjectEventsHandler(IContentStore store, ILogger<Ne
 
 ## Constructors
 
-<a id="m-newsroomprojecteventshandler-icontentstore-ilogger-newsroomprojecteventshandler"></a>
+<a id="m-newsroomprojecteventshandler-icontentstore-timeprovider-ilogger-newsroomprojecteventshandler"></a>
 
-### `NewsRoomProjectEventsHandler(IContentStore, ILogger<NewsRoomProjectEventsHandler>)`
+### `NewsRoomProjectEventsHandler(IContentStore, TimeProvider, ILogger<NewsRoomProjectEventsHandler>)`
 
-**constructor** · `public NewsRoomProjectEventsHandler(IContentStore store, ILogger<NewsRoomProjectEventsHandler> log)`
+**constructor** · `public NewsRoomProjectEventsHandler(IContentStore store, TimeProvider clock, ILogger<NewsRoomProjectEventsHandler> log)`
 
 **Purpose.** Follows which posts the newsroom workflow is working on (`Post.IsWorkflowManaged`): a post is, from the first event that names it with a project, until the project is Killed or Published. Runs in the platform's inbox transaction, so it never saves.
 
-**Uses:** [`IContentStore`](/classes/module-content/webapi-modules-content-usecases/contents/icontentstore/), [`NewsRoomProjectEventsHandler`](/classes/module-content/webapi-modules-content-usecases/newsroom/newsroomprojecteventshandler/), `Microsoft.Extensions.Logging.ILogger<TCategoryName>`  
-**Used by:** [`CutoverHandlers.AProjectEventWithoutAKnownPostIsIgnored(int?)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/cutoverhandlers/#m-aprojecteventwithoutaknownpostisignored-int), [`CutoverHandlers.NewsRoomsProjectEventsSayWhichPostsTheWorkflowWorksOn()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/cutoverhandlers/#m-newsroomsprojecteventssaywhichpoststheworkflowworkson)
+**Uses:** [`IContentStore`](/classes/module-content/webapi-modules-content-usecases/contents/icontentstore/), [`NewsRoomProjectEventsHandler`](/classes/module-content/webapi-modules-content-usecases/newsroom/newsroomprojecteventshandler/), `Microsoft.Extensions.Logging.ILogger<TCategoryName>`, `System.TimeProvider`  
+**Used by:** [`ContentLockHandling.TheEndOfTheRunsProjectReleasesItsLocks(string, bool)`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/contentlockhandling/#m-theendoftherunsprojectreleasesitslocks-string-bool), [`CutoverHandlers.AProjectEventWithoutAKnownPostIsIgnored(int?)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/cutoverhandlers/#m-aprojecteventwithoutaknownpostisignored-int), [`CutoverHandlers.NewsRoomsProjectEventsSayWhichPostsTheWorkflowWorksOn()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/cutoverhandlers/#m-newsroomsprojecteventssaywhichpoststheworkflowworkson), [`RunOverPosts.EndAsync(Post, string)`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/runoverposts/#m-endasync-post-string)
 
 **Source:** [NewsRoomProjectEventsHandler.cs, line 18](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Newsroom/NewsRoomProjectEventsHandler.cs#L18) · [class source](#source-code)
 
@@ -100,7 +110,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`NewsRoomProjectEventsHandler.Approved`](/classes/module-content/webapi-modules-content-usecases/newsroom/newsroomprojecteventshandler/#m-approved), [`NewsRoomProjectEventsHandler.Reapproved`](/classes/module-content/webapi-modules-content-usecases/newsroom/newsroomprojecteventshandler/#m-reapproved), [`NewsRoomProjectEventsHandler.StateChanged`](/classes/module-content/webapi-modules-content-usecases/newsroom/newsroomprojecteventshandler/#m-statechanged)  
 **Used by:** [`ContentModule.Manifest`](/classes/module-content/webapi-modules-content-web/root/contentmodule/#m-manifest), [`CutoverHandlers.TheModuleFollowsNewsRoomAndSetsTheClocksDefaults()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/cutoverhandlers/#m-themodulefollowsnewsroomandsetstheclocksdefaults), [`InfrastructureServiceExtensions.AddInfrastructureServices(IServiceCollection)`](/classes/module-content/webapi-modules-content-infrastructure/root/infrastructureserviceextensions/#m-addinfrastructureservices-iservicecollection)
 
-**Source:** [NewsRoomProjectEventsHandler.cs, line 24](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Newsroom/NewsRoomProjectEventsHandler.cs#L24) · [class source](#source-code)
+**Source:** [NewsRoomProjectEventsHandler.cs, line 25](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Newsroom/NewsRoomProjectEventsHandler.cs#L25) · [class source](#source-code)
 
 ## Methods
 
@@ -112,10 +122,10 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
-**Uses:** [`IContentStore.TrackedPostAsync(int, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/icontentstore/#m-trackedpostasync-int-cancellationtoken), [`IntegrationEnvelope.DataAs<T>()`](/classes/platform/webapi-contracts/messaging/integrationenvelope/#m-dataas-t), [`IntegrationEnvelope.Id`](/classes/platform/webapi-contracts/messaging/integrationenvelope/#m-id), [`IntegrationEnvelope.Type`](/classes/platform/webapi-contracts/messaging/integrationenvelope/#m-type), [`IntegrationEnvelope`](/classes/platform/webapi-contracts/messaging/integrationenvelope/), [`NewsRoomProjectEvent.PostId`](/classes/module-content/webapi-modules-content-usecases/newsroom/newsroomprojectevent/#m-postid), [`NewsRoomProjectEvent.ProjectId`](/classes/module-content/webapi-modules-content-usecases/newsroom/newsroomprojectevent/#m-projectid), [`NewsRoomProjectEvent.State`](/classes/module-content/webapi-modules-content-usecases/newsroom/newsroomprojectevent/#m-state), [`NewsRoomProjectEvent`](/classes/module-content/webapi-modules-content-usecases/newsroom/newsroomprojectevent/), [`Post.FollowWorkflowProject(Guid, bool)`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-followworkflowproject-guid-bool), `Microsoft.Extensions.Logging.LoggerExtensions`, `System.Guid`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task`  
-**Used by:** [`CutoverHandlers.AProjectEventWithoutAKnownPostIsIgnored(int?)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/cutoverhandlers/#m-aprojecteventwithoutaknownpostisignored-int), [`CutoverHandlers.NewsRoomsProjectEventsSayWhichPostsTheWorkflowWorksOn()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/cutoverhandlers/#m-newsroomsprojecteventssaywhichpoststheworkflowworkson)
+**Uses:** [`ContentItem.ReleaseLock(string, string, DateTimeOffset)`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-releaselock-string-string-datetimeoffset), [`ContentItem`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/), [`IContentStore.LockedByRunAsync(string, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/icontentstore/#m-lockedbyrunasync-string-cancellationtoken), [`IContentStore.TrackedPostAsync(int, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/icontentstore/#m-trackedpostasync-int-cancellationtoken), [`IntegrationEnvelope.DataAs<T>()`](/classes/platform/webapi-contracts/messaging/integrationenvelope/#m-dataas-t), [`IntegrationEnvelope.Id`](/classes/platform/webapi-contracts/messaging/integrationenvelope/#m-id), [`IntegrationEnvelope.Type`](/classes/platform/webapi-contracts/messaging/integrationenvelope/#m-type), [`IntegrationEnvelope`](/classes/platform/webapi-contracts/messaging/integrationenvelope/), [`NewsRoomProjectEvent.PostId`](/classes/module-content/webapi-modules-content-usecases/newsroom/newsroomprojectevent/#m-postid), [`NewsRoomProjectEvent.ProjectId`](/classes/module-content/webapi-modules-content-usecases/newsroom/newsroomprojectevent/#m-projectid), [`NewsRoomProjectEvent.State`](/classes/module-content/webapi-modules-content-usecases/newsroom/newsroomprojectevent/#m-state), [`NewsRoomProjectEvent`](/classes/module-content/webapi-modules-content-usecases/newsroom/newsroomprojectevent/), [`Post.FollowWorkflowProject(Guid, bool)`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-followworkflowproject-guid-bool), [`Post.NoteRunKilled(DateTimeOffset)`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-noterunkilled-datetimeoffset), [`Post.RunId`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-runid), [`Post.RunProjectId`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-runprojectid), `Microsoft.Extensions.Logging.LoggerExtensions`, `System.Guid`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task`, `System.TimeProvider`  
+**Used by:** [`ContentLockHandling.TheEndOfTheRunsProjectReleasesItsLocks(string, bool)`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/contentlockhandling/#m-theendoftherunsprojectreleasesitslocks-string-bool), [`CutoverHandlers.AProjectEventWithoutAKnownPostIsIgnored(int?)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/cutoverhandlers/#m-aprojecteventwithoutaknownpostisignored-int), [`CutoverHandlers.NewsRoomsProjectEventsSayWhichPostsTheWorkflowWorksOn()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/cutoverhandlers/#m-newsroomsprojecteventssaywhichpoststheworkflowworkson), [`RunOverPosts.EndAsync(Post, string)`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/runoverposts/#m-endasync-post-string)
 
-**Source:** [NewsRoomProjectEventsHandler.cs, lines 26–36](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Newsroom/NewsRoomProjectEventsHandler.cs#L26-L36) · [class source](#source-code)
+**Source:** [NewsRoomProjectEventsHandler.cs, lines 27–43](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Newsroom/NewsRoomProjectEventsHandler.cs#L27-L43) · [class source](#source-code)
 
 ## Fields
 
@@ -130,7 +140,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`CutoverHandlers.NewsRoomsProjectEventsSayWhichPostsTheWorkflowWorksOn()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/cutoverhandlers/#m-newsroomsprojecteventssaywhichpoststheworkflowworkson), [`NewsRoomProjectEventsHandler.Types`](/classes/module-content/webapi-modules-content-usecases/newsroom/newsroomprojecteventshandler/#m-types)
 
-**Source:** [NewsRoomProjectEventsHandler.cs, line 20](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Newsroom/NewsRoomProjectEventsHandler.cs#L20) · [class source](#source-code)
+**Source:** [NewsRoomProjectEventsHandler.cs, line 21](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Newsroom/NewsRoomProjectEventsHandler.cs#L21) · [class source](#source-code)
 
 <a id="m-reapproved"></a>
 
@@ -143,7 +153,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`NewsRoomProjectEventsHandler.Types`](/classes/module-content/webapi-modules-content-usecases/newsroom/newsroomprojecteventshandler/#m-types)
 
-**Source:** [NewsRoomProjectEventsHandler.cs, line 21](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Newsroom/NewsRoomProjectEventsHandler.cs#L21) · [class source](#source-code)
+**Source:** [NewsRoomProjectEventsHandler.cs, line 22](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Newsroom/NewsRoomProjectEventsHandler.cs#L22) · [class source](#source-code)
 
 <a id="m-statechanged"></a>
 
@@ -154,7 +164,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`CutoverHandlers.AProjectEventWithoutAKnownPostIsIgnored(int?)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/cutoverhandlers/#m-aprojecteventwithoutaknownpostisignored-int), [`CutoverHandlers.NewsRoomsProjectEventsSayWhichPostsTheWorkflowWorksOn()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/cutoverhandlers/#m-newsroomsprojecteventssaywhichpoststheworkflowworkson), [`NewsRoomProjectEventsHandler.Types`](/classes/module-content/webapi-modules-content-usecases/newsroom/newsroomprojecteventshandler/#m-types)
+**Used by:** [`ContentLockHandling.TheEndOfTheRunsProjectReleasesItsLocks(string, bool)`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/contentlockhandling/#m-theendoftherunsprojectreleasesitslocks-string-bool), [`CutoverHandlers.AProjectEventWithoutAKnownPostIsIgnored(int?)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/cutoverhandlers/#m-aprojecteventwithoutaknownpostisignored-int), [`CutoverHandlers.NewsRoomsProjectEventsSayWhichPostsTheWorkflowWorksOn()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/cutoverhandlers/#m-newsroomsprojecteventssaywhichpoststheworkflowworkson), [`NewsRoomProjectEventsHandler.Types`](/classes/module-content/webapi-modules-content-usecases/newsroom/newsroomprojecteventshandler/#m-types), [`RunOverPosts.EndAsync(Post, string)`](/classes/module-content/webapi-modules-content-unittests/usecases-workflow/runoverposts/#m-endasync-post-string)
 
-**Source:** [NewsRoomProjectEventsHandler.cs, line 22](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Newsroom/NewsRoomProjectEventsHandler.cs#L22) · [class source](#source-code)
+**Source:** [NewsRoomProjectEventsHandler.cs, line 23](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Newsroom/NewsRoomProjectEventsHandler.cs#L23) · [class source](#source-code)
 

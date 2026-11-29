@@ -20,7 +20,7 @@ Raised by [`ContentItem`](/classes/module-content/webapi-modules-content-core/co
 
 - [`ContentWorkItemChange`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentworkitemchange/)
 - [`IDomainEvent`](/classes/platform/webapi-sharedkernel/root/idomainevent/)
-- External: `System.Guid`
+- External: `System.DateTimeOffset`, `System.Guid`
 
 ## Used by
 
@@ -40,7 +40,7 @@ Raised by [`ContentItem`](/classes/module-content/webapi-modules-content-core/co
 
 ````csharp
 public sealed record ContentWorkItemChanged(ContentWorkItemChange Change, Guid ContentId, string Title, string Stage, string PreviousStage,
-    string? AssigneeId, string? PreviousAssigneeId, Guid? UnitId, string? UnitPath) : IDomainEvent;
+    string? AssigneeId, string? PreviousAssigneeId, Guid? UnitId, string? UnitPath, DateTimeOffset? DueAt = null) : IDomainEvent;
 ````
 
 </details>
@@ -49,10 +49,11 @@ public sealed record ContentWorkItemChanged(ContentWorkItemChange Change, Guid C
 
 | Member | Kind | Access | Purpose |
 | --- | --- | --- | --- |
-| [`ContentWorkItemChanged(ContentWorkItemChange, Guid, string, string, string, string, string, Guid?, string)`](#m-contentworkitemchanged-contentworkitemchange-guid-string-string-string-string-string-guid-string) | constructor | public | Raised by `ContentItem` when it moves to another stage (its work-item state) or gets an assignee; a handler adds `content.work-item-state-changed.v1` or `content.work-item-assig… |
+| [`ContentWorkItemChanged(ContentWorkItemChange, Guid, string, string, string, string, string, Guid?, string, DateTimeOffset?)`](#m-contentworkitemchanged-contentworkitemchange-guid-string-string-string-string-string-guid-string-datetimeoffset) | constructor | public | Raised by `ContentItem` when it moves to another stage (its work-item state) or gets an assignee; a handler adds `content.work-item-state-changed.v1` or `content.work-item-assig… |
 | [`AssigneeId`](#m-assigneeid) | property | public | _Not documented yet._ |
 | [`Change`](#m-change) | property | public | _Not documented yet._ |
 | [`ContentId`](#m-contentid) | property | public | _Not documented yet._ |
+| [`DueAt`](#m-dueat) | property | public | _Not documented yet._ |
 | [`PreviousAssigneeId`](#m-previousassigneeid) | property | public | _Not documented yet._ |
 | [`PreviousStage`](#m-previousstage) | property | public | _Not documented yet._ |
 | [`Stage`](#m-stage) | property | public | _Not documented yet._ |
@@ -62,15 +63,15 @@ public sealed record ContentWorkItemChanged(ContentWorkItemChange Change, Guid C
 
 ## Constructors
 
-<a id="m-contentworkitemchanged-contentworkitemchange-guid-string-string-string-string-string-guid-string"></a>
+<a id="m-contentworkitemchanged-contentworkitemchange-guid-string-string-string-string-string-guid-string-datetimeoffset"></a>
 
-### `ContentWorkItemChanged(ContentWorkItemChange, Guid, string, string, string, string, string, Guid?, string)`
+### `ContentWorkItemChanged(ContentWorkItemChange, Guid, string, string, string, string, string, Guid?, string, DateTimeOffset?)`
 
-**constructor** · `public ContentWorkItemChanged(ContentWorkItemChange Change, Guid ContentId, string Title, string Stage, string PreviousStage, string? AssigneeId, string? PreviousAssigneeId, Guid? UnitId, string? UnitPath)`
+**constructor** · `public ContentWorkItemChanged(ContentWorkItemChange Change, Guid ContentId, string Title, string Stage, string PreviousStage, string? AssigneeId, string? PreviousAssigneeId, Guid? UnitId, string? UnitPath, DateTimeOffset? DueAt = null)`
 
 **Purpose.** Raised by [`ContentItem`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/) when it moves to another stage (its work-item state) or gets an assignee; a handler adds `content.work-item-state-changed.v1` or `content.work-item-assigned.v1` to the outbox of the same save.
 
-**Uses:** [`ContentWorkItemChange`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentworkitemchange/), `System.Guid`  
+**Uses:** [`ContentWorkItemChange`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentworkitemchange/), `System.DateTimeOffset`, `System.Guid`  
 **Used by:** [`ContentItem.RaiseWorkItem(ContentWorkItemChange, string, string)`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-raiseworkitem-contentworkitemchange-string-string), [`ValidationAndEvents.TheWorkItemEventsCarryTheSnapshot()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-theworkitemeventscarrythesnapshot)
 
 **Source:** [ContentWorkItemChanged.cs, lines 13–14](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/ContentAggregate/ContentWorkItemChanged.cs#L13-L14) · [class source](#source-code)
@@ -115,6 +116,19 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Used by:** [`ContentEventPublisher.WorkItem(ContentWorkItemChanged)`](/classes/module-content/webapi-modules-content-usecases/events/contenteventpublisher/#m-workitem-contentworkitemchanged), [`WorkItemStages.EveryMoveIsAWorkItemStateChange()`](/classes/module-content/webapi-modules-content-unittests/core-contentaggregate/workitemstages/#m-everymoveisaworkitemstatechange)
 
 **Source:** [ContentWorkItemChanged.cs, line 13](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/ContentAggregate/ContentWorkItemChanged.cs#L13) · [class source](#source-code)
+
+<a id="m-dueat"></a>
+
+### `DueAt`
+
+**property** · `public DateTimeOffset? DueAt { get; init; }`
+
+_Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
+
+**Uses:** `System.DateTimeOffset`  
+**Used by:** [`ContentEventPublisher.WorkItem(ContentWorkItemChanged)`](/classes/module-content/webapi-modules-content-usecases/events/contenteventpublisher/#m-workitem-contentworkitemchanged)
+
+**Source:** [ContentWorkItemChanged.cs, line 14](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/ContentAggregate/ContentWorkItemChanged.cs#L14) · [class source](#source-code)
 
 <a id="m-previousassigneeid"></a>
 

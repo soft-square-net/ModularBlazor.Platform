@@ -21,7 +21,7 @@ _No other code units._
 
 ## Used by
 
-_Not referenced by any documented code unit._
+- [`Studio`](/classes/module-contentdesigner/module-contentdesigner/pages/studio/)
 
 ## Source code
 
@@ -59,7 +59,7 @@ public static class StudioPanels
 **Purpose.** The host's generic JS root component (`Blazor.rootComponents.add(element, "mb-module-panel", { panelKey })`). It renders the dock panel whose id is its `PanelKey` (or `Contribution`) parameter, loading its module first, inside an error boundary and the cascades a page gets (sign-in state, culture, direction).
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`Studio.MountDockAsync()`](/classes/module-contentdesigner/module-contentdesigner/pages/studio/#m-mountdockasync), [`Studio`](/classes/module-contentdesigner/module-contentdesigner/pages/studio/)
 
 **Source:** [ShellServices.cs, line 56](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Shell/ShellServices.cs#L56) · [class source](#source-code)
 

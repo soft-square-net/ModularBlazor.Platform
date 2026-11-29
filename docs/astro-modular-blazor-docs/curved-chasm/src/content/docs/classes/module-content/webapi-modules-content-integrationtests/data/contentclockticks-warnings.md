@@ -10,7 +10,7 @@ description: "The clock's warnings (the broken tenant's aside)."
 `class ContentClockTicks.Warnings`
 
 **Implements:** `Microsoft.Extensions.Logging.ILogger<TCategoryName>`  
-**Source:** [tests/WebApi.Modules.Content.IntegrationTests/Data/ContentClockTicks.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.IntegrationTests/Data/ContentClockTicks.cs#L187-L196)
+**Source:** [tests/WebApi.Modules.Content.IntegrationTests/Data/ContentClockTicks.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.IntegrationTests/Data/ContentClockTicks.cs#L226-L235)
 
 ## Purpose
 
@@ -28,7 +28,7 @@ The clock's warnings (the broken tenant's aside).
 ## Source code
 
 <details>
-<summary>Show the source code — <code>ContentClockTicks.cs</code>, lines 187–196 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.IntegrationTests/Data/ContentClockTicks.cs#L187-L196">GitHub</a></summary>
+<summary>Show the source code — <code>ContentClockTicks.cs</code>, lines 226–235 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.IntegrationTests/Data/ContentClockTicks.cs#L226-L235">GitHub</a></summary>
 
 ````csharp
 private sealed class Warnings : ILogger<ContentClock>
@@ -65,9 +65,9 @@ private sealed class Warnings : ILogger<ContentClock>
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** `System.Collections.Generic.List<T>`  
-**Used by:** [`ContentClockTicks.ADuePostAnotherReplicaIsPublishingIsLeftToIt()`](/classes/module-content/webapi-modules-content-integrationtests/data/contentclockticks/#m-aduepostanotherreplicaispublishingislefttoit), [`ContentClockTicks.ATickPublishesDuePostsAndWarnsOnceOfThoseItCannot()`](/classes/module-content/webapi-modules-content-integrationtests/data/contentclockticks/#m-atickpublishesduepostsandwarnsonceofthoseitcannot), [`ContentClockTicks.Warnings.Log<TState>(LogLevel, EventId, TState, Exception, Func<TState, Exception, string>)`](/classes/module-content/webapi-modules-content-integrationtests/data/contentclockticks-warnings/#m-log-tstate-loglevel-eventid-tstate-exception-func-tstate-exception-string)
+**Used by:** [`ContentClockTicks.ADuePostAnotherReplicaIsPublishingIsLeftToIt()`](/classes/module-content/webapi-modules-content-integrationtests/data/contentclockticks/#m-aduepostanotherreplicaispublishingislefttoit), [`ContentClockTicks.ATickAndPublishDueLeaveTheScheduleOfAKilledRunAlone()`](/classes/module-content/webapi-modules-content-integrationtests/data/contentclockticks/#m-atickandpublishdueleavethescheduleofakilledrunalone), [`ContentClockTicks.ATickPublishesDuePostsAndWarnsOnceOfThoseItCannot()`](/classes/module-content/webapi-modules-content-integrationtests/data/contentclockticks/#m-atickpublishesduepostsandwarnsonceofthoseitcannot), [`ContentClockTicks.Warnings.Log<TState>(LogLevel, EventId, TState, Exception, Func<TState, Exception, string>)`](/classes/module-content/webapi-modules-content-integrationtests/data/contentclockticks-warnings/#m-log-tstate-loglevel-eventid-tstate-exception-func-tstate-exception-string)
 
-**Source:** [ContentClockTicks.cs, line 189](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.IntegrationTests/Data/ContentClockTicks.cs#L189) · [class source](#source-code)
+**Source:** [ContentClockTicks.cs, line 228](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.IntegrationTests/Data/ContentClockTicks.cs#L228) · [class source](#source-code)
 
 ## Methods
 
@@ -82,7 +82,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentClockTicks.cs, line 190](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.IntegrationTests/Data/ContentClockTicks.cs#L190) · [class source](#source-code)
+**Source:** [ContentClockTicks.cs, line 229](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.IntegrationTests/Data/ContentClockTicks.cs#L229) · [class source](#source-code)
 
 <a id="m-isenabled-loglevel"></a>
 
@@ -95,7 +95,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `Microsoft.Extensions.Logging.LogLevel`  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentClockTicks.cs, line 191](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.IntegrationTests/Data/ContentClockTicks.cs#L191) · [class source](#source-code)
+**Source:** [ContentClockTicks.cs, line 230](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.IntegrationTests/Data/ContentClockTicks.cs#L230) · [class source](#source-code)
 
 <a id="m-log-tstate-loglevel-eventid-tstate-exception-func-tstate-exception-string"></a>
 
@@ -108,5 +108,5 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentClockTicks.Warnings.Messages`](/classes/module-content/webapi-modules-content-integrationtests/data/contentclockticks-warnings/#m-messages), `Microsoft.Extensions.Logging.EventId`, `Microsoft.Extensions.Logging.LogLevel`, `System.Collections.Generic.List<T>`, `System.Exception`, `System.Func<T1, T2, TResult>`  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentClockTicks.cs, lines 192–195](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.IntegrationTests/Data/ContentClockTicks.cs#L192-L195) · [class source](#source-code)
+**Source:** [ContentClockTicks.cs, lines 231–234](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/tests/WebApi.Modules.Content.IntegrationTests/Data/ContentClockTicks.cs#L231-L234) · [class source](#source-code)
 

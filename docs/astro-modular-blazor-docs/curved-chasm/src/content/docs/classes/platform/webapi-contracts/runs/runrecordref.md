@@ -29,9 +29,12 @@ A record a module owns that a process runs for: `content:post:42`.
 
 ## Used by
 
+- [`FakeRunRecords`](/classes/module-elsa/webapi-modules-elsa-integrationtests/root/fakerunrecords/)
 - [`IRunRecordAccess`](/classes/platform/webapi-contracts/runs/irunrecordaccess/)
 - [`RunRecordAccessTests`](/classes/platform/webapi-tests/security/runrecordaccesstests/)
 - [`RunRecordAccess`](/classes/platform/webapi/security/runrecordaccess/)
+- [`RunTimelineEndpoints`](/classes/module-elsa/webapi-modules-elsa-infrastructure/runs/runtimelineendpoints/)
+- [`RunWorkflowCommandHandler`](/classes/module-content/webapi-modules-content-usecases/workflow/runworkflowcommandhandler/)
 
 ## Source code
 
@@ -116,7 +119,7 @@ public sealed record RunRecordRef(string Module, string Type, string Id)
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`RunRecordAccess.MayViewRunAsync(RunRecordRef, string, CancellationToken)`](/classes/platform/webapi/security/runrecordaccess/#m-mayviewrunasync-runrecordref-string-cancellationtoken), [`RunRecordRef.IsValid`](/classes/platform/webapi-contracts/runs/runrecordref/#m-isvalid), [`RunRecordRef.ToString()`](/classes/platform/webapi-contracts/runs/runrecordref/#m-tostring)
+**Used by:** [`FakeRunRecords.MayViewRunAsync(RunRecordRef, string, CancellationToken)`](/classes/module-elsa/webapi-modules-elsa-integrationtests/root/fakerunrecords/#m-mayviewrunasync-runrecordref-string-cancellationtoken), [`RunRecordAccess.MayViewRunAsync(RunRecordRef, string, CancellationToken)`](/classes/platform/webapi/security/runrecordaccess/#m-mayviewrunasync-runrecordref-string-cancellationtoken), [`RunRecordRef.IsValid`](/classes/platform/webapi-contracts/runs/runrecordref/#m-isvalid), [`RunRecordRef.ToString()`](/classes/platform/webapi-contracts/runs/runrecordref/#m-tostring)
 
 **Source:** [RunRecords.cs, line 8](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Runs/RunRecords.cs#L8) · [class source](#source-code)
 
@@ -142,7 +145,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** The owning module's id, which is also the route prefix its API is served under.
 
 **Uses:** _none_  
-**Used by:** [`RunRecordAccess.MayViewRunAsync(RunRecordRef, string, CancellationToken)`](/classes/platform/webapi/security/runrecordaccess/#m-mayviewrunasync-runrecordref-string-cancellationtoken), [`RunRecordRef.IsValid`](/classes/platform/webapi-contracts/runs/runrecordref/#m-isvalid), [`RunRecordRef.ToString()`](/classes/platform/webapi-contracts/runs/runrecordref/#m-tostring)
+**Used by:** [`FakeRunRecords.MayViewRunAsync(RunRecordRef, string, CancellationToken)`](/classes/module-elsa/webapi-modules-elsa-integrationtests/root/fakerunrecords/#m-mayviewrunasync-runrecordref-string-cancellationtoken), [`RunRecordAccess.MayViewRunAsync(RunRecordRef, string, CancellationToken)`](/classes/platform/webapi/security/runrecordaccess/#m-mayviewrunasync-runrecordref-string-cancellationtoken), [`RunRecordRef.IsValid`](/classes/platform/webapi-contracts/runs/runrecordref/#m-isvalid), [`RunRecordRef.ToString()`](/classes/platform/webapi-contracts/runs/runrecordref/#m-tostring), [`RunTimelineEndpoints.AddRoutes(IEndpointRouteBuilder)`](/classes/module-elsa/webapi-modules-elsa-infrastructure/runs/runtimelineendpoints/#m-addroutes-iendpointroutebuilder)
 
 **Source:** [RunRecords.cs, line 8](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Runs/RunRecords.cs#L8) · [class source](#source-code)
 
@@ -155,7 +158,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** The kind of record in it (lowercase, a-z, 0-9, '-').
 
 **Uses:** _none_  
-**Used by:** [`RunRecordAccess.MayViewRunAsync(RunRecordRef, string, CancellationToken)`](/classes/platform/webapi/security/runrecordaccess/#m-mayviewrunasync-runrecordref-string-cancellationtoken), [`RunRecordRef.IsValid`](/classes/platform/webapi-contracts/runs/runrecordref/#m-isvalid), [`RunRecordRef.ToString()`](/classes/platform/webapi-contracts/runs/runrecordref/#m-tostring)
+**Used by:** [`FakeRunRecords.MayViewRunAsync(RunRecordRef, string, CancellationToken)`](/classes/module-elsa/webapi-modules-elsa-integrationtests/root/fakerunrecords/#m-mayviewrunasync-runrecordref-string-cancellationtoken), [`RunRecordAccess.MayViewRunAsync(RunRecordRef, string, CancellationToken)`](/classes/platform/webapi/security/runrecordaccess/#m-mayviewrunasync-runrecordref-string-cancellationtoken), [`RunRecordRef.IsValid`](/classes/platform/webapi-contracts/runs/runrecordref/#m-isvalid), [`RunRecordRef.ToString()`](/classes/platform/webapi-contracts/runs/runrecordref/#m-tostring)
 
 **Source:** [RunRecords.cs, line 8](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Runs/RunRecords.cs#L8) · [class source](#source-code)
 
@@ -170,7 +173,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** Letters, digits, '-', '_', '.' and ':' only, and not dots alone: an id goes into an address, where "..", "/" and their encoded forms would lead somewhere else.
 
 **Uses:** [`RunRecordRef.MaxIdLength`](/classes/platform/webapi-contracts/runs/runrecordref/#m-maxidlength), `System.Linq.Enumerable`  
-**Used by:** [`RunRecordAccess.MayViewRunAsync(RunRecordRef, string, CancellationToken)`](/classes/platform/webapi/security/runrecordaccess/#m-mayviewrunasync-runrecordref-string-cancellationtoken), [`RunRecordRef.IsValid`](/classes/platform/webapi-contracts/runs/runrecordref/#m-isvalid)
+**Used by:** [`RunRecordAccess.MayViewRunAsync(RunRecordRef, string, CancellationToken)`](/classes/platform/webapi/security/runrecordaccess/#m-mayviewrunasync-runrecordref-string-cancellationtoken), [`RunRecordRef.IsValid`](/classes/platform/webapi-contracts/runs/runrecordref/#m-isvalid), [`RunTimelineEndpoints.AddRoutes(IEndpointRouteBuilder)`](/classes/module-elsa/webapi-modules-elsa-infrastructure/runs/runtimelineendpoints/#m-addroutes-iendpointroutebuilder), [`RunWorkflowCommandHandler.Shape(WorkflowCommand)`](/classes/module-content/webapi-modules-content-usecases/workflow/runworkflowcommandhandler/#m-shape-workflowcommand)
 
 **Source:** [RunRecords.cs, lines 32–34](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Runs/RunRecords.cs#L32-L34) · [class source](#source-code)
 
@@ -196,7 +199,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** Reads `module:type:id`, only when every part may safely be part of an address.
 
 **Uses:** [`RunRecordRef.IsValid`](/classes/platform/webapi-contracts/runs/runrecordref/#m-isvalid), [`RunRecordRef.RunRecordRef(string, string, string)`](/classes/platform/webapi-contracts/runs/runrecordref/#m-runrecordref-string-string-string), [`RunRecordRef`](/classes/platform/webapi-contracts/runs/runrecordref/), [`WorkItemRef.Id`](/classes/platform/webapi-contracts/workitems/workitemref/#m-id), [`WorkItemRef.Module`](/classes/platform/webapi-contracts/workitems/workitemref/#m-module), [`WorkItemRef.TryParse(string, out WorkItemRef)`](/classes/platform/webapi-contracts/workitems/workitemref/#m-tryparse-string-out-workitemref), [`WorkItemRef.Type`](/classes/platform/webapi-contracts/workitems/workitemref/#m-type), [`WorkItemRef`](/classes/platform/webapi-contracts/workitems/workitemref/), `System.Diagnostics.CodeAnalysis.NotNullWhenAttribute`  
-**Used by:** [`RunRecordAccessTests.A_record_is_read_from_module_type_and_id()`](/classes/platform/webapi-tests/security/runrecordaccesstests/#m-a-record-is-read-from-module-type-and-id)
+**Used by:** [`RunRecordAccessTests.A_record_is_read_from_module_type_and_id()`](/classes/platform/webapi-tests/security/runrecordaccesstests/#m-a-record-is-read-from-module-type-and-id), [`RunTimelineEndpoints.AddRoutes(IEndpointRouteBuilder)`](/classes/module-elsa/webapi-modules-elsa-infrastructure/runs/runtimelineendpoints/#m-addroutes-iendpointroutebuilder)
 
 **Source:** [RunRecords.cs, lines 15–23](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Runs/RunRecords.cs#L15-L23) · [class source](#source-code)
 

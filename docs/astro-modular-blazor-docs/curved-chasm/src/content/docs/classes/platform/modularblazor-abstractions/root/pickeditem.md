@@ -30,6 +30,8 @@ _No other code units._
 
 ## Used by
 
+- [`FormFields.Picked`](/classes/module-newsroom/module-newsroom/components/formfields-picked/)
+- [`FormFields`](/classes/module-newsroom/module-newsroom/components/formfields/)
 - [`PickerResult`](/classes/platform/modularblazor-abstractions/root/pickerresult/)
 - [`PickerTests`](/classes/platform/clientmodules-tests/root/pickertests/)
 
@@ -87,7 +89,7 @@ public sealed record PickedItem(string Id, string Text, string? ThumbnailUrl = n
 **Purpose.** Its id in the providing module, as text.
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`FormFields.PickAsync(FieldValue, string)`](/classes/module-newsroom/module-newsroom/components/formfields/#m-pickasync-fieldvalue-string), [`FormFields`](/classes/module-newsroom/module-newsroom/components/formfields/)
 
 **Source:** [Pickers.cs, line 48](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Dialogs/Pickers.cs#L48) · [class source](#source-code)
 
@@ -100,7 +102,7 @@ public sealed record PickedItem(string Id, string Text, string? ThumbnailUrl = n
 **Purpose.** What to show for it (a file name, a term's name).
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`FormFields.PickAsync(FieldValue, string)`](/classes/module-newsroom/module-newsroom/components/formfields/#m-pickasync-fieldvalue-string), [`FormFields`](/classes/module-newsroom/module-newsroom/components/formfields/)
 
 **Source:** [Pickers.cs, line 48](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Dialogs/Pickers.cs#L48) · [class source](#source-code)
 

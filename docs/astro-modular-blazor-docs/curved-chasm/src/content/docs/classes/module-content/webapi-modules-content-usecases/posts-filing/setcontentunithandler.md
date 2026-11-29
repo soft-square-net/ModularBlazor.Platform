@@ -10,7 +10,7 @@ description: "sealed class SetContentUnitHandler in soft.square.net.WebApi.Modul
 `class SetContentUnitHandler`
 
 **Implements:** `Mediator.ICommandHandler<TCommand, TResponse>`  
-**Source:** [src/WebApi.Modules.Content.UseCases/Posts/Filing/PostFiling.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Filing/PostFiling.cs#L96-L115)
+**Source:** [src/WebApi.Modules.Content.UseCases/Posts/Filing/PostFiling.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Filing/PostFiling.cs#L99-L120)
 
 :::caution[Not documented yet]
 This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it serves) and `<note>` (important notes) to the source and regenerate.
@@ -19,16 +19,20 @@ This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it 
 ## Uses
 
 - [`ContentAccess`](/classes/module-content/webapi-modules-content-usecases/contents/contentaccess/)
+- [`ContentAssignmentRights`](/classes/module-content/webapi-modules-content-usecases/contents/contentassignmentrights/)
 - [`ContentChanges`](/classes/module-content/webapi-modules-content-usecases/contents/contentchanges/)
 - [`ContentDetail`](/classes/module-content/webapi-modules-content-usecases/contents/contentdetail/)
 - [`ContentItem`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/)
+- [`ContentOptions`](/classes/module-content/webapi-modules-content-usecases/root/contentoptions/)
 - [`ContentPermissions`](/classes/module-content/webapi-modules-content-usecases/root/contentpermissions/)
+- [`IContentStore`](/classes/module-content/webapi-modules-content-usecases/contents/icontentstore/)
 - [`PostAccess`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/)
 - [`ResultExtensions`](/classes/module-content/webapi-modules-content-usecases/root/resultextensions/)
 - [`SetContentUnitCommand`](/classes/module-content/webapi-modules-content-usecases/posts-filing/setcontentunitcommand/)
 - [`UnitInfo`](/classes/module-content/webapi-modules-content-usecases/units/unitinfo/)
 - [`UnitRules`](/classes/module-content/webapi-modules-content-usecases/units/unitrules/)
-- External: `Ardalis.Result.Result<T>`, `Ardalis.Result.Result`, `Mediator.ICommandHandler<TCommand, TResponse>`, `System.Threading.CancellationToken`, `System.Threading.Tasks.ValueTask<TResult>`
+- [`WorkflowSwitch`](/classes/module-content/webapi-modules-content-usecases/workflow/workflowswitch/)
+- External: `Ardalis.Result.Result<T>`, `Ardalis.Result.Result`, `Mediator.ICommandHandler<TCommand, TResponse>`, `Microsoft.Extensions.Options.IOptions<TOptions>`, `System.Threading.CancellationToken`, `System.Threading.Tasks.ValueTask<TResult>`
 
 ## Used by
 
@@ -37,11 +41,11 @@ This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it 
 ## Source code
 
 <details>
-<summary>Show the source code — <code>PostFiling.cs</code>, lines 96–115 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Filing/PostFiling.cs#L96-L115">GitHub</a></summary>
+<summary>Show the source code — <code>PostFiling.cs</code>, lines 99–120 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Filing/PostFiling.cs#L99-L120">GitHub</a></summary>
 
 ````csharp
-public sealed class SetContentUnitHandler(ContentChanges changes, ContentAccess access, UnitRules units)
-    : ICommandHandler<SetContentUnitCommand, Result<ContentDetail>>
+public sealed class SetContentUnitHandler(ContentChanges changes, ContentAccess access, UnitRules units, WorkflowSwitch workflow,
+    IContentStore store, IOptions<ContentOptions> options) : ICommandHandler<SetContentUnitCommand, Result<ContentDetail>>
 {
     public async ValueTask<Result<ContentDetail>> Handle(SetContentUnitCommand command, CancellationToken ct) =>
         await changes.ChangeAsync(command.Id, command.Version, async content =>
@@ -49,6 +53,8 @@ public sealed class SetContentUnitHandler(ContentChanges changes, ContentAccess 
             var allowed = await access.Posts.RequireAsync(ContentPermissions.UnitAssign, content.Scopes,
                 "give contents to an Organization unit: the workflow does", ct);
             if (!allowed.IsSuccess) return allowed;
+            var manual = await ContentAssignmentRights.RequireNotEngineAsync(content, access, workflow, store, options.Value, ct);
+            if (!manual.IsSuccess) return manual;
             string? path = null;
             if (command.UnitId is { } unitId)
             {
@@ -68,23 +74,23 @@ public sealed class SetContentUnitHandler(ContentChanges changes, ContentAccess 
 
 | Member | Kind | Access | Purpose |
 | --- | --- | --- | --- |
-| [`SetContentUnitHandler(ContentChanges, ContentAccess, UnitRules)`](#m-setcontentunithandler-contentchanges-contentaccess-unitrules) | constructor | public | _Not documented yet._ |
+| [`SetContentUnitHandler(ContentChanges, ContentAccess, UnitRules, WorkflowSwitch, IContentStore, IOptions<ContentOptions>)`](#m-setcontentunithandler-contentchanges-contentaccess-unitrules-workflowswitch-icontentstore-ioptions-contentoptions) | constructor | public | _Not documented yet._ |
 | [`Handle(SetContentUnitCommand, CancellationToken)`](#m-handle-setcontentunitcommand-cancellationtoken) | method | public | _Not documented yet._ |
 
 ## Constructors
 
-<a id="m-setcontentunithandler-contentchanges-contentaccess-unitrules"></a>
+<a id="m-setcontentunithandler-contentchanges-contentaccess-unitrules-workflowswitch-icontentstore-ioptions-contentoptions"></a>
 
-### `SetContentUnitHandler(ContentChanges, ContentAccess, UnitRules)`
+### `SetContentUnitHandler(ContentChanges, ContentAccess, UnitRules, WorkflowSwitch, IContentStore, IOptions<ContentOptions>)`
 
-**constructor** · `public SetContentUnitHandler(ContentChanges changes, ContentAccess access, UnitRules units)`
+**constructor** · `public SetContentUnitHandler(ContentChanges changes, ContentAccess access, UnitRules units, WorkflowSwitch workflow, IContentStore store, IOptions<ContentOptions> options)`
 
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
-**Uses:** [`ContentAccess`](/classes/module-content/webapi-modules-content-usecases/contents/contentaccess/), [`ContentChanges`](/classes/module-content/webapi-modules-content-usecases/contents/contentchanges/), [`UnitRules`](/classes/module-content/webapi-modules-content-usecases/units/unitrules/)  
+**Uses:** [`ContentAccess`](/classes/module-content/webapi-modules-content-usecases/contents/contentaccess/), [`ContentChanges`](/classes/module-content/webapi-modules-content-usecases/contents/contentchanges/), [`ContentOptions`](/classes/module-content/webapi-modules-content-usecases/root/contentoptions/), [`IContentStore`](/classes/module-content/webapi-modules-content-usecases/contents/icontentstore/), [`UnitRules`](/classes/module-content/webapi-modules-content-usecases/units/unitrules/), [`WorkflowSwitch`](/classes/module-content/webapi-modules-content-usecases/workflow/workflowswitch/), `Microsoft.Extensions.Options.IOptions<TOptions>`  
 **Used by:** [`PostFilingHandlers.TheWorkflowGivesAContentToAUnitThatServesItsCategory()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postfilinghandlers/#m-theworkflowgivesacontenttoaunitthatservesitscategory)
 
-**Source:** [PostFiling.cs, line 96](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Filing/PostFiling.cs#L96) · [class source](#source-code)
+**Source:** [PostFiling.cs, lines 99–100](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Filing/PostFiling.cs#L99-L100) · [class source](#source-code)
 
 ## Methods
 
@@ -96,8 +102,8 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
-**Uses:** [`ContentAccess.Me`](/classes/module-content/webapi-modules-content-usecases/contents/contentaccess/#m-me), [`ContentAccess.Now`](/classes/module-content/webapi-modules-content-usecases/contents/contentaccess/#m-now), [`ContentAccess.Posts`](/classes/module-content/webapi-modules-content-usecases/contents/contentaccess/#m-posts), [`ContentChanges.ChangeAsync(Guid, int, Func<ContentItem, Task<Result>>, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/contentchanges/#m-changeasync-guid-int-func-contentitem-task-result-cancellationtoken), [`ContentDetail`](/classes/module-content/webapi-modules-content-usecases/contents/contentdetail/), [`ContentItem.ChangeUnit(string, Guid?, string, DateTimeOffset)`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-changeunit-string-guid-string-datetimeoffset), [`ContentItem.Scopes`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-scopes), [`ContentPermissions.UnitAssign`](/classes/module-content/webapi-modules-content-usecases/root/contentpermissions/#m-unitassign), [`ContentPermissions`](/classes/module-content/webapi-modules-content-usecases/root/contentpermissions/), [`PostAccess.RequireAsync(string, IReadOnlyCollection<string>, string, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/#m-requireasync-string-ireadonlycollection-string-string-cancellationtoken), [`ResultExtensions.AsResult(IResult)`](/classes/module-content/webapi-modules-content-usecases/root/resultextensions/#m-asresult-iresult), [`SetContentUnitCommand.Id`](/classes/module-content/webapi-modules-content-usecases/posts-filing/setcontentunitcommand/#m-id), [`SetContentUnitCommand.UnitId`](/classes/module-content/webapi-modules-content-usecases/posts-filing/setcontentunitcommand/#m-unitid), [`SetContentUnitCommand.Version`](/classes/module-content/webapi-modules-content-usecases/posts-filing/setcontentunitcommand/#m-version), [`SetContentUnitCommand`](/classes/module-content/webapi-modules-content-usecases/posts-filing/setcontentunitcommand/), [`UnitInfo.Path`](/classes/module-content/webapi-modules-content-usecases/units/unitinfo/#m-path), [`UnitRules.ForContentAsync(ContentItem, Guid, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/units/unitrules/#m-forcontentasync-contentitem-guid-cancellationtoken), `Ardalis.Result.Result<T>`, `Ardalis.Result.Result`, `System.Threading.CancellationToken`, `System.Threading.Tasks.ValueTask<TResult>`  
+**Uses:** [`ContentAccess.Me`](/classes/module-content/webapi-modules-content-usecases/contents/contentaccess/#m-me), [`ContentAccess.Now`](/classes/module-content/webapi-modules-content-usecases/contents/contentaccess/#m-now), [`ContentAccess.Posts`](/classes/module-content/webapi-modules-content-usecases/contents/contentaccess/#m-posts), [`ContentAssignmentRights.RequireNotEngineAsync(ContentItem, ContentAccess, WorkflowSwitch, IContentStore, ContentOptions, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/contentassignmentrights/#m-requirenotengineasync-contentitem-contentaccess-workflowswitch-icontentstore-contentoptions-cancellationtoken), [`ContentAssignmentRights`](/classes/module-content/webapi-modules-content-usecases/contents/contentassignmentrights/), [`ContentChanges.ChangeAsync(Guid, int, Func<ContentItem, Task<Result>>, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/contentchanges/#m-changeasync-guid-int-func-contentitem-task-result-cancellationtoken), [`ContentDetail`](/classes/module-content/webapi-modules-content-usecases/contents/contentdetail/), [`ContentItem.ChangeUnit(string, Guid?, string, DateTimeOffset)`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-changeunit-string-guid-string-datetimeoffset), [`ContentItem.Scopes`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-scopes), [`ContentPermissions.UnitAssign`](/classes/module-content/webapi-modules-content-usecases/root/contentpermissions/#m-unitassign), [`ContentPermissions`](/classes/module-content/webapi-modules-content-usecases/root/contentpermissions/), [`PostAccess.RequireAsync(string, IReadOnlyCollection<string>, string, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/#m-requireasync-string-ireadonlycollection-string-string-cancellationtoken), [`ResultExtensions.AsResult(IResult)`](/classes/module-content/webapi-modules-content-usecases/root/resultextensions/#m-asresult-iresult), [`SetContentUnitCommand.Id`](/classes/module-content/webapi-modules-content-usecases/posts-filing/setcontentunitcommand/#m-id), [`SetContentUnitCommand.UnitId`](/classes/module-content/webapi-modules-content-usecases/posts-filing/setcontentunitcommand/#m-unitid), [`SetContentUnitCommand.Version`](/classes/module-content/webapi-modules-content-usecases/posts-filing/setcontentunitcommand/#m-version), [`SetContentUnitCommand`](/classes/module-content/webapi-modules-content-usecases/posts-filing/setcontentunitcommand/), [`UnitInfo.Path`](/classes/module-content/webapi-modules-content-usecases/units/unitinfo/#m-path), [`UnitRules.ForContentAsync(ContentItem, Guid, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/units/unitrules/#m-forcontentasync-contentitem-guid-cancellationtoken), `Ardalis.Result.Result<T>`, `Ardalis.Result.Result`, `Microsoft.Extensions.Options.IOptions<TOptions>`, `System.Threading.CancellationToken`, `System.Threading.Tasks.ValueTask<TResult>`  
 **Used by:** [`PostFilingHandlers.TheWorkflowGivesAContentToAUnitThatServesItsCategory()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postfilinghandlers/#m-theworkflowgivesacontenttoaunitthatservesitscategory)
 
-**Source:** [PostFiling.cs, lines 99–114](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Filing/PostFiling.cs#L99-L114) · [class source](#source-code)
+**Source:** [PostFiling.cs, lines 102–119](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Posts/Filing/PostFiling.cs#L102-L119) · [class source](#source-code)
 

@@ -21,7 +21,13 @@ This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it 
 
 ## Used by
 
+- [`AskUser`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/askuser/)
 - [`DecisionProblem`](/classes/platform/webapi-contracts/decisions/decisionproblem/)
+- [`DecisionResult`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/decisionresult/)
+- [`DecisionRuns`](/classes/module-elsa/webapi-modules-elsa-integrationtests/root/decisionruns/)
+- [`DecisionService`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/decisionservice/)
+- [`DecisionStore`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/decisionstore/)
+- [`DecisionTaskRow`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/decisiontaskrow/)
 - [`DecisionTaskView`](/classes/platform/webapi-contracts/decisions/decisiontaskview/)
 
 ## Source code
@@ -61,7 +67,7 @@ public enum DecisionTaskState
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** `System.Text.Json.Serialization.JsonStringEnumMemberNameAttribute`  
-**Used by:** _no references in the documented code_
+**Used by:** [`AskUser.ExecuteAsync(ActivityExecutionContext)`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/askuser/#m-executeasync-activityexecutioncontext), [`AskUser.OnResumeAsync(ActivityExecutionContext)`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/askuser/#m-onresumeasync-activityexecutioncontext), [`DecisionRuns.OnlyTheAskedUserAnswersAndTheRunGoesOnThroughTheirChoice()`](/classes/module-elsa/webapi-modules-elsa-integrationtests/root/decisionruns/#m-onlytheaskeduseranswersandtherungoesonthroughtheirchoice), [`DecisionStore.AnswerAsync(DecisionTaskRow, string, IReadOnlyDictionary<string, JsonElement>, string, CancellationToken)`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/decisionstore/#m-answerasync-decisiontaskrow-string-ireadonlydictionary-string-jsonelement-string-cancellationtoken), [`DecisionStore.Snapshot(DecisionTaskRow, DecisionQuestion)`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/decisionstore/#m-snapshot-decisiontaskrow-decisionquestion), [`DecisionStore.UndeliveredAsync(DateTimeOffset, int, CancellationToken)`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/decisionstore/#m-undeliveredasync-datetimeoffset-int-cancellationtoken), [`DecisionTaskRow.ReadAnswer()`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/decisiontaskrow/#m-readanswer)
 
 **Source:** [DecisionTasks.cs, line 104](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Decisions/DecisionTasks.cs#L104) · [class source](#source-code)
 
@@ -74,7 +80,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** The run ended or moved on without an answer; the task can no longer be answered.
 
 **Uses:** `System.Text.Json.Serialization.JsonStringEnumMemberNameAttribute`  
-**Used by:** _no references in the documented code_
+**Used by:** [`DecisionRuns.ACancelledRunTakesItsQuestionBack()`](/classes/module-elsa/webapi-modules-elsa-integrationtests/root/decisionruns/#m-acancelledruntakesitsquestionback), [`DecisionRuns.ARunThatStoppedWaitingWithoutTellingLosesItsQuestionInTheSweep()`](/classes/module-elsa/webapi-modules-elsa-integrationtests/root/decisionruns/#m-arunthatstoppedwaitingwithouttellinglosesitsquestioninthesweep), [`DecisionService.AnswerAsync(string, string, string, DecisionAnswerRequest, CancellationToken)`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/decisionservice/#m-answerasync-string-string-string-decisionanswerrequest-cancellationtoken), [`DecisionStore.CancelAsync(string, CancellationToken)`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/decisionstore/#m-cancelasync-string-cancellationtoken), [`DecisionStore.Snapshot(DecisionTaskRow, DecisionQuestion)`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/decisionstore/#m-snapshot-decisiontaskrow-decisionquestion)
 
 **Source:** [DecisionTasks.cs, line 106](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Decisions/DecisionTasks.cs#L106) · [class source](#source-code)
 
@@ -87,7 +93,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** `System.Text.Json.Serialization.JsonStringEnumMemberNameAttribute`  
-**Used by:** _no references in the documented code_
+**Used by:** [`DecisionRuns.AnotherTenantNeitherSeesNorAnswersTheTask()`](/classes/module-elsa/webapi-modules-elsa-integrationtests/root/decisionruns/#m-anothertenantneitherseesnoranswersthetask), [`DecisionRuns.ARunThatStoppedWaitingWithoutTellingLosesItsQuestionInTheSweep()`](/classes/module-elsa/webapi-modules-elsa-integrationtests/root/decisionruns/#m-arunthatstoppedwaitingwithouttellinglosesitsquestioninthesweep), [`DecisionRuns.ResumingTheWaitWithoutAnAnswerDoesNotAnswerIt()`](/classes/module-elsa/webapi-modules-elsa-integrationtests/root/decisionruns/#m-resumingthewaitwithoutananswerdoesnotanswerit), [`DecisionService.AnswerAsync(string, string, string, DecisionAnswerRequest, CancellationToken)`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/decisionservice/#m-answerasync-string-string-string-decisionanswerrequest-cancellationtoken), [`DecisionService.View(DecisionTaskRow, bool)`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/decisionservice/#m-view-decisiontaskrow-bool), [`DecisionStore.CancelRunAsync(string, CancellationToken)`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/decisionstore/#m-cancelrunasync-string-cancellationtoken), [`DecisionStore.CloseAsync(DecisionTaskRow, DecisionTaskState, Action<DecisionTaskRow>, CancellationToken)`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/decisionstore/#m-closeasync-decisiontaskrow-decisiontaskstate-action-decisiontaskrow-cancellationtoken), [`DecisionStore.CreateAsync(NewDecisionTask, CancellationToken)`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/decisionstore/#m-createasync-newdecisiontask-cancellationtoken), [`DecisionStore.OpenAsync(DateTimeOffset, string, int, CancellationToken)`](/classes/module-elsa/webapi-modules-elsa-infrastructure/decisions/decisionstore/#m-openasync-datetimeoffset-string-int-cancellationtoken)
 
 **Source:** [DecisionTasks.cs, line 103](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Decisions/DecisionTasks.cs#L103) · [class source](#source-code)
 

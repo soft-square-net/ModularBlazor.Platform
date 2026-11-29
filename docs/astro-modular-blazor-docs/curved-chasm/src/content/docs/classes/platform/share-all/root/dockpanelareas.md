@@ -22,6 +22,7 @@ _No other code units._
 ## Used by
 
 - [`ShellContributionTests`](/classes/platform/clientmodules-tests/root/shellcontributiontests/)
+- [`Studio`](/classes/module-contentdesigner/module-contentdesigner/pages/studio/)
 
 ## Source code
 
@@ -74,7 +75,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`DockPanelAreas.All`](/classes/platform/share-all/root/dockpanelareas/#m-all)
+**Used by:** [`DockPanelAreas.All`](/classes/platform/share-all/root/dockpanelareas/#m-all), [`Studio.DefaultLayout(IReadOnlyList<ShellContribution>)`](/classes/module-contentdesigner/module-contentdesigner/pages/studio/#m-defaultlayout-ireadonlylist-shellcontribution), [`Studio`](/classes/module-contentdesigner/module-contentdesigner/pages/studio/)
 
 **Source:** [ShellContribution.cs, line 126](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/Share.All/ShellContribution.cs#L126) · [class source](#source-code)
 
@@ -87,7 +88,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`DockPanelAreas.All`](/classes/platform/share-all/root/dockpanelareas/#m-all)
+**Used by:** [`DockPanelAreas.All`](/classes/platform/share-all/root/dockpanelareas/#m-all), [`Studio.DefaultLayout(IReadOnlyList<ShellContribution>)`](/classes/module-contentdesigner/module-contentdesigner/pages/studio/#m-defaultlayout-ireadonlylist-shellcontribution), [`Studio`](/classes/module-contentdesigner/module-contentdesigner/pages/studio/)
 
 **Source:** [ShellContribution.cs, line 124](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/Share.All/ShellContribution.cs#L124) · [class source](#source-code)
 

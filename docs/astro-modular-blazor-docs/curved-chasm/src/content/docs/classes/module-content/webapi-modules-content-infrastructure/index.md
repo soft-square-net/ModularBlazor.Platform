@@ -51,6 +51,9 @@ Project **WebApi.Modules.Content.Infrastructure** in repository [Module.Content]
 | [`PostEventConfiguration`](/classes/module-content/webapi-modules-content-infrastructure/data-config/posteventconfiguration/) | sealed class | _Not documented yet._ |
 | [`PostSlugConfiguration`](/classes/module-content/webapi-modules-content-infrastructure/data-config/postslugconfiguration/) | sealed class | _Not documented yet._ |
 | [`PressConfiguration`](/classes/module-content/webapi-modules-content-infrastructure/data-config/pressconfiguration/) | sealed class | _Not documented yet._ |
+| [`SectionProcessingTimeConfiguration`](/classes/module-content/webapi-modules-content-infrastructure/data-config/sectionprocessingtimeconfiguration/) | sealed class | A section's own processing time on a press. |
+| [`WorkflowCommandConfiguration`](/classes/module-content/webapi-modules-content-infrastructure/data-config/workflowcommandconfiguration/) | sealed class | The workflow commands carried out: one row per post and command id, written with the change. |
+| [`WorkflowSettingsConfiguration`](/classes/module-content/webapi-modules-content-infrastructure/data-config/workflowsettingsconfiguration/) | sealed class | The tenant's workflow switch: one row per tenant. |
 
 ## soft.square.net.WebApi.Modules.Content.Infrastructure.Http
 

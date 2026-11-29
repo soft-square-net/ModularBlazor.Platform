@@ -24,7 +24,9 @@ Data of [`OrgEvents.UnitCreated`](/classes/module-organization/organization-cont
 
 - [`CentralFlows`](/classes/module-organization/webapi-modules-organization-integrationtests/root/centralflows/)
 - [`FeedEvents`](/classes/module-organization/webapi-modules-organization-usecases/root/feedevents/)
+- [`OrgEventsHandler`](/classes/module-shifts/webapi-modules-shifts-usecases/units/orgeventshandler/)
 - [`OrgUnitEventsHandler`](/classes/module-content/webapi-modules-content-usecases/units/orguniteventshandler/)
+- [`OrgUnits`](/classes/module-shifts/webapi-modules-shifts-unittests/usecases-units/orgunits/)
 - [`ReplicaSync`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/replicasync/)
 
 ## Source code
@@ -56,7 +58,7 @@ public sealed record UnitCreated(OrgUnitSnapshot Unit);
 **Purpose.** Data of [`OrgEvents.UnitCreated`](/classes/module-organization/organization-contracts/root/orgevents/#m-unitcreated).
 
 **Uses:** [`OrgUnitSnapshot`](/classes/module-organization/organization-contracts/root/orgunitsnapshot/)  
-**Used by:** [`FeedEvents.UnitCreated(OrgFeed, OrgUnit)`](/classes/module-organization/webapi-modules-organization-usecases/root/feedevents/#m-unitcreated-orgfeed-orgunit), [`ReplicaSync.PublishAncestors(ReplicaSet, UnitReplica, FeedEntryDto, Changes)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/replicasync/#m-publishancestors-replicaset-unitreplica-feedentrydto-changes)
+**Used by:** [`FeedEvents.UnitCreated(OrgFeed, OrgUnit)`](/classes/module-organization/webapi-modules-organization-usecases/root/feedevents/#m-unitcreated-orgfeed-orgunit), [`OrgUnits.Created(OrgUnitSnapshot)`](/classes/module-shifts/webapi-modules-shifts-unittests/usecases-units/orgunits/#m-created-orgunitsnapshot), [`ReplicaSync.PublishAncestors(ReplicaSet, UnitReplica, FeedEntryDto, Changes)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/replicasync/#m-publishancestors-replicaset-unitreplica-feedentrydto-changes)
 
 **Source:** [OrgEvents.cs, line 49](https://github.com/soft-square-net/ModularBlazor.Module.Organization/blob/main/src/Organization.Contracts/OrgEvents.cs#L49) · [class source](#source-code)
 
@@ -71,7 +73,7 @@ public sealed record UnitCreated(OrgUnitSnapshot Unit);
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`OrgUnitSnapshot`](/classes/module-organization/organization-contracts/root/orgunitsnapshot/)  
-**Used by:** [`CentralFlows.TheFeedPagesInOrderPerOrg()`](/classes/module-organization/webapi-modules-organization-integrationtests/root/centralflows/#m-thefeedpagesinorderperorg), [`OrgUnitEventsHandler.HandleAsync(IntegrationEnvelope, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/units/orguniteventshandler/#m-handleasync-integrationenvelope-cancellationtoken), [`ReplicaSync.Apply(ReplicaSet, FeedEntryDto, Changes, bool)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/replicasync/#m-apply-replicaset-feedentrydto-changes-bool)
+**Used by:** [`CentralFlows.TheFeedPagesInOrderPerOrg()`](/classes/module-organization/webapi-modules-organization-integrationtests/root/centralflows/#m-thefeedpagesinorderperorg), [`OrgEventsHandler.HandleAsync(IntegrationEnvelope, CancellationToken)`](/classes/module-shifts/webapi-modules-shifts-usecases/units/orgeventshandler/#m-handleasync-integrationenvelope-cancellationtoken), [`OrgUnitEventsHandler.HandleAsync(IntegrationEnvelope, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/units/orguniteventshandler/#m-handleasync-integrationenvelope-cancellationtoken), [`ReplicaSync.Apply(ReplicaSet, FeedEntryDto, Changes, bool)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/replicasync/#m-apply-replicaset-feedentrydto-changes-bool)
 
 **Source:** [OrgEvents.cs, line 49](https://github.com/soft-square-net/ModularBlazor.Module.Organization/blob/main/src/Organization.Contracts/OrgEvents.cs#L49) · [class source](#source-code)
 

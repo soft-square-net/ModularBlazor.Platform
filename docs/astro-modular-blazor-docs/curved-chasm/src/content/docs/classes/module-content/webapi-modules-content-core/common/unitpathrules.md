@@ -25,9 +25,11 @@ Organization unit paths and scopes as Content stores and checks them. The same f
 - [`ContentEventPublisher`](/classes/module-content/webapi-modules-content-usecases/events/contenteventpublisher/)
 - [`ContentItemConfiguration`](/classes/module-content/webapi-modules-content-infrastructure/data-config/contentitemconfiguration/)
 - [`ContentItem`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/)
+- [`ContentLockViews`](/classes/module-content/webapi-modules-content-usecases/contents/contentlockviews/)
 - [`PostCategoriesAndUnits`](/classes/module-content/webapi-modules-content-unittests/core-postaggregate/postcategoriesandunits/)
 - [`PostConfiguration`](/classes/module-content/webapi-modules-content-infrastructure/data-config/postconfiguration/)
 - [`Post`](/classes/module-content/webapi-modules-content-core/postaggregate/post/)
+- [`SetSectionProcessingTimeHandler`](/classes/module-content/webapi-modules-content-usecases/workflow/setsectionprocessingtimehandler/)
 - [`UnitRules`](/classes/module-content/webapi-modules-content-usecases/units/unitrules/)
 
 ## Source code
@@ -187,7 +189,7 @@ Explanation:
 **Purpose.** The scopes of the unit at `path` and of all its ancestors, root first; none without a path.
 
 **Uses:** `System.Linq.Enumerable`, `System.StringSplitOptions`  
-**Used by:** [`ContentItem.Scopes`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-scopes), [`Post.ScopesOf(string, IEnumerable<string>, string)`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-scopesof-string-ienumerable-string-string), [`PostCategoriesAndUnits.AUnitAddsItsScopeAndItsAncestorsAsOrganizationWritesThem()`](/classes/module-content/webapi-modules-content-unittests/core-postaggregate/postcategoriesandunits/#m-aunitaddsitsscopeanditsancestorsasorganizationwritesthem)
+**Used by:** [`ContentItem.Scopes`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-scopes), [`ContentLockViews.CanForceAsync(ContentItem, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/contentlockviews/#m-canforceasync-contentitem-cancellationtoken), [`Post.ScopesOf(string, IEnumerable<string>, string)`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-scopesof-string-ienumerable-string-string), [`PostCategoriesAndUnits.AUnitAddsItsScopeAndItsAncestorsAsOrganizationWritesThem()`](/classes/module-content/webapi-modules-content-unittests/core-postaggregate/postcategoriesandunits/#m-aunitaddsitsscopeanditsancestorsasorganizationwritesthem), [`SetSectionProcessingTimeHandler.Handle(SetSectionProcessingTimeCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/workflow/setsectionprocessingtimehandler/#m-handle-setsectionprocessingtimecommand-cancellationtoken)
 
 **Source:** [UnitPathRules.cs, lines 23–24](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/Common/UnitPathRules.cs#L23-L24) · [class source](#source-code)
 

@@ -10,7 +10,7 @@ description: "sealed class PostSlugConfiguration in soft.square.net.WebApi.Modul
 `class PostSlugConfiguration`
 
 **Implements:** `Microsoft.EntityFrameworkCore.IEntityTypeConfiguration<TEntity>`  
-**Source:** [src/WebApi.Modules.Content.Infrastructure/Data/Config/SharedContentConfigurations.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/Config/SharedContentConfigurations.cs#L80-L90)
+**Source:** [src/WebApi.Modules.Content.Infrastructure/Data/Config/SharedContentConfigurations.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/Config/SharedContentConfigurations.cs#L87-L97)
 
 :::caution[Not documented yet]
 This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it serves) and `<note>` (important notes) to the source and regenerate.
@@ -28,7 +28,7 @@ _Not referenced by any documented code unit._
 ## Source code
 
 <details>
-<summary>Show the source code — <code>SharedContentConfigurations.cs</code>, lines 80–90 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/Config/SharedContentConfigurations.cs#L80-L90">GitHub</a></summary>
+<summary>Show the source code — <code>SharedContentConfigurations.cs</code>, lines 87–97 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/Config/SharedContentConfigurations.cs#L87-L97">GitHub</a></summary>
 
 ````csharp
 public sealed class PostSlugConfiguration : IEntityTypeConfiguration<PostSlug>
@@ -65,5 +65,5 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`PostSlug.Culture`](/classes/module-content/webapi-modules-content-core/postaggregate/postslug/#m-culture), [`PostSlug.MaxLength`](/classes/module-content/webapi-modules-content-core/postaggregate/postslug/#m-maxlength), [`PostSlug.PostId`](/classes/module-content/webapi-modules-content-core/postaggregate/postslug/#m-postid), [`PostSlug.Slug`](/classes/module-content/webapi-modules-content-core/postaggregate/postslug/#m-slug), [`PostSlug`](/classes/module-content/webapi-modules-content-core/postaggregate/postslug/), `Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder<TEntity>`, `Microsoft.EntityFrameworkCore.Metadata.Builders.IndexBuilder<T>`, `Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder<TProperty>`, `Microsoft.EntityFrameworkCore.RelationalEntityTypeBuilderExtensions`  
 **Used by:** _no references in the documented code_
 
-**Source:** [SharedContentConfigurations.cs, lines 82–89](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/Config/SharedContentConfigurations.cs#L82-L89) · [class source](#source-code)
+**Source:** [SharedContentConfigurations.cs, lines 89–96](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/Config/SharedContentConfigurations.cs#L89-L96) · [class source](#source-code)
 

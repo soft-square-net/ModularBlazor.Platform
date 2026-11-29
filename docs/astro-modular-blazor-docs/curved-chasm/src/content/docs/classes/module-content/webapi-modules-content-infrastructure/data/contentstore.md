@@ -10,7 +10,7 @@ description: "IContentStore on the request's ContentDbContext (the current tenan
 `class ContentStore`
 
 **Implements:** [`IContentStore`](/classes/module-content/webapi-modules-content-usecases/contents/icontentstore/)  
-**Source:** [src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs#L11-L162)
+**Source:** [src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs#L12-L219)
 
 ## Purpose
 
@@ -33,7 +33,10 @@ description: "IContentStore on the request's ContentDbContext (the current tenan
 - [`PostSlug`](/classes/module-content/webapi-modules-content-core/postaggregate/postslug/)
 - [`Post`](/classes/module-content/webapi-modules-content-core/postaggregate/post/)
 - [`PublishedPin`](/classes/module-content/webapi-modules-content-core/postaggregate/publishedpin/)
-- External: `<anonymous type: string primary, string secondary>`, `Microsoft.EntityFrameworkCore.ChangeTracking.ChangeTracker`, `Microsoft.EntityFrameworkCore.DbContext`, `Microsoft.EntityFrameworkCore.DbSet<TEntity>`, `Microsoft.EntityFrameworkCore.DbUpdateException`, `Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions`, `Microsoft.EntityFrameworkCore.ExecutionStrategyExtensions`, `Microsoft.EntityFrameworkCore.Infrastructure.DatabaseFacade`, `Microsoft.EntityFrameworkCore.Storage.IDbContextTransaction`, `System.Collections.Generic.List<T>`, `System.DateTimeOffset`, `System.Func<TResult>`, `System.Guid`, `System.Linq.Enumerable`, `System.Linq.IQueryable<T>`, `System.Linq.Queryable`, `System.StringComparer`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`, `System.Threading.Tasks.Task`
+- [`SectionProcessingTime`](/classes/module-content/webapi-modules-content-core/workflowaggregate/sectionprocessingtime/)
+- [`WorkflowCommandRecord`](/classes/module-content/webapi-modules-content-core/workflowaggregate/workflowcommandrecord/)
+- [`WorkflowSettings`](/classes/module-content/webapi-modules-content-core/workflowaggregate/workflowsettings/)
+- External: `<anonymous type: string primary, string secondary>`, `Microsoft.EntityFrameworkCore.ChangeTracking.ChangeTracker`, `Microsoft.EntityFrameworkCore.DbContext`, `Microsoft.EntityFrameworkCore.DbSet<TEntity>`, `Microsoft.EntityFrameworkCore.DbUpdateConcurrencyException`, `Microsoft.EntityFrameworkCore.DbUpdateException`, `Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions`, `Microsoft.EntityFrameworkCore.ExecutionStrategyExtensions`, `Microsoft.EntityFrameworkCore.Infrastructure.DatabaseFacade`, `Microsoft.EntityFrameworkCore.Storage.IDbContextTransaction`, `System.Collections.Generic.List<T>`, `System.DateTimeOffset`, `System.Func<TResult>`, `System.Guid`, `System.Linq.Enumerable`, `System.Linq.IQueryable<T>`, `System.Linq.Queryable`, `System.StringComparer`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`, `System.Threading.Tasks.Task`
 
 ## Used by
 
@@ -47,11 +50,12 @@ description: "IContentStore on the request's ContentDbContext (the current tenan
 - [`PostFilingStore`](/classes/module-content/webapi-modules-content-integrationtests/data/postfilingstore/)
 - [`PublishedAddresses`](/classes/module-content/webapi-modules-content-integrationtests/data/publishedaddresses/)
 - [`SharedContentsStore`](/classes/module-content/webapi-modules-content-integrationtests/data/sharedcontentsstore/)
+- [`WorkflowStore`](/classes/module-content/webapi-modules-content-integrationtests/data/workflowstore/)
 
 ## Source code
 
 <details>
-<summary>Show the source code — <code>ContentStore.cs</code>, lines 11–162 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs#L11-L162">GitHub</a></summary>
+<summary>Show the source code — <code>ContentStore.cs</code>, lines 12–219 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs#L12-L219">GitHub</a></summary>
 
 ````csharp
 public sealed class ContentStore(ContentDbContext db) : IContentStore
@@ -189,6 +193,62 @@ public sealed class ContentStore(ContentDbContext db) : IContentStore
         }
     }
 
+    public Task<WorkflowSettings?> WorkflowSettingsAsync(CancellationToken ct) =>
+        db.WorkflowSettings.OrderBy(s => s.Id).FirstOrDefaultAsync(ct);
+
+    public void Add(WorkflowSettings settings) => db.WorkflowSettings.Add(settings);
+
+    public Task<WorkflowCommandRecord?> CommandAsync(int postId, string commandKey, CancellationToken ct) =>
+        db.WorkflowCommands.AsNoTracking().FirstOrDefaultAsync(c => c.PostId == postId && c.CommandKey == commandKey, ct);
+
+    public async Task<bool> SaveCommandAsync(WorkflowCommandRecord record, CancellationToken ct)
+    {
+        db.WorkflowCommands.Add(record);
+        try
+        {
+            await db.SaveChangesAsync(ct);
+            return true;
+        }
+        catch (DbUpdateException e) when (e is not DbUpdateConcurrencyException)
+        {
+            // Nothing was written. If the record is there now, another request carried the command out first.
+            db.ChangeTracker.Clear();
+            if (await CommandAsync(record.PostId, record.CommandKey, ct) is null) throw;
+            return false;
+        }
+    }
+
+    public Task<string?> LockingRunAsync(Guid contentId, string? originPostId, int? postId, CancellationToken ct) =>
+        db.Posts.Where(p => p.RunId != null && p.RunKilledAt == null && (postId == null || p.Id == postId)
+                // A run whose project is over (published) locks nothing any more.
+                && !(p.WorkflowProjectEnded && p.WorkflowProjectId == p.RunProjectId)
+                && (p.ContentLinks.Any(c => c.ContentId == contentId) || (originPostId != null && p.PublicId == originPostId)))
+            .OrderByDescending(p => p.Id).Select(p => p.RunId).FirstOrDefaultAsync(ct);
+
+    public Task<bool> IsRunContentAsync(Guid contentId, string? originPostId, CancellationToken ct) =>
+        db.Posts.AnyAsync(p => p.RunId != null
+            && (p.ContentLinks.Any(c => c.ContentId == contentId) || (originPostId != null && p.PublicId == originPostId)), ct);
+
+    public async Task<IReadOnlyList<ContentItem>> LockedByAsync(string userId, CancellationToken ct) =>
+        await db.Contents.Where(c => c.LockedBy == userId).ToListAsync(ct);
+
+    public async Task<IReadOnlyList<ContentItem>> LockedByRunAsync(string runId, CancellationToken ct) =>
+        await db.Contents.Where(c => c.LockRunId == runId).ToListAsync(ct);
+
+    public async Task<IReadOnlyList<ContentItem>> LockedAsync(CancellationToken ct) =>
+        await db.Contents.Where(c => c.LockedBy != null).ToListAsync(ct);
+
+    public async Task<IReadOnlyList<Guid>> ExpiredLockIdsAsync(DateTimeOffset now, int take, CancellationToken ct) =>
+        await db.Contents.Where(c => c.LockExpiresAt != null && c.LockExpiresAt <= now).OrderBy(c => c.Id).Select(c => c.Id)
+            .Take(take).ToListAsync(ct);
+
+    public async Task<IReadOnlyList<SectionProcessingTime>> SectionTimesAsync(string pressId, CancellationToken ct) =>
+        await db.SectionProcessingTimes.Where(t => t.PressId == pressId).ToListAsync(ct);
+
+    public void Add(SectionProcessingTime time) => db.SectionProcessingTimes.Add(time);
+
+    public void Remove(SectionProcessingTime time) => db.SectionProcessingTimes.Remove(time);
+
     public Task SaveChangesAsync(CancellationToken ct) => db.SaveChangesAsync(ct);
 
     public async Task InTransactionAsync(Func<Task> work, CancellationToken ct)
@@ -219,26 +279,39 @@ public sealed class ContentStore(ContentDbContext db) : IContentStore
 | [`Add(FeedEntry)`](#m-add-feedentry) | method | public | _Not documented yet._ |
 | [`Add(Pipeline)`](#m-add-pipeline) | method | public | _Not documented yet._ |
 | [`Add(PostCreateKey)`](#m-add-postcreatekey) | method | public | _Not documented yet._ |
+| [`Add(SectionProcessingTime)`](#m-add-sectionprocessingtime) | method | public | _Not documented yet._ |
+| [`Add(WorkflowSettings)`](#m-add-workflowsettings) | method | public | _Not documented yet._ |
 | [`AddressesWithSlugsAsync(IReadOnlyCollection<string>, CancellationToken)`](#m-addresseswithslugsasync-ireadonlycollection-string-cancellationtoken) | method | public | _Not documented yet._ |
+| [`CommandAsync(int, string, CancellationToken)`](#m-commandasync-int-string-cancellationtoken) | method | public | _Not documented yet._ |
 | [`ContentsAsync(IReadOnlyCollection<Guid>, CancellationToken)`](#m-contentsasync-ireadonlycollection-guid-cancellationtoken) | method | public | _Not documented yet._ |
 | [`ContentsInSectionAsync(string, CancellationToken)`](#m-contentsinsectionasync-string-cancellationtoken) | method | public | _Not documented yet._ |
 | [`ContentsInUnitTreeAsync(string, CancellationToken)`](#m-contentsinunittreeasync-string-cancellationtoken) | method | public | _Not documented yet._ |
 | [`CreateKeyAsync(string, CancellationToken)`](#m-createkeyasync-string-cancellationtoken) | method | public | _Not documented yet._ |
+| [`ExpiredLockIdsAsync(DateTimeOffset, int, CancellationToken)`](#m-expiredlockidsasync-datetimeoffset-int-cancellationtoken) | method | public | _Not documented yet._ |
 | [`FeedAsync(long, DateTimeOffset, int, int?, CancellationToken)`](#m-feedasync-long-datetimeoffset-int-int-cancellationtoken) | method | public | _Not documented yet._ |
 | [`InTransactionAsync(Func<Task>, CancellationToken)`](#m-intransactionasync-func-task-cancellationtoken) | method | public | _Not documented yet._ |
+| [`IsRunContentAsync(Guid, string, CancellationToken)`](#m-isruncontentasync-guid-string-cancellationtoken) | method | public | _Not documented yet._ |
 | [`IsUsedAsync(Guid, CancellationToken)`](#m-isusedasync-guid-cancellationtoken) | method | public | _Not documented yet._ |
 | [`IsWorkflowContentAsync(Guid, string, CancellationToken)`](#m-isworkflowcontentasync-guid-string-cancellationtoken) | method | public | _Not documented yet._ |
+| [`LockedAsync(CancellationToken)`](#m-lockedasync-cancellationtoken) | method | public | _Not documented yet._ |
+| [`LockedByAsync(string, CancellationToken)`](#m-lockedbyasync-string-cancellationtoken) | method | public | _Not documented yet._ |
+| [`LockedByRunAsync(string, CancellationToken)`](#m-lockedbyrunasync-string-cancellationtoken) | method | public | _Not documented yet._ |
+| [`LockingRunAsync(Guid, string, int?, CancellationToken)`](#m-lockingrunasync-guid-string-int-cancellationtoken) | method | public | _Not documented yet._ |
 | [`PipelineAsync(CancellationToken)`](#m-pipelineasync-cancellationtoken) | method | public | _Not documented yet._ |
 | [`PostIdsUsingAsync(IReadOnlyCollection<Guid>, CancellationToken)`](#m-postidsusingasync-ireadonlycollection-guid-cancellationtoken) | method | public | _Not documented yet._ |
 | [`PostScopesAsync(int, CancellationToken)`](#m-postscopesasync-int-cancellationtoken) | method | public | _Not documented yet._ |
 | [`PostsInUnitTreeAsync(string, CancellationToken)`](#m-postsinunittreeasync-string-cancellationtoken) | method | public | _Not documented yet._ |
 | [`PostsUsingAsync(Guid, CancellationToken)`](#m-postsusingasync-guid-cancellationtoken) | method | public | _Not documented yet._ |
 | [`Remove(ContentItem)`](#m-remove-contentitem) | method | public | _Not documented yet._ |
+| [`Remove(SectionProcessingTime)`](#m-remove-sectionprocessingtime) | method | public | _Not documented yet._ |
 | [`RevisionAsync(Guid, int, CancellationToken)`](#m-revisionasync-guid-int-cancellationtoken) | method | public | _Not documented yet._ |
 | [`SaveChangesAsync(CancellationToken)`](#m-savechangesasync-cancellationtoken) | method | public | _Not documented yet._ |
+| [`SaveCommandAsync(WorkflowCommandRecord, CancellationToken)`](#m-savecommandasync-workflowcommandrecord-cancellationtoken) | method | public | _Not documented yet._ |
+| [`SectionTimesAsync(string, CancellationToken)`](#m-sectiontimesasync-string-cancellationtoken) | method | public | _Not documented yet._ |
 | [`SlugOwnerAsync(string, string, int, CancellationToken)`](#m-slugownerasync-string-string-int-cancellationtoken) | method | public | _Not documented yet._ |
 | [`TrackedPostAsync(int, CancellationToken)`](#m-trackedpostasync-int-cancellationtoken) | method | public | _Not documented yet._ |
 | [`TryCreateOnceAsync(string, Func<Task>, CancellationToken)`](#m-trycreateonceasync-string-func-task-cancellationtoken) | method | public | _Not documented yet._ |
+| [`WorkflowSettingsAsync(CancellationToken)`](#m-workflowsettingsasync-cancellationtoken) | method | public | _Not documented yet._ |
 | [`WritersAsync(IReadOnlyList<PublishedPin>, CancellationToken)`](#m-writersasync-ireadonlylist-publishedpin-cancellationtoken) | method | public | _Not documented yet._ |
 
 ## Constructors
@@ -252,9 +325,9 @@ public sealed class ContentStore(ContentDbContext db) : IContentStore
 **Purpose.** [`IContentStore`](/classes/module-content/webapi-modules-content-usecases/contents/icontentstore/) on the request's [`ContentDbContext`](/classes/module-content/webapi-modules-content-infrastructure/data/contentdbcontext/) (the current tenant's database).
 
 **Uses:** [`ContentDbContext`](/classes/module-content/webapi-modules-content-infrastructure/data/contentdbcontext/)  
-**Used by:** [`ContentClockTicks.Clock(params string[])`](/classes/module-content/webapi-modules-content-integrationtests/data/contentclockticks/#m-clock-params-string), [`ContentDatabase.For(string, ILiveNotifier)`](/classes/module-content/webapi-modules-content-integrationtests/data/contentdatabase/#m-for-string-ilivenotifier), [`CutoverStore.AContentIsTheWorkflowsWhileAPostWithAProjectUsesIt()`](/classes/module-content/webapi-modules-content-integrationtests/data/cutoverstore/#m-acontentistheworkflowswhileapostwithaprojectusesit), [`CutoverStore.ASecondWriteOfAKeyKeepsNothing()`](/classes/module-content/webapi-modules-content-integrationtests/data/cutoverstore/#m-asecondwriteofakeykeepsnothing), [`CutoverStore.CreateWithKeyAsync(string, string)`](/classes/module-content/webapi-modules-content-integrationtests/data/cutoverstore/#m-createwithkeyasync-string-string), [`IntegrationOutbox.ARolledBackTransactionLeavesNoIntegrationEvent()`](/classes/module-content/webapi-modules-content-integrationtests/data/integrationoutbox/#m-arolledbacktransactionleavesnointegrationevent), [`LiveNudges.AContentEditNudgesEveryPostThatUsesIt()`](/classes/module-content/webapi-modules-content-integrationtests/data/livenudges/#m-acontenteditnudgeseverypostthatusesit), [`LiveNudges.TheResolverReadsThePostsScopesInItsTenant()`](/classes/module-content/webapi-modules-content-integrationtests/data/livenudges/#m-theresolverreadsthepostsscopesinitstenant), [`MigrationHarness.AddressesAsync(string)`](/classes/module-content/webapi-modules-content-migrationtests/root/migrationharness/#m-addressesasync-string), [`MigrationHarness.CutoverAsync(string)`](/classes/module-content/webapi-modules-content-migrationtests/root/migrationharness/#m-cutoverasync-string), [`PostFilingStore.TheStoreFindsTheUnitTreeAndTheSectionAndTheLiveScopes()`](/classes/module-content/webapi-modules-content-integrationtests/data/postfilingstore/#m-thestorefindstheunittreeandthesectionandthelivescopes), [`PublishedAddresses.ALiveAddressWinsOverAnEarlierPostsRedirectFromIt()`](/classes/module-content/webapi-modules-content-integrationtests/data/publishedaddresses/#m-aliveaddresswinsoveranearlierpostsredirectfromit), [`PublishedAddresses.ResolveAsync(string, string, string, string)`](/classes/module-content/webapi-modules-content-integrationtests/data/publishedaddresses/#m-resolveasync-string-string-string-string), [`SharedContentsStore.EditingAContentRecomposesThePostsThatUseItAndFeedsThem()`](/classes/module-content/webapi-modules-content-integrationtests/data/sharedcontentsstore/#m-editingacontentrecomposesthepoststhatuseitandfeedsthem), [`SharedContentsStore.KnowsWhetherAContentIsUsedAndWhoOwnsASlug()`](/classes/module-content/webapi-modules-content-integrationtests/data/sharedcontentsstore/#m-knowswhetheracontentisusedandwhoownsaslug)
+**Used by:** [`ContentClockTicks.Clock(params string[])`](/classes/module-content/webapi-modules-content-integrationtests/data/contentclockticks/#m-clock-params-string), [`ContentDatabase.For(string, ILiveNotifier)`](/classes/module-content/webapi-modules-content-integrationtests/data/contentdatabase/#m-for-string-ilivenotifier), [`CutoverStore.AContentIsTheWorkflowsWhileAPostWithAProjectUsesIt()`](/classes/module-content/webapi-modules-content-integrationtests/data/cutoverstore/#m-acontentistheworkflowswhileapostwithaprojectusesit), [`CutoverStore.ASecondWriteOfAKeyKeepsNothing()`](/classes/module-content/webapi-modules-content-integrationtests/data/cutoverstore/#m-asecondwriteofakeykeepsnothing), [`CutoverStore.CreateWithKeyAsync(string, string)`](/classes/module-content/webapi-modules-content-integrationtests/data/cutoverstore/#m-createwithkeyasync-string-string), [`IntegrationOutbox.ARolledBackTransactionLeavesNoIntegrationEvent()`](/classes/module-content/webapi-modules-content-integrationtests/data/integrationoutbox/#m-arolledbacktransactionleavesnointegrationevent), [`LiveNudges.AContentEditNudgesEveryPostThatUsesIt()`](/classes/module-content/webapi-modules-content-integrationtests/data/livenudges/#m-acontenteditnudgeseverypostthatusesit), [`LiveNudges.TheResolverReadsThePostsScopesInItsTenant()`](/classes/module-content/webapi-modules-content-integrationtests/data/livenudges/#m-theresolverreadsthepostsscopesinitstenant), [`MigrationHarness.AddressesAsync(string)`](/classes/module-content/webapi-modules-content-migrationtests/root/migrationharness/#m-addressesasync-string), [`MigrationHarness.CutoverAsync(string)`](/classes/module-content/webapi-modules-content-migrationtests/root/migrationharness/#m-cutoverasync-string), [`MigrationHarness.WorkflowAsync(string)`](/classes/module-content/webapi-modules-content-migrationtests/root/migrationharness/#m-workflowasync-string), [`PostFilingStore.TheStoreFindsTheUnitTreeAndTheSectionAndTheLiveScopes()`](/classes/module-content/webapi-modules-content-integrationtests/data/postfilingstore/#m-thestorefindstheunittreeandthesectionandthelivescopes), [`PublishedAddresses.ALiveAddressWinsOverAnEarlierPostsRedirectFromIt()`](/classes/module-content/webapi-modules-content-integrationtests/data/publishedaddresses/#m-aliveaddresswinsoveranearlierpostsredirectfromit), [`PublishedAddresses.ResolveAsync(string, string, string, string)`](/classes/module-content/webapi-modules-content-integrationtests/data/publishedaddresses/#m-resolveasync-string-string-string-string), [`SharedContentsStore.EditingAContentRecomposesThePostsThatUseItAndFeedsThem()`](/classes/module-content/webapi-modules-content-integrationtests/data/sharedcontentsstore/#m-editingacontentrecomposesthepoststhatuseitandfeedsthem), [`SharedContentsStore.KnowsWhetherAContentIsUsedAndWhoOwnsASlug()`](/classes/module-content/webapi-modules-content-integrationtests/data/sharedcontentsstore/#m-knowswhetheracontentisusedandwhoownsaslug), [`WorkflowStore.ACommandIsRecordedOnceAndTheSecondSaveChangesNothing()`](/classes/module-content/webapi-modules-content-integrationtests/data/workflowstore/#m-acommandisrecordedonceandthesecondsavechangesnothing), [`WorkflowStore.LoadAsync(ContentDbContext, Guid)`](/classes/module-content/webapi-modules-content-integrationtests/data/workflowstore/#m-loadasync-contentdbcontext-guid), [`WorkflowStore.OnlyALiveRunsPostLocksAContent()`](/classes/module-content/webapi-modules-content-integrationtests/data/workflowstore/#m-onlyaliverunspostlocksacontent), [`WorkflowStore.TheLocksQueriesFindByHolderRunAndExpiry()`](/classes/module-content/webapi-modules-content-integrationtests/data/workflowstore/#m-thelocksqueriesfindbyholderrunandexpiry), [`WorkflowStore.TheSwitchAndProcessingTimesAreKeptPerTenant()`](/classes/module-content/webapi-modules-content-integrationtests/data/workflowstore/#m-theswitchandprocessingtimesarekeptpertenant)
 
-**Source:** [ContentStore.cs, line 11](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs#L11) · [class source](#source-code)
+**Source:** [ContentStore.cs, line 12](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs#L12) · [class source](#source-code)
 
 ## Methods
 
@@ -269,7 +342,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentDbContext.Contents`](/classes/module-content/webapi-modules-content-infrastructure/data/contentdbcontext/#m-contents), [`ContentItem`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/), `Microsoft.EntityFrameworkCore.DbSet<TEntity>`  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentStore.cs, line 13](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs#L13) · [class source](#source-code)
+**Source:** [ContentStore.cs, line 14](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs#L14) · [class source](#source-code)
 
 <a id="m-add-feedentry"></a>
 
@@ -282,7 +355,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentDbContext.Events`](/classes/module-content/webapi-modules-content-infrastructure/data/contentdbcontext/#m-events), [`FeedEntry`](/classes/module-content/webapi-modules-content-core/feedaggregate/feedentry/), `Microsoft.EntityFrameworkCore.DbSet<TEntity>`  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentStore.cs, line 17](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs#L17) · [class source](#source-code)
+**Source:** [ContentStore.cs, line 18](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs#L18) · [class source](#source-code)
 
 <a id="m-add-pipeline"></a>
 
@@ -295,7 +368,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentDbContext.Pipelines`](/classes/module-content/webapi-modules-content-infrastructure/data/contentdbcontext/#m-pipelines), [`Pipeline`](/classes/module-content/webapi-modules-content-core/pipelineaggregate/pipeline/), `Microsoft.EntityFrameworkCore.DbSet<TEntity>`  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentStore.cs, line 19](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs#L19) · [class source](#source-code)
+**Source:** [ContentStore.cs, line 20](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs#L20) · [class source](#source-code)
 
 <a id="m-add-postcreatekey"></a>
 
@@ -308,7 +381,33 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentDbContext.PostCreateKeys`](/classes/module-content/webapi-modules-content-infrastructure/data/contentdbcontext/#m-postcreatekeys), [`PostCreateKey`](/classes/module-content/webapi-modules-content-core/postaggregate/postcreatekey/), `Microsoft.EntityFrameworkCore.DbSet<TEntity>`  
 **Used by:** [`CutoverStore.CreateWithKeyAsync(string, string)`](/classes/module-content/webapi-modules-content-integrationtests/data/cutoverstore/#m-createwithkeyasync-string-string)
 
-**Source:** [ContentStore.cs, line 128](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs#L128) · [class source](#source-code)
+**Source:** [ContentStore.cs, line 129](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs#L129) · [class source](#source-code)
+
+<a id="m-add-sectionprocessingtime"></a>
+
+### `Add(SectionProcessingTime)`
+
+**method** · `public void Add(SectionProcessingTime time)`
+
+_Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
+
+**Uses:** [`ContentDbContext.SectionProcessingTimes`](/classes/module-content/webapi-modules-content-infrastructure/data/contentdbcontext/#m-sectionprocessingtimes), [`SectionProcessingTime`](/classes/module-content/webapi-modules-content-core/workflowaggregate/sectionprocessingtime/), `Microsoft.EntityFrameworkCore.DbSet<TEntity>`  
+**Used by:** [`MigrationHarness.WorkflowAsync(string)`](/classes/module-content/webapi-modules-content-migrationtests/root/migrationharness/#m-workflowasync-string), [`WorkflowStore.TheSwitchAndProcessingTimesAreKeptPerTenant()`](/classes/module-content/webapi-modules-content-integrationtests/data/workflowstore/#m-theswitchandprocessingtimesarekeptpertenant)
+
+**Source:** [ContentStore.cs, line 199](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs#L199) · [class source](#source-code)
+
+<a id="m-add-workflowsettings"></a>
+
+### `Add(WorkflowSettings)`
+
+**method** · `public void Add(WorkflowSettings settings)`
+
+_Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
+
+**Uses:** [`ContentDbContext.WorkflowSettings`](/classes/module-content/webapi-modules-content-infrastructure/data/contentdbcontext/#m-workflowsettings), [`WorkflowSettings`](/classes/module-content/webapi-modules-content-core/workflowaggregate/workflowsettings/), `Microsoft.EntityFrameworkCore.DbSet<TEntity>`  
+**Used by:** [`MigrationHarness.WorkflowAsync(string)`](/classes/module-content/webapi-modules-content-migrationtests/root/migrationharness/#m-workflowasync-string), [`WorkflowStore.TheSwitchAndProcessingTimesAreKeptPerTenant()`](/classes/module-content/webapi-modules-content-integrationtests/data/workflowstore/#m-theswitchandprocessingtimesarekeptpertenant)
+
+**Source:** [ContentStore.cs, line 150](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs#L150) · [class source](#source-code)
 
 <a id="m-addresseswithslugsasync-ireadonlycollection-string-cancellationtoken"></a>
 
@@ -321,7 +420,20 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentDbContext.PostAddresses`](/classes/module-content/webapi-modules-content-infrastructure/data/contentdbcontext/#m-postaddresses), [`ContentDbContext.Posts`](/classes/module-content/webapi-modules-content-infrastructure/data/contentdbcontext/#m-posts), [`EntityBase<TId>.Id`](/classes/platform/webapi-sharedkernel/root/entitybase-tid/#m-id), [`PostAddress.PostId`](/classes/module-content/webapi-modules-content-core/postaggregate/postaddress/#m-postid), [`PostAddress.Slug`](/classes/module-content/webapi-modules-content-core/postaggregate/postaddress/#m-slug), [`PostAddress`](/classes/module-content/webapi-modules-content-core/postaggregate/postaddress/), `Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions`, `System.Linq.Enumerable`, `System.Linq.Queryable`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
 **Used by:** [`MigrationHarness.AddressesAsync(string)`](/classes/module-content/webapi-modules-content-migrationtests/root/migrationharness/#m-addressesasync-string)
 
-**Source:** [ContentStore.cs, lines 86–91](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs#L86-L91) · [class source](#source-code)
+**Source:** [ContentStore.cs, lines 87–92](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs#L87-L92) · [class source](#source-code)
+
+<a id="m-commandasync-int-string-cancellationtoken"></a>
+
+### `CommandAsync(int, string, CancellationToken)`
+
+**method** · `public Task<WorkflowCommandRecord?> CommandAsync(int postId, string commandKey, CancellationToken ct)`
+
+_Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
+
+**Uses:** [`ContentDbContext.WorkflowCommands`](/classes/module-content/webapi-modules-content-infrastructure/data/contentdbcontext/#m-workflowcommands), [`WorkflowCommandRecord.CommandKey`](/classes/module-content/webapi-modules-content-core/workflowaggregate/workflowcommandrecord/#m-commandkey), [`WorkflowCommandRecord.PostId`](/classes/module-content/webapi-modules-content-core/workflowaggregate/workflowcommandrecord/#m-postid), [`WorkflowCommandRecord`](/classes/module-content/webapi-modules-content-core/workflowaggregate/workflowcommandrecord/), `Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
+**Used by:** [`ContentStore.SaveCommandAsync(WorkflowCommandRecord, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentstore/#m-savecommandasync-workflowcommandrecord-cancellationtoken), [`WorkflowStore.ACommandIsRecordedOnceAndTheSecondSaveChangesNothing()`](/classes/module-content/webapi-modules-content-integrationtests/data/workflowstore/#m-acommandisrecordedonceandthesecondsavechangesnothing)
+
+**Source:** [ContentStore.cs, lines 152–153](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs#L152-L153) · [class source](#source-code)
 
 <a id="m-contentsasync-ireadonlycollection-guid-cancellationtoken"></a>
 
@@ -332,9 +444,9 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`ContentDbContext.Contents`](/classes/module-content/webapi-modules-content-infrastructure/data/contentdbcontext/#m-contents), [`ContentItem`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/), [`EntityBase<TId>.Id`](/classes/platform/webapi-sharedkernel/root/entitybase-tid/#m-id), `Microsoft.EntityFrameworkCore.DbSet<TEntity>`, `Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions`, `System.Collections.Generic.List<T>`, `System.Guid`, `System.Linq.Enumerable`, `System.Linq.Queryable`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
-**Used by:** [`LiveNudges.AContentEditNudgesEveryPostThatUsesIt()`](/classes/module-content/webapi-modules-content-integrationtests/data/livenudges/#m-acontenteditnudgeseverypostthatusesit), [`SharedContentsStore.EditingAContentRecomposesThePostsThatUseItAndFeedsThem()`](/classes/module-content/webapi-modules-content-integrationtests/data/sharedcontentsstore/#m-editingacontentrecomposesthepoststhatuseitandfeedsthem)
+**Used by:** [`LiveNudges.AContentEditNudgesEveryPostThatUsesIt()`](/classes/module-content/webapi-modules-content-integrationtests/data/livenudges/#m-acontenteditnudgeseverypostthatusesit), [`SharedContentsStore.EditingAContentRecomposesThePostsThatUseItAndFeedsThem()`](/classes/module-content/webapi-modules-content-integrationtests/data/sharedcontentsstore/#m-editingacontentrecomposesthepoststhatuseitandfeedsthem), [`WorkflowStore.LoadAsync(ContentDbContext, Guid)`](/classes/module-content/webapi-modules-content-integrationtests/data/workflowstore/#m-loadasync-contentdbcontext-guid)
 
-**Source:** [ContentStore.cs, lines 21–29](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs#L21-L29) · [class source](#source-code)
+**Source:** [ContentStore.cs, lines 22–30](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs#L22-L30) · [class source](#source-code)
 
 <a id="m-contentsinsectionasync-string-cancellationtoken"></a>
 
@@ -347,7 +459,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentDbContext.Contents`](/classes/module-content/webapi-modules-content-infrastructure/data/contentdbcontext/#m-contents), [`ContentItem.SectionId`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-sectionid), [`ContentItem.UnitId`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-unitid), [`ContentItem`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/), `Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions`, `System.Linq.Queryable`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
 **Used by:** [`PostFilingStore.TheStoreFindsTheUnitTreeAndTheSectionAndTheLiveScopes()`](/classes/module-content/webapi-modules-content-integrationtests/data/postfilingstore/#m-thestorefindstheunittreeandthesectionandthelivescopes)
 
-**Source:** [ContentStore.cs, lines 57–58](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs#L57-L58) · [class source](#source-code)
+**Source:** [ContentStore.cs, lines 58–59](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs#L58-L59) · [class source](#source-code)
 
 <a id="m-contentsinunittreeasync-string-cancellationtoken"></a>
 
@@ -360,7 +472,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentDbContext.Contents`](/classes/module-content/webapi-modules-content-infrastructure/data/contentdbcontext/#m-contents), [`ContentItem.UnitPath`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-unitpath), [`ContentItem`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/), `Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions`, `System.Linq.Queryable`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
 **Used by:** [`PostFilingStore.TheStoreFindsTheUnitTreeAndTheSectionAndTheLiveScopes()`](/classes/module-content/webapi-modules-content-integrationtests/data/postfilingstore/#m-thestorefindstheunittreeandthesectionandthelivescopes)
 
-**Source:** [ContentStore.cs, lines 66–70](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs#L66-L70) · [class source](#source-code)
+**Source:** [ContentStore.cs, lines 67–71](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs#L67-L71) · [class source](#source-code)
 
 <a id="m-createkeyasync-string-cancellationtoken"></a>
 
@@ -373,7 +485,20 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentDbContext.PostCreateKeys`](/classes/module-content/webapi-modules-content-infrastructure/data/contentdbcontext/#m-postcreatekeys), [`PostCreateKey.KeyHash`](/classes/module-content/webapi-modules-content-core/postaggregate/postcreatekey/#m-keyhash), [`PostCreateKey.OwnerId`](/classes/module-content/webapi-modules-content-core/postaggregate/postcreatekey/#m-ownerid), [`PostCreateKey.PostId`](/classes/module-content/webapi-modules-content-core/postaggregate/postcreatekey/#m-postid), `<anonymous type: string primary, string secondary>`, `Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions`, `System.Linq.Queryable`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
 **Used by:** [`ContentStore.TryCreateOnceAsync(string, Func<Task>, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentstore/#m-trycreateonceasync-string-func-task-cancellationtoken), [`CutoverStore.ASecondWriteOfAKeyKeepsNothing()`](/classes/module-content/webapi-modules-content-integrationtests/data/cutoverstore/#m-asecondwriteofakeykeepsnothing), [`MigrationHarness.CutoverAsync(string)`](/classes/module-content/webapi-modules-content-migrationtests/root/migrationharness/#m-cutoverasync-string)
 
-**Source:** [ContentStore.cs, lines 121–126](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs#L121-L126) · [class source](#source-code)
+**Source:** [ContentStore.cs, lines 122–127](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs#L122-L127) · [class source](#source-code)
+
+<a id="m-expiredlockidsasync-datetimeoffset-int-cancellationtoken"></a>
+
+### `ExpiredLockIdsAsync(DateTimeOffset, int, CancellationToken)`
+
+**method** · `public Task<IReadOnlyList<Guid>> ExpiredLockIdsAsync(DateTimeOffset now, int take, CancellationToken ct)`
+
+_Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
+
+**Uses:** [`ContentDbContext.Contents`](/classes/module-content/webapi-modules-content-infrastructure/data/contentdbcontext/#m-contents), [`ContentItem.LockExpiresAt`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-lockexpiresat), [`EntityBase<TId>.Id`](/classes/platform/webapi-sharedkernel/root/entitybase-tid/#m-id), `Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions`, `System.DateTimeOffset`, `System.Guid`, `System.Linq.Queryable`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
+**Used by:** [`MigrationHarness.WorkflowAsync(string)`](/classes/module-content/webapi-modules-content-migrationtests/root/migrationharness/#m-workflowasync-string), [`WorkflowStore.TheLocksQueriesFindByHolderRunAndExpiry()`](/classes/module-content/webapi-modules-content-integrationtests/data/workflowstore/#m-thelocksqueriesfindbyholderrunandexpiry)
+
+**Source:** [ContentStore.cs, lines 192–194](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs#L192-L194) · [class source](#source-code)
 
 <a id="m-feedasync-long-datetimeoffset-int-int-cancellationtoken"></a>
 
@@ -386,7 +511,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentDbContext.Events`](/classes/module-content/webapi-modules-content-infrastructure/data/contentdbcontext/#m-events), [`ContentDbContext.PostContents`](/classes/module-content/webapi-modules-content-infrastructure/data/contentdbcontext/#m-postcontents), [`EntityBase<TId>.Id`](/classes/platform/webapi-sharedkernel/root/entitybase-tid/#m-id), [`FeedEntry.At`](/classes/module-content/webapi-modules-content-core/feedaggregate/feedentry/#m-at), [`FeedEntry.ContentId`](/classes/module-content/webapi-modules-content-core/feedaggregate/feedentry/#m-contentid), [`FeedEntry.PostId`](/classes/module-content/webapi-modules-content-core/feedaggregate/feedentry/#m-postid), [`FeedEntry`](/classes/module-content/webapi-modules-content-core/feedaggregate/feedentry/), [`PostContent.ContentId`](/classes/module-content/webapi-modules-content-core/postaggregate/postcontent/#m-contentid), [`PostContent.PostId`](/classes/module-content/webapi-modules-content-core/postaggregate/postcontent/#m-postid), `Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions`, `System.DateTimeOffset`, `System.Guid`, `System.Linq.IQueryable<T>`, `System.Linq.Queryable`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
 **Used by:** [`SharedContentsStore.EditingAContentRecomposesThePostsThatUseItAndFeedsThem()`](/classes/module-content/webapi-modules-content-integrationtests/data/sharedcontentsstore/#m-editingacontentrecomposesthepoststhatuseitandfeedsthem)
 
-**Source:** [ContentStore.cs, lines 104–113](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs#L104-L113) · [class source](#source-code)
+**Source:** [ContentStore.cs, lines 105–114](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs#L105-L114) · [class source](#source-code)
 
 <a id="m-intransactionasync-func-task-cancellationtoken"></a>
 
@@ -399,7 +524,20 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `Microsoft.EntityFrameworkCore.DbContext`, `Microsoft.EntityFrameworkCore.ExecutionStrategyExtensions`, `Microsoft.EntityFrameworkCore.Infrastructure.DatabaseFacade`, `Microsoft.EntityFrameworkCore.Storage.IDbContextTransaction`, `System.Func<TResult>`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task`  
 **Used by:** [`ContentStore.TryCreateOnceAsync(string, Func<Task>, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentstore/#m-trycreateonceasync-string-func-task-cancellationtoken), [`IntegrationOutbox.ARolledBackTransactionLeavesNoIntegrationEvent()`](/classes/module-content/webapi-modules-content-integrationtests/data/integrationoutbox/#m-arolledbacktransactionleavesnointegrationevent)
 
-**Source:** [ContentStore.cs, lines 148–161](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs#L148-L161) · [class source](#source-code)
+**Source:** [ContentStore.cs, lines 205–218](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs#L205-L218) · [class source](#source-code)
+
+<a id="m-isruncontentasync-guid-string-cancellationtoken"></a>
+
+### `IsRunContentAsync(Guid, string, CancellationToken)`
+
+**method** · `public Task<bool> IsRunContentAsync(Guid contentId, string? originPostId, CancellationToken ct)`
+
+_Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
+
+**Uses:** [`ContentDbContext.Posts`](/classes/module-content/webapi-modules-content-infrastructure/data/contentdbcontext/#m-posts), [`Post.ContentLinks`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-contentlinks), [`Post.PublicId`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-publicid), [`Post.RunId`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-runid), [`PostContent.ContentId`](/classes/module-content/webapi-modules-content-core/postaggregate/postcontent/#m-contentid), `Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions`, `System.Guid`, `System.Linq.Enumerable`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
+**Used by:** [`MigrationHarness.WorkflowAsync(string)`](/classes/module-content/webapi-modules-content-migrationtests/root/migrationharness/#m-workflowasync-string), [`WorkflowStore.OnlyALiveRunsPostLocksAContent()`](/classes/module-content/webapi-modules-content-integrationtests/data/workflowstore/#m-onlyaliverunspostlocksacontent)
+
+**Source:** [ContentStore.cs, lines 179–181](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs#L179-L181) · [class source](#source-code)
 
 <a id="m-isusedasync-guid-cancellationtoken"></a>
 
@@ -412,7 +550,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentDbContext.PostContents`](/classes/module-content/webapi-modules-content-infrastructure/data/contentdbcontext/#m-postcontents), [`PostContent.ContentId`](/classes/module-content/webapi-modules-content-core/postaggregate/postcontent/#m-contentid), `Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions`, `System.Guid`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
 **Used by:** [`SharedContentsStore.KnowsWhetherAContentIsUsedAndWhoOwnsASlug()`](/classes/module-content/webapi-modules-content-integrationtests/data/sharedcontentsstore/#m-knowswhetheracontentisusedandwhoownsaslug)
 
-**Source:** [ContentStore.cs, line 72](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs#L72) · [class source](#source-code)
+**Source:** [ContentStore.cs, line 73](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs#L73) · [class source](#source-code)
 
 <a id="m-isworkflowcontentasync-guid-string-cancellationtoken"></a>
 
@@ -425,7 +563,59 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentDbContext.Posts`](/classes/module-content/webapi-modules-content-infrastructure/data/contentdbcontext/#m-posts), [`Post.ContentLinks`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-contentlinks), [`Post.PublicId`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-publicid), [`Post.WorkflowProjectEnded`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-workflowprojectended), [`Post.WorkflowProjectId`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-workflowprojectid), [`PostContent.ContentId`](/classes/module-content/webapi-modules-content-core/postaggregate/postcontent/#m-contentid), `Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions`, `System.Guid`, `System.Linq.Enumerable`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
 **Used by:** [`CutoverStore.AContentIsTheWorkflowsWhileAPostWithAProjectUsesIt()`](/classes/module-content/webapi-modules-content-integrationtests/data/cutoverstore/#m-acontentistheworkflowswhileapostwithaprojectusesit), [`MigrationHarness.CutoverAsync(string)`](/classes/module-content/webapi-modules-content-migrationtests/root/migrationharness/#m-cutoverasync-string)
 
-**Source:** [ContentStore.cs, lines 117–119](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs#L117-L119) · [class source](#source-code)
+**Source:** [ContentStore.cs, lines 118–120](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs#L118-L120) · [class source](#source-code)
+
+<a id="m-lockedasync-cancellationtoken"></a>
+
+### `LockedAsync(CancellationToken)`
+
+**method** · `public Task<IReadOnlyList<ContentItem>> LockedAsync(CancellationToken ct)`
+
+_Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
+
+**Uses:** [`ContentDbContext.Contents`](/classes/module-content/webapi-modules-content-infrastructure/data/contentdbcontext/#m-contents), [`ContentItem.LockedBy`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-lockedby), [`ContentItem`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/), `Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions`, `System.Linq.Queryable`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
+**Used by:** [`MigrationHarness.WorkflowAsync(string)`](/classes/module-content/webapi-modules-content-migrationtests/root/migrationharness/#m-workflowasync-string), [`WorkflowStore.TheLocksQueriesFindByHolderRunAndExpiry()`](/classes/module-content/webapi-modules-content-integrationtests/data/workflowstore/#m-thelocksqueriesfindbyholderrunandexpiry)
+
+**Source:** [ContentStore.cs, lines 189–190](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs#L189-L190) · [class source](#source-code)
+
+<a id="m-lockedbyasync-string-cancellationtoken"></a>
+
+### `LockedByAsync(string, CancellationToken)`
+
+**method** · `public Task<IReadOnlyList<ContentItem>> LockedByAsync(string userId, CancellationToken ct)`
+
+_Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
+
+**Uses:** [`ContentDbContext.Contents`](/classes/module-content/webapi-modules-content-infrastructure/data/contentdbcontext/#m-contents), [`ContentItem.LockedBy`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-lockedby), [`ContentItem`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/), `Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions`, `System.Linq.Queryable`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
+**Used by:** [`MigrationHarness.WorkflowAsync(string)`](/classes/module-content/webapi-modules-content-migrationtests/root/migrationharness/#m-workflowasync-string), [`WorkflowStore.TheLocksQueriesFindByHolderRunAndExpiry()`](/classes/module-content/webapi-modules-content-integrationtests/data/workflowstore/#m-thelocksqueriesfindbyholderrunandexpiry)
+
+**Source:** [ContentStore.cs, lines 183–184](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs#L183-L184) · [class source](#source-code)
+
+<a id="m-lockedbyrunasync-string-cancellationtoken"></a>
+
+### `LockedByRunAsync(string, CancellationToken)`
+
+**method** · `public Task<IReadOnlyList<ContentItem>> LockedByRunAsync(string runId, CancellationToken ct)`
+
+_Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
+
+**Uses:** [`ContentDbContext.Contents`](/classes/module-content/webapi-modules-content-infrastructure/data/contentdbcontext/#m-contents), [`ContentItem.LockRunId`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-lockrunid), [`ContentItem`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/), `Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions`, `System.Linq.Queryable`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
+**Used by:** [`MigrationHarness.WorkflowAsync(string)`](/classes/module-content/webapi-modules-content-migrationtests/root/migrationharness/#m-workflowasync-string), [`WorkflowStore.TheLocksQueriesFindByHolderRunAndExpiry()`](/classes/module-content/webapi-modules-content-integrationtests/data/workflowstore/#m-thelocksqueriesfindbyholderrunandexpiry)
+
+**Source:** [ContentStore.cs, lines 186–187](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs#L186-L187) · [class source](#source-code)
+
+<a id="m-lockingrunasync-guid-string-int-cancellationtoken"></a>
+
+### `LockingRunAsync(Guid, string, int?, CancellationToken)`
+
+**method** · `public Task<string?> LockingRunAsync(Guid contentId, string? originPostId, int? postId, CancellationToken ct)`
+
+_Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
+
+**Uses:** [`ContentDbContext.Posts`](/classes/module-content/webapi-modules-content-infrastructure/data/contentdbcontext/#m-posts), [`EntityBase<TId>.Id`](/classes/platform/webapi-sharedkernel/root/entitybase-tid/#m-id), [`Post.ContentLinks`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-contentlinks), [`Post.PublicId`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-publicid), [`Post.RunId`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-runid), [`Post.RunKilledAt`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-runkilledat), [`Post.RunProjectId`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-runprojectid), [`Post.WorkflowProjectEnded`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-workflowprojectended), [`Post.WorkflowProjectId`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-workflowprojectid), [`PostContent.ContentId`](/classes/module-content/webapi-modules-content-core/postaggregate/postcontent/#m-contentid), `Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions`, `System.Guid`, `System.Linq.Enumerable`, `System.Linq.Queryable`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
+**Used by:** [`MigrationHarness.WorkflowAsync(string)`](/classes/module-content/webapi-modules-content-migrationtests/root/migrationharness/#m-workflowasync-string), [`WorkflowStore.OnlyALiveRunsPostLocksAContent()`](/classes/module-content/webapi-modules-content-integrationtests/data/workflowstore/#m-onlyaliverunspostlocksacontent)
+
+**Source:** [ContentStore.cs, lines 172–177](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs#L172-L177) · [class source](#source-code)
 
 <a id="m-pipelineasync-cancellationtoken"></a>
 
@@ -438,7 +628,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentDbContext.Pipelines`](/classes/module-content/webapi-modules-content-infrastructure/data/contentdbcontext/#m-pipelines), [`EntityBase<TId>.Id`](/classes/platform/webapi-sharedkernel/root/entitybase-tid/#m-id), [`Pipeline`](/classes/module-content/webapi-modules-content-core/pipelineaggregate/pipeline/), `Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions`, `System.Linq.Queryable`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentStore.cs, line 74](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs#L74) · [class source](#source-code)
+**Source:** [ContentStore.cs, line 75](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs#L75) · [class source](#source-code)
 
 <a id="m-postidsusingasync-ireadonlycollection-guid-cancellationtoken"></a>
 
@@ -451,7 +641,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentDbContext.PostContents`](/classes/module-content/webapi-modules-content-infrastructure/data/contentdbcontext/#m-postcontents), [`PostContent.ContentId`](/classes/module-content/webapi-modules-content-core/postaggregate/postcontent/#m-contentid), [`PostContent.PostId`](/classes/module-content/webapi-modules-content-core/postaggregate/postcontent/#m-postid), `<anonymous type: string primary, string secondary>`, `Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions`, `System.Collections.Generic.List<T>`, `System.Guid`, `System.Linq.Enumerable`, `System.Linq.Queryable`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentStore.cs, lines 41–47](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs#L41-L47) · [class source](#source-code)
+**Source:** [ContentStore.cs, lines 42–48](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs#L42-L48) · [class source](#source-code)
 
 <a id="m-postscopesasync-int-cancellationtoken"></a>
 
@@ -464,7 +654,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentDbContext.Posts`](/classes/module-content/webapi-modules-content-infrastructure/data/contentdbcontext/#m-posts), [`EntityBase<TId>.Id`](/classes/platform/webapi-sharedkernel/root/entitybase-tid/#m-id), [`Post.CategoryLinks`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-categorylinks), [`Post.PressId`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-pressid), [`Post.PrimaryCategoryId`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-primarycategoryid), [`Post.ScopesOf(string, IEnumerable<string>, string)`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-scopesof-string-ienumerable-string-string), [`Post.UnitPath`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-unitpath), [`PostCategory.CategoryId`](/classes/module-content/webapi-modules-content-core/postaggregate/postcategory/#m-categoryid), [`Post`](/classes/module-content/webapi-modules-content-core/postaggregate/post/), `<anonymous type: string primary, string secondary>`, `Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions`, `System.Linq.Enumerable`, `System.Linq.Queryable`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
 **Used by:** [`PostFilingStore.TheStoreFindsTheUnitTreeAndTheSectionAndTheLiveScopes()`](/classes/module-content/webapi-modules-content-integrationtests/data/postfilingstore/#m-thestorefindstheunittreeandthesectionandthelivescopes)
 
-**Source:** [ContentStore.cs, lines 49–55](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs#L49-L55) · [class source](#source-code)
+**Source:** [ContentStore.cs, lines 50–56](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs#L50-L56) · [class source](#source-code)
 
 <a id="m-postsinunittreeasync-string-cancellationtoken"></a>
 
@@ -477,7 +667,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentDbContext.Posts`](/classes/module-content/webapi-modules-content-infrastructure/data/contentdbcontext/#m-posts), [`Post.UnitPath`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-unitpath), [`Post`](/classes/module-content/webapi-modules-content-core/postaggregate/post/), `Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions`, `System.Linq.Queryable`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
 **Used by:** [`PostFilingStore.TheStoreFindsTheUnitTreeAndTheSectionAndTheLiveScopes()`](/classes/module-content/webapi-modules-content-integrationtests/data/postfilingstore/#m-thestorefindstheunittreeandthesectionandthelivescopes)
 
-**Source:** [ContentStore.cs, lines 60–64](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs#L60-L64) · [class source](#source-code)
+**Source:** [ContentStore.cs, lines 61–65](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs#L61-L65) · [class source](#source-code)
 
 <a id="m-postsusingasync-guid-cancellationtoken"></a>
 
@@ -490,7 +680,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentDbContext.Posts`](/classes/module-content/webapi-modules-content-infrastructure/data/contentdbcontext/#m-posts), [`Post.ContentLinks`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-contentlinks), [`PostContent.ContentId`](/classes/module-content/webapi-modules-content-core/postaggregate/postcontent/#m-contentid), [`Post`](/classes/module-content/webapi-modules-content-core/postaggregate/post/), `Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions`, `System.Guid`, `System.Linq.Enumerable`, `System.Linq.Queryable`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentStore.cs, lines 38–39](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs#L38-L39) · [class source](#source-code)
+**Source:** [ContentStore.cs, lines 39–40](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs#L39-L40) · [class source](#source-code)
 
 <a id="m-remove-contentitem"></a>
 
@@ -503,7 +693,20 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentDbContext.Contents`](/classes/module-content/webapi-modules-content-infrastructure/data/contentdbcontext/#m-contents), [`ContentItem`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/), `Microsoft.EntityFrameworkCore.DbSet<TEntity>`  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentStore.cs, line 15](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs#L15) · [class source](#source-code)
+**Source:** [ContentStore.cs, line 16](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs#L16) · [class source](#source-code)
+
+<a id="m-remove-sectionprocessingtime"></a>
+
+### `Remove(SectionProcessingTime)`
+
+**method** · `public void Remove(SectionProcessingTime time)`
+
+_Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
+
+**Uses:** [`ContentDbContext.SectionProcessingTimes`](/classes/module-content/webapi-modules-content-infrastructure/data/contentdbcontext/#m-sectionprocessingtimes), [`SectionProcessingTime`](/classes/module-content/webapi-modules-content-core/workflowaggregate/sectionprocessingtime/), `Microsoft.EntityFrameworkCore.DbSet<TEntity>`  
+**Used by:** _no references in the documented code_
+
+**Source:** [ContentStore.cs, line 201](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs#L201) · [class source](#source-code)
 
 <a id="m-revisionasync-guid-int-cancellationtoken"></a>
 
@@ -516,7 +719,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentDbContext.ContentRevisions`](/classes/module-content/webapi-modules-content-infrastructure/data/contentdbcontext/#m-contentrevisions), [`ContentItem.ReadNode(string)`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-readnode-string), [`ContentItem`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/), [`ContentRevision.ContentId`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentrevision/#m-contentid), [`ContentRevision.Revision`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentrevision/#m-revision), [`ContentRevision.ValuesJson`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentrevision/#m-valuesjson), [`PostNode`](/classes/module-content/webapi-modules-content-core/postaggregate/postnode/), `Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions`, `System.Guid`, `System.Linq.Queryable`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentStore.cs, lines 31–36](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs#L31-L36) · [class source](#source-code)
+**Source:** [ContentStore.cs, lines 32–37](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs#L32-L37) · [class source](#source-code)
 
 <a id="m-savechangesasync-cancellationtoken"></a>
 
@@ -527,9 +730,35 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** `Microsoft.EntityFrameworkCore.DbContext`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task`  
-**Used by:** [`CutoverStore.AContentIsTheWorkflowsWhileAPostWithAProjectUsesIt()`](/classes/module-content/webapi-modules-content-integrationtests/data/cutoverstore/#m-acontentistheworkflowswhileapostwithaprojectusesit), [`IntegrationOutbox.ARolledBackTransactionLeavesNoIntegrationEvent()`](/classes/module-content/webapi-modules-content-integrationtests/data/integrationoutbox/#m-arolledbacktransactionleavesnointegrationevent), [`LiveNudges.AContentEditNudgesEveryPostThatUsesIt()`](/classes/module-content/webapi-modules-content-integrationtests/data/livenudges/#m-acontenteditnudgeseverypostthatusesit), [`SharedContentsStore.EditingAContentRecomposesThePostsThatUseItAndFeedsThem()`](/classes/module-content/webapi-modules-content-integrationtests/data/sharedcontentsstore/#m-editingacontentrecomposesthepoststhatuseitandfeedsthem)
+**Used by:** [`CutoverStore.AContentIsTheWorkflowsWhileAPostWithAProjectUsesIt()`](/classes/module-content/webapi-modules-content-integrationtests/data/cutoverstore/#m-acontentistheworkflowswhileapostwithaprojectusesit), [`IntegrationOutbox.ARolledBackTransactionLeavesNoIntegrationEvent()`](/classes/module-content/webapi-modules-content-integrationtests/data/integrationoutbox/#m-arolledbacktransactionleavesnointegrationevent), [`LiveNudges.AContentEditNudgesEveryPostThatUsesIt()`](/classes/module-content/webapi-modules-content-integrationtests/data/livenudges/#m-acontenteditnudgeseverypostthatusesit), [`MigrationHarness.WorkflowAsync(string)`](/classes/module-content/webapi-modules-content-migrationtests/root/migrationharness/#m-workflowasync-string), [`SharedContentsStore.EditingAContentRecomposesThePostsThatUseItAndFeedsThem()`](/classes/module-content/webapi-modules-content-integrationtests/data/sharedcontentsstore/#m-editingacontentrecomposesthepoststhatuseitandfeedsthem), [`WorkflowStore.TheSwitchAndProcessingTimesAreKeptPerTenant()`](/classes/module-content/webapi-modules-content-integrationtests/data/workflowstore/#m-theswitchandprocessingtimesarekeptpertenant)
 
-**Source:** [ContentStore.cs, line 146](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs#L146) · [class source](#source-code)
+**Source:** [ContentStore.cs, line 203](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs#L203) · [class source](#source-code)
+
+<a id="m-savecommandasync-workflowcommandrecord-cancellationtoken"></a>
+
+### `SaveCommandAsync(WorkflowCommandRecord, CancellationToken)`
+
+**method** · `public Task<bool> SaveCommandAsync(WorkflowCommandRecord record, CancellationToken ct)`
+
+_Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
+
+**Uses:** [`ContentDbContext.WorkflowCommands`](/classes/module-content/webapi-modules-content-infrastructure/data/contentdbcontext/#m-workflowcommands), [`ContentStore.CommandAsync(int, string, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentstore/#m-commandasync-int-string-cancellationtoken), [`WorkflowCommandRecord.CommandKey`](/classes/module-content/webapi-modules-content-core/workflowaggregate/workflowcommandrecord/#m-commandkey), [`WorkflowCommandRecord.PostId`](/classes/module-content/webapi-modules-content-core/workflowaggregate/workflowcommandrecord/#m-postid), [`WorkflowCommandRecord`](/classes/module-content/webapi-modules-content-core/workflowaggregate/workflowcommandrecord/), `Microsoft.EntityFrameworkCore.ChangeTracking.ChangeTracker`, `Microsoft.EntityFrameworkCore.DbContext`, `Microsoft.EntityFrameworkCore.DbSet<TEntity>`, `Microsoft.EntityFrameworkCore.DbUpdateConcurrencyException`, `Microsoft.EntityFrameworkCore.DbUpdateException`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
+**Used by:** [`MigrationHarness.WorkflowAsync(string)`](/classes/module-content/webapi-modules-content-migrationtests/root/migrationharness/#m-workflowasync-string), [`WorkflowStore.ACommandIsRecordedOnceAndTheSecondSaveChangesNothing()`](/classes/module-content/webapi-modules-content-integrationtests/data/workflowstore/#m-acommandisrecordedonceandthesecondsavechangesnothing)
+
+**Source:** [ContentStore.cs, lines 155–170](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs#L155-L170) · [class source](#source-code)
+
+<a id="m-sectiontimesasync-string-cancellationtoken"></a>
+
+### `SectionTimesAsync(string, CancellationToken)`
+
+**method** · `public Task<IReadOnlyList<SectionProcessingTime>> SectionTimesAsync(string pressId, CancellationToken ct)`
+
+_Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
+
+**Uses:** [`ContentDbContext.SectionProcessingTimes`](/classes/module-content/webapi-modules-content-infrastructure/data/contentdbcontext/#m-sectionprocessingtimes), [`SectionProcessingTime.PressId`](/classes/module-content/webapi-modules-content-core/workflowaggregate/sectionprocessingtime/#m-pressid), [`SectionProcessingTime`](/classes/module-content/webapi-modules-content-core/workflowaggregate/sectionprocessingtime/), `Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions`, `System.Linq.Queryable`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
+**Used by:** [`MigrationHarness.WorkflowAsync(string)`](/classes/module-content/webapi-modules-content-migrationtests/root/migrationharness/#m-workflowasync-string), [`WorkflowStore.TheSwitchAndProcessingTimesAreKeptPerTenant()`](/classes/module-content/webapi-modules-content-integrationtests/data/workflowstore/#m-theswitchandprocessingtimesarekeptpertenant)
+
+**Source:** [ContentStore.cs, lines 196–197](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs#L196-L197) · [class source](#source-code)
 
 <a id="m-slugownerasync-string-string-int-cancellationtoken"></a>
 
@@ -542,7 +771,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentDbContext.PostAddresses`](/classes/module-content/webapi-modules-content-infrastructure/data/contentdbcontext/#m-postaddresses), [`ContentDbContext.PostSlugs`](/classes/module-content/webapi-modules-content-infrastructure/data/contentdbcontext/#m-postslugs), [`ContentDbContext.Posts`](/classes/module-content/webapi-modules-content-infrastructure/data/contentdbcontext/#m-posts), [`EntityBase<TId>.Id`](/classes/platform/webapi-sharedkernel/root/entitybase-tid/#m-id), [`PostAddress.Culture`](/classes/module-content/webapi-modules-content-core/postaggregate/postaddress/#m-culture), [`PostAddress.IsLive`](/classes/module-content/webapi-modules-content-core/postaggregate/postaddress/#m-islive), [`PostAddress.PostId`](/classes/module-content/webapi-modules-content-core/postaggregate/postaddress/#m-postid), [`PostAddress.Slug`](/classes/module-content/webapi-modules-content-core/postaggregate/postaddress/#m-slug), [`PostSlug.Culture`](/classes/module-content/webapi-modules-content-core/postaggregate/postslug/#m-culture), [`PostSlug.PostId`](/classes/module-content/webapi-modules-content-core/postaggregate/postslug/#m-postid), [`PostSlug.Slug`](/classes/module-content/webapi-modules-content-core/postaggregate/postslug/#m-slug), `Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions`, `System.Linq.Queryable`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
 **Used by:** [`MigrationHarness.AddressesAsync(string)`](/classes/module-content/webapi-modules-content-migrationtests/root/migrationharness/#m-addressesasync-string), [`PublishedAddresses.ALiveAddressWinsOverAnEarlierPostsRedirectFromIt()`](/classes/module-content/webapi-modules-content-integrationtests/data/publishedaddresses/#m-aliveaddresswinsoveranearlierpostsredirectfromit), [`SharedContentsStore.KnowsWhetherAContentIsUsedAndWhoOwnsASlug()`](/classes/module-content/webapi-modules-content-integrationtests/data/sharedcontentsstore/#m-knowswhetheracontentisusedandwhoownsaslug)
 
-**Source:** [ContentStore.cs, lines 76–84](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs#L76-L84) · [class source](#source-code)
+**Source:** [ContentStore.cs, lines 77–85](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs#L77-L85) · [class source](#source-code)
 
 <a id="m-trackedpostasync-int-cancellationtoken"></a>
 
@@ -553,9 +782,9 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`ContentDbContext.Posts`](/classes/module-content/webapi-modules-content-infrastructure/data/contentdbcontext/#m-posts), [`EntityBase<TId>.Id`](/classes/platform/webapi-sharedkernel/root/entitybase-tid/#m-id), [`Post`](/classes/module-content/webapi-modules-content-core/postaggregate/post/), `Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
-**Used by:** [`CutoverStore.AContentIsTheWorkflowsWhileAPostWithAProjectUsesIt()`](/classes/module-content/webapi-modules-content-integrationtests/data/cutoverstore/#m-acontentistheworkflowswhileapostwithaprojectusesit)
+**Used by:** [`CutoverStore.AContentIsTheWorkflowsWhileAPostWithAProjectUsesIt()`](/classes/module-content/webapi-modules-content-integrationtests/data/cutoverstore/#m-acontentistheworkflowswhileapostwithaprojectusesit), [`WorkflowStore.ACommandIsRecordedOnceAndTheSecondSaveChangesNothing()`](/classes/module-content/webapi-modules-content-integrationtests/data/workflowstore/#m-acommandisrecordedonceandthesecondsavechangesnothing), [`WorkflowStore.OnlyALiveRunsPostLocksAContent()`](/classes/module-content/webapi-modules-content-integrationtests/data/workflowstore/#m-onlyaliverunspostlocksacontent)
 
-**Source:** [ContentStore.cs, line 115](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs#L115) · [class source](#source-code)
+**Source:** [ContentStore.cs, line 116](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs#L116) · [class source](#source-code)
 
 <a id="m-trycreateonceasync-string-func-task-cancellationtoken"></a>
 
@@ -568,7 +797,20 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentStore.CreateKeyAsync(string, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentstore/#m-createkeyasync-string-cancellationtoken), [`ContentStore.InTransactionAsync(Func<Task>, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentstore/#m-intransactionasync-func-task-cancellationtoken), `Microsoft.EntityFrameworkCore.ChangeTracking.ChangeTracker`, `Microsoft.EntityFrameworkCore.DbContext`, `Microsoft.EntityFrameworkCore.DbUpdateException`, `System.Func<TResult>`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`, `System.Threading.Tasks.Task`  
 **Used by:** [`CutoverStore.CreateWithKeyAsync(string, string)`](/classes/module-content/webapi-modules-content-integrationtests/data/cutoverstore/#m-createwithkeyasync-string-string)
 
-**Source:** [ContentStore.cs, lines 130–144](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs#L130-L144) · [class source](#source-code)
+**Source:** [ContentStore.cs, lines 131–145](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs#L131-L145) · [class source](#source-code)
+
+<a id="m-workflowsettingsasync-cancellationtoken"></a>
+
+### `WorkflowSettingsAsync(CancellationToken)`
+
+**method** · `public Task<WorkflowSettings?> WorkflowSettingsAsync(CancellationToken ct)`
+
+_Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
+
+**Uses:** [`ContentDbContext.WorkflowSettings`](/classes/module-content/webapi-modules-content-infrastructure/data/contentdbcontext/#m-workflowsettings), [`EntityBase<TId>.Id`](/classes/platform/webapi-sharedkernel/root/entitybase-tid/#m-id), [`WorkflowSettings`](/classes/module-content/webapi-modules-content-core/workflowaggregate/workflowsettings/), `Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions`, `System.Linq.Queryable`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
+**Used by:** [`MigrationHarness.WorkflowAsync(string)`](/classes/module-content/webapi-modules-content-migrationtests/root/migrationharness/#m-workflowasync-string), [`WorkflowStore.TheSwitchAndProcessingTimesAreKeptPerTenant()`](/classes/module-content/webapi-modules-content-integrationtests/data/workflowstore/#m-theswitchandprocessingtimesarekeptpertenant)
+
+**Source:** [ContentStore.cs, lines 147–148](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs#L147-L148) · [class source](#source-code)
 
 <a id="m-writersasync-ireadonlylist-publishedpin-cancellationtoken"></a>
 
@@ -581,5 +823,5 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentDbContext.ContentRevisions`](/classes/module-content/webapi-modules-content-infrastructure/data/contentdbcontext/#m-contentrevisions), [`ContentDbContext.Contents`](/classes/module-content/webapi-modules-content-infrastructure/data/contentdbcontext/#m-contents), [`ContentItem.CreatedBy`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-createdby), [`ContentRevision.By`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentrevision/#m-by), [`ContentRevision.ContentId`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentrevision/#m-contentid), [`ContentRevision.Revision`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentrevision/#m-revision), [`EntityBase<TId>.Id`](/classes/platform/webapi-sharedkernel/root/entitybase-tid/#m-id), [`PublishedPin.ContentId`](/classes/module-content/webapi-modules-content-core/postaggregate/publishedpin/#m-contentid), [`PublishedPin.Revision`](/classes/module-content/webapi-modules-content-core/postaggregate/publishedpin/#m-revision), [`PublishedPin`](/classes/module-content/webapi-modules-content-core/postaggregate/publishedpin/), `<anonymous type: string primary, string secondary>`, `Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions`, `System.Collections.Generic.List<T>`, `System.Linq.Enumerable`, `System.Linq.Queryable`, `System.StringComparer`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
 **Used by:** [`MigrationHarness.AddressesAsync(string)`](/classes/module-content/webapi-modules-content-migrationtests/root/migrationharness/#m-addressesasync-string)
 
-**Source:** [ContentStore.cs, lines 93–102](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs#L93-L102) · [class source](#source-code)
+**Source:** [ContentStore.cs, lines 94–103](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/ContentStore.cs#L94-L103) · [class source](#source-code)
 

@@ -10,7 +10,7 @@ description: "sealed class ArchiveContentHandler in soft.square.net.WebApi.Modul
 `class ArchiveContentHandler`
 
 **Implements:** `Mediator.ICommandHandler<TCommand, TResponse>`  
-**Source:** [src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L166-L178)
+**Source:** [src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L182-L194)
 
 :::caution[Not documented yet]
 This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it serves) and `<note>` (important notes) to the source and regenerate.
@@ -34,7 +34,7 @@ This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it 
 ## Source code
 
 <details>
-<summary>Show the source code — <code>ContentCommands.cs</code>, lines 166–178 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L166-L178">GitHub</a></summary>
+<summary>Show the source code — <code>ContentCommands.cs</code>, lines 182–194 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L182-L194">GitHub</a></summary>
 
 ````csharp
 public sealed class ArchiveContentHandler(ContentChanges changes, ContentAccess access) : ICommandHandler<ArchiveContentCommand, Result<ContentDetail>>
@@ -75,7 +75,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentAccess`](/classes/module-content/webapi-modules-content-usecases/contents/contentaccess/), [`ContentChanges`](/classes/module-content/webapi-modules-content-usecases/contents/contentchanges/)  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentCommands.cs, line 166](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L166) · [class source](#source-code)
+**Source:** [ContentCommands.cs, line 182](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L182) · [class source](#source-code)
 
 ## Methods
 
@@ -90,7 +90,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ArchiveContentCommand.Id`](/classes/module-content/webapi-modules-content-usecases/contents/archivecontentcommand/#m-id), [`ArchiveContentCommand.Version`](/classes/module-content/webapi-modules-content-usecases/contents/archivecontentcommand/#m-version), [`ArchiveContentCommand`](/classes/module-content/webapi-modules-content-usecases/contents/archivecontentcommand/), [`ArchiveContentHandler.PipelineCreator`](/classes/module-content/webapi-modules-content-usecases/contents/archivecontenthandler/#m-pipelinecreator), [`ContentAccess.Me`](/classes/module-content/webapi-modules-content-usecases/contents/contentaccess/#m-me), [`ContentAccess.Now`](/classes/module-content/webapi-modules-content-usecases/contents/contentaccess/#m-now), [`ContentAccess.RequireAsync(ContentItem, IReadOnlyList<string>, string, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/contentaccess/#m-requireasync-contentitem-ireadonlylist-string-string-cancellationtoken), [`ContentChanges.ChangeAsync(Guid, int, Func<ContentItem, Task<Result>>, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/contentchanges/#m-changeasync-guid-int-func-contentitem-task-result-cancellationtoken), [`ContentDetail`](/classes/module-content/webapi-modules-content-usecases/contents/contentdetail/), [`ContentItem.Archive(string, DateTimeOffset)`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-archive-string-datetimeoffset), [`ContentPermissions.Publish`](/classes/module-content/webapi-modules-content-usecases/root/contentpermissions/#m-publish), [`ContentPermissions`](/classes/module-content/webapi-modules-content-usecases/root/contentpermissions/), `Ardalis.Result.Result<T>`, `Ardalis.Result.Result`, `System.Threading.CancellationToken`, `System.Threading.Tasks.ValueTask<TResult>`  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentCommands.cs, lines 168–175](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L168-L175) · [class source](#source-code)
+**Source:** [ContentCommands.cs, lines 184–191](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L184-L191) · [class source](#source-code)
 
 ## Fields
 
@@ -105,5 +105,5 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`PipelineDefinition.Creator`](/classes/module-content/webapi-modules-content-core/pipelineaggregate/pipelinedefinition/#m-creator), [`PipelineDefinition`](/classes/module-content/webapi-modules-content-core/pipelineaggregate/pipelinedefinition/)  
 **Used by:** [`ArchiveContentHandler.Handle(ArchiveContentCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/archivecontenthandler/#m-handle-archivecontentcommand-cancellationtoken), [`DeleteContentHandler.Handle(DeleteContentCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/deletecontenthandler/#m-handle-deletecontentcommand-cancellationtoken)
 
-**Source:** [ContentCommands.cs, line 177](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L177) · [class source](#source-code)
+**Source:** [ContentCommands.cs, line 193](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentCommands.cs#L193) · [class source](#source-code)
 

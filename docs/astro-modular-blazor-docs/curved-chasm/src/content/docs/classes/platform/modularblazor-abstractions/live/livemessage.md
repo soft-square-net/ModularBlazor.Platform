@@ -27,7 +27,10 @@ A live message. [`LiveMessage.Payload`](/classes/platform/modularblazor-abstract
 
 ## Used by
 
+- [`AssistantPanel`](/classes/module-ai/module-ai/panels/assistantpanel/)
 - [`DecisionNotices`](/classes/platform/modularblazor-blzwebclient/components/decisionnotices/)
+- [`HotReloadTests.FakeLive`](/classes/module-contentdesigner/module-contentdesigner-tests/root/hotreloadtests-fakelive/)
+- [`HotReloadTests`](/classes/module-contentdesigner/module-contentdesigner-tests/root/hotreloadtests/)
 - [`HubLiveTransport`](/classes/platform/modularblazor-blzwebclient/services-live/hublivetransport/)
 - [`ILiveChannel`](/classes/platform/modularblazor-abstractions/live/ilivechannel/)
 - [`ILiveTransport`](/classes/platform/modularblazor-blzwebclient/services-live/ilivetransport/)
@@ -38,6 +41,9 @@ A live message. [`LiveMessage.Payload`](/classes/platform/modularblazor-abstract
 - [`LiveChannel`](/classes/platform/modularblazor-blzwebclient/services-live/livechannel/)
 - [`LiveEndToEndTests`](/classes/platform/webapi-tests/live/liveendtoendtests/)
 - [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/)
+- [`ShiftLiveTopicsTests.Channel`](/classes/module-shifts/module-shifts-tests/root/shiftlivetopicstests-channel/)
+- [`ShiftLiveTopics`](/classes/module-shifts/module-shifts/model/shiftlivetopics/)
+- [`StudioHotReload`](/classes/module-contentdesigner/module-contentdesigner/studio/studiohotreload/)
 - [`Units`](/classes/module-organization/module-organization/pages/units/)
 
 ## Source code
@@ -88,7 +94,7 @@ public sealed record LiveMessage(string Topic, string Type, JsonElement? Payload
 - `Sequence` — The topic's position in the module's feed, or null when the publisher gives none.
 
 **Uses:** `System.DateTimeOffset`, `System.Text.Json.JsonElement`  
-**Used by:** [`LiveChannelTests.Message(string, long?, string)`](/classes/platform/modularblazor-client-tests/root/livechanneltests/#m-message-string-long-string)
+**Used by:** [`HotReloadTests.FakeLive.SendAsync(long?)`](/classes/module-contentdesigner/module-contentdesigner-tests/root/hotreloadtests-fakelive/#m-sendasync-long), [`HotReloadTests.The_row_a_message_names_is_its_event_id(string, long?)`](/classes/module-contentdesigner/module-contentdesigner-tests/root/hotreloadtests/#m-the-row-a-message-names-is-its-event-id-string-long), [`LiveChannelTests.Message(string, long?, string)`](/classes/platform/modularblazor-client-tests/root/livechanneltests/#m-message-string-long-string), [`ShiftLiveTopicsTests.Channel.SendAsync(string, string)`](/classes/module-shifts/module-shifts-tests/root/shiftlivetopicstests-channel/#m-sendasync-string-string)
 
 **Source:** [ILiveChannel.cs, line 36](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Live/ILiveChannel.cs#L36) · [class source](#source-code)
 
@@ -116,7 +122,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** `System.Text.Json.JsonElement`  
-**Used by:** [`LiveMessage.Read<T>(JsonSerializerOptions)`](/classes/platform/modularblazor-abstractions/live/livemessage/#m-read-t-jsonserializeroptions)
+**Used by:** [`LiveMessage.Read<T>(JsonSerializerOptions)`](/classes/platform/modularblazor-abstractions/live/livemessage/#m-read-t-jsonserializeroptions), [`StudioHotReload.EventOf(LiveMessage)`](/classes/module-contentdesigner/module-contentdesigner/studio/studiohotreload/#m-eventof-livemessage)
 
 **Source:** [ILiveChannel.cs, line 36](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Live/ILiveChannel.cs#L36) · [class source](#source-code)
 
@@ -155,7 +161,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`DecisionNotices.OnMessageAsync(LiveMessage)`](/classes/platform/modularblazor-blzwebclient/components/decisionnotices/#m-onmessageasync-livemessage), [`DecisionNotices`](/classes/platform/modularblazor-blzwebclient/components/decisionnotices/), [`MyWork.OnInitializedAsync()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-oninitializedasync), [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/)
+**Used by:** [`AssistantPanel.OnMessageAsync(LiveMessage)`](/classes/module-ai/module-ai/panels/assistantpanel/#m-onmessageasync-livemessage), [`AssistantPanel`](/classes/module-ai/module-ai/panels/assistantpanel/), [`DecisionNotices.OnMessageAsync(LiveMessage)`](/classes/platform/modularblazor-blzwebclient/components/decisionnotices/#m-onmessageasync-livemessage), [`DecisionNotices`](/classes/platform/modularblazor-blzwebclient/components/decisionnotices/), [`MyWork.OnInitializedAsync()`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-oninitializedasync), [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/), [`ShiftLiveTopics.OnMessageAsync(LiveMessage)`](/classes/module-shifts/module-shifts/model/shiftlivetopics/#m-onmessageasync-livemessage)
 
 **Source:** [ILiveChannel.cs, line 36](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Live/ILiveChannel.cs#L36) · [class source](#source-code)
 
@@ -170,7 +176,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** The payload as `T` (web defaults: camelCase), or default when there is none.
 
 **Uses:** [`LiveMessage.Payload`](/classes/platform/modularblazor-abstractions/live/livemessage/#m-payload), [`LiveMessage.Web`](/classes/platform/modularblazor-abstractions/live/livemessage/#m-web), `System.Text.Json.JsonElement`, `System.Text.Json.JsonSerializerOptions`, `System.Text.Json.JsonSerializer`, `System.Text.Json.JsonValueKind`  
-**Used by:** [`DecisionNotices.OnMessageAsync(LiveMessage)`](/classes/platform/modularblazor-blzwebclient/components/decisionnotices/#m-onmessageasync-livemessage), [`DecisionNotices`](/classes/platform/modularblazor-blzwebclient/components/decisionnotices/)
+**Used by:** [`AssistantPanel.OnMessageAsync(LiveMessage)`](/classes/module-ai/module-ai/panels/assistantpanel/#m-onmessageasync-livemessage), [`AssistantPanel`](/classes/module-ai/module-ai/panels/assistantpanel/), [`DecisionNotices.OnMessageAsync(LiveMessage)`](/classes/platform/modularblazor-blzwebclient/components/decisionnotices/#m-onmessageasync-livemessage), [`DecisionNotices`](/classes/platform/modularblazor-blzwebclient/components/decisionnotices/)
 
 **Source:** [ILiveChannel.cs, lines 41–44](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Live/ILiveChannel.cs#L41-L44) · [class source](#source-code)
 

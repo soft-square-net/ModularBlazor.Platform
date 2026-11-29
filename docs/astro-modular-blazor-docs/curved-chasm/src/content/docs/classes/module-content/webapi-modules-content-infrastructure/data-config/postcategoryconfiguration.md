@@ -10,7 +10,7 @@ description: "A post's categories (the primary one included): one row per catego
 `class PostCategoryConfiguration`
 
 **Implements:** `Microsoft.EntityFrameworkCore.IEntityTypeConfiguration<TEntity>`  
-**Source:** [src/WebApi.Modules.Content.Infrastructure/Data/Config/PostConfiguration.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/Config/PostConfiguration.cs#L102-L111)
+**Source:** [src/WebApi.Modules.Content.Infrastructure/Data/Config/PostConfiguration.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/Config/PostConfiguration.cs#L106-L115)
 
 ## Purpose
 
@@ -29,7 +29,7 @@ _Not referenced by any documented code unit._
 ## Source code
 
 <details>
-<summary>Show the source code — <code>PostConfiguration.cs</code>, lines 102–111 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/Config/PostConfiguration.cs#L102-L111">GitHub</a></summary>
+<summary>Show the source code — <code>PostConfiguration.cs</code>, lines 106–115 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/Config/PostConfiguration.cs#L106-L115">GitHub</a></summary>
 
 ````csharp
 public sealed class PostCategoryConfiguration : IEntityTypeConfiguration<PostCategory>
@@ -65,5 +65,5 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`DataSchemaConstants.SlugLength`](/classes/module-content/webapi-modules-content-infrastructure/data-config/dataschemaconstants/#m-sluglength), [`DataSchemaConstants`](/classes/module-content/webapi-modules-content-infrastructure/data-config/dataschemaconstants/), [`PostCategory.CategoryId`](/classes/module-content/webapi-modules-content-core/postaggregate/postcategory/#m-categoryid), [`PostCategory.PostId`](/classes/module-content/webapi-modules-content-core/postaggregate/postcategory/#m-postid), [`PostCategory`](/classes/module-content/webapi-modules-content-core/postaggregate/postcategory/), `Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder<TEntity>`, `Microsoft.EntityFrameworkCore.Metadata.Builders.IndexBuilder<T>`, `Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder<TProperty>`, `Microsoft.EntityFrameworkCore.RelationalEntityTypeBuilderExtensions`  
 **Used by:** _no references in the documented code_
 
-**Source:** [PostConfiguration.cs, lines 104–110](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/Config/PostConfiguration.cs#L104-L110) · [class source](#source-code)
+**Source:** [PostConfiguration.cs, lines 108–114](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Infrastructure/Data/Config/PostConfiguration.cs#L108-L114) · [class source](#source-code)
 

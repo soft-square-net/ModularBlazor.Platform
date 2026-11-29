@@ -21,6 +21,7 @@ _No other code units._
 
 ## Used by
 
+- [`HotReloadTests.FakeLive`](/classes/module-contentdesigner/module-contentdesigner-tests/root/hotreloadtests-fakelive/)
 - [`LiveChannelTests`](/classes/platform/modularblazor-client-tests/root/livechanneltests/)
 - [`LiveChannel`](/classes/platform/modularblazor-blzwebclient/services-live/livechannel/)
 - [`LiveEndToEndTests`](/classes/platform/webapi-tests/live/liveendtoendtests/)
@@ -79,7 +80,7 @@ public enum LiveResyncReason
 **Purpose.** The connection came back: anything may have been missed while it was down.
 
 **Uses:** _none_  
-**Used by:** [`LiveChannel.ConnectLoopAsync(CancellationToken)`](/classes/platform/modularblazor-blzwebclient/services-live/livechannel/#m-connectloopasync-cancellationtoken), [`LiveChannelTests.A_dropped_connection_reconnects_joins_every_topic_again_and_resyncs_them()`](/classes/platform/modularblazor-client-tests/root/livechanneltests/#m-a-dropped-connection-reconnects-joins-every-topic-again-and-resyncs-them), [`LiveChannelTests.Stopping_goes_offline_and_starting_again_joins_and_resyncs()`](/classes/platform/modularblazor-client-tests/root/livechanneltests/#m-stopping-goes-offline-and-starting-again-joins-and-resyncs), [`LiveEndToEndTests.A_page_receives_messages_across_replicas_and_catches_up_after_the_connection_drops()`](/classes/platform/webapi-tests/live/liveendtoendtests/#m-a-page-receives-messages-across-replicas-and-catches-up-after-the-connection-drops)
+**Used by:** [`HotReloadTests.FakeLive.SetStateAsync(LiveState, bool)`](/classes/module-contentdesigner/module-contentdesigner-tests/root/hotreloadtests-fakelive/#m-setstateasync-livestate-bool), [`LiveChannel.ConnectLoopAsync(CancellationToken)`](/classes/platform/modularblazor-blzwebclient/services-live/livechannel/#m-connectloopasync-cancellationtoken), [`LiveChannelTests.A_dropped_connection_reconnects_joins_every_topic_again_and_resyncs_them()`](/classes/platform/modularblazor-client-tests/root/livechanneltests/#m-a-dropped-connection-reconnects-joins-every-topic-again-and-resyncs-them), [`LiveChannelTests.Stopping_goes_offline_and_starting_again_joins_and_resyncs()`](/classes/platform/modularblazor-client-tests/root/livechanneltests/#m-stopping-goes-offline-and-starting-again-joins-and-resyncs), [`LiveEndToEndTests.A_page_receives_messages_across_replicas_and_catches_up_after_the_connection_drops()`](/classes/platform/webapi-tests/live/liveendtoendtests/#m-a-page-receives-messages-across-replicas-and-catches-up-after-the-connection-drops)
 
 **Source:** [ILiveChannel.cs, line 25](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Live/ILiveChannel.cs#L25) · [class source](#source-code)
 
@@ -92,7 +93,7 @@ public enum LiveResyncReason
 **Purpose.** The subscription was just joined with a known sequence: fetch what came after it meanwhile.
 
 **Uses:** _none_  
-**Used by:** [`LiveChannel.ConnectLoopAsync(CancellationToken)`](/classes/platform/modularblazor-blzwebclient/services-live/livechannel/#m-connectloopasync-cancellationtoken), [`LiveChannel.SubscribeAsync(string, Func<LiveMessage, Task>, long?, LiveSubscribeOptions, CancellationToken)`](/classes/platform/modularblazor-blzwebclient/services-live/livechannel/#m-subscribeasync-string-func-livemessage-task-long-livesubscribeoptions-cancellationtoken), [`LiveChannelTests.A_subscription_made_offline_joins_when_the_channel_connects_and_catches_up_from_its_sequence()`](/classes/platform/modularblazor-client-tests/root/livechanneltests/#m-a-subscription-made-offline-joins-when-the-channel-connects-and-catches-up-from-its-sequence)
+**Used by:** [`HotReloadTests.FakeLive.SubscribeAsync(string, Func<LiveMessage, Task>, long?, LiveSubscribeOptions, CancellationToken)`](/classes/module-contentdesigner/module-contentdesigner-tests/root/hotreloadtests-fakelive/#m-subscribeasync-string-func-livemessage-task-long-livesubscribeoptions-cancellationtoken), [`LiveChannel.ConnectLoopAsync(CancellationToken)`](/classes/platform/modularblazor-blzwebclient/services-live/livechannel/#m-connectloopasync-cancellationtoken), [`LiveChannel.SubscribeAsync(string, Func<LiveMessage, Task>, long?, LiveSubscribeOptions, CancellationToken)`](/classes/platform/modularblazor-blzwebclient/services-live/livechannel/#m-subscribeasync-string-func-livemessage-task-long-livesubscribeoptions-cancellationtoken), [`LiveChannelTests.A_subscription_made_offline_joins_when_the_channel_connects_and_catches_up_from_its_sequence()`](/classes/platform/modularblazor-client-tests/root/livechanneltests/#m-a-subscription-made-offline-joins-when-the-channel-connects-and-catches-up-from-its-sequence)
 
 **Source:** [ILiveChannel.cs, line 22](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Live/ILiveChannel.cs#L22) · [class source](#source-code)
 

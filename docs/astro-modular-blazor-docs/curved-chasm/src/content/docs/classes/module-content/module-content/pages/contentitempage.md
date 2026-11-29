@@ -10,7 +10,7 @@ description: "One content item (GET /api/content/contents/{id}): see it, edit it
 `class ContentItemPage`
 
 **Inherits:** [`ContentPageBase`](/classes/module-content/module-content/root/contentpagebase/)  
-**Source:** [src/Module.Content/Pages/ContentItemPage.razor](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Module.Content/Pages/ContentItemPage.razor#L1-L270)
+**Source:** [src/Module.Content/Pages/ContentItemPage.razor](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Module.Content/Pages/ContentItemPage.razor#L1-L278)
 
 :::caution[Not documented yet]
 This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it serves) and `<note>` (important notes) to the source and regenerate.
@@ -27,7 +27,7 @@ _From a code comment:_ One content item (GET /api/content/contents/{id}): see it
 - [`ContentPageBase`](/classes/module-content/module-content/root/contentpagebase/)
 - [`MudTailRuntime`](/classes/platform/modularblazor-abstractions/mudtail/mudtailruntime/)
 - [`PageHeader`](/classes/platform/modularblazor-abstractions/shell/pageheader/)
-- External: `Microsoft.AspNetCore.Components.BindConverter`, `Microsoft.AspNetCore.Components.CompilerServices.RuntimeHelpers`, `Microsoft.AspNetCore.Components.EventCallbackFactoryBinderExtensions`, `Microsoft.AspNetCore.Components.EventCallbackFactory`, `Microsoft.AspNetCore.Components.EventCallback`, `Microsoft.AspNetCore.Components.ParameterAttribute`, `Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder`, `Microsoft.AspNetCore.Components.RouteAttribute`, `Microsoft.AspNetCore.Components.Web.MouseEventArgs`, `Microsoft.AspNetCore.Components.Web.WebRenderTreeBuilderExtensions`, `Microsoft.Extensions.Localization.LocalizedString`, `soft.square.net.WebApi.Modules.Content.Client.CategoryDto`, `soft.square.net.WebApi.Modules.Content.Client.ContentAction`, `soft.square.net.WebApi.Modules.Content.Client.ContentAssignment`, `soft.square.net.WebApi.Modules.Content.Client.ContentClient`, `soft.square.net.WebApi.Modules.Content.Client.ContentDetail`, `soft.square.net.WebApi.Modules.Content.Client.ContentEdit`, `soft.square.net.WebApi.Modules.Content.Client.ContentHistoryDto`, `soft.square.net.WebApi.Modules.Content.Client.PipelineAction`, `soft.square.net.WebApi.Modules.Content.Client.PipelineDefinition`, `soft.square.net.WebApi.Modules.Content.Client.PipelineInfo`, `soft.square.net.WebApi.Modules.Content.Client.PostNode`, `soft.square.net.WebApi.Modules.Content.Client.PressDto`, `System.Collections.Generic.List<T>`, `System.EventArgs`, `System.Func<T1, T2, TResult>`, `System.Guid`, `System.Linq.Enumerable`, `System.Text.Json.JsonElement`, `System.Text.Json.JsonProperty`, `System.Text.Json.JsonSerializer`, `System.Text.Json.JsonValueKind`, `System.Threading.Tasks.Task<TResult>`, `System.Threading.Tasks.Task`
+- External: `Microsoft.AspNetCore.Components.BindConverter`, `Microsoft.AspNetCore.Components.CompilerServices.RuntimeHelpers`, `Microsoft.AspNetCore.Components.EventCallbackFactoryBinderExtensions`, `Microsoft.AspNetCore.Components.EventCallbackFactory`, `Microsoft.AspNetCore.Components.EventCallback`, `Microsoft.AspNetCore.Components.ParameterAttribute`, `Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder`, `Microsoft.AspNetCore.Components.RouteAttribute`, `Microsoft.AspNetCore.Components.Web.MouseEventArgs`, `Microsoft.AspNetCore.Components.Web.WebRenderTreeBuilderExtensions`, `Microsoft.Extensions.Localization.LocalizedString`, `soft.square.net.WebApi.Modules.Content.Client.CategoryDto`, `soft.square.net.WebApi.Modules.Content.Client.ContentAction`, `soft.square.net.WebApi.Modules.Content.Client.ContentAssignment`, `soft.square.net.WebApi.Modules.Content.Client.ContentClient`, `soft.square.net.WebApi.Modules.Content.Client.ContentDetail`, `soft.square.net.WebApi.Modules.Content.Client.ContentEdit`, `soft.square.net.WebApi.Modules.Content.Client.ContentHistoryDto`, `soft.square.net.WebApi.Modules.Content.Client.ContentLockDto`, `soft.square.net.WebApi.Modules.Content.Client.PipelineAction`, `soft.square.net.WebApi.Modules.Content.Client.PipelineDefinition`, `soft.square.net.WebApi.Modules.Content.Client.PipelineInfo`, `soft.square.net.WebApi.Modules.Content.Client.PostNode`, `soft.square.net.WebApi.Modules.Content.Client.PressDto`, `System.Collections.Generic.List<T>`, `System.EventArgs`, `System.Func<T1, T2, TResult>`, `System.Guid`, `System.Linq.Enumerable`, `System.Text.Json.JsonElement`, `System.Text.Json.JsonProperty`, `System.Text.Json.JsonSerializer`, `System.Text.Json.JsonValueKind`, `System.Threading.Tasks.Task<TResult>`, `System.Threading.Tasks.Task`
 
 ## Used by
 
@@ -36,7 +36,7 @@ _Not referenced by any documented code unit._
 ## Source code
 
 <details>
-<summary>Show the source code — <code>ContentItemPage.razor</code>, lines 1–270 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Module.Content/Pages/ContentItemPage.razor#L1-L270">GitHub</a></summary>
+<summary>Show the source code — <code>ContentItemPage.razor</code>, lines 1–278 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Module.Content/Pages/ContentItemPage.razor#L1-L278">GitHub</a></summary>
 
 ````razor
 @page "/contents/items/{Id:guid}"
@@ -79,7 +79,15 @@ _Not referenced by any documented code unit._
       <span class="ct-chip">@L["Revision"] <strong>@_item.Revision</strong></span>
       @if (_item.AcceptedRevision is not null) { <span class="ct-chip">@L["Accepted revision"] <strong>@_item.AcceptedRevision</strong></span> }
       @if (_item.ArchivedAt is not null) { <span class="ct-chip">@L["Archived"] <strong>@When(_item.ArchivedAt)</strong></span> }
+      @if (_item.DueAt is { } due) { <span class="ct-chip">@L["Due"] <strong>@When(due)</strong></span> }
     </div>
+    @if (_item.Lock is { } held)
+    {
+      <p class="mud-typography mud-typography-body2 ct-lock" role="status">
+        @if (held.Mine) { @L["You hold the lock of this content until {0}.", When(held.ExpiresAt)] }
+        else { @L["Locked by {0} until {1}.", held.HolderId, When(held.ExpiresAt)] }
+      </p>
+    }
   }
 
   @if (Error is not null)
@@ -351,7 +359,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `Microsoft.AspNetCore.Components.ParameterAttribute`, `System.Guid`  
 **Used by:** [`ContentItemPage.ActAsync(string)`](/classes/module-content/module-content/pages/contentitempage/#m-actasync-string), [`ContentItemPage.AssignAsync()`](/classes/module-content/module-content/pages/contentitempage/#m-assignasync), [`ContentItemPage.EditValuesAsync()`](/classes/module-content/module-content/pages/contentitempage/#m-editvaluesasync), [`ContentItemPage.LoadAsync()`](/classes/module-content/module-content/pages/contentitempage/#m-loadasync), [`ContentItemPage.OnParametersSetAsync()`](/classes/module-content/module-content/pages/contentitempage/#m-onparameterssetasync), [`ContentItemPage`](/classes/module-content/module-content/pages/contentitempage/)
 
-**Source:** [ContentItemPage.razor, line 154](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Module.Content/Pages/ContentItemPage.razor#L154) · [class source](#source-code)
+**Source:** [ContentItemPage.razor, line 162](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Module.Content/Pages/ContentItemPage.razor#L162) · [class source](#source-code)
 
 <a id="m-valuerows"></a>
 
@@ -364,7 +372,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentItemPage._item`](/classes/module-content/module-content/pages/contentitempage/#m-item), `soft.square.net.WebApi.Modules.Content.Client.ContentDetail`, `soft.square.net.WebApi.Modules.Content.Client.PostNode`, `System.Collections.Generic.List<T>`, `System.Linq.Enumerable`, `System.Text.Json.JsonElement`, `System.Text.Json.JsonProperty`, `System.Text.Json.JsonValueKind`  
 **Used by:** [`ContentItemPage`](/classes/module-content/module-content/pages/contentitempage/)
 
-**Source:** [ContentItemPage.razor, lines 206–210](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Module.Content/Pages/ContentItemPage.razor#L206-L210) · [class source](#source-code)
+**Source:** [ContentItemPage.razor, lines 214–218](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Module.Content/Pages/ContentItemPage.razor#L214-L218) · [class source](#source-code)
 
 ## Methods
 
@@ -379,7 +387,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentItemPage.Id`](/classes/module-content/module-content/pages/contentitempage/#m-id), [`ContentItemPage.NeedsNote(string)`](/classes/module-content/module-content/pages/contentitempage/#m-needsnote-string), [`ContentItemPage.StepAsync(Func<ContentClient, int, Task<ContentDetail>>, string)`](/classes/module-content/module-content/pages/contentitempage/#m-stepasync-func-contentclient-int-task-contentdetail-string), [`ContentItemPage._note`](/classes/module-content/module-content/pages/contentitempage/#m-note), `soft.square.net.WebApi.Modules.Content.Client.ContentAction`, `soft.square.net.WebApi.Modules.Content.Client.ContentClient`, `System.Threading.Tasks.Task`  
 **Used by:** [`ContentItemPage`](/classes/module-content/module-content/pages/contentitempage/)
 
-**Source:** [ContentItemPage.razor, lines 226–231](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Module.Content/Pages/ContentItemPage.razor#L226-L231) · [class source](#source-code)
+**Source:** [ContentItemPage.razor, lines 234–239](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Module.Content/Pages/ContentItemPage.razor#L234-L239) · [class source](#source-code)
 
 <a id="m-assignasync"></a>
 
@@ -392,7 +400,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentItemPage.Id`](/classes/module-content/module-content/pages/contentitempage/#m-id), [`ContentItemPage.StepAsync(Func<ContentClient, int, Task<ContentDetail>>, string)`](/classes/module-content/module-content/pages/contentitempage/#m-stepasync-func-contentclient-int-task-contentdetail-string), [`ContentItemPage._assigneeId`](/classes/module-content/module-content/pages/contentitempage/#m-assigneeid), [`ContentItemPage._item`](/classes/module-content/module-content/pages/contentitempage/#m-item), `soft.square.net.WebApi.Modules.Content.Client.ContentAssignment`, `soft.square.net.WebApi.Modules.Content.Client.ContentClient`, `soft.square.net.WebApi.Modules.Content.Client.ContentDetail`, `System.Threading.Tasks.Task`  
 **Used by:** [`ContentItemPage`](/classes/module-content/module-content/pages/contentitempage/)
 
-**Source:** [ContentItemPage.razor, lines 233–238](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Module.Content/Pages/ContentItemPage.razor#L233-L238) · [class source](#source-code)
+**Source:** [ContentItemPage.razor, lines 241–246](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Module.Content/Pages/ContentItemPage.razor#L241-L246) · [class source](#source-code)
 
 <a id="m-categorylabel-string"></a>
 
@@ -405,7 +413,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentItemPage._categories`](/classes/module-content/module-content/pages/contentitempage/#m-categories), [`ContentPageBase.CategoryName(CategoryDto)`](/classes/module-content/module-content/root/contentpagebase/#m-categoryname-categorydto), `soft.square.net.WebApi.Modules.Content.Client.CategoryDto`, `System.Linq.Enumerable`  
 **Used by:** [`ContentItemPage`](/classes/module-content/module-content/pages/contentitempage/)
 
-**Source:** [ContentItemPage.razor, line 200](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Module.Content/Pages/ContentItemPage.razor#L200) · [class source](#source-code)
+**Source:** [ContentItemPage.razor, line 208](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Module.Content/Pages/ContentItemPage.razor#L208) · [class source](#source-code)
 
 <a id="m-editvaluesasync"></a>
 
@@ -418,7 +426,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentItemPage.Id`](/classes/module-content/module-content/pages/contentitempage/#m-id), [`ContentItemPage.Show(ContentDetail)`](/classes/module-content/module-content/pages/contentitempage/#m-show-contentdetail), [`ContentItemPage.StepAsync(Func<ContentClient, int, Task<ContentDetail>>, string)`](/classes/module-content/module-content/pages/contentitempage/#m-stepasync-func-contentclient-int-task-contentdetail-string), [`ContentItemPage.ValuesOf(ContentDetail)`](/classes/module-content/module-content/pages/contentitempage/#m-valuesof-contentdetail), [`ContentItemPage._item`](/classes/module-content/module-content/pages/contentitempage/#m-item), [`ContentPageBase.Content`](/classes/module-content/module-content/root/contentpagebase/#m-content), [`ContentPageBase.EditedValues.Content`](/classes/module-content/module-content/root/contentpagebase-editedvalues/#m-content), [`ContentPageBase.EditedValues.Style`](/classes/module-content/module-content/root/contentpagebase-editedvalues/#m-style), [`ContentPageBase.EditedValues.Version`](/classes/module-content/module-content/root/contentpagebase-editedvalues/#m-version), [`ContentPageBase.EditInDialogAsync(ValuesParameters, Func<EditedValues, Task>, Func<Task<bool>>)`](/classes/module-content/module-content/root/contentpagebase/#m-editindialogasync-valuesparameters-func-editedvalues-task-func-task-bool), [`ContentPageBase.ReadAfterRefusalAsync(Func<Task>)`](/classes/module-content/module-content/root/contentpagebase/#m-readafterrefusalasync-func-task), [`ContentPageBase.ValuesParameters.ValuesParameters(string, int, object, object, string)`](/classes/module-content/module-content/root/contentpagebase-valuesparameters/#m-valuesparameters-string-int-object-object-string), [`ContentPageBase.ValuesParameters`](/classes/module-content/module-content/root/contentpagebase-valuesparameters/), `soft.square.net.WebApi.Modules.Content.Client.ContentClient`, `soft.square.net.WebApi.Modules.Content.Client.ContentDetail`, `soft.square.net.WebApi.Modules.Content.Client.ContentEdit`, `soft.square.net.WebApi.Modules.Content.Client.PostNode`, `System.Threading.Tasks.Task`  
 **Used by:** [`ContentItemPage`](/classes/module-content/module-content/pages/contentitempage/)
 
-**Source:** [ContentItemPage.razor, lines 240–267](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Module.Content/Pages/ContentItemPage.razor#L240-L267) · [class source](#source-code)
+**Source:** [ContentItemPage.razor, lines 248–275](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Module.Content/Pages/ContentItemPage.razor#L248-L275) · [class source](#source-code)
 
 <a id="m-heading-contentdetail"></a>
 
@@ -431,7 +439,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentPageBase.KindName(string)`](/classes/module-content/module-content/root/contentpagebase/#m-kindname-string), `soft.square.net.WebApi.Modules.Content.Client.ContentDetail`  
 **Used by:** [`ContentItemPage`](/classes/module-content/module-content/pages/contentitempage/)
 
-**Source:** [ContentItemPage.razor, lines 195–196](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Module.Content/Pages/ContentItemPage.razor#L195-L196) · [class source](#source-code)
+**Source:** [ContentItemPage.razor, lines 203–204](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Module.Content/Pages/ContentItemPage.razor#L203-L204) · [class source](#source-code)
 
 <a id="m-loadasync"></a>
 
@@ -444,7 +452,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentItemPage.Id`](/classes/module-content/module-content/pages/contentitempage/#m-id), [`ContentItemPage.Show(ContentDetail)`](/classes/module-content/module-content/pages/contentitempage/#m-show-contentdetail), [`ContentItemPage._categories`](/classes/module-content/module-content/pages/contentitempage/#m-categories), [`ContentItemPage._item`](/classes/module-content/module-content/pages/contentitempage/#m-item), [`ContentItemPage._pipeline`](/classes/module-content/module-content/pages/contentitempage/#m-pipeline), [`ContentItemPage._presses`](/classes/module-content/module-content/pages/contentitempage/#m-presses), [`ContentPageBase.Content`](/classes/module-content/module-content/root/contentpagebase/#m-content), [`ContentPageBase.LoadKindsAsync()`](/classes/module-content/module-content/root/contentpagebase/#m-loadkindsasync), [`ContentPageBase.LoadUnitNameAsync(Guid?)`](/classes/module-content/module-content/root/contentpagebase/#m-loadunitnameasync-guid), [`ContentPageBase.RunAsync(Func<Task>, Func<Task>, bool)`](/classes/module-content/module-content/root/contentpagebase/#m-runasync-func-task-func-task-bool), `soft.square.net.WebApi.Modules.Content.Client.ContentClient`, `soft.square.net.WebApi.Modules.Content.Client.ContentDetail`, `soft.square.net.WebApi.Modules.Content.Client.PipelineInfo`, `System.Linq.Enumerable`, `System.Threading.Tasks.Task`  
 **Used by:** [`ContentItemPage.OnParametersSetAsync()`](/classes/module-content/module-content/pages/contentitempage/#m-onparameterssetasync), [`ContentItemPage`](/classes/module-content/module-content/pages/contentitempage/)
 
-**Source:** [ContentItemPage.razor, lines 173–185](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Module.Content/Pages/ContentItemPage.razor#L173-L185) · [class source](#source-code)
+**Source:** [ContentItemPage.razor, lines 181–193](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Module.Content/Pages/ContentItemPage.razor#L181-L193) · [class source](#source-code)
 
 <a id="m-needsnote-string"></a>
 
@@ -457,7 +465,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentItemPage._pipeline`](/classes/module-content/module-content/pages/contentitempage/#m-pipeline), `soft.square.net.WebApi.Modules.Content.Client.PipelineAction`, `soft.square.net.WebApi.Modules.Content.Client.PipelineDefinition`, `System.Linq.Enumerable`  
 **Used by:** [`ContentItemPage.ActAsync(string)`](/classes/module-content/module-content/pages/contentitempage/#m-actasync-string), [`ContentItemPage`](/classes/module-content/module-content/pages/contentitempage/)
 
-**Source:** [ContentItemPage.razor, line 203](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Module.Content/Pages/ContentItemPage.razor#L203) · [class source](#source-code)
+**Source:** [ContentItemPage.razor, line 211](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Module.Content/Pages/ContentItemPage.razor#L211) · [class source](#source-code)
 
 <a id="m-onparameterssetasync"></a>
 
@@ -470,7 +478,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentItemPage.Id`](/classes/module-content/module-content/pages/contentitempage/#m-id), [`ContentItemPage.LoadAsync()`](/classes/module-content/module-content/pages/contentitempage/#m-loadasync), [`ContentItemPage._item`](/classes/module-content/module-content/pages/contentitempage/#m-item), [`ContentItemPage._note`](/classes/module-content/module-content/pages/contentitempage/#m-note), `soft.square.net.WebApi.Modules.Content.Client.ContentDetail`, `System.Threading.Tasks.Task`  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentItemPage.razor, lines 163–171](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Module.Content/Pages/ContentItemPage.razor#L163-L171) · [class source](#source-code)
+**Source:** [ContentItemPage.razor, lines 171–179](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Module.Content/Pages/ContentItemPage.razor#L171-L179) · [class source](#source-code)
 
 <a id="m-pressname-string"></a>
 
@@ -483,7 +491,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentItemPage._presses`](/classes/module-content/module-content/pages/contentitempage/#m-presses), `soft.square.net.WebApi.Modules.Content.Client.PressDto`, `System.Linq.Enumerable`  
 **Used by:** [`ContentItemPage`](/classes/module-content/module-content/pages/contentitempage/)
 
-**Source:** [ContentItemPage.razor, line 198](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Module.Content/Pages/ContentItemPage.razor#L198) · [class source](#source-code)
+**Source:** [ContentItemPage.razor, line 206](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Module.Content/Pages/ContentItemPage.razor#L206) · [class source](#source-code)
 
 <a id="m-show-contentdetail"></a>
 
@@ -496,7 +504,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentItemPage._assigneeId`](/classes/module-content/module-content/pages/contentitempage/#m-assigneeid), [`ContentItemPage._item`](/classes/module-content/module-content/pages/contentitempage/#m-item), `soft.square.net.WebApi.Modules.Content.Client.ContentDetail`  
 **Used by:** [`ContentItemPage.EditValuesAsync()`](/classes/module-content/module-content/pages/contentitempage/#m-editvaluesasync), [`ContentItemPage.LoadAsync()`](/classes/module-content/module-content/pages/contentitempage/#m-loadasync), [`ContentItemPage.StepAsync(Func<ContentClient, int, Task<ContentDetail>>, string)`](/classes/module-content/module-content/pages/contentitempage/#m-stepasync-func-contentclient-int-task-contentdetail-string), [`ContentItemPage`](/classes/module-content/module-content/pages/contentitempage/)
 
-**Source:** [ContentItemPage.razor, lines 187–192](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Module.Content/Pages/ContentItemPage.razor#L187-L192) · [class source](#source-code)
+**Source:** [ContentItemPage.razor, lines 195–200](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Module.Content/Pages/ContentItemPage.razor#L195-L200) · [class source](#source-code)
 
 <a id="m-stepasync-func-contentclient-int-task-contentdetail-string"></a>
 
@@ -509,7 +517,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentItemPage.Show(ContentDetail)`](/classes/module-content/module-content/pages/contentitempage/#m-show-contentdetail), [`ContentItemPage._item`](/classes/module-content/module-content/pages/contentitempage/#m-item), [`ContentPageBase.Content`](/classes/module-content/module-content/root/contentpagebase/#m-content), [`ContentPageBase.LoadUnitNameAsync(Guid?)`](/classes/module-content/module-content/root/contentpagebase/#m-loadunitnameasync-guid), [`ContentPageBase.L`](/classes/module-content/module-content/root/contentpagebase/#m-l-2), [`ContentPageBase.MudTail`](/classes/module-content/module-content/root/contentpagebase/#m-mudtail), [`ContentPageBase.RunAsync(Func<Task>, Func<Task>, bool)`](/classes/module-content/module-content/root/contentpagebase/#m-runasync-func-task-func-task-bool), [`MudTailRuntime.ToastAsync(string, string)`](/classes/platform/modularblazor-abstractions/mudtail/mudtailruntime/#m-toastasync-string-string), `soft.square.net.WebApi.Modules.Content.Client.ContentClient`, `soft.square.net.WebApi.Modules.Content.Client.ContentDetail`, `System.Func<T1, T2, TResult>`, `System.Threading.Tasks.Task<TResult>`  
 **Used by:** [`ContentItemPage.ActAsync(string)`](/classes/module-content/module-content/pages/contentitempage/#m-actasync-string), [`ContentItemPage.AssignAsync()`](/classes/module-content/module-content/pages/contentitempage/#m-assignasync), [`ContentItemPage.EditValuesAsync()`](/classes/module-content/module-content/pages/contentitempage/#m-editvaluesasync), [`ContentItemPage`](/classes/module-content/module-content/pages/contentitempage/)
 
-**Source:** [ContentItemPage.razor, lines 213–224](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Module.Content/Pages/ContentItemPage.razor#L213-L224) · [class source](#source-code)
+**Source:** [ContentItemPage.razor, lines 221–232](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Module.Content/Pages/ContentItemPage.razor#L221-L232) · [class source](#source-code)
 
 <a id="m-valuesof-contentdetail"></a>
 
@@ -522,7 +530,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `soft.square.net.WebApi.Modules.Content.Client.ContentDetail`, `System.Text.Json.JsonSerializer`  
 **Used by:** [`ContentItemPage.EditValuesAsync()`](/classes/module-content/module-content/pages/contentitempage/#m-editvaluesasync), [`ContentItemPage`](/classes/module-content/module-content/pages/contentitempage/)
 
-**Source:** [ContentItemPage.razor, line 269](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Module.Content/Pages/ContentItemPage.razor#L269) · [class source](#source-code)
+**Source:** [ContentItemPage.razor, line 277](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Module.Content/Pages/ContentItemPage.razor#L277) · [class source](#source-code)
 
 ## Fields
 
@@ -537,7 +545,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`ContentItemPage.AssignAsync()`](/classes/module-content/module-content/pages/contentitempage/#m-assignasync), [`ContentItemPage.Show(ContentDetail)`](/classes/module-content/module-content/pages/contentitempage/#m-show-contentdetail), [`ContentItemPage`](/classes/module-content/module-content/pages/contentitempage/)
 
-**Source:** [ContentItemPage.razor, line 161](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Module.Content/Pages/ContentItemPage.razor#L161) · [class source](#source-code)
+**Source:** [ContentItemPage.razor, line 169](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Module.Content/Pages/ContentItemPage.razor#L169) · [class source](#source-code)
 
 <a id="m-categories"></a>
 
@@ -550,7 +558,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `soft.square.net.WebApi.Modules.Content.Client.CategoryDto`, `System.Collections.Generic.List<T>`  
 **Used by:** [`ContentItemPage.CategoryLabel(string)`](/classes/module-content/module-content/pages/contentitempage/#m-categorylabel-string), [`ContentItemPage.LoadAsync()`](/classes/module-content/module-content/pages/contentitempage/#m-loadasync), [`ContentItemPage`](/classes/module-content/module-content/pages/contentitempage/)
 
-**Source:** [ContentItemPage.razor, line 158](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Module.Content/Pages/ContentItemPage.razor#L158) · [class source](#source-code)
+**Source:** [ContentItemPage.razor, line 166](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Module.Content/Pages/ContentItemPage.razor#L166) · [class source](#source-code)
 
 <a id="m-item"></a>
 
@@ -563,7 +571,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `soft.square.net.WebApi.Modules.Content.Client.ContentDetail`  
 **Used by:** [`ContentItemPage.AssignAsync()`](/classes/module-content/module-content/pages/contentitempage/#m-assignasync), [`ContentItemPage.EditValuesAsync()`](/classes/module-content/module-content/pages/contentitempage/#m-editvaluesasync), [`ContentItemPage.LoadAsync()`](/classes/module-content/module-content/pages/contentitempage/#m-loadasync), [`ContentItemPage.OnParametersSetAsync()`](/classes/module-content/module-content/pages/contentitempage/#m-onparameterssetasync), [`ContentItemPage.Show(ContentDetail)`](/classes/module-content/module-content/pages/contentitempage/#m-show-contentdetail), [`ContentItemPage.StepAsync(Func<ContentClient, int, Task<ContentDetail>>, string)`](/classes/module-content/module-content/pages/contentitempage/#m-stepasync-func-contentclient-int-task-contentdetail-string), [`ContentItemPage.ValueRows`](/classes/module-content/module-content/pages/contentitempage/#m-valuerows), [`ContentItemPage`](/classes/module-content/module-content/pages/contentitempage/)
 
-**Source:** [ContentItemPage.razor, line 156](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Module.Content/Pages/ContentItemPage.razor#L156) · [class source](#source-code)
+**Source:** [ContentItemPage.razor, line 164](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Module.Content/Pages/ContentItemPage.razor#L164) · [class source](#source-code)
 
 <a id="m-note"></a>
 
@@ -576,7 +584,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`ContentItemPage.ActAsync(string)`](/classes/module-content/module-content/pages/contentitempage/#m-actasync-string), [`ContentItemPage.OnParametersSetAsync()`](/classes/module-content/module-content/pages/contentitempage/#m-onparameterssetasync), [`ContentItemPage`](/classes/module-content/module-content/pages/contentitempage/)
 
-**Source:** [ContentItemPage.razor, line 160](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Module.Content/Pages/ContentItemPage.razor#L160) · [class source](#source-code)
+**Source:** [ContentItemPage.razor, line 168](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Module.Content/Pages/ContentItemPage.razor#L168) · [class source](#source-code)
 
 <a id="m-pipeline"></a>
 
@@ -589,7 +597,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `soft.square.net.WebApi.Modules.Content.Client.PipelineDefinition`  
 **Used by:** [`ContentItemPage.LoadAsync()`](/classes/module-content/module-content/pages/contentitempage/#m-loadasync), [`ContentItemPage.NeedsNote(string)`](/classes/module-content/module-content/pages/contentitempage/#m-needsnote-string), [`ContentItemPage`](/classes/module-content/module-content/pages/contentitempage/)
 
-**Source:** [ContentItemPage.razor, line 157](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Module.Content/Pages/ContentItemPage.razor#L157) · [class source](#source-code)
+**Source:** [ContentItemPage.razor, line 165](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Module.Content/Pages/ContentItemPage.razor#L165) · [class source](#source-code)
 
 <a id="m-presses"></a>
 
@@ -602,5 +610,5 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `soft.square.net.WebApi.Modules.Content.Client.PressDto`, `System.Collections.Generic.List<T>`  
 **Used by:** [`ContentItemPage.LoadAsync()`](/classes/module-content/module-content/pages/contentitempage/#m-loadasync), [`ContentItemPage.PressName(string)`](/classes/module-content/module-content/pages/contentitempage/#m-pressname-string), [`ContentItemPage`](/classes/module-content/module-content/pages/contentitempage/)
 
-**Source:** [ContentItemPage.razor, line 159](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Module.Content/Pages/ContentItemPage.razor#L159) · [class source](#source-code)
+**Source:** [ContentItemPage.razor, line 167](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/Module.Content/Pages/ContentItemPage.razor#L167) · [class source](#source-code)
 

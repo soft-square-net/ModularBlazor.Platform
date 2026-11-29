@@ -31,7 +31,9 @@ Adds the event to the outbox of the scope's `TContext`; sent once that save comm
 
 ## Used by
 
+- [`AttendanceOutbox.Scope`](/classes/module-shifts/webapi-modules-shifts-integrationtests/data/attendanceoutbox-scope/)
 - [`ConnectorFlows`](/classes/module-organization/webapi-modules-organization-integrationtests/root/connectorflows/)
+- [`DesignEventOutbox`](/classes/module-contentdesigner/webapi-modules-contentdesigner-integrationtests/data/designeventoutbox/)
 - [`IntegrationEventsServiceCollectionExtensions`](/classes/platform/webapi-data/root/integrationeventsservicecollectionextensions/)
 - [`ReplicaDatabase`](/classes/module-organization/webapi-modules-organization-integrationtests/data/replicadatabase/)
 
@@ -90,7 +92,7 @@ public sealed class IntegrationEvents<TContext>(TContext db, IIntegrationEventCo
 **Purpose.** Adds the event to the outbox of the scope's `TContext`; sent once that save commits.
 
 **Uses:** [`IIntegrationEventContext`](/classes/platform/webapi-contracts/messaging/iintegrationeventcontext/), [`IntegrationEventsSettings<TContext>`](/classes/platform/webapi-data/messaging/integrationeventssettings-tcontext/)  
-**Used by:** [`ReplicaDatabase.NewSync(ReplicaDbContext)`](/classes/module-organization/webapi-modules-organization-integrationtests/data/replicadatabase/#m-newsync-replicadbcontext)
+**Used by:** [`AttendanceOutbox.Scope.Scope(ShiftsDbContext, TimeProvider, string)`](/classes/module-shifts/webapi-modules-shifts-integrationtests/data/attendanceoutbox-scope/#m-scope-shiftsdbcontext-timeprovider-string), [`DesignEventOutbox.Events(ContentDesignerDbContext)`](/classes/module-contentdesigner/webapi-modules-contentdesigner-integrationtests/data/designeventoutbox/#m-events-contentdesignerdbcontext), [`ReplicaDatabase.NewSync(ReplicaDbContext)`](/classes/module-organization/webapi-modules-organization-integrationtests/data/replicadatabase/#m-newsync-replicadbcontext)
 
 **Source:** [IntegrationEventsServices.cs, line 92](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Data/Messaging/IntegrationEventsServices.cs#L92) · [class source](#source-code)
 

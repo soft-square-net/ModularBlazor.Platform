@@ -23,10 +23,18 @@ Data of [`OrgEvents.UnitMoved`](/classes/module-organization/organization-contra
 ## Used by
 
 - [`CentralFlows`](/classes/module-organization/webapi-modules-organization-integrationtests/root/centralflows/)
+- [`EfUnitCache`](/classes/module-shifts/webapi-modules-shifts-integrationtests/data/efunitcache/)
 - [`FeedEvents`](/classes/module-organization/webapi-modules-organization-usecases/root/feedevents/)
+- [`OrgEventsHandler`](/classes/module-shifts/webapi-modules-shifts-usecases/units/orgeventshandler/)
 - [`OrgUnitEventsHandler`](/classes/module-content/webapi-modules-content-usecases/units/orguniteventshandler/)
+- [`OrgUnits`](/classes/module-shifts/webapi-modules-shifts-unittests/usecases-units/orgunits/)
 - [`PostFilingHandlers`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postfilinghandlers/)
+- [`ProjectLifecycleTests`](/classes/module-newsroom/webapi-modules-newsroom-integrationtests/projects/projectlifecycletests/)
+- [`ProposalPersistenceTests`](/classes/module-newsroom/webapi-modules-newsroom-integrationtests/data/proposalpersistencetests/)
 - [`ReplicaSync`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/replicasync/)
+- [`UnitCache`](/classes/module-shifts/webapi-modules-shifts-usecases/units/unitcache/)
+- [`UnitMovedHandler`](/classes/module-newsroom/webapi-modules-newsroom-usecases/units/unitmovedhandler/)
+- [`WorkflowTests`](/classes/module-newsroom/webapi-modules-newsroom-integrationtests/projects/workflowtests/)
 
 ## Source code
 
@@ -63,7 +71,7 @@ public sealed record UnitMoved(Guid UnitId, Guid OrgId, Guid? OldParentId, Guid 
 **Purpose.** Data of [`OrgEvents.UnitMoved`](/classes/module-organization/organization-contracts/root/orgevents/#m-unitmoved).
 
 **Uses:** `System.Guid`  
-**Used by:** [`FeedEvents.UnitMoved(OrgFeed, OrgUnit, Guid?, string)`](/classes/module-organization/webapi-modules-organization-usecases/root/feedevents/#m-unitmoved-orgfeed-orgunit-guid-string), [`PostFilingHandlers.AUnitMoveRebasesThePostsAndContentsBelowItAndForgetsTheUnit()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postfilinghandlers/#m-aunitmoverebasesthepostsandcontentsbelowitandforgetstheunit)
+**Used by:** [`EfUnitCache.AMoveRebasesTheSavedSubtree()`](/classes/module-shifts/webapi-modules-shifts-integrationtests/data/efunitcache/#m-amoverebasesthesavedsubtree), [`FeedEvents.UnitMoved(OrgFeed, OrgUnit, Guid?, string)`](/classes/module-organization/webapi-modules-organization-usecases/root/feedevents/#m-unitmoved-orgfeed-orgunit-guid-string), [`OrgUnits.Moved(Guid, Guid?, Guid, string, string, int)`](/classes/module-shifts/webapi-modules-shifts-unittests/usecases-units/orgunits/#m-moved-guid-guid-guid-string-string-int), [`PostFilingHandlers.AUnitMoveRebasesThePostsAndContentsBelowItAndForgetsTheUnit()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postfilinghandlers/#m-aunitmoverebasesthepostsandcontentsbelowitandforgetstheunit), [`ProjectLifecycleTests.AUnitMoveRebasesTheProjects()`](/classes/module-newsroom/webapi-modules-newsroom-integrationtests/projects/projectlifecycletests/#m-aunitmoverebasestheprojects), [`ProposalPersistenceTests.AUnitMoveRebasesTheProposalsBelowIt()`](/classes/module-newsroom/webapi-modules-newsroom-integrationtests/data/proposalpersistencetests/#m-aunitmoverebasestheproposalsbelowit), [`WorkflowTests.AUnitMoveUnderABindingAnnouncesTheProjectsAndRebasesTheBindings()`](/classes/module-newsroom/webapi-modules-newsroom-integrationtests/projects/workflowtests/#m-aunitmoveunderabindingannouncestheprojectsandrebasesthebindings)
 
 **Source:** [OrgEvents.cs, line 55](https://github.com/soft-square-net/ModularBlazor.Module.Organization/blob/main/src/Organization.Contracts/OrgEvents.cs#L55) · [class source](#source-code)
 
@@ -78,7 +86,7 @@ public sealed record UnitMoved(Guid UnitId, Guid OrgId, Guid? OldParentId, Guid 
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** `System.Guid`  
-**Used by:** [`CentralFlows.MovingADepartmentRewritesItsSubtreeAndWritesOneEvent()`](/classes/module-organization/webapi-modules-organization-integrationtests/root/centralflows/#m-movingadepartmentrewritesitssubtreeandwritesoneevent), [`ReplicaSync.ApplyMove(ReplicaSet, FeedEntryDto, UnitMoved, Changes, bool)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/replicasync/#m-applymove-replicaset-feedentrydto-unitmoved-changes-bool)
+**Used by:** [`CentralFlows.MovingADepartmentRewritesItsSubtreeAndWritesOneEvent()`](/classes/module-organization/webapi-modules-organization-integrationtests/root/centralflows/#m-movingadepartmentrewritesitssubtreeandwritesoneevent), [`ReplicaSync.ApplyMove(ReplicaSet, FeedEntryDto, UnitMoved, Changes, bool)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/replicasync/#m-applymove-replicaset-feedentrydto-unitmoved-changes-bool), [`UnitCache.MoveAsync(UnitMoved, CancellationToken)`](/classes/module-shifts/webapi-modules-shifts-usecases/units/unitcache/#m-moveasync-unitmoved-cancellationtoken)
 
 **Source:** [OrgEvents.cs, line 55](https://github.com/soft-square-net/ModularBlazor.Module.Organization/blob/main/src/Organization.Contracts/OrgEvents.cs#L55) · [class source](#source-code)
 
@@ -91,7 +99,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`CentralFlows.MovingADepartmentRewritesItsSubtreeAndWritesOneEvent()`](/classes/module-organization/webapi-modules-organization-integrationtests/root/centralflows/#m-movingadepartmentrewritesitssubtreeandwritesoneevent), [`OrgUnitEventsHandler.RebaseAsync(UnitMoved, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/units/orguniteventshandler/#m-rebaseasync-unitmoved-cancellationtoken), [`ReplicaSync.ApplyMove(ReplicaSet, FeedEntryDto, UnitMoved, Changes, bool)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/replicasync/#m-applymove-replicaset-feedentrydto-unitmoved-changes-bool)
+**Used by:** [`CentralFlows.MovingADepartmentRewritesItsSubtreeAndWritesOneEvent()`](/classes/module-organization/webapi-modules-organization-integrationtests/root/centralflows/#m-movingadepartmentrewritesitssubtreeandwritesoneevent), [`OrgUnitEventsHandler.RebaseAsync(UnitMoved, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/units/orguniteventshandler/#m-rebaseasync-unitmoved-cancellationtoken), [`ReplicaSync.ApplyMove(ReplicaSet, FeedEntryDto, UnitMoved, Changes, bool)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/replicasync/#m-applymove-replicaset-feedentrydto-unitmoved-changes-bool), [`UnitCache.MoveAsync(UnitMoved, CancellationToken)`](/classes/module-shifts/webapi-modules-shifts-usecases/units/unitcache/#m-moveasync-unitmoved-cancellationtoken), [`UnitMovedHandler.HandleAsync(IntegrationEnvelope, CancellationToken)`](/classes/module-newsroom/webapi-modules-newsroom-usecases/units/unitmovedhandler/#m-handleasync-integrationenvelope-cancellationtoken)
 
 **Source:** [OrgEvents.cs, line 55](https://github.com/soft-square-net/ModularBlazor.Module.Organization/blob/main/src/Organization.Contracts/OrgEvents.cs#L55) · [class source](#source-code)
 
@@ -117,7 +125,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`CentralFlows.MovingADepartmentRewritesItsSubtreeAndWritesOneEvent()`](/classes/module-organization/webapi-modules-organization-integrationtests/root/centralflows/#m-movingadepartmentrewritesitssubtreeandwritesoneevent), [`OrgUnitEventsHandler.RebaseAsync(UnitMoved, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/units/orguniteventshandler/#m-rebaseasync-unitmoved-cancellationtoken), [`ReplicaSync.ApplyMove(ReplicaSet, FeedEntryDto, UnitMoved, Changes, bool)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/replicasync/#m-applymove-replicaset-feedentrydto-unitmoved-changes-bool)
+**Used by:** [`CentralFlows.MovingADepartmentRewritesItsSubtreeAndWritesOneEvent()`](/classes/module-organization/webapi-modules-organization-integrationtests/root/centralflows/#m-movingadepartmentrewritesitssubtreeandwritesoneevent), [`OrgUnitEventsHandler.RebaseAsync(UnitMoved, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/units/orguniteventshandler/#m-rebaseasync-unitmoved-cancellationtoken), [`ReplicaSync.ApplyMove(ReplicaSet, FeedEntryDto, UnitMoved, Changes, bool)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/replicasync/#m-applymove-replicaset-feedentrydto-unitmoved-changes-bool), [`UnitCache.MoveAsync(UnitMoved, CancellationToken)`](/classes/module-shifts/webapi-modules-shifts-usecases/units/unitcache/#m-moveasync-unitmoved-cancellationtoken), [`UnitMovedHandler.HandleAsync(IntegrationEnvelope, CancellationToken)`](/classes/module-newsroom/webapi-modules-newsroom-usecases/units/unitmovedhandler/#m-handleasync-integrationenvelope-cancellationtoken)
 
 **Source:** [OrgEvents.cs, line 55](https://github.com/soft-square-net/ModularBlazor.Module.Organization/blob/main/src/Organization.Contracts/OrgEvents.cs#L55) · [class source](#source-code)
 
@@ -143,7 +151,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** `System.Guid`  
-**Used by:** [`OrgUnitEventsHandler.HandleAsync(IntegrationEnvelope, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/units/orguniteventshandler/#m-handleasync-integrationenvelope-cancellationtoken), [`OrgUnitEventsHandler.RebaseAsync(UnitMoved, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/units/orguniteventshandler/#m-rebaseasync-unitmoved-cancellationtoken), [`ReplicaSync.ApplyMove(ReplicaSet, FeedEntryDto, UnitMoved, Changes, bool)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/replicasync/#m-applymove-replicaset-feedentrydto-unitmoved-changes-bool)
+**Used by:** [`OrgUnitEventsHandler.HandleAsync(IntegrationEnvelope, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/units/orguniteventshandler/#m-handleasync-integrationenvelope-cancellationtoken), [`OrgUnitEventsHandler.RebaseAsync(UnitMoved, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/units/orguniteventshandler/#m-rebaseasync-unitmoved-cancellationtoken), [`ReplicaSync.ApplyMove(ReplicaSet, FeedEntryDto, UnitMoved, Changes, bool)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/replicasync/#m-applymove-replicaset-feedentrydto-unitmoved-changes-bool), [`UnitCache.MoveAsync(UnitMoved, CancellationToken)`](/classes/module-shifts/webapi-modules-shifts-usecases/units/unitcache/#m-moveasync-unitmoved-cancellationtoken), [`UnitMovedHandler.HandleAsync(IntegrationEnvelope, CancellationToken)`](/classes/module-newsroom/webapi-modules-newsroom-usecases/units/unitmovedhandler/#m-handleasync-integrationenvelope-cancellationtoken)
 
 **Source:** [OrgEvents.cs, line 55](https://github.com/soft-square-net/ModularBlazor.Module.Organization/blob/main/src/Organization.Contracts/OrgEvents.cs#L55) · [class source](#source-code)
 
@@ -156,7 +164,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`ReplicaSync.ApplyMove(ReplicaSet, FeedEntryDto, UnitMoved, Changes, bool)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/replicasync/#m-applymove-replicaset-feedentrydto-unitmoved-changes-bool)
+**Used by:** [`ReplicaSync.ApplyMove(ReplicaSet, FeedEntryDto, UnitMoved, Changes, bool)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/replicasync/#m-applymove-replicaset-feedentrydto-unitmoved-changes-bool), [`UnitCache.MoveAsync(UnitMoved, CancellationToken)`](/classes/module-shifts/webapi-modules-shifts-usecases/units/unitcache/#m-moveasync-unitmoved-cancellationtoken)
 
 **Source:** [OrgEvents.cs, line 55](https://github.com/soft-square-net/ModularBlazor.Module.Organization/blob/main/src/Organization.Contracts/OrgEvents.cs#L55) · [class source](#source-code)
 

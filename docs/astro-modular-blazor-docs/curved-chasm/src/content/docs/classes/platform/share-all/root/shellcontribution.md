@@ -49,6 +49,7 @@ A component a module adds to the layout (`[assembly: HeaderAction]`, `[assembly:
 - [`ShellContributionService`](/classes/platform/modularblazor-blzwebclient/services/shellcontributionservice/)
 - [`ShellContributionTests`](/classes/platform/clientmodules-tests/root/shellcontributiontests/)
 - [`StudioPanelService`](/classes/platform/modularblazor-blzwebclient/services/studiopanelservice/)
+- [`Studio`](/classes/module-contentdesigner/module-contentdesigner/pages/studio/)
 
 ## Source code
 
@@ -203,7 +204,7 @@ public sealed record ShellContribution(
 **Purpose.** Dock panels: where a tool pane goes first ([`DockPanelAreas`](/classes/platform/share-all/root/dockpanelareas/)); null for a document.
 
 **Uses:** _none_  
-**Used by:** [`ShellContributionTests.A_dock_panel_is_for_its_studio_and_context()`](/classes/platform/clientmodules-tests/root/shellcontributiontests/#m-a-dock-panel-is-for-its-studio-and-context), [`ShellContributionTests.Dock_panel_fields_and_dialogs_travel_in_the_manifest_json()`](/classes/platform/clientmodules-tests/root/shellcontributiontests/#m-dock-panel-fields-and-dialogs-travel-in-the-manifest-json)
+**Used by:** [`ShellContributionTests.A_dock_panel_is_for_its_studio_and_context()`](/classes/platform/clientmodules-tests/root/shellcontributiontests/#m-a-dock-panel-is-for-its-studio-and-context), [`ShellContributionTests.Dock_panel_fields_and_dialogs_travel_in_the_manifest_json()`](/classes/platform/clientmodules-tests/root/shellcontributiontests/#m-dock-panel-fields-and-dialogs-travel-in-the-manifest-json), [`Studio.DefaultLayout(IReadOnlyList<ShellContribution>)`](/classes/module-contentdesigner/module-contentdesigner/pages/studio/#m-defaultlayout-ireadonlylist-shellcontribution), [`Studio`](/classes/module-contentdesigner/module-contentdesigner/pages/studio/)
 
 **Source:** [ShellContribution.cs, line 61](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/Share.All/ShellContribution.cs#L61) · [class source](#source-code)
 
@@ -255,7 +256,7 @@ public sealed record ShellContribution(
 **Purpose.** Dock panels: true when it opens as a document tab in the centre (one per item, e.g. per post).
 
 **Uses:** _none_  
-**Used by:** [`ShellContributionTests.Dock_panel_fields_and_dialogs_travel_in_the_manifest_json()`](/classes/platform/clientmodules-tests/root/shellcontributiontests/#m-dock-panel-fields-and-dialogs-travel-in-the-manifest-json)
+**Used by:** [`ShellContributionTests.Dock_panel_fields_and_dialogs_travel_in_the_manifest_json()`](/classes/platform/clientmodules-tests/root/shellcontributiontests/#m-dock-panel-fields-and-dialogs-travel-in-the-manifest-json), [`Studio.DefaultLayout(IReadOnlyList<ShellContribution>)`](/classes/module-contentdesigner/module-contentdesigner/pages/studio/#m-defaultlayout-ireadonlylist-shellcontribution), [`Studio.MountDockAsync()`](/classes/module-contentdesigner/module-contentdesigner/pages/studio/#m-mountdockasync), [`Studio`](/classes/module-contentdesigner/module-contentdesigner/pages/studio/)
 
 **Source:** [ShellContribution.cs, line 64](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/Share.All/ShellContribution.cs#L64) · [class source](#source-code)
 
@@ -307,7 +308,7 @@ public sealed record ShellContribution(
 **Purpose.** An icon name (Lucide) for layouts that show icons.
 
 **Uses:** _none_  
-**Used by:** [`ContextPanel`](/classes/platform/layouts-default/shell/contextpanel/), [`DockBar`](/classes/platform/layouts-default/shell/dockbar/)
+**Used by:** [`ContextPanel`](/classes/platform/layouts-default/shell/contextpanel/), [`DockBar`](/classes/platform/layouts-default/shell/dockbar/), [`Studio.MountDockAsync()`](/classes/module-contentdesigner/module-contentdesigner/pages/studio/#m-mountdockasync), [`Studio`](/classes/module-contentdesigner/module-contentdesigner/pages/studio/)
 
 **Source:** [ShellContribution.cs, line 48](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/Share.All/ShellContribution.cs#L48) · [class source](#source-code)
 
@@ -320,7 +321,7 @@ public sealed record ShellContribution(
 **Purpose.** Unique across modules: "{moduleId}:{localId}", e.g. "Module.Chat:chat".
 
 **Uses:** _none_  
-**Used by:** [`ContextPanel.Refresh()`](/classes/platform/layouts-default/shell/contextpanel/#m-refresh), [`ContextPanel`](/classes/platform/layouts-default/shell/contextpanel/), [`ContributionHost.OnParametersSetAsync()`](/classes/platform/layouts-default/shell/contributionhost/#m-onparameterssetasync), [`ContributionHost`](/classes/platform/layouts-default/shell/contributionhost/), [`DockBar.PanelId(ShellContribution)`](/classes/platform/layouts-default/shell/dockbar/#m-panelid-shellcontribution), [`DockBar.ToggleAsync(ShellContribution)`](/classes/platform/layouts-default/shell/dockbar/#m-toggleasync-shellcontribution), [`DockBar`](/classes/platform/layouts-default/shell/dockbar/), [`HeaderActions`](/classes/platform/layouts-default/shell/headeractions/), [`MenuBadgeService.TrackContributions(IEnumerable<ShellContribution>)`](/classes/platform/modularblazor-blzwebclient/services/menubadgeservice/#m-trackcontributions-ienumerable-shellcontribution), [`ModulePanelHost.Context()`](/classes/platform/modularblazor-blzwebclient/components/modulepanelhost/#m-context), [`ModulePanelHost.OnParametersSetAsync()`](/classes/platform/modularblazor-blzwebclient/components/modulepanelhost/#m-onparameterssetasync), [`ModulePanelHost`](/classes/platform/modularblazor-blzwebclient/components/modulepanelhost/), [`ShellContribution.ModuleId`](/classes/platform/share-all/root/shellcontribution/#m-moduleid), [`ShellContributionService.Of(string)`](/classes/platform/modularblazor-blzwebclient/services/shellcontributionservice/#m-of-string), [`ShellContributionService.ResolveAsync(ShellContribution, CancellationToken)`](/classes/platform/modularblazor-blzwebclient/services/shellcontributionservice/#m-resolveasync-shellcontribution-cancellationtoken), [`StudioPanelService.Find(string)`](/classes/platform/modularblazor-blzwebclient/services/studiopanelservice/#m-find-string), [`StudioPanelService.For(string, IEnumerable<string>)`](/classes/platform/modularblazor-blzwebclient/services/studiopanelservice/#m-for-string-ienumerable-string)
+**Used by:** [`ContextPanel.Refresh()`](/classes/platform/layouts-default/shell/contextpanel/#m-refresh), [`ContextPanel`](/classes/platform/layouts-default/shell/contextpanel/), [`ContributionHost.OnParametersSetAsync()`](/classes/platform/layouts-default/shell/contributionhost/#m-onparameterssetasync), [`ContributionHost`](/classes/platform/layouts-default/shell/contributionhost/), [`DockBar.PanelId(ShellContribution)`](/classes/platform/layouts-default/shell/dockbar/#m-panelid-shellcontribution), [`DockBar.ToggleAsync(ShellContribution)`](/classes/platform/layouts-default/shell/dockbar/#m-toggleasync-shellcontribution), [`DockBar`](/classes/platform/layouts-default/shell/dockbar/), [`HeaderActions`](/classes/platform/layouts-default/shell/headeractions/), [`MenuBadgeService.TrackContributions(IEnumerable<ShellContribution>)`](/classes/platform/modularblazor-blzwebclient/services/menubadgeservice/#m-trackcontributions-ienumerable-shellcontribution), [`ModulePanelHost.Context()`](/classes/platform/modularblazor-blzwebclient/components/modulepanelhost/#m-context), [`ModulePanelHost.OnParametersSetAsync()`](/classes/platform/modularblazor-blzwebclient/components/modulepanelhost/#m-onparameterssetasync), [`ModulePanelHost`](/classes/platform/modularblazor-blzwebclient/components/modulepanelhost/), [`ShellContribution.ModuleId`](/classes/platform/share-all/root/shellcontribution/#m-moduleid), [`ShellContributionService.Of(string)`](/classes/platform/modularblazor-blzwebclient/services/shellcontributionservice/#m-of-string), [`ShellContributionService.ResolveAsync(ShellContribution, CancellationToken)`](/classes/platform/modularblazor-blzwebclient/services/shellcontributionservice/#m-resolveasync-shellcontribution-cancellationtoken), [`Studio.DefaultLayout(IReadOnlyList<ShellContribution>)`](/classes/module-contentdesigner/module-contentdesigner/pages/studio/#m-defaultlayout-ireadonlylist-shellcontribution), [`Studio.MountDockAsync()`](/classes/module-contentdesigner/module-contentdesigner/pages/studio/#m-mountdockasync), [`Studio.OnProblemsWanted()`](/classes/module-contentdesigner/module-contentdesigner/pages/studio/#m-onproblemswanted), [`StudioPanelService.Find(string)`](/classes/platform/modularblazor-blzwebclient/services/studiopanelservice/#m-find-string), [`StudioPanelService.For(string, IEnumerable<string>)`](/classes/platform/modularblazor-blzwebclient/services/studiopanelservice/#m-for-string-ienumerable-string), [`Studio`](/classes/module-contentdesigner/module-contentdesigner/pages/studio/)
 
 **Source:** [ShellContribution.cs, line 44](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/Share.All/ShellContribution.cs#L44) · [class source](#source-code)
 
@@ -346,7 +347,7 @@ public sealed record ShellContribution(
 **Purpose.** The title in the current UI culture (ar-EG, then ar), else [`ShellContribution.Title`](/classes/platform/share-all/root/shellcontribution/#m-title).
 
 **Uses:** [`ShellContribution.TitleIn(CultureInfo)`](/classes/platform/share-all/root/shellcontribution/#m-titlein-cultureinfo), `System.Globalization.CultureInfo`, `System.Text.Json.Serialization.JsonIgnoreAttribute`  
-**Used by:** [`ContextPanel`](/classes/platform/layouts-default/shell/contextpanel/), [`ContributionHost`](/classes/platform/layouts-default/shell/contributionhost/), [`DockBar`](/classes/platform/layouts-default/shell/dockbar/)
+**Used by:** [`ContextPanel`](/classes/platform/layouts-default/shell/contextpanel/), [`ContributionHost`](/classes/platform/layouts-default/shell/contributionhost/), [`DockBar`](/classes/platform/layouts-default/shell/dockbar/), [`Studio.DefaultLayout(IReadOnlyList<ShellContribution>)`](/classes/module-contentdesigner/module-contentdesigner/pages/studio/#m-defaultlayout-ireadonlylist-shellcontribution), [`Studio.MountDockAsync()`](/classes/module-contentdesigner/module-contentdesigner/pages/studio/#m-mountdockasync), [`Studio`](/classes/module-contentdesigner/module-contentdesigner/pages/studio/)
 
 **Source:** [ShellContribution.cs, lines 71–72](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/Share.All/ShellContribution.cs#L71-L72) · [class source](#source-code)
 

@@ -14,8 +14,11 @@ Project **WebApi.Modules.Content.UseCases** in repository [Module.Content](/clas
 | [`ContentAccessDeniedException`](/classes/module-content/webapi-modules-content-usecases/root/contentaccessdeniedexception/) | sealed class | The caller is not signed in, on an endpoint that requires it (the Web layer maps it to 403). |
 | [`ContentOptions`](/classes/module-content/webapi-modules-content-usecases/root/contentoptions/) | sealed class | Module settings (section `Content`). |
 | [`ContentPermissions`](/classes/module-content/webapi-modules-content-usecases/root/contentpermissions/) | static class | The content module's permissions. |
+| [`LockOptions`](/classes/module-content/webapi-modules-content-usecases/root/lockoptions/) | sealed class | Section `Content:Locks`. |
 | [`NewsroomOptions`](/classes/module-content/webapi-modules-content-usecases/root/newsroomoptions/) | sealed class | Section `Content:Newsroom`. |
+| [`ProcessingOptions`](/classes/module-content/webapi-modules-content-usecases/root/processingoptions/) | sealed class | Section `Content:Processing`. |
 | [`ResultExtensions`](/classes/module-content/webapi-modules-content-usecases/root/resultextensions/) | static class | _Not documented yet._ |
+| [`WorkflowOptions`](/classes/module-content/webapi-modules-content-usecases/root/workflowoptions/) | sealed class | Section `Content:Workflow`. |
 
 ## soft.square.net.WebApi.Modules.Content.UseCases.Behaviors
 
@@ -48,6 +51,7 @@ Project **WebApi.Modules.Content.UseCases** in repository [Module.Content](/clas
 | Type | Kind | Purpose |
 | --- | --- | --- |
 | [`DuePublishing`](/classes/module-content/webapi-modules-content-usecases/clock/duepublishing/) | sealed class | The clock publishes due scheduled posts. |
+| [`LockExpiry`](/classes/module-content/webapi-modules-content-usecases/clock/lockexpiry/) | sealed class | Ends the locks that expired, so the history and the feed say so. |
 | [`ReviewHandover`](/classes/module-content/webapi-modules-content-usecases/clock/reviewhandover/) | sealed class | Hands unfinished reviews on when a shift ends. |
 
 ## soft.square.net.WebApi.Modules.Content.UseCases.Contents
@@ -68,6 +72,9 @@ Project **WebApi.Modules.Content.UseCases** in repository [Module.Content](/clas
 | [`ContentHistoryDto`](/classes/module-content/webapi-modules-content-usecases/contents/contenthistorydto/) | sealed record | One entry of a content's audit trail. |
 | [`ContentJson`](/classes/module-content/webapi-modules-content-usecases/contents/contentjson/) | static class | _Not documented yet._ |
 | [`ContentListSpec`](/classes/module-content/webapi-modules-content-usecases/contents/contentlistspec/) | sealed class | _Not documented yet._ |
+| [`ContentLockDto`](/classes/module-content/webapi-modules-content-usecases/contents/contentlockdto/) | sealed record | A content's lock as the caller sees it: who holds it, for which run, since when, and until when without more activity. |
+| [`ContentLockState`](/classes/module-content/webapi-modules-content-usecases/contents/contentlockstate/) | sealed record | The answer of the lock routes. |
+| [`ContentLockViews`](/classes/module-content/webapi-modules-content-usecases/contents/contentlockviews/) | sealed class | The locks as the caller may see and force them. |
 | [`ContentPipelines`](/classes/module-content/webapi-modules-content-usecases/contents/contentpipelines/) | sealed class | The tenant's pipeline: the published one, or the built-in default. |
 | [`ContentRevisionDetail`](/classes/module-content/webapi-modules-content-usecases/contents/contentrevisiondetail/) | sealed record | One revision of a content with its values. |
 | [`ContentRevisionInfo`](/classes/module-content/webapi-modules-content-usecases/contents/contentrevisioninfo/) | sealed record | One revision of a content, without its values (`GET /contents/{id}/revisions/{revision}` has them). |
@@ -82,6 +89,8 @@ Project **WebApi.Modules.Content.UseCases** in repository [Module.Content](/clas
 | [`FeedPage`](/classes/module-content/webapi-modules-content-usecases/contents/feedpage/) | sealed record | A page of the feed: read the next one with `after = Last` (the same value again when there was nothing new). |
 | [`FeedReader`](/classes/module-content/webapi-modules-content-usecases/contents/feedreader/) | sealed class | _Not documented yet._ |
 | [`FeedWriter`](/classes/module-content/webapi-modules-content-usecases/contents/feedwriter/) | sealed class | Writes every [`FeedEvent`](/classes/module-content/webapi-modules-content-core/feedaggregate/feedevent/) to the outbox, in the save that raised it. |
+| [`ForceContentLockCommand`](/classes/module-content/webapi-modules-content-usecases/contents/forcecontentlockcommand/) | sealed record | Take a lock away from its holder: the unit's manager or a tenant admin, with a reason kept in the history. |
+| [`ForceContentLockHandler`](/classes/module-content/webapi-modules-content-usecases/contents/forcecontentlockhandler/) | sealed class | _Not documented yet._ |
 | [`GetContentHandler`](/classes/module-content/webapi-modules-content-usecases/contents/getcontenthandler/) | sealed class | _Not documented yet._ |
 | [`GetContentQuery`](/classes/module-content/webapi-modules-content-usecases/contents/getcontentquery/) | sealed record | One content with its revisions, history and the caller's actions. |
 | [`GetContentRevisionHandler`](/classes/module-content/webapi-modules-content-usecases/contents/getcontentrevisionhandler/) | sealed class | _Not documented yet._ |
@@ -103,6 +112,13 @@ Project **WebApi.Modules.Content.UseCases** in repository [Module.Content](/clas
 | [`PublishPipelineCommand`](/classes/module-content/webapi-modules-content-usecases/contents/publishpipelinecommand/) | sealed record | Publish a new pipeline (Elsa, or an admin: `content.pipeline` tenant-wide). |
 | [`PublishPipelineHandler`](/classes/module-content/webapi-modules-content-usecases/contents/publishpipelinehandler/) | sealed class | _Not documented yet._ |
 | [`RecomposePostsOnContentChange`](/classes/module-content/webapi-modules-content-usecases/contents/recomposepostsoncontentchange/) | sealed class | When a content's values change, every post that uses it gets its working document refreshed in the same save (the published snapshots never change: they keep their pinned revisi… |
+| [`RefreshContentLockCommand`](/classes/module-content/webapi-modules-content-usecases/contents/refreshcontentlockcommand/) | sealed record | The holder is still working: the lock lasts the full time again. |
+| [`RefreshContentLockHandler`](/classes/module-content/webapi-modules-content-usecases/contents/refreshcontentlockhandler/) | sealed class | _Not documented yet._ |
+| [`ReleaseContentLockCommand`](/classes/module-content/webapi-modules-content-usecases/contents/releasecontentlockcommand/) | sealed record | The holder gives the lock up. |
+| [`ReleaseContentLockHandler`](/classes/module-content/webapi-modules-content-usecases/contents/releasecontentlockhandler/) | sealed class | _Not documented yet._ |
+| [`TakeContentLockCommand`](/classes/module-content/webapi-modules-content-usecases/contents/takecontentlockcommand/) | sealed record | Take the lock of a content, when its assignee (or whoever the stage lets edit it) starts working on it: viewing takes nothing. |
+| [`TakeContentLockHandler`](/classes/module-content/webapi-modules-content-usecases/contents/takecontentlockhandler/) | sealed class | _Not documented yet._ |
+| [`UnitManagers`](/classes/module-content/webapi-modules-content-usecases/contents/unitmanagers/) | static class | Who manages an Organization unit: Organization gives its managers this right on the unit. |
 
 ## soft.square.net.WebApi.Modules.Content.UseCases.Events
 
@@ -354,6 +370,16 @@ Project **WebApi.Modules.Content.UseCases** in repository [Module.Content](/clas
 | [`ListPressesHandler`](/classes/module-content/webapi-modules-content-usecases/presses-list/listpresseshandler/) | sealed class | _Not documented yet._ |
 | [`ListPressesQuery`](/classes/module-content/webapi-modules-content-usecases/presses-list/listpressesquery/) | sealed record | Every press of the tenant, by id. |
 
+## soft.square.net.WebApi.Modules.Content.UseCases.Shifts
+
+| Type | Kind | Purpose |
+| --- | --- | --- |
+| [`EndedShift`](/classes/module-content/webapi-modules-content-usecases/shifts/endedshift/) | sealed record | _Not documented yet._ |
+| [`EndedShiftMember`](/classes/module-content/webapi-modules-content-usecases/shifts/endedshiftmember/) | sealed record | _Not documented yet._ |
+| [`ShiftCheckOut`](/classes/module-content/webapi-modules-content-usecases/shifts/shiftcheckout/) | sealed record | What Content reads of `shifts.checked-out.v1`. |
+| [`ShiftEnd`](/classes/module-content/webapi-modules-content-usecases/shifts/shiftend/) | sealed record | What Content reads of `shifts.ended.v1`. |
+| [`ShiftLockReleaseHandler`](/classes/module-content/webapi-modules-content-usecases/shifts/shiftlockreleasehandler/) | sealed class | Whoever checks out, or whose shift ends, gives up their locks on the contents of that shift's unit (and below), and on contents of no unit; a shift of no unit gives up all of them. |
+
 ## soft.square.net.WebApi.Modules.Content.UseCases.Units
 
 | Type | Kind | Purpose |
@@ -375,4 +401,35 @@ Project **WebApi.Modules.Content.UseCases** in repository [Module.Content](/clas
 | [`ContentValidatorUnavailableException`](/classes/module-content/webapi-modules-content-usecases/validation/contentvalidatorunavailableexception/) | sealed class | DynamicFields could not be reached, or refused the call: the content is not known to be valid, so the step waits. |
 | [`IContentValidator`](/classes/module-content/webapi-modules-content-usecases/validation/icontentvalidator/) | interface | DynamicFields' content checks, over its API (`POST /api/dynamicfields/content/validate-node` and `.../content/validate`) with the caller's token and tenant. |
 | [`ProblemErrors`](/classes/module-content/webapi-modules-content-usecases/validation/problemerrors/) | static class | DynamicFields' problems as an Ardalis `Invalid` result, which the endpoints answer with 422 and a `problems` list (not 400): each is a `ValidationError` whose `Identifier` is th… |
+
+## soft.square.net.WebApi.Modules.Content.UseCases.Workflow
+
+| Type | Kind | Purpose |
+| --- | --- | --- |
+| [`GetProcessingTimesHandler`](/classes/module-content/webapi-modules-content-usecases/workflow/getprocessingtimeshandler/) | sealed class | _Not documented yet._ |
+| [`GetProcessingTimesQuery`](/classes/module-content/webapi-modules-content-usecases/workflow/getprocessingtimesquery/) | sealed record | _Not documented yet._ |
+| [`GetWorkflowSettingsHandler`](/classes/module-content/webapi-modules-content-usecases/workflow/getworkflowsettingshandler/) | sealed class | _Not documented yet._ |
+| [`GetWorkflowSettingsQuery`](/classes/module-content/webapi-modules-content-usecases/workflow/getworkflowsettingsquery/) | sealed record | _Not documented yet._ |
+| [`MayViewRunHandler`](/classes/module-content/webapi-modules-content-usecases/workflow/mayviewrunhandler/) | sealed class | _Not documented yet._ |
+| [`MayViewRunQuery`](/classes/module-content/webapi-modules-content-usecases/workflow/mayviewrunquery/) | sealed record | Content's answer to the platform's run-record check (`IRunRecordAccess`): true only when the caller may see the record as Content's own pages decide it, and the record's stored … |
+| [`ProcessingTimeMessages`](/classes/module-content/webapi-modules-content-usecases/workflow/processingtimemessages/) | static class | _Not documented yet._ |
+| [`ProcessingTimesDto`](/classes/module-content/webapi-modules-content-usecases/workflow/processingtimesdto/) | sealed record | A press's processing time (null: the system default) and its sections' own. |
+| [`ResolvedProcessingTime`](/classes/module-content/webapi-modules-content-usecases/workflow/resolvedprocessingtime/) | sealed record | How long a task gets: `ResolvedProcessingTime.Source` says whose time it is (`section`, `press` or `system`). |
+| [`ResolveProcessingTimeHandler`](/classes/module-content/webapi-modules-content-usecases/workflow/resolveprocessingtimehandler/) | sealed class | _Not documented yet._ |
+| [`ResolveProcessingTimeQuery`](/classes/module-content/webapi-modules-content-usecases/workflow/resolveprocessingtimequery/) | sealed record | The time a task of a press (and section) gets: the section's own on that press, else the press's, else the system default (`Content:Processing:Default`). |
+| [`RunWorkflowCommand`](/classes/module-content/webapi-modules-content-usecases/workflow/runworkflowcommand/) | sealed record | _Not documented yet._ |
+| [`RunWorkflowCommandHandler`](/classes/module-content/webapi-modules-content-usecases/workflow/runworkflowcommandhandler/) | sealed class | The one way a workflow run changes the post it is bound to. |
+| [`SectionProcessingTimeDto`](/classes/module-content/webapi-modules-content-usecases/workflow/sectionprocessingtimedto/) | sealed record | A section's own processing time on a press. |
+| [`SetPressProcessingTimeCommand`](/classes/module-content/webapi-modules-content-usecases/workflow/setpressprocessingtimecommand/) | sealed record | Set or clear the press's processing time (`content.manage` on the press). |
+| [`SetPressProcessingTimeHandler`](/classes/module-content/webapi-modules-content-usecases/workflow/setpressprocessingtimehandler/) | sealed class | _Not documented yet._ |
+| [`SetSectionProcessingTimeCommand`](/classes/module-content/webapi-modules-content-usecases/workflow/setsectionprocessingtimecommand/) | sealed record | Set or clear a section's own processing time on a press: the unit's manager (`org.units.manage` on the unit or one above it, which Organization gives to managers). |
+| [`SetSectionProcessingTimeHandler`](/classes/module-content/webapi-modules-content-usecases/workflow/setsectionprocessingtimehandler/) | sealed class | _Not documented yet._ |
+| [`SetWorkflowSettingsCommand`](/classes/module-content/webapi-modules-content-usecases/workflow/setworkflowsettingscommand/) | sealed record | Turns the workflow switch on or off (a tenant admin). |
+| [`SetWorkflowSettingsHandler`](/classes/module-content/webapi-modules-content-usecases/workflow/setworkflowsettingshandler/) | sealed class | _Not documented yet._ |
+| [`WorkflowCommand`](/classes/module-content/webapi-modules-content-usecases/workflow/workflowcommand/) | sealed record | One command of a workflow run (the body of `POST /posts/{id}/workflow/commands`). |
+| [`WorkflowCommandResult`](/classes/module-content/webapi-modules-content-usecases/workflow/workflowcommandresult/) | sealed record | The post (and the content, when the command named one) after a command. |
+| [`WorkflowCommandTypes`](/classes/module-content/webapi-modules-content-usecases/workflow/workflowcommandtypes/) | static class | The types of a [`WorkflowCommand`](/classes/module-content/webapi-modules-content-usecases/workflow/workflowcommand/). |
+| [`WorkflowDecision`](/classes/module-content/webapi-modules-content-usecases/workflow/workflowdecision/) | sealed record | The person whose decision a command carries out, and the task they answered. |
+| [`WorkflowSettingsDto`](/classes/module-content/webapi-modules-content-usecases/workflow/workflowsettingsdto/) | sealed record | The workflow switch as it is. |
+| [`WorkflowSwitch`](/classes/module-content/webapi-modules-content-usecases/workflow/workflowswitch/) | sealed class | The tenant's workflow switch, read once per scope. |
 

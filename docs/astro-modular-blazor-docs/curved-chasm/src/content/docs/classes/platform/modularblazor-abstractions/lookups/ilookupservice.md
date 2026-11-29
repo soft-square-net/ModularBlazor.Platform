@@ -30,6 +30,7 @@ The lookups of every module, for the browser (the host provides it; modules inje
 - [`ContentCategorySourceTests`](/classes/module-organization/module-organization-tests/root/contentcategorysourcetests/)
 - [`ContentCategorySource`](/classes/module-organization/module-organization/model/contentcategorysource/)
 - [`LookupAutocomplete`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/)
+- [`LookupBindingEditor`](/classes/module-dynamicfields/module-dynamicfields/builder/lookupbindingeditor/)
 - [`LookupCascade`](/classes/platform/modularblazor-abstractions/lookups/lookupcascade/)
 - [`LookupPicker`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/)
 - [`LookupService`](/classes/platform/modularblazor-blzwebclient/services/lookupservice/)
@@ -78,7 +79,7 @@ public interface ILookupService
 **Purpose.** The lookups the user may use (read once per session, unless `refresh`).
 
 **Uses:** [`LookupDescriptor`](/classes/platform/modularblazor-abstractions/lookups/lookupdescriptor/), `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
-**Used by:** _no references in the documented code_
+**Used by:** [`LookupBindingEditor.OnInitializedAsync()`](/classes/module-dynamicfields/module-dynamicfields/builder/lookupbindingeditor/#m-oninitializedasync), [`LookupBindingEditor`](/classes/module-dynamicfields/module-dynamicfields/builder/lookupbindingeditor/)
 
 **Source:** [Lookups.cs, line 61](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Lookups/Lookups.cs#L61) · [class source](#source-code)
 
@@ -104,7 +105,7 @@ public interface ILookupService
 **Purpose.** The items with these keys (the text of saved values); missing keys are absent.
 
 **Uses:** [`LookupFilter`](/classes/platform/modularblazor-abstractions/lookups/lookupfilter/), [`LookupItem`](/classes/platform/modularblazor-abstractions/lookups/lookupitem/), `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
-**Used by:** [`ContentCategorySource.FromLookupAsync(ILookupService, IReadOnlyCollection<string>, CancellationToken)`](/classes/module-organization/module-organization/model/contentcategorysource/#m-fromlookupasync-ilookupservice-ireadonlycollection-string-cancellationtoken), [`ContentCategorySourceTests.A_failed_key_lookup_keeps_the_list_and_calls_nothing_unknown()`](/classes/module-organization/module-organization-tests/root/contentcategorysourcetests/#m-a-failed-key-lookup-keeps-the-list-and-calls-nothing-unknown), [`ContentCategorySourceTests.Lookups(int, List<LookupQuery>)`](/classes/module-organization/module-organization-tests/root/contentcategorysourcetests/#m-lookups-int-list-lookupquery), [`LookupCascade.OnParametersSetAsync()`](/classes/platform/modularblazor-abstractions/lookups/lookupcascade/#m-onparameterssetasync), [`LookupCascade`](/classes/platform/modularblazor-abstractions/lookups/lookupcascade/)
+**Used by:** [`ContentCategorySource.FromLookupAsync(ILookupService, IReadOnlyCollection<string>, CancellationToken)`](/classes/module-organization/module-organization/model/contentcategorysource/#m-fromlookupasync-ilookupservice-ireadonlycollection-string-cancellationtoken), [`ContentCategorySourceTests.A_failed_key_lookup_keeps_the_list_and_calls_nothing_unknown()`](/classes/module-organization/module-organization-tests/root/contentcategorysourcetests/#m-a-failed-key-lookup-keeps-the-list-and-calls-nothing-unknown), [`ContentCategorySourceTests.Lookups(int, List<LookupQuery>)`](/classes/module-organization/module-organization-tests/root/contentcategorysourcetests/#m-lookups-int-list-lookupquery), [`LookupBindingEditor.OnParametersSetAsync()`](/classes/module-dynamicfields/module-dynamicfields/builder/lookupbindingeditor/#m-onparameterssetasync), [`LookupBindingEditor`](/classes/module-dynamicfields/module-dynamicfields/builder/lookupbindingeditor/), [`LookupCascade.OnParametersSetAsync()`](/classes/platform/modularblazor-abstractions/lookups/lookupcascade/#m-onparameterssetasync), [`LookupCascade`](/classes/platform/modularblazor-abstractions/lookups/lookupcascade/)
 
 **Source:** [Lookups.cs, line 70](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Lookups/Lookups.cs#L70) · [class source](#source-code)
 

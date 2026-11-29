@@ -34,8 +34,11 @@ _No other code units._
 - [`LookupClient`](/classes/platform/webapi/lookups/lookupclient/)
 - [`LookupDefinition<T>`](/classes/platform/webapi/lookups/lookupdefinition-t/)
 - [`LookupDefinitionTests`](/classes/platform/webapi-tests/lookups/lookupdefinitiontests/)
+- [`LookupFieldTests.Owner`](/classes/module-dynamicfields/webapi-modules-dynamicfields-unittests/core-fieldaggregate/lookupfieldtests-owner/)
+- [`LookupFieldTests`](/classes/module-dynamicfields/webapi-modules-dynamicfields-unittests/core-fieldaggregate/lookupfieldtests/)
 - [`LookupKeysRequest`](/classes/platform/webapi/lookups/lookupkeysrequest/)
 - [`LookupQuery`](/classes/platform/webapi-contracts/lookups/lookupquery/)
+- [`LookupReferences`](/classes/module-dynamicfields/webapi-modules-dynamicfields-usecases/content/lookupreferences/)
 
 ## Source code
 
@@ -75,7 +78,7 @@ public sealed record LookupFilter(string Field, string Op, string? Value = null,
 - `Values` — The values for in (up to 100) and between (two).
 
 **Uses:** _none_  
-**Used by:** [`LookupDefinitionTests.Filters_combine_with_and_and_report_the_total()`](/classes/platform/webapi-tests/lookups/lookupdefinitiontests/#m-filters-combine-with-and-and-report-the-total), [`LookupDefinitionTests.Invalid_filters_are_rejected(string, string, string)`](/classes/platform/webapi-tests/lookups/lookupdefinitiontests/#m-invalid-filters-are-rejected-string-string-string), [`LookupDefinitionTests.Resolve_returns_existing_keys_that_pass_the_fixed_and_given_filters()`](/classes/platform/webapi-tests/lookups/lookupdefinitiontests/#m-resolve-returns-existing-keys-that-pass-the-fixed-and-given-filters)
+**Used by:** [`LookupDefinitionTests.Filters_combine_with_and_and_report_the_total()`](/classes/platform/webapi-tests/lookups/lookupdefinitiontests/#m-filters-combine-with-and-and-report-the-total), [`LookupDefinitionTests.Invalid_filters_are_rejected(string, string, string)`](/classes/platform/webapi-tests/lookups/lookupdefinitiontests/#m-invalid-filters-are-rejected-string-string-string), [`LookupDefinitionTests.Resolve_returns_existing_keys_that_pass_the_fixed_and_given_filters()`](/classes/platform/webapi-tests/lookups/lookupdefinitiontests/#m-resolve-returns-existing-keys-that-pass-the-fixed-and-given-filters), [`LookupReferences.CheckAsync(IEnumerable<(ContentNode Node, FieldSnapshot Field, string At)>, ILookupClient, List<ContentIssue>, CancellationToken)`](/classes/module-dynamicfields/webapi-modules-dynamicfields-usecases/content/lookupreferences/#m-checkasync-ienumerable-contentnode-node-fieldsnapshot-field-string-at-ilookupclient-list-contentissue-cancellationtoken)
 
 **Source:** [Lookups.cs, line 122](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Lookups/Lookups.cs#L122) · [class source](#source-code)
 
@@ -90,7 +93,7 @@ public sealed record LookupFilter(string Field, string Op, string? Value = null,
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`LookupDefinition<T>.Filter(ParameterExpression, LookupFilter)`](/classes/platform/webapi/lookups/lookupdefinition-t/#m-filter-parameterexpression-lookupfilter)
+**Used by:** [`LookupDefinition<T>.Filter(ParameterExpression, LookupFilter)`](/classes/platform/webapi/lookups/lookupdefinition-t/#m-filter-parameterexpression-lookupfilter), [`LookupFieldTests.AKeyMustExistAndPassThePresetFilters()`](/classes/module-dynamicfields/webapi-modules-dynamicfields-unittests/core-fieldaggregate/lookupfieldtests/#m-akeymustexistandpassthepresetfilters)
 
 **Source:** [Lookups.cs, line 122](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Lookups/Lookups.cs#L122) · [class source](#source-code)
 

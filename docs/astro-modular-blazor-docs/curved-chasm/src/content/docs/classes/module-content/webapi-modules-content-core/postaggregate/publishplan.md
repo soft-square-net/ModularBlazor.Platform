@@ -27,6 +27,7 @@ What a publication goes live with: the accepted revision of each content, and th
 - [`PostContents`](/classes/module-content/webapi-modules-content-usecases/contents/postcontents/)
 - [`PostWithContents`](/classes/module-content/webapi-modules-content-unittests/core-contentaggregate/postwithcontents/)
 - [`Post`](/classes/module-content/webapi-modules-content-core/postaggregate/post/)
+- [`RunWorkflowCommandHandler`](/classes/module-content/webapi-modules-content-usecases/workflow/runworkflowcommandhandler/)
 - [`SchedulePostHandler`](/classes/module-content/webapi-modules-content-usecases/posts-schedule/scheduleposthandler/)
 
 ## Source code
@@ -74,7 +75,7 @@ public sealed record PublishPlan(IReadOnlyDictionary<Guid, int> Pins, PostDocume
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`PostDocument`](/classes/module-content/webapi-modules-content-core/postaggregate/postdocument/)  
-**Used by:** [`Post.Publish(string, DateTimeOffset, PublishPlan, string)`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-publish-string-datetimeoffset-publishplan-string), [`PostWithContents.SchedulingPinsAndTheDuePublicationUsesThePins()`](/classes/module-content/webapi-modules-content-unittests/core-contentaggregate/postwithcontents/#m-schedulingpinsandtheduepublicationusesthepins)
+**Used by:** [`Post.Publish(string, DateTimeOffset, PublishPlan, string, bool)`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-publish-string-datetimeoffset-publishplan-string-bool), [`PostWithContents.SchedulingPinsAndTheDuePublicationUsesThePins()`](/classes/module-content/webapi-modules-content-unittests/core-contentaggregate/postwithcontents/#m-schedulingpinsandtheduepublicationusesthepins)
 
 **Source:** [PostContent.cs, line 32](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/PostAggregate/PostContent.cs#L32) · [class source](#source-code)
 
@@ -87,7 +88,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** `System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>`, `System.Guid`  
-**Used by:** [`Post.Publish(string, DateTimeOffset, PublishPlan, string)`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-publish-string-datetimeoffset-publishplan-string), [`PostWithContents.SchedulingPinsAndTheDuePublicationUsesThePins()`](/classes/module-content/webapi-modules-content-unittests/core-contentaggregate/postwithcontents/#m-schedulingpinsandtheduepublicationusesthepins), [`SchedulePostHandler.Handle(SchedulePostCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts-schedule/scheduleposthandler/#m-handle-schedulepostcommand-cancellationtoken)
+**Used by:** [`Post.Publish(string, DateTimeOffset, PublishPlan, string, bool)`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-publish-string-datetimeoffset-publishplan-string-bool), [`PostWithContents.SchedulingPinsAndTheDuePublicationUsesThePins()`](/classes/module-content/webapi-modules-content-unittests/core-contentaggregate/postwithcontents/#m-schedulingpinsandtheduepublicationusesthepins), [`RunWorkflowCommandHandler.ApplyAsync(Post, WorkflowCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/workflow/runworkflowcommandhandler/#m-applyasync-post-workflowcommand-cancellationtoken), [`SchedulePostHandler.Handle(SchedulePostCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts-schedule/scheduleposthandler/#m-handle-schedulepostcommand-cancellationtoken)
 
 **Source:** [PostContent.cs, line 32](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/PostAggregate/PostContent.cs#L32) · [class source](#source-code)
 

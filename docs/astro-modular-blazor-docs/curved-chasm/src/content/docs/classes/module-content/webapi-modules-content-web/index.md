@@ -41,24 +41,30 @@ Project **WebApi.Modules.Content.Web** in repository [Module.Content](/classes/m
 | [`ContentAction`](/classes/module-content/webapi-modules-content-web/contents/contentaction/) | sealed record | The body of [`Act`](/classes/module-content/webapi-modules-content-web/contents/act/): a pipeline action, the version the caller saw, and the note some actions need. |
 | [`ContentAssignment`](/classes/module-content/webapi-modules-content-web/contents/contentassignment/) | sealed record | The body of [`Assign`](/classes/module-content/webapi-modules-content-web/contents/assign/). |
 | [`ContentEdit`](/classes/module-content/webapi-modules-content-web/contents/contentedit/) | sealed record | The body of [`Edit`](/classes/module-content/webapi-modules-content-web/contents/edit/). |
+| [`ContentLockRequest`](/classes/module-content/webapi-modules-content-web/contents/contentlockrequest/) | sealed record | The body of [`Lock`](/classes/module-content/webapi-modules-content-web/contents/lock/): the post the work is for, when several use the content. |
 | [`ContentVersion`](/classes/module-content/webapi-modules-content-web/contents/contentversion/) | sealed record | The body of the steps that need only the version the caller saw ([`Archive`](/classes/module-content/webapi-modules-content-web/contents/archive/)). |
 | [`Create`](/classes/module-content/webapi-modules-content-web/contents/create/) | sealed class | POST /contents: a new content in the library (optionally attached to a post at once); 201 with it. |
 | [`Delete`](/classes/module-content/webapi-modules-content-web/contents/delete/) | sealed class | DELETE /contents/{id}?version=: removed for good; 409 while any post uses it. |
 | [`Edit`](/classes/module-content/webapi-modules-content-web/contents/edit/) | sealed class | PUT /contents/{id}: new values (a new revision), by the stage's editors (the section, or the Desk). |
 | [`Events`](/classes/module-content/webapi-modules-content-web/contents/events/) | sealed class | GET /events?after=: the change feed for workflow services (Elsa): a client-credentials token with `content.events` in the tenant. |
+| [`ForceContentUnlock`](/classes/module-content/webapi-modules-content-web/contents/forcecontentunlock/) | sealed record | The body of [`ForceUnlock`](/classes/module-content/webapi-modules-content-web/contents/forceunlock/). |
+| [`ForceUnlock`](/classes/module-content/webapi-modules-content-web/contents/forceunlock/) | sealed class | POST /contents/{id}/lock/force: the unit's manager or a tenant admin takes the lock away, saying why. |
 | [`Get`](/classes/module-content/webapi-modules-content-web/contents/get/) | sealed class | GET /contents/{id}: one content with its revisions, history and the actions the caller may take. |
 | [`GetPipeline`](/classes/module-content/webapi-modules-content-web/contents/getpipeline/) | sealed class | GET /pipeline: the content pipeline in force (stages and actions). |
 | [`GetRevision`](/classes/module-content/webapi-modules-content-web/contents/getrevision/) | sealed class | GET /contents/{id}/revisions/{revision}: one revision with its values. |
 | [`List`](/classes/module-content/webapi-modules-content-web/contents/list/) | sealed class | GET /contents: the library, filtered (section, stage, assignee, field; archived ones with ?archived=true). |
+| [`Lock`](/classes/module-content/webapi-modules-content-web/contents/lock/) | sealed class | POST /contents/{id}/lock: take the content's lock when starting to work on it (409 while someone else holds it). |
 | [`NewContent`](/classes/module-content/webapi-modules-content-web/contents/newcontent/) | sealed record | The body of [`Create`](/classes/module-content/webapi-modules-content-web/contents/create/). |
 | [`PublishPipeline`](/classes/module-content/webapi-modules-content-web/contents/publishpipeline/) | sealed class | PUT /pipeline: publish a new pipeline (Elsa, or an admin; `content.pipeline` tenant-wide). |
+| [`RefreshLock`](/classes/module-content/webapi-modules-content-web/contents/refreshlock/) | sealed class | POST /contents/{id}/lock/refresh: the holder is still working (409 once the lock is lost). |
 | [`SetUnit`](/classes/module-content/webapi-modules-content-web/contents/setunit/) | sealed class | PUT /contents/{id}/unit: give it to an Organization unit, or to none (the workflow only: content.unit.assign). |
+| [`Unlock`](/classes/module-content/webapi-modules-content-web/contents/unlock/) | sealed class | DELETE /contents/{id}/lock: the holder gives the lock up. |
 
 ## soft.square.net.WebApi.Modules.Content.Web.Extensions
 
 | Type | Kind | Purpose |
 | --- | --- | --- |
-| [`ContentProblemsFilter`](/classes/module-content/webapi-modules-content-web/extensions/contentproblemsfilter/) | sealed class | The exceptions that still reach the endpoints, as problem details: a broken domain rule (the aggregate throws `DomainException`) and a lost race on the Post version are 409; a c… |
+| [`ContentProblemsFilter`](/classes/module-content/webapi-modules-content-web/extensions/contentproblemsfilter/) | sealed class | The exceptions that still reach the endpoints, as problem details: a broken domain rule (the aggregate throws `DomainException`, such as a content locked by someone else) and a … |
 | [`ResultExtensions`](/classes/module-content/webapi-modules-content-web/extensions/resultextensions/) | static class | Turns a use case's Ardalis `Result` into the HTTP response: the value on success, otherwise a problem-details response with the result's messages as `detail`. |
 | [`ValidationProblems`](/classes/module-content/webapi-modules-content-web/extensions/validationproblems/) | static class | The responses of a step that DynamicFields checks first (`ResultExtensions.ProblemsKey`). |
 
@@ -124,4 +130,20 @@ Project **WebApi.Modules.Content.Web** in repository [Module.Content](/classes/m
 | --- | --- | --- |
 | [`Add`](/classes/module-content/webapi-modules-content-web/presses/add/) | sealed class | POST /presses: add a press (content.manage for the whole tenant). |
 | [`List`](/classes/module-content/webapi-modules-content-web/presses/list/) | sealed class | GET /presses: every press of the tenant. |
+
+## soft.square.net.WebApi.Modules.Content.Web.Workflow
+
+| Type | Kind | Purpose |
+| --- | --- | --- |
+| [`GetProcessingTimes`](/classes/module-content/webapi-modules-content-web/workflow/getprocessingtimes/) | sealed class | GET /presses/{pressId}/processing-times: the press's processing time and its sections' own. |
+| [`GetSettings`](/classes/module-content/webapi-modules-content-web/workflow/getsettings/) | sealed class | GET /workflow-settings: whether the tenant's posts of workflow runs move only through the workflow commands. |
+| [`ProcessingTimeSetting`](/classes/module-content/webapi-modules-content-web/workflow/processingtimesetting/) | sealed record | The body of the processing-time routes: whole minutes, or null to say nothing here. |
+| [`ResolveProcessingTime`](/classes/module-content/webapi-modules-content-web/workflow/resolveprocessingtime/) | sealed class | GET /processing-times/resolve: how long a task of this press and section gets. |
+| [`RunCommand`](/classes/module-content/webapi-modules-content-web/workflow/runcommand/) | sealed class | POST /posts/{id}/workflow/commands: one command of the post's workflow run (the workflow engine only). |
+| [`RunRecord`](/classes/module-content/webapi-modules-content-web/workflow/runrecord/) | sealed class | GET /run-records/{type}/{id}/runs/{runId}: the platform's run-record check ([`IRunRecordAccess`](/classes/platform/webapi-contracts/runs/irunrecordaccess/)). |
+| [`SetPressProcessingTime`](/classes/module-content/webapi-modules-content-web/workflow/setpressprocessingtime/) | sealed class | PUT /presses/{pressId}/processing-time: set or clear the press's processing time (content.manage on the press). |
+| [`SetSectionProcessingTime`](/classes/module-content/webapi-modules-content-web/workflow/setsectionprocessingtime/) | sealed class | PUT /presses/{pressId}/sections/{unitId}/processing-time: a section's own time (the unit's manager). |
+| [`SetSettings`](/classes/module-content/webapi-modules-content-web/workflow/setsettings/) | sealed class | PUT /workflow-settings: turn the workflow commands on or off (a tenant admin). |
+| [`WorkflowReaders`](/classes/module-content/webapi-modules-content-web/workflow/workflowreaders/) | static class | Who reads the workflow's settings: a holder of any content permission that works on posts, the engine among them. |
+| [`WorkflowSwitchSetting`](/classes/module-content/webapi-modules-content-web/workflow/workflowswitchsetting/) | sealed record | The body of [`SetSettings`](/classes/module-content/webapi-modules-content-web/workflow/setsettings/). |
 

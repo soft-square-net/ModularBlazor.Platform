@@ -28,7 +28,12 @@ A membership of a unit of the tenant, with the person's identity (token issuer a
 - [`HttpUnitDirectory`](/classes/module-organization/organization-contracts/root/httpunitdirectory/)
 - [`IUnitDirectory`](/classes/module-organization/organization-contracts/root/iunitdirectory/)
 - [`LocalEndpoints`](/classes/module-organization/webapi-modules-organization-web/endpoints/localendpoints/)
+- [`OrganizationApi`](/classes/module-contentdesigner/webapi-modules-contentdesigner-infrastructure/http/organizationapi/)
 - [`ReplicaUnitDirectory`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/replicaunitdirectory/)
+- [`ShiftsFixture`](/classes/module-shifts/webapi-modules-shifts-unittests/usecases/shiftsfixture/)
+- [`UnitManagerPlanning`](/classes/module-shifts/webapi-modules-shifts-unittests/usecases-shifts/unitmanagerplanning/)
+- [`UnitMembers`](/classes/module-shifts/webapi-modules-shifts-usecases/roles/unitmembers/)
+- [`UnitShiftPlanning`](/classes/module-shifts/webapi-modules-shifts-unittests/usecases-shifts/unitshiftplanning/)
 
 ## Source code
 
@@ -72,7 +77,7 @@ public sealed record DirectoryMemberDto(
 **Purpose.** A membership of a unit of the tenant, with the person's identity (token issuer and subject).
 
 **Uses:** `System.DateTimeOffset`, `System.Guid`  
-**Used by:** [`ReplicaUnitDirectory.MembersOfAsync(Guid, CancellationToken)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/replicaunitdirectory/#m-membersofasync-guid-cancellationtoken)
+**Used by:** [`ReplicaUnitDirectory.MembersOfAsync(Guid, CancellationToken)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/replicaunitdirectory/#m-membersofasync-guid-cancellationtoken), [`ShiftsFixture.Member(Guid, string, DateTimeOffset?, DateTimeOffset?)`](/classes/module-shifts/webapi-modules-shifts-unittests/usecases/shiftsfixture/#m-member-guid-string-datetimeoffset-datetimeoffset)
 
 **Source:** [UnitDirectory.cs, lines 16–18](https://github.com/soft-square-net/ModularBlazor.Module.Organization/blob/main/src/Organization.Contracts/UnitDirectory.cs#L16-L18) · [class source](#source-code)
 
@@ -87,7 +92,7 @@ public sealed record DirectoryMemberDto(
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`ConnectorFlows.TheReplicaHoldsTheTenantsSliceAndASecondSyncChangesNothing()`](/classes/module-organization/webapi-modules-organization-integrationtests/root/connectorflows/#m-thereplicaholdsthetenantssliceandasecondsyncchangesnothing)
+**Used by:** [`ConnectorFlows.TheReplicaHoldsTheTenantsSliceAndASecondSyncChangesNothing()`](/classes/module-organization/webapi-modules-organization-integrationtests/root/connectorflows/#m-thereplicaholdsthetenantssliceandasecondsyncchangesnothing), [`OrganizationApi.MembersAsync(Guid, CancellationToken)`](/classes/module-contentdesigner/webapi-modules-contentdesigner-infrastructure/http/organizationapi/#m-membersasync-guid-cancellationtoken)
 
 **Source:** [UnitDirectory.cs, line 17](https://github.com/soft-square-net/ModularBlazor.Module.Organization/blob/main/src/Organization.Contracts/UnitDirectory.cs#L17) · [class source](#source-code)
 
@@ -100,7 +105,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** `System.DateTimeOffset`  
-**Used by:** _no references in the documented code_
+**Used by:** [`UnitMembers.EligibleAsync(CachedUnit, DateTimeOffset, CancellationToken)`](/classes/module-shifts/webapi-modules-shifts-usecases/roles/unitmembers/#m-eligibleasync-cachedunit-datetimeoffset-cancellationtoken)
 
 **Source:** [UnitDirectory.cs, line 18](https://github.com/soft-square-net/ModularBlazor.Module.Organization/blob/main/src/Organization.Contracts/UnitDirectory.cs#L18) · [class source](#source-code)
 
@@ -204,7 +209,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`OrganizationApi.MembersAsync(Guid, CancellationToken)`](/classes/module-contentdesigner/webapi-modules-contentdesigner-infrastructure/http/organizationapi/#m-membersasync-guid-cancellationtoken), [`UnitMembers.EligibleAsync(CachedUnit, DateTimeOffset, CancellationToken)`](/classes/module-shifts/webapi-modules-shifts-usecases/roles/unitmembers/#m-eligibleasync-cachedunit-datetimeoffset-cancellationtoken)
 
 **Source:** [UnitDirectory.cs, line 17](https://github.com/soft-square-net/ModularBlazor.Module.Organization/blob/main/src/Organization.Contracts/UnitDirectory.cs#L17) · [class source](#source-code)
 
@@ -217,7 +222,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** `System.DateTimeOffset`  
-**Used by:** _no references in the documented code_
+**Used by:** [`UnitMembers.EligibleAsync(CachedUnit, DateTimeOffset, CancellationToken)`](/classes/module-shifts/webapi-modules-shifts-usecases/roles/unitmembers/#m-eligibleasync-cachedunit-datetimeoffset-cancellationtoken)
 
 **Source:** [UnitDirectory.cs, line 18](https://github.com/soft-square-net/ModularBlazor.Module.Organization/blob/main/src/Organization.Contracts/UnitDirectory.cs#L18) · [class source](#source-code)
 

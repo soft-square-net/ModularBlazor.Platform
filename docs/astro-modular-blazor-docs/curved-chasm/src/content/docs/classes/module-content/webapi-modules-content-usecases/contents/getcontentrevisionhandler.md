@@ -10,7 +10,7 @@ description: "sealed class GetContentRevisionHandler in soft.square.net.WebApi.M
 `class GetContentRevisionHandler`
 
 **Implements:** `Mediator.IQueryHandler<TQuery, TResponse>`  
-**Source:** [src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L45-L56)
+**Source:** [src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L47-L58)
 
 :::caution[Not documented yet]
 This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it serves) and `<note>` (important notes) to the source and regenerate.
@@ -35,7 +35,7 @@ _Not referenced by any documented code unit._
 ## Source code
 
 <details>
-<summary>Show the source code — <code>ContentQueries.cs</code>, lines 45–56 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L45-L56">GitHub</a></summary>
+<summary>Show the source code — <code>ContentQueries.cs</code>, lines 47–58 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L47-L58">GitHub</a></summary>
 
 ````csharp
 public sealed class GetContentRevisionHandler(IReadRepository<ContentItem> reader, ContentAccess access)
@@ -74,7 +74,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentAccess`](/classes/module-content/webapi-modules-content-usecases/contents/contentaccess/), [`ContentItem`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/), [`IReadRepository<T>`](/classes/platform/webapi-sharedkernel/root/ireadrepository-t/)  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentQueries.cs, line 45](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L45) · [class source](#source-code)
+**Source:** [ContentQueries.cs, line 47](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L47) · [class source](#source-code)
 
 ## Methods
 
@@ -89,5 +89,5 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentAccess.SeesAsync(ContentItem, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/contentaccess/#m-seesasync-contentitem-cancellationtoken), [`ContentDetailSpec.ContentDetailSpec(Guid)`](/classes/module-content/webapi-modules-content-core/contentaggregate-specifications/contentdetailspec/#m-contentdetailspec-guid), [`ContentDetailSpec`](/classes/module-content/webapi-modules-content-core/contentaggregate-specifications/contentdetailspec/), [`ContentItem.Revisions`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-revisions-2), [`ContentItem`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/), [`ContentRevision.At`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentrevision/#m-at), [`ContentRevision.By`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentrevision/#m-by), [`ContentRevision.FieldKey`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentrevision/#m-fieldkey), [`ContentRevision.FieldVersion`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentrevision/#m-fieldversion), [`ContentRevision.Node`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentrevision/#m-node), [`ContentRevision.Revision`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentrevision/#m-revision), [`ContentRevisionDetail.ContentRevisionDetail(Guid, int, string, int, PostNode, string, DateTimeOffset)`](/classes/module-content/webapi-modules-content-usecases/contents/contentrevisiondetail/#m-contentrevisiondetail-guid-int-string-int-postnode-string-datetimeoffset), [`ContentRevisionDetail`](/classes/module-content/webapi-modules-content-usecases/contents/contentrevisiondetail/), [`ContentRevision`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentrevision/), [`EntityBase<TId>.Id`](/classes/platform/webapi-sharedkernel/root/entitybase-tid/#m-id), [`GetContentRevisionQuery.Id`](/classes/module-content/webapi-modules-content-usecases/contents/getcontentrevisionquery/#m-id), [`GetContentRevisionQuery.Revision`](/classes/module-content/webapi-modules-content-usecases/contents/getcontentrevisionquery/#m-revision), [`GetContentRevisionQuery`](/classes/module-content/webapi-modules-content-usecases/contents/getcontentrevisionquery/), `Ardalis.Result.Result<T>`, `Ardalis.Specification.IReadRepositoryBase<T>`, `System.Linq.Enumerable`, `System.Threading.CancellationToken`, `System.Threading.Tasks.ValueTask<TResult>`  
 **Used by:** _no references in the documented code_
 
-**Source:** [ContentQueries.cs, lines 48–55](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L48-L55) · [class source](#source-code)
+**Source:** [ContentQueries.cs, lines 50–57](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentQueries.cs#L50-L57) · [class source](#source-code)
 

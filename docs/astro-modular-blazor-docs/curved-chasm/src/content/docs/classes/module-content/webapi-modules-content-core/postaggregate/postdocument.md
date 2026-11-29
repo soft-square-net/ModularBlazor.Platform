@@ -59,6 +59,7 @@ Versioned Post form data and composition. Content and Style are independent JSON
 - [`PublishedPost`](/classes/module-content/webapi-modules-content-usecases/posts-getpublished/publishedpost/)
 - [`PublishedSnapshot`](/classes/module-content/webapi-modules-content-usecases/posts-getpublished/publishedsnapshot/)
 - [`PublishPlan`](/classes/module-content/webapi-modules-content-core/postaggregate/publishplan/)
+- [`RunWorkflowCommandHandler`](/classes/module-content/webapi-modules-content-usecases/workflow/runworkflowcommandhandler/)
 - [`SharedContentHandlers`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/sharedcontenthandlers/)
 - [`SharedContentsStore`](/classes/module-content/webapi-modules-content-integrationtests/data/sharedcontentsstore/)
 - [`ValidationAndEvents`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/)

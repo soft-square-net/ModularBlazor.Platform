@@ -26,6 +26,9 @@ What the shell contribution attributes share. Read from the module's metadata wh
 - [`DockAttribute`](/classes/platform/modularblazor-abstractions/shell/dockattribute/)
 - [`DockPanelAttribute`](/classes/platform/modularblazor-abstractions/shell/dockpanelattribute/)
 - [`HeaderActionAttribute`](/classes/platform/modularblazor-abstractions/shell/headeractionattribute/)
+- [`StudioPaneTests`](/classes/module-newsroom/module-newsroom-tests/root/studiopanetests/)
+- [`TextsAndStylesTests`](/classes/module-newsroom/module-newsroom-tests/root/textsandstylestests/)
+- [`TranslationTests`](/classes/module-contentdesigner/module-contentdesigner-tests/root/translationtests/)
 
 ## Source code
 
@@ -92,7 +95,7 @@ public abstract class ShellContributionAttribute(string id, string title, Type c
 **Purpose.** A component of the module's own assembly. It may take a `[Parameter] ContributionContext Context`.
 
 **Uses:** `System.Type`  
-**Used by:** _no references in the documented code_
+**Used by:** [`StudioPaneTests.The_pane_is_declared_for_the_posts_of_the_content_designer()`](/classes/module-newsroom/module-newsroom-tests/root/studiopanetests/#m-the-pane-is-declared-for-the-posts-of-the-content-designer)
 
 **Source:** [ShellAttributes.cs, line 14](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Shell/ShellAttributes.cs#L14) · [class source](#source-code)
 
@@ -118,7 +121,7 @@ public abstract class ShellContributionAttribute(string id, string title, Type c
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`StudioPaneTests.The_pane_is_declared_for_the_posts_of_the_content_designer()`](/classes/module-newsroom/module-newsroom-tests/root/studiopanetests/#m-the-pane-is-declared-for-the-posts-of-the-content-designer)
 
 **Source:** [ShellAttributes.cs, line 10](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Shell/ShellAttributes.cs#L10) · [class source](#source-code)
 
@@ -144,7 +147,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** Permissions (any one of them) the user needs to see it. None: everyone who gets the module.
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`StudioPaneTests.The_pane_is_declared_for_the_posts_of_the_content_designer()`](/classes/module-newsroom/module-newsroom-tests/root/studiopanetests/#m-the-pane-is-declared-for-the-posts-of-the-content-designer)
 
 **Source:** [ShellAttributes.cs, line 23](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Shell/ShellAttributes.cs#L23) · [class source](#source-code)
 
@@ -157,7 +160,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`TextsAndStylesTests.Keys()`](/classes/module-newsroom/module-newsroom-tests/root/textsandstylestests/#m-keys), [`TranslationTests.Keys()`](/classes/module-contentdesigner/module-contentdesigner-tests/root/translationtests/#m-keys)
 
 **Source:** [ShellAttributes.cs, line 11](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Shell/ShellAttributes.cs#L11) · [class source](#source-code)
 

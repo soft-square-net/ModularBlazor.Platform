@@ -10,7 +10,7 @@ description: "Raised by Post and ContentItem; a handler writes it to the outbox 
 `record FeedEvent`
 
 **Implements:** [`IDomainEvent`](/classes/platform/webapi-sharedkernel/root/idomainevent/), `System.IEquatable<T>`  
-**Source:** [src/WebApi.Modules.Content.Core/FeedAggregate/FeedEvent.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/FeedAggregate/FeedEvent.cs#L39-L40)
+**Source:** [src/WebApi.Modules.Content.Core/FeedAggregate/FeedEvent.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/FeedAggregate/FeedEvent.cs#L44-L45)
 
 ## Purpose
 
@@ -47,7 +47,7 @@ Raised by `Post` and `ContentItem`; a handler writes it to the outbox ([`FeedEnt
 ## Source code
 
 <details>
-<summary>Show the source code — <code>FeedEvent.cs</code>, lines 39–40 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/FeedAggregate/FeedEvent.cs#L39-L40">GitHub</a></summary>
+<summary>Show the source code — <code>FeedEvent.cs</code>, lines 44–45 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/FeedAggregate/FeedEvent.cs#L44-L45">GitHub</a></summary>
 
 ````csharp
 public sealed record FeedEvent(string Type, int? PostId, Guid? ContentId, int Version, int? Revision, string? Stage, string? PostState,
@@ -90,7 +90,7 @@ public sealed record FeedEvent(string Type, int? PostId, Guid? ContentId, int Ve
 **Uses:** `System.DateTimeOffset`, `System.Guid`  
 **Used by:** [`ContentItem.Emit(string, string, DateTimeOffset, string)`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-emit-string-string-datetimeoffset-string), [`ContentValidation.FailAsync(ContentValidationFailed, int?, string, string, string, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/validation/contentvalidation/#m-failasync-contentvalidationfailed-int-string-string-string-cancellationtoken), [`LivePostPublisherTests.Row(long, string, int?, Guid?)`](/classes/module-content/webapi-modules-content-unittests/live/livepostpublishertests/#m-row-long-string-int-guid), [`Post.Change(string, string, DateTimeOffset, Action, string)`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-change-string-string-datetimeoffset-action-string), [`ValidationAndEvents.EveryFeedTypeIsMappedOntoTheOutbox()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-everyfeedtypeismappedontotheoutbox)
 
-**Source:** [FeedEvent.cs, lines 39–40](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/FeedAggregate/FeedEvent.cs#L39-L40) · [class source](#source-code)
+**Source:** [FeedEvent.cs, lines 44–45](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/FeedAggregate/FeedEvent.cs#L44-L45) · [class source](#source-code)
 
 ## Properties
 
@@ -105,7 +105,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `System.DateTimeOffset`  
 **Used by:** [`ContentEventPublisher.Feed(FeedEvent)`](/classes/module-content/webapi-modules-content-usecases/events/contenteventpublisher/#m-feed-feedevent), [`FeedEntry.From(FeedEvent)`](/classes/module-content/webapi-modules-content-core/feedaggregate/feedentry/#m-from-feedevent)
 
-**Source:** [FeedEvent.cs, line 40](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/FeedAggregate/FeedEvent.cs#L40) · [class source](#source-code)
+**Source:** [FeedEvent.cs, line 45](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/FeedAggregate/FeedEvent.cs#L45) · [class source](#source-code)
 
 <a id="m-by"></a>
 
@@ -118,7 +118,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`ContentEventPublisher.Feed(FeedEvent)`](/classes/module-content/webapi-modules-content-usecases/events/contenteventpublisher/#m-feed-feedevent), [`FeedEntry.From(FeedEvent)`](/classes/module-content/webapi-modules-content-core/feedaggregate/feedentry/#m-from-feedevent)
 
-**Source:** [FeedEvent.cs, line 40](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/FeedAggregate/FeedEvent.cs#L40) · [class source](#source-code)
+**Source:** [FeedEvent.cs, line 45](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/FeedAggregate/FeedEvent.cs#L45) · [class source](#source-code)
 
 <a id="m-contentid"></a>
 
@@ -131,7 +131,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `System.Guid`  
 **Used by:** [`ContentEventPublisher.Feed(FeedEvent)`](/classes/module-content/webapi-modules-content-usecases/events/contenteventpublisher/#m-feed-feedevent), [`FeedEntry.From(FeedEvent)`](/classes/module-content/webapi-modules-content-core/feedaggregate/feedentry/#m-from-feedevent), [`PostWithContents.AttachingAndDetachingRaiseFeedEvents()`](/classes/module-content/webapi-modules-content-unittests/core-contentaggregate/postwithcontents/#m-attachinganddetachingraisefeedevents), [`RecomposePostsOnContentChange.HandleAsync(FeedEvent, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/recomposepostsoncontentchange/#m-handleasync-feedevent-cancellationtoken)
 
-**Source:** [FeedEvent.cs, line 39](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/FeedAggregate/FeedEvent.cs#L39) · [class source](#source-code)
+**Source:** [FeedEvent.cs, line 44](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/FeedAggregate/FeedEvent.cs#L44) · [class source](#source-code)
 
 <a id="m-detail"></a>
 
@@ -144,7 +144,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`ContentEventPublisher.Feed(FeedEvent)`](/classes/module-content/webapi-modules-content-usecases/events/contenteventpublisher/#m-feed-feedevent), [`FeedEntry.From(FeedEvent)`](/classes/module-content/webapi-modules-content-core/feedaggregate/feedentry/#m-from-feedevent)
 
-**Source:** [FeedEvent.cs, line 40](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/FeedAggregate/FeedEvent.cs#L40) · [class source](#source-code)
+**Source:** [FeedEvent.cs, line 45](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/FeedAggregate/FeedEvent.cs#L45) · [class source](#source-code)
 
 <a id="m-postid"></a>
 
@@ -157,7 +157,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`ContentEventPublisher.Feed(FeedEvent)`](/classes/module-content/webapi-modules-content-usecases/events/contenteventpublisher/#m-feed-feedevent), [`FeedEntry.From(FeedEvent)`](/classes/module-content/webapi-modules-content-core/feedaggregate/feedentry/#m-from-feedevent), [`PostWithContents.AttachingAndDetachingRaiseFeedEvents()`](/classes/module-content/webapi-modules-content-unittests/core-contentaggregate/postwithcontents/#m-attachinganddetachingraisefeedevents)
 
-**Source:** [FeedEvent.cs, line 39](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/FeedAggregate/FeedEvent.cs#L39) · [class source](#source-code)
+**Source:** [FeedEvent.cs, line 44](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/FeedAggregate/FeedEvent.cs#L44) · [class source](#source-code)
 
 <a id="m-poststate"></a>
 
@@ -170,7 +170,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`ContentEventPublisher.Feed(FeedEvent)`](/classes/module-content/webapi-modules-content-usecases/events/contenteventpublisher/#m-feed-feedevent), [`FeedEntry.From(FeedEvent)`](/classes/module-content/webapi-modules-content-core/feedaggregate/feedentry/#m-from-feedevent)
 
-**Source:** [FeedEvent.cs, line 39](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/FeedAggregate/FeedEvent.cs#L39) · [class source](#source-code)
+**Source:** [FeedEvent.cs, line 44](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/FeedAggregate/FeedEvent.cs#L44) · [class source](#source-code)
 
 <a id="m-revision"></a>
 
@@ -183,7 +183,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`ContentEventPublisher.Feed(FeedEvent)`](/classes/module-content/webapi-modules-content-usecases/events/contenteventpublisher/#m-feed-feedevent), [`FeedEntry.From(FeedEvent)`](/classes/module-content/webapi-modules-content-core/feedaggregate/feedentry/#m-from-feedevent)
 
-**Source:** [FeedEvent.cs, line 39](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/FeedAggregate/FeedEvent.cs#L39) · [class source](#source-code)
+**Source:** [FeedEvent.cs, line 44](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/FeedAggregate/FeedEvent.cs#L44) · [class source](#source-code)
 
 <a id="m-stage"></a>
 
@@ -196,7 +196,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`ContentEventPublisher.Feed(FeedEvent)`](/classes/module-content/webapi-modules-content-usecases/events/contenteventpublisher/#m-feed-feedevent), [`FeedEntry.From(FeedEvent)`](/classes/module-content/webapi-modules-content-core/feedaggregate/feedentry/#m-from-feedevent)
 
-**Source:** [FeedEvent.cs, line 39](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/FeedAggregate/FeedEvent.cs#L39) · [class source](#source-code)
+**Source:** [FeedEvent.cs, line 44](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/FeedAggregate/FeedEvent.cs#L44) · [class source](#source-code)
 
 <a id="m-type"></a>
 
@@ -209,7 +209,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`ContentEventPublisher.Feed(FeedEvent)`](/classes/module-content/webapi-modules-content-usecases/events/contenteventpublisher/#m-feed-feedevent), [`ContentWorkflow.AnEditAddsARevisionAndKeepsTheNodeId()`](/classes/module-content/webapi-modules-content-unittests/core-contentaggregate/contentworkflow/#m-aneditaddsarevisionandkeepsthenodeid), [`ContentWorkflow.ANewContentIsRevisionOneInTheStartStage()`](/classes/module-content/webapi-modules-content-unittests/core-contentaggregate/contentworkflow/#m-anewcontentisrevisiononeinthestartstage), [`FeedEntry.From(FeedEvent)`](/classes/module-content/webapi-modules-content-core/feedaggregate/feedentry/#m-from-feedevent), [`PostWithContents.AttachingAndDetachingRaiseFeedEvents()`](/classes/module-content/webapi-modules-content-unittests/core-contentaggregate/postwithcontents/#m-attachinganddetachingraisefeedevents), [`RecomposePostsOnContentChange.HandleAsync(FeedEvent, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/recomposepostsoncontentchange/#m-handleasync-feedevent-cancellationtoken)
 
-**Source:** [FeedEvent.cs, line 39](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/FeedAggregate/FeedEvent.cs#L39) · [class source](#source-code)
+**Source:** [FeedEvent.cs, line 44](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/FeedAggregate/FeedEvent.cs#L44) · [class source](#source-code)
 
 <a id="m-unitpath"></a>
 
@@ -222,7 +222,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`ContentEventPublisher.Feed(FeedEvent)`](/classes/module-content/webapi-modules-content-usecases/events/contenteventpublisher/#m-feed-feedevent)
 
-**Source:** [FeedEvent.cs, line 40](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/FeedAggregate/FeedEvent.cs#L40) · [class source](#source-code)
+**Source:** [FeedEvent.cs, line 45](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/FeedAggregate/FeedEvent.cs#L45) · [class source](#source-code)
 
 <a id="m-version"></a>
 
@@ -235,5 +235,5 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`ContentEventPublisher.Feed(FeedEvent)`](/classes/module-content/webapi-modules-content-usecases/events/contenteventpublisher/#m-feed-feedevent), [`FeedEntry.From(FeedEvent)`](/classes/module-content/webapi-modules-content-core/feedaggregate/feedentry/#m-from-feedevent)
 
-**Source:** [FeedEvent.cs, line 39](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/FeedAggregate/FeedEvent.cs#L39) · [class source](#source-code)
+**Source:** [FeedEvent.cs, line 44](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.Core/FeedAggregate/FeedEvent.cs#L44) · [class source](#source-code)
 

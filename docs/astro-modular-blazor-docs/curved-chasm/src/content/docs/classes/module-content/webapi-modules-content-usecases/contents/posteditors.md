@@ -9,7 +9,7 @@ description: "Who edits a post now, with the grants each role needs (the same ru
 
 `class PostEditors`
 
-**Source:** [src/WebApi.Modules.Content.UseCases/Contents/ContentServices.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentServices.cs#L103-L148)
+**Source:** [src/WebApi.Modules.Content.UseCases/Contents/ContentServices.cs](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentServices.cs#L119-L164)
 
 ## Purpose
 
@@ -38,7 +38,7 @@ Who edits a post now, with the grants each role needs (the same rules as before 
 ## Source code
 
 <details>
-<summary>Show the source code — <code>ContentServices.cs</code>, lines 103–148 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentServices.cs#L103-L148">GitHub</a></summary>
+<summary>Show the source code — <code>ContentServices.cs</code>, lines 119–164 · <a href="https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentServices.cs#L119-L164">GitHub</a></summary>
 
 ````csharp
 public sealed class PostEditors(PostAccess access, IOptions<ContentOptions> options)
@@ -115,7 +115,7 @@ public sealed class PostEditors(PostAccess access, IOptions<ContentOptions> opti
 **Uses:** [`ContentOptions`](/classes/module-content/webapi-modules-content-usecases/root/contentoptions/), [`PostAccess`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/), `Microsoft.Extensions.Options.IOptions<TOptions>`  
 **Used by:** [`PostFixture.PostFixture(string)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/postfixture/#m-postfixture-string)
 
-**Source:** [ContentServices.cs, line 103](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentServices.cs#L103) · [class source](#source-code)
+**Source:** [ContentServices.cs, line 119](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentServices.cs#L119) · [class source](#source-code)
 
 ## Properties
 
@@ -130,7 +130,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentOptions.OwnerEditWindow`](/classes/module-content/webapi-modules-content-usecases/root/contentoptions/#m-ownereditwindow), `Microsoft.Extensions.Options.IOptions<TOptions>`, `System.TimeSpan`  
 **Used by:** [`ChangePostRootHandler.Handle(ChangePostRootCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts-root/changepostroothandler/#m-handle-changepostrootcommand-cancellationtoken), [`EditPostHandler.Handle(EditPostCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts-edit/editposthandler/#m-handle-editpostcommand-cancellationtoken), [`PostContentEditing.EditAsync(Post, IReadOnlyList<ContentRef>, IReadOnlyDictionary<string, string>, IReadOnlyDictionary<Guid, ContentItem>, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts/postcontentediting/#m-editasync-post-ireadonlylist-contentref-ireadonlydictionary-string-string-ireadonlydictionary-guid-contentitem-cancellationtoken), [`PostEditors.RequireRoleAsync(Post, string, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/posteditors/#m-requireroleasync-post-string-cancellationtoken), [`PostEditors.RoleAsync(Post, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/posteditors/#m-roleasync-post-cancellationtoken)
 
-**Source:** [ContentServices.cs, line 105](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentServices.cs#L105) · [class source](#source-code)
+**Source:** [ContentServices.cs, line 121](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentServices.cs#L121) · [class source](#source-code)
 
 ## Methods
 
@@ -145,7 +145,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentPermissions.UnitAssign`](/classes/module-content/webapi-modules-content-usecases/root/contentpermissions/#m-unitassign), [`ContentPermissions`](/classes/module-content/webapi-modules-content-usecases/root/contentpermissions/), [`Post.Scopes`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-scopes), [`PostAccess.HasAsync(string, IReadOnlyCollection<string>, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/#m-hasasync-string-ireadonlycollection-string-cancellationtoken), [`PostEditors.RequireRoleAsync(Post, string, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/posteditors/#m-requireroleasync-post-string-cancellationtoken), [`Post`](/classes/module-content/webapi-modules-content-core/postaggregate/post/), `Ardalis.Result.Result`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
 **Used by:** [`ChangePostCategoriesHandler.Handle(ChangePostCategoriesCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts-filing/changepostcategorieshandler/#m-handle-changepostcategoriescommand-cancellationtoken), [`PostDetails.ActionsAsync(Post, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts/postdetails/#m-actionsasync-post-cancellationtoken)
 
-**Source:** [ContentServices.cs, lines 114–117](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentServices.cs#L114-L117) · [class source](#source-code)
+**Source:** [ContentServices.cs, lines 130–133](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentServices.cs#L130-L133) · [class source](#source-code)
 
 <a id="m-requireeditasync-post-cancellationtoken"></a>
 
@@ -158,7 +158,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`PostEditors.RequireRoleAsync(Post, string, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/posteditors/#m-requireroleasync-post-string-cancellationtoken), [`Post`](/classes/module-content/webapi-modules-content-core/postaggregate/post/), `Ardalis.Result.Result`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
 **Used by:** [`PostDetails.ActionsAsync(Post, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts/postdetails/#m-actionsasync-post-cancellationtoken)
 
-**Source:** [ContentServices.cs, line 111](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentServices.cs#L111) · [class source](#source-code)
+**Source:** [ContentServices.cs, line 127](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentServices.cs#L127) · [class source](#source-code)
 
 <a id="m-requireroleasync-post-string-cancellationtoken"></a>
 
@@ -171,7 +171,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`Post.OwnerMayEdit(DateTimeOffset, TimeSpan)`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-ownermayedit-datetimeoffset-timespan), [`Post.State`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-state), [`PostAccess.Now`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/#m-now), [`PostEditor.Owner`](/classes/module-content/webapi-modules-content-core/postaggregate/posteditor/#m-owner), [`PostEditors.EditWindow`](/classes/module-content/webapi-modules-content-usecases/contents/posteditors/#m-editwindow), [`PostEditors.RoleAsync(Post, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/posteditors/#m-roleasync-post-cancellationtoken), [`PostEditor`](/classes/module-content/webapi-modules-content-core/postaggregate/posteditor/), [`Post`](/classes/module-content/webapi-modules-content-core/postaggregate/post/), `Ardalis.Result.Result<T>`, `Ardalis.Result.ResultStatus`, `Ardalis.Result.Result`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
 **Used by:** [`PostEditors.RequireCategoryChangeAsync(Post, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/posteditors/#m-requirecategorychangeasync-post-cancellationtoken), [`PostEditors.RequireEditAsync(Post, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/posteditors/#m-requireeditasync-post-cancellationtoken)
 
-**Source:** [ContentServices.cs, lines 119–127](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentServices.cs#L119-L127) · [class source](#source-code)
+**Source:** [ContentServices.cs, lines 135–143](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentServices.cs#L135-L143) · [class source](#source-code)
 
 <a id="m-roleasync-post-cancellationtoken"></a>
 
@@ -184,5 +184,5 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ContentPermissions.Publish`](/classes/module-content/webapi-modules-content-usecases/root/contentpermissions/#m-publish), [`ContentPermissions.Review`](/classes/module-content/webapi-modules-content-usecases/root/contentpermissions/#m-review), [`ContentPermissions`](/classes/module-content/webapi-modules-content-usecases/root/contentpermissions/), [`Post.EditorRole(string, DateTimeOffset, TimeSpan)`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-editorrole-string-datetimeoffset-timespan), [`Post.OwnerId`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-ownerid), [`Post.Scopes`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-scopes), [`Post.State`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-state), [`PostAccess.Me`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/#m-me), [`PostAccess.Now`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/#m-now), [`PostAccess.RequireAsync(string, IReadOnlyCollection<string>, string, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts/postaccess/#m-requireasync-string-ireadonlycollection-string-string-cancellationtoken), [`PostEditor.Desk`](/classes/module-content/webapi-modules-content-core/postaggregate/posteditor/#m-desk), [`PostEditor.Owner`](/classes/module-content/webapi-modules-content-core/postaggregate/posteditor/#m-owner), [`PostEditor.Reviewer`](/classes/module-content/webapi-modules-content-core/postaggregate/posteditor/#m-reviewer), [`PostEditors.EditWindow`](/classes/module-content/webapi-modules-content-usecases/contents/posteditors/#m-editwindow), [`PostEditor`](/classes/module-content/webapi-modules-content-core/postaggregate/posteditor/), [`Post`](/classes/module-content/webapi-modules-content-core/postaggregate/post/), [`ResultExtensions.As<T>(IResult)`](/classes/module-content/webapi-modules-content-usecases/root/resultextensions/#m-as-t-iresult), `Ardalis.Result.Result<T>`, `Ardalis.Result.Result`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
 **Used by:** [`ChangePostRootHandler.Handle(ChangePostRootCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts-root/changepostroothandler/#m-handle-changepostrootcommand-cancellationtoken), [`EditPostHandler.Handle(EditPostCommand, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts-edit/editposthandler/#m-handle-editpostcommand-cancellationtoken), [`PostContentEditing.EditAsync(Post, IReadOnlyList<ContentRef>, IReadOnlyDictionary<string, string>, IReadOnlyDictionary<Guid, ContentItem>, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/posts/postcontentediting/#m-editasync-post-ireadonlylist-contentref-ireadonlydictionary-string-string-ireadonlydictionary-guid-contentitem-cancellationtoken), [`PostEditors.RequireRoleAsync(Post, string, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/contents/posteditors/#m-requireroleasync-post-string-cancellationtoken)
 
-**Source:** [ContentServices.cs, lines 129–147](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentServices.cs#L129-L147) · [class source](#source-code)
+**Source:** [ContentServices.cs, lines 145–163](https://github.com/soft-square-net/ModularBlazor.Module.Content/blob/main/src/WebApi.Modules.Content.UseCases/Contents/ContentServices.cs#L145-L163) · [class source](#source-code)
 
