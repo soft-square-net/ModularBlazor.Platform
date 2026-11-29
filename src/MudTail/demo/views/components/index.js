@@ -1,7 +1,8 @@
 // Registry of the component pages: the sidebar's "Components" group and the router both read it.
 import { CORE_PAGES } from './core.js';
 import { EDITORIAL_PAGES } from './editorial.js';
-import { FORM_PAGES } from './forms.js';
+import { FORM_PAGES as BASE_FORM_PAGES } from './forms.js';
+import { LOOKUPS_PAGE } from './lookups.js';
 import { DATATABLE_PAGE } from './datatable.js';
 import { LOADING_PAGE, PROGRESS_PAGE } from './feedback.js';
 import { TREE_PAGE } from './tree.js';
@@ -17,6 +18,8 @@ import { KANBAN_PAGE } from './kanban.js';
 export const COMPONENT_PAGES = [...CORE_PAGES.slice(0, 5), DATATABLE_PAGE, LOADING_PAGE, PROGRESS_PAGE, TREE_PAGE, EXPLORER_PAGE, IMAGE_EDITOR_PAGE, ...DESIGNER_PAGES, ...CORE_PAGES.slice(5, 6), WINDOWS_PAGE, ...CORE_PAGES.slice(6), ...EDITORIAL_PAGES];
 // Plugins ▸ the plugin system, then one page per sample plugin.
 export const PLUGIN_PAGES = [{ ...PLUGINS_PAGE, navLabel: 'Overview' }, COUNTDOWN_PAGE, KANBAN_PAGE, ANIMATOR_PAGE];
+// Forms ▸ Lookups goes right after the autocomplete it builds on.
+const FORM_PAGES = BASE_FORM_PAGES.flatMap((p) => (p.id === 'autocomplete' ? [p, LOOKUPS_PAGE] : [p]));
 export { FORM_PAGES };
 
 const ALL = new Map([...COMPONENT_PAGES, ...FORM_PAGES, ...PLUGIN_PAGES].map((p) => [p.id, p]));
