@@ -59,23 +59,23 @@
 }
 
 [data-theme="dark"] {
-  --mud-palette-background: #0b0f19;
-  --mud-palette-surface: #111827;
-  --mud-palette-surface-rgb: 17, 24, 39;
-  --mud-palette-appbar-background: #111827;
-  --mud-palette-drawer-background: #111827;
+  --mud-palette-background: #262624;
+  --mud-palette-surface: #30302e;
+  --mud-palette-surface-rgb: 48, 48, 46;
+  --mud-palette-appbar-background: #30302e;
+  --mud-palette-drawer-background: #30302e;
 
-  --mud-palette-text-primary: #f8fafc;
-  --mud-palette-text-secondary: #94a3b8;
-  --mud-palette-text-disabled: #64748b;
+  --mud-palette-text-primary: #faf9f5;
+  --mud-palette-text-secondary: #c2c0b6;
+  --mud-palette-text-disabled: #8f8d85;
 
-  --mud-palette-action-default: #94a3b8;
-  --mud-palette-action-disabled: #475569;
-  --mud-palette-action-disabled-background: #1e293b;
+  --mud-palette-action-default: #c2c0b6;
+  --mud-palette-action-disabled: #6b6a65;
+  --mud-palette-action-disabled-background: #3d3d3a;
 
-  --mud-palette-lines-default: #1e293b;
-  --mud-palette-lines-inputs: #334155;
-  --mud-palette-divider: #1e293b;
+  --mud-palette-lines-default: #3d3d3a;
+  --mud-palette-lines-inputs: #52514d;
+  --mud-palette-divider: #3d3d3a;
 }
 
 $font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
