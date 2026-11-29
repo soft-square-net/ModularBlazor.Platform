@@ -54,6 +54,13 @@ the project, or `POST /api/newsroom/projects/{id}/workflow/ask` (no body).
 From reading Elsa's code, a second ask starts no second workflow. See
 [Workflow troubleshooting](/reference/workflow-troubleshooting/#starting-workflows).
 
+### Post workflows
+
+Since step 4b, a post's main workflow comes from a list per **post kind**, for every press or for one press, and the
+moderator chooses it at approval. Bindings still apply to projects approved earlier and to content kinds. See
+[Which workflow a post runs](/backend/workflow-settings/#which-workflow-a-post-runs). For a project with a chosen
+workflow, asking again needs `newsroom.manage` over the list it came from.
+
 ## Routing rules
 
 A **RoutingRule** says which unit produces a content kind (`*` for any kind), for example "videos go to the unit

@@ -1,6 +1,6 @@
 ---
 title: Workflow changes, step by step
-description: What changed for the content-type workflows in each step, by repository. It covers the trial, steps 2, 3 and 4a, Elsa Studio in Arabic, the NewsRoom fix, and the work still in progress.
+description: What changed for the content-type workflows in each step, by repository. It covers the trial, steps 2, 3 and 4a, Elsa Studio in Arabic, the NewsRoom fix, step 4b and what comes next.
 sidebar:
   order: 24
 ---
@@ -27,7 +27,7 @@ Related pages: [Problems and decisions](/backend/workflow-decisions/),
 | 4a | Per-tenant engines, press filter, guarded activities, default workflows; draft takeover closed | Content #24, Module.Elsa #15 | Merged |
 | 4a follow-up | A press reads only the shipped `system` workflows | Module.Elsa #16 | Merged |
 | NewsRoom fix | "Ready for desk" link; an approved project whose workflow never started | NewsRoom #9 | Merged |
-| 4b | NewsRoom chooses the workflow per post kind and press; Elsa starts exactly that one | NewsRoom #10, Module.Elsa #17 | **Open** |
+| 4b | NewsRoom chooses the workflow per post kind and press; Elsa starts exactly that one | NewsRoom #10, Module.Elsa #17 | Merged |
 | 4c | ContentDesigner Workflow panel | ContentDesigner | Not started |
 | 5 | Other modules provide steps and events | Design document first | Not started |
 
@@ -125,11 +125,47 @@ tests use stand-ins on a real PostgreSQL), and the move to per-tenant engines wa
 - 344 tests passed. When this page was written the browser check was **not finished**: the link had passed for the desk
   in English and Arabic and for the reviewer in English; the stuck project had not been checked.
 
-## What is next
+## Step 4b: choosing the workflow (NewsRoom #10, Module.Elsa #17)
 
-**4b (pull requests open: NewsRoom #10, Module.Elsa #17).** NewsRoom lists the workflows for the post kind and press, with a default; each approval line
-chooses one; the project stores the definition, its exact version, the press and the end time; Elsa starts that one
-and binds the run. NewsRoom #10 says who gains and who loses access, and asks for the install order Content,
-then Module.Elsa, then NewsRoom, after a drain. Until 4b is merged, **NewsRoom does not choose or start the new run workflows**.
+**NewsRoom**
+
+- A list of **post workflows** per post kind, for every press or for one press. Each entry names a definition, its
+  **exact version** and names in English and Arabic; each list has at most one default. Page:
+  `/newsroom/admin/workflows`.
+- Each approval line chooses one. The preselected entry is the press's default, else the system's.
+- The project stores the press, the workflow, its version and the **end time** (approval time plus Content's processing
+  time).
+- **No switching.** Two exceptions apply before anything can run: a correction of kind or press on a project without its
+  draft post chooses again, and a project approved while nothing was listed can be given a workflow.
+- A draft post belongs to one project only. Migration `PostWorkflows` (four database engines).
+
+**Module.Elsa:** it passed no end time to a run, checked the press label only for run workflows, and could start an
+unpublished latest version. Now it runs exactly the chosen version and refuses another press's definition. It only adds
+refusals.
+
+**Who gains and who loses**
+
+| | Change |
+| --- | --- |
+| Gains | `newsroom.manage` on a press now manages that press's list and default, reads the system's entries, and may ask again for projects of its press's entries |
+| Gains | Anyone with `newsroom.moderate` or `newsroom.manage`, in any scope, can read the names and definition IDs offered for any press and kind |
+| Loses | `newsroom.manage` on a unit only no longer decides which workflow new approvals run, and cannot read the new list (404) |
+| New need | Approving needs Content to answer the processing-time request for the moderator, else 503 |
+| After the upgrade | New projects get **no workflow** until a tenant admin checks the converted entries |
+
+**Install order:** Content, then Module.Elsa, then NewsRoom, after a drain. The steps are in NewsRoom's README,
+"Upgrading to post workflows" (and `.ar.md`).
+
+**Checked:** the automated tests, and a browser check in English and Arabic with real modules and Elsa's three settings
+off. **Not tried:** among others, a run to publication, approval as a moderator who is not an admin, upgrading a running
+system with data, and the press filter or per-tenant engines on. Neither pull request had an independent review.
+
+:::caution
+A run workflow such as `newsroom-run-post` moves on only while Content's `commandsOnly` switch is **on**. With it off the
+instance is created, its first step keeps retrying and the project stays **Approved**. The switch stays off until all of
+step 4 is installed, so **do not list a run workflow in a real tenant before then**. NewsRoom's README does not say this.
+:::
+
+## What is next
 
 **4c.** The Workflow panel in ContentDesigner. Before it is built, the user sees every field it would show.

@@ -159,6 +159,13 @@ State on 2026-11-29. To change a choice, see [How to change these choices](/back
 | O4 | Separate tasks for SEO and translation? | No: one task per content item | The default workflows |
 | O5 | Is "Processed" a visible state? | Yes | Built |
 
+### Choosing a workflow changed who manages what (step 4b)
+
+- **Cause:** workflows are now listed per press, so the right to manage a list follows the press. Before, a unit's binding
+  decided what ran.
+- **Effect:** the gains and losses in [Step 4b](/backend/workflow-changes/#step-4b-choosing-the-workflow-newsroom-10-moduleelsa-17).
+  NewsRoom #10 lists them, and the user merged it on 2026-11-29.
+
 ## Studio
 
 | Symptom | Cause | Resolution |
@@ -225,5 +232,7 @@ None of these is decided or approved.
 | The My work title of a decision task is English on Arabic screens | A contract change |
 | The English left in Studio, and a native speaker's review of the Arabic | Shipping Studio |
 | Browser checks of 4a in both languages, a run against real modules and a rehearsal of the drain | Switching anything on |
-| Step 4b changes who can see and do some things (the list is in NewsRoom #10) | Merging 4b |
-| If a start fails after the run record is written and the binding then changes, the old record stays (from reading, not reproduced) | Step 4b |
+| A run workflow waits while `commandsOnly` is off, and the project page only says that no workflow has reported | Listing a run workflow in a real tenant |
+| A one-press admin's menu also lists Workflow bindings, Routing rules and Workload. The pages were not opened as that user | A review |
+| Neither 4b pull request had an independent review | Installing 4b |
+| If a start fails after the run record is written and the binding then changes, the old record stays (from reading, not reproduced; the 4b hand-over does not mention it) | A review |

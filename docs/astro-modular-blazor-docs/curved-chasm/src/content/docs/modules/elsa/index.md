@@ -239,7 +239,8 @@ All three new settings are off by default. Step by step: [Workflow changes](/bac
 | Shipped-only `system` reads for a press | Narrows the filter | #16 |
 | Run activities and questions | The activities take no IDs; the engine's own run record supplies post and press. Asking and acting is one activity | #15 |
 | Default run workflows | `newsroom-run-post`, `newsroom-run-content`, JSON files, read-only; migration `RunBindingsAndAuthorizations` | #15 |
-| Test start | `Elsa:Newsroom:TestStart`, until NewsRoom chooses and starts run workflows (step 4b) | #15 |
+| Test start | `Elsa:Newsroom:TestStart`, for trials | #15 |
+| Exactly the chosen workflow | Runs the version NewsRoom chose, with the post's end time; refuses another press's, an unpublished or a missing version | #17 |
 
 The run workflows need a Content with the step 3 and 4a changes. Upgrade Content first. The workflows written in code
 described below stay registered and are not changed.

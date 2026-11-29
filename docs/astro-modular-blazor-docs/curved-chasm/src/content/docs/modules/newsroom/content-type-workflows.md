@@ -9,9 +9,8 @@ sidebar:
 The user approved this design and its steps. It applies the general rules in
 [Elsa Integrations](/backend/elsa-integrations/) to the newsroom.
 
+- **Merged:** NewsRoom's choice at approval (step 4b). Run workflows wait while Content's switch is off.
 - **Merged, switched off:** Content's part (step 3) and Elsa's engine, guards and default run workflows (step 4a).
-- **Open pull requests, not merged:** step 4b, NewsRoom's choice at approval. Until it is merged, NewsRoom does **not** choose or start the
-  run workflows.
 - **Not started:** the ContentDesigner Workflow panel (step 4c).
 
 What NewsRoom does today is in [Workflows and assignment](/modules/newsroom/workflows-and-assignment/) and
@@ -29,8 +28,10 @@ See also [problems and decisions](/backend/workflow-decisions/) and
     several presses. See [Workflow scopes](/backend/workflow-scopes/).
 - **The post decides the press,** not the workflow.
 
-**Today:** a binding ties a post kind (on a unit) to an Elsa definition, and the default workflows `newsroom-post` and
-`newsroom-content` are registered in code. See [Workflow bindings](/modules/newsroom/workflows-and-assignment/#workflow-bindings).
+**Today:** since step 4b, NewsRoom lists post workflows per post kind, for every press or one press, with an exact
+version and a default. See [Which workflow a post runs](/backend/workflow-settings/#which-workflow-a-post-runs). Older
+projects still follow their unit's [binding](/modules/newsroom/workflows-and-assignment/#workflow-bindings), and the
+workflows written in code stay registered.
 
 ## Choose at approval
 
@@ -44,7 +45,8 @@ See also [problems and decisions](/backend/workflow-decisions/) and
 Who sets the default: the tenant admin for `system`, and the press admin for their own press. Existing unit bindings
 are converted to the new list, and the upgrade notes list them for the admin to check.
 
-**Today:** the moderator does not choose. The binding that matches the post kind and the Section decides.
+**Today:** built in step 4b. Each approval line chooses a workflow. Converted bindings become entries that a tenant
+admin must check first; until then new projects get no workflow.
 
 ## Fan-out and fan-in
 
@@ -74,8 +76,8 @@ flowchart LR
   processed.
 
 **Today:** the default run workflows `newsroom-run-post` and `newsroom-run-content` (step 4a) do this, and Content has
-the **Processed** state. They are started only by the test start until step 4b. Projects started by NewsRoom still run
-the workflows written in code, where the `newsroom-content` sub-workflow runs per content and the owner submits the post.
+the **Processed** state. NewsRoom starts the one chosen at approval, but it moves on only while Content's `commandsOnly` switch is on, so do
+not list it in a real tenant yet. Older projects, and a chosen workflow written in code, work the old way: where the `newsroom-content` sub-workflow runs per content and the owner submits the post.
 
 ## Processing time
 
@@ -91,8 +93,8 @@ the workflows written in code, where the `newsroom-content` sub-workflow runs pe
   - a section override needs the unit's manager.
 
 **Today:** Content stores processing times for presses and sections (step 3), with a system default of 24 hours, and the
-run workflows set task due times from them. The end time of a whole post is not set yet: NewsRoom passes none until
-step 4b. A late question alerts its holder, then the shift lead after 1 hour and the manager after 4 hours (defaults,
+run workflows set task due times from them. Since step 4b the project stores the post's end time at approval, and no task of a run workflow is due after it.
+Projects approved earlier have none. A late question alerts its holder, then the shift lead after 1 hour and the manager after 4 hours (defaults,
 editable in a copy of the workflow).
 
 ## Content lock
