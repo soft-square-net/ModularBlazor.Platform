@@ -101,7 +101,8 @@ deploy.ConfigureIdentity(identity);
 // ---------------------------------------------------------------- Elsa Studio (optional)
 
 // Elsa Studio is a static Blazor app the Elsa module repository builds (studio/ElsaStudio.Host). It is hosted only when
-// Studio:Elsa:Address says where it is served (e.g. --Studio:Elsa:Address=http://localhost:5095): the identity service
+// Studio:Elsa:Address says where the gateway reaches it (the gateway is a container, so for a server on this machine:
+// --Studio:Elsa:Address=http://host.docker.internal:5095): the identity service
 // then registers its two clients (elsa-studio, and elsa-viewer for looking at a run) for the gateway's /studio/elsa/
 // address, and the gateway serves it there, framed by the Blazor client only.
 var studioAddress = builder.Configuration["Studio:Elsa:Address"];

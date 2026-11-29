@@ -32,7 +32,7 @@
     }
     @if (task.DueAt is { } due)
     {
-      <p class="mud-typography mud-typography-body2 blz-muted">
+      <p class="mud-typography mud-typography-body2 blz-muted blz-decision-due">
         @L["Due {0}", When(due)]
         @if (task.State == DecisionTaskDto.Open && due < DateTimeOffset.Now)
         {

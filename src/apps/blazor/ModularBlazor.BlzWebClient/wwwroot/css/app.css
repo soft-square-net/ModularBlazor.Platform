@@ -187,9 +187,11 @@ small { color: var(--muted); }
 .blz-decision input[type="url"] { text-align: left; }
 .blz-decision .mud-checkbox input { flex: none; }
 .blz-decision-actions { flex-wrap: wrap; }
+.blz-decision .blz-decision-due { margin-block-end: 12px; }
 @media (max-width: 480px) {
-  .blz-decision-actions { flex-direction: column-reverse; align-items: stretch; }
-  .blz-decision-actions .mud-button-root { justify-content: center; min-height: 44px; }
+  /* Two to a row, each as wide as its half: easy to hit, and the fields keep most of the height. */
+  .blz-decision-actions.mud-dialog-actions { align-items: stretch; }
+  .blz-decision-actions .mud-button-root { flex: 1 1 calc(50% - 10px); justify-content: center; margin: 0; min-height: 44px; }
   /* 1rem: a phone does not zoom the page when a field takes the focus. */
   .blz-decision input.mud-input-slot, .blz-decision select.mud-input-slot, .blz-decision textarea.mud-input-slot { font-size: 1rem; }
 }
