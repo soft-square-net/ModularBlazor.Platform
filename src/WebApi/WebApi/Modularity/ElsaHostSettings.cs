@@ -14,6 +14,7 @@ internal static class ElsaHostSettings
     public const string ModuleId = "elsa";
 
     private const string Connection = "ConnectionStrings:elsa";
+    private const string PerTenantDatabases = "Elsa:PerTenantDatabases";
     private const string ClientId = "Identity:ElsaClient:ClientId";
     private const string ClientSecret = "Identity:ElsaClient:ClientSecret";
     private const string IdentityAuthority = "Elsa:IdentityAuthority";
@@ -66,8 +67,14 @@ internal static class ElsaHostSettings
     public static List<ModuleSetupProblem> Problems(string pool, IReadOnlyDictionary<string, string?> catalog, IConfiguration host)
     {
         var problems = new List<ModuleSetupProblem>();
+        // Trial: with a database per tenant the module needs no database of its own.
+        var perTenant = bool.TryParse(
+            host[$"Modules:Settings:{ModuleId}:{PerTenantDatabases}"] ??
+            catalog.FirstOrDefault(s => s.Key.Equals(PerTenantDatabases, StringComparison.OrdinalIgnoreCase)).Value,
+            out var on) && on;
         foreach (var key in Required)
         {
+            if (perTenant && key == Connection) continue;
             var value = Value(host, key);
             if (string.IsNullOrWhiteSpace(value))
                 problems.Add(new(pool, key, ModuleSetupProblem.Missing,
