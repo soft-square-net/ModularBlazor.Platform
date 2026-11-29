@@ -10,7 +10,9 @@ The user approved this design on **2026-11-29**. Nothing on this page is current
 
 - **Step 1, the trial, is running now.** It tries per-tenant Elsa storage, Elsa Studio in a Studio tab, the scope filter
   and a read-only run viewer. Its pull requests are drafts that will not be merged.
-- **Steps 2 to 5 are planned.** Each step waits for the user's approval of its phase plan.
+- **Step 2 is built and not released yet:** Ask user, the decision dialog, the permissions per task and per run, and
+  Studio hosting. It needs the platform release after `1.0.0-preview.10` and a Module.Elsa built on it.
+- **Steps 3 to 5 are not built.**
 
 Where today's code differs, the page says what it does today. The current module is described on the
 [Elsa module page](/modules/elsa/).
@@ -55,6 +57,10 @@ endpoints a person would call. See [Elsa](/modules/elsa/).
   Studio**, with the platform's sign-in (no second password) and the tab's tenant.
 - Who sees which definitions in Studio is set by [scopes](/backend/workflow-scopes/).
 - **Today:** Elsa's API is hosted at `/api/elsa`, and no Studio app is hosted.
+- **Step 2:** Module.Elsa has a Studio app (`studio/ElsaStudio.Host`) that a deployment publishes itself. The Aspire app
+  host serves it through the gateway under `/studio/elsa/` when `Studio:Elsa:Address` is set. Only then does the
+  identity service register Studio's two sign-in clients. Opening it as a Studio tab is not built yet, and neither are
+  Studio's Arabic labels and right-to-left layout, which are separate work.
 
 ## Where workflows live
 
@@ -138,16 +144,18 @@ The details for module authors are in [Decision tasks](/backend/decision-tasks/)
 
 ## Viewing a run
 
-- **A read-only Studio instance viewer** for a record's run is embedded in that module's UI. It shows:
-  - the current and completed steps;
-  - the parallel tasks;
-  - the history, with the answers to decisions;
-  - the timers.
+There are two views, for two kinds of people:
 
-  The view refreshes live, and nothing in it can be edited.
-- **It is checked per run:** the viewer must be able to see the record, and the run must belong to that record. Only
-  the read-only calls are allowed.
-- **If Studio is unavailable,** the module shows a timeline built from the run's history instead.
+- **People who may see the record** get **our timeline** of its run: each step's name, kind, status, start and end. It
+  has no definition, no workflow state, no step inputs or outputs, no names of people and no choices.
+- **Holders of a workflow permission** may also open **Elsa's read-only instance viewer**, with the diagram and the run's
+  data. Today that permission must be held for the whole tenant. The viewer signs in as a client of its own, whose
+  token is good for reading runs through Elsa's API only.
+
+**The timeline is checked per run:** the person must be able to see the record, and the run must belong to that record,
+both as the record's own module says. See [Decision tasks](/backend/decision-tasks/#showing-a-run-to-people-who-may-see-its-record).
+
+Showing either view inside a module's pages comes with step 4. Content's side of the check comes with step 3.
 
 ## Other modules (step 5)
 
@@ -179,7 +187,7 @@ The newsroom moves to the same contract last.
 | Step | What | State |
 | --- | --- | --- |
 | 1 | Trial: Elsa in each tenant's database, Studio in a Studio tab, the scope filter, the read-only viewer in a ContentDesigner window | **Running** (draft PRs, not to be merged) |
-| 2 | Platform: the Ask user activity, the decision dialog, per-task and per-run permissions, Studio hosting | Planned, awaits approval |
+| 2 | Platform: the Ask user activity, the decision dialog, per-task and per-run permissions, Studio hosting | Built, not released |
 | 3 | Content: commands only, the run ID on the post, locks, processing times | Planned, awaits approval |
 | 4 | NewsRoom and Elsa: default workflows as files, the choice at approval, parallel section tasks, deadlines, the ContentDesigner Workflow panel | Planned, awaits approval |
 | 5 | Other modules provide steps, events and actions | Planned, design first |

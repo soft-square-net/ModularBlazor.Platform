@@ -28,7 +28,9 @@ An item is yours when its current assignee is:
 
 Not listed:
 
-- Items assigned to a **role**. The host cannot tell safely who holds it.
+- Items assigned to a **role**. The host cannot tell safely who holds it. The one exception is a
+  [decision task](/backend/decision-tasks/#who-may-answer) (type `decision`) whose item names its unit: it is listed for
+  whoever holds the role's permission on a running shift of that unit now.
 - A shift's items for a member whose shift role gives no permission, or on a shift without scopes: Shifts writes no
   grant for them.
 - Items whose events were published before `mywork` was running. There is no backfill: an item appears with its next
