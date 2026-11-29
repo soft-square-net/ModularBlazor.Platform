@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.SignalR.Client;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
+using soft.square.net.WebApi.Contracts.Decisions;
 using soft.square.net.WebApi.Contracts.Live;
 using soft.square.net.WebApi.Contracts.Messaging;
 using soft.square.net.WebApi.Contracts.Security;
@@ -276,6 +277,52 @@ public sealed class MyWorkTests(EventsInfrastructure infrastructure) : IAsyncLif
     }
 
     [Fact]
+    public async Task A_decision_for_a_shift_role_is_its_holders_while_their_shift_in_the_unit_runs()
+    {
+        var (working, ended, standing, elsewhere, tenantWide) = (NewUser(), NewUser(), NewUser(), NewUser(), NewUser());
+        var desk = "desk-" + Guid.NewGuid().ToString("n");
+        var shift = Random.Shared.Next(1000, int.MaxValue).ToString();
+        var scope = AccessScope.Of("unit", desk);
+        var now = DateTimeOffset.UtcNow;
+        await GrantAsync(new NewGrant(working, "content.review", scope, now.AddHours(-1), now.AddHours(1)), GrantSources.Shift(shift));
+        await GrantAsync(new NewGrant(ended, "content.review", scope, now.AddHours(-2), now.AddHours(-1)), GrantSources.Shift(shift + "0"));
+        await GrantAsync(new NewGrant(standing, "content.review", scope), GrantSources.Standing);
+        await GrantAsync(new NewGrant(elsewhere, "content.review", AccessScope.Of("unit", desk + "x")), GrantSources.Shift(shift + "1"));
+        await GrantAsync(new NewGrant(tenantWide, "content.review", AccessScope.Tenant), GrantSources.Shift(shift + "2"));
+        await using var live = await ConnectAsync(working);
+        var item = new WorkItemRef(Module, DecisionTasks.WorkItemType, Guid.NewGuid().ToString("n"));
+        var assignee = DecisionAssignee.ShiftRole(desk, "content.review").ToWorkItemAssignee();
+
+        await AssignedAsync(Snapshot(item, DecisionTasks.OpenState, assignee) with { UnitId = desk }, null, Start);
+
+        var list = await WaitForAsync(working, l => l.Items.Count == 1);
+        list.Items[0].Assignee.ShouldBe(assignee);
+        // Both the list's own hint and the one that says a question is waiting, in either order.
+        var heard = new[] { await live.NextMessageAsync(), await live.NextMessageAsync() };
+        heard.Select(m => m.Type).Order().ShouldBe([DecisionTasks.RequestedMessage, "my-work.changed"]);
+        heard.ShouldAllBe(m => m.Payload.Contains(item.ToString()));
+        foreach (var other in (string[])[ended, standing, elsewhere, tenantWide, NewUser()])
+            (await ListAsync(other, includeClosed: true)).Total.ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task A_role_without_a_unit_or_on_another_type_of_item_is_still_nobodys()
+    {
+        var user = NewUser();
+        var desk = "desk-" + Guid.NewGuid().ToString("n");
+        await GrantAsync(new NewGrant(user, "content.review", AccessScope.Of("unit", desk)),
+            GrantSources.Shift(Random.Shared.Next(1000, int.MaxValue).ToString()));
+        var role = WorkItemAssignee.Role("content.review");
+        var order = new WorkItemRef(Module, "order", Guid.NewGuid().ToString("n"));
+        var noUnit = new WorkItemRef(Module, DecisionTasks.WorkItemType, Guid.NewGuid().ToString("n"));
+
+        await HandledAsync(await AssignedAsync(Snapshot(order, "Open", role) with { UnitId = desk }, null, Start));
+        await HandledAsync(await AssignedAsync(Snapshot(noUnit, DecisionTasks.OpenState, role), null, Start));
+
+        (await ListAsync(user, includeClosed: true)).Total.ShouldBe(0);
+    }
+
+    [Fact]
     public async Task The_list_needs_a_signed_in_caller()
     {
         using var client = _replica.CreateClient();
@@ -403,13 +450,19 @@ public sealed class MyWorkTests(EventsInfrastructure infrastructure) : IAsyncLif
             connection.On<LiveEnvelope>(LiveHubMethods.Message, m => _messages.Writer.TryWrite(m));
         }
 
-        /// <summary>The payload of the next message.</summary>
+        /// <summary>The payload of the next message, which says the list changed.</summary>
         public async Task<string> NextAsync()
+        {
+            var (type, payload) = await NextMessageAsync();
+            type.ShouldBe("my-work.changed");
+            return payload;
+        }
+
+        public async Task<(string Type, string Payload)> NextMessageAsync()
         {
             using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(45));
             var message = await _messages.Reader.ReadAsync(timeout.Token);
-            message.Type.ShouldBe("my-work.changed");
-            return message.Payload!.Value.GetRawText();
+            return (message.Type, message.Payload!.Value.GetRawText());
         }
 
         public ValueTask DisposeAsync() => _connection.DisposeAsync();

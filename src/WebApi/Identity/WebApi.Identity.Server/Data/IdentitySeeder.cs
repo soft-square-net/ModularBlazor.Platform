@@ -14,6 +14,16 @@ public sealed class IdentityServerOptions
     public TimeSpan AccessTokenLifetime { get; set; } = TimeSpan.FromMinutes(10);
     public TimeSpan RefreshTokenLifetime { get; set; } = TimeSpan.FromDays(14);
     public BlazorClientOptions BlazorClient { get; set; } = new();
+    /// <summary>
+    /// Elsa Studio's own sign-in (a public client). Registered only when it has redirect URIs: a deployment that hosts
+    /// no Studio has no such client.
+    /// </summary>
+    public BlazorClientOptions ElsaStudioClient { get; set; } = new() { ClientId = "elsa-studio" };
+    /// <summary>
+    /// Elsa Studio opened to look at a run (scope <c>elsa.view</c>, never <c>api</c>). Registered only when it has
+    /// redirect URIs, like <see cref="ElsaStudioClient"/>.
+    /// </summary>
+    public BlazorClientOptions ElsaViewerClient { get; set; } = new() { ClientId = "elsa-viewer" };
     public ServiceClientOptions ElsaClient { get; set; } = new();
     /// <summary>The WebApi's identity-admin module: the only caller of the service admin API (scope identity.admin).</summary>
     public ServiceClientOptions AdminClient { get; set; } = new() { ClientId = "webapi-identity-admin" };
@@ -81,7 +91,7 @@ public static class IdentitySeeder
         await SeedDataAsync(services, options.Seed, logger, ct);
     }
 
-    private static async Task EnsureScopesAsync(IOpenIddictScopeManager scopes, CancellationToken ct)
+    internal static async Task EnsureScopesAsync(IOpenIddictScopeManager scopes, CancellationToken ct)
     {
         var descriptor = new OpenIddictScopeDescriptor
         {
@@ -91,6 +101,16 @@ public static class IdentitySeeder
         };
         if (await scopes.FindByNameAsync(descriptor.Name, ct) is { } existing) await scopes.UpdateAsync(existing, descriptor, ct);
         else await scopes.CreateAsync(descriptor, ct);
+
+        // The Elsa run viewer's scope: its own audience, which the WebApi accepts on Elsa's API only.
+        var viewer = new OpenIddictScopeDescriptor
+        {
+            Name = IdentityClaims.ElsaViewScope,
+            DisplayName = "Look at a workflow run",
+            Resources = { IdentityClaims.ElsaViewerAudience },
+        };
+        if (await scopes.FindByNameAsync(viewer.Name, ct) is { } existingViewer) await scopes.UpdateAsync(existingViewer, viewer, ct);
+        else await scopes.CreateAsync(viewer, ct);
 
         // The service admin API: a token for this service itself (audience modular-identity), not for the WebApi.
         var admin = new OpenIddictScopeDescriptor
@@ -103,7 +123,7 @@ public static class IdentitySeeder
         else await scopes.CreateAsync(admin, ct);
     }
 
-    private static async Task EnsureClientsAsync(IOpenIddictApplicationManager applications, IdentityServerOptions options, ILogger logger, CancellationToken ct)
+    internal static async Task EnsureClientsAsync(IOpenIddictApplicationManager applications, IdentityServerOptions options, ILogger logger, CancellationToken ct)
     {
         // Public SPA client: Authorization Code + PKCE, refresh tokens, no secret.
         var blazor = new OpenIddictApplicationDescriptor
@@ -125,6 +145,9 @@ public static class IdentitySeeder
         foreach (var uri in options.BlazorClient.RedirectUris) blazor.RedirectUris.Add(new Uri(uri));
         foreach (var uri in options.BlazorClient.PostLogoutRedirectUris) blazor.PostLogoutRedirectUris.Add(new Uri(uri));
         await UpsertAsync(applications, blazor, ct, logger);
+
+        await EnsureStudioClientAsync(applications, options.ElsaStudioClient, "Elsa Studio", IdentityClaims.ApiScope, logger, ct);
+        await EnsureStudioClientAsync(applications, options.ElsaViewerClient, "Elsa run viewer", IdentityClaims.ElsaViewScope, logger, ct);
 
         // The WebApi's identity-admin module: client credentials, the service admin scope only. Not registered without
         // a secret (Development: appsettings.Development.json; elsewhere a secret store).
@@ -204,6 +227,34 @@ public static class IdentitySeeder
     await UpsertAsync(applications, scalar, ct);
     /*───────────────────────Ahmed_Galal───────────────────────────*/
   }
+
+    /// <summary>
+    /// Elsa Studio signs the user in by itself, for the tenant it asks for: the same user, membership and tenant checks
+    /// as the Blazor client's. Less than that client gets: no refresh token and no revocation; a new access token comes
+    /// from this service's own sign-in cookie. Without redirect URIs nothing is registered.
+    /// </summary>
+    private static async Task EnsureStudioClientAsync(IOpenIddictApplicationManager applications, BlazorClientOptions options,
+        string displayName, string scope, ILogger logger, CancellationToken ct)
+    {
+        if (options.RedirectUris.Count == 0) return;
+        var studio = new OpenIddictApplicationDescriptor
+        {
+            ClientId = options.ClientId,
+            ClientType = ClientTypes.Public,
+            ConsentType = ConsentTypes.Implicit,
+            DisplayName = displayName,
+            Permissions =
+            {
+                Permissions.Endpoints.Authorization, Permissions.Endpoints.Token, Permissions.Endpoints.EndSession,
+                Permissions.GrantTypes.AuthorizationCode, Permissions.ResponseTypes.Code,
+                Permissions.Scopes.Profile, Permissions.Scopes.Email, Permissions.Prefixes.Scope + scope,
+            },
+            Requirements = { Requirements.Features.ProofKeyForCodeExchange },
+        };
+        foreach (var uri in options.RedirectUris) studio.RedirectUris.Add(new Uri(uri));
+        foreach (var uri in options.PostLogoutRedirectUris) studio.PostLogoutRedirectUris.Add(new Uri(uri));
+        await UpsertAsync(applications, studio, ct, logger);
+    }
 
   /// <summary>
   /// Creates or updates a client from configuration (marked managed_by=config: the admin UI shows it, never edits it).

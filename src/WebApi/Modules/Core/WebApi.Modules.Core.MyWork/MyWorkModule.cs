@@ -17,7 +17,8 @@ namespace soft.square.net.WebApi.Modules.Core.MyWork;
 /// it works out from their own grants, or to a unit they are a current direct member of, which the module that knows the
 /// members says (<see cref="Contracts.Units.IUnitMemberships"/>: Organization; without it unit items are left out). Never
 /// from anything the client sends. Listing an item gives no right to open or change it. Items assigned to a role are not
-/// listed: the platform cannot tell who holds one.</item>
+/// listed, with one exception: a decision task (<see cref="Contracts.Decisions.DecisionTasks"/>) for a shift role in a
+/// unit is listed for those whose running shift of that unit grants the role.</item>
 /// <item>Whoever's list changed gets the live message <see cref="MyWorkLive.MessageType"/> on their <c>user:</c> topic.</item>
 /// </list>
 /// Only events published while the module runs are in the list: it has no way to ask a module for older items.
@@ -36,7 +37,7 @@ public sealed class MyWorkModule : IRuntimeModule
     /// </summary>
     public const string MembershipChanged = "org.membership-changed.v1";
 
-    public ModuleManifest Manifest { get; } = new(Id, "My work", "1.1.0", "my-work")
+    public ModuleManifest Manifest { get; } = new(Id, "My work", "1.2.0", "my-work")
     {
         Description = "Core module: each person's work items from every module (assigned to them, to a shift they work or to a unit they belong to), kept current from events.",
         Subscriptions = [WorkItemEvents.AnyAssigned, WorkItemEvents.AnyStateChanged, WorkItemEvents.AnyRemoved, CheckedIn, CheckedOut, MembershipChanged]

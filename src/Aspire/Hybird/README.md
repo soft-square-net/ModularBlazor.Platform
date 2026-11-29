@@ -48,6 +48,13 @@ running; they then keep the data volumes in use, and the next run needs them sto
 | `tenant-data` | PostgreSQL: `TenantStore` (HybirdTenants: the tenant registry, schema `platform`), `tenant-acme`, `tenant-globex` (one database per tenant; each module gets its own schema in it), plus pgAdmin. Replicas get `ConnectionStrings:TenantStore` and the server itself as `ConnectionStrings:tenant-data`, which tenant rows name and new tenants' databases are created on. |
 | `tenant-sql`, `tenant-mysql`, `tenant-oracle` (`Lab:Engines`) | Optional SQL Server, MySQL and Oracle Database Free (pluggable database `FREEPDB1`) servers for tenants. Replicas get `ConnectionStrings:<server>` and `DatabaseServers:<server>:Provider`. Create a tenant on one with `POST /api/tenancy/tenants {"id":"contoso","databaseServer":"tenant-sql"}`. |
 
+**Elsa Studio (optional).** Serve the app the Elsa module repository builds (`studio/ElsaStudio.Host`) and start the
+lab with `--Studio:Elsa:Address=<address as the gateway reaches it>`. The gateway is a container: for a server on this machine that is `http://host.docker.internal:<port>`, not `localhost`. The identity service then registers the clients `elsa-studio`
+(scope `api`) and `elsa-viewer` (scope `elsa.view`, whose tokens the pools accept on `/api/elsa/elsa/api` only), and
+the gateway serves it under `/studio/elsa/` with `Content-Security-Policy: frame-ancestors 'self' <client origin>`
+(published: set `Studio:Elsa:FrameAncestor` to the client's origin). Without the setting there is no route and no
+client.
+
 `GET /api/pool`, or `GET /pools/{pool}/api/pool`, shows which pool, role and replica answered, and which
 connections it was wired to.
 

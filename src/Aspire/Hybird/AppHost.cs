@@ -98,6 +98,24 @@ var identity = builder.AddProject<Projects.WebApi_Identity_Server>("identity", l
     .WithHttpHealthCheck("/health");
 deploy.ConfigureIdentity(identity);
 
+// ---------------------------------------------------------------- Elsa Studio (optional)
+
+// Elsa Studio is a static Blazor app the Elsa module repository builds (studio/ElsaStudio.Host). It is hosted only when
+// Studio:Elsa:Address says where the gateway reaches it (the gateway is a container, so for a server on this machine:
+// --Studio:Elsa:Address=http://host.docker.internal:5095): the identity service
+// then registers its two clients (elsa-studio, and elsa-viewer for looking at a run) for the gateway's /studio/elsa/
+// address, and the gateway serves it there, framed by the Blazor client only.
+var studioAddress = builder.Configuration["Studio:Elsa:Address"];
+if (!string.IsNullOrWhiteSpace(studioAddress))
+{
+    foreach (var client in (string[])["ElsaStudioClient", "ElsaViewerClient"])
+        identity
+            .WithEnvironment($"Identity__{client}__RedirectUris__0",
+                ReferenceExpression.Create($"{deploy.GatewayUrl}/studio/elsa/authentication/login-callback"))
+            .WithEnvironment($"Identity__{client}__PostLogoutRedirectUris__0",
+                ReferenceExpression.Create($"{deploy.GatewayUrl}/studio/elsa/authentication/logout-callback"));
+}
+
 // ---------------------------------------------------------------- module pools (same image, different config)
 
 // Extracted modules: each runs in its own Api pool, and the gateway routes its prefix there (see the YARP routes below).
@@ -145,6 +163,18 @@ var gateway = builder.AddYarp("gateway")
         yarp.AddRoute("/api/shifts/{**catch-all}", salesCluster);
         yarp.AddRoute("/api/content/{**catch-all}", salesCluster);
         yarp.AddRoute("/api/elsa/{**catch-all}", workflowCluster);
+        if (!string.IsNullOrWhiteSpace(studioAddress))
+        {
+            // Same origin as /api/elsa/, so Studio calls the API directly. Only the gateway itself (the sign-in's hidden
+            // frame) and the Blazor client may frame it. Published, the client's origin is not known here as text:
+            // Studio:Elsa:FrameAncestor names it, and without it no other site may frame Studio.
+            var framedBy = builder.Configuration["Studio:Elsa:FrameAncestor"]
+                ?? (deploy.Publishing ? "" : $"http://localhost:{BlzWebClientPort}");
+            yarp.AddRoute("/studio/elsa/{**catch-all}", yarp.AddCluster("elsa-studio", [studioAddress]))
+                .WithTransformPathRemovePrefix("/studio/elsa")
+                .WithTransformResponseHeader("Content-Security-Policy", $"frame-ancestors 'self' {framedBy}".TrimEnd(),
+                    append: false);
+        }
         // The live hub (WebSockets; YARP upgrades and proxies them as they come). Any core replica serves any client:
         // the client skips negotiation, so one connection is one request and needs no sticky session, and every
         // replica receives every live message over the broker fanout "live", from whichever pool published it.
@@ -215,6 +245,8 @@ IResourceBuilder<ProjectResource>[] AddPool(string name, string role, int replic
             // Tokens from the identity service: JwtBearer reads its discovery document and JWKS (http in the lab).
             .WithEnvironment("Auth__Authority", deploy.IdentityIssuer)
             .WithEnvironment("Auth__Audience", "modular-webapi")
+            // Where a pool asks another module whether the caller may see a run's record (IRunRecordAccess).
+            .WithEnvironment("Runs__RecordCheckBaseUrl", deploy.GatewayUrl)
             // The Blazor WebAssembly client calls the gateway from its own origin; YARP passes the preflight through.
             .WithEnvironment("Cors__AllowedOrigins__0", deploy.ClientOrigin)
             .WaitFor(identity)

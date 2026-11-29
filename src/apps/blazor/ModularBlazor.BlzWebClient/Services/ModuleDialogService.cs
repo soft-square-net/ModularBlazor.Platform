@@ -2,6 +2,7 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Routing;
 using soft.square.net.ModularBlazor.Abstractions;
+using soft.square.net.ModularBlazor.BlzWebClient.Services.Decisions;
 using soft.square.net.Share.All;
 
 namespace soft.square.net.ModularBlazor.BlzWebClient.Services;
@@ -41,10 +42,22 @@ public sealed class ModuleDialogService : IModuleDialogs, IDisposable
     /// <summary>Raised when a dialog opens or closes.</summary>
     public event Action? Changed;
 
+    /// <summary>
+    /// The host's own dialogs, which any module may open like a module's: no module to load, and no entry in a catalog.
+    /// What the person may see in one is decided by the API it reads.
+    /// </summary>
+    private static readonly Dictionary<string, (Type Component, ClientDialogAttribute Info)> HostDialogs =
+        new(StringComparer.OrdinalIgnoreCase)
+        {
+            [DecisionRef.DialogId] = (typeof(Components.DecisionDialog),
+                new ClientDialogAttribute(DecisionRef.DialogId) { Title = "A decision", MaxWidth = "560px" })
+        };
+
     public bool IsAvailable(string dialogId)
-        => DialogIds.ModuleOf(dialogId) is { } moduleId && _modules.GetDescriptor(moduleId) is { } module
-           // A module listed by an older server has no dialog list: any id under it may exist.
-           && (module.Dialogs.Length == 0 || module.Dialogs.Any(d => string.Equals(d.Id, dialogId, StringComparison.OrdinalIgnoreCase)));
+        => HostDialogs.ContainsKey(dialogId)
+           || (DialogIds.ModuleOf(dialogId) is { } moduleId && _modules.GetDescriptor(moduleId) is { } module
+               // A module listed by an older server has no dialog list: any id under it may exist.
+               && (module.Dialogs.Length == 0 || module.Dialogs.Any(d => string.Equals(d.Id, dialogId, StringComparison.OrdinalIgnoreCase))));
 
     public IReadOnlyList<ModuleDialogInfo> FindProviders(string capability)
     {
@@ -63,6 +76,14 @@ public sealed class ModuleDialogService : IModuleDialogs, IDisposable
         CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(dialogId);
+        if (HostDialogs.TryGetValue(dialogId, out var own))
+        {
+            // A click beside it would throw away what the person typed: unless asked otherwise, only its buttons and Escape close it.
+            var resolved = DialogOptions.Resolve(options, own.Info) with { CloseOnOverlayClick = options?.CloseOnOverlayClick ?? false };
+            return await RunAsync(new OpenDialog(dialogId, DialogIds.ModuleOf(dialogId)!, own.Component,
+                DialogResult.ToJson(parameters), resolved), cancellationToken);
+        }
+
         var moduleId = DialogIds.ModuleOf(dialogId)
             ?? throw new ModuleDialogException($"'{dialogId}' is not a dialog id: use \"{{module id}}/{{name}}\".");
 
@@ -90,6 +111,19 @@ public sealed class ModuleDialogService : IModuleDialogs, IDisposable
         var dialog = new OpenDialog(dialogId, moduleId, type, DialogResult.ToJson(parameters), DialogOptions.Resolve(options, info));
 
         await _active.HoldAsync(moduleId); // the dialog's module styles, even on another module's page
+        try
+        {
+            return await RunAsync(dialog, cancellationToken);
+        }
+        finally
+        {
+            await _active.ReleaseAsync(moduleId);
+        }
+    }
+
+    /// <summary>Shows a dialog until it closes.</summary>
+    private async Task<DialogResult> RunAsync(OpenDialog dialog, CancellationToken cancellationToken)
+    {
         _open.Add(dialog);
         Changed?.Invoke();
 
@@ -102,7 +136,6 @@ public sealed class ModuleDialogService : IModuleDialogs, IDisposable
         {
             _open.Remove(dialog);
             Changed?.Invoke();
-            await _active.ReleaseAsync(moduleId);
         }
     }
 

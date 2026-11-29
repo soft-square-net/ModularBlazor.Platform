@@ -97,7 +97,9 @@ public static class ConnectEndpoints
         if (await issuer.CheckAsync(user, tenantId, amr, ct) is { } refusal)
             return Forbid(refusal.Error, refusal.Description);
 
-        var identity = await issuer.CreateIdentityAsync(user, tenantId, amr, request.GetScopes(), ct);
+        if (request.GetScopes().Contains(IdentityClaims.ElsaViewScope) && request.GetScopes().Contains(IdentityClaims.ApiScope))
+            return Forbid(Errors.InvalidScope, $"'{IdentityClaims.ElsaViewScope}' and '{IdentityClaims.ApiScope}' are never in one token.");
+        var identity = await issuer.CreateIdentityAsync(user, tenantId, amr, request.GetScopes(), ct, IsViewer(context, request));
         var application = await applications.FindByClientIdAsync(request.ClientId!, ct)
             ?? throw new InvalidOperationException("The client application cannot be found.");
         var authorizationId = await tenantAuthorizations.CreateAsync(identity, (await applications.GetIdAsync(application, ct))!, user.Id, tenantId, ct, loginAt);
@@ -124,6 +126,9 @@ public static class ConnectEndpoints
             var scopes = request.GetScopes();
             // The service admin scope gets a token for this service only: never mixed with the WebApi's scopes, so one
             // token is never good for both.
+            // The run viewer is a person's: no service gets its scope.
+            if (scopes.Contains(IdentityClaims.ElsaViewScope))
+                return Forbid(Errors.InvalidScope, $"'{IdentityClaims.ElsaViewScope}' is for signed-in users only.");
             var admin = scopes.Contains(IdentityClaims.AdminScope);
             if (admin && scopes.Length > 1)
                 return Forbid(Errors.InvalidScope, $"Ask for '{IdentityClaims.AdminScope}' alone.");
@@ -149,13 +154,18 @@ public static class ConnectEndpoints
             if (await issuer.CheckAsync(user, tenantId, amr, ct) is { } refusal)
                 return Forbid(Errors.InvalidGrant, refusal.Description);
 
-            var identity = await issuer.CreateIdentityAsync(user, tenantId, amr, principal.GetScopes(), ct);
+            var identity = await issuer.CreateIdentityAsync(user, tenantId, amr, principal.GetScopes(), ct, IsViewer(context, request));
             identity.SetAuthorizationId(principal.GetAuthorizationId());
             return Results.SignIn(new ClaimsPrincipal(identity), authenticationScheme: OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
         }
 
         return Forbid(Errors.UnsupportedGrantType, "The grant type is not supported.");
     }
+
+    private static bool IsViewer(HttpContext context, OpenIddictRequest request) =>
+        string.Equals(request.ClientId,
+            context.RequestServices.GetRequiredService<Microsoft.Extensions.Options.IOptions<IdentityServerOptions>>().Value.ElsaViewerClient.ClientId,
+            StringComparison.Ordinal);
 
     private static async Task<IResult> UserInfoAsync(HttpContext context, UserManager<ApplicationUser> users)
     {

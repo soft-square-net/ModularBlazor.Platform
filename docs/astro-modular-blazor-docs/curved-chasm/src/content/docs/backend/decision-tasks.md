@@ -1,73 +1,141 @@
 ---
 title: Decision tasks (Ask user)
-description: For module authors. How a workflow asks a person to decide, through a task in My work and a MudTail dialog, how the answer is checked, and what the answer may not do.
+description: For module authors. How a workflow asks a person to decide, through a task in My work and a MudTail dialog, who may answer, what the answer may not do, and how a run is shown to people who may see its record.
 sidebar:
   order: 22
 ---
 
-:::caution[Planned: step 2]
-This page describes **step 2** of the approved [Elsa Integrations](/backend/elsa-integrations/) design. Step 2 waits for
-the user's approval of its phase plan, and none of it is built yet.
-
-**Today:** a person decides by calling the owning module's endpoint, such as Approve on the post page, and the workflow
-picks up the change through an event.
+:::note[Step 2: not released yet]
+This page describes **step 2** of the [Elsa Integrations](/backend/elsa-integrations/) design. The platform's part needs
+the platform release after `1.0.0-preview.10`, and **Ask user** needs a Module.Elsa built on it.
 :::
 
 A decision task is how a workflow asks a person to choose: approve or return, pick a section, choose a workflow. The
-activity is generic: it has no newsroom words and does not depend on any module, so HR, finance and the other modules
-can use it as it is.
+contract is generic: it has no newsroom words and depends on no module, so HR, finance and the other modules can use it
+as it is.
 
 ## The activity
 
-**Ask user** takes:
+**Ask user** is in the *Platform / Human tasks* group of Elsa's activities. It takes:
 
 | Input | What it is |
 | --- | --- |
-| Title and message | In English and Arabic |
-| Choices | Each has a stable key (`approve`, `return`) and a label in English and Arabic |
-| Fields (optional) | A subset of JSON Schema in DynamicFields' dialect: a note, a date, a pick from a list |
-| Assignee | A user, or a role on a running shift of a unit |
-| Due time | Optional. The task's deadline (see [deadlines](/backend/elsa-integrations/#deadlines)) |
+| User id | The one person to ask. Or leave it empty and give the two inputs below |
+| Unit id and Role permission | A role on a running shift of an organization unit: a permission that the role grants on its shifts, such as `content.review` |
+| Title (English), Title (Arabic) | The English title is required |
+| Message (English), Message (Arabic) | Optional |
+| Choices | 1 to 8 keys such as `approve` and `send-back`. Each key is an outcome of the activity |
+| Choice labels | Optional JSON: `{"reject":{"en":"Reject","ar":"رفض","destructive":true}}` |
+| Fields (JSON Schema) | Optional: the [supported subset](#fields) |
+| Due after | Optional, such as `04:00:00`. The person sees it. **It does not end the wait**: put a timer beside the activity for that |
 
-The activity waits on a bookmark, and the run continues down the branch of the chosen key, with the fields as its output.
-The run's history records who answered, when, and what.
+The activity waits on a bookmark, and the run goes on through the outcome named after the chosen key. Its outputs are
+**Choice**, **Answers** (the fields), **Answered by** and **Answered at**. The run's history records who answered, when,
+and what.
+
+**Publishing refuses** a workflow whose Ask user could not ask: no assignee or two kinds of assignee, no English title,
+bad choices, a bad due time or an unsupported field. Choices, labels, fields and the due time must be **written in the
+activity**, not computed, because a computed value cannot be checked when the workflow is published. The assignee,
+titles and messages may be computed.
 
 ## What the person sees
 
-1. The task appears in [My work](/backend/my-work/), as a work item with its due time, and a notification arrives
-   through the [live hub](/backend/live-updates/).
-2. Opening the task shows a **MudTail dialog**, in English or Arabic (right to left). It can be used with the keyboard
-   and fits a phone screen.
+1. The task appears in [My work](/backend/my-work/), with its due time, and a notification arrives through the
+   [live hub](/backend/live-updates/) on whatever page they are on.
+2. Opening the task shows a **MudTail dialog**, in English or Arabic (right to left). It works with the keyboard and
+   fits a phone screen. Clicking outside it does not close it.
 3. The dialog shows the message, the fields and one button per choice. The server validates the answer again.
 
-The dialog draws the field subset itself and does not need DynamicFields. A field type the dialog cannot draw is refused
-when the **workflow is published**, so a person never meets a broken dialog.
+The dialog draws the fields itself and does not need DynamicFields.
+
+### Fields
+
+An object schema of simple fields, in DynamicFields' dialect: text (also multi-line), `date`, `date-time`, `uri`,
+`integer`, `number`, `boolean`, and a choice from a list of texts. `required`, lengths, `minimum`, `maximum` and
+`pattern` are checked. Titles and descriptions may have translations (`x-titles`, `x-descriptions`, `x-enumTitles`).
+At most 20 fields, 50 options in a list and 4000 characters in a text. Lists, nested objects and references are not
+supported.
 
 ## Who may answer
 
-- **The check is per task.** The caller must be the assignee, or hold the assigned role on a running shift of that unit
-  **now**.
-- **The first answer wins.** A second answer is refused.
-- **Cancelling the run removes its tasks.**
-- **`workflow.run` is not used to answer.** The general resume, bookmark and event APIs keep needing the tenant-wide
-  `workflow.run`, which no newsroom role holds.
+- **The check is per task, on every call.** The caller must be the assigned user, or hold the assigned role on a running
+  shift of that unit **now**: a grant that a shift wrote (source `shift:{id}`), in the scope `unit:{unitId}`, for the
+  role's permission, active now. A standing grant of the same permission is not a shift and does not count.
+- **The first answer wins.** A later one gets 409.
+- **Others get 404**, as if there were no task. So does another tenant.
+- **Cancelling the run withdraws its tasks.**
+- **No workflow permission lets anyone answer,** and none is needed to answer. Elsa's general resume, bookmark and event
+  APIs still need the tenant-wide `workflow.run`. Resuming an Ask user bookmark through them does **not** answer the
+  task: the workflow reads the answer from the stored task only.
+- Whoever answered may still read the task and their answer after their shift ends.
 
 ## What an answer may not do
 
 **An answer grants nothing.** When the workflow carries out the decision, for example publishing after a person chose
 "publish", the owning module checks that **person's** permission, as if they had called it themselves. So a workflow that
 sends a task to the wrong person cannot publish through them: the module refuses the command. See
-[Workflows add no rights](/backend/elsa-integrations/#workflows-add-no-rights).
+[Workflows add no rights](/backend/elsa-integrations/#workflows-add-no-rights). Step 2 stores who answered and gives it
+to the workflow; Content's commands that check that person are step 3.
 
-## Writing a module that uses it
+The question and the answer are also in the run's own state and history, which holders of a workflow permission can
+read. Do not put into a question or a field what they must not see.
 
-- **Your module owns its tasks,** and the platform's contract stays generic.
-- **Every command your module accepts from a workflow checks:**
-  - the run ID stored on the record;
-  - the scope;
-  - your data rules;
-  - the deciding person's rights.
-- **Give your records the "may see" answer,** so that the per-run viewer can be allowed.
+## The contract
+
+A module that asks people things owns its tasks and serves two routes under its API prefix:
+
+| Route | Answers |
+| --- | --- |
+| `GET decisions/{id}` | `DecisionTaskView`, to a caller who may answer now or who answered. Else 404 |
+| `POST decisions/{id}/answer` | Body `DecisionAnswerRequest`. 200 with the answered task; 400 `invalid-answer` with the fields at fault; 409 `closed` with the task's state; else 404 |
+
+It publishes each task as a [work item](/backend/work-items/) of type `decision`, declares that type in its manifest
+with `PagePattern = DecisionTasks.PagePattern("{prefix}")`, and gives a role assignee with
+`DecisionAssignee.ShiftRole(unitId, permission)` plus the item's unit. The client opens
+`my-work/decisions/{prefix}/{id}` in the platform's dialog. Check each call with `DecisionAccess.MayAnswerAsync`, and
+check the fields with `DecisionSchema`, both in `WebApi.Contracts`. In Module.Elsa, the `elsa` module does all of this
+for Ask user.
+
+## Showing a run to people who may see its record
+
+People who may see a record may see **what happened** in its run, without any workflow permission. The module that runs
+processes knows neither who may see a record nor which run is the record's, so it asks the record's module.
+
+**The record's module** serves, as the caller:
+
+```http
+GET /api/{prefix}/run-records/{type}/{id}/runs/{runId}
+```
+
+It answers **204** only when the caller may see the record exactly as the module's own pages decide it **and** the
+record's stored run is `runId`. Anything else is **404**, whichever of the two failed. A module without the route shows
+no runs. `{prefix}` must be the module's id.
+
+The module that runs processes calls it with `IRunRecordAccess`. By default it goes to the address in
+`Lookups:RemoteBaseUrl`; `Runs:RecordCheckBaseUrl` sets another. The Aspire app host sets it for the module pools.
+
+For Elsa runs, the route is:
+
+```http
+GET /api/elsa/runs/{runId}/timeline?record=content:post:42
+```
+
+It returns the run's status and start and end times, and for each step its **name, kind, status, start and end**.
+Nothing else: no definition, no workflow state or variables, no step inputs or outputs, no error texts, no names of
+people and no choices. Only modules listed in `Elsa:Timeline:RecordModules` (default `content`) are asked.
+
+:::note
+Content does not serve its `run-records` route yet. That is step 3, so no post shows a timeline before it.
+:::
+
+Elsa's own viewer, with the diagram and everything in it, stays for holders of a workflow permission, which today must
+be held for the whole tenant.
+
+## Writing a module that uses decision tasks
+
+- **Every command your module accepts from a workflow checks:** the run id stored on the record, the scope, your data
+  rules and the deciding person's rights.
+- **Serve the `run-records` route** if people who may see your records should see their runs.
 
 The newsroom's decisions (approve, review, publish) are listed in
 [Content-type workflows](/modules/newsroom/content-type-workflows/).

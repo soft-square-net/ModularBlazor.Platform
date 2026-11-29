@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using soft.square.net.WebApi.Contracts.Runs;
 using soft.square.net.WebApi.Contracts.Security;
 using soft.square.net.WebApi.Contracts.Units;
 using soft.square.net.WebApi.Contracts.WorkItems;
@@ -36,8 +37,9 @@ public static class SecurityHostExtensions
                 if (configuration["Auth:Authority"] is { Length: > 0 } authority)
                 {
                     options.Authority = authority;
-                    options.Audience = configuration["Auth:Audience"] ?? "modular-webapi";
                     options.RequireHttpsMetadata = !builder.Environment.IsDevelopment();
+                    // The host's own audience, and the ones accepted on some addresses only (the Elsa run viewer's).
+                    RestrictedAudiences.Apply(options, configuration["Auth:Audience"] ?? "modular-webapi");
                 }
             });
 
@@ -60,6 +62,10 @@ public static class SecurityHostExtensions
         services.AddHttpClient(IdentityServiceUserNames.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(10))
             .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false });
         services.AddScoped<IUserNames, IdentityServiceUserNames>();
+        // Whether the caller may see a process's run, asked of the module that owns the run's record, with their token.
+        services.AddHttpClient(RunRecordAccess.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(10))
+            .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false, UseCookies = false });
+        services.AddScoped<IRunRecordAccess, RunRecordAccess>();
         // Who belongs to an organization unit, from the loaded module that says (IUnitMembershipSource: Organization).
         services.AddSingleton<UnitMembershipSources>();
         services.AddSingleton<IModuleLifecycleObserver>(sp => sp.GetRequiredService<UnitMembershipSources>());
