@@ -132,7 +132,7 @@ body.mud-dock-resizing-col, body.mud-dock-resizing-col * { cursor: row-resize !i
   .mud-dock-group__body { order: 1; }
   .mud-dock-group__header { order: 2; border-block-end: 0; border-block-start: 1px solid var(--dock-line); }
   .mud-dock-group__header .mud-dock-actions { display: none; }
-  .mud-dock-tab.is-active { box-shadow: inset 0 -2px 0 var(--dock-accent); }
+  .mud-dock-tab.is-active { border-radius: 0 0 var(--dock-radius) var(--dock-radius); }
 }
 
 .mud-dock-tabs { display: flex; min-inline-size: 0; overflow: hidden; }
@@ -151,8 +151,19 @@ body.mud-dock-resizing-col, body.mud-dock-resizing-col * { cursor: row-resize !i
 
   &:hover { background: var(--dock-hover); color: var(--dock-text); }
   &:focus-visible { outline: 2px solid var(--dock-accent); outline-offset: -2px; }
-  &.is-active { background: var(--dock-surface); color: var(--dock-text); box-shadow: inset 0 2px 0 var(--dock-accent); }
+  // The selected tab is framed in the accent with rounded top corners.
+  &.is-active {
+    background: var(--dock-surface);
+    color: var(--dock-text);
+    border-radius: var(--dock-radius) var(--dock-radius) 0 0;
+    box-shadow: inset 0 0 0 2px var(--dock-accent);
+  }
   &.is-dragging { opacity: 0.4; }
+}
+
+// While its block is the active one, the other tabs underline in the accent.
+.mud-dock-group.is-focused .mud-dock-tab:not(.is-active) {
+  box-shadow: inset 0 -2px 0 var(--dock-accent);
 }
 
 .mud-dock-tab__icon {
