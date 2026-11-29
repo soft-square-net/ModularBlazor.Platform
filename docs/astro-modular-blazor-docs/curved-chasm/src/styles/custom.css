@@ -61,6 +61,52 @@
 	outline-offset: -2px;
 }
 
+/* Full screen: the browser's (:fullscreen) or, without it, a fixed overlay over the window (.is-maximized). */
+.mermaid-viewer:fullscreen,
+.mermaid-viewer.is-maximized {
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	height: 100%;
+	margin: 0 !important;
+	border: 0;
+	border-radius: 0;
+	box-shadow: none;
+}
+
+.mermaid-viewer.is-maximized {
+	position: fixed;
+	inset: 0;
+	z-index: 1000;
+	max-width: none;
+	max-height: none;
+	height: 100dvh;
+	padding: 0;
+	overflow: hidden;
+	color: inherit;
+	background: var(--sl-color-gray-6);
+}
+
+.mermaid-viewer::backdrop { background: var(--sl-color-gray-6); }
+.mermaid-viewer.is-maximized::backdrop { background: transparent; }
+:root.mermaid-maximized { overflow: hidden; }
+
+.mermaid-viewer:fullscreen > .mermaid-diagram,
+.mermaid-viewer.is-maximized > .mermaid-diagram {
+	flex: 1;
+	min-height: 0;
+	margin: 0;
+	overflow: hidden;
+}
+
+.mermaid-viewer:fullscreen > .mermaid-code-toggle,
+.mermaid-viewer.is-maximized > .mermaid-code-toggle {
+	flex: none;
+	max-height: 40%;
+	margin: 0;
+	overflow: auto;
+}
+
 .mermaid-diagram.is-zoomed { cursor: grab; }
 .mermaid-diagram.is-panning { cursor: grabbing; user-select: none; }
 
