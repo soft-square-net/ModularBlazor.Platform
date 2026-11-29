@@ -27,7 +27,7 @@ Dead letters of the in-process bus (no broker): in memory, the most recent 1000 
 - [`LocalIntegrationBus`](/classes/platform/webapi/messaging/localintegrationbus/)
 - [`ModuleRuntimeOptions`](/classes/platform/webapi/modularity/moduleruntimeoptions/)
 - [`SubscriberModule`](/classes/platform/webapi/messaging/subscribermodule/)
-- External: `(T1, T2)`, `Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions`, `Microsoft.Extensions.Options.IOptions<TOptions>`, `System.Collections.Concurrent.ConcurrentDictionary<TKey, TValue>`, `System.Collections.Generic.KeyValuePair<TKey, TValue>`, `System.Collections.Generic.List<T>`, `System.IServiceProvider`, `System.Linq.Enumerable`, `System.StringComparer`, `System.StringComparison`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`, `System.Threading.Tasks.Task`
+- External: `Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions`, `Microsoft.Extensions.Options.IOptions<TOptions>`, `System.Collections.Concurrent.ConcurrentDictionary<TKey, TValue>`, `System.Collections.Generic.KeyValuePair<TKey, TValue>`, `System.Collections.Generic.List<T>`, `System.IServiceProvider`, `System.Linq.Enumerable`, `System.StringComparer`, `System.StringComparison`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`, `System.Threading.Tasks.Task`
 
 ## Used by
 
@@ -151,7 +151,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
-**Uses:** [`DeadLetter`](/classes/platform/webapi/messaging/deadletter/), [`LocalDeadLetters._letters`](/classes/platform/webapi/messaging/localdeadletters/#m-letters), `(T1, T2)`, `System.Collections.Concurrent.ConcurrentDictionary<TKey, TValue>`, `System.Collections.Generic.List<T>`, `System.Linq.Enumerable`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`, `System.Threading.Tasks.Task`  
+**Uses:** [`DeadLetter`](/classes/platform/webapi/messaging/deadletter/), [`LocalDeadLetters._letters`](/classes/platform/webapi/messaging/localdeadletters/#m-letters), `System.Collections.Concurrent.ConcurrentDictionary<TKey, TValue>`, `System.Collections.Generic.List<T>`, `System.Linq.Enumerable`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`, `System.Threading.Tasks.Task`  
 **Used by:** _no references in the documented code_
 
 **Source:** [DeadLetters.cs, lines 111–115](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi/Messaging/DeadLetters.cs#L111-L115) · [class source](#source-code)

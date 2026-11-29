@@ -10,7 +10,7 @@ description: "sealed record MyWorkTests.Listed in soft.square.net.WebApi.Integra
 `record MyWorkTests.Listed`
 
 **Implements:** `System.IEquatable<T>`  
-**Source:** [tests/WebApi.IntegrationTests/MyWorkTests.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/tests/WebApi.IntegrationTests/MyWorkTests.cs#L421-L426)
+**Source:** [tests/WebApi.IntegrationTests/MyWorkTests.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/tests/WebApi.IntegrationTests/MyWorkTests.cs#L474-L479)
 
 :::caution[Not documented yet]
 This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it serves) and `<note>` (important notes) to the source and regenerate.
@@ -30,7 +30,7 @@ This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it 
 ## Source code
 
 <details>
-<summary>Show the source code — <code>MyWorkTests.cs</code>, lines 421–426 · <a href="https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/tests/WebApi.IntegrationTests/MyWorkTests.cs#L421-L426">GitHub</a></summary>
+<summary>Show the source code — <code>MyWorkTests.cs</code>, lines 474–479 · <a href="https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/tests/WebApi.IntegrationTests/MyWorkTests.cs#L474-L479">GitHub</a></summary>
 
 ````csharp
 private sealed record Listed(WorkItemRef Item, string Title, string State, bool Closed, WorkItemAssignee Assignee, DateTimeOffset? DueAt,
@@ -73,7 +73,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`WorkItemAssignee`](/classes/platform/webapi-contracts/workitems/workitemassignee/), [`WorkItemRef`](/classes/platform/webapi-contracts/workitems/workitemref/), `System.DateTimeOffset`  
 **Used by:** _no references in the documented code_
 
-**Source:** [MyWorkTests.cs, lines 421–422](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/tests/WebApi.IntegrationTests/MyWorkTests.cs#L421-L422) · [class source](#source-code)
+**Source:** [MyWorkTests.cs, lines 474–475](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/tests/WebApi.IntegrationTests/MyWorkTests.cs#L474-L475) · [class source](#source-code)
 
 ## Properties
 
@@ -86,9 +86,9 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`WorkItemAssignee`](/classes/platform/webapi-contracts/workitems/workitemassignee/)  
-**Used by:** [`MyWorkTests.An_assigned_item_is_listed_with_the_page_and_closed_states_its_module_declares()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-an-assigned-item-is-listed-with-the-page-and-closed-states-its-module-declares), [`MyWorkTests.Shift_items_are_the_callers_only_while_their_own_grant_of_the_shift_is_active()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-shift-items-are-the-callers-only-while-their-own-grant-of-the-shift-is-active), [`MyWorkTests.Unit_items_are_listed_for_the_units_current_members_only_and_a_removed_member_loses_them()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-unit-items-are-listed-for-the-units-current-members-only-and-a-removed-member-loses-them)
+**Used by:** [`MyWorkTests.An_assigned_item_is_listed_with_the_page_and_closed_states_its_module_declares()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-an-assigned-item-is-listed-with-the-page-and-closed-states-its-module-declares), [`MyWorkTests.A_decision_for_a_shift_role_is_its_holders_while_their_shift_in_the_unit_runs()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-a-decision-for-a-shift-role-is-its-holders-while-their-shift-in-the-unit-runs), [`MyWorkTests.Shift_items_are_the_callers_only_while_their_own_grant_of_the_shift_is_active()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-shift-items-are-the-callers-only-while-their-own-grant-of-the-shift-is-active), [`MyWorkTests.Unit_items_are_listed_for_the_units_current_members_only_and_a_removed_member_loses_them()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-unit-items-are-listed-for-the-units-current-members-only-and-a-removed-member-loses-them)
 
-**Source:** [MyWorkTests.cs, line 421](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/tests/WebApi.IntegrationTests/MyWorkTests.cs#L421) · [class source](#source-code)
+**Source:** [MyWorkTests.cs, line 474](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/tests/WebApi.IntegrationTests/MyWorkTests.cs#L474) · [class source](#source-code)
 
 <a id="m-changedat"></a>
 
@@ -101,7 +101,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `System.DateTimeOffset`  
 **Used by:** _no references in the documented code_
 
-**Source:** [MyWorkTests.cs, line 422](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/tests/WebApi.IntegrationTests/MyWorkTests.cs#L422) · [class source](#source-code)
+**Source:** [MyWorkTests.cs, line 475](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/tests/WebApi.IntegrationTests/MyWorkTests.cs#L475) · [class source](#source-code)
 
 <a id="m-closed"></a>
 
@@ -114,7 +114,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`MyWorkTests.An_assigned_item_is_listed_with_the_page_and_closed_states_its_module_declares()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-an-assigned-item-is-listed-with-the-page-and-closed-states-its-module-declares), [`MyWorkTests.A_type_no_module_declares_is_listed_open_and_without_a_page()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-a-type-no-module-declares-is-listed-open-and-without-a-page)
 
-**Source:** [MyWorkTests.cs, line 421](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/tests/WebApi.IntegrationTests/MyWorkTests.cs#L421) · [class source](#source-code)
+**Source:** [MyWorkTests.cs, line 474](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/tests/WebApi.IntegrationTests/MyWorkTests.cs#L474) · [class source](#source-code)
 
 <a id="m-dueat"></a>
 
@@ -127,7 +127,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `System.DateTimeOffset`  
 **Used by:** [`MyWorkTests.An_assigned_item_is_listed_with_the_page_and_closed_states_its_module_declares()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-an-assigned-item-is-listed-with-the-page-and-closed-states-its-module-declares)
 
-**Source:** [MyWorkTests.cs, line 421](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/tests/WebApi.IntegrationTests/MyWorkTests.cs#L421) · [class source](#source-code)
+**Source:** [MyWorkTests.cs, line 474](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/tests/WebApi.IntegrationTests/MyWorkTests.cs#L474) · [class source](#source-code)
 
 <a id="m-item"></a>
 
@@ -140,7 +140,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`WorkItemRef`](/classes/platform/webapi-contracts/workitems/workitemref/)  
 **Used by:** [`MyWorkTests.An_assigned_item_is_listed_with_the_page_and_closed_states_its_module_declares()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-an-assigned-item-is-listed-with-the-page-and-closed-states-its-module-declares)
 
-**Source:** [MyWorkTests.cs, line 421](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/tests/WebApi.IntegrationTests/MyWorkTests.cs#L421) · [class source](#source-code)
+**Source:** [MyWorkTests.cs, line 474](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/tests/WebApi.IntegrationTests/MyWorkTests.cs#L474) · [class source](#source-code)
 
 <a id="m-page"></a>
 
@@ -153,7 +153,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`MyWorkTests.An_assigned_item_is_listed_with_the_page_and_closed_states_its_module_declares()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-an-assigned-item-is-listed-with-the-page-and-closed-states-its-module-declares), [`MyWorkTests.A_type_no_module_declares_is_listed_open_and_without_a_page()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-a-type-no-module-declares-is-listed-open-and-without-a-page)
 
-**Source:** [MyWorkTests.cs, line 422](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/tests/WebApi.IntegrationTests/MyWorkTests.cs#L422) · [class source](#source-code)
+**Source:** [MyWorkTests.cs, line 475](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/tests/WebApi.IntegrationTests/MyWorkTests.cs#L475) · [class source](#source-code)
 
 <a id="m-state"></a>
 
@@ -166,7 +166,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`MyWorkTests.An_assigned_item_is_listed_with_the_page_and_closed_states_its_module_declares()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-an-assigned-item-is-listed-with-the-page-and-closed-states-its-module-declares), [`MyWorkTests.A_sequence_orders_events_whatever_the_publishers_clocks_say()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-a-sequence-orders-events-whatever-the-publishers-clocks-say), [`MyWorkTests.Late_duplicate_and_out_of_order_events_do_not_bring_back_an_old_state()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-late-duplicate-and-out-of-order-events-do-not-bring-back-an-old-state)
 
-**Source:** [MyWorkTests.cs, line 421](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/tests/WebApi.IntegrationTests/MyWorkTests.cs#L421) · [class source](#source-code)
+**Source:** [MyWorkTests.cs, line 474](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/tests/WebApi.IntegrationTests/MyWorkTests.cs#L474) · [class source](#source-code)
 
 <a id="m-statetitles"></a>
 
@@ -179,7 +179,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `System.Collections.Generic.Dictionary<TKey, TValue>`  
 **Used by:** [`MyWorkTests.Unit_items_are_listed_for_the_units_current_members_only_and_a_removed_member_loses_them()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-unit-items-are-listed-for-the-units-current-members-only-and-a-removed-member-loses-them)
 
-**Source:** [MyWorkTests.cs, line 425](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/tests/WebApi.IntegrationTests/MyWorkTests.cs#L425) · [class source](#source-code)
+**Source:** [MyWorkTests.cs, line 478](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/tests/WebApi.IntegrationTests/MyWorkTests.cs#L478) · [class source](#source-code)
 
 <a id="m-title"></a>
 
@@ -192,7 +192,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`MyWorkTests.An_assigned_item_is_listed_with_the_page_and_closed_states_its_module_declares()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-an-assigned-item-is-listed-with-the-page-and-closed-states-its-module-declares)
 
-**Source:** [MyWorkTests.cs, line 421](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/tests/WebApi.IntegrationTests/MyWorkTests.cs#L421) · [class source](#source-code)
+**Source:** [MyWorkTests.cs, line 474](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/tests/WebApi.IntegrationTests/MyWorkTests.cs#L474) · [class source](#source-code)
 
 <a id="m-typetitles"></a>
 
@@ -205,7 +205,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `System.Collections.Generic.Dictionary<TKey, TValue>`  
 **Used by:** [`MyWorkTests.Unit_items_are_listed_for_the_units_current_members_only_and_a_removed_member_loses_them()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-unit-items-are-listed-for-the-units-current-members-only-and-a-removed-member-loses-them)
 
-**Source:** [MyWorkTests.cs, line 424](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/tests/WebApi.IntegrationTests/MyWorkTests.cs#L424) · [class source](#source-code)
+**Source:** [MyWorkTests.cs, line 477](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/tests/WebApi.IntegrationTests/MyWorkTests.cs#L477) · [class source](#source-code)
 
 <a id="m-unitid"></a>
 
@@ -218,5 +218,5 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [MyWorkTests.cs, line 422](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/tests/WebApi.IntegrationTests/MyWorkTests.cs#L422) · [class source](#source-code)
+**Source:** [MyWorkTests.cs, line 475](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/tests/WebApi.IntegrationTests/MyWorkTests.cs#L475) · [class source](#source-code)
 

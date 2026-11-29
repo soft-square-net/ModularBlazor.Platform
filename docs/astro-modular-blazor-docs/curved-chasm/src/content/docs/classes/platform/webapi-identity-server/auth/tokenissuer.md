@@ -9,7 +9,7 @@ description: "Builds the principal behind every user token (authorization code a
 
 `class TokenIssuer`
 
-**Source:** [src/WebApi/Identity/WebApi.Identity.Server/Auth/TokenIssuer.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Auth/TokenIssuer.cs#L41-L143)
+**Source:** [src/WebApi/Identity/WebApi.Identity.Server/Auth/TokenIssuer.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Auth/TokenIssuer.cs#L49-L156)
 
 ## Purpose
 
@@ -30,11 +30,12 @@ Builds the principal behind every user token (authorization code and refresh) an
 ## Used by
 
 - [`ConnectEndpoints`](/classes/platform/webapi-identity-server/auth/connectendpoints/)
+- [`StudioClientsTests`](/classes/platform/webapi-tests/security/studioclientstests/)
 
 ## Source code
 
 <details>
-<summary>Show the source code — <code>TokenIssuer.cs</code>, lines 41–143 · <a href="https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Auth/TokenIssuer.cs#L41-L143">GitHub</a></summary>
+<summary>Show the source code — <code>TokenIssuer.cs</code>, lines 49–156 · <a href="https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Auth/TokenIssuer.cs#L49-L156">GitHub</a></summary>
 
 ````csharp
 public sealed class TokenIssuer(IdentityDb db, UserManager<ApplicationUser> users, SignInManager<ApplicationUser> signIn)
@@ -80,8 +81,9 @@ public sealed class TokenIssuer(IdentityDb db, UserManager<ApplicationUser> user
     /// The identity for an access/identity token: sub, tenant, role (platform roles only), name, email, amr.
     /// Never permissions, presses, categories or shifts.
     /// </summary>
+    /// <param name="viewer">The client is Elsa's run viewer: whatever scopes it asked for, its token is the viewer's.</param>
     public async Task<ClaimsIdentity> CreateIdentityAsync(ApplicationUser user, string? tenantId, IReadOnlyCollection<string> amr,
-        IEnumerable<string> scopes, CancellationToken ct)
+        IEnumerable<string> scopes, CancellationToken ct, bool viewer = false)
     {
         var identity = new ClaimsIdentity(
             authenticationType: TokenValidationParameters.DefaultAuthenticationType,
@@ -104,10 +106,14 @@ public sealed class TokenIssuer(IdentityDb db, UserManager<ApplicationUser> user
         identity.AddClaim(new Claim(IdentityClaims.Amr, JsonSerializer.Serialize(amr), JsonClaimValueTypes.JsonArray));
 
         identity.SetScopes(scopes);
-        identity.SetResources(IdentityClaims.Audience);
+        identity.SetResources(ResourceOf(identity.GetScopes(), viewer));
         identity.SetDestinations(GetDestinations);
         return identity;
     }
+
+    /// <summary>The one audience of a user's access token: never the WebApi's and the viewer's together.</summary>
+    public static string ResourceOf(IReadOnlyCollection<string> scopes, bool viewer) =>
+        viewer || scopes.Contains(IdentityClaims.ElsaViewScope) ? IdentityClaims.ElsaViewerAudience : IdentityClaims.Audience;
 
     public static IReadOnlyCollection<string> ReadAmr(ClaimsPrincipal principal)
     {
@@ -150,9 +156,10 @@ public sealed class TokenIssuer(IdentityDb db, UserManager<ApplicationUser> user
 | --- | --- | --- | --- |
 | [`TokenIssuer(IdentityDb, UserManager<ApplicationUser>, SignInManager<ApplicationUser>)`](#m-tokenissuer-identitydb-usermanager-applicationuser-signinmanager-applicationuser) | constructor | public | Builds the principal behind every user token (authorization code and refresh) and enforces the tenant rules: an Active membership, the tenant's security policy (RequireMfa), and… |
 | [`CheckAsync(ApplicationUser, string, IReadOnlyCollection<string>, CancellationToken)`](#m-checkasync-applicationuser-string-ireadonlycollection-string-cancellationtoken) | method | public | Checks that `user` may get a token for `tenantId` (null = platform token, only for users with a platform role) given how they signed in (`amr`). |
-| [`CreateIdentityAsync(ApplicationUser, string, IReadOnlyCollection<string>, IEnumerable<string>, CancellationToken)`](#m-createidentityasync-applicationuser-string-ireadonlycollection-string-ienumerable-string-cancellationtoken) | method | public | The identity for an access/identity token: sub, tenant, role (platform roles only), name, email, amr. |
+| [`CreateIdentityAsync(ApplicationUser, string, IReadOnlyCollection<string>, IEnumerable<string>, CancellationToken, bool)`](#m-createidentityasync-applicationuser-string-ireadonlycollection-string-ienumerable-string-cancellationtoken-bool) | method | public | The identity for an access/identity token: sub, tenant, role (platform roles only), name, email, amr. |
 | [`GetDestinations(Claim)`](#m-getdestinations-claim) | method | private static | _Not documented yet._ |
 | [`ReadAmr(ClaimsPrincipal)`](#m-readamr-claimsprincipal) | method | public static | _Not documented yet._ |
+| [`ResourceOf(IReadOnlyCollection<string>, bool)`](#m-resourceof-ireadonlycollection-string-bool) | method | public static | The one audience of a user's access token: never the WebApi's and the viewer's together. |
 
 ## Constructors
 
@@ -167,7 +174,7 @@ public sealed class TokenIssuer(IdentityDb db, UserManager<ApplicationUser> user
 **Uses:** [`ApplicationUser`](/classes/platform/webapi-identity-server/data/applicationuser/), [`IdentityDb`](/classes/platform/webapi-identity-server/data/identitydb/), `Microsoft.AspNetCore.Identity.SignInManager<TUser>`, `Microsoft.AspNetCore.Identity.UserManager<TUser>`  
 **Used by:** _no references in the documented code_
 
-**Source:** [TokenIssuer.cs, line 41](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Auth/TokenIssuer.cs#L41) · [class source](#source-code)
+**Source:** [TokenIssuer.cs, line 49](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Auth/TokenIssuer.cs#L49) · [class source](#source-code)
 
 ## Methods
 
@@ -182,20 +189,24 @@ public sealed class TokenIssuer(IdentityDb db, UserManager<ApplicationUser> user
 **Uses:** [`ApplicationUser`](/classes/platform/webapi-identity-server/data/applicationuser/), [`IdentityClaims.PlatformRoles`](/classes/platform/webapi-identity-server/auth/identityclaims/#m-platformroles), [`IdentityClaims`](/classes/platform/webapi-identity-server/auth/identityclaims/), [`IdentityDb.TenantMemberships`](/classes/platform/webapi-identity-server/data/identitydb/#m-tenantmemberships), [`IdentityDb.Tenants`](/classes/platform/webapi-identity-server/data/identitydb/#m-tenants), [`IssueRefusal.IssueRefusal(string, string)`](/classes/platform/webapi-identity-server/auth/issuerefusal/#m-issuerefusal-string-string), [`IssueRefusal`](/classes/platform/webapi-identity-server/auth/issuerefusal/), [`MembershipStatus.Active`](/classes/platform/webapi-identity-server/data/membershipstatus/#m-active), [`MembershipStatus`](/classes/platform/webapi-identity-server/data/membershipstatus/), [`TenantMembership.Status`](/classes/platform/webapi-identity-server/data/tenantmembership/#m-status), [`TenantMembership.TenantId`](/classes/platform/webapi-identity-server/data/tenantmembership/#m-tenantid), [`TenantMembership.UserId`](/classes/platform/webapi-identity-server/data/tenantmembership/#m-userid), [`TenantMembership`](/classes/platform/webapi-identity-server/data/tenantmembership/), [`TenantSettings.RequireMfa`](/classes/platform/webapi-identity-server/data/tenantsettings/#m-requiremfa), [`TenantSettings.TenantId`](/classes/platform/webapi-identity-server/data/tenantsettings/#m-tenantid), [`TenantSettings`](/classes/platform/webapi-identity-server/data/tenantsettings/), `Microsoft.AspNetCore.Identity.IdentityUser<TKey>`, `Microsoft.AspNetCore.Identity.SignInManager<TUser>`, `Microsoft.AspNetCore.Identity.UserManager<TUser>`, `Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions`, `OpenIddict.Abstractions.OpenIddictConstants.Errors`, `System.Linq.Enumerable`, `System.MemoryExtensions`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
 **Used by:** [`ConnectEndpoints.AuthorizeAsync(HttpContext, UserManager<ApplicationUser>, IdentityDb, TokenIssuer, TenantAuthorizations, IOpenIddictApplicationManager, SessionEnds)`](/classes/platform/webapi-identity-server/auth/connectendpoints/#m-authorizeasync-httpcontext-usermanager-applicationuser-identitydb-tokenissuer-tenantauthorizations-iopeniddictapplicationmanager-sessionends), [`ConnectEndpoints.TokenAsync(HttpContext, UserManager<ApplicationUser>, TokenIssuer, IOpenIddictApplicationManager)`](/classes/platform/webapi-identity-server/auth/connectendpoints/#m-tokenasync-httpcontext-usermanager-applicationuser-tokenissuer-iopeniddictapplicationmanager)
 
-**Source:** [TokenIssuer.cs, lines 47–78](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Auth/TokenIssuer.cs#L47-L78) · [class source](#source-code)
+**Source:** [TokenIssuer.cs, lines 55–86](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Auth/TokenIssuer.cs#L55-L86) · [class source](#source-code)
 
-<a id="m-createidentityasync-applicationuser-string-ireadonlycollection-string-ienumerable-string-cancellationtoken"></a>
+<a id="m-createidentityasync-applicationuser-string-ireadonlycollection-string-ienumerable-string-cancellationtoken-bool"></a>
 
-### `CreateIdentityAsync(ApplicationUser, string, IReadOnlyCollection<string>, IEnumerable<string>, CancellationToken)`
+### `CreateIdentityAsync(ApplicationUser, string, IReadOnlyCollection<string>, IEnumerable<string>, CancellationToken, bool)`
 
-**method** · `public Task<ClaimsIdentity> CreateIdentityAsync(ApplicationUser user, string? tenantId, IReadOnlyCollection<string> amr, IEnumerable<string> scopes, CancellationToken ct)`
+**method** · `public Task<ClaimsIdentity> CreateIdentityAsync(ApplicationUser user, string? tenantId, IReadOnlyCollection<string> amr, IEnumerable<string> scopes, CancellationToken ct, bool viewer = false)`
 
 **Purpose.** The identity for an access/identity token: sub, tenant, role (platform roles only), name, email, amr. Never permissions, presses, categories or shifts.
 
-**Uses:** [`ApplicationUser.DisplayName`](/classes/platform/webapi-identity-server/data/applicationuser/#m-displayname), [`ApplicationUser`](/classes/platform/webapi-identity-server/data/applicationuser/), [`IdentityClaims.Amr`](/classes/platform/webapi-identity-server/auth/identityclaims/#m-amr), [`IdentityClaims.Audience`](/classes/platform/webapi-identity-server/auth/identityclaims/#m-audience), [`IdentityClaims.PlatformRoles`](/classes/platform/webapi-identity-server/auth/identityclaims/#m-platformroles), [`IdentityClaims.Tenant`](/classes/platform/webapi-identity-server/auth/identityclaims/#m-tenant), [`IdentityClaims`](/classes/platform/webapi-identity-server/auth/identityclaims/), [`IdentityDb.TenantProfiles`](/classes/platform/webapi-identity-server/data/identitydb/#m-tenantprofiles), [`TenantProfile.DisplayName`](/classes/platform/webapi-identity-server/data/tenantprofile/#m-displayname), [`TenantProfile.TenantId`](/classes/platform/webapi-identity-server/data/tenantprofile/#m-tenantid), [`TenantProfile.UserId`](/classes/platform/webapi-identity-server/data/tenantprofile/#m-userid), [`TenantProfile`](/classes/platform/webapi-identity-server/data/tenantprofile/), [`TokenIssuer.GetDestinations(Claim)`](/classes/platform/webapi-identity-server/auth/tokenissuer/#m-getdestinations-claim), `Microsoft.AspNetCore.Identity.IdentityUser<TKey>`, `Microsoft.AspNetCore.Identity.UserManager<TUser>`, `Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions`, `Microsoft.IdentityModel.JsonWebTokens.JsonClaimValueTypes`, `Microsoft.IdentityModel.Tokens.TokenValidationParameters`, `OpenIddict.Abstractions.OpenIddictConstants.Claims`, `OpenIddict.Abstractions.OpenIddictExtensions`, `System.Linq.Enumerable`, `System.MemoryExtensions`, `System.Security.Claims.ClaimsIdentity`, `System.Security.Claims.Claim`, `System.Text.Json.JsonSerializer`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
+**Parameters.**
+
+- `viewer` — The client is Elsa's run viewer: whatever scopes it asked for, its token is the viewer's.
+
+**Uses:** [`ApplicationUser.DisplayName`](/classes/platform/webapi-identity-server/data/applicationuser/#m-displayname), [`ApplicationUser`](/classes/platform/webapi-identity-server/data/applicationuser/), [`IdentityClaims.Amr`](/classes/platform/webapi-identity-server/auth/identityclaims/#m-amr), [`IdentityClaims.PlatformRoles`](/classes/platform/webapi-identity-server/auth/identityclaims/#m-platformroles), [`IdentityClaims.Tenant`](/classes/platform/webapi-identity-server/auth/identityclaims/#m-tenant), [`IdentityClaims`](/classes/platform/webapi-identity-server/auth/identityclaims/), [`IdentityDb.TenantProfiles`](/classes/platform/webapi-identity-server/data/identitydb/#m-tenantprofiles), [`TenantProfile.DisplayName`](/classes/platform/webapi-identity-server/data/tenantprofile/#m-displayname), [`TenantProfile.TenantId`](/classes/platform/webapi-identity-server/data/tenantprofile/#m-tenantid), [`TenantProfile.UserId`](/classes/platform/webapi-identity-server/data/tenantprofile/#m-userid), [`TenantProfile`](/classes/platform/webapi-identity-server/data/tenantprofile/), [`TokenIssuer.GetDestinations(Claim)`](/classes/platform/webapi-identity-server/auth/tokenissuer/#m-getdestinations-claim), [`TokenIssuer.ResourceOf(IReadOnlyCollection<string>, bool)`](/classes/platform/webapi-identity-server/auth/tokenissuer/#m-resourceof-ireadonlycollection-string-bool), `Microsoft.AspNetCore.Identity.IdentityUser<TKey>`, `Microsoft.AspNetCore.Identity.UserManager<TUser>`, `Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions`, `Microsoft.IdentityModel.JsonWebTokens.JsonClaimValueTypes`, `Microsoft.IdentityModel.Tokens.TokenValidationParameters`, `OpenIddict.Abstractions.OpenIddictConstants.Claims`, `OpenIddict.Abstractions.OpenIddictExtensions`, `System.Linq.Enumerable`, `System.MemoryExtensions`, `System.Security.Claims.ClaimsIdentity`, `System.Security.Claims.Claim`, `System.Text.Json.JsonSerializer`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
 **Used by:** [`ConnectEndpoints.AuthorizeAsync(HttpContext, UserManager<ApplicationUser>, IdentityDb, TokenIssuer, TenantAuthorizations, IOpenIddictApplicationManager, SessionEnds)`](/classes/platform/webapi-identity-server/auth/connectendpoints/#m-authorizeasync-httpcontext-usermanager-applicationuser-identitydb-tokenissuer-tenantauthorizations-iopeniddictapplicationmanager-sessionends), [`ConnectEndpoints.TokenAsync(HttpContext, UserManager<ApplicationUser>, TokenIssuer, IOpenIddictApplicationManager)`](/classes/platform/webapi-identity-server/auth/connectendpoints/#m-tokenasync-httpcontext-usermanager-applicationuser-tokenissuer-iopeniddictapplicationmanager)
 
-**Source:** [TokenIssuer.cs, lines 84–111](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Auth/TokenIssuer.cs#L84-L111) · [class source](#source-code)
+**Source:** [TokenIssuer.cs, lines 93–120](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Auth/TokenIssuer.cs#L93-L120) · [class source](#source-code)
 
 <a id="m-getdestinations-claim"></a>
 
@@ -206,9 +217,9 @@ public sealed class TokenIssuer(IdentityDb db, UserManager<ApplicationUser> user
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`IdentityClaims.Amr`](/classes/platform/webapi-identity-server/auth/identityclaims/#m-amr), [`IdentityClaims.Tenant`](/classes/platform/webapi-identity-server/auth/identityclaims/#m-tenant), [`IdentityClaims`](/classes/platform/webapi-identity-server/auth/identityclaims/), `OpenIddict.Abstractions.OpenIddictConstants.Claims`, `OpenIddict.Abstractions.OpenIddictConstants.Destinations`, `OpenIddict.Abstractions.OpenIddictConstants.Scopes`, `OpenIddict.Abstractions.OpenIddictExtensions`, `System.Security.Claims.Claim`  
-**Used by:** [`TokenIssuer.CreateIdentityAsync(ApplicationUser, string, IReadOnlyCollection<string>, IEnumerable<string>, CancellationToken)`](/classes/platform/webapi-identity-server/auth/tokenissuer/#m-createidentityasync-applicationuser-string-ireadonlycollection-string-ienumerable-string-cancellationtoken)
+**Used by:** [`TokenIssuer.CreateIdentityAsync(ApplicationUser, string, IReadOnlyCollection<string>, IEnumerable<string>, CancellationToken, bool)`](/classes/platform/webapi-identity-server/auth/tokenissuer/#m-createidentityasync-applicationuser-string-ireadonlycollection-string-ienumerable-string-cancellationtoken-bool)
 
-**Source:** [TokenIssuer.cs, lines 125–142](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Auth/TokenIssuer.cs#L125-L142) · [class source](#source-code)
+**Source:** [TokenIssuer.cs, lines 138–155](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Auth/TokenIssuer.cs#L138-L155) · [class source](#source-code)
 
 <a id="m-readamr-claimsprincipal"></a>
 
@@ -221,5 +232,18 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`IdentityClaims.Amr`](/classes/platform/webapi-identity-server/auth/identityclaims/#m-amr), [`IdentityClaims`](/classes/platform/webapi-identity-server/auth/identityclaims/), `Microsoft.IdentityModel.JsonWebTokens.JsonClaimValueTypes`, `System.Collections.Generic.List<T>`, `System.Linq.Enumerable`, `System.Security.Claims.ClaimsPrincipal`, `System.Security.Claims.Claim`, `System.Text.Json.JsonSerializer`  
 **Used by:** [`ConnectEndpoints.AuthorizeAsync(HttpContext, UserManager<ApplicationUser>, IdentityDb, TokenIssuer, TenantAuthorizations, IOpenIddictApplicationManager, SessionEnds)`](/classes/platform/webapi-identity-server/auth/connectendpoints/#m-authorizeasync-httpcontext-usermanager-applicationuser-identitydb-tokenissuer-tenantauthorizations-iopeniddictapplicationmanager-sessionends), [`ConnectEndpoints.TokenAsync(HttpContext, UserManager<ApplicationUser>, TokenIssuer, IOpenIddictApplicationManager)`](/classes/platform/webapi-identity-server/auth/connectendpoints/#m-tokenasync-httpcontext-usermanager-applicationuser-tokenissuer-iopeniddictapplicationmanager)
 
-**Source:** [TokenIssuer.cs, lines 113–123](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Auth/TokenIssuer.cs#L113-L123) · [class source](#source-code)
+**Source:** [TokenIssuer.cs, lines 126–136](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Auth/TokenIssuer.cs#L126-L136) · [class source](#source-code)
+
+<a id="m-resourceof-ireadonlycollection-string-bool"></a>
+
+### `ResourceOf(IReadOnlyCollection<string>, bool)`
+
+**method** · `public static string ResourceOf(IReadOnlyCollection<string> scopes, bool viewer)`
+
+**Purpose.** The one audience of a user's access token: never the WebApi's and the viewer's together.
+
+**Uses:** [`IdentityClaims.Audience`](/classes/platform/webapi-identity-server/auth/identityclaims/#m-audience), [`IdentityClaims.ElsaViewerAudience`](/classes/platform/webapi-identity-server/auth/identityclaims/#m-elsavieweraudience), [`IdentityClaims.ElsaViewScope`](/classes/platform/webapi-identity-server/auth/identityclaims/#m-elsaviewscope), [`IdentityClaims`](/classes/platform/webapi-identity-server/auth/identityclaims/), `System.Linq.Enumerable`  
+**Used by:** [`StudioClientsTests.A_users_token_has_one_audience(bool, string, string)`](/classes/platform/webapi-tests/security/studioclientstests/#m-a-users-token-has-one-audience-bool-string-string), [`TokenIssuer.CreateIdentityAsync(ApplicationUser, string, IReadOnlyCollection<string>, IEnumerable<string>, CancellationToken, bool)`](/classes/platform/webapi-identity-server/auth/tokenissuer/#m-createidentityasync-applicationuser-string-ireadonlycollection-string-ienumerable-string-cancellationtoken-bool)
+
+**Source:** [TokenIssuer.cs, lines 123–124](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Auth/TokenIssuer.cs#L123-L124) · [class source](#source-code)
 

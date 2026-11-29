@@ -23,8 +23,10 @@ Scoped: the event being handled, so events published by its handlers share its c
 
 ## Used by
 
+- [`ConnectorFlows`](/classes/module-organization/webapi-modules-organization-integrationtests/root/connectorflows/)
 - [`IntegrationEventsServiceCollectionExtensions`](/classes/platform/webapi-data/root/integrationeventsservicecollectionextensions/)
 - [`IntegrationInbox<TContext>`](/classes/platform/webapi-data/messaging/integrationinbox-tcontext/)
+- [`ReplicaDatabase`](/classes/module-organization/webapi-modules-organization-integrationtests/data/replicadatabase/)
 
 ## Source code
 

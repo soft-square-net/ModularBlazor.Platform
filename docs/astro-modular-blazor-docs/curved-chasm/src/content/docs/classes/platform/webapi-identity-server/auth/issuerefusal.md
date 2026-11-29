@@ -10,7 +10,7 @@ description: "Why a token for a user and tenant is refused."
 `record IssueRefusal`
 
 **Implements:** `System.IEquatable<T>`  
-**Source:** [src/WebApi/Identity/WebApi.Identity.Server/Auth/TokenIssuer.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Auth/TokenIssuer.cs#L35)
+**Source:** [src/WebApi/Identity/WebApi.Identity.Server/Auth/TokenIssuer.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Auth/TokenIssuer.cs#L43)
 
 ## Purpose
 
@@ -28,7 +28,7 @@ _No other code units._
 ## Source code
 
 <details>
-<summary>Show the source code — <code>TokenIssuer.cs</code>, line 35 · <a href="https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Auth/TokenIssuer.cs#L35">GitHub</a></summary>
+<summary>Show the source code — <code>TokenIssuer.cs</code>, line 43 · <a href="https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Auth/TokenIssuer.cs#L43">GitHub</a></summary>
 
 ````csharp
 public sealed record IssueRefusal(string Error, string Description);
@@ -57,7 +57,7 @@ public sealed record IssueRefusal(string Error, string Description);
 **Uses:** _none_  
 **Used by:** [`TokenIssuer.CheckAsync(ApplicationUser, string, IReadOnlyCollection<string>, CancellationToken)`](/classes/platform/webapi-identity-server/auth/tokenissuer/#m-checkasync-applicationuser-string-ireadonlycollection-string-cancellationtoken)
 
-**Source:** [TokenIssuer.cs, line 35](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Auth/TokenIssuer.cs#L35) · [class source](#source-code)
+**Source:** [TokenIssuer.cs, line 43](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Auth/TokenIssuer.cs#L43) · [class source](#source-code)
 
 ## Properties
 
@@ -72,7 +72,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`ConnectEndpoints.AuthorizeAsync(HttpContext, UserManager<ApplicationUser>, IdentityDb, TokenIssuer, TenantAuthorizations, IOpenIddictApplicationManager, SessionEnds)`](/classes/platform/webapi-identity-server/auth/connectendpoints/#m-authorizeasync-httpcontext-usermanager-applicationuser-identitydb-tokenissuer-tenantauthorizations-iopeniddictapplicationmanager-sessionends), [`ConnectEndpoints.TokenAsync(HttpContext, UserManager<ApplicationUser>, TokenIssuer, IOpenIddictApplicationManager)`](/classes/platform/webapi-identity-server/auth/connectendpoints/#m-tokenasync-httpcontext-usermanager-applicationuser-tokenissuer-iopeniddictapplicationmanager)
 
-**Source:** [TokenIssuer.cs, line 35](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Auth/TokenIssuer.cs#L35) · [class source](#source-code)
+**Source:** [TokenIssuer.cs, line 43](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Auth/TokenIssuer.cs#L43) · [class source](#source-code)
 
 <a id="m-error"></a>
 
@@ -85,5 +85,5 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`ConnectEndpoints.AuthorizeAsync(HttpContext, UserManager<ApplicationUser>, IdentityDb, TokenIssuer, TenantAuthorizations, IOpenIddictApplicationManager, SessionEnds)`](/classes/platform/webapi-identity-server/auth/connectendpoints/#m-authorizeasync-httpcontext-usermanager-applicationuser-identitydb-tokenissuer-tenantauthorizations-iopeniddictapplicationmanager-sessionends)
 
-**Source:** [TokenIssuer.cs, line 35](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Auth/TokenIssuer.cs#L35) · [class source](#source-code)
+**Source:** [TokenIssuer.cs, line 43](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Auth/TokenIssuer.cs#L43) · [class source](#source-code)
 

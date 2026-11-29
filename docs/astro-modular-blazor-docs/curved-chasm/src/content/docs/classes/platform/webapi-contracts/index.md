@@ -15,6 +15,25 @@ Project **WebApi.Contracts** in repository [Platform](/classes/platform/).
 | [`IRuntimeModule`](/classes/platform/webapi-contracts/root/iruntimemodule/) | interface | Entry point of a module the host loads at runtime from an uploaded .dll, .zip or .nupkg. |
 | [`ModuleManifest`](/classes/platform/webapi-contracts/root/modulemanifest/) | sealed record | _Not documented yet._ |
 
+## soft.square.net.WebApi.Contracts.Decisions
+
+| Type | Kind | Purpose |
+| --- | --- | --- |
+| [`DecisionAccess`](/classes/platform/webapi-contracts/decisions/decisionaccess/) | static class | Whether a user may answer a task **now**. |
+| [`DecisionAnswerInfo`](/classes/platform/webapi-contracts/decisions/decisionanswerinfo/) | sealed record | The answer that won: who, when and what. |
+| [`DecisionAnswerRequest`](/classes/platform/webapi-contracts/decisions/decisionanswerrequest/) | sealed record | _Not documented yet._ |
+| [`DecisionAssignee`](/classes/platform/webapi-contracts/decisions/decisionassignee/) | sealed record | Who may answer: one person (`DecisionAssignee.UserId`), or whoever holds a role on a running shift of a unit now (`DecisionAssignee.UnitId` and `DecisionAssignee.Permission`). |
+| [`DecisionChoice`](/classes/platform/webapi-contracts/decisions/decisionchoice/) | sealed record | One answer the asker offers. |
+| [`DecisionField`](/classes/platform/webapi-contracts/decisions/decisionfield/) | sealed record | One field, read from the schema. |
+| [`DecisionFieldError`](/classes/platform/webapi-contracts/decisions/decisionfielderror/) | sealed record | One thing wrong with an answer. |
+| [`DecisionFieldKind`](/classes/platform/webapi-contracts/decisions/decisionfieldkind/) | enum | What one field of a decision task takes. |
+| [`DecisionProblem`](/classes/platform/webapi-contracts/decisions/decisionproblem/) | sealed record | Why an answer was refused. |
+| [`DecisionRunRef`](/classes/platform/webapi-contracts/decisions/decisionrunref/) | sealed record | The run of a process that asks: the module that runs it and the run's id there. |
+| [`DecisionSchema`](/classes/platform/webapi-contracts/decisions/decisionschema/) | static class | The part of JSON Schema a decision task's fields may use, written as the DynamicFields dialect writes values: an object of simple properties. |
+| [`DecisionTasks`](/classes/platform/webapi-contracts/decisions/decisiontasks/) | static class | A decision task: a question one person must answer (a choice, and optionally a few fields), whatever module asks it. |
+| [`DecisionTaskState`](/classes/platform/webapi-contracts/decisions/decisiontaskstate/) | enum | _Not documented yet._ |
+| [`DecisionTaskView`](/classes/platform/webapi-contracts/decisions/decisiontaskview/) | sealed record | A task as its dialog reads it. |
+
 ## soft.square.net.WebApi.Contracts.Live
 
 | Type | Kind | Purpose |
@@ -59,6 +78,13 @@ Project **WebApi.Contracts** in repository [Platform](/classes/platform/).
 | [`IntegrationProcessResult`](/classes/platform/webapi-contracts/messaging/integrationprocessresult/) | enum | _Not documented yet._ |
 | [`IntegrationServiceCollectionExtensions`](/classes/platform/webapi-contracts/messaging/integrationservicecollectionextensions/) | static class | _Not documented yet._ |
 | [`IntegrationTypes`](/classes/platform/webapi-contracts/messaging/integrationtypes/) | static class | Event types and subscription patterns. |
+
+## soft.square.net.WebApi.Contracts.Runs
+
+| Type | Kind | Purpose |
+| --- | --- | --- |
+| [`IRunRecordAccess`](/classes/platform/webapi-contracts/runs/irunrecordaccess/) | interface | Whether the current caller may see a process's run: they may see the run's record **as the record's own module says**, and the run belongs to that record, **as the same module s… |
+| [`RunRecordRef`](/classes/platform/webapi-contracts/runs/runrecordref/) | sealed record | A record a module owns that a process runs for: `content:post:42`. |
 
 ## soft.square.net.WebApi.Contracts.Security
 

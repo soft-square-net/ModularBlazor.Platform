@@ -11,6 +11,7 @@ Project **ModularBlazor.Client.Tests** in repository [Platform](/classes/platfor
 
 | Type | Kind | Purpose |
 | --- | --- | --- |
+| [`DecisionFormTests`](/classes/platform/modularblazor-client-tests/root/decisionformtests/) | sealed class | What the decision dialog sends, and which links and messages it follows to a task. |
 | [`DiffEditorTests`](/classes/platform/modularblazor-client-tests/root/diffeditortests/) | sealed class | MudTailDiffEditor: created through MudTail's runtime, parameter changes pushed, a message without it. |
 | [`LiveBadgeTests`](/classes/platform/modularblazor-client-tests/root/livebadgetests/) | sealed class | The Default layout's connection badge follows the channel's state. |
 | [`LiveBadgeTests.FakeChannel`](/classes/platform/modularblazor-client-tests/root/livebadgetests-fakechannel/) | sealed class | _Not documented yet._ |

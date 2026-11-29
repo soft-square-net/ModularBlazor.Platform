@@ -22,6 +22,7 @@ A filter chip. Op: eq, ne, contains, startsWith, gt, gte, lt, lte, between, in, 
 
 ## Used by
 
+- [`ContentCategorySourceTests`](/classes/module-organization/module-organization-tests/root/contentcategorysourcetests/)
 - [`ILookupService`](/classes/platform/modularblazor-abstractions/lookups/ilookupservice/)
 - [`LookupAutocomplete`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/)
 - [`LookupPicker`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/)

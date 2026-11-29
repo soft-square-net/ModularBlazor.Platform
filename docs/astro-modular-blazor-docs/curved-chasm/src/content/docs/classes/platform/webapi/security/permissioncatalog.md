@@ -10,7 +10,7 @@ description: "Platform permissions plus those declared by every installed module
 `class PermissionCatalog`
 
 **Implements:** [`IPermissionCatalog`](/classes/platform/webapi-contracts/security/ipermissioncatalog/)  
-**Source:** [src/WebApi/WebApi/Security/SecurityHostExtensions.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi/Security/SecurityHostExtensions.cs#L116-L127)
+**Source:** [src/WebApi/WebApi/Security/SecurityHostExtensions.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi/Security/SecurityHostExtensions.cs#L122-L133)
 
 ## Purpose
 
@@ -33,7 +33,7 @@ Platform permissions plus those declared by every installed module (from the mod
 ## Source code
 
 <details>
-<summary>Show the source code — <code>SecurityHostExtensions.cs</code>, lines 116–127 · <a href="https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi/Security/SecurityHostExtensions.cs#L116-L127">GitHub</a></summary>
+<summary>Show the source code — <code>SecurityHostExtensions.cs</code>, lines 122–133 · <a href="https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi/Security/SecurityHostExtensions.cs#L122-L133">GitHub</a></summary>
 
 ````csharp
 internal sealed class PermissionCatalog(ModuleRuntime runtime) : IPermissionCatalog
@@ -72,7 +72,7 @@ internal sealed class PermissionCatalog(ModuleRuntime runtime) : IPermissionCata
 **Uses:** [`ModuleRuntime`](/classes/platform/webapi/modularity/moduleruntime/)  
 **Used by:** _no references in the documented code_
 
-**Source:** [SecurityHostExtensions.cs, line 116](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi/Security/SecurityHostExtensions.cs#L116) · [class source](#source-code)
+**Source:** [SecurityHostExtensions.cs, line 122](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi/Security/SecurityHostExtensions.cs#L122) · [class source](#source-code)
 
 ## Methods
 
@@ -87,5 +87,5 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ModulePermissionSet.ModulePermissionSet(string, string, IReadOnlyList<PermissionDefinition>)`](/classes/platform/webapi-contracts/security/modulepermissionset/#m-modulepermissionset-string-string-ireadonlylist-permissiondefinition), [`ModulePermissionSet`](/classes/platform/webapi-contracts/security/modulepermissionset/), [`ModuleRecord.Id`](/classes/platform/webapi/modularity/modulerecord/#m-id), [`ModuleRecord.Name`](/classes/platform/webapi/modularity/modulerecord/#m-name), [`ModuleRecord.Permissions`](/classes/platform/webapi/modularity/modulerecord/#m-permissions), [`ModuleRuntime.ListAsync(CancellationToken)`](/classes/platform/webapi/modularity/moduleruntime/#m-listasync-cancellationtoken), [`ModuleStatus.Module`](/classes/platform/webapi/modularity/modulestatus/#m-module), [`PlatformPermissions.All`](/classes/platform/webapi-contracts/security/platformpermissions/#m-all), [`PlatformPermissions`](/classes/platform/webapi-contracts/security/platformpermissions/), `System.Collections.Generic.List<T>`, `System.Linq.Enumerable`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
 **Used by:** _no references in the documented code_
 
-**Source:** [SecurityHostExtensions.cs, lines 118–126](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi/Security/SecurityHostExtensions.cs#L118-L126) · [class source](#source-code)
+**Source:** [SecurityHostExtensions.cs, lines 124–132](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi/Security/SecurityHostExtensions.cs#L124-L132) · [class source](#source-code)
 

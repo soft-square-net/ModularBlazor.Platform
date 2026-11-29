@@ -9,7 +9,7 @@ description: "sealed class SeedOptions in soft.square.net.WebApi.Identity.Server
 
 `class SeedOptions`
 
-**Source:** [src/WebApi/Identity/WebApi.Identity.Server/Data/IdentitySeeder.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Data/IdentitySeeder.cs#L37-L41)
+**Source:** [src/WebApi/Identity/WebApi.Identity.Server/Data/IdentitySeeder.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Data/IdentitySeeder.cs#L47-L51)
 
 :::caution[Not documented yet]
 This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it serves) and `<note>` (important notes) to the source and regenerate.
@@ -29,7 +29,7 @@ This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it 
 ## Source code
 
 <details>
-<summary>Show the source code — <code>IdentitySeeder.cs</code>, lines 37–41 · <a href="https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Data/IdentitySeeder.cs#L37-L41">GitHub</a></summary>
+<summary>Show the source code — <code>IdentitySeeder.cs</code>, lines 47–51 · <a href="https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Data/IdentitySeeder.cs#L47-L51">GitHub</a></summary>
 
 ````csharp
 public sealed class SeedOptions
@@ -61,7 +61,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`TenantSeed`](/classes/platform/webapi-identity-server/data/tenantseed/), `System.Collections.Generic.List<T>`  
 **Used by:** [`IdentitySeeder.SeedDataAsync(IServiceProvider, SeedOptions, ILogger, CancellationToken)`](/classes/platform/webapi-identity-server/data/identityseeder/#m-seeddataasync-iserviceprovider-seedoptions-ilogger-cancellationtoken)
 
-**Source:** [IdentitySeeder.cs, line 39](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Data/IdentitySeeder.cs#L39) · [class source](#source-code)
+**Source:** [IdentitySeeder.cs, line 49](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Data/IdentitySeeder.cs#L49) · [class source](#source-code)
 
 <a id="m-users"></a>
 
@@ -74,5 +74,5 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`UserSeed`](/classes/platform/webapi-identity-server/data/userseed/), `System.Collections.Generic.List<T>`  
 **Used by:** [`IdentitySeeder.SeedDataAsync(IServiceProvider, SeedOptions, ILogger, CancellationToken)`](/classes/platform/webapi-identity-server/data/identityseeder/#m-seeddataasync-iserviceprovider-seedoptions-ilogger-cancellationtoken)
 
-**Source:** [IdentitySeeder.cs, line 40](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Data/IdentitySeeder.cs#L40) · [class source](#source-code)
+**Source:** [IdentitySeeder.cs, line 50](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Data/IdentitySeeder.cs#L50) · [class source](#source-code)
 

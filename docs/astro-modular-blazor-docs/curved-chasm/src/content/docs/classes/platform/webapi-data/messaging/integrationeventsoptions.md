@@ -21,12 +21,15 @@ This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it 
 
 ## Used by
 
+- [`ConnectorFlows`](/classes/module-organization/webapi-modules-organization-integrationtests/root/connectorflows/)
+- [`InfrastructureServiceExtensions`](/classes/module-organization/webapi-modules-organization-infrastructure/root/infrastructureserviceextensions/)
 - [`IntegrationEvents<TContext>`](/classes/platform/webapi-data/messaging/integrationevents-tcontext/)
 - [`IntegrationEventsServiceCollectionExtensions`](/classes/platform/webapi-data/root/integrationeventsservicecollectionextensions/)
 - [`IntegrationEventsSettings<TContext>`](/classes/platform/webapi-data/messaging/integrationeventssettings-tcontext/)
 - [`OutboxInboxTests`](/classes/platform/webapi-tests/messaging/outboxinboxtests/)
 - [`OutboxSweeper<TContext>`](/classes/platform/webapi-data/messaging/outboxsweeper-tcontext/)
 - [`PublisherModule`](/classes/platform/eventsfixture-publisher/root/publishermodule/)
+- [`ReplicaDatabase`](/classes/module-organization/webapi-modules-organization-integrationtests/data/replicadatabase/)
 
 ## Source code
 
@@ -101,7 +104,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** The publishing module's id in [`IntegrationEnvelope.Source`](/classes/platform/webapi-contracts/messaging/integrationenvelope/#m-source); the context's schema when not set.
 
 **Uses:** _none_  
-**Used by:** [`IntegrationEvents<TContext>.Publish(string, object, string, string, string)`](/classes/platform/webapi-data/messaging/integrationevents-tcontext/#m-publish-string-object-string-string-string), [`OutboxInboxTests.InitializeAsync()`](/classes/platform/webapi-tests/messaging/outboxinboxtests/#m-initializeasync)
+**Used by:** [`ConnectorFlows.ConnectorServices()`](/classes/module-organization/webapi-modules-organization-integrationtests/root/connectorflows/#m-connectorservices), [`InfrastructureServiceExtensions.AddConnector(IServiceCollection, OrganizationOptions)`](/classes/module-organization/webapi-modules-organization-infrastructure/root/infrastructureserviceextensions/#m-addconnector-iservicecollection-organizationoptions), [`IntegrationEvents<TContext>.Publish(string, object, string, string, string)`](/classes/platform/webapi-data/messaging/integrationevents-tcontext/#m-publish-string-object-string-string-string), [`OutboxInboxTests.InitializeAsync()`](/classes/platform/webapi-tests/messaging/outboxinboxtests/#m-initializeasync), [`ReplicaDatabase.NewSync(ReplicaDbContext)`](/classes/module-organization/webapi-modules-organization-integrationtests/data/replicadatabase/#m-newsync-replicadbcontext)
 
 **Source:** [IntegrationEventsServices.cs, line 58](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Data/Messaging/IntegrationEventsServices.cs#L58) · [class source](#source-code)
 

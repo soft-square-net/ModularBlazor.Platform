@@ -10,7 +10,7 @@ description: "sealed class WorkItemAssignedHandler in soft.square.net.WebApi.Mod
 `class WorkItemAssignedHandler`
 
 **Implements:** [`IIntegrationEventHandler`](/classes/platform/webapi-contracts/messaging/iintegrationeventhandler/)  
-**Source:** [src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/WorkItemProjector.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/WorkItemProjector.cs#L120-L127)
+**Source:** [src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/WorkItemProjector.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/WorkItemProjector.cs#L129-L136)
 
 :::caution[Not documented yet]
 This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it serves) and `<note>` (important notes) to the source and regenerate.
@@ -31,7 +31,7 @@ This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it 
 ## Source code
 
 <details>
-<summary>Show the source code — <code>WorkItemProjector.cs</code>, lines 120–127 · <a href="https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/WorkItemProjector.cs#L120-L127">GitHub</a></summary>
+<summary>Show the source code — <code>WorkItemProjector.cs</code>, lines 129–136 · <a href="https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/WorkItemProjector.cs#L129-L136">GitHub</a></summary>
 
 ````csharp
 public sealed class WorkItemAssignedHandler(WorkItemProjector projector) : IIntegrationEventHandler
@@ -66,7 +66,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`WorkItemProjector`](/classes/platform/webapi-modules-core-mywork/root/workitemprojector/)  
 **Used by:** _no references in the documented code_
 
-**Source:** [WorkItemProjector.cs, line 120](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/WorkItemProjector.cs#L120) · [class source](#source-code)
+**Source:** [WorkItemProjector.cs, line 129](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/WorkItemProjector.cs#L129) · [class source](#source-code)
 
 ## Methods
 
@@ -81,5 +81,5 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`IntegrationEnvelope.DataAs<T>()`](/classes/platform/webapi-contracts/messaging/integrationenvelope/#m-dataas-t), [`IntegrationEnvelope`](/classes/platform/webapi-contracts/messaging/integrationenvelope/), [`WorkItemAssigned.Item`](/classes/platform/webapi-contracts/workitems/workitemassigned/#m-item), [`WorkItemAssigned.PreviousAssignee`](/classes/platform/webapi-contracts/workitems/workitemassigned/#m-previousassignee), [`WorkItemAssigned`](/classes/platform/webapi-contracts/workitems/workitemassigned/), [`WorkItemProjector.UpsertAsync(IntegrationEnvelope, WorkItemSnapshot, WorkItemAssignee, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/workitemprojector/#m-upsertasync-integrationenvelope-workitemsnapshot-workitemassignee-cancellationtoken), `System.Threading.CancellationToken`, `System.Threading.Tasks.Task`  
 **Used by:** _no references in the documented code_
 
-**Source:** [WorkItemProjector.cs, lines 122–126](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/WorkItemProjector.cs#L122-L126) · [class source](#source-code)
+**Source:** [WorkItemProjector.cs, lines 131–135](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/WorkItemProjector.cs#L131-L135) · [class source](#source-code)
 

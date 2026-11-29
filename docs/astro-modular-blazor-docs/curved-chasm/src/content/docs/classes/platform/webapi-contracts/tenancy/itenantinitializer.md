@@ -22,7 +22,9 @@ Runs once for each active tenant after the module is loaded on a replica, and ag
 
 ## Used by
 
+- [`InfrastructureServiceExtensions`](/classes/module-organization/webapi-modules-organization-infrastructure/root/infrastructureserviceextensions/)
 - [`ModuleTenantInitializer`](/classes/platform/webapi/tenancy/moduletenantinitializer/)
+- [`ReplicaInitializer`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/replicainitializer/)
 - [`TenantDbServiceCollectionExtensions`](/classes/platform/webapi-data/root/tenantdbservicecollectionextensions/)
 - [`TenantMigrationInitializer<TContext>`](/classes/platform/webapi-data/root/tenantmigrationinitializer-tcontext/)
 

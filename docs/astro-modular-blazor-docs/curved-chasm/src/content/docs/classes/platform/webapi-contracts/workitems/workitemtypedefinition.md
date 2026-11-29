@@ -27,10 +27,12 @@ What a module declares about one type of its work items ([`ModuleManifest.WorkIt
 
 ## Used by
 
+- [`DecisionTasks`](/classes/platform/webapi-contracts/decisions/decisiontasks/)
 - [`ModuleManifest`](/classes/platform/webapi-contracts/root/modulemanifest/)
 - [`ModuleRecord`](/classes/platform/webapi/modularity/modulerecord/)
 - [`ModuleRuntime`](/classes/platform/webapi/modularity/moduleruntime/)
 - [`ModuleWorkItemTypes`](/classes/platform/webapi-contracts/workitems/moduleworkitemtypes/)
+- [`MyWorkLive`](/classes/platform/webapi-modules-core-mywork/root/myworklive/)
 - [`MyWorkQuery`](/classes/platform/webapi-modules-core-mywork/root/myworkquery/)
 - [`PublisherModule`](/classes/platform/eventsfixture-publisher/root/publishermodule/)
 - [`WorkItemTypeTests`](/classes/platform/webapi-tests/workitems/workitemtypetests/)
@@ -186,7 +188,7 @@ public sealed record WorkItemTypeDefinition(string Type)
 **Purpose.** [`WorkItemRef.Type`](/classes/platform/webapi-contracts/workitems/workitemref/#m-type); the module is the manifest's own id, which is also the [`WorkItemRef.Module`](/classes/platform/webapi-contracts/workitems/workitemref/#m-module) of the module's events.
 
 **Uses:** _none_  
-**Used by:** [`ModuleRuntime.ValidateWorkItemTypes(IReadOnlyList<WorkItemTypeDefinition>)`](/classes/platform/webapi/modularity/moduleruntime/#m-validateworkitemtypes-ireadonlylist-workitemtypedefinition), [`MyWorkQuery.ListAsync(string, bool, int, int, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/myworkquery/#m-listasync-string-bool-int-int-cancellationtoken)
+**Used by:** [`ModuleRuntime.ValidateWorkItemTypes(IReadOnlyList<WorkItemTypeDefinition>)`](/classes/platform/webapi/modularity/moduleruntime/#m-validateworkitemtypes-ireadonlylist-workitemtypedefinition), [`MyWorkLive.DecisionRequestedAsync(WorkItemRef, string, WorkItemAssignee, string, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/myworklive/#m-decisionrequestedasync-workitemref-string-workitemassignee-string-cancellationtoken), [`MyWorkQuery.ListAsync(string, bool, int, int, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/myworkquery/#m-listasync-string-bool-int-int-cancellationtoken)
 
 **Source:** [WorkItemTypes.cs, line 10](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/WorkItems/WorkItemTypes.cs#L10) · [class source](#source-code)
 
@@ -214,7 +216,7 @@ public sealed record WorkItemTypeDefinition(string Type)
 **Purpose.** The page of one item, or null when the type has none.
 
 **Uses:** [`WorkItemTypeDefinition.IdPlaceholder`](/classes/platform/webapi-contracts/workitems/workitemtypedefinition/#m-idplaceholder), [`WorkItemTypeDefinition.PagePattern`](/classes/platform/webapi-contracts/workitems/workitemtypedefinition/#m-pagepattern), `System.StringComparison`, `System.Uri`  
-**Used by:** [`MyWorkQuery.ListAsync(string, bool, int, int, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/myworkquery/#m-listasync-string-bool-int-int-cancellationtoken), [`WorkItemTypeTests.The_id_is_escaped_into_the_page()`](/classes/platform/webapi-tests/workitems/workitemtypetests/#m-the-id-is-escaped-into-the-page)
+**Used by:** [`MyWorkLive.DecisionRequestedAsync(WorkItemRef, string, WorkItemAssignee, string, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/myworklive/#m-decisionrequestedasync-workitemref-string-workitemassignee-string-cancellationtoken), [`MyWorkQuery.ListAsync(string, bool, int, int, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/myworkquery/#m-listasync-string-bool-int-int-cancellationtoken), [`WorkItemTypeTests.The_id_is_escaped_into_the_page()`](/classes/platform/webapi-tests/workitems/workitemtypetests/#m-the-id-is-escaped-into-the-page)
 
 **Source:** [WorkItemTypes.cs, line 38](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/WorkItems/WorkItemTypes.cs#L38) · [class source](#source-code)
 
@@ -229,7 +231,7 @@ public sealed record WorkItemTypeDefinition(string Type)
 **Purpose.** What [`WorkItemTypeDefinition.PagePattern`](/classes/platform/webapi-contracts/workitems/workitemtypedefinition/#m-pagepattern) puts the item's id in.
 
 **Uses:** _none_  
-**Used by:** [`ModuleRuntime.ValidateWorkItemTypes(IReadOnlyList<WorkItemTypeDefinition>)`](/classes/platform/webapi/modularity/moduleruntime/#m-validateworkitemtypes-ireadonlylist-workitemtypedefinition), [`WorkItemTypeDefinition.IsValidPagePattern(string)`](/classes/platform/webapi-contracts/workitems/workitemtypedefinition/#m-isvalidpagepattern-string), [`WorkItemTypeDefinition.PageOf(string)`](/classes/platform/webapi-contracts/workitems/workitemtypedefinition/#m-pageof-string)
+**Used by:** [`DecisionTasks.PagePattern(string)`](/classes/platform/webapi-contracts/decisions/decisiontasks/#m-pagepattern-string), [`ModuleRuntime.ValidateWorkItemTypes(IReadOnlyList<WorkItemTypeDefinition>)`](/classes/platform/webapi/modularity/moduleruntime/#m-validateworkitemtypes-ireadonlylist-workitemtypedefinition), [`WorkItemTypeDefinition.IsValidPagePattern(string)`](/classes/platform/webapi-contracts/workitems/workitemtypedefinition/#m-isvalidpagepattern-string), [`WorkItemTypeDefinition.PageOf(string)`](/classes/platform/webapi-contracts/workitems/workitemtypedefinition/#m-pageof-string)
 
 **Source:** [WorkItemTypes.cs, line 13](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/WorkItems/WorkItemTypes.cs#L13) · [class source](#source-code)
 

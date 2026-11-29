@@ -29,10 +29,13 @@ Topic names. A topic is scoped to the caller's tenant by the hub; it never names
 - [`LiveNotifier`](/classes/platform/webapi/live/livenotifier/)
 - [`LiveTestHost.FakeTopicCatalog`](/classes/platform/webapi-tests/live/livetesthost-faketopiccatalog/)
 - [`LiveTopicAuthorizer`](/classes/platform/webapi/live/livetopicauthorizer/)
+- [`MemoryLiveNotifier`](/classes/module-organization/webapi-modules-organization-integrationtests/data/memorylivenotifier/)
 - [`ModuleLiveTopicCatalog`](/classes/platform/webapi/live/modulelivetopiccatalog/)
 - [`ModuleRuntime`](/classes/platform/webapi/modularity/moduleruntime/)
 - [`MyWorkLive`](/classes/platform/webapi-modules-core-mywork/root/myworklive/)
 - [`MyWorkTests`](/classes/platform/webapi-integrationtests/root/myworktests/)
+- [`OrganizationModule`](/classes/module-organization/webapi-modules-organization-web/root/organizationmodule/)
+- [`UnitLiveScopes`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/unitlivescopes/)
 
 ## Source code
 
@@ -114,7 +117,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** The unit topics a message on `unitPath` reaches: the unit, then each ancestor up to the root.
 
 **Uses:** [`LiveTopics.Unit(string)`](/classes/platform/webapi-contracts/live/livetopics/#m-unit-string), [`LiveTopics.UnitPathSeparator`](/classes/platform/webapi-contracts/live/livetopics/#m-unitpathseparator), `System.Linq.Enumerable`, `System.StringSplitOptions`  
-**Used by:** [`LiveHubTests.Topic_names()`](/classes/platform/webapi-tests/live/livehubtests/#m-topic-names), [`LiveNotifier.PublishToUnitAsync(string, string, JsonElement?, long?, CancellationToken)`](/classes/platform/webapi/live/livenotifier/#m-publishtounitasync-string-string-jsonelement-long-cancellationtoken)
+**Used by:** [`LiveHubTests.Topic_names()`](/classes/platform/webapi-tests/live/livehubtests/#m-topic-names), [`LiveNotifier.PublishToUnitAsync(string, string, JsonElement?, long?, CancellationToken)`](/classes/platform/webapi/live/livenotifier/#m-publishtounitasync-string-string-jsonelement-long-cancellationtoken), [`MemoryLiveNotifier.PublishToUnitAsync(string, string, JsonElement?, long?, CancellationToken)`](/classes/module-organization/webapi-modules-organization-integrationtests/data/memorylivenotifier/#m-publishtounitasync-string-string-jsonelement-long-cancellationtoken)
 
 **Source:** [Live.cs, lines 88–92](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Live/Live.cs#L88-L92) · [class source](#source-code)
 
@@ -142,7 +145,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`LiveTestHost.FakeTopicCatalog.FindUnitAsync(CancellationToken)`](/classes/platform/webapi-tests/live/livetesthost-faketopiccatalog/#m-findunitasync-cancellationtoken), [`LiveTestHost.FakeTopicCatalog._topics`](/classes/platform/webapi-tests/live/livetesthost-faketopiccatalog/#m-topics), [`LiveTopicAuthorizer.AuthorizeAsync(TenantInfo, ClaimsPrincipal, string, CancellationToken)`](/classes/platform/webapi/live/livetopicauthorizer/#m-authorizeasync-tenantinfo-claimsprincipal-string-cancellationtoken), [`LiveTopics.Unit(string)`](/classes/platform/webapi-contracts/live/livetopics/#m-unit-string), [`ModuleLiveTopicCatalog.RefreshAsync(CancellationToken)`](/classes/platform/webapi/live/modulelivetopiccatalog/#m-refreshasync-cancellationtoken)
+**Used by:** [`LiveTestHost.FakeTopicCatalog.FindUnitAsync(CancellationToken)`](/classes/platform/webapi-tests/live/livetesthost-faketopiccatalog/#m-findunitasync-cancellationtoken), [`LiveTestHost.FakeTopicCatalog._topics`](/classes/platform/webapi-tests/live/livetesthost-faketopiccatalog/#m-topics), [`LiveTopicAuthorizer.AuthorizeAsync(TenantInfo, ClaimsPrincipal, string, CancellationToken)`](/classes/platform/webapi/live/livetopicauthorizer/#m-authorizeasync-tenantinfo-claimsprincipal-string-cancellationtoken), [`LiveTopics.Unit(string)`](/classes/platform/webapi-contracts/live/livetopics/#m-unit-string), [`ModuleLiveTopicCatalog.RefreshAsync(CancellationToken)`](/classes/platform/webapi/live/modulelivetopiccatalog/#m-refreshasync-cancellationtoken), [`OrganizationModule.Manifest`](/classes/module-organization/webapi-modules-organization-web/root/organizationmodule/#m-manifest), [`UnitLiveScopes.ScopesAsync(string, string, CancellationToken)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/unitlivescopes/#m-scopesasync-string-string-cancellationtoken)
 
 **Source:** [Live.cs, line 76](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Live/Live.cs#L76) · [class source](#source-code)
 

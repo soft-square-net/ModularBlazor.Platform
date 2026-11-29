@@ -9,7 +9,7 @@ description: "sealed class ServiceClientOptions in soft.square.net.WebApi.Identi
 
 `class ServiceClientOptions`
 
-**Source:** [src/WebApi/Identity/WebApi.Identity.Server/Data/IdentitySeeder.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Data/IdentitySeeder.cs#L30-L35)
+**Source:** [src/WebApi/Identity/WebApi.Identity.Server/Data/IdentitySeeder.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Data/IdentitySeeder.cs#L40-L45)
 
 :::caution[Not documented yet]
 This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it serves) and `<note>` (important notes) to the source and regenerate.
@@ -28,7 +28,7 @@ _No other code units._
 ## Source code
 
 <details>
-<summary>Show the source code — <code>IdentitySeeder.cs</code>, lines 30–35 · <a href="https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Data/IdentitySeeder.cs#L30-L35">GitHub</a></summary>
+<summary>Show the source code — <code>IdentitySeeder.cs</code>, lines 40–45 · <a href="https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Data/IdentitySeeder.cs#L40-L45">GitHub</a></summary>
 
 ````csharp
 public sealed class ServiceClientOptions
@@ -61,7 +61,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`IdentitySeeder.EnsureClientsAsync(IOpenIddictApplicationManager, IdentityServerOptions, ILogger, CancellationToken)`](/classes/platform/webapi-identity-server/data/identityseeder/#m-ensureclientsasync-iopeniddictapplicationmanager-identityserveroptions-ilogger-cancellationtoken), [`IdentityServerOptions.AdminClient`](/classes/platform/webapi-identity-server/data/identityserveroptions/#m-adminclient), [`ServiceAdminEndpoints.AddServiceAdmin(IServiceCollection)`](/classes/platform/webapi-identity-server/admin/serviceadminendpoints/#m-addserviceadmin-iservicecollection)
 
-**Source:** [IdentitySeeder.cs, line 32](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Data/IdentitySeeder.cs#L32) · [class source](#source-code)
+**Source:** [IdentitySeeder.cs, line 42](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Data/IdentitySeeder.cs#L42) · [class source](#source-code)
 
 <a id="m-clientsecret"></a>
 
@@ -74,5 +74,5 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`IdentitySeeder.EnsureClientsAsync(IOpenIddictApplicationManager, IdentityServerOptions, ILogger, CancellationToken)`](/classes/platform/webapi-identity-server/data/identityseeder/#m-ensureclientsasync-iopeniddictapplicationmanager-identityserveroptions-ilogger-cancellationtoken)
 
-**Source:** [IdentitySeeder.cs, line 34](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Data/IdentitySeeder.cs#L34) · [class source](#source-code)
+**Source:** [IdentitySeeder.cs, line 44](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Data/IdentitySeeder.cs#L44) · [class source](#source-code)
 

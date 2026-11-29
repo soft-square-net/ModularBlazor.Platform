@@ -21,6 +21,7 @@ _No other code units._
 
 ## Used by
 
+- [`ForeignTenantApi`](/classes/module-organization/webapi-modules-organization-integrationtests/root/foreigntenantapi/)
 - [`TenantEndpointExtensions`](/classes/platform/webapi-contracts/tenancy/tenantendpointextensions/)
 - [`TenantResolutionMiddleware`](/classes/platform/webapi/tenancy/tenantresolutionmiddleware/)
 

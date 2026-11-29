@@ -25,7 +25,7 @@ A checked package: what to store ([`InspectedPackage.Files`](/classes/platform/w
 - [`ClientModuleMenuItem`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulemenuitem/)
 - [`ClientModuleSettings`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulesettings/)
 - [`PackageFile`](/classes/platform/webapi-modules-core-clientmodules/root/packagefile/)
-- External: `(T1, T2)`, `System.Convert`, `System.IO.Compression.ZipArchiveEntry`, `System.IO.Compression.ZipArchiveMode`, `System.IO.Compression.ZipArchive`, `System.IO.MemoryStream`, `System.IO.Stream`, `System.Linq.Enumerable`, `System.Security.Cryptography.SHA256`, `System.StringComparer`, `System.StringComparison`, `System.Text.Encoding`
+- External: `System.Convert`, `System.IO.Compression.ZipArchiveEntry`, `System.IO.Compression.ZipArchiveMode`, `System.IO.Compression.ZipArchive`, `System.IO.MemoryStream`, `System.IO.Stream`, `System.Linq.Enumerable`, `System.Security.Cryptography.SHA256`, `System.StringComparer`, `System.StringComparison`, `System.Text.Encoding`
 
 ## Used by
 
@@ -326,7 +326,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
-**Uses:** `(T1, T2)`, `System.Convert`, `System.Linq.Enumerable`, `System.Security.Cryptography.SHA256`, `System.StringComparer`, `System.Text.Encoding`  
+**Uses:** `System.Convert`, `System.Linq.Enumerable`, `System.Security.Cryptography.SHA256`, `System.StringComparer`, `System.Text.Encoding`  
 **Used by:** [`InspectedPackage.PackageHash`](/classes/platform/webapi-modules-core-clientmodules/root/inspectedpackage/#m-packagehash)
 
 **Source:** [ClientModuleInspector.cs, lines 54–55](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleInspector.cs#L54-L55) · [class source](#source-code)

@@ -21,6 +21,7 @@ The event being handled in the current scope (scoped); events published while ha
 
 ## Used by
 
+- [`ConnectorFlows`](/classes/module-organization/webapi-modules-organization-integrationtests/root/connectorflows/)
 - [`IntegrationEventContext`](/classes/platform/webapi-data/messaging/integrationeventcontext/)
 - [`IntegrationEvents<TContext>`](/classes/platform/webapi-data/messaging/integrationevents-tcontext/)
 - [`IntegrationEventsServiceCollectionExtensions`](/classes/platform/webapi-data/root/integrationeventsservicecollectionextensions/)

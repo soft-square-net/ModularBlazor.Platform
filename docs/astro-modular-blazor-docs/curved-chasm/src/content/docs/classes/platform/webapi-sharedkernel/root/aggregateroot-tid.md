@@ -27,7 +27,15 @@ An entity that is the root of an aggregate. It can raise domain events ([`Aggreg
 
 ## Used by
 
-_Not referenced by any documented code unit._
+- [`FeedEntry`](/classes/module-organization/webapi-modules-organization-core/feedaggregate/feedentry/)
+- [`Membership`](/classes/module-organization/webapi-modules-organization-core/membershipaggregate/membership/)
+- [`OrgUnit`](/classes/module-organization/webapi-modules-organization-core/orgunitaggregate/orgunit/)
+- [`Org`](/classes/module-organization/webapi-modules-organization-core/orgaggregate/org/)
+- [`Person`](/classes/module-organization/webapi-modules-organization-core/personaggregate/person/)
+- [`PositionDefinition`](/classes/module-organization/webapi-modules-organization-core/positionaggregate/positiondefinition/)
+- [`TenantLink`](/classes/module-organization/webapi-modules-organization-core/tenantlinkaggregate/tenantlink/)
+- [`TenantSeed`](/classes/module-organization/webapi-modules-organization-core/tenantseedaggregate/tenantseed/)
+- [`UnitType`](/classes/module-organization/webapi-modules-organization-core/unittypeaggregate/unittype/)
 
 ## Source code
 

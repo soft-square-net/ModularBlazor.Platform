@@ -9,7 +9,7 @@ description: "static class MyWorkLiveRegistration in soft.square.net.WebApi.Modu
 
 `class MyWorkLiveRegistration`
 
-**Source:** [src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkLive.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkLive.cs#L92-L100)
+**Source:** [src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkLive.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkLive.cs#L128-L136)
 
 :::caution[Not documented yet]
 This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it serves) and `<note>` (important notes) to the source and regenerate.
@@ -29,7 +29,7 @@ This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it 
 ## Source code
 
 <details>
-<summary>Show the source code — <code>MyWorkLive.cs</code>, lines 92–100 · <a href="https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkLive.cs#L92-L100">GitHub</a></summary>
+<summary>Show the source code — <code>MyWorkLive.cs</code>, lines 128–136 · <a href="https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkLive.cs#L128-L136">GitHub</a></summary>
 
 ````csharp
 internal static class MyWorkLiveRegistration
@@ -64,5 +64,5 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`MyWorkDb`](/classes/platform/webapi-modules-core-mywork/root/myworkdb/), [`MyWorkLive`](/classes/platform/webapi-modules-core-mywork/root/myworklive/), [`SendAfterCommit`](/classes/platform/webapi-modules-core-mywork/root/sendaftercommit/), `Microsoft.EntityFrameworkCore.DbContextOptionsBuilder`, `Microsoft.Extensions.DependencyInjection.EntityFrameworkServiceCollectionExtensions`, `Microsoft.Extensions.DependencyInjection.IServiceCollection`, `Microsoft.Extensions.DependencyInjection.ServiceCollectionServiceExtensions`, `Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions`  
 **Used by:** [`MyWorkModule.ConfigureServices(IServiceCollection, IConfiguration)`](/classes/platform/webapi-modules-core-mywork/root/myworkmodule/#m-configureservices-iservicecollection-iconfiguration)
 
-**Source:** [MyWorkLive.cs, lines 94–99](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkLive.cs#L94-L99) · [class source](#source-code)
+**Source:** [MyWorkLive.cs, lines 130–135](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkLive.cs#L130-L135) · [class source](#source-code)
 

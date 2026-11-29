@@ -21,7 +21,11 @@ What the host reports back for a seed.
 
 ## Used by
 
+- [`ConnectorFlows`](/classes/module-organization/webapi-modules-organization-integrationtests/root/connectorflows/)
 - [`ITenantSeedSource`](/classes/platform/webapi-contracts/tenancy/itenantseedsource/)
+- [`OrgSeedSource`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/orgseedsource/)
+- [`SeedMappingTests`](/classes/module-organization/webapi-modules-organization-unittests/usecases/seedmappingtests/)
+- [`SeedMapping`](/classes/module-organization/webapi-modules-organization-usecases/connector/seedmapping/)
 - [`TenantSeedReconcilerTests.FakeSeedSource`](/classes/platform/webapi-tests/tenancy/tenantseedreconcilertests-fakeseedsource/)
 - [`TenantSeedReconcilerTests`](/classes/platform/webapi-tests/tenancy/tenantseedreconcilertests/)
 - [`TenantSeedReconciler`](/classes/platform/webapi/tenancy-seeds/tenantseedreconciler/)
@@ -74,7 +78,7 @@ public enum SeedStatus
 **Purpose.** The tenant exists as the seed asks, at another placement (reported as the actual placement).
 
 **Uses:** _none_  
-**Used by:** [`TenantSeedReconciler.ReconcileAsync(TenantSeed, ITenantSeedSource, CancellationToken)`](/classes/platform/webapi/tenancy-seeds/tenantseedreconciler/#m-reconcileasync-tenantseed-itenantseedsource-cancellationtoken), [`TenantSeedReconcilerTests.An_adjusted_placement_is_used_and_reported()`](/classes/platform/webapi-tests/tenancy/tenantseedreconcilertests/#m-an-adjusted-placement-is-used-and-reported), [`TenantSeedReconcilerTests.A_new_version_updates_the_name_and_hosts_but_never_moves_the_database()`](/classes/platform/webapi-tests/tenancy/tenantseedreconcilertests/#m-a-new-version-updates-the-name-and-hosts-but-never-moves-the-database)
+**Used by:** [`ConnectorFlows.TheSeedSourceServesTheDeploymentsSeedsAndReportsBack()`](/classes/module-organization/webapi-modules-organization-integrationtests/root/connectorflows/#m-theseedsourceservesthedeploymentsseedsandreportsback), [`SeedMapping.ToState(SeedStatus)`](/classes/module-organization/webapi-modules-organization-usecases/connector/seedmapping/#m-tostate-seedstatus), [`SeedMappingTests.EveryPlatformStatusHasTheSameState()`](/classes/module-organization/webapi-modules-organization-unittests/usecases/seedmappingtests/#m-everyplatformstatushasthesamestate), [`TenantSeedReconciler.ReconcileAsync(TenantSeed, ITenantSeedSource, CancellationToken)`](/classes/platform/webapi/tenancy-seeds/tenantseedreconciler/#m-reconcileasync-tenantseed-itenantseedsource-cancellationtoken), [`TenantSeedReconcilerTests.An_adjusted_placement_is_used_and_reported()`](/classes/platform/webapi-tests/tenancy/tenantseedreconcilertests/#m-an-adjusted-placement-is-used-and-reported), [`TenantSeedReconcilerTests.A_new_version_updates_the_name_and_hosts_but_never_moves_the_database()`](/classes/platform/webapi-tests/tenancy/tenantseedreconcilertests/#m-a-new-version-updates-the-name-and-hosts-but-never-moves-the-database)
 
 **Source:** [Seeds.cs, line 65](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Tenancy/Seeds.cs#L65) · [class source](#source-code)
 
@@ -87,7 +91,7 @@ public enum SeedStatus
 **Purpose.** Creating or updating the tenant failed (the reason says why); retried on the next cycle.
 
 **Uses:** _none_  
-**Used by:** [`TenantSeedReconciler.ReconcileOnceAsync(CancellationToken)`](/classes/platform/webapi/tenancy-seeds/tenantseedreconciler/#m-reconcileonceasync-cancellationtoken)
+**Used by:** [`SeedMapping.ToState(SeedStatus)`](/classes/module-organization/webapi-modules-organization-usecases/connector/seedmapping/#m-tostate-seedstatus), [`TenantSeedReconciler.ReconcileOnceAsync(CancellationToken)`](/classes/platform/webapi/tenancy-seeds/tenantseedreconciler/#m-reconcileonceasync-cancellationtoken)
 
 **Source:** [Seeds.cs, line 69](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Tenancy/Seeds.cs#L69) · [class source](#source-code)
 
@@ -100,7 +104,7 @@ public enum SeedStatus
 **Purpose.** The tenant exists as the seed asks, at the requested placement.
 
 **Uses:** _none_  
-**Used by:** [`TenantSeedReconciler.ReconcileAsync(TenantSeed, ITenantSeedSource, CancellationToken)`](/classes/platform/webapi/tenancy-seeds/tenantseedreconciler/#m-reconcileasync-tenantseed-itenantseedsource-cancellationtoken), [`TenantSeedReconcilerTests.A_seed_creates_the_tenant_grants_its_admins_and_reports_provisioned()`](/classes/platform/webapi-tests/tenancy/tenantseedreconcilertests/#m-a-seed-creates-the-tenant-grants-its-admins-and-reports-provisioned), [`TenantSeedReconcilerTests.FakeSeedSource.ReportAsync(string, long, SeedStatus, TenantPlacement, string, CancellationToken)`](/classes/platform/webapi-tests/tenancy/tenantseedreconcilertests-fakeseedsource/#m-reportasync-string-long-seedstatus-tenantplacement-string-cancellationtoken), [`TenantSeedReconcilerTests.Seeds_of_another_deployment_are_ignored_and_a_failed_report_is_retried()`](/classes/platform/webapi-tests/tenancy/tenantseedreconcilertests/#m-seeds-of-another-deployment-are-ignored-and-a-failed-report-is-retried), [`TenantSeedReconcilerTests.The_seed_changed_integration_event_runs_a_cycle_through_the_host_subscription()`](/classes/platform/webapi-tests/tenancy/tenantseedreconcilertests/#m-the-seed-changed-integration-event-runs-a-cycle-through-the-host-subscription), [`TenantSeedReconcilerTests.Trigger_runs_a_cycle_before_the_next_tick()`](/classes/platform/webapi-tests/tenancy/tenantseedreconcilertests/#m-trigger-runs-a-cycle-before-the-next-tick)
+**Used by:** [`SeedMapping.ToState(SeedStatus)`](/classes/module-organization/webapi-modules-organization-usecases/connector/seedmapping/#m-tostate-seedstatus), [`TenantSeedReconciler.ReconcileAsync(TenantSeed, ITenantSeedSource, CancellationToken)`](/classes/platform/webapi/tenancy-seeds/tenantseedreconciler/#m-reconcileasync-tenantseed-itenantseedsource-cancellationtoken), [`TenantSeedReconcilerTests.A_seed_creates_the_tenant_grants_its_admins_and_reports_provisioned()`](/classes/platform/webapi-tests/tenancy/tenantseedreconcilertests/#m-a-seed-creates-the-tenant-grants-its-admins-and-reports-provisioned), [`TenantSeedReconcilerTests.FakeSeedSource.ReportAsync(string, long, SeedStatus, TenantPlacement, string, CancellationToken)`](/classes/platform/webapi-tests/tenancy/tenantseedreconcilertests-fakeseedsource/#m-reportasync-string-long-seedstatus-tenantplacement-string-cancellationtoken), [`TenantSeedReconcilerTests.Seeds_of_another_deployment_are_ignored_and_a_failed_report_is_retried()`](/classes/platform/webapi-tests/tenancy/tenantseedreconcilertests/#m-seeds-of-another-deployment-are-ignored-and-a-failed-report-is-retried), [`TenantSeedReconcilerTests.The_seed_changed_integration_event_runs_a_cycle_through_the_host_subscription()`](/classes/platform/webapi-tests/tenancy/tenantseedreconcilertests/#m-the-seed-changed-integration-event-runs-a-cycle-through-the-host-subscription), [`TenantSeedReconcilerTests.Trigger_runs_a_cycle_before_the_next_tick()`](/classes/platform/webapi-tests/tenancy/tenantseedreconcilertests/#m-trigger-runs-a-cycle-before-the-next-tick)
 
 **Source:** [Seeds.cs, line 63](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Tenancy/Seeds.cs#L63) · [class source](#source-code)
 
@@ -113,7 +117,7 @@ public enum SeedStatus
 **Purpose.** The host accepted the seed and is creating or updating the tenant.
 
 **Uses:** _none_  
-**Used by:** [`TenantSeedReconciler.ReconcileAsync(TenantSeed, ITenantSeedSource, CancellationToken)`](/classes/platform/webapi/tenancy-seeds/tenantseedreconciler/#m-reconcileasync-tenantseed-itenantseedsource-cancellationtoken), [`TenantSeedReconcilerTests.A_seed_creates_the_tenant_grants_its_admins_and_reports_provisioned()`](/classes/platform/webapi-tests/tenancy/tenantseedreconcilertests/#m-a-seed-creates-the-tenant-grants-its-admins-and-reports-provisioned)
+**Used by:** [`SeedMapping.ToState(SeedStatus)`](/classes/module-organization/webapi-modules-organization-usecases/connector/seedmapping/#m-tostate-seedstatus), [`TenantSeedReconciler.ReconcileAsync(TenantSeed, ITenantSeedSource, CancellationToken)`](/classes/platform/webapi/tenancy-seeds/tenantseedreconciler/#m-reconcileasync-tenantseed-itenantseedsource-cancellationtoken), [`TenantSeedReconcilerTests.A_seed_creates_the_tenant_grants_its_admins_and_reports_provisioned()`](/classes/platform/webapi-tests/tenancy/tenantseedreconcilertests/#m-a-seed-creates-the-tenant-grants-its-admins-and-reports-provisioned)
 
 **Source:** [Seeds.cs, line 61](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Tenancy/Seeds.cs#L61) · [class source](#source-code)
 
@@ -126,7 +130,7 @@ public enum SeedStatus
 **Purpose.** The host will not create the tenant (the reason says why); a new version of the seed is tried again.
 
 **Uses:** _none_  
-**Used by:** [`TenantSeedReconciler.RejectAsync(ITenantSeedSource, TenantSeed, string, CancellationToken)`](/classes/platform/webapi/tenancy-seeds/tenantseedreconciler/#m-rejectasync-itenantseedsource-tenantseed-string-cancellationtoken), [`TenantSeedReconcilerTests.An_unknown_database_server_or_a_foreign_tenant_is_rejected()`](/classes/platform/webapi-tests/tenancy/tenantseedreconcilertests/#m-an-unknown-database-server-or-a-foreign-tenant-is-rejected), [`TenantSeedReconcilerTests.A_rejection_is_reported_once_and_creates_nothing()`](/classes/platform/webapi-tests/tenancy/tenantseedreconcilertests/#m-a-rejection-is-reported-once-and-creates-nothing)
+**Used by:** [`SeedMapping.ToState(SeedStatus)`](/classes/module-organization/webapi-modules-organization-usecases/connector/seedmapping/#m-tostate-seedstatus), [`TenantSeedReconciler.RejectAsync(ITenantSeedSource, TenantSeed, string, CancellationToken)`](/classes/platform/webapi/tenancy-seeds/tenantseedreconciler/#m-rejectasync-itenantseedsource-tenantseed-string-cancellationtoken), [`TenantSeedReconcilerTests.An_unknown_database_server_or_a_foreign_tenant_is_rejected()`](/classes/platform/webapi-tests/tenancy/tenantseedreconcilertests/#m-an-unknown-database-server-or-a-foreign-tenant-is-rejected), [`TenantSeedReconcilerTests.A_rejection_is_reported_once_and_creates_nothing()`](/classes/platform/webapi-tests/tenancy/tenantseedreconcilertests/#m-a-rejection-is-reported-once-and-creates-nothing)
 
 **Source:** [Seeds.cs, line 67](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Tenancy/Seeds.cs#L67) · [class source](#source-code)
 
@@ -139,7 +143,7 @@ public enum SeedStatus
 **Purpose.** Known to the source, not yet seen by a host (the source's own initial state).
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`SeedMapping.ToState(SeedStatus)`](/classes/module-organization/webapi-modules-organization-usecases/connector/seedmapping/#m-tostate-seedstatus)
 
 **Source:** [Seeds.cs, line 59](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Tenancy/Seeds.cs#L59) · [class source](#source-code)
 

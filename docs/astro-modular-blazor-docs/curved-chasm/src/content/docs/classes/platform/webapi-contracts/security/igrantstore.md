@@ -24,13 +24,18 @@ Grants of the current tenant (scoped). Writers name their source; every write cl
 
 ## Used by
 
+- [`ConnectorFlows`](/classes/module-organization/webapi-modules-organization-integrationtests/root/connectorflows/)
+- [`DecisionAccessTests.Grants`](/classes/platform/webapi-tests/decisions/decisionaccesstests-grants/)
+- [`DecisionAccess`](/classes/platform/webapi-contracts/decisions/decisionaccess/)
 - [`DevGrantSeeder`](/classes/platform/webapi/security/devgrantseeder/)
 - [`GrantStore`](/classes/platform/webapi/security/grantstore/)
 - [`IdentityEndpoints`](/classes/platform/webapi-modules-core-identity/root/identityendpoints/)
 - [`LiveTestHost`](/classes/platform/webapi-tests/live/livetesthost/)
+- [`MemoryGrantStore`](/classes/module-organization/webapi-modules-organization-integrationtests/data/memorygrantstore/)
 - [`MyWorkLive`](/classes/platform/webapi-modules-core-mywork/root/myworklive/)
 - [`MyWorkQuery`](/classes/platform/webapi-modules-core-mywork/root/myworkquery/)
 - [`MyWorkTests`](/classes/platform/webapi-integrationtests/root/myworktests/)
+- [`ReplicaSync`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/replicasync/)
 - [`SecurityHostExtensions`](/classes/platform/webapi/security/securityhostextensions/)
 
 ## Source code
@@ -105,7 +110,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`AccessGrant`](/classes/platform/webapi-contracts/security/accessgrant/), `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
-**Used by:** [`DevGrantSeeder.EnsureAsync(string, string, string, List<DevGrant>, IPermissionCatalog, IGrantStore, CancellationToken)`](/classes/platform/webapi/security/devgrantseeder/#m-ensureasync-string-string-string-list-devgrant-ipermissioncatalog-igrantstore-cancellationtoken), [`IdentityEndpoints.AddRoutes(IEndpointRouteBuilder)`](/classes/platform/webapi-modules-core-identity/root/identityendpoints/#m-addroutes-iendpointroutebuilder), [`LiveTestHost.RevokeAllAsync(string, string)`](/classes/platform/webapi-tests/live/livetesthost/#m-revokeallasync-string-string), [`MyWorkLive.ItemChangedAsync(WorkItemRef, IEnumerable<WorkItemAssignee>, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/myworklive/#m-itemchangedasync-workitemref-ienumerable-workitemassignee-cancellationtoken), [`MyWorkQuery.ShiftsOfAsync(string, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/myworkquery/#m-shiftsofasync-string-cancellationtoken)
+**Used by:** [`DecisionAccess.MayAnswerAsync(DecisionAssignee, string, IGrantStore, DateTimeOffset, CancellationToken)`](/classes/platform/webapi-contracts/decisions/decisionaccess/#m-mayanswerasync-decisionassignee-string-igrantstore-datetimeoffset-cancellationtoken), [`DevGrantSeeder.EnsureAsync(string, string, string, List<DevGrant>, IPermissionCatalog, IGrantStore, CancellationToken)`](/classes/platform/webapi/security/devgrantseeder/#m-ensureasync-string-string-string-list-devgrant-ipermissioncatalog-igrantstore-cancellationtoken), [`IdentityEndpoints.AddRoutes(IEndpointRouteBuilder)`](/classes/platform/webapi-modules-core-identity/root/identityendpoints/#m-addroutes-iendpointroutebuilder), [`LiveTestHost.RevokeAllAsync(string, string)`](/classes/platform/webapi-tests/live/livetesthost/#m-revokeallasync-string-string), [`MyWorkLive.PeopleAsync(WorkItemRef, WorkItemAssignee, string, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/myworklive/#m-peopleasync-workitemref-workitemassignee-string-cancellationtoken), [`MyWorkQuery.ListAsync(string, bool, int, int, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/myworkquery/#m-listasync-string-bool-int-int-cancellationtoken), [`ReplicaSync.WriteGrantsAsync(SyncState, CancellationToken)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/replicasync/#m-writegrantsasync-syncstate-cancellationtoken)
 
 **Source:** [Security.cs, line 165](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Security/Security.cs#L165) · [class source](#source-code)
 
@@ -118,7 +123,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** Replaces every grant of a source with `grants` in one transaction (publishing a rota).
 
 **Uses:** [`NewGrant`](/classes/platform/webapi-contracts/security/newgrant/), `System.Threading.CancellationToken`, `System.Threading.Tasks.Task`  
-**Used by:** _no references in the documented code_
+**Used by:** [`ReplicaSync.WriteGrantsAsync(SyncState, CancellationToken)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/replicasync/#m-writegrantsasync-syncstate-cancellationtoken)
 
 **Source:** [Security.cs, line 176](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Security/Security.cs#L176) · [class source](#source-code)
 

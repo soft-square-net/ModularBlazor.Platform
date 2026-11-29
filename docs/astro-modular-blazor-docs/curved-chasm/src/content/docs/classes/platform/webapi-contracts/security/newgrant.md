@@ -22,12 +22,17 @@ A grant to write (the store adds the id, tenant, source and audit fields).
 
 ## Used by
 
+- [`ConnectorFlows`](/classes/module-organization/webapi-modules-organization-integrationtests/root/connectorflows/)
+- [`DecisionAccessTests.Grants`](/classes/platform/webapi-tests/decisions/decisionaccesstests-grants/)
 - [`DevGrantSeeder`](/classes/platform/webapi/security/devgrantseeder/)
 - [`GrantStore`](/classes/platform/webapi/security/grantstore/)
 - [`IdentityEndpoints`](/classes/platform/webapi-modules-core-identity/root/identityendpoints/)
 - [`IGrantStore`](/classes/platform/webapi-contracts/security/igrantstore/)
 - [`LiveTestHost`](/classes/platform/webapi-tests/live/livetesthost/)
+- [`MemoryGrantStore`](/classes/module-organization/webapi-modules-organization-integrationtests/data/memorygrantstore/)
 - [`MyWorkTests`](/classes/platform/webapi-integrationtests/root/myworktests/)
+- [`OrgGrantsTests`](/classes/module-organization/webapi-modules-organization-unittests/usecases/orggrantstests/)
+- [`OrgGrants`](/classes/module-organization/webapi-modules-organization-usecases/connector/orggrants/)
 
 ## Source code
 
@@ -62,7 +67,7 @@ public sealed record NewGrant(string UserId, string Permission, string Scope, Da
 **Purpose.** A grant to write (the store adds the id, tenant, source and audit fields).
 
 **Uses:** `System.DateTimeOffset`  
-**Used by:** [`DevGrantSeeder.EnsureAsync(string, string, string, List<DevGrant>, IPermissionCatalog, IGrantStore, CancellationToken)`](/classes/platform/webapi/security/devgrantseeder/#m-ensureasync-string-string-string-list-devgrant-ipermissioncatalog-igrantstore-cancellationtoken), [`LiveTestHost.GrantAsync(string, string, string, string)`](/classes/platform/webapi-tests/live/livetesthost/#m-grantasync-string-string-string-string), [`MyWorkTests.Role_assignments_are_not_listed_and_a_grant_on_a_unit_is_no_membership()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-role-assignments-are-not-listed-and-a-grant-on-a-unit-is-no-membership), [`MyWorkTests.Shift_items_are_the_callers_only_while_their_own_grant_of_the_shift_is_active()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-shift-items-are-the-callers-only-while-their-own-grant-of-the-shift-is-active)
+**Used by:** [`ConnectorFlows.ARewriteSyncRepairsGrantsWrittenByAnEarlierVersion()`](/classes/module-organization/webapi-modules-organization-integrationtests/root/connectorflows/#m-arewritesyncrepairsgrantswrittenbyanearlierversion), [`DevGrantSeeder.EnsureAsync(string, string, string, List<DevGrant>, IPermissionCatalog, IGrantStore, CancellationToken)`](/classes/platform/webapi/security/devgrantseeder/#m-ensureasync-string-string-string-list-devgrant-ipermissioncatalog-igrantstore-cancellationtoken), [`LiveTestHost.GrantAsync(string, string, string, string)`](/classes/platform/webapi-tests/live/livetesthost/#m-grantasync-string-string-string-string), [`MyWorkTests.A_decision_for_a_shift_role_is_its_holders_while_their_shift_in_the_unit_runs()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-a-decision-for-a-shift-role-is-its-holders-while-their-shift-in-the-unit-runs), [`MyWorkTests.A_role_without_a_unit_or_on_another_type_of_item_is_still_nobodys()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-a-role-without-a-unit-or-on-another-type-of-item-is-still-nobodys), [`MyWorkTests.Role_assignments_are_not_listed_and_a_grant_on_a_unit_is_no_membership()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-role-assignments-are-not-listed-and-a-grant-on-a-unit-is-no-membership), [`MyWorkTests.Shift_items_are_the_callers_only_while_their_own_grant_of_the_shift_is_active()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-shift-items-are-the-callers-only-while-their-own-grant-of-the-shift-is-active), [`OrgGrants.For(Guid, IEnumerable<GrantingMembership>, DateTimeOffset)`](/classes/module-organization/webapi-modules-organization-usecases/connector/orggrants/#m-for-guid-ienumerable-grantingmembership-datetimeoffset)
 
 **Source:** [Security.cs, line 128](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Security/Security.cs#L128) · [class source](#source-code)
 
@@ -77,7 +82,7 @@ public sealed record NewGrant(string UserId, string Permission, string Scope, Da
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`GrantStore.Create(NewGrant, string)`](/classes/platform/webapi/security/grantstore/#m-create-newgrant-string)
+**Used by:** [`GrantStore.Create(NewGrant, string)`](/classes/platform/webapi/security/grantstore/#m-create-newgrant-string), [`MemoryGrantStore.ReplaceSourceAsync(string, IReadOnlyCollection<NewGrant>, CancellationToken)`](/classes/module-organization/webapi-modules-organization-integrationtests/data/memorygrantstore/#m-replacesourceasync-string-ireadonlycollection-newgrant-cancellationtoken), [`OrgGrantsTests.AMembershipGivesItsPositionsPermissionsOnTheUnitBetweenItsDates()`](/classes/module-organization/webapi-modules-organization-unittests/usecases/orggrantstests/#m-amembershipgivesitspositionspermissionsontheunitbetweenitsdates), [`OrgGrantsTests.EveryPositionGivesOrgReadOnItsUnitButAMembershipWithoutPermissionsGivesNothing()`](/classes/module-organization/webapi-modules-organization-unittests/usecases/orggrantstests/#m-everypositiongivesorgreadonitsunitbutamembershipwithoutpermissionsgivesnothing), [`OrgGrantsTests.PlatformPermissionsOtherThanGrantsManageAreLeftOut()`](/classes/module-organization/webapi-modules-organization-unittests/usecases/orggrantstests/#m-platformpermissionsotherthangrantsmanageareleftout)
 
 **Source:** [Security.cs, line 128](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Security/Security.cs#L128) · [class source](#source-code)
 
@@ -90,7 +95,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`GrantStore.Create(NewGrant, string)`](/classes/platform/webapi/security/grantstore/#m-create-newgrant-string)
+**Used by:** [`GrantStore.Create(NewGrant, string)`](/classes/platform/webapi/security/grantstore/#m-create-newgrant-string), [`MemoryGrantStore.ReplaceSourceAsync(string, IReadOnlyCollection<NewGrant>, CancellationToken)`](/classes/module-organization/webapi-modules-organization-integrationtests/data/memorygrantstore/#m-replacesourceasync-string-ireadonlycollection-newgrant-cancellationtoken), [`OrgGrantsTests.AMembershipGivesItsPositionsPermissionsOnTheUnitBetweenItsDates()`](/classes/module-organization/webapi-modules-organization-unittests/usecases/orggrantstests/#m-amembershipgivesitspositionspermissionsontheunitbetweenitsdates)
 
 **Source:** [Security.cs, line 128](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Security/Security.cs#L128) · [class source](#source-code)
 
@@ -103,7 +108,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`GrantStore.Create(NewGrant, string)`](/classes/platform/webapi/security/grantstore/#m-create-newgrant-string)
+**Used by:** [`GrantStore.Create(NewGrant, string)`](/classes/platform/webapi/security/grantstore/#m-create-newgrant-string), [`MemoryGrantStore.ReplaceSourceAsync(string, IReadOnlyCollection<NewGrant>, CancellationToken)`](/classes/module-organization/webapi-modules-organization-integrationtests/data/memorygrantstore/#m-replacesourceasync-string-ireadonlycollection-newgrant-cancellationtoken), [`OrgGrantsTests.AMembershipGivesItsPositionsPermissionsOnTheUnitBetweenItsDates()`](/classes/module-organization/webapi-modules-organization-unittests/usecases/orggrantstests/#m-amembershipgivesitspositionspermissionsontheunitbetweenitsdates), [`OrgGrantsTests.EveryPositionGivesOrgReadOnItsUnitButAMembershipWithoutPermissionsGivesNothing()`](/classes/module-organization/webapi-modules-organization-unittests/usecases/orggrantstests/#m-everypositiongivesorgreadonitsunitbutamembershipwithoutpermissionsgivesnothing)
 
 **Source:** [Security.cs, line 128](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Security/Security.cs#L128) · [class source](#source-code)
 
@@ -116,7 +121,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** `System.DateTimeOffset`  
-**Used by:** [`GrantStore.Create(NewGrant, string)`](/classes/platform/webapi/security/grantstore/#m-create-newgrant-string)
+**Used by:** [`GrantStore.Create(NewGrant, string)`](/classes/platform/webapi/security/grantstore/#m-create-newgrant-string), [`MemoryGrantStore.ReplaceSourceAsync(string, IReadOnlyCollection<NewGrant>, CancellationToken)`](/classes/module-organization/webapi-modules-organization-integrationtests/data/memorygrantstore/#m-replacesourceasync-string-ireadonlycollection-newgrant-cancellationtoken), [`OrgGrantsTests.AMembershipGivesItsPositionsPermissionsOnTheUnitBetweenItsDates()`](/classes/module-organization/webapi-modules-organization-unittests/usecases/orggrantstests/#m-amembershipgivesitspositionspermissionsontheunitbetweenitsdates)
 
 **Source:** [Security.cs, line 128](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Security/Security.cs#L128) · [class source](#source-code)
 
@@ -129,7 +134,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** `System.DateTimeOffset`  
-**Used by:** [`GrantStore.Create(NewGrant, string)`](/classes/platform/webapi/security/grantstore/#m-create-newgrant-string)
+**Used by:** [`GrantStore.Create(NewGrant, string)`](/classes/platform/webapi/security/grantstore/#m-create-newgrant-string), [`MemoryGrantStore.ReplaceSourceAsync(string, IReadOnlyCollection<NewGrant>, CancellationToken)`](/classes/module-organization/webapi-modules-organization-integrationtests/data/memorygrantstore/#m-replacesourceasync-string-ireadonlycollection-newgrant-cancellationtoken), [`OrgGrantsTests.AMembershipGivesItsPositionsPermissionsOnTheUnitBetweenItsDates()`](/classes/module-organization/webapi-modules-organization-unittests/usecases/orggrantstests/#m-amembershipgivesitspositionspermissionsontheunitbetweenitsdates)
 
 **Source:** [Security.cs, line 128](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Security/Security.cs#L128) · [class source](#source-code)
 

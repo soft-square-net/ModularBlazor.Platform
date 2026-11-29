@@ -10,7 +10,7 @@ description: "One open dialog: what the host renders, and the reference the dial
 `class ModuleDialogService.OpenDialog`
 
 **Implements:** [`IDialogReference`](/classes/platform/modularblazor-abstractions/root/idialogreference/)  
-**Source:** [src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs#L122-L147)
+**Source:** [src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs#L155-L180)
 
 ## Purpose
 
@@ -32,7 +32,7 @@ One open dialog: what the host renders, and the reference the dialog component c
 ## Source code
 
 <details>
-<summary>Show the source code — <code>ModuleDialogService.cs</code>, lines 122–147 · <a href="https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs#L122-L147">GitHub</a></summary>
+<summary>Show the source code — <code>ModuleDialogService.cs</code>, lines 155–180 · <a href="https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs#L155-L180">GitHub</a></summary>
 
 ````csharp
 public sealed class OpenDialog(string id, string moduleId, Type component, JsonElement? parameters, DialogOptions options)
@@ -97,7 +97,7 @@ public sealed class OpenDialog(string id, string moduleId, Type component, JsonE
 **Uses:** [`DialogOptions`](/classes/platform/modularblazor-abstractions/root/dialogoptions/), `System.Text.Json.JsonElement`, `System.Type`  
 **Used by:** [`ModuleDialogService.ShowAsync(string, object, DialogOptions, CancellationToken)`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice/#m-showasync-string-object-dialogoptions-cancellationtoken)
 
-**Source:** [ModuleDialogService.cs, line 122](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs#L122) · [class source](#source-code)
+**Source:** [ModuleDialogService.cs, line 155](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs#L155) · [class source](#source-code)
 
 ## Properties
 
@@ -112,7 +112,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `System.Type`  
 **Used by:** [`ModuleDialogHost.Body(OpenDialog)`](/classes/platform/modularblazor-blzwebclient/components/moduledialoghost/#m-body-opendialog), [`ModuleDialogHost.Title(OpenDialog)`](/classes/platform/modularblazor-blzwebclient/components/moduledialoghost/#m-title-opendialog), [`ModuleDialogHost`](/classes/platform/modularblazor-blzwebclient/components/moduledialoghost/)
 
-**Source:** [ModuleDialogService.cs, line 130](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs#L130) · [class source](#source-code)
+**Source:** [ModuleDialogService.cs, line 163](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs#L163) · [class source](#source-code)
 
 <a id="m-id"></a>
 
@@ -125,7 +125,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`ModuleDialogHost.AttachWindowsAsync()`](/classes/platform/modularblazor-blzwebclient/components/moduledialoghost/#m-attachwindowsasync), [`ModuleDialogHost`](/classes/platform/modularblazor-blzwebclient/components/moduledialoghost/)
 
-**Source:** [ModuleDialogService.cs, line 128](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs#L128) · [class source](#source-code)
+**Source:** [ModuleDialogService.cs, line 161](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs#L161) · [class source](#source-code)
 
 <a id="m-iswindow"></a>
 
@@ -138,7 +138,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`DialogOptions.Window`](/classes/platform/modularblazor-abstractions/root/dialogoptions/#m-window), [`ModuleDialogService.OpenDialog.Options`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice-opendialog/#m-options)  
 **Used by:** [`ModuleDialogService.Modals`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice/#m-modals), [`ModuleDialogService.Windows`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice/#m-windows)
 
-**Source:** [ModuleDialogService.cs, line 138](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs#L138) · [class source](#source-code)
+**Source:** [ModuleDialogService.cs, line 171](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs#L171) · [class source](#source-code)
 
 <a id="m-key"></a>
 
@@ -151,7 +151,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `System.Guid`  
 **Used by:** [`ModuleDialogHost.AttachWindowsAsync()`](/classes/platform/modularblazor-blzwebclient/components/moduledialoghost/#m-attachwindowsasync), [`ModuleDialogHost.FocusTopModalAsync()`](/classes/platform/modularblazor-blzwebclient/components/moduledialoghost/#m-focustopmodalasync), [`ModuleDialogHost.OnAfterRenderAsync(bool)`](/classes/platform/modularblazor-blzwebclient/components/moduledialoghost/#m-onafterrenderasync-bool), [`ModuleDialogHost.OnWindowKeyDown(KeyboardEventArgs, OpenDialog)`](/classes/platform/modularblazor-blzwebclient/components/moduledialoghost/#m-onwindowkeydown-keyboardeventargs-opendialog), [`ModuleDialogHost`](/classes/platform/modularblazor-blzwebclient/components/moduledialoghost/)
 
-**Source:** [ModuleDialogService.cs, line 135](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs#L135) · [class source](#source-code)
+**Source:** [ModuleDialogService.cs, line 168](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs#L168) · [class source](#source-code)
 
 <a id="m-moduleid"></a>
 
@@ -164,7 +164,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** _no references in the documented code_
 
-**Source:** [ModuleDialogService.cs, line 129](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs#L129) · [class source](#source-code)
+**Source:** [ModuleDialogService.cs, line 162](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs#L162) · [class source](#source-code)
 
 <a id="m-options"></a>
 
@@ -177,7 +177,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`DialogOptions`](/classes/platform/modularblazor-abstractions/root/dialogoptions/)  
 **Used by:** [`ModuleDialogHost.AttachWindowsAsync()`](/classes/platform/modularblazor-blzwebclient/components/moduledialoghost/#m-attachwindowsasync), [`ModuleDialogHost.OnKeyDown(KeyboardEventArgs, OpenDialog)`](/classes/platform/modularblazor-blzwebclient/components/moduledialoghost/#m-onkeydown-keyboardeventargs-opendialog), [`ModuleDialogHost.OnOverlayClick(OpenDialog)`](/classes/platform/modularblazor-blzwebclient/components/moduledialoghost/#m-onoverlayclick-opendialog), [`ModuleDialogHost.OnWindowKeyDown(KeyboardEventArgs, OpenDialog)`](/classes/platform/modularblazor-blzwebclient/components/moduledialoghost/#m-onwindowkeydown-keyboardeventargs-opendialog), [`ModuleDialogHost.Title(OpenDialog)`](/classes/platform/modularblazor-blzwebclient/components/moduledialoghost/#m-title-opendialog), [`ModuleDialogHost`](/classes/platform/modularblazor-blzwebclient/components/moduledialoghost/), [`ModuleDialogService.CancelAllOnNavigation(object, LocationChangedEventArgs)`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice/#m-cancelallonnavigation-object-locationchangedeventargs), [`ModuleDialogService.OpenDialog.IsWindow`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice-opendialog/#m-iswindow)
 
-**Source:** [ModuleDialogService.cs, line 131](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs#L131) · [class source](#source-code)
+**Source:** [ModuleDialogService.cs, line 164](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs#L164) · [class source](#source-code)
 
 <a id="m-parameters"></a>
 
@@ -190,7 +190,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `System.Text.Json.JsonElement`  
 **Used by:** [`ModuleDialogService.OpenDialog.GetParameters<T>()`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice-opendialog/#m-getparameters-t)
 
-**Source:** [ModuleDialogService.cs, line 132](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs#L132) · [class source](#source-code)
+**Source:** [ModuleDialogService.cs, line 165](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs#L165) · [class source](#source-code)
 
 <a id="m-result-2"></a>
 
@@ -201,9 +201,9 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`DialogResult`](/classes/platform/modularblazor-abstractions/root/dialogresult/), [`ModuleDialogService.OpenDialog._result`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice-opendialog/#m-result), `System.Threading.Tasks.Task<TResult>`, `System.Threading.Tasks.TaskCompletionSource<TResult>`  
-**Used by:** [`ModuleDialogService.ShowAsync(string, object, DialogOptions, CancellationToken)`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice/#m-showasync-string-object-dialogoptions-cancellationtoken)
+**Used by:** [`ModuleDialogService.RunAsync(OpenDialog, CancellationToken)`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice/#m-runasync-opendialog-cancellationtoken)
 
-**Source:** [ModuleDialogService.cs, line 140](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs#L140) · [class source](#source-code)
+**Source:** [ModuleDialogService.cs, line 173](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs#L173) · [class source](#source-code)
 
 ## Methods
 
@@ -216,9 +216,9 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`DialogResult.Cancel()`](/classes/platform/modularblazor-abstractions/root/dialogresult/#m-cancel), [`DialogResult`](/classes/platform/modularblazor-abstractions/root/dialogresult/), [`ModuleDialogService.OpenDialog._result`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice-opendialog/#m-result), `System.Threading.Tasks.TaskCompletionSource<TResult>`  
-**Used by:** [`ModuleDialogHost.Body(OpenDialog)`](/classes/platform/modularblazor-blzwebclient/components/moduledialoghost/#m-body-opendialog), [`ModuleDialogHost.OnKeyDown(KeyboardEventArgs, OpenDialog)`](/classes/platform/modularblazor-blzwebclient/components/moduledialoghost/#m-onkeydown-keyboardeventargs-opendialog), [`ModuleDialogHost.OnOverlayClick(OpenDialog)`](/classes/platform/modularblazor-blzwebclient/components/moduledialoghost/#m-onoverlayclick-opendialog), [`ModuleDialogHost.OnWindowKeyDown(KeyboardEventArgs, OpenDialog)`](/classes/platform/modularblazor-blzwebclient/components/moduledialoghost/#m-onwindowkeydown-keyboardeventargs-opendialog), [`ModuleDialogHost.WindowInterop.OnMudEvent(string, JsonElement)`](/classes/platform/modularblazor-blzwebclient/components/moduledialoghost-windowinterop/#m-onmudevent-string-jsonelement), [`ModuleDialogHost.WindowInterop`](/classes/platform/modularblazor-blzwebclient/components/moduledialoghost-windowinterop/), [`ModuleDialogHost`](/classes/platform/modularblazor-blzwebclient/components/moduledialoghost/), [`ModuleDialogService.CancelAllOnNavigation(object, LocationChangedEventArgs)`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice/#m-cancelallonnavigation-object-locationchangedeventargs), [`ModuleDialogService.Dispose()`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice/#m-dispose), [`ModuleDialogService.ShowAsync(string, object, DialogOptions, CancellationToken)`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice/#m-showasync-string-object-dialogoptions-cancellationtoken)
+**Used by:** [`ModuleDialogHost.Body(OpenDialog)`](/classes/platform/modularblazor-blzwebclient/components/moduledialoghost/#m-body-opendialog), [`ModuleDialogHost.OnKeyDown(KeyboardEventArgs, OpenDialog)`](/classes/platform/modularblazor-blzwebclient/components/moduledialoghost/#m-onkeydown-keyboardeventargs-opendialog), [`ModuleDialogHost.OnOverlayClick(OpenDialog)`](/classes/platform/modularblazor-blzwebclient/components/moduledialoghost/#m-onoverlayclick-opendialog), [`ModuleDialogHost.OnWindowKeyDown(KeyboardEventArgs, OpenDialog)`](/classes/platform/modularblazor-blzwebclient/components/moduledialoghost/#m-onwindowkeydown-keyboardeventargs-opendialog), [`ModuleDialogHost.WindowInterop.OnMudEvent(string, JsonElement)`](/classes/platform/modularblazor-blzwebclient/components/moduledialoghost-windowinterop/#m-onmudevent-string-jsonelement), [`ModuleDialogHost.WindowInterop`](/classes/platform/modularblazor-blzwebclient/components/moduledialoghost-windowinterop/), [`ModuleDialogHost`](/classes/platform/modularblazor-blzwebclient/components/moduledialoghost/), [`ModuleDialogService.CancelAllOnNavigation(object, LocationChangedEventArgs)`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice/#m-cancelallonnavigation-object-locationchangedeventargs), [`ModuleDialogService.Dispose()`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice/#m-dispose), [`ModuleDialogService.RunAsync(OpenDialog, CancellationToken)`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice/#m-runasync-opendialog-cancellationtoken)
 
-**Source:** [ModuleDialogService.cs, line 146](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs#L146) · [class source](#source-code)
+**Source:** [ModuleDialogService.cs, line 179](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs#L179) · [class source](#source-code)
 
 <a id="m-close-object"></a>
 
@@ -231,7 +231,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`DialogResult.Ok(object)`](/classes/platform/modularblazor-abstractions/root/dialogresult/#m-ok-object), [`DialogResult`](/classes/platform/modularblazor-abstractions/root/dialogresult/), [`ModuleDialogService.OpenDialog._result`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice-opendialog/#m-result), `System.Threading.Tasks.TaskCompletionSource<TResult>`  
 **Used by:** _no references in the documented code_
 
-**Source:** [ModuleDialogService.cs, line 144](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs#L144) · [class source](#source-code)
+**Source:** [ModuleDialogService.cs, line 177](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs#L177) · [class source](#source-code)
 
 <a id="m-getparameters-t"></a>
 
@@ -244,7 +244,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ModuleDialogService.OpenDialog.Json`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice-opendialog/#m-json), [`ModuleDialogService.OpenDialog.Parameters`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice-opendialog/#m-parameters), `System.Text.Json.JsonSerializer`  
 **Used by:** _no references in the documented code_
 
-**Source:** [ModuleDialogService.cs, line 142](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs#L142) · [class source](#source-code)
+**Source:** [ModuleDialogService.cs, line 175](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs#L175) · [class source](#source-code)
 
 ## Fields
 
@@ -259,7 +259,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `System.Text.Json.JsonSerializerDefaults`, `System.Text.Json.JsonSerializerOptions`  
 **Used by:** [`ModuleDialogService.OpenDialog.GetParameters<T>()`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice-opendialog/#m-getparameters-t)
 
-**Source:** [ModuleDialogService.cs, line 125](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs#L125) · [class source](#source-code)
+**Source:** [ModuleDialogService.cs, line 158](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs#L158) · [class source](#source-code)
 
 <a id="m-result"></a>
 
@@ -272,5 +272,5 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`DialogResult`](/classes/platform/modularblazor-abstractions/root/dialogresult/), `System.Threading.Tasks.TaskCompletionSource<TResult>`, `System.Threading.Tasks.TaskCreationOptions`  
 **Used by:** [`ModuleDialogService.OpenDialog.Cancel()`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice-opendialog/#m-cancel), [`ModuleDialogService.OpenDialog.Close(object)`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice-opendialog/#m-close-object), [`ModuleDialogService.OpenDialog.Result`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice-opendialog/#m-result-2)
 
-**Source:** [ModuleDialogService.cs, line 126](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs#L126) · [class source](#source-code)
+**Source:** [ModuleDialogService.cs, line 159](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleDialogService.cs#L159) · [class source](#source-code)
 

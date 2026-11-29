@@ -9,7 +9,7 @@ description: "Tells people their list changed: MyWorkLive.MessageType on user:{i
 
 `class MyWorkLive`
 
-**Source:** [src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkLive.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkLive.cs#L19-L71)
+**Source:** [src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkLive.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkLive.cs#L20-L107)
 
 ## Purpose
 
@@ -18,15 +18,20 @@ Tells people their list changed: [`MyWorkLive.MessageType`](/classes/platform/we
 ## Uses
 
 - [`AccessGrant`](/classes/platform/webapi-contracts/security/accessgrant/)
+- [`DecisionAccess`](/classes/platform/webapi-contracts/decisions/decisionaccess/)
+- [`DecisionTasks`](/classes/platform/webapi-contracts/decisions/decisiontasks/)
 - [`GrantSources`](/classes/platform/webapi-contracts/security/grantsources/)
 - [`IGrantStore`](/classes/platform/webapi-contracts/security/igrantstore/)
 - [`ILiveNotifier`](/classes/platform/webapi-contracts/live/ilivenotifier/)
 - [`IUnitMemberships`](/classes/platform/webapi-contracts/units/iunitmemberships/)
+- [`IWorkItemTypeCatalog`](/classes/platform/webapi-contracts/workitems/iworkitemtypecatalog/)
 - [`LiveTopics`](/classes/platform/webapi-contracts/live/livetopics/)
+- [`ModuleWorkItemTypes`](/classes/platform/webapi-contracts/workitems/moduleworkitemtypes/)
 - [`WorkItemAssigneeKind`](/classes/platform/webapi-contracts/workitems/workitemassigneekind/)
 - [`WorkItemAssignee`](/classes/platform/webapi-contracts/workitems/workitemassignee/)
 - [`WorkItemRef`](/classes/platform/webapi-contracts/workitems/workitemref/)
-- External: `Microsoft.Extensions.Logging.ILogger<TCategoryName>`, `Microsoft.Extensions.Logging.LoggerExtensions`, `System.Collections.Generic.HashSet<T>`, `System.DateTimeOffset`, `System.Exception`, `System.Linq.Enumerable`, `System.Text.Json.JsonElement`, `System.Text.Json.JsonSerializer`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task`, `System.TimeProvider`
+- [`WorkItemTypeDefinition`](/classes/platform/webapi-contracts/workitems/workitemtypedefinition/)
+- External: `<anonymous type: string primary, string secondary>`, `Microsoft.Extensions.Logging.ILogger<TCategoryName>`, `Microsoft.Extensions.Logging.LoggerExtensions`, `System.Collections.Generic.Dictionary<TKey, TValue>`, `System.Collections.Generic.HashSet<T>`, `System.Collections.Generic.KeyValuePair<TKey, TValue>`, `System.DateTimeOffset`, `System.Exception`, `System.Linq.Enumerable`, `System.Linq.IGrouping<TKey, TElement>`, `System.StringComparer`, `System.Text.Json.JsonElement`, `System.Text.Json.JsonSerializer`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`, `System.Threading.Tasks.Task`, `System.TimeProvider`
 
 ## Used by
 
@@ -39,10 +44,11 @@ Tells people their list changed: [`MyWorkLive.MessageType`](/classes/platform/we
 ## Source code
 
 <details>
-<summary>Show the source code — <code>MyWorkLive.cs</code>, lines 19–71 · <a href="https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkLive.cs#L19-L71">GitHub</a></summary>
+<summary>Show the source code — <code>MyWorkLive.cs</code>, lines 20–107 · <a href="https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkLive.cs#L20-L107">GitHub</a></summary>
 
 ````csharp
-public sealed class MyWorkLive(ILiveNotifier notifier, IGrantStore grants, IUnitMemberships memberships, TimeProvider clock, ILogger<MyWorkLive> log)
+public sealed class MyWorkLive(ILiveNotifier notifier, IGrantStore grants, IUnitMemberships memberships, IWorkItemTypeCatalog catalog,
+    TimeProvider clock, ILogger<MyWorkLive> log)
 {
     /// <summary>
     /// "Read your list again". The payload is <c>{"item":"module:type:id"}</c> for a change of one item, and empty
@@ -51,41 +57,75 @@ public sealed class MyWorkLive(ILiveNotifier notifier, IGrantStore grants, IUnit
     public const string MessageType = "my-work.changed";
 
     private readonly HashSet<(string UserId, string? Item)> _pending = [];
+    private readonly Dictionary<(string UserId, string Item), JsonElement> _requests = [];
 
-    public async Task ItemChangedAsync(WorkItemRef item, IEnumerable<WorkItemAssignee?> assignees, CancellationToken ct)
+    /// <param name="holders">Who had or has the item, each with the unit it had then (a shift role is one in a unit).</param>
+    public async Task ItemChangedAsync(WorkItemRef item, IEnumerable<(WorkItemAssignee? Assignee, string? UnitId)> holders, CancellationToken ct)
     {
-        foreach (var assignee in assignees.OfType<WorkItemAssignee>().Distinct())
+        foreach (var (assignee, unitId) in holders.Distinct())
+            foreach (var userId in await PeopleAsync(item, assignee, unitId, ct))
+                _pending.Add((userId, item.ToString()));
+    }
+
+    /// <summary>
+    /// A decision task became someone's: <see cref="DecisionTasks.RequestedMessage"/>, besides the list message, to
+    /// everyone who may answer it now.
+    /// </summary>
+    public async Task DecisionRequestedAsync(WorkItemRef item, string title, WorkItemAssignee? assignee, string? unitId, CancellationToken ct)
+    {
+        var people = await PeopleAsync(item, assignee, unitId, ct);
+        if (people.Count == 0) return;
+        var definition = (await catalog.ListAsync(ct))
+            .FirstOrDefault(m => m.ModuleId == item.Module)?.Types.FirstOrDefault(t => t.Type == item.Type);
+        var payload = JsonSerializer.SerializeToElement(new { item = item.ToString(), title, page = definition?.PageOf(item.Id) });
+        foreach (var userId in people) _requests[(userId, item.ToString())] = payload;
+    }
+
+    private async Task<IReadOnlyList<string>> PeopleAsync(WorkItemRef item, WorkItemAssignee? assignee, string? unitId, CancellationToken ct)
+    {
+        if (assignee is null || string.IsNullOrEmpty(assignee.Id)) return [];
+        var now = clock.GetUtcNow();
+        switch (assignee.Kind)
         {
-            if (string.IsNullOrEmpty(assignee.Id)) continue;
-            if (assignee.Kind == WorkItemAssigneeKind.User) _pending.Add((assignee.Id, item.ToString()));
-            else if (assignee.Kind == WorkItemAssigneeKind.Unit)
-            {
-                foreach (var userId in await memberships.MembersAsync(assignee.Id, ct))
-                    _pending.Add((userId, item.ToString()));
-            }
-            else if (assignee.Kind == WorkItemAssigneeKind.Shift)
-            {
-                var now = clock.GetUtcNow();
-                foreach (var grant in (await grants.ListAsync(null, GrantSources.Shift(assignee.Id), ct)).Where(g => g.IsActiveAt(now)))
-                    _pending.Add((grant.UserId, item.ToString()));
-            }
+            case WorkItemAssigneeKind.User:
+                return [assignee.Id];
+            case WorkItemAssigneeKind.Unit:
+                return await memberships.MembersAsync(assignee.Id, ct);
+            case WorkItemAssigneeKind.Shift:
+                return (await grants.ListAsync(null, GrantSources.Shift(assignee.Id), ct))
+                    .Where(g => g.IsActiveAt(now)).Select(g => g.UserId).Distinct(StringComparer.Ordinal).ToArray();
+            // Only decision tasks are listed for a shift role (see MyWorkQuery).
+            case WorkItemAssigneeKind.Role when item.Type == DecisionTasks.WorkItemType && !string.IsNullOrEmpty(unitId):
+                var all = await grants.ListAsync(null, null, ct);
+                return all.Where(DecisionAccess.IsShiftGrant).GroupBy(g => g.UserId, StringComparer.Ordinal)
+                    .Where(user => DecisionAccess.HoldsShiftRole(user, user.Key, unitId, assignee.Id, now))
+                    .Select(user => user.Key).ToArray();
+            default:
+                return [];
         }
     }
 
     public void UserChanged(string userId) => _pending.Add((userId, null));
 
-    internal void Discard() => _pending.Clear();
+    internal void Discard()
+    {
+        _pending.Clear();
+        _requests.Clear();
+    }
 
     internal async Task SendAsync()
     {
-        var messages = _pending.ToArray();
-        _pending.Clear();
-        foreach (var (userId, item) in messages)
+        var messages = _pending
+            .Select(m => (m.UserId, Type: MessageType,
+                Payload: m.Item is null ? JsonSerializer.SerializeToElement(new { }) : JsonSerializer.SerializeToElement(new { item = m.Item })))
+            .Concat(_requests.Select(r => (r.Key.UserId, Type: DecisionTasks.RequestedMessage, Payload: r.Value)))
+            .ToArray();
+        Discard();
+        foreach (var (userId, type, payload) in messages)
         {
             try
             {
-                var payload = item is null ? JsonSerializer.SerializeToElement(new { }) : JsonSerializer.SerializeToElement(new { item });
-                await notifier.PublishAsync(LiveTopics.User(userId), MessageType, payload, sequence: null, CancellationToken.None);
+                await notifier.PublishAsync(LiveTopics.User(userId), type, payload, sequence: null, CancellationToken.None);
             }
             catch (Exception e)
             {
@@ -103,30 +143,46 @@ public sealed class MyWorkLive(ILiveNotifier notifier, IGrantStore grants, IUnit
 
 | Member | Kind | Access | Purpose |
 | --- | --- | --- | --- |
-| [`MyWorkLive(ILiveNotifier, IGrantStore, IUnitMemberships, TimeProvider, ILogger<MyWorkLive>)`](#m-myworklive-ilivenotifier-igrantstore-iunitmemberships-timeprovider-ilogger-myworklive) | constructor | public | Tells people their list changed: `MyWorkLive.MessageType` on `user:{id}`, which only that user can receive. |
+| [`MyWorkLive(ILiveNotifier, IGrantStore, IUnitMemberships, IWorkItemTypeCatalog, TimeProvider, ILogger<MyWorkLive>)`](#m-myworklive-ilivenotifier-igrantstore-iunitmemberships-iworkitemtypecatalog-timeprovider-ilogger-myworklive) | constructor | public | Tells people their list changed: `MyWorkLive.MessageType` on `user:{id}`, which only that user can receive. |
+| [`DecisionRequestedAsync(WorkItemRef, string, WorkItemAssignee, string, CancellationToken)`](#m-decisionrequestedasync-workitemref-string-workitemassignee-string-cancellationtoken) | method | public | A decision task became someone's: `DecisionTasks.RequestedMessage`, besides the list message, to everyone who may answer it now. |
 | [`Discard()`](#m-discard) | method | internal | _Not documented yet._ |
-| [`ItemChangedAsync(WorkItemRef, IEnumerable<WorkItemAssignee>, CancellationToken)`](#m-itemchangedasync-workitemref-ienumerable-workitemassignee-cancellationtoken) | method | public | _Not documented yet._ |
+| [`ItemChangedAsync(WorkItemRef, IEnumerable<(WorkItemAssignee Assignee, string UnitId)>, CancellationToken)`](#m-itemchangedasync-workitemref-ienumerable-workitemassignee-assignee-string-unitid-cancellationtoken) | method | public | _Not documented yet._ |
+| [`PeopleAsync(WorkItemRef, WorkItemAssignee, string, CancellationToken)`](#m-peopleasync-workitemref-workitemassignee-string-cancellationtoken) | method | private | _Not documented yet._ |
 | [`SendAsync()`](#m-sendasync) | method | internal | _Not documented yet._ |
 | [`UserChanged(string)`](#m-userchanged-string) | method | public | _Not documented yet._ |
 | [`MessageType`](#m-messagetype) | constant | public static | "Read your list again". |
 | [`_pending`](#m-pending) | field | private | _Not documented yet._ |
+| [`_requests`](#m-requests) | field | private | _Not documented yet._ |
 
 ## Constructors
 
-<a id="m-myworklive-ilivenotifier-igrantstore-iunitmemberships-timeprovider-ilogger-myworklive"></a>
+<a id="m-myworklive-ilivenotifier-igrantstore-iunitmemberships-iworkitemtypecatalog-timeprovider-ilogger-myworklive"></a>
 
-### `MyWorkLive(ILiveNotifier, IGrantStore, IUnitMemberships, TimeProvider, ILogger<MyWorkLive>)`
+### `MyWorkLive(ILiveNotifier, IGrantStore, IUnitMemberships, IWorkItemTypeCatalog, TimeProvider, ILogger<MyWorkLive>)`
 
-**constructor** · `public MyWorkLive(ILiveNotifier notifier, IGrantStore grants, IUnitMemberships memberships, TimeProvider clock, ILogger<MyWorkLive> log)`
+**constructor** · `public MyWorkLive(ILiveNotifier notifier, IGrantStore grants, IUnitMemberships memberships, IWorkItemTypeCatalog catalog, TimeProvider clock, ILogger<MyWorkLive> log)`
 
 **Purpose.** Tells people their list changed: [`MyWorkLive.MessageType`](/classes/platform/webapi-modules-core-mywork/root/myworklive/#m-messagetype) on `user:{id}`, which only that user can receive. Messages are gathered while an event is handled and sent once its transaction commits (never on a rollback), so a page that reads the list on the message sees the change. Scoped.
 
-**Uses:** [`IGrantStore`](/classes/platform/webapi-contracts/security/igrantstore/), [`ILiveNotifier`](/classes/platform/webapi-contracts/live/ilivenotifier/), [`IUnitMemberships`](/classes/platform/webapi-contracts/units/iunitmemberships/), [`MyWorkLive`](/classes/platform/webapi-modules-core-mywork/root/myworklive/), `Microsoft.Extensions.Logging.ILogger<TCategoryName>`, `System.TimeProvider`  
+**Uses:** [`IGrantStore`](/classes/platform/webapi-contracts/security/igrantstore/), [`ILiveNotifier`](/classes/platform/webapi-contracts/live/ilivenotifier/), [`IUnitMemberships`](/classes/platform/webapi-contracts/units/iunitmemberships/), [`IWorkItemTypeCatalog`](/classes/platform/webapi-contracts/workitems/iworkitemtypecatalog/), [`MyWorkLive`](/classes/platform/webapi-modules-core-mywork/root/myworklive/), `Microsoft.Extensions.Logging.ILogger<TCategoryName>`, `System.TimeProvider`  
 **Used by:** _no references in the documented code_
 
-**Source:** [MyWorkLive.cs, line 19](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkLive.cs#L19) · [class source](#source-code)
+**Source:** [MyWorkLive.cs, lines 20–21](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkLive.cs#L20-L21) · [class source](#source-code)
 
 ## Methods
+
+<a id="m-decisionrequestedasync-workitemref-string-workitemassignee-string-cancellationtoken"></a>
+
+### `DecisionRequestedAsync(WorkItemRef, string, WorkItemAssignee, string, CancellationToken)`
+
+**method** · `public Task DecisionRequestedAsync(WorkItemRef item, string title, WorkItemAssignee? assignee, string? unitId, CancellationToken ct)`
+
+**Purpose.** A decision task became someone's: [`DecisionTasks.RequestedMessage`](/classes/platform/webapi-contracts/decisions/decisiontasks/#m-requestedmessage), besides the list message, to everyone who may answer it now.
+
+**Uses:** [`IWorkItemTypeCatalog.ListAsync(CancellationToken)`](/classes/platform/webapi-contracts/workitems/iworkitemtypecatalog/#m-listasync-cancellationtoken), [`ModuleWorkItemTypes.ModuleId`](/classes/platform/webapi-contracts/workitems/moduleworkitemtypes/#m-moduleid), [`ModuleWorkItemTypes.Types`](/classes/platform/webapi-contracts/workitems/moduleworkitemtypes/#m-types), [`MyWorkLive.PeopleAsync(WorkItemRef, WorkItemAssignee, string, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/myworklive/#m-peopleasync-workitemref-workitemassignee-string-cancellationtoken), [`MyWorkLive._requests`](/classes/platform/webapi-modules-core-mywork/root/myworklive/#m-requests), [`WorkItemAssignee`](/classes/platform/webapi-contracts/workitems/workitemassignee/), [`WorkItemRef.Id`](/classes/platform/webapi-contracts/workitems/workitemref/#m-id), [`WorkItemRef.Module`](/classes/platform/webapi-contracts/workitems/workitemref/#m-module), [`WorkItemRef.ToString()`](/classes/platform/webapi-contracts/workitems/workitemref/#m-tostring), [`WorkItemRef.Type`](/classes/platform/webapi-contracts/workitems/workitemref/#m-type), [`WorkItemRef`](/classes/platform/webapi-contracts/workitems/workitemref/), [`WorkItemTypeDefinition.PageOf(string)`](/classes/platform/webapi-contracts/workitems/workitemtypedefinition/#m-pageof-string), [`WorkItemTypeDefinition.Type`](/classes/platform/webapi-contracts/workitems/workitemtypedefinition/#m-type), [`WorkItemTypeDefinition`](/classes/platform/webapi-contracts/workitems/workitemtypedefinition/), `<anonymous type: string primary, string secondary>`, `System.Linq.Enumerable`, `System.Text.Json.JsonElement`, `System.Text.Json.JsonSerializer`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task`  
+**Used by:** [`WorkItemProjector.UpsertAsync(IntegrationEnvelope, WorkItemSnapshot, WorkItemAssignee, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/workitemprojector/#m-upsertasync-integrationenvelope-workitemsnapshot-workitemassignee-cancellationtoken)
+
+**Source:** [MyWorkLive.cs, lines 44–52](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkLive.cs#L44-L52) · [class source](#source-code)
 
 <a id="m-discard"></a>
 
@@ -136,23 +192,36 @@ public sealed class MyWorkLive(ILiveNotifier notifier, IGrantStore grants, IUnit
 
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
-**Uses:** [`MyWorkLive._pending`](/classes/platform/webapi-modules-core-mywork/root/myworklive/#m-pending), `System.Collections.Generic.HashSet<T>`  
-**Used by:** [`SendAfterCommit.TransactionFailedAsync(DbTransaction, TransactionErrorEventData, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/sendaftercommit/#m-transactionfailedasync-dbtransaction-transactionerroreventdata-cancellationtoken), [`SendAfterCommit.TransactionRolledBackAsync(DbTransaction, TransactionEndEventData, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/sendaftercommit/#m-transactionrolledbackasync-dbtransaction-transactionendeventdata-cancellationtoken)
+**Uses:** [`MyWorkLive._pending`](/classes/platform/webapi-modules-core-mywork/root/myworklive/#m-pending), [`MyWorkLive._requests`](/classes/platform/webapi-modules-core-mywork/root/myworklive/#m-requests), `System.Collections.Generic.Dictionary<TKey, TValue>`, `System.Collections.Generic.HashSet<T>`  
+**Used by:** [`MyWorkLive.SendAsync()`](/classes/platform/webapi-modules-core-mywork/root/myworklive/#m-sendasync), [`SendAfterCommit.TransactionFailedAsync(DbTransaction, TransactionErrorEventData, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/sendaftercommit/#m-transactionfailedasync-dbtransaction-transactionerroreventdata-cancellationtoken), [`SendAfterCommit.TransactionRolledBackAsync(DbTransaction, TransactionEndEventData, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/sendaftercommit/#m-transactionrolledbackasync-dbtransaction-transactionendeventdata-cancellationtoken)
 
-**Source:** [MyWorkLive.cs, line 51](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkLive.cs#L51) · [class source](#source-code)
+**Source:** [MyWorkLive.cs, lines 80–84](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkLive.cs#L80-L84) · [class source](#source-code)
 
-<a id="m-itemchangedasync-workitemref-ienumerable-workitemassignee-cancellationtoken"></a>
+<a id="m-itemchangedasync-workitemref-ienumerable-workitemassignee-assignee-string-unitid-cancellationtoken"></a>
 
-### `ItemChangedAsync(WorkItemRef, IEnumerable<WorkItemAssignee>, CancellationToken)`
+### `ItemChangedAsync(WorkItemRef, IEnumerable<(WorkItemAssignee Assignee, string UnitId)>, CancellationToken)`
 
-**method** · `public Task ItemChangedAsync(WorkItemRef item, IEnumerable<WorkItemAssignee?> assignees, CancellationToken ct)`
+**method** · `public Task ItemChangedAsync(WorkItemRef item, IEnumerable<(WorkItemAssignee? Assignee, string? UnitId)> holders, CancellationToken ct)`
 
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
-**Uses:** [`AccessGrant.IsActiveAt(DateTimeOffset)`](/classes/platform/webapi-contracts/security/accessgrant/#m-isactiveat-datetimeoffset), [`AccessGrant.UserId`](/classes/platform/webapi-contracts/security/accessgrant/#m-userid), [`AccessGrant`](/classes/platform/webapi-contracts/security/accessgrant/), [`GrantSources.Shift(string)`](/classes/platform/webapi-contracts/security/grantsources/#m-shift-string), [`GrantSources`](/classes/platform/webapi-contracts/security/grantsources/), [`IGrantStore.ListAsync(string, string, CancellationToken)`](/classes/platform/webapi-contracts/security/igrantstore/#m-listasync-string-string-cancellationtoken), [`IUnitMemberships.MembersAsync(string, CancellationToken)`](/classes/platform/webapi-contracts/units/iunitmemberships/#m-membersasync-string-cancellationtoken), [`MyWorkLive._pending`](/classes/platform/webapi-modules-core-mywork/root/myworklive/#m-pending), [`WorkItemAssignee.Id`](/classes/platform/webapi-contracts/workitems/workitemassignee/#m-id), [`WorkItemAssignee.Kind`](/classes/platform/webapi-contracts/workitems/workitemassignee/#m-kind), [`WorkItemAssigneeKind.Shift`](/classes/platform/webapi-contracts/workitems/workitemassigneekind/#m-shift), [`WorkItemAssigneeKind.Unit`](/classes/platform/webapi-contracts/workitems/workitemassigneekind/#m-unit), [`WorkItemAssigneeKind.User`](/classes/platform/webapi-contracts/workitems/workitemassigneekind/#m-user), [`WorkItemAssigneeKind`](/classes/platform/webapi-contracts/workitems/workitemassigneekind/), [`WorkItemAssignee`](/classes/platform/webapi-contracts/workitems/workitemassignee/), [`WorkItemRef.ToString()`](/classes/platform/webapi-contracts/workitems/workitemref/#m-tostring), [`WorkItemRef`](/classes/platform/webapi-contracts/workitems/workitemref/), `System.Collections.Generic.HashSet<T>`, `System.DateTimeOffset`, `System.Linq.Enumerable`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task`, `System.TimeProvider`  
+**Uses:** [`MyWorkLive.PeopleAsync(WorkItemRef, WorkItemAssignee, string, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/myworklive/#m-peopleasync-workitemref-workitemassignee-string-cancellationtoken), [`MyWorkLive._pending`](/classes/platform/webapi-modules-core-mywork/root/myworklive/#m-pending), [`WorkItemAssignee`](/classes/platform/webapi-contracts/workitems/workitemassignee/), [`WorkItemRef.ToString()`](/classes/platform/webapi-contracts/workitems/workitemref/#m-tostring), [`WorkItemRef`](/classes/platform/webapi-contracts/workitems/workitemref/), `System.Collections.Generic.HashSet<T>`, `System.Linq.Enumerable`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task`  
 **Used by:** [`WorkItemProjector.RemoveAsync(IntegrationEnvelope, WorkItemRemoved, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/workitemprojector/#m-removeasync-integrationenvelope-workitemremoved-cancellationtoken), [`WorkItemProjector.UpsertAsync(IntegrationEnvelope, WorkItemSnapshot, WorkItemAssignee, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/workitemprojector/#m-upsertasync-integrationenvelope-workitemsnapshot-workitemassignee-cancellationtoken)
 
-**Source:** [MyWorkLive.cs, lines 29–47](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkLive.cs#L29-L47) · [class source](#source-code)
+**Source:** [MyWorkLive.cs, lines 33–38](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkLive.cs#L33-L38) · [class source](#source-code)
+
+<a id="m-peopleasync-workitemref-workitemassignee-string-cancellationtoken"></a>
+
+### `PeopleAsync(WorkItemRef, WorkItemAssignee, string, CancellationToken)`
+
+**method** · `private Task<IReadOnlyList<string>> PeopleAsync(WorkItemRef item, WorkItemAssignee? assignee, string? unitId, CancellationToken ct)`
+
+_Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
+
+**Uses:** [`AccessGrant.IsActiveAt(DateTimeOffset)`](/classes/platform/webapi-contracts/security/accessgrant/#m-isactiveat-datetimeoffset), [`AccessGrant.UserId`](/classes/platform/webapi-contracts/security/accessgrant/#m-userid), [`DecisionAccess.HoldsShiftRole(IEnumerable<AccessGrant>, string, string, string, DateTimeOffset)`](/classes/platform/webapi-contracts/decisions/decisionaccess/#m-holdsshiftrole-ienumerable-accessgrant-string-string-string-datetimeoffset), [`DecisionAccess.IsShiftGrant(AccessGrant)`](/classes/platform/webapi-contracts/decisions/decisionaccess/#m-isshiftgrant-accessgrant), [`DecisionAccess`](/classes/platform/webapi-contracts/decisions/decisionaccess/), [`DecisionTasks.WorkItemType`](/classes/platform/webapi-contracts/decisions/decisiontasks/#m-workitemtype), [`DecisionTasks`](/classes/platform/webapi-contracts/decisions/decisiontasks/), [`GrantSources.Shift(string)`](/classes/platform/webapi-contracts/security/grantsources/#m-shift-string), [`GrantSources`](/classes/platform/webapi-contracts/security/grantsources/), [`IGrantStore.ListAsync(string, string, CancellationToken)`](/classes/platform/webapi-contracts/security/igrantstore/#m-listasync-string-string-cancellationtoken), [`IUnitMemberships.MembersAsync(string, CancellationToken)`](/classes/platform/webapi-contracts/units/iunitmemberships/#m-membersasync-string-cancellationtoken), [`WorkItemAssignee.Id`](/classes/platform/webapi-contracts/workitems/workitemassignee/#m-id), [`WorkItemAssignee.Kind`](/classes/platform/webapi-contracts/workitems/workitemassignee/#m-kind), [`WorkItemAssigneeKind.Role`](/classes/platform/webapi-contracts/workitems/workitemassigneekind/#m-role), [`WorkItemAssigneeKind.Shift`](/classes/platform/webapi-contracts/workitems/workitemassigneekind/#m-shift), [`WorkItemAssigneeKind.Unit`](/classes/platform/webapi-contracts/workitems/workitemassigneekind/#m-unit), [`WorkItemAssigneeKind.User`](/classes/platform/webapi-contracts/workitems/workitemassigneekind/#m-user), [`WorkItemAssigneeKind`](/classes/platform/webapi-contracts/workitems/workitemassigneekind/), [`WorkItemAssignee`](/classes/platform/webapi-contracts/workitems/workitemassignee/), [`WorkItemRef.Type`](/classes/platform/webapi-contracts/workitems/workitemref/#m-type), [`WorkItemRef`](/classes/platform/webapi-contracts/workitems/workitemref/), `System.DateTimeOffset`, `System.Linq.Enumerable`, `System.Linq.IGrouping<TKey, TElement>`, `System.StringComparer`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`, `System.TimeProvider`  
+**Used by:** [`MyWorkLive.DecisionRequestedAsync(WorkItemRef, string, WorkItemAssignee, string, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/myworklive/#m-decisionrequestedasync-workitemref-string-workitemassignee-string-cancellationtoken), [`MyWorkLive.ItemChangedAsync(WorkItemRef, IEnumerable<(WorkItemAssignee Assignee, string UnitId)>, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/myworklive/#m-itemchangedasync-workitemref-ienumerable-workitemassignee-assignee-string-unitid-cancellationtoken)
+
+**Source:** [MyWorkLive.cs, lines 54–76](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkLive.cs#L54-L76) · [class source](#source-code)
 
 <a id="m-sendasync"></a>
 
@@ -162,10 +231,10 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
-**Uses:** [`ILiveNotifier.PublishAsync(string, string, JsonElement?, long?, CancellationToken)`](/classes/platform/webapi-contracts/live/ilivenotifier/#m-publishasync-string-string-jsonelement-long-cancellationtoken), [`LiveTopics.User(string)`](/classes/platform/webapi-contracts/live/livetopics/#m-user-string), [`LiveTopics`](/classes/platform/webapi-contracts/live/livetopics/), [`MyWorkLive.MessageType`](/classes/platform/webapi-modules-core-mywork/root/myworklive/#m-messagetype), [`MyWorkLive._pending`](/classes/platform/webapi-modules-core-mywork/root/myworklive/#m-pending), `Microsoft.Extensions.Logging.LoggerExtensions`, `System.Collections.Generic.HashSet<T>`, `System.Exception`, `System.Linq.Enumerable`, `System.Text.Json.JsonElement`, `System.Text.Json.JsonSerializer`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task`  
+**Uses:** [`DecisionTasks.RequestedMessage`](/classes/platform/webapi-contracts/decisions/decisiontasks/#m-requestedmessage), [`DecisionTasks`](/classes/platform/webapi-contracts/decisions/decisiontasks/), [`ILiveNotifier.PublishAsync(string, string, JsonElement?, long?, CancellationToken)`](/classes/platform/webapi-contracts/live/ilivenotifier/#m-publishasync-string-string-jsonelement-long-cancellationtoken), [`LiveTopics.User(string)`](/classes/platform/webapi-contracts/live/livetopics/#m-user-string), [`LiveTopics`](/classes/platform/webapi-contracts/live/livetopics/), [`MyWorkLive.Discard()`](/classes/platform/webapi-modules-core-mywork/root/myworklive/#m-discard), [`MyWorkLive.MessageType`](/classes/platform/webapi-modules-core-mywork/root/myworklive/#m-messagetype), [`MyWorkLive._pending`](/classes/platform/webapi-modules-core-mywork/root/myworklive/#m-pending), [`MyWorkLive._requests`](/classes/platform/webapi-modules-core-mywork/root/myworklive/#m-requests), `<anonymous type: string primary, string secondary>`, `Microsoft.Extensions.Logging.LoggerExtensions`, `System.Collections.Generic.KeyValuePair<TKey, TValue>`, `System.Exception`, `System.Linq.Enumerable`, `System.Text.Json.JsonSerializer`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task`  
 **Used by:** [`SendAfterCommit.TransactionCommittedAsync(DbTransaction, TransactionEndEventData, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/sendaftercommit/#m-transactioncommittedasync-dbtransaction-transactionendeventdata-cancellationtoken)
 
-**Source:** [MyWorkLive.cs, lines 53–70](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkLive.cs#L53-L70) · [class source](#source-code)
+**Source:** [MyWorkLive.cs, lines 86–106](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkLive.cs#L86-L106) · [class source](#source-code)
 
 <a id="m-userchanged-string"></a>
 
@@ -178,7 +247,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`MyWorkLive._pending`](/classes/platform/webapi-modules-core-mywork/root/myworklive/#m-pending), `System.Collections.Generic.HashSet<T>`  
 **Used by:** [`MembershipHandler.HandleAsync(IntegrationEnvelope, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/membershiphandler/#m-handleasync-integrationenvelope-cancellationtoken), [`ShiftAttendanceHandler.HandleAsync(IntegrationEnvelope, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/shiftattendancehandler/#m-handleasync-integrationenvelope-cancellationtoken)
 
-**Source:** [MyWorkLive.cs, line 49](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkLive.cs#L49) · [class source](#source-code)
+**Source:** [MyWorkLive.cs, line 78](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkLive.cs#L78) · [class source](#source-code)
 
 ## Fields
 
@@ -193,7 +262,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** _none_  
 **Used by:** [`MyWorkLive.SendAsync()`](/classes/platform/webapi-modules-core-mywork/root/myworklive/#m-sendasync)
 
-**Source:** [MyWorkLive.cs, line 25](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkLive.cs#L25) · [class source](#source-code)
+**Source:** [MyWorkLive.cs, line 27](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkLive.cs#L27) · [class source](#source-code)
 
 <a id="m-pending"></a>
 
@@ -204,7 +273,20 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** `System.Collections.Generic.HashSet<T>`  
-**Used by:** [`MyWorkLive.Discard()`](/classes/platform/webapi-modules-core-mywork/root/myworklive/#m-discard), [`MyWorkLive.ItemChangedAsync(WorkItemRef, IEnumerable<WorkItemAssignee>, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/myworklive/#m-itemchangedasync-workitemref-ienumerable-workitemassignee-cancellationtoken), [`MyWorkLive.SendAsync()`](/classes/platform/webapi-modules-core-mywork/root/myworklive/#m-sendasync), [`MyWorkLive.UserChanged(string)`](/classes/platform/webapi-modules-core-mywork/root/myworklive/#m-userchanged-string)
+**Used by:** [`MyWorkLive.Discard()`](/classes/platform/webapi-modules-core-mywork/root/myworklive/#m-discard), [`MyWorkLive.ItemChangedAsync(WorkItemRef, IEnumerable<(WorkItemAssignee Assignee, string UnitId)>, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/myworklive/#m-itemchangedasync-workitemref-ienumerable-workitemassignee-assignee-string-unitid-cancellationtoken), [`MyWorkLive.SendAsync()`](/classes/platform/webapi-modules-core-mywork/root/myworklive/#m-sendasync), [`MyWorkLive.UserChanged(string)`](/classes/platform/webapi-modules-core-mywork/root/myworklive/#m-userchanged-string)
 
-**Source:** [MyWorkLive.cs, line 27](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkLive.cs#L27) · [class source](#source-code)
+**Source:** [MyWorkLive.cs, line 29](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkLive.cs#L29) · [class source](#source-code)
+
+<a id="m-requests"></a>
+
+### `_requests`
+
+**field** · `private readonly Dictionary<(string UserId, string Item), JsonElement> _requests`
+
+_Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
+
+**Uses:** `System.Collections.Generic.Dictionary<TKey, TValue>`, `System.Text.Json.JsonElement`  
+**Used by:** [`MyWorkLive.DecisionRequestedAsync(WorkItemRef, string, WorkItemAssignee, string, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/myworklive/#m-decisionrequestedasync-workitemref-string-workitemassignee-string-cancellationtoken), [`MyWorkLive.Discard()`](/classes/platform/webapi-modules-core-mywork/root/myworklive/#m-discard), [`MyWorkLive.SendAsync()`](/classes/platform/webapi-modules-core-mywork/root/myworklive/#m-sendasync)
+
+**Source:** [MyWorkLive.cs, line 30](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkLive.cs#L30) · [class source](#source-code)
 

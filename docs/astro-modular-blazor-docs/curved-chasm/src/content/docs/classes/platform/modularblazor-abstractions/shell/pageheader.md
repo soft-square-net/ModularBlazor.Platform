@@ -27,8 +27,15 @@ _From a code comment:_ A page's title, breadcrumbs and actions, placed by the la
 
 ## Used by
 
+- [`Links`](/classes/module-organization/module-organization/pages/links/)
+- [`Orgs`](/classes/module-organization/module-organization/pages/orgs/)
+- [`People`](/classes/module-organization/module-organization/pages/people/)
+- [`Positions`](/classes/module-organization/module-organization/pages/positions/)
+- [`Seeds`](/classes/module-organization/module-organization/pages/seeds/)
+- [`Settings`](/classes/module-organization/module-organization/pages/settings/)
 - [`TenantDetail`](/classes/platform/module-tenants/pages/tenantdetail/)
 - [`Tenants`](/classes/platform/module-tenants/pages/tenants/)
+- [`Units`](/classes/module-organization/module-organization/pages/units/)
 
 ## Source code
 
@@ -116,7 +123,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** `Microsoft.AspNetCore.Components.ParameterAttribute`  
-**Used by:** [`PageHeader`](/classes/platform/modularblazor-abstractions/shell/pageheader/), [`TenantDetail`](/classes/platform/module-tenants/pages/tenantdetail/), [`Tenants`](/classes/platform/module-tenants/pages/tenants/)
+**Used by:** [`Links`](/classes/module-organization/module-organization/pages/links/), [`Orgs`](/classes/module-organization/module-organization/pages/orgs/), [`PageHeader`](/classes/platform/modularblazor-abstractions/shell/pageheader/), [`People`](/classes/module-organization/module-organization/pages/people/), [`Positions`](/classes/module-organization/module-organization/pages/positions/), [`Seeds`](/classes/module-organization/module-organization/pages/seeds/), [`Settings`](/classes/module-organization/module-organization/pages/settings/), [`TenantDetail`](/classes/platform/module-tenants/pages/tenantdetail/), [`Tenants`](/classes/platform/module-tenants/pages/tenants/), [`Units`](/classes/module-organization/module-organization/pages/units/)
 
 **Source:** [PageHeader.razor, line 28](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Shell/PageHeader.razor#L28) · [class source](#source-code)
 

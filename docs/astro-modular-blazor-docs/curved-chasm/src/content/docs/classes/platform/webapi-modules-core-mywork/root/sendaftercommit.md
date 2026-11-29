@@ -10,7 +10,7 @@ description: "Sends MyWorkLive's messages when the scope's transaction commits."
 `class SendAfterCommit`
 
 **Inherits:** `Microsoft.EntityFrameworkCore.Diagnostics.DbTransactionInterceptor`  
-**Source:** [src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkLive.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkLive.cs#L74-L90)
+**Source:** [src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkLive.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkLive.cs#L110-L126)
 
 ## Purpose
 
@@ -28,7 +28,7 @@ Sends [`MyWorkLive`](/classes/platform/webapi-modules-core-mywork/root/myworkliv
 ## Source code
 
 <details>
-<summary>Show the source code — <code>MyWorkLive.cs</code>, lines 74–90 · <a href="https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkLive.cs#L74-L90">GitHub</a></summary>
+<summary>Show the source code — <code>MyWorkLive.cs</code>, lines 110–126 · <a href="https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkLive.cs#L110-L126">GitHub</a></summary>
 
 ````csharp
 internal sealed class SendAfterCommit(MyWorkLive live) : DbTransactionInterceptor
@@ -74,7 +74,7 @@ internal sealed class SendAfterCommit(MyWorkLive live) : DbTransactionIntercepto
 **Uses:** [`MyWorkLive`](/classes/platform/webapi-modules-core-mywork/root/myworklive/)  
 **Used by:** _no references in the documented code_
 
-**Source:** [MyWorkLive.cs, line 74](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkLive.cs#L74) · [class source](#source-code)
+**Source:** [MyWorkLive.cs, line 110](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkLive.cs#L110) · [class source](#source-code)
 
 ## Methods
 
@@ -89,7 +89,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`MyWorkLive.SendAsync()`](/classes/platform/webapi-modules-core-mywork/root/myworklive/#m-sendasync), `Microsoft.EntityFrameworkCore.Diagnostics.TransactionEndEventData`, `System.Data.Common.DbTransaction`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task`  
 **Used by:** _no references in the documented code_
 
-**Source:** [MyWorkLive.cs, lines 76–77](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkLive.cs#L76-L77) · [class source](#source-code)
+**Source:** [MyWorkLive.cs, lines 112–113](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkLive.cs#L112-L113) · [class source](#source-code)
 
 <a id="m-transactionfailedasync-dbtransaction-transactionerroreventdata-cancellationtoken"></a>
 
@@ -102,7 +102,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`MyWorkLive.Discard()`](/classes/platform/webapi-modules-core-mywork/root/myworklive/#m-discard), `Microsoft.EntityFrameworkCore.Diagnostics.TransactionErrorEventData`, `System.Data.Common.DbTransaction`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task`  
 **Used by:** _no references in the documented code_
 
-**Source:** [MyWorkLive.cs, lines 85–89](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkLive.cs#L85-L89) · [class source](#source-code)
+**Source:** [MyWorkLive.cs, lines 121–125](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkLive.cs#L121-L125) · [class source](#source-code)
 
 <a id="m-transactionrolledbackasync-dbtransaction-transactionendeventdata-cancellationtoken"></a>
 
@@ -115,5 +115,5 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`MyWorkLive.Discard()`](/classes/platform/webapi-modules-core-mywork/root/myworklive/#m-discard), `Microsoft.EntityFrameworkCore.Diagnostics.TransactionEndEventData`, `System.Data.Common.DbTransaction`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task`  
 **Used by:** _no references in the documented code_
 
-**Source:** [MyWorkLive.cs, lines 79–83](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkLive.cs#L79-L83) · [class source](#source-code)
+**Source:** [MyWorkLive.cs, lines 115–119](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkLive.cs#L115-L119) · [class source](#source-code)
 

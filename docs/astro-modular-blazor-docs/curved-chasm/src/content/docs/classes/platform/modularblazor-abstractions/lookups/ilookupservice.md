@@ -26,6 +26,9 @@ The lookups of every module, for the browser (the host provides it; modules inje
 
 ## Used by
 
+- [`CategoryPicker`](/classes/module-organization/module-organization/components/categorypicker/)
+- [`ContentCategorySourceTests`](/classes/module-organization/module-organization-tests/root/contentcategorysourcetests/)
+- [`ContentCategorySource`](/classes/module-organization/module-organization/model/contentcategorysource/)
 - [`LookupAutocomplete`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/)
 - [`LookupCascade`](/classes/platform/modularblazor-abstractions/lookups/lookupcascade/)
 - [`LookupPicker`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/)
@@ -88,7 +91,7 @@ public interface ILookupService
 **Purpose.** One lookup of the catalog, or null when it is unknown or the user may not use it.
 
 **Uses:** [`LookupDescriptor`](/classes/platform/modularblazor-abstractions/lookups/lookupdescriptor/), `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
-**Used by:** [`LookupPicker.OnParametersSetAsync()`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/#m-onparameterssetasync), [`LookupPicker`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/)
+**Used by:** [`ContentCategorySource.LoadAsync(ILookupService, Func<HttpClient>, IReadOnlyCollection<string>, CancellationToken)`](/classes/module-organization/module-organization/model/contentcategorysource/#m-loadasync-ilookupservice-func-httpclient-ireadonlycollection-string-cancellationtoken), [`ContentCategorySourceTests.A_403_from_the_lookup_catalog_does_not_show_the_exceptions_raw_message()`](/classes/module-organization/module-organization-tests/root/contentcategorysourcetests/#m-a-403-from-the-lookup-catalog-does-not-show-the-exceptions-raw-message), [`ContentCategorySourceTests.Lookups(int, List<LookupQuery>)`](/classes/module-organization/module-organization-tests/root/contentcategorysourcetests/#m-lookups-int-list-lookupquery), [`LookupPicker.OnParametersSetAsync()`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/#m-onparameterssetasync), [`LookupPicker`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/)
 
 **Source:** [Lookups.cs, line 64](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Lookups/Lookups.cs#L64) · [class source](#source-code)
 
@@ -101,7 +104,7 @@ public interface ILookupService
 **Purpose.** The items with these keys (the text of saved values); missing keys are absent.
 
 **Uses:** [`LookupFilter`](/classes/platform/modularblazor-abstractions/lookups/lookupfilter/), [`LookupItem`](/classes/platform/modularblazor-abstractions/lookups/lookupitem/), `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
-**Used by:** [`LookupCascade.OnParametersSetAsync()`](/classes/platform/modularblazor-abstractions/lookups/lookupcascade/#m-onparameterssetasync), [`LookupCascade`](/classes/platform/modularblazor-abstractions/lookups/lookupcascade/)
+**Used by:** [`ContentCategorySource.FromLookupAsync(ILookupService, IReadOnlyCollection<string>, CancellationToken)`](/classes/module-organization/module-organization/model/contentcategorysource/#m-fromlookupasync-ilookupservice-ireadonlycollection-string-cancellationtoken), [`ContentCategorySourceTests.A_failed_key_lookup_keeps_the_list_and_calls_nothing_unknown()`](/classes/module-organization/module-organization-tests/root/contentcategorysourcetests/#m-a-failed-key-lookup-keeps-the-list-and-calls-nothing-unknown), [`ContentCategorySourceTests.Lookups(int, List<LookupQuery>)`](/classes/module-organization/module-organization-tests/root/contentcategorysourcetests/#m-lookups-int-list-lookupquery), [`LookupCascade.OnParametersSetAsync()`](/classes/platform/modularblazor-abstractions/lookups/lookupcascade/#m-onparameterssetasync), [`LookupCascade`](/classes/platform/modularblazor-abstractions/lookups/lookupcascade/)
 
 **Source:** [Lookups.cs, line 70](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Lookups/Lookups.cs#L70) · [class source](#source-code)
 
@@ -114,7 +117,7 @@ public interface ILookupService
 **Purpose.** A page of items: a search (GET), or a query with filters and a total (POST) when it has either.
 
 **Uses:** [`LookupPage`](/classes/platform/modularblazor-abstractions/lookups/lookuppage/), [`LookupQuery`](/classes/platform/modularblazor-abstractions/lookups/lookupquery/), `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
-**Used by:** [`LookupAutocomplete.Search(string, int, int)`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/#m-search-string-int-int), [`LookupAutocomplete`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/), [`LookupPicker.LoadAsync(bool)`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/#m-loadasync-bool), [`LookupPicker`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/)
+**Used by:** [`ContentCategorySource.FromLookupAsync(ILookupService, IReadOnlyCollection<string>, CancellationToken)`](/classes/module-organization/module-organization/model/contentcategorysource/#m-fromlookupasync-ilookupservice-ireadonlycollection-string-cancellationtoken), [`ContentCategorySourceTests.A_page_that_is_empty_but_claims_more_ends_the_reading()`](/classes/module-organization/module-organization-tests/root/contentcategorysourcetests/#m-a-page-that-is-empty-but-claims-more-ends-the-reading), [`ContentCategorySourceTests.Failing(Exception)`](/classes/module-organization/module-organization-tests/root/contentcategorysourcetests/#m-failing-exception), [`ContentCategorySourceTests.Lookups(int, List<LookupQuery>)`](/classes/module-organization/module-organization-tests/root/contentcategorysourcetests/#m-lookups-int-list-lookupquery), [`LookupAutocomplete.Search(string, int, int)`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/#m-search-string-int-int), [`LookupAutocomplete`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/), [`LookupPicker.LoadAsync(bool)`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/#m-loadasync-bool), [`LookupPicker`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/)
 
 **Source:** [Lookups.cs, line 67](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Lookups/Lookups.cs#L67) · [class source](#source-code)
 

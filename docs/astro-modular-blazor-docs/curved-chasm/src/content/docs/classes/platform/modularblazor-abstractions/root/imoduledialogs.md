@@ -31,7 +31,9 @@ if (!result.Canceled) { var picked = result.As<PickedShift>(); ... }
 
 ## Used by
 
+- [`DecisionNotices`](/classes/platform/modularblazor-blzwebclient/components/decisionnotices/)
 - [`ModuleDialogService`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice/)
+- [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/)
 - [`PickerDialogExtensions`](/classes/platform/modularblazor-abstractions/root/pickerdialogextensions/)
 - [`PickerTests.CatalogDialogs`](/classes/platform/clientmodules-tests/root/pickertests-catalogdialogs/)
 - [`PickerTests.OldDialogs`](/classes/platform/clientmodules-tests/root/pickertests-olddialogs/)
@@ -140,7 +142,7 @@ public interface IModuleDialogs
 - [`ModuleDialogException`](/classes/platform/modularblazor-abstractions/root/moduledialogexception/) — No module in the user's catalog provides `dialogId`, or its module could not be loaded.
 
 **Uses:** [`DialogOptions`](/classes/platform/modularblazor-abstractions/root/dialogoptions/), [`DialogResult`](/classes/platform/modularblazor-abstractions/root/dialogresult/), `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
-**Used by:** [`PickerDialogExtensions.PickAsync(IModuleDialogs, string, PickerParameters, DialogOptions, CancellationToken)`](/classes/platform/modularblazor-abstractions/root/pickerdialogextensions/#m-pickasync-imoduledialogs-string-pickerparameters-dialogoptions-cancellationtoken)
+**Used by:** [`DecisionNotices.OpenAsync(Notice)`](/classes/platform/modularblazor-blzwebclient/components/decisionnotices/#m-openasync-notice), [`DecisionNotices`](/classes/platform/modularblazor-blzwebclient/components/decisionnotices/), [`MyWork.AskAsync(DecisionRef)`](/classes/platform/modularblazor-blzwebclient/pages/mywork/#m-askasync-decisionref), [`MyWork`](/classes/platform/modularblazor-blzwebclient/pages/mywork/), [`PickerDialogExtensions.PickAsync(IModuleDialogs, string, PickerParameters, DialogOptions, CancellationToken)`](/classes/platform/modularblazor-abstractions/root/pickerdialogextensions/#m-pickasync-imoduledialogs-string-pickerparameters-dialogoptions-cancellationtoken)
 
 **Source:** [ModuleDialogs.cs, lines 30–31](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Dialogs/ModuleDialogs.cs#L30-L31) · [class source](#source-code)
 

@@ -28,6 +28,7 @@ _No other code units._
 - [`LiveChannelTests`](/classes/platform/modularblazor-client-tests/root/livechanneltests/)
 - [`LiveChannel`](/classes/platform/modularblazor-blzwebclient/services-live/livechannel/)
 - [`LiveEndToEndTests`](/classes/platform/webapi-tests/live/liveendtoendtests/)
+- [`Units`](/classes/module-organization/module-organization/pages/units/)
 
 ## Source code
 
@@ -69,7 +70,7 @@ public enum LiveState
 **Purpose.** Connected; every subscription is joined.
 
 **Uses:** _none_  
-**Used by:** [`LiveBadgeTests.It_shows_the_state_and_follows_its_changes()`](/classes/platform/modularblazor-client-tests/root/livebadgetests/#m-it-shows-the-state-and-follows-its-changes), [`LiveBadge`](/classes/platform/layouts-default/shell/livebadge/), [`LiveChannel.ConnectLoopAsync(CancellationToken)`](/classes/platform/modularblazor-blzwebclient/services-live/livechannel/#m-connectloopasync-cancellationtoken), [`LiveChannelTests.A_dropped_connection_reconnects_joins_every_topic_again_and_resyncs_them()`](/classes/platform/modularblazor-client-tests/root/livechanneltests/#m-a-dropped-connection-reconnects-joins-every-topic-again-and-resyncs-them), [`LiveChannelTests.A_subscription_made_offline_joins_when_the_channel_connects_and_catches_up_from_its_sequence()`](/classes/platform/modularblazor-client-tests/root/livechanneltests/#m-a-subscription-made-offline-joins-when-the-channel-connects-and-catches-up-from-its-sequence), [`LiveEndToEndTests.A_page_receives_messages_across_replicas_and_catches_up_after_the_connection_drops()`](/classes/platform/webapi-tests/live/liveendtoendtests/#m-a-page-receives-messages-across-replicas-and-catches-up-after-the-connection-drops)
+**Used by:** [`LiveBadgeTests.It_shows_the_state_and_follows_its_changes()`](/classes/platform/modularblazor-client-tests/root/livebadgetests/#m-it-shows-the-state-and-follows-its-changes), [`LiveBadge`](/classes/platform/layouts-default/shell/livebadge/), [`LiveChannel.ConnectLoopAsync(CancellationToken)`](/classes/platform/modularblazor-blzwebclient/services-live/livechannel/#m-connectloopasync-cancellationtoken), [`LiveChannelTests.A_dropped_connection_reconnects_joins_every_topic_again_and_resyncs_them()`](/classes/platform/modularblazor-client-tests/root/livechanneltests/#m-a-dropped-connection-reconnects-joins-every-topic-again-and-resyncs-them), [`LiveChannelTests.A_subscription_made_offline_joins_when_the_channel_connects_and_catches_up_from_its_sequence()`](/classes/platform/modularblazor-client-tests/root/livechanneltests/#m-a-subscription-made-offline-joins-when-the-channel-connects-and-catches-up-from-its-sequence), [`LiveEndToEndTests.A_page_receives_messages_across_replicas_and_catches_up_after_the_connection_drops()`](/classes/platform/webapi-tests/live/liveendtoendtests/#m-a-page-receives-messages-across-replicas-and-catches-up-after-the-connection-drops), [`Units.SubscribeAsync(Guid)`](/classes/module-organization/module-organization/pages/units/#m-subscribeasync-guid), [`Units`](/classes/module-organization/module-organization/pages/units/)
 
 **Source:** [ILiveChannel.cs, line 15](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Live/ILiveChannel.cs#L15) · [class source](#source-code)
 

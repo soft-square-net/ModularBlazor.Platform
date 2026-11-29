@@ -7,6 +7,14 @@ description: "Classes of the WebApi.Tests project (Platform), by namespace."
 
 Project **WebApi.Tests** in repository [Platform](/classes/platform/).
 
+## soft.square.net.WebApi.Tests.Decisions
+
+| Type | Kind | Purpose |
+| --- | --- | --- |
+| [`DecisionAccessTests`](/classes/platform/webapi-tests/decisions/decisionaccesstests/) | sealed class | Who may answer a decision task: its assignee, as the grants say at that moment. |
+| [`DecisionAccessTests.Grants`](/classes/platform/webapi-tests/decisions/decisionaccesstests-grants/) | sealed class | _Not documented yet._ |
+| [`DecisionSchemaTests`](/classes/platform/webapi-tests/decisions/decisionschematests/) | sealed class | The fields a decision task may ask for, and what counts as an answer to them. |
+
 ## soft.square.net.WebApi.Tests.Live
 
 | Type | Kind | Purpose |
@@ -70,6 +78,12 @@ Project **WebApi.Tests** in repository [Platform](/classes/platform/).
 | [`IdentityServiceUserNamesTests.FakeIdentity`](/classes/platform/webapi-tests/security/identityserviceusernamestests-fakeidentity/) | sealed class | _Not documented yet._ |
 | [`IdentityServiceUserNamesTests.FakeTenant`](/classes/platform/webapi-tests/security/identityserviceusernamestests-faketenant/) | sealed class | _Not documented yet._ |
 | [`MemberNamesTests`](/classes/platform/webapi-tests/security/membernamestests/) | sealed class | Who the identity service names, and what it never returns (the rule behind the user-name lookup). |
+| [`RestrictedAudiencesTests`](/classes/platform/webapi-tests/security/restrictedaudiencestests/) | sealed class | The Elsa run viewer's tokens are good on Elsa's own API and nowhere else on the WebApi. |
+| [`RunRecordAccessTests`](/classes/platform/webapi-tests/security/runrecordaccesstests/) | sealed class | The per-run view check: only the record's module says yes (204), asked as the caller; everything else is a no. |
+| [`RunRecordAccessTests.Clients`](/classes/platform/webapi-tests/security/runrecordaccesstests-clients/) | sealed class | _Not documented yet._ |
+| [`RunRecordAccessTests.CurrentTenant`](/classes/platform/webapi-tests/security/runrecordaccesstests-currenttenant/) | sealed class | _Not documented yet._ |
+| [`RunRecordAccessTests.Module`](/classes/platform/webapi-tests/security/runrecordaccesstests-module/) | sealed class | _Not documented yet._ |
+| [`StudioClientsTests`](/classes/platform/webapi-tests/security/studioclientstests/) | sealed class | Elsa Studio's two clients: there only when configured, and the viewer never gets the API. |
 | [`UnitMembershipTests`](/classes/platform/webapi-tests/security/unitmembershiptests/) | sealed class | The host side of `IUnitMembershipSource`: one loaded module answers, in a scope of the caller's tenant, and in every doubtful case nobody is a member. |
 | [`UnitMembershipTests.Fake`](/classes/platform/webapi-tests/security/unitmembershiptests-fake/) | sealed class | Answers every unit it has, asked or not, so the host's own filter is what is tested. |
 | [`UserNameServiceTests`](/classes/platform/webapi-tests/security/usernameservicetests/) | sealed class | The Blazor client's `IUserNameService`: batches, its short cache, and whose names it may reuse. |

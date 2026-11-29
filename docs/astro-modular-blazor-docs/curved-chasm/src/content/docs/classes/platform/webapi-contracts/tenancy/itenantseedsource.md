@@ -24,6 +24,8 @@ Serves the tenant seeds of a deployment and takes back their status. Implemented
 
 ## Used by
 
+- [`InfrastructureServiceExtensions`](/classes/module-organization/webapi-modules-organization-infrastructure/root/infrastructureserviceextensions/)
+- [`OrgSeedSource`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/orgseedsource/)
 - [`TenantSeedReconcilerTests.FakeSeedSource`](/classes/platform/webapi-tests/tenancy/tenantseedreconcilertests-fakeseedsource/)
 - [`TenantSeedReconcilerTests`](/classes/platform/webapi-tests/tenancy/tenantseedreconcilertests/)
 - [`TenantSeedReconciler`](/classes/platform/webapi/tenancy-seeds/tenantseedreconciler/)

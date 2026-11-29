@@ -30,6 +30,8 @@ This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it 
 - [`ModuleRuntime`](/classes/platform/webapi/modularity/moduleruntime/)
 - [`PoolEndpoints`](/classes/platform/webapi/modularity/poolendpoints/)
 - [`PoolModuleSelectionTests`](/classes/platform/webapi-tests/modularity/poolmoduleselectiontests/)
+- [`RunRecordAccessTests`](/classes/platform/webapi-tests/security/runrecordaccesstests/)
+- [`RunRecordAccess`](/classes/platform/webapi/security/runrecordaccess/)
 - [`RuntimeModulesExtensions`](/classes/platform/webapi/modularity/runtimemodulesextensions/)
 
 ## Source code
@@ -219,7 +221,7 @@ public sealed class ModuleRuntimeOptions
 **Purpose.** Base route; a module with RoutePrefix "greeting" is served under /api/greeting.
 
 **Uses:** _none_  
-**Used by:** [`LookupClient.RouteBase`](/classes/platform/webapi/lookups/lookupclient/#m-routebase), [`ModuleRuntime.ModuleRuntime(IOptions<ModuleRuntimeOptions>, IHostEnvironment, ModuleEndpointDataSource, HostServices, IServiceProvider, IModuleStateBus, ILogger<ModuleRuntime>)`](/classes/platform/webapi/modularity/moduleruntime/#m-moduleruntime-ioptions-moduleruntimeoptions-ihostenvironment-moduleendpointdatasource-hostservices-iserviceprovider-imodulestatebus-ilogger-moduleruntime)
+**Used by:** [`LookupClient.RouteBase`](/classes/platform/webapi/lookups/lookupclient/#m-routebase), [`ModuleRuntime.ModuleRuntime(IOptions<ModuleRuntimeOptions>, IHostEnvironment, ModuleEndpointDataSource, HostServices, IServiceProvider, IModuleStateBus, ILogger<ModuleRuntime>)`](/classes/platform/webapi/modularity/moduleruntime/#m-moduleruntime-ioptions-moduleruntimeoptions-ihostenvironment-moduleendpointdatasource-hostservices-iserviceprovider-imodulestatebus-ilogger-moduleruntime), [`RunRecordAccess.MayViewRunAsync(RunRecordRef, string, CancellationToken)`](/classes/platform/webapi/security/runrecordaccess/#m-mayviewrunasync-runrecordref-string-cancellationtoken)
 
 **Source:** [ModuleRuntime.cs, line 21](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi/Modularity/ModuleRuntime.cs#L21) · [class source](#source-code)
 

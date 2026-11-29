@@ -31,6 +31,8 @@ dotnet ef migrations add Initial --output-dir Migrations/SqlServer --namespace M
 ## Used by
 
 - [`MyWorkDbFactory`](/classes/platform/webapi-modules-core-mywork/root/myworkdbfactory/)
+- [`OrganizationDesignTimeFactory`](/classes/module-organization/webapi-modules-organization-infrastructure/data/organizationdesigntimefactory/)
+- [`ReplicaDesignTimeFactory`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/replicadesigntimefactory/)
 - [`TenantStoreDesignTimeFactory`](/classes/platform/webapi-data/root/tenantstoredesigntimefactory/)
 
 ## Source code
@@ -100,7 +102,7 @@ public static class TenantDbDesignTime
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`ITenantContext`](/classes/platform/webapi-contracts/tenancy/itenantcontext/), [`TenantDbDesignTime.DesignTimeTenant`](/classes/platform/webapi-data/root/tenantdbdesigntime-designtimetenant/)  
-**Used by:** [`MyWorkDbFactory.CreateDbContext(string[])`](/classes/platform/webapi-modules-core-mywork/root/myworkdbfactory/#m-createdbcontext-string)
+**Used by:** [`MyWorkDbFactory.CreateDbContext(string[])`](/classes/platform/webapi-modules-core-mywork/root/myworkdbfactory/#m-createdbcontext-string), [`ReplicaDesignTimeFactory.CreateDbContext(string[])`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/replicadesigntimefactory/#m-createdbcontext-string)
 
 **Source:** [TenantDbServiceCollectionExtensions.cs, line 137](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Data/TenantDbServiceCollectionExtensions.cs#L137) · [class source](#source-code)
 
@@ -141,7 +143,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`TenantDbDesignTime.Builder<TContext>(DatabaseProvider)`](/classes/platform/webapi-data/root/tenantdbdesigntime/#m-builder-tcontext-databaseprovider), [`TenantDbDesignTime.ProviderFrom(string[])`](/classes/platform/webapi-data/root/tenantdbdesigntime/#m-providerfrom-string), `Microsoft.EntityFrameworkCore.DbContextOptions<TContext>`, `Microsoft.EntityFrameworkCore.DbContextOptionsBuilder<TContext>`, `Microsoft.EntityFrameworkCore.DbContext`  
-**Used by:** [`MyWorkDbFactory.CreateDbContext(string[])`](/classes/platform/webapi-modules-core-mywork/root/myworkdbfactory/#m-createdbcontext-string)
+**Used by:** [`MyWorkDbFactory.CreateDbContext(string[])`](/classes/platform/webapi-modules-core-mywork/root/myworkdbfactory/#m-createdbcontext-string), [`OrganizationDesignTimeFactory.CreateDbContext(string[])`](/classes/module-organization/webapi-modules-organization-infrastructure/data/organizationdesigntimefactory/#m-createdbcontext-string), [`ReplicaDesignTimeFactory.CreateDbContext(string[])`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/replicadesigntimefactory/#m-createdbcontext-string)
 
 **Source:** [TenantDbServiceCollectionExtensions.cs, lines 111–112](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Data/TenantDbServiceCollectionExtensions.cs#L111-L112) · [class source](#source-code)
 

@@ -22,6 +22,7 @@ This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it 
 
 ## Used by
 
+- [`ContentCategorySourceTests`](/classes/module-organization/module-organization-tests/root/contentcategorysourcetests/)
 - [`ILookupService`](/classes/platform/modularblazor-abstractions/lookups/ilookupservice/)
 - [`LookupPicker`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/)
 - [`LookupService`](/classes/platform/modularblazor-blzwebclient/services/lookupservice/)
@@ -78,7 +79,7 @@ public sealed record LookupDescriptor(
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`LookupFilterField`](/classes/platform/modularblazor-abstractions/lookups/lookupfilterfield/)  
-**Used by:** _no references in the documented code_
+**Used by:** [`ContentCategorySourceTests.Descriptor()`](/classes/module-organization/module-organization-tests/root/contentcategorysourcetests/#m-descriptor)
 
 **Source:** [Lookups.cs, lines 40–52](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Lookups/Lookups.cs#L40-L52) · [class source](#source-code)
 

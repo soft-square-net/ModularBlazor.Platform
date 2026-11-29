@@ -19,6 +19,20 @@
         "tests/**/*.csproj"
       ],
       "exclude": []
+    },
+    {
+      "name": "Module.Organization",
+      "slug": "module-organization",
+      // The main checkout next to Platform; pass -Root 'Module.Organization=<path>' to use another one.
+      "root": "../Module.Organization",
+      "github": "https://github.com/soft-square-net/ModularBlazor.Module.Organization",
+      "branch": "main",
+      "include": [
+        "src/**/*.csproj",
+        "tests/**/*.csproj",
+        "playground/*.csproj"
+      ],
+      "exclude": []
     }
   ]
 }

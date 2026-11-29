@@ -25,6 +25,8 @@ Reads and writes aggregates. Add/Update/Delete save immediately (Ardalis Reposit
 
 - [`EfRepository<T>`](/classes/platform/webapi-data/root/efrepository-t/)
 - [`EfRepository<TContext, T>`](/classes/platform/webapi-data/root/efrepository-tcontext-t/)
+- [`InfrastructureServiceExtensions`](/classes/module-organization/webapi-modules-organization-infrastructure/root/infrastructureserviceextensions/)
+- [`OrganizationDatabase`](/classes/module-organization/webapi-modules-organization-integrationtests/data/organizationdatabase/)
 - [`TenantDbServiceCollectionExtensions`](/classes/platform/webapi-data/root/tenantdbservicecollectionextensions/)
 
 ## Source code

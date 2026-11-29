@@ -9,7 +9,7 @@ description: "sealed class IdentityServerOptions in soft.square.net.WebApi.Ident
 
 `class IdentityServerOptions`
 
-**Source:** [src/WebApi/Identity/WebApi.Identity.Server/Data/IdentitySeeder.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Data/IdentitySeeder.cs#L10-L21)
+**Source:** [src/WebApi/Identity/WebApi.Identity.Server/Data/IdentitySeeder.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Data/IdentitySeeder.cs#L10-L31)
 
 :::caution[Not documented yet]
 This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it serves) and `<note>` (important notes) to the source and regenerate.
@@ -24,13 +24,15 @@ This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it 
 
 ## Used by
 
+- [`ConnectEndpoints`](/classes/platform/webapi-identity-server/auth/connectendpoints/)
 - [`IdentitySeeder`](/classes/platform/webapi-identity-server/data/identityseeder/)
 - [`ServiceAdminEndpoints`](/classes/platform/webapi-identity-server/admin/serviceadminendpoints/)
+- [`StudioClientsTests`](/classes/platform/webapi-tests/security/studioclientstests/)
 
 ## Source code
 
 <details>
-<summary>Show the source code — <code>IdentitySeeder.cs</code>, lines 10–21 · <a href="https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Data/IdentitySeeder.cs#L10-L21">GitHub</a></summary>
+<summary>Show the source code — <code>IdentitySeeder.cs</code>, lines 10–31 · <a href="https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Data/IdentitySeeder.cs#L10-L31">GitHub</a></summary>
 
 ````csharp
 public sealed class IdentityServerOptions
@@ -40,6 +42,16 @@ public sealed class IdentityServerOptions
     public TimeSpan AccessTokenLifetime { get; set; } = TimeSpan.FromMinutes(10);
     public TimeSpan RefreshTokenLifetime { get; set; } = TimeSpan.FromDays(14);
     public BlazorClientOptions BlazorClient { get; set; } = new();
+    /// <summary>
+    /// Elsa Studio's own sign-in (a public client). Registered only when it has redirect URIs: a deployment that hosts
+    /// no Studio has no such client.
+    /// </summary>
+    public BlazorClientOptions ElsaStudioClient { get; set; } = new() { ClientId = "elsa-studio" };
+    /// <summary>
+    /// Elsa Studio opened to look at a run (scope <c>elsa.view</c>, never <c>api</c>). Registered only when it has
+    /// redirect URIs, like <see cref="ElsaStudioClient"/>.
+    /// </summary>
+    public BlazorClientOptions ElsaViewerClient { get; set; } = new() { ClientId = "elsa-viewer" };
     public ServiceClientOptions ElsaClient { get; set; } = new();
     /// <summary>The WebApi's identity-admin module: the only caller of the service admin API (scope identity.admin).</summary>
     public ServiceClientOptions AdminClient { get; set; } = new() { ClientId = "webapi-identity-admin" };
@@ -57,6 +69,8 @@ public sealed class IdentityServerOptions
 | [`AdminClient`](#m-adminclient) | property | public | The WebApi's identity-admin module: the only caller of the service admin API (scope identity.admin). |
 | [`BlazorClient`](#m-blazorclient) | property | public | _Not documented yet._ |
 | [`ElsaClient`](#m-elsaclient) | property | public | _Not documented yet._ |
+| [`ElsaStudioClient`](#m-elsastudioclient) | property | public | Elsa Studio's own sign-in (a public client). |
+| [`ElsaViewerClient`](#m-elsaviewerclient) | property | public | Elsa Studio opened to look at a run (scope `elsa.view`, never `api`). |
 | [`Issuer`](#m-issuer) | property | public | The issuer (the service's public URL). |
 | [`RefreshTokenLifetime`](#m-refreshtokenlifetime) | property | public | _Not documented yet._ |
 | [`Seed`](#m-seed) | property | public | _Not documented yet._ |
@@ -87,7 +101,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ServiceClientOptions.ClientId`](/classes/platform/webapi-identity-server/data/serviceclientoptions/#m-clientid), [`ServiceClientOptions`](/classes/platform/webapi-identity-server/data/serviceclientoptions/)  
 **Used by:** [`IdentitySeeder.EnsureClientsAsync(IOpenIddictApplicationManager, IdentityServerOptions, ILogger, CancellationToken)`](/classes/platform/webapi-identity-server/data/identityseeder/#m-ensureclientsasync-iopeniddictapplicationmanager-identityserveroptions-ilogger-cancellationtoken), [`ServiceAdminEndpoints.AddServiceAdmin(IServiceCollection)`](/classes/platform/webapi-identity-server/admin/serviceadminendpoints/#m-addserviceadmin-iservicecollection)
 
-**Source:** [IdentitySeeder.cs, line 19](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Data/IdentitySeeder.cs#L19) · [class source](#source-code)
+**Source:** [IdentitySeeder.cs, line 29](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Data/IdentitySeeder.cs#L29) · [class source](#source-code)
 
 <a id="m-blazorclient"></a>
 
@@ -113,7 +127,33 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`ServiceClientOptions`](/classes/platform/webapi-identity-server/data/serviceclientoptions/)  
 **Used by:** [`IdentitySeeder.EnsureClientsAsync(IOpenIddictApplicationManager, IdentityServerOptions, ILogger, CancellationToken)`](/classes/platform/webapi-identity-server/data/identityseeder/#m-ensureclientsasync-iopeniddictapplicationmanager-identityserveroptions-ilogger-cancellationtoken)
 
-**Source:** [IdentitySeeder.cs, line 17](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Data/IdentitySeeder.cs#L17) · [class source](#source-code)
+**Source:** [IdentitySeeder.cs, line 27](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Data/IdentitySeeder.cs#L27) · [class source](#source-code)
+
+<a id="m-elsastudioclient"></a>
+
+### `ElsaStudioClient`
+
+**property** · `public BlazorClientOptions ElsaStudioClient { get; set; }`
+
+**Purpose.** Elsa Studio's own sign-in (a public client). Registered only when it has redirect URIs: a deployment that hosts no Studio has no such client.
+
+**Uses:** [`BlazorClientOptions.ClientId`](/classes/platform/webapi-identity-server/data/blazorclientoptions/#m-clientid), [`BlazorClientOptions`](/classes/platform/webapi-identity-server/data/blazorclientoptions/)  
+**Used by:** [`IdentitySeeder.EnsureClientsAsync(IOpenIddictApplicationManager, IdentityServerOptions, ILogger, CancellationToken)`](/classes/platform/webapi-identity-server/data/identityseeder/#m-ensureclientsasync-iopeniddictapplicationmanager-identityserveroptions-ilogger-cancellationtoken), [`StudioClientsTests.Configured(params string[])`](/classes/platform/webapi-tests/security/studioclientstests/#m-configured-params-string)
+
+**Source:** [IdentitySeeder.cs, line 21](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Data/IdentitySeeder.cs#L21) · [class source](#source-code)
+
+<a id="m-elsaviewerclient"></a>
+
+### `ElsaViewerClient`
+
+**property** · `public BlazorClientOptions ElsaViewerClient { get; set; }`
+
+**Purpose.** Elsa Studio opened to look at a run (scope `elsa.view`, never `api`). Registered only when it has redirect URIs, like [`IdentityServerOptions.ElsaStudioClient`](/classes/platform/webapi-identity-server/data/identityserveroptions/#m-elsastudioclient).
+
+**Uses:** [`BlazorClientOptions.ClientId`](/classes/platform/webapi-identity-server/data/blazorclientoptions/#m-clientid), [`BlazorClientOptions`](/classes/platform/webapi-identity-server/data/blazorclientoptions/)  
+**Used by:** [`ConnectEndpoints.IsViewer(HttpContext, OpenIddictRequest)`](/classes/platform/webapi-identity-server/auth/connectendpoints/#m-isviewer-httpcontext-openiddictrequest), [`IdentitySeeder.EnsureClientsAsync(IOpenIddictApplicationManager, IdentityServerOptions, ILogger, CancellationToken)`](/classes/platform/webapi-identity-server/data/identityseeder/#m-ensureclientsasync-iopeniddictapplicationmanager-identityserveroptions-ilogger-cancellationtoken), [`StudioClientsTests.Configured(params string[])`](/classes/platform/webapi-tests/security/studioclientstests/#m-configured-params-string)
+
+**Source:** [IdentitySeeder.cs, line 26](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Data/IdentitySeeder.cs#L26) · [class source](#source-code)
 
 <a id="m-issuer"></a>
 
@@ -152,5 +192,5 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`SeedOptions`](/classes/platform/webapi-identity-server/data/seedoptions/)  
 **Used by:** [`IdentitySeeder.InitializeAsync(IServiceProvider, CancellationToken)`](/classes/platform/webapi-identity-server/data/identityseeder/#m-initializeasync-iserviceprovider-cancellationtoken)
 
-**Source:** [IdentitySeeder.cs, line 20](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Data/IdentitySeeder.cs#L20) · [class source](#source-code)
+**Source:** [IdentitySeeder.cs, line 30](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Data/IdentitySeeder.cs#L30) · [class source](#source-code)
 

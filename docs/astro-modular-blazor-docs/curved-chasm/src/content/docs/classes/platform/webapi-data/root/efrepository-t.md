@@ -26,6 +26,8 @@ The default [`IRepository<T>`](/classes/platform/webapi-sharedkernel/root/irepos
 
 ## Used by
 
+- [`InfrastructureServiceExtensions`](/classes/module-organization/webapi-modules-organization-infrastructure/root/infrastructureserviceextensions/)
+- [`OrganizationDatabase`](/classes/module-organization/webapi-modules-organization-integrationtests/data/organizationdatabase/)
 - [`TenantDbServiceCollectionExtensions`](/classes/platform/webapi-data/root/tenantdbservicecollectionextensions/)
 
 ## Source code

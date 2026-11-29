@@ -28,12 +28,14 @@ An organization unit a user is a member of.
 
 ## Used by
 
+- [`ConnectorFlows`](/classes/module-organization/webapi-modules-organization-integrationtests/root/connectorflows/)
 - [`IUnitMembershipSource`](/classes/platform/webapi-contracts/units/iunitmembershipsource/)
 - [`IUnitMemberships`](/classes/platform/webapi-contracts/units/iunitmemberships/)
 - [`MyWorkList`](/classes/platform/webapi-modules-core-mywork/root/myworklist/)
 - [`MyWorkQuery`](/classes/platform/webapi-modules-core-mywork/root/myworkquery/)
 - [`MyWorkTests.MyWork`](/classes/platform/webapi-integrationtests/root/myworktests-mywork/)
 - [`MyWorkTests`](/classes/platform/webapi-integrationtests/root/myworktests/)
+- [`ReplicaUnitMemberships`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/replicaunitmemberships/)
 - [`TableUnitMemberships`](/classes/platform/eventsfixture-publisher/root/tableunitmemberships/)
 - [`UnitMemberships`](/classes/platform/webapi/security/unitmemberships/)
 - [`UnitMembershipTests.Fake`](/classes/platform/webapi-tests/security/unitmembershiptests-fake/)
@@ -74,7 +76,7 @@ public sealed record MemberUnit(string UnitId, IReadOnlyDictionary<string, strin
 - `Titles` — The unit's name by language (`en`, `ar`), when the provider has one.
 
 **Uses:** `System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>`  
-**Used by:** [`TableUnitMemberships.MemberOfAsync(string, IReadOnlyCollection<string>, CancellationToken)`](/classes/platform/eventsfixture-publisher/root/tableunitmemberships/#m-memberofasync-string-ireadonlycollection-string-cancellationtoken), [`UnitMembershipTests.Fake.MemberOfAsync(string, IReadOnlyCollection<string>, CancellationToken)`](/classes/platform/webapi-tests/security/unitmembershiptests-fake/#m-memberofasync-string-ireadonlycollection-string-cancellationtoken)
+**Used by:** [`ReplicaUnitMemberships.MemberOfAsync(string, IReadOnlyCollection<string>, CancellationToken)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/replicaunitmemberships/#m-memberofasync-string-ireadonlycollection-string-cancellationtoken), [`TableUnitMemberships.MemberOfAsync(string, IReadOnlyCollection<string>, CancellationToken)`](/classes/platform/eventsfixture-publisher/root/tableunitmemberships/#m-memberofasync-string-ireadonlycollection-string-cancellationtoken), [`UnitMembershipTests.Fake.MemberOfAsync(string, IReadOnlyCollection<string>, CancellationToken)`](/classes/platform/webapi-tests/security/unitmembershiptests-fake/#m-memberofasync-string-ireadonlycollection-string-cancellationtoken)
 
 **Source:** [UnitMemberships.cs, line 6](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Units/UnitMemberships.cs#L6) · [class source](#source-code)
 
@@ -89,7 +91,7 @@ public sealed record MemberUnit(string UnitId, IReadOnlyDictionary<string, strin
 **Purpose.** The unit's name by language (`en`, `ar`), when the provider has one.
 
 **Uses:** `System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>`  
-**Used by:** [`MyWorkTests.Unit_items_are_listed_for_the_units_current_members_only_and_a_removed_member_loses_them()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-unit-items-are-listed-for-the-units-current-members-only-and-a-removed-member-loses-them)
+**Used by:** [`ConnectorFlows.AUnitsMembersAreItsCurrentDirectMembersInThisTenant()`](/classes/module-organization/webapi-modules-organization-integrationtests/root/connectorflows/#m-aunitsmembersareitscurrentdirectmembersinthistenant), [`MyWorkTests.Unit_items_are_listed_for_the_units_current_members_only_and_a_removed_member_loses_them()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-unit-items-are-listed-for-the-units-current-members-only-and-a-removed-member-loses-them)
 
 **Source:** [UnitMemberships.cs, line 6](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Units/UnitMemberships.cs#L6) · [class source](#source-code)
 
@@ -102,7 +104,7 @@ public sealed record MemberUnit(string UnitId, IReadOnlyDictionary<string, strin
 **Purpose.** The id exactly as it was asked for (as the work-item events write it).
 
 **Uses:** _none_  
-**Used by:** [`MyWorkQuery.ListAsync(string, bool, int, int, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/myworkquery/#m-listasync-string-bool-int-int-cancellationtoken), [`MyWorkQuery.UnitsOfAsync(string, string, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/myworkquery/#m-unitsofasync-string-string-cancellationtoken), [`MyWorkTests.Unit_items_are_listed_for_the_units_current_members_only_and_a_removed_member_loses_them()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-unit-items-are-listed-for-the-units-current-members-only-and-a-removed-member-loses-them), [`UnitMemberships.MemberOfAsync(string, IReadOnlyCollection<string>, CancellationToken)`](/classes/platform/webapi/security/unitmemberships/#m-memberofasync-string-ireadonlycollection-string-cancellationtoken), [`UnitMembershipTests.A_module_without_a_source_does_not_count_and_a_swap_keeps_the_new_copy()`](/classes/platform/webapi-tests/security/unitmembershiptests/#m-a-module-without-a-source-does-not-count-and-a-swap-keeps-the-new-copy), [`UnitMembershipTests.Only_units_that_were_asked_about_come_back()`](/classes/platform/webapi-tests/security/unitmembershiptests/#m-only-units-that-were-asked-about-come-back), [`UnitMembershipTests.The_loaded_module_answers_for_the_current_tenant_and_is_forgotten_on_release()`](/classes/platform/webapi-tests/security/unitmembershiptests/#m-the-loaded-module-answers-for-the-current-tenant-and-is-forgotten-on-release)
+**Used by:** [`ConnectorFlows.AUnitsMembersAreItsCurrentDirectMembersInThisTenant()`](/classes/module-organization/webapi-modules-organization-integrationtests/root/connectorflows/#m-aunitsmembersareitscurrentdirectmembersinthistenant), [`MyWorkQuery.ListAsync(string, bool, int, int, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/myworkquery/#m-listasync-string-bool-int-int-cancellationtoken), [`MyWorkQuery.UnitsOfAsync(string, string, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/myworkquery/#m-unitsofasync-string-string-cancellationtoken), [`MyWorkTests.Unit_items_are_listed_for_the_units_current_members_only_and_a_removed_member_loses_them()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-unit-items-are-listed-for-the-units-current-members-only-and-a-removed-member-loses-them), [`UnitMemberships.MemberOfAsync(string, IReadOnlyCollection<string>, CancellationToken)`](/classes/platform/webapi/security/unitmemberships/#m-memberofasync-string-ireadonlycollection-string-cancellationtoken), [`UnitMembershipTests.A_module_without_a_source_does_not_count_and_a_swap_keeps_the_new_copy()`](/classes/platform/webapi-tests/security/unitmembershiptests/#m-a-module-without-a-source-does-not-count-and-a-swap-keeps-the-new-copy), [`UnitMembershipTests.Only_units_that_were_asked_about_come_back()`](/classes/platform/webapi-tests/security/unitmembershiptests/#m-only-units-that-were-asked-about-come-back), [`UnitMembershipTests.The_loaded_module_answers_for_the_current_tenant_and_is_forgotten_on_release()`](/classes/platform/webapi-tests/security/unitmembershiptests/#m-the-loaded-module-answers-for-the-current-tenant-and-is-forgotten-on-release)
 
 **Source:** [UnitMemberships.cs, line 6](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Units/UnitMemberships.cs#L6) · [class source](#source-code)
 

@@ -10,7 +10,7 @@ description: "The API's shape as a client reads it."
 `record MyWorkTests.MyWork`
 
 **Implements:** `System.IEquatable<T>`  
-**Source:** [tests/WebApi.IntegrationTests/MyWorkTests.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/tests/WebApi.IntegrationTests/MyWorkTests.cs#L419)
+**Source:** [tests/WebApi.IntegrationTests/MyWorkTests.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/tests/WebApi.IntegrationTests/MyWorkTests.cs#L472)
 
 :::caution[Not documented yet]
 This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it serves) and `<note>` (important notes) to the source and regenerate.
@@ -33,7 +33,7 @@ _From a code comment:_ The API's shape as a client reads it.
 ## Source code
 
 <details>
-<summary>Show the source code — <code>MyWorkTests.cs</code>, line 419 · <a href="https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/tests/WebApi.IntegrationTests/MyWorkTests.cs#L419">GitHub</a></summary>
+<summary>Show the source code — <code>MyWorkTests.cs</code>, line 472 · <a href="https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/tests/WebApi.IntegrationTests/MyWorkTests.cs#L472">GitHub</a></summary>
 
 ````csharp
 private sealed record MyWork(List<Listed> Items, int Total, List<string> ShiftIds, List<MemberUnit> Units);
@@ -64,7 +64,7 @@ private sealed record MyWork(List<Listed> Items, int Total, List<string> ShiftId
 **Uses:** [`MemberUnit`](/classes/platform/webapi-contracts/units/memberunit/), [`MyWorkTests.Listed`](/classes/platform/webapi-integrationtests/root/myworktests-listed/), `System.Collections.Generic.List<T>`  
 **Used by:** _no references in the documented code_
 
-**Source:** [MyWorkTests.cs, line 419](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/tests/WebApi.IntegrationTests/MyWorkTests.cs#L419) · [class source](#source-code)
+**Source:** [MyWorkTests.cs, line 472](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/tests/WebApi.IntegrationTests/MyWorkTests.cs#L472) · [class source](#source-code)
 
 ## Properties
 
@@ -77,9 +77,9 @@ private sealed record MyWork(List<Listed> Items, int Total, List<string> ShiftId
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`MyWorkTests.Listed`](/classes/platform/webapi-integrationtests/root/myworktests-listed/), `System.Collections.Generic.List<T>`  
-**Used by:** [`MyWorkTests.An_assigned_item_is_listed_with_the_page_and_closed_states_its_module_declares()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-an-assigned-item-is-listed-with-the-page-and-closed-states-its-module-declares), [`MyWorkTests.A_sequence_orders_events_whatever_the_publishers_clocks_say()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-a-sequence-orders-events-whatever-the-publishers-clocks-say), [`MyWorkTests.A_type_no_module_declares_is_listed_open_and_without_a_page()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-a-type-no-module-declares-is-listed-open-and-without-a-page), [`MyWorkTests.Late_duplicate_and_out_of_order_events_do_not_bring_back_an_old_state()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-late-duplicate-and-out-of-order-events-do-not-bring-back-an-old-state), [`MyWorkTests.Shift_items_are_the_callers_only_while_their_own_grant_of_the_shift_is_active()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-shift-items-are-the-callers-only-while-their-own-grant-of-the-shift-is-active), [`MyWorkTests.Unit_items_are_listed_for_the_units_current_members_only_and_a_removed_member_loses_them()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-unit-items-are-listed-for-the-units-current-members-only-and-a-removed-member-loses-them)
+**Used by:** [`MyWorkTests.An_assigned_item_is_listed_with_the_page_and_closed_states_its_module_declares()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-an-assigned-item-is-listed-with-the-page-and-closed-states-its-module-declares), [`MyWorkTests.A_decision_for_a_shift_role_is_its_holders_while_their_shift_in_the_unit_runs()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-a-decision-for-a-shift-role-is-its-holders-while-their-shift-in-the-unit-runs), [`MyWorkTests.A_sequence_orders_events_whatever_the_publishers_clocks_say()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-a-sequence-orders-events-whatever-the-publishers-clocks-say), [`MyWorkTests.A_type_no_module_declares_is_listed_open_and_without_a_page()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-a-type-no-module-declares-is-listed-open-and-without-a-page), [`MyWorkTests.Late_duplicate_and_out_of_order_events_do_not_bring_back_an_old_state()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-late-duplicate-and-out-of-order-events-do-not-bring-back-an-old-state), [`MyWorkTests.Shift_items_are_the_callers_only_while_their_own_grant_of_the_shift_is_active()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-shift-items-are-the-callers-only-while-their-own-grant-of-the-shift-is-active), [`MyWorkTests.Unit_items_are_listed_for_the_units_current_members_only_and_a_removed_member_loses_them()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-unit-items-are-listed-for-the-units-current-members-only-and-a-removed-member-loses-them)
 
-**Source:** [MyWorkTests.cs, line 419](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/tests/WebApi.IntegrationTests/MyWorkTests.cs#L419) · [class source](#source-code)
+**Source:** [MyWorkTests.cs, line 472](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/tests/WebApi.IntegrationTests/MyWorkTests.cs#L472) · [class source](#source-code)
 
 <a id="m-shiftids"></a>
 
@@ -92,7 +92,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** `System.Collections.Generic.List<T>`  
 **Used by:** [`MyWorkTests.Shift_items_are_the_callers_only_while_their_own_grant_of_the_shift_is_active()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-shift-items-are-the-callers-only-while-their-own-grant-of-the-shift-is-active)
 
-**Source:** [MyWorkTests.cs, line 419](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/tests/WebApi.IntegrationTests/MyWorkTests.cs#L419) · [class source](#source-code)
+**Source:** [MyWorkTests.cs, line 472](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/tests/WebApi.IntegrationTests/MyWorkTests.cs#L472) · [class source](#source-code)
 
 <a id="m-total"></a>
 
@@ -103,9 +103,9 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`MyWorkTests.An_assigned_item_is_listed_with_the_page_and_closed_states_its_module_declares()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-an-assigned-item-is-listed-with-the-page-and-closed-states-its-module-declares), [`MyWorkTests.An_item_that_leaves_a_unit_tells_its_members_and_those_of_the_new_one()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-an-item-that-leaves-a-unit-tells-its-members-and-those-of-the-new-one), [`MyWorkTests.A_module_cannot_write_another_modules_items()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-a-module-cannot-write-another-modules-items), [`MyWorkTests.A_removal_that_arrives_before_the_item_still_wins_over_the_older_event()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-a-removal-that-arrives-before-the-item-still-wins-over-the-older-event), [`MyWorkTests.Late_duplicate_and_out_of_order_events_do_not_bring_back_an_old_state()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-late-duplicate-and-out-of-order-events-do-not-bring-back-an-old-state), [`MyWorkTests.Role_assignments_are_not_listed_and_a_grant_on_a_unit_is_no_membership()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-role-assignments-are-not-listed-and-a-grant-on-a-unit-is-no-membership), [`MyWorkTests.Shift_items_are_the_callers_only_while_their_own_grant_of_the_shift_is_active()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-shift-items-are-the-callers-only-while-their-own-grant-of-the-shift-is-active), [`MyWorkTests.Unit_items_are_listed_for_the_units_current_members_only_and_a_removed_member_loses_them()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-unit-items-are-listed-for-the-units-current-members-only-and-a-removed-member-loses-them)
+**Used by:** [`MyWorkTests.An_assigned_item_is_listed_with_the_page_and_closed_states_its_module_declares()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-an-assigned-item-is-listed-with-the-page-and-closed-states-its-module-declares), [`MyWorkTests.An_item_that_leaves_a_unit_tells_its_members_and_those_of_the_new_one()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-an-item-that-leaves-a-unit-tells-its-members-and-those-of-the-new-one), [`MyWorkTests.A_decision_for_a_shift_role_is_its_holders_while_their_shift_in_the_unit_runs()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-a-decision-for-a-shift-role-is-its-holders-while-their-shift-in-the-unit-runs), [`MyWorkTests.A_module_cannot_write_another_modules_items()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-a-module-cannot-write-another-modules-items), [`MyWorkTests.A_removal_that_arrives_before_the_item_still_wins_over_the_older_event()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-a-removal-that-arrives-before-the-item-still-wins-over-the-older-event), [`MyWorkTests.A_role_without_a_unit_or_on_another_type_of_item_is_still_nobodys()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-a-role-without-a-unit-or-on-another-type-of-item-is-still-nobodys), [`MyWorkTests.Late_duplicate_and_out_of_order_events_do_not_bring_back_an_old_state()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-late-duplicate-and-out-of-order-events-do-not-bring-back-an-old-state), [`MyWorkTests.Role_assignments_are_not_listed_and_a_grant_on_a_unit_is_no_membership()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-role-assignments-are-not-listed-and-a-grant-on-a-unit-is-no-membership), [`MyWorkTests.Shift_items_are_the_callers_only_while_their_own_grant_of_the_shift_is_active()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-shift-items-are-the-callers-only-while-their-own-grant-of-the-shift-is-active), [`MyWorkTests.Unit_items_are_listed_for_the_units_current_members_only_and_a_removed_member_loses_them()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-unit-items-are-listed-for-the-units-current-members-only-and-a-removed-member-loses-them)
 
-**Source:** [MyWorkTests.cs, line 419](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/tests/WebApi.IntegrationTests/MyWorkTests.cs#L419) · [class source](#source-code)
+**Source:** [MyWorkTests.cs, line 472](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/tests/WebApi.IntegrationTests/MyWorkTests.cs#L472) · [class source](#source-code)
 
 <a id="m-units"></a>
 
@@ -118,5 +118,5 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Uses:** [`MemberUnit`](/classes/platform/webapi-contracts/units/memberunit/), `System.Collections.Generic.List<T>`  
 **Used by:** [`MyWorkTests.Unit_items_are_listed_for_the_units_current_members_only_and_a_removed_member_loses_them()`](/classes/platform/webapi-integrationtests/root/myworktests/#m-unit-items-are-listed-for-the-units-current-members-only-and-a-removed-member-loses-them)
 
-**Source:** [MyWorkTests.cs, line 419](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/tests/WebApi.IntegrationTests/MyWorkTests.cs#L419) · [class source](#source-code)
+**Source:** [MyWorkTests.cs, line 472](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/tests/WebApi.IntegrationTests/MyWorkTests.cs#L472) · [class source](#source-code)
 

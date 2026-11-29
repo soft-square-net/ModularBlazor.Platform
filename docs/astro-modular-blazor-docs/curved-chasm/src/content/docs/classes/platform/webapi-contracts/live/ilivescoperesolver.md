@@ -21,9 +21,11 @@ The scopes of a live topic's resource, beyond its own `{kind}:{key}`: e.g. a pos
 
 ## Used by
 
+- [`InfrastructureServiceExtensions`](/classes/module-organization/webapi-modules-organization-infrastructure/root/infrastructureserviceextensions/)
 - [`LiveScopeSourceTests.Resolver`](/classes/platform/webapi-tests/live/livescopesourcetests-resolver/)
 - [`LiveScopeSourceTests`](/classes/platform/webapi-tests/live/livescopesourcetests/)
 - [`ModuleLiveScopeSource`](/classes/platform/webapi/live/modulelivescopesource/)
+- [`UnitLiveScopes`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/unitlivescopes/)
 
 ## Source code
 

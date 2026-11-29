@@ -21,6 +21,8 @@ _No other code units._
 
 ## Used by
 
+- [`ConnectorFlows`](/classes/module-organization/webapi-modules-organization-integrationtests/root/connectorflows/)
+- [`OrgConnector`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/orgconnector/)
 - [`TenancyHostExtensions`](/classes/platform/webapi/tenancy/tenancyhostextensions/)
 - [`TenantSeedReconcilerTests`](/classes/platform/webapi-tests/tenancy/tenantseedreconcilertests/)
 - [`TenantSeedReconciler`](/classes/platform/webapi/tenancy-seeds/tenantseedreconciler/)
@@ -96,7 +98,7 @@ public static class TenantSeedNames
 **Purpose.** The integration event a seed source publishes when a seed of this deployment changed (reconcile now).
 
 **Uses:** _none_  
-**Used by:** [`TenancyHostExtensions.AddTenantSeeds(IHostApplicationBuilder)`](/classes/platform/webapi/tenancy/tenancyhostextensions/#m-addtenantseeds-ihostapplicationbuilder), [`TenantSeedReconcilerTests.Build()`](/classes/platform/webapi-tests/tenancy/tenantseedreconcilertests/#m-build), [`TenantSeedReconcilerTests.The_seed_changed_integration_event_runs_a_cycle_through_the_host_subscription()`](/classes/platform/webapi-tests/tenancy/tenantseedreconcilertests/#m-the-seed-changed-integration-event-runs-a-cycle-through-the-host-subscription)
+**Used by:** [`ConnectorFlows.TheConnectorSyncsSeededTenantsAndPublishesSeedChangesThroughTheOutbox()`](/classes/module-organization/webapi-modules-organization-integrationtests/root/connectorflows/#m-theconnectorsyncsseededtenantsandpublishesseedchangesthroughtheoutbox), [`OrgConnector.PublishSeedChangedAsync(string, IReadOnlyList<DeploymentSeedDto>, CancellationToken)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/orgconnector/#m-publishseedchangedasync-string-ireadonlylist-deploymentseeddto-cancellationtoken), [`TenancyHostExtensions.AddTenantSeeds(IHostApplicationBuilder)`](/classes/platform/webapi/tenancy/tenancyhostextensions/#m-addtenantseeds-ihostapplicationbuilder), [`TenantSeedReconcilerTests.Build()`](/classes/platform/webapi-tests/tenancy/tenantseedreconcilertests/#m-build), [`TenantSeedReconcilerTests.The_seed_changed_integration_event_runs_a_cycle_through_the_host_subscription()`](/classes/platform/webapi-tests/tenancy/tenantseedreconcilertests/#m-the-seed-changed-integration-event-runs-a-cycle-through-the-host-subscription)
 
 **Source:** [Seeds.cs, line 16](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Tenancy/Seeds.cs#L16) · [class source](#source-code)
 

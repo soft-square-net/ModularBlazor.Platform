@@ -17,7 +17,7 @@ The Content Designer's published pages link two MudTail stylesheets by plain URL
 
 ## Uses
 
-- External: `(T1, T2)`, `Shouldly.ShouldBeBooleanExtensions`, `Shouldly.ShouldBeStringTestExtensions`, `Shouldly.ShouldBeTestExtensions`, `System.Collections.Generic.List<T>`, `System.IO.File`, `System.IO.Path`, `System.Linq.Enumerable`, `System.Runtime.CompilerServices.CallerFilePathAttribute`, `System.StringComparison`, `System.Xml.Linq.XAttribute`, `System.Xml.Linq.XContainer`, `System.Xml.Linq.XDocument`, `System.Xml.Linq.XElement`, `Xunit.FactAttribute`
+- External: `Shouldly.ShouldBeBooleanExtensions`, `Shouldly.ShouldBeStringTestExtensions`, `Shouldly.ShouldBeTestExtensions`, `System.Collections.Generic.List<T>`, `System.IO.File`, `System.IO.Path`, `System.Linq.Enumerable`, `System.Runtime.CompilerServices.CallerFilePathAttribute`, `System.StringComparison`, `System.Xml.Linq.XAttribute`, `System.Xml.Linq.XContainer`, `System.Xml.Linq.XDocument`, `System.Xml.Linq.XElement`, `Xunit.FactAttribute`
 
 ## Used by
 
@@ -145,7 +145,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
-**Uses:** [`PublicSiteStylesheetTests.Address`](/classes/platform/clientmodules-tests/root/publicsitestylesheettests/#m-address), [`PublicSiteStylesheetTests.Repository(string)`](/classes/platform/clientmodules-tests/root/publicsitestylesheettests/#m-repository-string), `(T1, T2)`, `Shouldly.ShouldBeBooleanExtensions`, `Shouldly.ShouldBeStringTestExtensions`, `Shouldly.ShouldBeTestExtensions`, `System.Collections.Generic.List<T>`, `System.IO.File`, `System.IO.Path`, `System.Linq.Enumerable`, `System.Xml.Linq.XAttribute`, `System.Xml.Linq.XContainer`, `System.Xml.Linq.XDocument`, `System.Xml.Linq.XElement`, `Xunit.FactAttribute`  
+**Uses:** [`PublicSiteStylesheetTests.Address`](/classes/platform/clientmodules-tests/root/publicsitestylesheettests/#m-address), [`PublicSiteStylesheetTests.Repository(string)`](/classes/platform/clientmodules-tests/root/publicsitestylesheettests/#m-repository-string), `Shouldly.ShouldBeBooleanExtensions`, `Shouldly.ShouldBeStringTestExtensions`, `Shouldly.ShouldBeTestExtensions`, `System.Collections.Generic.List<T>`, `System.IO.File`, `System.IO.Path`, `System.Linq.Enumerable`, `System.Xml.Linq.XAttribute`, `System.Xml.Linq.XContainer`, `System.Xml.Linq.XDocument`, `System.Xml.Linq.XElement`, `Xunit.FactAttribute`  
 **Used by:** _no references in the documented code_
 
 **Source:** [PublicSiteStylesheetTests.cs, lines 31–49](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/tests/ClientModules.Tests/PublicSiteStylesheetTests.cs#L31-L49) · [class source](#source-code)

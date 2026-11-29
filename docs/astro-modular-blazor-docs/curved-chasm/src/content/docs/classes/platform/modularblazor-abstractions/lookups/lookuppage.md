@@ -22,6 +22,8 @@ This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it 
 
 ## Used by
 
+- [`ContentCategorySourceTests`](/classes/module-organization/module-organization-tests/root/contentcategorysourcetests/)
+- [`ContentCategorySource`](/classes/module-organization/module-organization/model/contentcategorysource/)
 - [`ILookupService`](/classes/platform/modularblazor-abstractions/lookups/ilookupservice/)
 - [`LookupAutocomplete`](/classes/platform/modularblazor-abstractions/lookups/lookupautocomplete/)
 - [`LookupPicker`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/)
@@ -58,7 +60,7 @@ public sealed record LookupPage(IReadOnlyList<LookupItem> Items, bool HasMore, i
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`LookupItem`](/classes/platform/modularblazor-abstractions/lookups/lookupitem/)  
-**Used by:** _no references in the documented code_
+**Used by:** [`ContentCategorySourceTests.A_page_that_is_empty_but_claims_more_ends_the_reading()`](/classes/module-organization/module-organization-tests/root/contentcategorysourcetests/#m-a-page-that-is-empty-but-claims-more-ends-the-reading), [`ContentCategorySourceTests.Lookups(int, List<LookupQuery>)`](/classes/module-organization/module-organization-tests/root/contentcategorysourcetests/#m-lookups-int-list-lookupquery)
 
 **Source:** [Lookups.cs, line 14](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Lookups/Lookups.cs#L14) · [class source](#source-code)
 
@@ -73,7 +75,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`LookupPicker.LoadAsync(bool)`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/#m-loadasync-bool), [`LookupPicker`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/)
+**Used by:** [`ContentCategorySource.FromLookupAsync(ILookupService, IReadOnlyCollection<string>, CancellationToken)`](/classes/module-organization/module-organization/model/contentcategorysource/#m-fromlookupasync-ilookupservice-ireadonlycollection-string-cancellationtoken), [`LookupPicker.LoadAsync(bool)`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/#m-loadasync-bool), [`LookupPicker`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/)
 
 **Source:** [Lookups.cs, line 14](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Lookups/Lookups.cs#L14) · [class source](#source-code)
 
@@ -86,7 +88,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`LookupItem`](/classes/platform/modularblazor-abstractions/lookups/lookupitem/)  
-**Used by:** [`LookupPicker.LoadAsync(bool)`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/#m-loadasync-bool), [`LookupPicker`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/)
+**Used by:** [`ContentCategorySource.FromLookupAsync(ILookupService, IReadOnlyCollection<string>, CancellationToken)`](/classes/module-organization/module-organization/model/contentcategorysource/#m-fromlookupasync-ilookupservice-ireadonlycollection-string-cancellationtoken), [`LookupPicker.LoadAsync(bool)`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/#m-loadasync-bool), [`LookupPicker`](/classes/platform/modularblazor-abstractions/lookups/lookuppicker/)
 
 **Source:** [Lookups.cs, line 14](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Lookups/Lookups.cs#L14) · [class source](#source-code)
 
