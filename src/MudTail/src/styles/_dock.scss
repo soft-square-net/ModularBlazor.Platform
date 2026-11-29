@@ -100,19 +100,9 @@ body.mud-dock-resizing-col, body.mud-dock-resizing-col * { cursor: row-resize !i
   overflow: hidden;
   position: relative;
 
-  // The active block: a full rounded accent outline around the whole panel, tabs included.
-  &::after {
-    content: "";
-    position: absolute;
-    inset: -1px;
-    border: 2px solid var(--dock-accent);
-    border-radius: var(--dock-radius);
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.12s ease;
-    z-index: 6;
-  }
-  &.is-focused::after { opacity: 1; }
+  // The focus frame: accent while this block is the active one, transparent otherwise, so the layout never shifts.
+  --dock-frame: transparent;
+  &.is-focused { --dock-frame: var(--dock-accent); }
 }
 
 .mud-dock-group__header,
@@ -132,10 +122,17 @@ body.mud-dock-resizing-col, body.mud-dock-resizing-col * { cursor: row-resize !i
   .mud-dock-group__body { order: 1; }
   .mud-dock-group__header { order: 2; border-block-end: 0; border-block-start: 1px solid var(--dock-line); }
   .mud-dock-group__header .mud-dock-actions { display: none; }
-  .mud-dock-tab.is-active { border-radius: 0 0 var(--dock-radius) var(--dock-radius); }
+  .mud-dock-tab.is-active {
+    margin-block: -3px 0;
+    border-radius: 0 0 var(--dock-radius) var(--dock-radius);
+    box-shadow: inset 2px 0 0 var(--dock-frame), inset -2px 0 0 var(--dock-frame), inset 0 -2px 0 var(--dock-frame);
+    &::after { top: auto; bottom: 100%; }
+  }
+  .mud-dock-group__body::after { border-radius: var(--dock-radius) var(--dock-radius) 0 0; }
 }
 
-.mud-dock-tabs { display: flex; min-inline-size: 0; overflow: hidden; }
+// Clip the tab row horizontally, but let the active tab's join reach 3px past its edge onto the body frame.
+.mud-dock-tabs { display: flex; min-inline-size: 0; overflow: clip; overflow-clip-margin: 3px; }
 
 .mud-dock-tab {
   display: flex;
@@ -151,19 +148,27 @@ body.mud-dock-resizing-col, body.mud-dock-resizing-col * { cursor: row-resize !i
 
   &:hover { background: var(--dock-hover); color: var(--dock-text); }
   &:focus-visible { outline: 2px solid var(--dock-accent); outline-offset: -2px; }
-  // The selected tab is framed in the accent with rounded top corners.
+  // The selected tab is framed on its top, left and right, and its bottom is open so it joins the body.
   &.is-active {
+    position: relative;
+    z-index: 2;
+    margin-block-end: -3px; // the 1px header rule plus the 2px body frame
     background: var(--dock-surface);
     color: var(--dock-text);
     border-radius: var(--dock-radius) var(--dock-radius) 0 0;
-    box-shadow: inset 0 0 0 2px var(--dock-accent);
+    box-shadow: inset 2px 0 0 var(--dock-frame), inset -2px 0 0 var(--dock-frame), inset 0 2px 0 var(--dock-frame);
+
+    // Covers the body's frame edge under the tab, so the tab and body read as one shape.
+    &::after {
+      content: "";
+      position: absolute;
+      inset-inline: 0;
+      top: 100%;
+      block-size: 2px;
+      background: var(--dock-surface);
+    }
   }
   &.is-dragging { opacity: 0.4; }
-}
-
-// While its block is the active one, the other tabs underline in the accent.
-.mud-dock-group.is-focused .mud-dock-tab:not(.is-active) {
-  box-shadow: inset 0 -2px 0 var(--dock-accent);
 }
 
 .mud-dock-tab__icon {
@@ -218,7 +223,22 @@ body.mud-dock-resizing-col, body.mud-dock-resizing-col * { cursor: row-resize !i
 .mud-dock-pin { display: block; }
 .mud-dock-pin.is-unpinned { transform: rotate(90deg); }
 
-.mud-dock-group__body { position: relative; flex: 1; min-block-size: 0; }
+.mud-dock-group__body {
+  position: relative;
+  flex: 1;
+  min-block-size: 0;
+
+  // The frame around the body. Its top edge is hidden under the active tab, so the tab and body read as one shape.
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 2px solid var(--dock-frame);
+    border-radius: 0 0 var(--dock-radius) var(--dock-radius);
+    pointer-events: none;
+    z-index: 1;
+  }
+}
 .mud-dock-panel { position: absolute; inset: 0; overflow: auto; &[hidden] { display: none; } }
 
 // Maximized block fills the workspace; the layout underneath is untouched, so nothing is rebuilt.

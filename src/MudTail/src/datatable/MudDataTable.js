@@ -28,6 +28,15 @@ const opLabel = (op) => t(`datatable.op.${op}`, {}, OPERATORS[op].label);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let uid = 0;
 
+/** A filter's key in filterState: one column can hold several filters (a range is a gte and an lte). */
+const filterKey = (f) => `${f.field}|${f.op}`;
+
+/** Text columns with at most this many distinct values get a select built from the data. */
+const MAX_FACET_VALUES = 12;
+
+const FILTER_INPUTS = 'input[data-dt="filter-value"], input[data-dt="filter-min"], input[data-dt="filter-max"]';
+const FILTER_SELECTS = 'select[data-dt="filter-value"], select[data-dt="filter-op"]';
+
 const PRESETS = {
   number: (v, l) => new Intl.NumberFormat(l).format(v),
   integer: (v, l) => new Intl.NumberFormat(l, { maximumFractionDigits: 0 }).format(v),
@@ -50,6 +59,7 @@ function normalizeColumn(c) {
     searchable: c.searchable ?? type === 'string',
     align: c.align ?? (type === 'number' ? 'end' : 'start'),
     width: c.width ?? null,
+    hidden: c.hidden ?? false, // starts hidden; the View menu shows it
     format: c.format ?? null,
     render: c.render ?? null,
     options,
@@ -102,8 +112,11 @@ export class MudDataTable {
     this.onRowsChange = o.onRowsChange ?? null;
     this.confirmDelete = o.confirmDelete ?? true;
     this.query = createQuery({ pageSize: o.pageSize ?? this.pageSizes[0], ...(o.initialQuery ?? {}) });
-    this.filterState = new Map(); // field -> { op, value }
-    for (const f of this.query.filters) this.filterState.set(f.field, { op: f.op, value: f.value ?? '' });
+    this.filterState = new Map(); // filterKey -> { field, op, value }
+    for (const f of this.query.filters) this.filterState.set(filterKey(f), { field: f.field, op: f.op, value: f.value ?? '' });
+    this.hidden = new Set(this.columns.filter((c) => c.hidden).map((c) => c.field)); // hidden columns, by field
+    this._facets = new Map(); // field -> options, for text columns with few distinct values (client mode)
+    this._facetSig = null;
     this.selected = new Map(); // key -> row
     this.state = { items: [], totalCount: 0, loading: false, error: null };
     this.id = `mud-dt-${++uid}`;
@@ -133,7 +146,7 @@ export class MudDataTable {
     this.query = createQuery({ ...this.query, ...partial });
     if (partial.filters) {
       this.filterState.clear();
-      for (const f of this.query.filters) this.filterState.set(f.field, { op: f.op, value: f.value ?? '' });
+      for (const f of this.query.filters) this.filterState.set(filterKey(f), { field: f.field, op: f.op, value: f.value ?? '' });
     }
     this._syncControls();
     this.refresh();
@@ -333,18 +346,72 @@ export class MudDataTable {
     }).join('');
   }
 
+  /** One item of a menu: a menuitem, or a menuitemcheckbox / menuitemradio when `checked` is given. */
+  _menuItem(pick, label, { icon = null, disabled = false, checked, radio = false, keep = false, color = null } = {}) {
+    const role = checked === undefined ? 'menuitem' : radio ? 'menuitemradio' : 'menuitemcheckbox';
+    const mark = checked === undefined ? (icon ? getIconSvg(icon, 16) : '<span class="mud-datatable__menu-gap"></span>')
+      : `<span class="mud-datatable__menu-check">${checked ? getIconSvg('check', 16) : ''}</span>`;
+    return `<button type="button" role="${role}"${checked === undefined ? '' : ` aria-checked="${checked}"`} data-pick="${esc(pick)}"${color ? ` data-color="${esc(color)}"` : ''}${keep ? ' data-keep' : ''}${disabled ? ' disabled' : ''}>${mark}<span>${esc(label)}</span></button>`;
+  }
+
   _openMenu(button) {
-    this._closeMenu();
     const row = this._rowOf(button.closest('tr').dataset.key);
     if (!row) return;
+    const html = this._visibleActions(row).map((a) => this._menuItem(a.id, this._actionLabel(a), {
+      icon: this._actionIcon(a), disabled: !!a.disabled?.(row), color: this._actionColor(a),
+    })).join('');
+    this._showMenu(button, html, (item) => this.runAction(item.dataset.pick, row), t('datatable.rowActions', {}, 'Row actions'));
+  }
+
+  /** The column header's menu: sort ascending / descending, hide. */
+  _openHeadMenu(button) {
+    const field = button.dataset.field;
+    const col = this.columns.find((c) => c.field === field);
+    if (!col) return;
+    const order = this.query.orderBy.map((o) => o.split(/\s+/)).find(([f]) => f === field);
+    const dir = order ? (order[1] === 'desc' ? 'desc' : 'asc') : null;
+    const html = [
+      this._menuItem('asc', t('datatable.sortAsc', {}, 'Sort ascending'), { disabled: !col.sortable, checked: dir === 'asc', radio: true }),
+      this._menuItem('desc', t('datatable.sortDesc', {}, 'Sort descending'), { disabled: !col.sortable, checked: dir === 'desc', radio: true }),
+      this._menuItem('hide', t('datatable.hideColumn', {}, 'Hide column'), { icon: 'eyeOff', disabled: this._visibleColumns().length <= 1 }),
+    ].join('');
+    this._showMenu(button, html, (item) => {
+      const pick = item.dataset.pick;
+      if (pick === 'hide') this._setHidden(field, true);
+      else this._sortTo(field, pick === 'desc' ? 'desc' : 'asc');
+    }, t('datatable.columnOptions', { column: col.title }, 'Options for {column}'));
+  }
+
+  /** The View menu: one checkbox per column; the menu stays open while columns are toggled. */
+  _openViewMenu(button) {
+    const html = this.columns.map((c) => {
+      const visible = !this.hidden.has(c.field);
+      return this._menuItem(`col:${c.field}`, c.title, { checked: visible, keep: true, disabled: visible && this._visibleColumns().length <= 1 });
+    }).join('');
+    this._showMenu(button, html, (item) => {
+      const field = item.dataset.pick.slice(4);
+      this._setHidden(field, !this.hidden.has(field));
+      // The menu stays open: update the picked item, and disable the last visible column's checkbox.
+      const visible = !this.hidden.has(field);
+      item.setAttribute('aria-checked', String(visible));
+      item.querySelector('.mud-datatable__menu-check').innerHTML = visible ? getIconSvg('check', 16) : '';
+      const only = this._visibleColumns().length <= 1;
+      this._menu?.menu.querySelectorAll('[role="menuitemcheckbox"]').forEach((el) => {
+        el.disabled = only && el.getAttribute('aria-checked') === 'true';
+      });
+    }, t('datatable.columns', {}, 'Columns'));
+  }
+
+  /** Shows a menu under a button. `html` holds its items; `onPick(item)` runs for each picked item, and the menu
+   *  closes unless the item has data-keep. */
+  _showMenu(button, html, onPick, label = null) {
+    this._closeMenu();
     const menu = document.createElement('div');
     menu.className = 'mud-datatable__menu';
     menu.setAttribute('role', 'menu');
+    if (label) menu.setAttribute('aria-label', label);
     menu.dir = getComputedStyle(this.el).direction;
-    menu.innerHTML = this._visibleActions(row).map((a) => {
-      const icon = this._actionIcon(a);
-      return `<button type="button" role="menuitem" data-dt-action="${esc(a.id)}" data-color="${esc(this._actionColor(a))}"${a.disabled?.(row) ? ' disabled' : ''}>${icon ? getIconSvg(icon, 16) : '<span class="mud-datatable__menu-gap"></span>'}<span>${esc(this._actionLabel(a))}</span></button>`;
-    }).join('');
+    menu.innerHTML = html;
     document.body.appendChild(menu);
 
     // Below the button (above when there is no room), aligned to its inline end.
@@ -357,7 +424,7 @@ export class MudDataTable {
     menu.style.top = `${Math.max(8, top)}px`;
     button.setAttribute('aria-expanded', 'true');
 
-    const items = () => [...menu.querySelectorAll('[role="menuitem"]:not([disabled])')];
+    const items = () => [...menu.querySelectorAll('[role^="menuitem"]:not([disabled])')];
     const onKey = (e) => {
       const list = items();
       const i = list.indexOf(document.activeElement);
@@ -371,10 +438,10 @@ export class MudDataTable {
     const onScroll = (e) => { if (!menu.contains(e.target)) this._closeMenu(); };
     menu.addEventListener('keydown', onKey);
     menu.addEventListener('click', (e) => {
-      const item = e.target.closest('[data-dt-action]');
+      const item = e.target.closest('[role^="menuitem"]');
       if (!item || item.disabled) return;
-      this._closeMenu(true);
-      this.runAction(item.dataset.dtAction, row);
+      if (!item.hasAttribute('data-keep')) this._closeMenu(true);
+      onPick(item);
     });
     document.addEventListener('pointerdown', onOutside, true);
     window.addEventListener('scroll', onScroll, true);
@@ -414,6 +481,7 @@ export class MudDataTable {
   refresh() {
     this.onQuery?.(this.getQuery());
     if (!this.server) {
+      this._syncFacets();
       const result = applyQuery(this.rows, this.columns, this.query);
       if (this._clampPage(result.totalCount)) return;
       this.state = { items: result.items, totalCount: result.totalCount, loading: false, error: null };
@@ -476,21 +544,29 @@ export class MudDataTable {
   _build(o) {
     const el = document.createElement('div');
     el.className = `mud-datatable${o.dense ? ' mud-datatable--dense' : ''}${o.striped ? ' mud-datatable--striped' : ''}${o.stackOnMobile === false ? '' : ' mud-datatable--stack'}`;
-    const filterable = this.columns.filter((c) => c.filterable);
     el.innerHTML = `
       <div class="mud-datatable__toolbar">
         <div class="mud-input-wrapper mud-input-wrapper--dense mud-datatable__search">
           <span class="mud-input-adornment-start" aria-hidden="true">${getIconSvg('search', 16)}</span>
           <input type="search" class="mud-input-slot" placeholder="${esc(o.searchPlaceholder ?? t('datatable.search', {}, 'Search…'))}" aria-label="${esc(t('datatable.searchLabel', { caption: this.caption }, 'Search {caption}'))}" aria-controls="${this.id}-table">
         </div>
-        ${filterable.length ? `<button type="button" class="mud-button-root mud-button-outlined mud-button-surface mud-button-small mud-datatable__filters-btn" aria-expanded="false" aria-controls="${this.id}-filters">
-          ${getIconSvg('sliders', 16)} ${esc(t('datatable.filters', {}, 'Filters'))} <span class="mud-datatable__count" hidden></span></button>` : ''}
+        <button type="button" class="mud-button-root mud-button-outlined mud-button-surface mud-button-small mud-datatable__view-btn" data-dt="view-btn" aria-haspopup="menu" aria-expanded="false">
+          ${getIconSvg('eye', 16)} ${esc(t('datatable.view', {}, 'View'))}</button>
         ${this.create ? `<button type="button" class="mud-button-root mud-button-filled mud-button-primary mud-button-small mud-datatable__create" data-dt-action="create">
           ${this.create.icon ? getIconSvg(this.create.icon, 16) : ''} ${esc(this.create.label ?? t('datatable.create', {}, 'New'))}</button>` : ''}
       </div>
-      <div class="mud-datatable__filters" id="${this.id}-filters" hidden>
-        <div class="mud-datatable__filter-grid">${filterable.map((c) => this._filterField(c)).join('')}</div>
-        <button type="button" class="mud-button-root mud-button-text mud-button-primary mud-button-small" data-dt="clear-filters">${esc(t('datatable.clearAll', {}, 'Clear all filters'))}</button>
+      <div class="mud-datatable__filters">
+        <button type="button" class="mud-datatable__filters-head" data-dt="filters-toggle" aria-expanded="false" aria-controls="${this.id}-filters">
+          <span class="mud-datatable__chev" aria-hidden="true">${getIconSvg('chevronDown', 16)}</span>
+          <span class="mud-datatable__filters-title">${esc(t('datatable.advancedFilter', {}, 'Advanced Filtering'))}</span>
+          <span class="mud-datatable__count" hidden></span>
+        </button>
+        <div class="mud-datatable__filters-body" id="${this.id}-filters" role="group" aria-label="${esc(t('datatable.advancedFilter', {}, 'Advanced Filtering'))}" hidden>
+          <div class="mud-datatable__filter-grid"></div>
+          <div class="mud-datatable__filter-actions">
+            <button type="button" class="mud-button-root mud-button-text mud-button-primary mud-button-small" data-dt="clear-filters">${esc(t('datatable.clearAll', {}, 'Clear all filters'))}</button>
+          </div>
+        </div>
       </div>
       <div class="mud-datatable__chips" role="list" aria-label="${esc(t('datatable.activeFilters', {}, 'Active filters'))}"></div>
       <div class="mud-datatable__scroll">
@@ -513,10 +589,13 @@ export class MudDataTable {
     this.el = el;
     this.$ = {
       search: el.querySelector('.mud-datatable__search input'),
-      filtersBtn: el.querySelector('.mud-datatable__filters-btn'),
-      count: el.querySelector('.mud-datatable__count'),
-      filters: el.querySelector('.mud-datatable__filters'),
+      viewBtn: el.querySelector('.mud-datatable__view-btn'),
+      grid: el.querySelector('.mud-datatable__filter-grid'),
+      clearAll: el.querySelector('[data-dt="clear-filters"]'),
       chips: el.querySelector('.mud-datatable__chips'),
+      filtersBody: el.querySelector('.mud-datatable__filters-body'),
+      filtersToggle: el.querySelector('[data-dt="filters-toggle"]'),
+      count: el.querySelector('.mud-datatable__filters-head .mud-datatable__count'),
       table: el.querySelector('table'),
       thead: el.querySelector('thead tr'),
       tbody: el.querySelector('tbody'),
@@ -525,8 +604,9 @@ export class MudDataTable {
       pager: el.querySelector('.mud-datatable__pager'),
     };
     this.$.search.value = this.query.keyword;
-    this._syncControls();
     this._bind();
+    this._syncFacets(true);
+    this._applyVisibility();
   }
 
   _headerCells() {
@@ -535,32 +615,84 @@ export class MudDataTable {
     else if (this.selection === 'single') html += '<th scope="col" class="mud-datatable__select"><span class="mud-sr-only">' + esc(t('datatable.select', {}, 'Select')) + '</span></th>';
     for (const c of this.columns) {
       const style = c.width ? ` style="inline-size:${esc(c.width)}"` : '';
-      html += `<th scope="col" data-field="${esc(c.field)}" data-align="${c.align}"${style}>${c.sortable
+      const label = c.sortable
         ? `<button type="button" class="mud-datatable__sort" data-dt="sort" data-field="${esc(c.field)}">${esc(c.title)}<span class="mud-datatable__sort-icon" aria-hidden="true"></span><span class="mud-datatable__sort-rank" aria-hidden="true"></span></button>`
-        : esc(c.title)}</th>`;
+        : `<span class="mud-datatable__title">${esc(c.title)}</span>`;
+      html += `<th scope="col" data-field="${esc(c.field)}" data-align="${c.align}"${style}><div class="mud-datatable__head">${label}
+        <button type="button" class="mud-datatable__head-menu" data-dt="head-menu" data-field="${esc(c.field)}" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(t('datatable.columnOptions', { column: c.title }, 'Options for {column}'))}">${getIconSvg('more', 14)}</button></div></th>`;
     }
     if (this.actions.length) html += `<th scope="col" class="mud-datatable__actions" data-align="end">${esc(this.actionsTitle ?? t('datatable.actions', {}, 'Actions'))}</th>`;
     return html;
   }
 
+  /** How a column is filtered: 'range' (min and max), 'select' (one value), or 'op' (an operator and a value). */
+  _filterKind(c) {
+    if (c.type === 'number') return 'range';
+    if (c.type === 'boolean' || c.type === 'enum' || this._facets.has(c.field)) return 'select';
+    return 'op';
+  }
+
+  /** Text columns with few distinct values (client mode) get a select built from the rows. */
+  _computeFacets() {
+    const map = new Map();
+    if (this.server) return map;
+    for (const c of this.columns) {
+      if (!c.filterable || c.type !== 'string') continue;
+      const values = [...new Set(this.rows.map((r) => getValue(r, c.key)).filter((v) => v !== null && v !== undefined && v !== '').map(String))]
+        .sort((a, b) => a.localeCompare(b, intlLocale()));
+      if (values.length >= 2 && values.length <= MAX_FACET_VALUES) map.set(c.field, values.map((v) => ({ value: v, label: v })));
+    }
+    return map;
+  }
+
+  /** Rebuilds the filter grid when the rows change the select options. Waits while the user is in the grid. */
+  _syncFacets(force = false) {
+    if (!this.$) return;
+    const facets = this._computeFacets();
+    const sig = JSON.stringify([...facets]);
+    if (!force && sig === this._facetSig) return;
+    if (!force && this.$.grid.contains(document.activeElement)) return;
+    this._facetSig = sig;
+    this._facets = facets;
+    this.$.grid.innerHTML = this.columns.filter((c) => c.filterable).map((c) => this._filterField(c)).join('');
+    this._syncControls();
+    this._applyVisibility();
+  }
+
   _filterField(c) {
-    const id = `${this.id}-f-${c.key}`;
+    const id = `${this.id}-f-${c.key.replace(/[^\w-]/g, '_')}`;
     const label = `<label class="mud-input-label" for="${id}">${esc(c.title)}</label>`;
-    if (c.type === 'boolean' || c.type === 'enum') {
-      const opts = c.type === 'boolean' ? [{ value: 'true', label: t('common.yes', {}, 'Yes') }, { value: 'false', label: t('common.no', {}, 'No') }] : c.options;
-      return `<div class="mud-datatable__filter" data-field="${esc(c.field)}">${label}
+    const head = `<div class="mud-datatable__filter" data-field="${esc(c.field)}">`;
+    const kind = this._filterKind(c);
+
+    if (kind === 'range') {
+      const aria = (what) => esc(t(`datatable.range${what}`, { column: c.title }, `{column} ${what === 'From' ? 'from' : 'to'}`));
+      return `${head}${label}
+        <div class="mud-datatable__range">
+          <span class="mud-input-wrapper mud-input-wrapper--dense"><input id="${id}" type="number" step="any" class="mud-input-slot" data-dt="filter-min" aria-label="${aria('From')}" placeholder="${esc(t('datatable.min', {}, 'Min'))}"></span>
+          <span class="mud-datatable__range-sep" aria-hidden="true">–</span>
+          <span class="mud-input-wrapper mud-input-wrapper--dense"><input type="number" step="any" class="mud-input-slot" data-dt="filter-max" aria-label="${aria('To')}" placeholder="${esc(t('datatable.max', {}, 'Max'))}"></span>
+        </div>
+        <p class="mud-datatable__filter-error" role="alert" hidden></p></div>`;
+    }
+
+    if (kind === 'select') {
+      const opts = c.type === 'boolean' ? [{ value: 'true', label: t('common.yes', {}, 'Yes') }, { value: 'false', label: t('common.no', {}, 'No') }]
+        : c.type === 'enum' ? c.options : this._facets.get(c.field);
+      return `${head}${label}
         <div class="mud-input-wrapper mud-input-wrapper--select mud-input-wrapper--dense">
           <select id="${id}" class="mud-input-slot" data-dt="filter-value"><option value="">${esc(t('datatable.any', {}, 'Any'))}</option>${opts.map((o) => `<option value="${esc(o.value)}">${esc(o.label)}</option>`).join('')}</select>
         </div></div>`;
     }
+
     const ops = OPERATORS_BY_TYPE[c.type] ?? OPERATORS_BY_TYPE.string;
-    const inputType = c.type === 'number' ? 'number' : c.type === 'date' ? 'date' : 'text';
-    return `<div class="mud-datatable__filter" data-field="${esc(c.field)}">${label}
+    const inputType = c.type === 'date' ? 'date' : 'text';
+    return `${head}${label}
       <div class="mud-input-group">
         <span class="mud-input-wrapper mud-input-wrapper--select mud-input-wrapper--dense mud-datatable__op">
           <select class="mud-input-slot" data-dt="filter-op" aria-label="${esc(t('datatable.condition', { column: c.title }, '{column} condition'))}">${ops.map((op) => `<option value="${op}">${esc(opLabel(op))}</option>`).join('')}</select>
         </span>
-        <span class="mud-input-wrapper mud-input-wrapper--dense"><input id="${id}" type="${inputType}" class="mud-input-slot" data-dt="filter-value" ${c.type === 'number' ? 'step="any"' : ''}></span>
+        <span class="mud-input-wrapper mud-input-wrapper--dense"><input id="${id}" type="${inputType}" class="mud-input-slot" data-dt="filter-value"></span>
       </div></div>`;
   }
 
@@ -575,7 +707,7 @@ export class MudDataTable {
           this.query.pageNumber = 1;
           this.refresh();
         });
-      } else if (e.target.matches('input[data-dt="filter-value"]')) {
+      } else if (e.target.matches(FILTER_INPUTS)) {
         this._later('_filterTimer', this.server ? this.server.debounce ?? 300 : 150, () => this._readFilter(e.target));
       }
     });
@@ -586,9 +718,9 @@ export class MudDataTable {
         this.query.pageSize = Number(t.value);
         this.query.pageNumber = 1;
         this.refresh();
-      } else if (t.matches('select[data-dt="filter-value"], select[data-dt="filter-op"]')) {
+      } else if (t.matches(FILTER_SELECTS)) {
         this._readFilter(t);
-      } else if (t.matches('input[data-dt="filter-value"]')) {
+      } else if (t.matches(FILTER_INPUTS)) {
         clearTimeout(this._filterTimer);
         this._readFilter(t);
       } else if (t.matches('[data-dt="select-row"]')) {
@@ -607,9 +739,12 @@ export class MudDataTable {
         this.runAction(act.dataset.dtAction, act.closest('tbody tr[data-key]')?.dataset.key ?? null);
         return;
       }
-      const menuBtn = e.target.closest('[data-dt="menu"]');
+      const menuBtn = e.target.closest('[data-dt="menu"], [data-dt="head-menu"], [data-dt="view-btn"]');
       if (menuBtn) {
-        if (this._menu?.button === menuBtn) this._closeMenu(); else this._openMenu(menuBtn);
+        if (this._menu?.button === menuBtn) this._closeMenu();
+        else if (menuBtn.dataset.dt === 'menu') this._openMenu(menuBtn);
+        else if (menuBtn.dataset.dt === 'head-menu') this._openHeadMenu(menuBtn);
+        else this._openViewMenu(menuBtn);
         return;
       }
       const t = e.target.closest('[data-dt]');
@@ -617,9 +752,9 @@ export class MudDataTable {
       if (action === 'sort') this._sort(t.dataset.field, e.shiftKey);
       else if (action === 'page') this._goTo(Number(t.dataset.page));
       else if (action === 'clear-filters') this._clearFilters();
-      else if (action === 'remove-filter') this._removeFilter(t.dataset.field);
+      else if (action === 'remove-filter') this._removeFilter(t.dataset.key);
       else if (action === 'retry') this.refresh();
-      else if (t === this.$.filtersBtn || e.target.closest('.mud-datatable__filters-btn')) this._toggleFilters();
+      else if (action === 'filters-toggle') this._toggleFilters();
       else if (this.onRowClick || this.selection === 'single') {
         const tr = e.target.closest('tbody tr[data-key]');
         if (tr && !e.target.closest('input, button, a, select, label')) this._activateRow(tr);
@@ -662,35 +797,53 @@ export class MudDataTable {
     this.onSelectionChange?.(this.getSelection(), this.getSelectedRows());
   }
 
-  _toggleFilters(force) {
-    const open = force ?? this.$.filters.hidden;
-    this.$.filters.hidden = !open;
-    this.$.filtersBtn?.setAttribute('aria-expanded', String(open));
-    if (open) this.$.filters.querySelector('select, input')?.focus();
-  }
-
-  /** Reads one column's filter controls into filterState and rebuilds query.filters. */
+  /** Reads one column's controls into filterState and applies them. A range with min above max is flagged and not applied. */
   _readFilter(control) {
     const box = control.closest('.mud-datatable__filter');
     const field = box.dataset.field;
-    const value = box.querySelector('[data-dt="filter-value"]').value;
-    const opEl = box.querySelector('[data-dt="filter-op"]');
-    const op = opEl ? opEl.value : 'eq';
-    const valueEl = box.querySelector('input[data-dt="filter-value"]');
-    if (valueEl) valueEl.disabled = op === 'isnull' || op === 'notnull';
-    if ((op === 'isnull' || op === 'notnull') || value !== '') this.filterState.set(field, { op, value: op.endsWith('null') ? '' : value });
-    else this.filterState.delete(field);
+    const kind = this._filterKind(this.columns.find((c) => c.field === field));
+    const entries = [];
+    let error = null;
+
+    if (kind === 'range') {
+      const min = box.querySelector('[data-dt="filter-min"]');
+      const max = box.querySelector('[data-dt="filter-max"]');
+      const lo = min.value;
+      const hi = max.value;
+      if (lo !== '' && hi !== '' && Number(lo) > Number(hi)) error = t('datatable.rangeError', {}, 'From must not be greater than To. The range is not applied until it is fixed.');
+      min.setAttribute('aria-invalid', String(!!error));
+      max.setAttribute('aria-invalid', String(!!error));
+      if (lo !== '') entries.push({ field, op: 'gte', value: lo });
+      if (hi !== '') entries.push({ field, op: 'lte', value: hi });
+    } else if (kind === 'select') {
+      const v = box.querySelector('[data-dt="filter-value"]').value;
+      if (v !== '') entries.push({ field, op: 'eq', value: v });
+    } else {
+      const op = box.querySelector('[data-dt="filter-op"]').value;
+      const valueEl = box.querySelector('input[data-dt="filter-value"]');
+      valueEl.disabled = op.endsWith('null');
+      if (op.endsWith('null')) entries.push({ field, op, value: '' });
+      else if (valueEl.value !== '') entries.push({ field, op, value: valueEl.value });
+    }
+
+    const errEl = box.querySelector('.mud-datatable__filter-error');
+    if (errEl) { errEl.hidden = !error; errEl.textContent = error ?? ''; }
+    if (error) return;
+
+    for (const [key, f] of [...this.filterState]) if (f.field === field) this.filterState.delete(key);
+    for (const f of entries) this.filterState.set(filterKey(f), f);
     this._applyFilters();
   }
 
   _applyFilters() {
-    this.query.filters = [...this.filterState].map(([field, f]) => ({ field, op: f.op, value: f.value }));
+    this.query.filters = [...this.filterState.values()].map(({ field, op, value }) => ({ field, op, value }));
+    if (this.$?.clearAll) this.$.clearAll.disabled = !this.filterState.size;
     this.query.pageNumber = 1;
     this.refresh();
   }
 
-  _removeFilter(field) {
-    this.filterState.delete(field);
+  _removeFilter(key) {
+    this.filterState.delete(key);
     this._syncControls();
     this._applyFilters();
   }
@@ -699,6 +852,38 @@ export class MudDataTable {
     this.filterState.clear();
     this._syncControls();
     this._applyFilters();
+  }
+
+  /** Sorts by one column (the header menu): 'asc' or 'desc', or null to take it out of the sort. */
+  _sortTo(field, dir) {
+    this.query.orderBy = dir ? [dir === 'desc' ? `${field} desc` : field]
+      : this.query.orderBy.filter((o) => o.split(/\s+/)[0] !== field);
+    this.query.pageNumber = 1;
+    this.refresh();
+  }
+
+  /** Hides or shows a column: its header, cells and filter. Keeps the open menu; at least one column stays visible. */
+  _setHidden(field, hidden) {
+    if (hidden) {
+      if (this._visibleColumns().length <= 1 && !this.hidden.has(field)) return;
+      this.hidden.add(field);
+    } else {
+      this.hidden.delete(field);
+    }
+    this._applyVisibility();
+  }
+
+  _visibleColumns() { return this.columns.filter((c) => !this.hidden.has(c.field)); }
+
+  /** Columns in the row: the visible ones, plus the selection and actions columns. */
+  _span() { return this._visibleColumns().length + (this.selection === 'none' ? 0 : 1) + (this.actions.length ? 1 : 0); }
+
+  /** Applies hidden columns to the header, body cells, filters and message rows. */
+  _applyVisibility() {
+    if (!this.$) return;
+    this.$.table.querySelectorAll('thead th[data-field], tbody td[data-field]').forEach((el) => { el.hidden = this.hidden.has(el.dataset.field); });
+    this.$.grid.querySelectorAll('.mud-datatable__filter').forEach((box) => { box.hidden = this.hidden.has(box.dataset.field); });
+    this.$.tbody.querySelectorAll('td[colspan]').forEach((td) => { td.colSpan = this._span(); });
   }
 
   /** Clicking a header: ascending → descending → off. With Shift it adds a secondary sort. */
@@ -728,14 +913,32 @@ export class MudDataTable {
   _syncControls() {
     if (!this.$) return;
     this.$.search.value = this.query.keyword;
-    this.el.querySelectorAll('.mud-datatable__filter').forEach((box) => {
-      const f = this.filterState.get(box.dataset.field);
-      const opEl = box.querySelector('[data-dt="filter-op"]');
-      const valueEl = box.querySelector('[data-dt="filter-value"]');
-      if (opEl) opEl.value = f?.op ?? opEl.options[0].value;
-      valueEl.value = f?.value ?? '';
-      if (valueEl.tagName === 'INPUT') valueEl.disabled = !!f && f.op.endsWith('null');
+    const entries = [...this.filterState.values()];
+    this.$.grid.querySelectorAll('.mud-datatable__filter').forEach((box) => {
+      const field = box.dataset.field;
+      const mine = entries.filter((f) => f.field === field);
+      const kind = this._filterKind(this.columns.find((c) => c.field === field));
+      const errEl = box.querySelector('.mud-datatable__filter-error');
+      if (errEl) { errEl.hidden = true; errEl.textContent = ''; }
+      if (kind === 'range') {
+        const min = box.querySelector('[data-dt="filter-min"]');
+        const max = box.querySelector('[data-dt="filter-max"]');
+        min.value = mine.find((f) => f.op === 'gte')?.value ?? '';
+        max.value = mine.find((f) => f.op === 'lte')?.value ?? '';
+        min.removeAttribute('aria-invalid');
+        max.removeAttribute('aria-invalid');
+      } else if (kind === 'select') {
+        box.querySelector('[data-dt="filter-value"]').value = mine[0]?.value ?? '';
+      } else {
+        const f = mine[0];
+        const opEl = box.querySelector('[data-dt="filter-op"]');
+        const valueEl = box.querySelector('input[data-dt="filter-value"]');
+        opEl.value = f?.op ?? opEl.options[0].value;
+        valueEl.value = f?.value ?? '';
+        valueEl.disabled = !!f && f.op.endsWith('null');
+      }
     });
+    if (this.$.clearAll) this.$.clearAll.disabled = !entries.length;
   }
 
   // ───────────────────────── rendering ─────────────────────────
@@ -774,13 +977,18 @@ export class MudDataTable {
     const filters = this.query.filters;
     this.$.chips.innerHTML = filters.map((f) => `
       <span class="mud-datatable__chip" role="listitem">${esc(this._formatChip(f))}
-        <button type="button" data-dt="remove-filter" data-field="${esc(f.field)}" aria-label="${esc(t('datatable.removeFilter', { filter: this._formatChip(f) }, 'Remove filter: {filter}'))}">${getIconSvg('close', 12)}</button>
+        <button type="button" data-dt="remove-filter" data-key="${esc(filterKey(f))}" aria-label="${esc(t('datatable.removeFilter', { filter: this._formatChip(f) }, 'Remove filter: {filter}'))}">${getIconSvg('close', 12)}</button>
       </span>`).join('');
     this.$.chips.hidden = !filters.length;
-    if (this.$.count) {
-      this.$.count.hidden = !filters.length;
-      this.$.count.textContent = filters.length ? formatNumber(filters.length) : '';
-    }
+    this.$.count.hidden = !filters.length;
+    this.$.count.textContent = filters.length ? formatNumber(filters.length) : '';
+  }
+
+  /** Opens or closes the Advanced Filtering panel. */
+  _toggleFilters(open = this.$.filtersBody.hidden) {
+    this.$.filtersBody.hidden = !open;
+    this.$.filtersToggle.setAttribute('aria-expanded', String(open));
+    if (open) this.$.grid.querySelector('select, input')?.focus();
   }
 
   _cell(c, row, nodes) {
@@ -814,7 +1022,7 @@ export class MudDataTable {
   _renderBody() {
     this._closeMenu();
     const { items, error, loading } = this.state;
-    const span = this.columns.length + (this.selection === 'none' ? 0 : 1) + (this.actions.length ? 1 : 0);
+    const span = this._span();
     const active = this.query.keyword.trim() || this.query.filters.length;
 
     if (error) {
@@ -838,11 +1046,12 @@ export class MudDataTable {
       const select = this.selection === 'multiple'
         ? `<td class="mud-datatable__select"><input type="checkbox" data-dt="select-row" ${on ? 'checked' : ''} aria-label="${esc(t('datatable.selectRow', { key }, 'Select row {key}'))}"></td>`
         : this.selection === 'single' ? `<td class="mud-datatable__select"><span class="mud-datatable__radio${on ? ' is-on' : ''}" aria-hidden="true"></span></td>` : '';
-      return `<tr data-key="${esc(key)}"${clickable ? ' tabindex="0"' : ''}${this.selection !== 'none' ? ` aria-selected="${on}"` : ''}>${select}${this.columns.map((c) =>
-        `<td data-label="${esc(c.title)}" data-align="${c.align}">${this._cell(c, row, nodes)}</td>`).join('')}${this.actions.length
+      return `<tr data-key="${esc(key)}"${clickable ? ' tabindex="0"' : ''}${this.selection !== 'none' ? ` aria-selected="${on}"` : ''}>${select}${this._visibleColumns().map((c) =>
+        `<td data-field="${esc(c.field)}" data-label="${esc(c.title)}" data-align="${c.align}">${this._cell(c, row, nodes)}</td>`).join('')}${this.actions.length
         ? `<td class="mud-datatable__actions" data-label="${esc(this.actionsTitle ?? t('datatable.actions', {}, 'Actions'))}" data-align="end"><div class="mud-datatable__action-bar">${this._actionsCell(row, key)}</div></td>` : ''}</tr>`;
     }).join('');
     if (nodes.length) this.$.tbody.querySelectorAll('[data-dt-node]').forEach((ph) => ph.replaceWith(nodes[Number(ph.dataset.dtNode)]));
+    this._applyVisibility();
 
     const pageBox = this.el.querySelector('[data-dt="select-page"]');
     if (pageBox) {

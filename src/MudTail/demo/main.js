@@ -97,9 +97,9 @@ class MudApp {
 
     appRoot.appendChild(this.layoutGrid);
 
-    // 5. Theme Drawer (Right Anchor)
+    // 5. Theme Drawer (inline-end anchor: right in LTR, left in RTL)
     this.themeDrawer = new MudDrawer({
-      anchor: 'right',
+      anchor: 'end',
       variant: 'temporary',
       title: 'Theme & Radius Studio',
       width: '380px',

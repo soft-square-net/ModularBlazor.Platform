@@ -1,48 +1,56 @@
-// MudTabs - 6 Positions with Animated GSAP Slider
+// MudTabs: 6 positions, a softly tinted tab bar, pill-shaped tabs and a GSAP-animated indicator.
+// Logical sides (start / end) follow the writing direction; left / right stay physical.
 
 .mud-tabs {
+  --tabs-line: color-mix(in srgb, var(--mud-palette-lines-default) 75%, transparent);
+  --tabs-bar: color-mix(in srgb, var(--mud-palette-surface) 94%, var(--mud-palette-text-primary));
+  --tabs-hover: color-mix(in srgb, var(--mud-palette-primary) 8%, transparent);
+  --tabs-active: color-mix(in srgb, var(--mud-palette-primary) 12%, transparent);
+
   display: flex;
   position: relative;
   width: 100%;
   background-color: var(--mud-palette-surface);
-  border: 1px solid var(--mud-palette-lines-default);
-  border-radius: var(--mud-default-borderradius, 4px);
+  border: 1px solid var(--tabs-line);
+  border-radius: calc(var(--mud-default-borderradius, 4px) * 2);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
   overflow: hidden;
 
   &.position-top {
     flex-direction: column;
-    .mud-tabs-tabbar { border-bottom: 1px solid var(--mud-palette-lines-default); }
+    .mud-tabs-tabbar { border-bottom: 1px solid var(--tabs-line); }
   }
   &.position-bottom {
     flex-direction: column-reverse;
-    .mud-tabs-tabbar { border-top: 1px solid var(--mud-palette-lines-default); }
+    .mud-tabs-tabbar { border-top: 1px solid var(--tabs-line); }
   }
   &.position-left, &.position-right, &.position-start, &.position-end {
     .mud-tabs-tabbar {
       flex-direction: column;
       width: 220px;
       flex-shrink: 0;
+      padding: 8px;
     }
   }
 
   // start / end follow the writing direction: a flex row already runs right-to-left in RTL.
   &.position-start {
     flex-direction: row;
-    .mud-tabs-tabbar { border-inline-end: 1px solid var(--mud-palette-lines-default); }
+    .mud-tabs-tabbar { border-inline-end: 1px solid var(--tabs-line); }
   }
   &.position-end {
     flex-direction: row-reverse;
-    .mud-tabs-tabbar { border-inline-start: 1px solid var(--mud-palette-lines-default); }
+    .mud-tabs-tabbar { border-inline-start: 1px solid var(--tabs-line); }
   }
 
   // left / right are physical sides, so their row order is undone in RTL.
   &.position-left {
     flex-direction: row;
-    .mud-tabs-tabbar { border-right: 1px solid var(--mud-palette-lines-default); }
+    .mud-tabs-tabbar { border-right: 1px solid var(--tabs-line); }
   }
   &.position-right {
     flex-direction: row-reverse;
-    .mud-tabs-tabbar { border-left: 1px solid var(--mud-palette-lines-default); }
+    .mud-tabs-tabbar { border-left: 1px solid var(--tabs-line); }
   }
   // [dir] rather than :dir(): CSS minifiers lower :dir() to a :lang() list, which misses dir="rtl" without lang.
   [dir="rtl"] &.position-left { flex-direction: row-reverse; }
@@ -52,9 +60,12 @@
 .mud-tabs-tabbar {
   display: flex;
   position: relative;
-  background-color: var(--mud-palette-surface);
+  gap: 4px;
+  padding: 6px 8px;
+  background-color: var(--tabs-bar);
   overflow-x: auto;
   overflow-y: hidden;
+  scrollbar-width: none;
   user-select: none;
 }
 
@@ -63,65 +74,74 @@
   align-items: center;
   justify-content: center;
   position: relative;
-  padding: 12px 18px;
+  padding: 8px 14px;
   font-size: 0.875rem;
   font-weight: 500;
+  line-height: 1.25;
   color: var(--mud-palette-text-secondary);
   background: transparent;
   border: none;
+  border-radius: calc(var(--mud-default-borderradius, 4px) * 1.5);
   cursor: pointer;
-  transition: color 200ms ease, background-color 200ms ease;
+  transition: color 180ms ease, background-color 180ms ease;
   white-space: nowrap;
   gap: 8px;
 
   &:hover {
-    color: var(--mud-palette-primary);
-    background-color: rgba(var(--mud-palette-primary-rgb), 0.04);
+    color: var(--mud-palette-text-primary);
+    background-color: var(--tabs-hover);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--mud-palette-primary);
+    outline-offset: -2px;
   }
 
   &.active {
     color: var(--mud-palette-primary);
+    background-color: var(--tabs-active);
     font-weight: 600;
   }
 }
 
+// Indicator: a short rounded bar on the edge facing the panel.
 .mud-tab-slider {
   position: absolute;
   background-color: var(--mud-palette-primary);
-  border-radius: 2px;
+  border-radius: 999px;
   z-index: 2;
   pointer-events: none;
 }
 
 .position-top .mud-tab-slider,
 .position-bottom .mud-tab-slider {
-  bottom: 0;
+  bottom: 2px;
   height: 3px;
 }
 
 .position-left .mud-tab-slider {
-  right: 0;
+  right: 2px;
   width: 3px;
 }
 
 .position-right .mud-tab-slider {
-  left: 0;
+  left: 2px;
   width: 3px;
 }
 
 .position-start .mud-tab-slider {
-  inset-inline-end: 0;
+  inset-inline-end: 2px;
   width: 3px;
 }
 
 .position-end .mud-tab-slider {
-  inset-inline-start: 0;
+  inset-inline-start: 2px;
   width: 3px;
 }
 
 .mud-tabs-panels {
   flex: 1 1 auto;
-  padding: 16px;
+  padding: 20px;
   position: relative;
 }
 
@@ -131,11 +151,15 @@
 }
 
 .mud-tab-badge {
-  background-color: var(--mud-palette-primary);
-  color: #fff;
+  background-color: color-mix(in srgb, var(--mud-palette-primary) 16%, transparent);
+  color: var(--mud-palette-primary);
   font-size: 0.7rem;
-  font-weight: 600;
-  padding: 1px 6px;
-  border-radius: 10px;
-  line-height: 1.2;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 999px;
+  line-height: 1.4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mud-tab { transition: none; }
 }

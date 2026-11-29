@@ -272,7 +272,7 @@ export class VSDockLayout {
   constructor() {
     this.hub = createHub();
     // One saved layout per language: panel titles are stored in it.
-    this.dock = new MudDock({ definitions: definitions(this.hub), defaultLayout, storageKey: `mudtail.demo.ide.v1.${getLocale()}` });
+    this.dock = new MudDock({ definitions: definitions(this.hub), defaultLayout, storageKey: `mudtail.demo.ide.v2.${getLocale()}` });
     this.container = this._shell();
     this._offStatus = this.dock.model.on('change', () => this._status());
     this._status();

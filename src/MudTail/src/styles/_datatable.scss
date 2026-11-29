@@ -11,10 +11,10 @@
 }
 
 .mud-datatable {
-  --dt-line: var(--mud-palette-lines-default);
-  --dt-head: color-mix(in srgb, var(--mud-palette-surface) 94%, var(--mud-palette-text-primary));
-  --dt-hover: rgba(var(--mud-palette-primary-rgb), 0.05);
-  --dt-selected: rgba(var(--mud-palette-primary-rgb), 0.1);
+  --dt-line: color-mix(in srgb, var(--mud-palette-lines-default) 65%, transparent);
+  --dt-head: color-mix(in srgb, var(--mud-palette-surface) 92%, var(--mud-palette-text-primary));
+  --dt-hover: color-mix(in srgb, var(--mud-palette-primary) 5%, transparent);
+  --dt-selected: color-mix(in srgb, var(--mud-palette-primary) 11%, transparent);
   --dt-pad-block: 10px;
   --dt-pad-inline: 14px;
 
@@ -56,13 +56,41 @@
 // ───────── filter panel + chips ─────────
 
 .mud-datatable__filters {
+  border: 1px solid var(--dt-line);
+  border-radius: var(--mud-default-borderradius);
+  background: var(--mud-palette-surface);
+  overflow: hidden;
+}
+
+// Advanced Filtering: a full-width header that opens and closes the panel below it.
+.mud-datatable__filters-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  inline-size: 100%;
+  padding: 10px 14px;
+  border: 0;
+  background: none;
+  color: var(--mud-palette-text-primary);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-align: start;
+  cursor: pointer;
+  &:hover { background: var(--dt-hover); }
+  &:focus-visible { outline: 2px solid var(--mud-palette-primary); outline-offset: -2px; }
+  .mud-datatable__chev { display: inline-grid; transition: transform 150ms ease; }
+  &[aria-expanded="true"] .mud-datatable__chev { transform: rotate(180deg); }
+  .mud-datatable__count { margin-inline-start: 2px; }
+  @media (prefers-reduced-motion: reduce) { .mud-datatable__chev { transition: none; } }
+}
+
+.mud-datatable__filters-body {
   display: grid;
   gap: 12px;
   justify-items: start;
   padding: 14px;
-  border: 1px solid var(--dt-line);
-  border-radius: var(--mud-default-borderradius);
-  background: var(--mud-palette-surface);
+  border-block-start: 1px solid var(--dt-line);
   &[hidden] { display: none; }
 }
 
@@ -82,6 +110,25 @@
 
 .mud-datatable__op { flex: 0 0 auto; max-inline-size: 48%; }
 .mud-datatable__op .mud-input-slot { padding-inline-end: 30px; }
+
+// Range: From – To. Both ends are optional; From above To is flagged inline and not applied.
+.mud-datatable__range {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  .mud-input-wrapper { flex: 1 1 0; min-inline-size: 0; }
+}
+.mud-datatable__range-sep { color: var(--mud-palette-text-secondary); }
+.mud-datatable__filter-error {
+  margin: 4px 0 0;
+  font-size: 0.75rem;
+  color: var(--mud-palette-error);
+}
+.mud-datatable__filter-actions { display: flex; justify-content: flex-end; inline-size: 100%; }
+.mud-datatable__range [aria-invalid="true"] { border-color: var(--mud-palette-error); }
+
+// Anything hidden by the View menu or the header menu stays hidden, whatever its display rule.
+.mud-datatable [hidden] { display: none !important; }
 
 .mud-datatable__chips {
   display: flex;
@@ -124,8 +171,9 @@
   position: relative;
   overflow-x: auto;
   border: 1px solid var(--dt-line);
-  border-radius: var(--mud-default-borderradius);
+  border-radius: calc(var(--mud-default-borderradius, 4px) * 2);
   background: var(--mud-palette-surface);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
 }
 
 .mud-datatable__progress {
@@ -179,12 +227,14 @@
     inset-block-start: 0;
     z-index: 1;
     background: var(--dt-head);
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.03em;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--mud-palette-text-secondary);
     white-space: nowrap;
+    border-block-end-color: var(--dt-line);
+    border-block-end-width: 1px;
   }
 
   tbody tr:last-child td { border-block-end: 0; }
@@ -231,6 +281,35 @@
   &:focus-visible { outline: 2px solid var(--mud-palette-primary); outline-offset: 2px; border-radius: 2px; }
 }
 th[data-align="end"] .mud-datatable__sort { flex-direction: row-reverse; }
+
+// Header: the title (or sort button) and a small options button for the column menu.
+.mud-datatable__head {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-inline-size: 100%;
+}
+.mud-datatable__title { white-space: nowrap; }
+.mud-datatable__head-menu {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 22px;
+  block-size: 22px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  opacity: 0.4;
+  cursor: pointer;
+  transition: opacity 150ms ease, background-color 150ms ease;
+  &:hover, &:focus-visible, &[aria-expanded="true"] {
+    opacity: 1;
+    background: color-mix(in srgb, var(--mud-palette-text-primary) 8%, transparent);
+  }
+  &:focus-visible { outline: 2px solid var(--mud-palette-primary); outline-offset: 1px; }
+}
 
 // Sort arrow: faint both-ways when unsorted, up for ascending, down for descending.
 .mud-datatable__sort-icon {
@@ -296,7 +375,8 @@ th[aria-sort="descending"] .mud-datatable__sort-icon { transform: rotate(180deg)
   &:hover:not(:disabled) { background: var(--dt-hover); }
   &:focus-visible { outline: 2px solid var(--mud-palette-primary); outline-offset: 1px; }
   &:disabled { opacity: 0.35; cursor: default; }
-  &.is-current { border-color: var(--mud-palette-primary); color: var(--mud-palette-primary); font-weight: 700; }
+  border-radius: 8px;
+  &.is-current { background: color-mix(in srgb, var(--mud-palette-primary) 12%, transparent); color: var(--mud-palette-primary); font-weight: 700; }
 }
 .mud-datatable__gap { padding-inline: 4px; }
 
@@ -424,6 +504,8 @@ th.mud-datatable__actions, td.mud-datatable__actions { inline-size: 1%; white-sp
   }
 }
 .mud-datatable__menu-gap { inline-size: 16px; flex: none; }
+.mud-datatable__menu-check { display: inline-grid; place-items: center; inline-size: 16px; flex: none; color: var(--mud-palette-primary); }
+.mud-datatable__menu > button[aria-checked="false"] { color: var(--mud-palette-text-secondary); }
 @keyframes mud-dt-menu { from { opacity: 0; transform: translateY(-4px); } }
 
 @media (max-width: 640px) {
