@@ -59,6 +59,12 @@ function rehypeMermaidViewer() {
 // Docs: using Astro (static pages, Islands) together with the Modular Blazor WebAssembly client and MudTail.
 // English is the root locale (/guides/...), Arabic lives under /ar/ and is laid out right-to-left.
 export default defineConfig({
+	// The content store holds every page of the App Classes Structure tree (~360 MB). As one file, `astro dev`
+	// inlines it into a single module string that passes V8's string limit, and the dev server then sees an
+	// empty "docs" collection ("The slug ... does not exist"). Chunked storage splits it into 20 MB parts.
+	experimental: {
+		collectionStorage: 'chunked',
+	},
 	markdown: {
 		processor: unified({
 			rehypePlugins: [
