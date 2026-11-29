@@ -9,7 +9,7 @@ description: "Points at a work item a module owns: {Module}:{Type}:{Id}, e.g."
 
 `record WorkItemRef`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/WebApi.Contracts/WorkItems/WorkItems.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/WorkItems/WorkItems.cs#L15-L35)
 
 ## Purpose

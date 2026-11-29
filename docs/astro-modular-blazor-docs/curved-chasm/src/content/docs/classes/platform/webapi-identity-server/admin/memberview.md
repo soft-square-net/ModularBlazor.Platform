@@ -9,7 +9,7 @@ description: "sealed record MemberView in soft.square.net.WebApi.Identity.Server
 
 `record MemberView`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/Identity/WebApi.Identity.Server/Admin/MembershipAdminEndpoints.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Admin/MembershipAdminEndpoints.cs#L11-L12)
 
 :::caution[Not documented yet]

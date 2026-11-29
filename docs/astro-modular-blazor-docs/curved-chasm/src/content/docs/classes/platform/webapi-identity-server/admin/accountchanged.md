@@ -9,7 +9,7 @@ description: "sealed record AccountChanged in soft.square.net.WebApi.Identity.Se
 
 `record AccountChanged`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/Identity/WebApi.Identity.Server/Admin/PlatformAdmin.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Admin/PlatformAdmin.cs#L26)
 
 :::caution[Not documented yet]

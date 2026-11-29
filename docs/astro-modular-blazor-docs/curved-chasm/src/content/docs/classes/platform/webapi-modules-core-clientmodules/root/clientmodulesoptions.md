@@ -23,6 +23,7 @@ This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it 
 
 - [`ClientModuleCatalog`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulecatalog/)
 - [`ClientModulesModule`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulesmodule/)
+- [`ModuleAssetTests`](/classes/platform/clientmodules-tests/root/moduleassettests/)
 
 ## Source code
 
@@ -96,7 +97,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** Catalog folder (records, files, uploads), relative to the content root. Shared by every replica.
 
 **Uses:** _none_  
-**Used by:** [`ClientModuleCatalog.ClientModuleCatalog(IOptions<ClientModulesOptions>, IHostEnvironment, ILogger<ClientModuleCatalog>)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulecatalog/#m-clientmodulecatalog-ioptions-clientmodulesoptions-ihostenvironment-ilogger-clientmodulecatalog)
+**Used by:** [`ClientModuleCatalog.ClientModuleCatalog(IOptions<ClientModulesOptions>, IHostEnvironment, ILogger<ClientModuleCatalog>)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulecatalog/#m-clientmodulecatalog-ioptions-clientmodulesoptions-ihostenvironment-ilogger-clientmodulecatalog), [`ModuleAssetTests.Catalog()`](/classes/platform/clientmodules-tests/root/moduleassettests/#m-catalog), [`ModuleAssetTests.Seeding_adds_the_dependencies_a_shipped_module_needs_and_keeps_the_admin_s_other_settings()`](/classes/platform/clientmodules-tests/root/moduleassettests/#m-seeding-adds-the-dependencies-a-shipped-module-needs-and-keeps-the-admin-s-other-settings)
 
 **Source:** [ClientModulesModule.cs, line 48](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModulesModule.cs#L48) · [class source](#source-code)
 
@@ -109,7 +110,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** Client modules shipped with the WebApi release, relative to the app base directory.
 
 **Uses:** _none_  
-**Used by:** [`ClientModuleCatalog.SeedAsync(CancellationToken)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulecatalog/#m-seedasync-cancellationtoken)
+**Used by:** [`ClientModuleCatalog.SeedAsync(CancellationToken)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulecatalog/#m-seedasync-cancellationtoken), [`ModuleAssetTests.Seeding_adds_the_dependencies_a_shipped_module_needs_and_keeps_the_admin_s_other_settings()`](/classes/platform/clientmodules-tests/root/moduleassettests/#m-seeding-adds-the-dependencies-a-shipped-module-needs-and-keeps-the-admin-s-other-settings)
 
 **Source:** [ClientModulesModule.cs, line 51](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModulesModule.cs#L51) · [class source](#source-code)
 

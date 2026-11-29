@@ -9,7 +9,7 @@ description: "sealed record ApplicationTokensRevoked in soft.square.net.WebApi.I
 
 `record ApplicationTokensRevoked`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/Identity/WebApi.Identity.Server/Admin/PlatformAdmin.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Admin/PlatformAdmin.cs#L42)
 
 :::caution[Not documented yet]

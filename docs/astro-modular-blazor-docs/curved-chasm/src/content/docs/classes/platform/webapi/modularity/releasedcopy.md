@@ -9,7 +9,7 @@ description: "A released module copy: only a weak reference to its load context,
 
 `record ReleasedCopy`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/WebApi/Modularity/ModuleRegistry.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi/Modularity/ModuleRegistry.cs#L104)
 
 ## Purpose

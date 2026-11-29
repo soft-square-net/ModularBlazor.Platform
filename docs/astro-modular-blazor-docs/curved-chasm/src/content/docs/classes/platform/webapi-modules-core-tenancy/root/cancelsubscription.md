@@ -9,7 +9,7 @@ description: "sealed record CancelSubscription in soft.square.net.WebApi.Modules
 
 `record CancelSubscription`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/Modules/Core/WebApi.Modules.Core.Tenancy/TenancyModule.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.Tenancy/TenancyModule.cs#L134)
 
 :::caution[Not documented yet]

@@ -9,7 +9,7 @@ description: "A change to one menu entry, a module's (\"Module.Admin:admin\"), t
 
 `record MenuOverride`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/Modules/Core/WebApi.Modules.Core.Menus/MenuModels.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.Menus/MenuModels.cs#L12-L20)
 
 ## Purpose

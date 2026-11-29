@@ -9,7 +9,7 @@ description: "A grant to write (the store adds the id, tenant, source and audit 
 
 `record NewGrant`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/WebApi.Contracts/Security/Security.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Security/Security.cs#L128)
 
 ## Purpose

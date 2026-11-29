@@ -9,7 +9,7 @@ description: "sealed record ExtendSubscription in soft.square.net.WebApi.Modules
 
 `record ExtendSubscription`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/Modules/Core/WebApi.Modules.Core.Tenancy/TenancyModule.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.Tenancy/TenancyModule.cs#L132)
 
 :::caution[Not documented yet]

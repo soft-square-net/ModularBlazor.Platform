@@ -9,7 +9,7 @@ description: "sealed record InviteMember in soft.square.net.WebApi.Identity.Serv
 
 `record InviteMember`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/Identity/WebApi.Identity.Server/Admin/Memberships.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Admin/Memberships.cs#L8)
 
 :::caution[Not documented yet]

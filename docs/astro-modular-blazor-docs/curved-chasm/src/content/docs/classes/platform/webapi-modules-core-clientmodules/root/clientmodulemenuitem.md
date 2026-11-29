@@ -9,7 +9,7 @@ description: "A menu group or link the module declares ([assembly: MenuGroup] / 
 
 `record ClientModuleMenuItem`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleModels.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleModels.cs#L41-L54)
 
 ## Purpose
@@ -42,6 +42,8 @@ A menu group or link the module declares ([assembly: MenuGroup] / [assembly: Men
 - [`ClientModuleUpload`](/classes/platform/webapi-modules-core-clientmodules/root/clientmoduleupload/)
 - [`ClientModuleVersion`](/classes/platform/webapi-modules-core-clientmodules/root/clientmoduleversion/)
 - [`InspectedPackage`](/classes/platform/webapi-modules-core-clientmodules/root/inspectedpackage/)
+- [`InspectorShellTests`](/classes/platform/clientmodules-tests/root/inspectorshelltests/)
+- [`ManifestPermissionTests`](/classes/platform/clientmodules-tests/root/manifestpermissiontests/)
 
 ## Source code
 
@@ -110,7 +112,7 @@ public sealed record ClientModuleMenuItem(
 - `Permissions` — The user needs any one of them to see the entry; null: everyone who gets the module.
 
 **Uses:** `System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>`  
-**Used by:** [`ClientModuleInspector.Menu(string, IReadOnlyList<MenuDeclaration>, IReadOnlyList<string>, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>>, List<string>)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmoduleinspector/#m-menu-string-ireadonlylist-menudeclaration-ireadonlylist-string-ireadonlydictionary-string-ireadonlydictionary-string-string-list-string)
+**Used by:** [`ClientModuleInspector.Menu(string, IReadOnlyList<MenuDeclaration>, IReadOnlyList<string>, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>>, List<string>)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmoduleinspector/#m-menu-string-ireadonlylist-menudeclaration-ireadonlylist-string-ireadonlydictionary-string-ireadonlydictionary-string-string-list-string), [`ManifestPermissionTests.Group(string, string, params string[])`](/classes/platform/clientmodules-tests/root/manifestpermissiontests/#m-group-string-string-params-string), [`ManifestPermissionTests.Link(string, string, params string[])`](/classes/platform/clientmodules-tests/root/manifestpermissiontests/#m-link-string-string-params-string)
 
 **Source:** [ClientModuleModels.cs, lines 41–54](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleModels.cs#L41-L54) · [class source](#source-code)
 
@@ -190,7 +192,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** "{moduleId}:{localId}".
 
 **Uses:** _none_  
-**Used by:** [`ClientModuleCatalog.FilterByPermissions(List<ClientModuleDescriptor>, IReadOnlySet<string>)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulecatalog/#m-filterbypermissions-list-clientmoduledescriptor-ireadonlyset-string), [`ClientModuleInspector.Menu(string, IReadOnlyList<MenuDeclaration>, IReadOnlyList<string>, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>>, List<string>)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmoduleinspector/#m-menu-string-ireadonlylist-menudeclaration-ireadonlylist-string-ireadonlydictionary-string-ireadonlydictionary-string-string-list-string)
+**Used by:** [`ClientModuleCatalog.FilterByPermissions(List<ClientModuleDescriptor>, IReadOnlySet<string>)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulecatalog/#m-filterbypermissions-list-clientmoduledescriptor-ireadonlyset-string), [`ClientModuleInspector.Menu(string, IReadOnlyList<MenuDeclaration>, IReadOnlyList<string>, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>>, List<string>)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmoduleinspector/#m-menu-string-ireadonlylist-menudeclaration-ireadonlylist-string-ireadonlydictionary-string-ireadonlydictionary-string-string-list-string), [`InspectorShellTests.Menu_entries_carry_their_permissions()`](/classes/platform/clientmodules-tests/root/inspectorshelltests/#m-menu-entries-carry-their-permissions), [`ManifestPermissionTests.MenuIds(IEnumerable<ClientModuleDescriptor>)`](/classes/platform/clientmodules-tests/root/manifestpermissiontests/#m-menuids-ienumerable-clientmoduledescriptor)
 
 **Source:** [ClientModuleModels.cs, line 42](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleModels.cs#L42) · [class source](#source-code)
 
@@ -242,7 +244,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** The user needs any one of them to see the entry; null: everyone who gets the module.
 
 **Uses:** _none_  
-**Used by:** [`ClientModuleCatalog.FilterByPermissions(List<ClientModuleDescriptor>, IReadOnlySet<string>)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulecatalog/#m-filterbypermissions-list-clientmoduledescriptor-ireadonlyset-string)
+**Used by:** [`ClientModuleCatalog.FilterByPermissions(List<ClientModuleDescriptor>, IReadOnlySet<string>)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulecatalog/#m-filterbypermissions-list-clientmoduledescriptor-ireadonlyset-string), [`InspectorShellTests.Menu_entries_carry_their_permissions()`](/classes/platform/clientmodules-tests/root/inspectorshelltests/#m-menu-entries-carry-their-permissions)
 
 **Source:** [ClientModuleModels.cs, line 54](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleModels.cs#L54) · [class source](#source-code)
 

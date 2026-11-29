@@ -9,7 +9,7 @@ description: "A new subscription period: from NewSubscription.StartsAt (inclusiv
 
 `record NewSubscription`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/Modules/Core/WebApi.Modules.Core.Tenancy/TenancyModule.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.Tenancy/TenancyModule.cs#L130)
 
 ## Purpose

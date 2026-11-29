@@ -9,7 +9,7 @@ description: "One layer of changes: the platform's (every tenant) or one tenant'
 
 `record MenuCustomization`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/Modules/Core/WebApi.Modules.Core.Menus/MenuModels.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.Menus/MenuModels.cs#L51-L60)
 
 ## Purpose

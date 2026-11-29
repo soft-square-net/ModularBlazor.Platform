@@ -50,6 +50,8 @@ Derived contexts configure their model in [`TenantDbContext.ConfigureModel(Model
 - [`OutboxInboxTests.EventsDb`](/classes/platform/webapi-tests/messaging/outboxinboxtests-eventsdb/)
 - [`OutboxInterceptor<TContext>`](/classes/platform/webapi-data/messaging/outboxinterceptor-tcontext/)
 - [`OutboxSweeper<TContext>`](/classes/platform/webapi-data/messaging/outboxsweeper-tcontext/)
+- [`PublisherDb`](/classes/platform/eventsfixture-publisher/root/publisherdb/)
+- [`SubscriberDb`](/classes/platform/eventsfixture-subscriber/root/subscriberdb/)
 - [`TenantDbServiceCollectionExtensions`](/classes/platform/webapi-data/root/tenantdbservicecollectionextensions/)
 - [`TenantMigrationInitializer<TContext>`](/classes/platform/webapi-data/root/tenantmigrationinitializer-tcontext/)
 - [`WorkItemProjector`](/classes/platform/webapi-modules-core-mywork/root/workitemprojector/)
@@ -382,7 +384,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`ModuleIsolation.ConfigureHistoryTable(DbContextOptionsBuilder, string)`](/classes/platform/webapi-data/root/moduleisolation/#m-configurehistorytable-dbcontextoptionsbuilder-string), [`ModuleIsolation`](/classes/platform/webapi-data/root/moduleisolation/), [`TenantDbContext.Schema`](/classes/platform/webapi-data/root/tenantdbcontext/#m-schema), `Microsoft.EntityFrameworkCore.DbContextOptionsBuilder`  
-**Used by:** _no references in the documented code_
+**Used by:** [`PublisherDb.OnConfiguring(DbContextOptionsBuilder)`](/classes/platform/eventsfixture-publisher/root/publisherdb/#m-onconfiguring-dbcontextoptionsbuilder), [`SubscriberDb.OnConfiguring(DbContextOptionsBuilder)`](/classes/platform/eventsfixture-subscriber/root/subscriberdb/#m-onconfiguring-dbcontextoptionsbuilder)
 
 **Source:** [TenantDbContext.cs, lines 56–57](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Data/TenantDbContext.cs#L56-L57) · [class source](#source-code)
 

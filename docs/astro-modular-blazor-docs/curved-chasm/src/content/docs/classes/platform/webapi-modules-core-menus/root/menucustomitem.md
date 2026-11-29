@@ -9,7 +9,7 @@ description: "A group or link an administrator added."
 
 `record MenuCustomItem`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/Modules/Core/WebApi.Modules.Core.Menus/MenuModels.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.Menus/MenuModels.cs#L38-L48)
 
 ## Purpose

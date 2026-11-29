@@ -9,7 +9,7 @@ description: "How many tenants need an admin's attention (see TenantSubscription
 
 `record TenantAttentionCount`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/WebApi.Contracts/Tenancy/Subscriptions.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Tenancy/Subscriptions.cs#L64)
 
 ## Purpose

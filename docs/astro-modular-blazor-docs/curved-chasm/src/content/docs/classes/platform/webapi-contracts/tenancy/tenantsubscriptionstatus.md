@@ -9,7 +9,7 @@ description: "One row of the subscription report: a tenant, its current and next
 
 `record TenantSubscriptionStatus`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/WebApi.Contracts/Tenancy/Subscriptions.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Tenancy/Subscriptions.cs#L49-L58)
 
 ## Purpose

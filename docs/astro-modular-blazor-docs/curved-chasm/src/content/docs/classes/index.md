@@ -31,10 +31,24 @@ Types or members without comments are marked **Not documented yet**. A plain `//
 
 | Repository | Project | Types | Documented types | Members | Documented members |
 | --- | --- | ---: | ---: | ---: | ---: |
-| Platform | WebApi | 158 | 119 (75%) | 948 | 227 (23%) |
+| Platform | ClientModules.Fixture | 11 | 0 (0%) | 0 | — |
+| Platform | ClientModules.Tests | 12 | 10 (83%) | 86 | 2 (2%) |
+| Platform | EventsFixture.Publisher | 7 | 2 (28%) | 19 | 1 (5%) |
+| Platform | EventsFixture.Subscriber | 6 | 2 (33%) | 19 | 1 (5%) |
+| Platform | Hybird | 3 | 1 (33%) | 45 | 16 (35%) |
+| Platform | Layouts.Admin | 2 | 0 (0%) | 8 | 0 (0%) |
+| Platform | Layouts.Default | 13 | 1 (7%) | 168 | 17 (10%) |
+| Platform | Layouts.Public | 2 | 0 (0%) | 18 | 0 (0%) |
+| Platform | ModularBlazor.Abstractions | 123 | 57 (46%) | 857 | 220 (25%) |
+| Platform | ModularBlazor.BlzWebClient | 82 | 43 (52%) | 851 | 140 (16%) |
+| Platform | ModularBlazor.Client.Tests | 7 | 4 (57%) | 51 | 0 (0%) |
+| Platform | Module.Admin | 7 | 2 (28%) | 49 | 4 (8%) |
+| Platform | Module.Tenants | 6 | 1 (16%) | 69 | 5 (7%) |
+| Platform | Share.All | 43 | 25 (58%) | 343 | 111 (32%) |
+| Platform | WebApi | 158 | 119 (75%) | 950 | 227 (23%) |
 | Platform | WebApi.Contracts | 88 | 76 (86%) | 408 | 211 (51%) |
 | Platform | WebApi.Data | 44 | 32 (72%) | 282 | 72 (25%) |
-| Platform | WebApi.Identity.Server | 62 | 32 (51%) | 392 | 78 (19%) |
+| Platform | WebApi.Identity.Server | 62 | 32 (51%) | 394 | 78 (19%) |
 | Platform | WebApi.IntegrationTests | 9 | 5 (55%) | 97 | 8 (8%) |
 | Platform | WebApi.Modules.Core.Branding | 12 | 10 (83%) | 91 | 31 (34%) |
 | Platform | WebApi.Modules.Core.ClientModules | 35 | 30 (85%) | 376 | 137 (36%) |

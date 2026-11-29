@@ -22,6 +22,7 @@ Replaces a folder with a staged one. On Windows a file that was just written can
 ## Used by
 
 - [`ClientModuleCatalog`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulecatalog/)
+- [`FolderSwapTests`](/classes/platform/clientmodules-tests/root/folderswaptests/)
 
 ## Source code
 
@@ -104,7 +105,7 @@ internal static class FolderSwap
 **Purpose.** Deletes `target` if it exists, then moves `staging` to it.
 
 **Uses:** [`FolderSwap.Retry(Action, int, TimeSpan?)`](/classes/platform/webapi-modules-core-clientmodules/root/folderswap/#m-retry-action-int-timespan), `System.IO.Directory`  
-**Used by:** [`ClientModuleCatalog.AddVersion(List<ClientModuleRecord>, InspectedPackage, ClientModuleSettings, bool, bool, bool, string, string)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulecatalog/#m-addversion-list-clientmodulerecord-inspectedpackage-clientmodulesettings-bool-bool-bool-string-string), [`ClientModuleCatalog.WriteAssets(string, IReadOnlyList<(string Path, byte[] Content)>)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulecatalog/#m-writeassets-string-ireadonlylist-string-path-byte-content)
+**Used by:** [`ClientModuleCatalog.AddVersion(List<ClientModuleRecord>, InspectedPackage, ClientModuleSettings, bool, bool, bool, string, string)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulecatalog/#m-addversion-list-clientmodulerecord-inspectedpackage-clientmodulesettings-bool-bool-bool-string-string), [`ClientModuleCatalog.WriteAssets(string, IReadOnlyList<(string Path, byte[] Content)>)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulecatalog/#m-writeassets-string-ireadonlylist-string-path-byte-content), [`FolderSwapTests.Replace_swaps_the_staged_folder_in()`](/classes/platform/clientmodules-tests/root/folderswaptests/#m-replace-swaps-the-staged-folder-in), [`FolderSwapTests.Replace_waits_for_a_file_held_open_by_a_scanner()`](/classes/platform/clientmodules-tests/root/folderswaptests/#m-replace-waits-for-a-file-held-open-by-a-scanner)
 
 **Source:** [FolderSwap.cs, lines 17–21](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/FolderSwap.cs#L17-L21) · [class source](#source-code)
 
@@ -117,7 +118,7 @@ internal static class FolderSwap
 **Purpose.** Runs `step`, retrying on `IOException` and `UnauthorizedAccessException`.
 
 **Uses:** [`FolderSwap.Attempts`](/classes/platform/webapi-modules-core-clientmodules/root/folderswap/#m-attempts), [`FolderSwap.Delay`](/classes/platform/webapi-modules-core-clientmodules/root/folderswap/#m-delay), `System.Action`, `System.ArgumentOutOfRangeException`, `System.Exception`, `System.IO.IOException`, `System.Threading.Thread`, `System.TimeSpan`, `System.UnauthorizedAccessException`  
-**Used by:** [`FolderSwap.Delete(string)`](/classes/platform/webapi-modules-core-clientmodules/root/folderswap/#m-delete-string), [`FolderSwap.Replace(string, string)`](/classes/platform/webapi-modules-core-clientmodules/root/folderswap/#m-replace-string-string)
+**Used by:** [`FolderSwap.Delete(string)`](/classes/platform/webapi-modules-core-clientmodules/root/folderswap/#m-delete-string), [`FolderSwap.Replace(string, string)`](/classes/platform/webapi-modules-core-clientmodules/root/folderswap/#m-replace-string-string), [`FolderSwapTests.Retry_does_not_swallow_other_errors()`](/classes/platform/clientmodules-tests/root/folderswaptests/#m-retry-does-not-swallow-other-errors), [`FolderSwapTests.Retry_gives_up_after_the_last_attempt()`](/classes/platform/clientmodules-tests/root/folderswaptests/#m-retry-gives-up-after-the-last-attempt), [`FolderSwapTests.Retry_rides_out_transient_access_errors()`](/classes/platform/clientmodules-tests/root/folderswaptests/#m-retry-rides-out-transient-access-errors)
 
 **Source:** [FolderSwap.cs, lines 28–43](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/FolderSwap.cs#L28-L43) · [class source](#source-code)
 

@@ -9,7 +9,7 @@ description: "sealed record ForeignTenantTests.Seen in soft.square.net.WebApi.Te
 
 `record ForeignTenantTests.Seen`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [tests/WebApi.Tests/Tenancy/ForeignTenantTests.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/tests/WebApi.Tests/Tenancy/ForeignTenantTests.cs#L38)
 
 :::caution[Not documented yet]

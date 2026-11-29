@@ -9,7 +9,7 @@ description: "sealed record LookupPage in soft.square.net.WebApi.Contracts.Looku
 
 `record LookupPage`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/WebApi.Contracts/Lookups/Lookups.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Lookups/Lookups.cs#L116)
 
 :::caution[Not documented yet]

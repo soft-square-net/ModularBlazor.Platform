@@ -9,7 +9,7 @@ description: "The seed binding of a tenant row (see TenantRecord.SeedId)."
 
 `record TenantSeedState`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/WebApi.Data/TenantStore.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Data/TenantStore.cs#L267)
 
 ## Purpose

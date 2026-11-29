@@ -97,6 +97,9 @@ public sealed class SourcePart
     public int StartLine { get; set; }
     public int EndLine { get; set; }
     public string Code { get; set; } = "";
+
+    /// <summary>The code block's language: <c>csharp</c>, or <c>razor</c> for a component's .razor file.</summary>
+    public string Language { get; set; } = "csharp";
 }
 
 public abstract class UnitDoc

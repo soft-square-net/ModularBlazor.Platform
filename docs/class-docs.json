@@ -12,11 +12,11 @@
       "root": ".",
       "github": "https://github.com/soft-square-net/ModularBlazor.Platform",
       "branch": "main",
-      // Pilot: the WebApi projects and their tests. More projects and the Module.* repositories follow.
+      // Every project except the throwaway ones under scratchpad/.
       "include": [
-        "src/WebApi/**/*.csproj",
-        "tests/WebApi.Tests/*.csproj",
-        "tests/WebApi.IntegrationTests/*.csproj"
+        "src/**/*.csproj",
+        "modules/**/*.csproj",
+        "tests/**/*.csproj"
       ],
       "exclude": []
     }

@@ -9,7 +9,7 @@ description: "What a layout of the module offers ([LayoutInfo] next to its [Layo
 
 `record ClientModuleLayout`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleModels.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleModels.cs#L95-L100)
 
 ## Purpose
@@ -32,6 +32,7 @@ _No other code units._
 - [`ClientModuleUpload`](/classes/platform/webapi-modules-core-clientmodules/root/clientmoduleupload/)
 - [`ClientModuleVersion`](/classes/platform/webapi-modules-core-clientmodules/root/clientmoduleversion/)
 - [`InspectedPackage`](/classes/platform/webapi-modules-core-clientmodules/root/inspectedpackage/)
+- [`InspectorShellTests`](/classes/platform/clientmodules-tests/root/inspectorshelltests/)
 
 ## Source code
 
@@ -90,7 +91,7 @@ public sealed record ClientModuleLayout(
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`InspectorShellTests.Reads_layout_details_and_platform_version()`](/classes/platform/clientmodules-tests/root/inspectorshelltests/#m-reads-layout-details-and-platform-version)
 
 **Source:** [ClientModuleModels.cs, line 100](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleModels.cs#L100) · [class source](#source-code)
 
@@ -103,7 +104,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`InspectorShellTests.Reads_layout_details_and_platform_version()`](/classes/platform/clientmodules-tests/root/inspectorshelltests/#m-reads-layout-details-and-platform-version)
 
 **Source:** [ClientModuleModels.cs, line 96](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleModels.cs#L96) · [class source](#source-code)
 
@@ -116,7 +117,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** "app", "admin", "public", "auth" or "blank"; null when it did not say.
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`InspectorShellTests.Reads_layout_details_and_platform_version()`](/classes/platform/clientmodules-tests/root/inspectorshelltests/#m-reads-layout-details-and-platform-version)
 
 **Source:** [ClientModuleModels.cs, line 97](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleModels.cs#L97) · [class source](#source-code)
 
@@ -129,7 +130,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`InspectorShellTests.Reads_layout_details_and_platform_version()`](/classes/platform/clientmodules-tests/root/inspectorshelltests/#m-reads-layout-details-and-platform-version)
 
 **Source:** [ClientModuleModels.cs, line 98](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleModels.cs#L98) · [class source](#source-code)
 
@@ -142,7 +143,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`InspectorShellTests.Reads_layout_details_and_platform_version()`](/classes/platform/clientmodules-tests/root/inspectorshelltests/#m-reads-layout-details-and-platform-version)
 
 **Source:** [ClientModuleModels.cs, line 99](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleModels.cs#L99) · [class source](#source-code)
 

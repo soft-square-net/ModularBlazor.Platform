@@ -9,7 +9,7 @@ description: "An uploaded package, checked and waiting for the admin to install 
 
 `record ClientModuleUpload`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleModels.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleModels.cs#L255-L299)
 
 ## Purpose
@@ -32,6 +32,7 @@ An uploaded package, checked and waiting for the admin to install or discard it.
 - [`ClientModuleCatalog.StagedUpload`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulecatalog-stagedupload/)
 - [`ClientModuleCatalog`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulecatalog/)
 - [`ClientModulesEndpoints`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulesendpoints/)
+- [`ModuleAssetTests`](/classes/platform/clientmodules-tests/root/moduleassettests/)
 
 ## Source code
 
@@ -346,7 +347,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`ClientModuleCatalog.Describe(InspectedPackage, string, string)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulecatalog/#m-describe-inspectedpackage-string-string), [`ClientModulesEndpoints.MapAdmin(RouteGroupBuilder)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulesendpoints/#m-mapadmin-routegroupbuilder)
+**Used by:** [`ClientModuleCatalog.Describe(InspectedPackage, string, string)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulecatalog/#m-describe-inspectedpackage-string-string), [`ClientModulesEndpoints.MapAdmin(RouteGroupBuilder)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulesendpoints/#m-mapadmin-routegroupbuilder), [`ModuleAssetTests.Install(ClientModuleCatalog, string, byte[])`](/classes/platform/clientmodules-tests/root/moduleassettests/#m-install-clientmodulecatalog-string-byte)
 
 **Source:** [ClientModuleModels.cs, line 257](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleModels.cs#L257) · [class source](#source-code)
 

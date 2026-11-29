@@ -9,7 +9,7 @@ description: "A secret, shown this once: it is only stored hashed."
 
 `record ApplicationSecret`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/Identity/WebApi.Identity.Server/Admin/PlatformAdmin.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Admin/PlatformAdmin.cs#L41)
 
 ## Purpose

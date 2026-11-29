@@ -9,7 +9,7 @@ description: "A configured database server: its engine and its server-level conn
 
 `record DatabaseServer`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/WebApi.Data/DatabaseProviders.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Data/DatabaseProviders.cs#L16-L19)
 
 ## Purpose

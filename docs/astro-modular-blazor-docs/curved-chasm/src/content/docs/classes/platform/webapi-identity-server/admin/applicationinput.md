@@ -9,7 +9,7 @@ description: "sealed record ApplicationInput in soft.square.net.WebApi.Identity.
 
 `record ApplicationInput`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/Identity/WebApi.Identity.Server/Admin/PlatformAdmin.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Admin/PlatformAdmin.cs#L37-L39)
 
 :::caution[Not documented yet]

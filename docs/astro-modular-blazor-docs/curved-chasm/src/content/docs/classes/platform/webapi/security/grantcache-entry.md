@@ -9,7 +9,7 @@ description: "sealed record GrantCache.Entry in soft.square.net.WebApi.Security 
 
 `record GrantCache.Entry`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/WebApi/Security/AccessScopes.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi/Security/AccessScopes.cs#L39)
 
 :::caution[Not documented yet]

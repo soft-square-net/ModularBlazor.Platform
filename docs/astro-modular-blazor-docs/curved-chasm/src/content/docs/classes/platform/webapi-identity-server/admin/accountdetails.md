@@ -9,7 +9,7 @@ description: "sealed record AccountDetails in soft.square.net.WebApi.Identity.Se
 
 `record AccountDetails`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/Identity/WebApi.Identity.Server/Admin/PlatformAdmin.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Admin/PlatformAdmin.cs#L20-L24)
 
 :::caution[Not documented yet]

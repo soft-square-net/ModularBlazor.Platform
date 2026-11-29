@@ -9,7 +9,7 @@ description: "sealed record UnloadResult in soft.square.net.WebApi.Modularity (W
 
 `record UnloadResult`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/WebApi/Modularity/ModuleRegistry.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi/Modularity/ModuleRegistry.cs#L106)
 
 :::caution[Not documented yet]

@@ -9,7 +9,7 @@ description: "One layer of the brand: the platform's or one tenant's."
 
 `record BrandLayer`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/Modules/Core/WebApi.Modules.Core.Branding/BrandingModels.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.Branding/BrandingModels.cs#L12-L46)
 
 ## Purpose
@@ -24,6 +24,7 @@ One layer of the brand: the platform's or one tenant's. Every field is optional:
 
 - [`BrandAdminView`](/classes/platform/webapi-modules-core-branding/root/brandadminview/)
 - [`BrandingStore`](/classes/platform/webapi-modules-core-branding/root/brandingstore/)
+- [`BrandingTests`](/classes/platform/clientmodules-tests/root/brandingtests/)
 - [`BrandRules`](/classes/platform/webapi-modules-core-branding/root/brandrules/)
 
 ## Source code
@@ -102,7 +103,7 @@ public sealed record BrandLayer
 **Purpose.** The modes users may pick; null or empty: all.
 
 **Uses:** _none_  
-**Used by:** [`BrandRules.Combine(BrandLayer, BrandLayer)`](/classes/platform/webapi-modules-core-branding/root/brandrules/#m-combine-brandlayer-brandlayer), [`BrandRules.Validate(SaveBrandLayer)`](/classes/platform/webapi-modules-core-branding/root/brandrules/#m-validate-savebrandlayer)
+**Used by:** [`BrandingTests.A_save_is_normalized()`](/classes/platform/clientmodules-tests/root/brandingtests/#m-a-save-is-normalized), [`BrandingTests.A_tenant_that_narrows_the_modes_moves_the_default_into_them()`](/classes/platform/clientmodules-tests/root/brandingtests/#m-a-tenant-that-narrows-the-modes-moves-the-default-into-them), [`BrandRules.Combine(BrandLayer, BrandLayer)`](/classes/platform/webapi-modules-core-branding/root/brandrules/#m-combine-brandlayer-brandlayer), [`BrandRules.Validate(SaveBrandLayer)`](/classes/platform/webapi-modules-core-branding/root/brandrules/#m-validate-savebrandlayer)
 
 **Source:** [BrandingModels.cs, line 39](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.Branding/BrandingModels.cs#L39) · [class source](#source-code)
 
@@ -115,7 +116,7 @@ public sealed record BrandLayer
 **Purpose.** Whether users may change the colours in the theme drawer.
 
 **Uses:** _none_  
-**Used by:** [`BrandRules.Combine(BrandLayer, BrandLayer)`](/classes/platform/webapi-modules-core-branding/root/brandrules/#m-combine-brandlayer-brandlayer), [`BrandRules.Validate(SaveBrandLayer)`](/classes/platform/webapi-modules-core-branding/root/brandrules/#m-validate-savebrandlayer)
+**Used by:** [`BrandingTests.The_tenant_layer_wins_field_by_field_over_the_platform_and_the_default()`](/classes/platform/clientmodules-tests/root/brandingtests/#m-the-tenant-layer-wins-field-by-field-over-the-platform-and-the-default), [`BrandRules.Combine(BrandLayer, BrandLayer)`](/classes/platform/webapi-modules-core-branding/root/brandrules/#m-combine-brandlayer-brandlayer), [`BrandRules.Validate(SaveBrandLayer)`](/classes/platform/webapi-modules-core-branding/root/brandrules/#m-validate-savebrandlayer)
 
 **Source:** [BrandingModels.cs, line 42](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.Branding/BrandingModels.cs#L42) · [class source](#source-code)
 
@@ -128,7 +129,7 @@ public sealed record BrandLayer
 **Purpose.** "light", "dark" or "system".
 
 **Uses:** _none_  
-**Used by:** [`BrandRules.Combine(BrandLayer, BrandLayer)`](/classes/platform/webapi-modules-core-branding/root/brandrules/#m-combine-brandlayer-brandlayer), [`BrandRules.Validate(SaveBrandLayer)`](/classes/platform/webapi-modules-core-branding/root/brandrules/#m-validate-savebrandlayer)
+**Used by:** [`BrandingTests.A_save_is_normalized()`](/classes/platform/clientmodules-tests/root/brandingtests/#m-a-save-is-normalized), [`BrandingTests.A_tenant_that_narrows_the_modes_moves_the_default_into_them()`](/classes/platform/clientmodules-tests/root/brandingtests/#m-a-tenant-that-narrows-the-modes-moves-the-default-into-them), [`BrandRules.Combine(BrandLayer, BrandLayer)`](/classes/platform/webapi-modules-core-branding/root/brandrules/#m-combine-brandlayer-brandlayer), [`BrandRules.Validate(SaveBrandLayer)`](/classes/platform/webapi-modules-core-branding/root/brandrules/#m-validate-savebrandlayer)
 
 **Source:** [BrandingModels.cs, line 36](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.Branding/BrandingModels.cs#L36) · [class source](#source-code)
 
@@ -141,7 +142,7 @@ public sealed record BrandLayer
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`BrandingStore.SaveAsync(string, SaveBrandLayer, string, CancellationToken)`](/classes/platform/webapi-modules-core-branding/root/brandingstore/#m-saveasync-string-savebrandlayer-string-cancellationtoken), [`BrandRules.Combine(BrandLayer, BrandLayer)`](/classes/platform/webapi-modules-core-branding/root/brandrules/#m-combine-brandlayer-brandlayer), [`BrandRules.Validate(SaveBrandLayer)`](/classes/platform/webapi-modules-core-branding/root/brandrules/#m-validate-savebrandlayer)
+**Used by:** [`BrandingStore.SaveAsync(string, SaveBrandLayer, string, CancellationToken)`](/classes/platform/webapi-modules-core-branding/root/brandingstore/#m-saveasync-string-savebrandlayer-string-cancellationtoken), [`BrandingTests.A_save_is_normalized()`](/classes/platform/clientmodules-tests/root/brandingtests/#m-a-save-is-normalized), [`BrandRules.Combine(BrandLayer, BrandLayer)`](/classes/platform/webapi-modules-core-branding/root/brandrules/#m-combine-brandlayer-brandlayer), [`BrandRules.Validate(SaveBrandLayer)`](/classes/platform/webapi-modules-core-branding/root/brandrules/#m-validate-savebrandlayer)
 
 **Source:** [BrandingModels.cs, line 23](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.Branding/BrandingModels.cs#L23) · [class source](#source-code)
 
@@ -154,7 +155,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** A CSS font-family list.
 
 **Uses:** _none_  
-**Used by:** [`BrandRules.Combine(BrandLayer, BrandLayer)`](/classes/platform/webapi-modules-core-branding/root/brandrules/#m-combine-brandlayer-brandlayer), [`BrandRules.Validate(SaveBrandLayer)`](/classes/platform/webapi-modules-core-branding/root/brandrules/#m-validate-savebrandlayer)
+**Used by:** [`BrandingTests.Fonts_radius_and_modes_are_checked()`](/classes/platform/clientmodules-tests/root/brandingtests/#m-fonts-radius-and-modes-are-checked), [`BrandRules.Combine(BrandLayer, BrandLayer)`](/classes/platform/webapi-modules-core-branding/root/brandrules/#m-combine-brandlayer-brandlayer), [`BrandRules.Validate(SaveBrandLayer)`](/classes/platform/webapi-modules-core-branding/root/brandrules/#m-validate-savebrandlayer)
 
 **Source:** [BrandingModels.cs, line 33](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.Branding/BrandingModels.cs#L33) · [class source](#source-code)
 
@@ -180,7 +181,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** "api/branding/assets/..." (uploaded here) or an https:// address.
 
 **Uses:** _none_  
-**Used by:** [`BrandingStore.SaveAsync(string, SaveBrandLayer, string, CancellationToken)`](/classes/platform/webapi-modules-core-branding/root/brandingstore/#m-saveasync-string-savebrandlayer-string-cancellationtoken), [`BrandRules.Combine(BrandLayer, BrandLayer)`](/classes/platform/webapi-modules-core-branding/root/brandrules/#m-combine-brandlayer-brandlayer), [`BrandRules.Validate(SaveBrandLayer)`](/classes/platform/webapi-modules-core-branding/root/brandrules/#m-validate-savebrandlayer)
+**Used by:** [`BrandingStore.SaveAsync(string, SaveBrandLayer, string, CancellationToken)`](/classes/platform/webapi-modules-core-branding/root/brandingstore/#m-saveasync-string-savebrandlayer-string-cancellationtoken), [`BrandingTests.A_save_is_normalized()`](/classes/platform/clientmodules-tests/root/brandingtests/#m-a-save-is-normalized), [`BrandRules.Combine(BrandLayer, BrandLayer)`](/classes/platform/webapi-modules-core-branding/root/brandrules/#m-combine-brandlayer-brandlayer), [`BrandRules.Validate(SaveBrandLayer)`](/classes/platform/webapi-modules-core-branding/root/brandrules/#m-validate-savebrandlayer)
 
 **Source:** [BrandingModels.cs, line 21](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.Branding/BrandingModels.cs#L21) · [class source](#source-code)
 
@@ -193,7 +194,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`BrandRules.Combine(BrandLayer, BrandLayer)`](/classes/platform/webapi-modules-core-branding/root/brandrules/#m-combine-brandlayer-brandlayer), [`BrandRules.Validate(SaveBrandLayer)`](/classes/platform/webapi-modules-core-branding/root/brandrules/#m-validate-savebrandlayer)
+**Used by:** [`BrandingTests.A_save_is_normalized()`](/classes/platform/clientmodules-tests/root/brandingtests/#m-a-save-is-normalized), [`BrandingTests.The_etag_follows_the_brand()`](/classes/platform/clientmodules-tests/root/brandingtests/#m-the-etag-follows-the-brand), [`BrandingTests.The_tenant_layer_wins_field_by_field_over_the_platform_and_the_default()`](/classes/platform/clientmodules-tests/root/brandingtests/#m-the-tenant-layer-wins-field-by-field-over-the-platform-and-the-default), [`BrandRules.Combine(BrandLayer, BrandLayer)`](/classes/platform/webapi-modules-core-branding/root/brandrules/#m-combine-brandlayer-brandlayer), [`BrandRules.Validate(SaveBrandLayer)`](/classes/platform/webapi-modules-core-branding/root/brandrules/#m-validate-savebrandlayer)
 
 **Source:** [BrandingModels.cs, line 17](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.Branding/BrandingModels.cs#L17) · [class source](#source-code)
 
@@ -206,7 +207,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** "#rrggbb".
 
 **Uses:** _none_  
-**Used by:** [`BrandRules.Combine(BrandLayer, BrandLayer)`](/classes/platform/webapi-modules-core-branding/root/brandrules/#m-combine-brandlayer-brandlayer), [`BrandRules.Validate(SaveBrandLayer)`](/classes/platform/webapi-modules-core-branding/root/brandrules/#m-validate-savebrandlayer)
+**Used by:** [`BrandingTests.A_save_is_normalized()`](/classes/platform/clientmodules-tests/root/brandingtests/#m-a-save-is-normalized), [`BrandingTests.The_etag_follows_the_brand()`](/classes/platform/clientmodules-tests/root/brandingtests/#m-the-etag-follows-the-brand), [`BrandingTests.The_tenant_layer_wins_field_by_field_over_the_platform_and_the_default()`](/classes/platform/clientmodules-tests/root/brandingtests/#m-the-tenant-layer-wins-field-by-field-over-the-platform-and-the-default), [`BrandRules.Combine(BrandLayer, BrandLayer)`](/classes/platform/webapi-modules-core-branding/root/brandrules/#m-combine-brandlayer-brandlayer), [`BrandRules.Validate(SaveBrandLayer)`](/classes/platform/webapi-modules-core-branding/root/brandrules/#m-validate-savebrandlayer)
 
 **Source:** [BrandingModels.cs, line 26](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.Branding/BrandingModels.cs#L26) · [class source](#source-code)
 
@@ -219,7 +220,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** Corner radius in px (0-32).
 
 **Uses:** _none_  
-**Used by:** [`BrandRules.Combine(BrandLayer, BrandLayer)`](/classes/platform/webapi-modules-core-branding/root/brandrules/#m-combine-brandlayer-brandlayer), [`BrandRules.Validate(SaveBrandLayer)`](/classes/platform/webapi-modules-core-branding/root/brandrules/#m-validate-savebrandlayer)
+**Used by:** [`BrandingTests.The_tenant_layer_wins_field_by_field_over_the_platform_and_the_default()`](/classes/platform/clientmodules-tests/root/brandingtests/#m-the-tenant-layer-wins-field-by-field-over-the-platform-and-the-default), [`BrandRules.Combine(BrandLayer, BrandLayer)`](/classes/platform/webapi-modules-core-branding/root/brandrules/#m-combine-brandlayer-brandlayer), [`BrandRules.Validate(SaveBrandLayer)`](/classes/platform/webapi-modules-core-branding/root/brandrules/#m-validate-savebrandlayer)
 
 **Source:** [BrandingModels.cs, line 30](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.Branding/BrandingModels.cs#L30) · [class source](#source-code)
 
@@ -232,7 +233,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`BrandRules.Combine(BrandLayer, BrandLayer)`](/classes/platform/webapi-modules-core-branding/root/brandrules/#m-combine-brandlayer-brandlayer), [`BrandRules.Validate(SaveBrandLayer)`](/classes/platform/webapi-modules-core-branding/root/brandrules/#m-validate-savebrandlayer)
+**Used by:** [`BrandingTests.The_tenant_layer_wins_field_by_field_over_the_platform_and_the_default()`](/classes/platform/clientmodules-tests/root/brandingtests/#m-the-tenant-layer-wins-field-by-field-over-the-platform-and-the-default), [`BrandRules.Combine(BrandLayer, BrandLayer)`](/classes/platform/webapi-modules-core-branding/root/brandrules/#m-combine-brandlayer-brandlayer), [`BrandRules.Validate(SaveBrandLayer)`](/classes/platform/webapi-modules-core-branding/root/brandrules/#m-validate-savebrandlayer)
 
 **Source:** [BrandingModels.cs, line 27](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.Branding/BrandingModels.cs#L27) · [class source](#source-code)
 
@@ -245,7 +246,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`BrandRules.Combine(BrandLayer, BrandLayer)`](/classes/platform/webapi-modules-core-branding/root/brandrules/#m-combine-brandlayer-brandlayer), [`BrandRules.Validate(SaveBrandLayer)`](/classes/platform/webapi-modules-core-branding/root/brandrules/#m-validate-savebrandlayer)
+**Used by:** [`BrandingTests.A_save_is_normalized()`](/classes/platform/clientmodules-tests/root/brandingtests/#m-a-save-is-normalized), [`BrandRules.Combine(BrandLayer, BrandLayer)`](/classes/platform/webapi-modules-core-branding/root/brandrules/#m-combine-brandlayer-brandlayer), [`BrandRules.Validate(SaveBrandLayer)`](/classes/platform/webapi-modules-core-branding/root/brandrules/#m-validate-savebrandlayer)
 
 **Source:** [BrandingModels.cs, line 18](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.Branding/BrandingModels.cs#L18) · [class source](#source-code)
 
@@ -284,7 +285,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** Raised on every save; a save must send the version it started from.
 
 **Uses:** _none_  
-**Used by:** [`BrandingStore.SaveAsync(string, SaveBrandLayer, string, CancellationToken)`](/classes/platform/webapi-modules-core-branding/root/brandingstore/#m-saveasync-string-savebrandlayer-string-cancellationtoken)
+**Used by:** [`BrandingStore.SaveAsync(string, SaveBrandLayer, string, CancellationToken)`](/classes/platform/webapi-modules-core-branding/root/brandingstore/#m-saveasync-string-savebrandlayer-string-cancellationtoken), [`BrandingTests.The_etag_follows_the_brand()`](/classes/platform/clientmodules-tests/root/brandingtests/#m-the-etag-follows-the-brand)
 
 **Source:** [BrandingModels.cs, line 15](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.Branding/BrandingModels.cs#L15) · [class source](#source-code)
 

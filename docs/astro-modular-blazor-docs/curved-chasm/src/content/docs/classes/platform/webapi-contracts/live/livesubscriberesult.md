@@ -9,7 +9,7 @@ description: "The answer to a subscription."
 
 `record LiveSubscribeResult`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/WebApi.Contracts/Live/Live.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Live/Live.cs#L123)
 
 ## Purpose

@@ -9,7 +9,7 @@ description: "A placement policy's answer for a new tenant's seed."
 
 `record PlacementDecision`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/WebApi.Contracts/Tenancy/Seeds.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Tenancy/Seeds.cs#L87-L111)
 
 ## Purpose

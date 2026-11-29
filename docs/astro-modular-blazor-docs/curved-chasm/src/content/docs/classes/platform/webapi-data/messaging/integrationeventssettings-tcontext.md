@@ -9,7 +9,7 @@ description: "The options of one context's integration events (a module containe
 
 `record IntegrationEventsSettings<TContext> where TContext : TenantDbContext`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/WebApi.Data/Messaging/IntegrationEventsServices.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Data/Messaging/IntegrationEventsServices.cs#L73)
 
 ## Purpose

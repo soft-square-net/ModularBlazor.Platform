@@ -9,7 +9,7 @@ description: "A named type (not an anonymous one) so the OpenAPI document and th
 
 `record PoolInfo`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/WebApi/Modularity/PoolEndpoints.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi/Modularity/PoolEndpoints.cs#L25-L26)
 
 ## Purpose

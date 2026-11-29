@@ -25,6 +25,7 @@ When the client app downloads a module.
 - [`ClientModuleDescriptor`](/classes/platform/webapi-modules-core-clientmodules/root/clientmoduledescriptor/)
 - [`ClientModuleInspector`](/classes/platform/webapi-modules-core-clientmodules/root/clientmoduleinspector/)
 - [`ClientModuleSettings`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulesettings/)
+- [`ManifestPermissionTests`](/classes/platform/clientmodules-tests/root/manifestpermissiontests/)
 
 ## Source code
 
@@ -67,7 +68,7 @@ public enum ClientModuleLoadStrategy
 **Purpose.** Routes and menu entries are known from the manifest; the code is downloaded on the first navigation to it.
 
 **Uses:** _none_  
-**Used by:** [`ClientModuleInspector.Detect(IReadOnlyDictionary<string, object>, IReadOnlyList<string>, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>>)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmoduleinspector/#m-detect-ireadonlydictionary-string-object-ireadonlylist-string-ireadonlydictionary-string-ireadonlydictionary-string-string), [`ClientModuleSettings.LoadStrategy`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulesettings/#m-loadstrategy)
+**Used by:** [`ClientModuleInspector.Detect(IReadOnlyDictionary<string, object>, IReadOnlyList<string>, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>>)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmoduleinspector/#m-detect-ireadonlydictionary-string-object-ireadonlylist-string-ireadonlydictionary-string-ireadonlydictionary-string-string), [`ClientModuleSettings.LoadStrategy`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulesettings/#m-loadstrategy), [`ManifestPermissionTests.Module(string, ClientModuleMenuItem[], ClientModuleContribution[])`](/classes/platform/clientmodules-tests/root/manifestpermissiontests/#m-module-string-clientmodulemenuitem-clientmodulecontribution)
 
 **Source:** [ClientModuleModels.cs, line 17](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleModels.cs#L17) · [class source](#source-code)
 

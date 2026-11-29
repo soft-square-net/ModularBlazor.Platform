@@ -9,7 +9,7 @@ description: "One thing an operator must fix before the module works in Pool."
 
 `record ModuleSetupProblem`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/WebApi/Modularity/ModuleRegistry.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi/Modularity/ModuleRegistry.cs#L70-L75)
 
 ## Purpose

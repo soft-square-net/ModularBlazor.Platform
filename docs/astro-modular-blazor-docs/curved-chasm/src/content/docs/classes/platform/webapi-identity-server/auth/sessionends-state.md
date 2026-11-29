@@ -9,7 +9,7 @@ description: "sealed record SessionEnds.State in soft.square.net.WebApi.Identity
 
 `record SessionEnds.State`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/Identity/WebApi.Identity.Server/Auth/SessionEnds.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Auth/SessionEnds.cs#L69)
 
 :::caution[Not documented yet]

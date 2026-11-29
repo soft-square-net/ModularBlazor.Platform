@@ -9,7 +9,7 @@ description: "Where a tenant's database lives: a database server (a connection s
 
 `record TenantPlacement`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/WebApi.Contracts/Tenancy/Seeds.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Tenancy/Seeds.cs#L23)
 
 ## Purpose

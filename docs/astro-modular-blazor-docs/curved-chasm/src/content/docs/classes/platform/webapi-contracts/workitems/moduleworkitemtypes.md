@@ -9,7 +9,7 @@ description: "One module's declared work-item types."
 
 `record ModuleWorkItemTypes`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/WebApi.Contracts/WorkItems/WorkItemTypes.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/WorkItems/WorkItemTypes.cs#L57)
 
 ## Purpose

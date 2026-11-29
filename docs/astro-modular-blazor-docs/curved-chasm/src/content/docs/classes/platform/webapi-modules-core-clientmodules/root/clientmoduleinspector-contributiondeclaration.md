@@ -9,7 +9,7 @@ description: "One [assembly: HeaderAction / Dock / ContextPanel] as written: its
 
 `record ClientModuleInspector.ContributionDeclaration`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleInspector.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleInspector.cs#L457)
 
 ## Purpose

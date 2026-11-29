@@ -9,7 +9,7 @@ description: "Published after grants changed; every replica drops the cached gra
 
 `record GrantsChanged`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/WebApi/Security/GrantStore.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi/Security/GrantStore.cs#L63)
 
 ## Purpose

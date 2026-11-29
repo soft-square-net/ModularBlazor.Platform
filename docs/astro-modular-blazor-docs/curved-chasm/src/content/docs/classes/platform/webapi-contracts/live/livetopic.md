@@ -9,7 +9,7 @@ description: "A kind of live topic a module offers: {moduleId}:{Kind}:{key} (e.g
 
 `record LiveTopic`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/WebApi.Contracts/Live/Live.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Live/Live.cs#L22-L49)
 
 ## Purpose

@@ -9,7 +9,7 @@ description: "Data of {module}.work-item-assigned.v1: the item after the change 
 
 `record WorkItemAssigned`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/WebApi.Contracts/WorkItems/WorkItems.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/WorkItems/WorkItems.cs#L93)
 
 ## Purpose

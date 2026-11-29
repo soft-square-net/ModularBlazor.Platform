@@ -9,7 +9,7 @@ description: "A layer for the admin page: the one being edited, and below it wha
 
 `record MenuAdminView`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/Modules/Core/WebApi.Modules.Core.Menus/MenuModels.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.Menus/MenuModels.cs#L68)
 
 ## Purpose

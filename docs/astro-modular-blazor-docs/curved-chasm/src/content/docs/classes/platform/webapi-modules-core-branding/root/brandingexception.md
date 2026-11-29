@@ -24,6 +24,7 @@ A rule the branding refuses; [`BrandingException.StatusCode`](/classes/platform/
 
 - [`BrandingEndpoints`](/classes/platform/webapi-modules-core-branding/root/brandingendpoints/)
 - [`BrandingStore`](/classes/platform/webapi-modules-core-branding/root/brandingstore/)
+- [`BrandingTests`](/classes/platform/clientmodules-tests/root/brandingtests/)
 - [`BrandRules`](/classes/platform/webapi-modules-core-branding/root/brandrules/)
 
 ## Source code

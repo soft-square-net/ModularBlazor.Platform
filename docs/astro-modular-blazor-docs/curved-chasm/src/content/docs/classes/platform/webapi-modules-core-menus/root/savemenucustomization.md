@@ -9,7 +9,7 @@ description: "A save: the whole layer, and the version it was read at (409 when 
 
 `record SaveMenuCustomization`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/Modules/Core/WebApi.Modules.Core.Menus/MenuModels.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.Menus/MenuModels.cs#L63)
 
 ## Purpose

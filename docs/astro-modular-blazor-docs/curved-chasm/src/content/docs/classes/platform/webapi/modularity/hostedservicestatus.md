@@ -9,7 +9,7 @@ description: "One hosted service of a loaded module, as reported by GET /api/adm
 
 `record HostedServiceStatus`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/WebApi/Modularity/ModuleHostedServices.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi/Modularity/ModuleHostedServices.cs#L198)
 
 ## Purpose

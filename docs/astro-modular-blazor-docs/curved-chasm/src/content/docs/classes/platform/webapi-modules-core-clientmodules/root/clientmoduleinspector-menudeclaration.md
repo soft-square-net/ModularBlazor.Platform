@@ -9,7 +9,7 @@ description: "One [assembly: MenuLink] or [assembly: MenuGroup] as written: its 
 
 `record ClientModuleInspector.MenuDeclaration`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleInspector.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleInspector.cs#L340)
 
 ## Purpose

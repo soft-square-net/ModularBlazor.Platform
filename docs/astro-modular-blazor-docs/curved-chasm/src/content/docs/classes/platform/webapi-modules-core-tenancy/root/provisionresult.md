@@ -9,7 +9,7 @@ description: "sealed record ProvisionResult in soft.square.net.WebApi.Modules.Co
 
 `record ProvisionResult`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/Modules/Core/WebApi.Modules.Core.Tenancy/TenancyModule.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.Tenancy/TenancyModule.cs#L127)
 
 :::caution[Not documented yet]

@@ -44,6 +44,8 @@ Reads client module packages with System.Reflection.Metadata: types and attribut
 
 - [`ClientModuleCatalog`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulecatalog/)
 - [`ClientModuleInspector.TypeProvider`](/classes/platform/webapi-modules-core-clientmodules/root/clientmoduleinspector-typeprovider/)
+- [`InspectorShellTests`](/classes/platform/clientmodules-tests/root/inspectorshelltests/)
+- [`ModuleAssetTests`](/classes/platform/clientmodules-tests/root/moduleassettests/)
 
 ## Source code
 
@@ -911,7 +913,7 @@ internal static partial class ClientModuleInspector
 **Purpose.** The version of the platform contracts this server runs with (WebApi.Contracts ships with ModularBlazor.Abstractions under one version): a module built against a newer major is refused, a newer minor gets a warning.
 
 **Uses:** [`ITenantContext`](/classes/platform/webapi-contracts/tenancy/itenantcontext/), `System.Reflection.AssemblyName`, `System.Reflection.Assembly`, `System.Type`, `System.Version`  
-**Used by:** [`ClientModuleInspector.CheckPlatformVersion(string, Version, List<string>)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmoduleinspector/#m-checkplatformversion-string-version-list-string)
+**Used by:** [`ClientModuleInspector.CheckPlatformVersion(string, Version, List<string>)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmoduleinspector/#m-checkplatformversion-string-version-list-string), [`InspectorShellTests.Platform_version_rules()`](/classes/platform/clientmodules-tests/root/inspectorshelltests/#m-platform-version-rules)
 
 **Source:** [ClientModuleInspector.cs, lines 109–110](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleInspector.cs#L109-L110) · [class source](#source-code)
 
@@ -994,7 +996,7 @@ Explanation:
 **Purpose.** The module was compiled against ModularBlazor.Abstractions `built`: a newer major than this server's contracts is refused (what it calls may not exist here); a newer minor or an older major is installed with a warning. A module that does not reference the contracts is not checked.
 
 **Uses:** [`ClientModuleException.ClientModuleException(string, int)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmoduleexception/#m-clientmoduleexception-string-int), [`ClientModuleException`](/classes/platform/webapi-modules-core-clientmodules/root/clientmoduleexception/), [`ClientModuleInspector.HostPlatformVersion`](/classes/platform/webapi-modules-core-clientmodules/root/clientmoduleinspector/#m-hostplatformversion), `System.Collections.Generic.List<T>`, `System.Version`  
-**Used by:** [`ClientModuleInspector.FromAssemblies(List<PackageFile>, string, string)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmoduleinspector/#m-fromassemblies-list-packagefile-string-string)
+**Used by:** [`ClientModuleInspector.FromAssemblies(List<PackageFile>, string, string)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmoduleinspector/#m-fromassemblies-list-packagefile-string-string), [`InspectorShellTests.Platform_version_rules()`](/classes/platform/clientmodules-tests/root/inspectorshelltests/#m-platform-version-rules)
 
 **Source:** [ClientModuleInspector.cs, lines 269–279](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleInspector.cs#L269-L279) · [class source](#source-code)
 
@@ -1206,7 +1208,7 @@ Explanation:
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`ClientModuleException.ClientModuleException(string, int)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmoduleexception/#m-clientmoduleexception-string-int), [`ClientModuleException`](/classes/platform/webapi-modules-core-clientmodules/root/clientmoduleexception/), [`ClientModuleInspector.FromAssemblies(List<PackageFile>, string, string)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmoduleinspector/#m-fromassemblies-list-packagefile-string-string), [`ClientModuleInspector.FromNuPkg(byte[])`](/classes/platform/webapi-modules-core-clientmodules/root/clientmoduleinspector/#m-fromnupkg-byte), [`ClientModuleInspector.FromZip(byte[])`](/classes/platform/webapi-modules-core-clientmodules/root/clientmoduleinspector/#m-fromzip-byte), [`ClientModuleInspector.SafeName(string)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmoduleinspector/#m-safename-string), [`InspectedPackage`](/classes/platform/webapi-modules-core-clientmodules/root/inspectedpackage/), [`PackageFile.PackageFile(string, byte[])`](/classes/platform/webapi-modules-core-clientmodules/root/packagefile/#m-packagefile-string-byte), [`PackageFile`](/classes/platform/webapi-modules-core-clientmodules/root/packagefile/), `System.IO.Path`  
-**Used by:** [`ClientModuleCatalog.SeedAsync(CancellationToken)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulecatalog/#m-seedasync-cancellationtoken), [`ClientModuleCatalog.SeedLocalAsync(CancellationToken)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulecatalog/#m-seedlocalasync-cancellationtoken), [`ClientModuleCatalog.UploadAsync(string, Stream, string, CancellationToken)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulecatalog/#m-uploadasync-string-stream-string-cancellationtoken)
+**Used by:** [`ClientModuleCatalog.SeedAsync(CancellationToken)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulecatalog/#m-seedasync-cancellationtoken), [`ClientModuleCatalog.SeedLocalAsync(CancellationToken)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulecatalog/#m-seedlocalasync-cancellationtoken), [`ClientModuleCatalog.UploadAsync(string, Stream, string, CancellationToken)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulecatalog/#m-uploadasync-string-stream-string-cancellationtoken), [`InspectorShellTests.Package`](/classes/platform/clientmodules-tests/root/inspectorshelltests/#m-package)
 
 **Source:** [ClientModuleInspector.cs, lines 121–131](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleInspector.cs#L121-L131) · [class source](#source-code)
 
@@ -1692,7 +1694,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** A permission nobody holds (every name a module gave was invalid).
 
 **Uses:** _none_  
-**Used by:** [`ClientModuleInspector.Permissions(string, string, IReadOnlyDictionary<string, object>, List<string>)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmoduleinspector/#m-permissions-string-string-ireadonlydictionary-string-object-list-string)
+**Used by:** [`ClientModuleInspector.Permissions(string, string, IReadOnlyDictionary<string, object>, List<string>)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmoduleinspector/#m-permissions-string-string-ireadonlydictionary-string-object-list-string), [`InspectorShellTests.Menu_entries_carry_their_permissions()`](/classes/platform/clientmodules-tests/root/inspectorshelltests/#m-menu-entries-carry-their-permissions)
 
 **Source:** [ClientModuleInspector.cs, line 435](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleInspector.cs#L435) · [class source](#source-code)
 
@@ -1796,7 +1798,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`ClientModuleInspector.FromZip(byte[])`](/classes/platform/webapi-modules-core-clientmodules/root/clientmoduleinspector/#m-fromzip-byte), [`ClientModuleInspector.InspectFolder(string)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmoduleinspector/#m-inspectfolder-string), [`ClientModuleInspector.Overlay(ClientModuleSettings, string)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmoduleinspector/#m-overlay-clientmodulesettings-string)
+**Used by:** [`ClientModuleInspector.FromZip(byte[])`](/classes/platform/webapi-modules-core-clientmodules/root/clientmoduleinspector/#m-fromzip-byte), [`ClientModuleInspector.InspectFolder(string)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmoduleinspector/#m-inspectfolder-string), [`ClientModuleInspector.Overlay(ClientModuleSettings, string)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmoduleinspector/#m-overlay-clientmodulesettings-string), [`ModuleAssetTests.Seeding_adds_the_dependencies_a_shipped_module_needs_and_keeps_the_admin_s_other_settings()`](/classes/platform/clientmodules-tests/root/moduleassettests/#m-seeding-adds-the-dependencies-a-shipped-module-needs-and-keeps-the-admin-s-other-settings)
 
 **Source:** [ClientModuleInspector.cs, line 113](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleInspector.cs#L113) · [class source](#source-code)
 

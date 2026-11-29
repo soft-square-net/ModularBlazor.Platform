@@ -9,7 +9,7 @@ description: "A save: the whole layer, and the version it was read at (409 when 
 
 `record SaveBrandLayer`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/Modules/Core/WebApi.Modules.Core.Branding/BrandingModels.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.Branding/BrandingModels.cs#L49-L62)
 
 ## Purpose
@@ -24,6 +24,7 @@ _No other code units._
 
 - [`BrandingEndpoints`](/classes/platform/webapi-modules-core-branding/root/brandingendpoints/)
 - [`BrandingStore`](/classes/platform/webapi-modules-core-branding/root/brandingstore/)
+- [`BrandingTests`](/classes/platform/clientmodules-tests/root/brandingtests/)
 - [`BrandRules`](/classes/platform/webapi-modules-core-branding/root/brandrules/)
 
 ## Source code
@@ -80,7 +81,7 @@ public sealed record SaveBrandLayer(
 **Purpose.** A save: the whole layer, and the version it was read at (409 when it changed since).
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`BrandingTests.A_save_is_normalized()`](/classes/platform/clientmodules-tests/root/brandingtests/#m-a-save-is-normalized), [`BrandingTests.Colours_are_hex(string)`](/classes/platform/clientmodules-tests/root/brandingtests/#m-colours-are-hex-string), [`BrandingTests.Fonts_radius_and_modes_are_checked()`](/classes/platform/clientmodules-tests/root/brandingtests/#m-fonts-radius-and-modes-are-checked), [`BrandingTests.Logos_are_uploads_or_https(string)`](/classes/platform/clientmodules-tests/root/brandingtests/#m-logos-are-uploads-or-https-string)
 
 **Source:** [BrandingModels.cs, lines 49–62](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.Branding/BrandingModels.cs#L49-L62) · [class source](#source-code)
 

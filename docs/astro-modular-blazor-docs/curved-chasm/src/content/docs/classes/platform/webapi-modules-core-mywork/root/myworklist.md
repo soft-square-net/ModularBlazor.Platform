@@ -9,7 +9,7 @@ description: "sealed record MyWorkList in soft.square.net.WebApi.Modules.Core.My
 
 `record MyWorkList`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkQuery.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/MyWorkQuery.cs#L35-L42)
 
 :::caution[Not documented yet]

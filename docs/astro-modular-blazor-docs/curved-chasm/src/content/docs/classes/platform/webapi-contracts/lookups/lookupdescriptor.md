@@ -9,7 +9,7 @@ description: "A lookup as the catalog lists it: metadata only, recorded when the
 
 `record LookupDescriptor`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/WebApi.Contracts/Lookups/Lookups.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Lookups/Lookups.cs#L151-L166)
 
 ## Purpose

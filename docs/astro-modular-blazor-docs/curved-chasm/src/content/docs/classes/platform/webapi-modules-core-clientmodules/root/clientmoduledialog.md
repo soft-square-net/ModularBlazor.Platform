@@ -9,7 +9,7 @@ description: "A dialog the module provides ([ClientDialog]): its id, default tit
 
 `record ClientModuleDialog`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleModels.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleModels.cs#L91)
 
 ## Purpose
@@ -27,6 +27,9 @@ _No other code units._
 - [`ClientModuleUpload`](/classes/platform/webapi-modules-core-clientmodules/root/clientmoduleupload/)
 - [`ClientModuleVersion`](/classes/platform/webapi-modules-core-clientmodules/root/clientmoduleversion/)
 - [`InspectedPackage`](/classes/platform/webapi-modules-core-clientmodules/root/inspectedpackage/)
+- [`InspectorShellTests`](/classes/platform/clientmodules-tests/root/inspectorshelltests/)
+- [`ManifestPermissionTests`](/classes/platform/clientmodules-tests/root/manifestpermissiontests/)
+- [`ShellContributionTests`](/classes/platform/clientmodules-tests/root/shellcontributiontests/)
 
 ## Source code
 
@@ -59,7 +62,7 @@ public sealed record ClientModuleDialog(string Id, string? Title = null, IReadOn
 **Purpose.** A dialog the module provides ([ClientDialog]): its id, default title and capabilities ("picker:asset").
 
 **Uses:** _none_  
-**Used by:** [`ClientModuleInspector.Dialogs(string, IReadOnlyList<DialogDeclaration>, List<string>)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmoduleinspector/#m-dialogs-string-ireadonlylist-dialogdeclaration-list-string)
+**Used by:** [`ClientModuleInspector.Dialogs(string, IReadOnlyList<DialogDeclaration>, List<string>)`](/classes/platform/webapi-modules-core-clientmodules/root/clientmoduleinspector/#m-dialogs-string-ireadonlylist-dialogdeclaration-list-string), [`ManifestPermissionTests.Studio_dock_panels_need_one_of_their_permissions_and_keep_their_studio()`](/classes/platform/clientmodules-tests/root/manifestpermissiontests/#m-studio-dock-panels-need-one-of-their-permissions-and-keep-their-studio), [`ShellContributionTests.Dock_panel_fields_and_dialogs_travel_in_the_manifest_json()`](/classes/platform/clientmodules-tests/root/shellcontributiontests/#m-dock-panel-fields-and-dialogs-travel-in-the-manifest-json)
 
 **Source:** [ClientModuleModels.cs, line 91](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleModels.cs#L91) · [class source](#source-code)
 
@@ -74,7 +77,7 @@ public sealed record ClientModuleDialog(string Id, string? Title = null, IReadOn
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`InspectorShellTests.Reads_dialogs_and_their_capabilities()`](/classes/platform/clientmodules-tests/root/inspectorshelltests/#m-reads-dialogs-and-their-capabilities), [`ManifestPermissionTests.Studio_dock_panels_need_one_of_their_permissions_and_keep_their_studio()`](/classes/platform/clientmodules-tests/root/manifestpermissiontests/#m-studio-dock-panels-need-one-of-their-permissions-and-keep-their-studio)
 
 **Source:** [ClientModuleModels.cs, line 91](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleModels.cs#L91) · [class source](#source-code)
 
@@ -87,7 +90,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`InspectorShellTests.Reads_dialogs_and_their_capabilities()`](/classes/platform/clientmodules-tests/root/inspectorshelltests/#m-reads-dialogs-and-their-capabilities)
 
 **Source:** [ClientModuleModels.cs, line 91](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleModels.cs#L91) · [class source](#source-code)
 
@@ -100,7 +103,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`InspectorShellTests.Reads_dialogs_and_their_capabilities()`](/classes/platform/clientmodules-tests/root/inspectorshelltests/#m-reads-dialogs-and-their-capabilities)
 
 **Source:** [ClientModuleModels.cs, line 91](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleModels.cs#L91) · [class source](#source-code)
 

@@ -9,7 +9,7 @@ description: "A search or a filtered query."
 
 `record LookupQuery`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/WebApi.Contracts/Lookups/Lookups.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Lookups/Lookups.cs#L125-L142)
 
 ## Purpose

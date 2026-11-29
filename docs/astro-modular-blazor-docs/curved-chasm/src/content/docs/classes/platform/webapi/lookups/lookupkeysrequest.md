@@ -9,7 +9,7 @@ description: "Keys to resolve, with optional filters they must also pass (an aut
 
 `record LookupKeysRequest`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/WebApi/Lookups/LookupEndpoints.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi/Lookups/LookupEndpoints.cs#L66)
 
 ## Purpose

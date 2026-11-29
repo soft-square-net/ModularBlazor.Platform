@@ -9,7 +9,7 @@ description: "A layer for the admin page: the one being edited, and below it wha
 
 `record BrandAdminView`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/Modules/Core/WebApi.Modules.Core.Branding/BrandingModels.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.Branding/BrandingModels.cs#L68)
 
 ## Purpose

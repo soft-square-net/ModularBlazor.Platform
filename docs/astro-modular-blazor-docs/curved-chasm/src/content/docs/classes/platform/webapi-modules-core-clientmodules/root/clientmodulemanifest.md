@@ -9,7 +9,7 @@ description: "The modules the caller may use; ClientModuleManifest.ETag changes 
 
 `record ClientModuleManifest`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleModels.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleModels.cs#L252)
 
 ## Purpose
@@ -24,6 +24,7 @@ The modules the caller may use; [`ClientModuleManifest.ETag`](/classes/platform/
 
 - [`ClientModuleCatalog`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulecatalog/)
 - [`ClientModulesEndpoints`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulesendpoints/)
+- [`ModuleAssetTests`](/classes/platform/clientmodules-tests/root/moduleassettests/)
 
 ## Source code
 
@@ -83,7 +84,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`ClientModuleDescriptor`](/classes/platform/webapi-modules-core-clientmodules/root/clientmoduledescriptor/)  
-**Used by:** _no references in the documented code_
+**Used by:** [`ModuleAssetTests.Described(ClientModuleCatalog)`](/classes/platform/clientmodules-tests/root/moduleassettests/#m-described-clientmodulecatalog)
 
 **Source:** [ClientModuleModels.cs, line 252](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Modules/Core/WebApi.Modules.Core.ClientModules/ClientModuleModels.cs#L252) · [class source](#source-code)
 

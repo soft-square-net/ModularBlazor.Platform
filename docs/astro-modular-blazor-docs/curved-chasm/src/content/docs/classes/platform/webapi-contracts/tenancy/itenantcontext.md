@@ -42,6 +42,8 @@ The tenant of the current request (resolved by the host for every request) or of
 - [`OutboxInboxTests.EventsDb`](/classes/platform/webapi-tests/messaging/outboxinboxtests-eventsdb/)
 - [`OutboxInboxTests.TestTenant`](/classes/platform/webapi-tests/messaging/outboxinboxtests-testtenant/)
 - [`OutboxInboxTests`](/classes/platform/webapi-tests/messaging/outboxinboxtests/)
+- [`PublisherDb`](/classes/platform/eventsfixture-publisher/root/publisherdb/)
+- [`SubscriberDb`](/classes/platform/eventsfixture-subscriber/root/subscriberdb/)
 - [`TenancyEndpoints`](/classes/platform/webapi-modules-core-tenancy/root/tenancyendpoints/)
 - [`TenancyHostExtensions`](/classes/platform/webapi/tenancy/tenancyhostextensions/)
 - [`TenantContext`](/classes/platform/webapi/tenancy/tenantcontext/)

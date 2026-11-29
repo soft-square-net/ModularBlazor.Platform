@@ -9,7 +9,7 @@ description: "A live message between replicas: the tenant, the topics it goes to
 
 `record LiveMessage`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/WebApi/Live/LiveBus.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi/Live/LiveBus.cs#L15-L16)
 
 ## Purpose

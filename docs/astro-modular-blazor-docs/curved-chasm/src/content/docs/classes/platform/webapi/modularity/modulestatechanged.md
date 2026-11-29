@@ -9,7 +9,7 @@ description: "Published after a lifecycle change was written to the shared catal
 
 `record ModuleStateChanged`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/WebApi/Modularity/ModuleStateBus.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi/Modularity/ModuleStateBus.cs#L8)
 
 ## Purpose

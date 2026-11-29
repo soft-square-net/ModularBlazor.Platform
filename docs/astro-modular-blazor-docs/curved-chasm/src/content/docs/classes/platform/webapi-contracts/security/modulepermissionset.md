@@ -9,7 +9,7 @@ description: "A module's declared permissions, as the catalog has them."
 
 `record ModulePermissionSet`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/WebApi.Contracts/Security/Security.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Security/Security.cs#L180)
 
 ## Purpose

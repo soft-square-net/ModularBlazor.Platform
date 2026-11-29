@@ -19,7 +19,7 @@ Names every id except "hidden".
 
 ## Uses
 
-- External: `<anonymous type: string error, string message, string userId>`, `System.Collections.Generic.List<T>`, `System.Linq.Enumerable`, `System.Net.Http.HttpClient`, `System.Net.Http.HttpContent`, `System.Net.Http.HttpMessageHandler`, `System.Net.Http.HttpRequestMessage`, `System.Net.Http.HttpResponseMessage`, `System.Net.Http.IHttpClientFactory`, `System.Net.Http.StringContent`, `System.Net.HttpStatusCode`, `System.Text.Encoding`, `System.Text.Json.JsonDocument`, `System.Text.Json.JsonElement`, `System.Text.Json.JsonSerializer`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`, `System.Uri`
+- External: `<anonymous type: string primary, string secondary>`, `System.Collections.Generic.List<T>`, `System.Linq.Enumerable`, `System.Net.Http.HttpClient`, `System.Net.Http.HttpContent`, `System.Net.Http.HttpMessageHandler`, `System.Net.Http.HttpRequestMessage`, `System.Net.Http.HttpResponseMessage`, `System.Net.Http.IHttpClientFactory`, `System.Net.Http.StringContent`, `System.Net.HttpStatusCode`, `System.Text.Encoding`, `System.Text.Json.JsonDocument`, `System.Text.Json.JsonElement`, `System.Text.Json.JsonSerializer`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`, `System.Uri`
 
 ## Used by
 
@@ -115,7 +115,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
-**Uses:** [`UserNameServiceTests.FakeApi.Batches`](/classes/platform/webapi-tests/security/usernameservicetests-fakeapi/#m-batches), [`UserNameServiceTests.FakeApi.Status`](/classes/platform/webapi-tests/security/usernameservicetests-fakeapi/#m-status), `<anonymous type: string error, string message, string userId>`, `System.Collections.Generic.List<T>`, `System.Linq.Enumerable`, `System.Net.Http.HttpContent`, `System.Net.Http.HttpRequestMessage`, `System.Net.Http.HttpResponseMessage`, `System.Net.Http.StringContent`, `System.Net.HttpStatusCode`, `System.Text.Encoding`, `System.Text.Json.JsonDocument`, `System.Text.Json.JsonElement`, `System.Text.Json.JsonSerializer`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
+**Uses:** [`UserNameServiceTests.FakeApi.Batches`](/classes/platform/webapi-tests/security/usernameservicetests-fakeapi/#m-batches), [`UserNameServiceTests.FakeApi.Status`](/classes/platform/webapi-tests/security/usernameservicetests-fakeapi/#m-status), `<anonymous type: string primary, string secondary>`, `System.Collections.Generic.List<T>`, `System.Linq.Enumerable`, `System.Net.Http.HttpContent`, `System.Net.Http.HttpRequestMessage`, `System.Net.Http.HttpResponseMessage`, `System.Net.Http.StringContent`, `System.Net.HttpStatusCode`, `System.Text.Encoding`, `System.Text.Json.JsonDocument`, `System.Text.Json.JsonElement`, `System.Text.Json.JsonSerializer`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`  
 **Used by:** _no references in the documented code_
 
 **Source:** [UserNameServiceTests.cs, lines 97–108](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/tests/WebApi.Tests/Security/UserNameServiceTests.cs#L97-L108) · [class source](#source-code)

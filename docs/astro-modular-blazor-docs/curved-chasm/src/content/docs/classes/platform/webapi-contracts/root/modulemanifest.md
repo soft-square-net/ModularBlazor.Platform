@@ -9,7 +9,7 @@ description: "sealed record ModuleManifest in soft.square.net.WebApi.Contracts (
 
 `record ModuleManifest`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/WebApi.Contracts/IRuntimeModule.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/IRuntimeModule.cs#L31-L73)
 
 :::caution[Not documented yet]
@@ -34,6 +34,8 @@ This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it 
 - [`MenusModule`](/classes/platform/webapi-modules-core-menus/root/menusmodule/)
 - [`ModuleRuntime`](/classes/platform/webapi/modularity/moduleruntime/)
 - [`MyWorkModule`](/classes/platform/webapi-modules-core-mywork/root/myworkmodule/)
+- [`PublisherModule`](/classes/platform/eventsfixture-publisher/root/publishermodule/)
+- [`SubscriberModule`](/classes/platform/eventsfixture-subscriber/root/subscribermodule/)
 - [`TenancyModule`](/classes/platform/webapi-modules-core-tenancy/root/tenancymodule/)
 
 ## Source code
@@ -117,7 +119,7 @@ public sealed record ModuleManifest(string Id, string Name, string Version, stri
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`BrandingModule.Manifest`](/classes/platform/webapi-modules-core-branding/root/brandingmodule/#m-manifest), [`ClientModulesModule.Manifest`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulesmodule/#m-manifest), [`IdentityModule.Manifest`](/classes/platform/webapi-modules-core-identity/root/identitymodule/#m-manifest), [`IntegrationTypesTests.Manifest_subscriptions_default_to_none()`](/classes/platform/webapi-tests/messaging/integrationtypestests/#m-manifest-subscriptions-default-to-none), [`MenusModule.Manifest`](/classes/platform/webapi-modules-core-menus/root/menusmodule/#m-manifest), [`MyWorkModule.Manifest`](/classes/platform/webapi-modules-core-mywork/root/myworkmodule/#m-manifest), [`TenancyModule.Manifest`](/classes/platform/webapi-modules-core-tenancy/root/tenancymodule/#m-manifest)
+**Used by:** [`BrandingModule.Manifest`](/classes/platform/webapi-modules-core-branding/root/brandingmodule/#m-manifest), [`ClientModulesModule.Manifest`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulesmodule/#m-manifest), [`IdentityModule.Manifest`](/classes/platform/webapi-modules-core-identity/root/identitymodule/#m-manifest), [`IntegrationTypesTests.Manifest_subscriptions_default_to_none()`](/classes/platform/webapi-tests/messaging/integrationtypestests/#m-manifest-subscriptions-default-to-none), [`MenusModule.Manifest`](/classes/platform/webapi-modules-core-menus/root/menusmodule/#m-manifest), [`MyWorkModule.Manifest`](/classes/platform/webapi-modules-core-mywork/root/myworkmodule/#m-manifest), [`PublisherModule.Manifest`](/classes/platform/eventsfixture-publisher/root/publishermodule/#m-manifest), [`SubscriberModule.Manifest`](/classes/platform/eventsfixture-subscriber/root/subscribermodule/#m-manifest), [`TenancyModule.Manifest`](/classes/platform/webapi-modules-core-tenancy/root/tenancymodule/#m-manifest)
 
 **Source:** [IRuntimeModule.cs, line 31](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/IRuntimeModule.cs#L31) · [class source](#source-code)
 
@@ -236,7 +238,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** Integration event type patterns the module handles ([`IntegrationTypes`](/classes/platform/webapi-contracts/messaging/integrationtypes/)), e.g. `["org.unit-*.v1", "shifts.checked-in.v1"]`. Data read at install, without loading the module: the host binds the module's durable queue (`integration.{id}.{pool}`) to them, so events wait there while the module is unloaded. Register a handler for each with `services.AddIntegrationHandler<T>(pattern)`.
 
 **Uses:** _none_  
-**Used by:** [`IntegrationTypesTests.Manifest_subscriptions_default_to_none()`](/classes/platform/webapi-tests/messaging/integrationtypestests/#m-manifest-subscriptions-default-to-none), [`ModuleRuntime.InstallAsync(Stream, string, CancellationToken)`](/classes/platform/webapi/modularity/moduleruntime/#m-installasync-stream-string-cancellationtoken), [`ModuleRuntime.Load(ModuleRecord)`](/classes/platform/webapi/modularity/moduleruntime/#m-load-modulerecord), [`ModuleRuntime.SeedFolderAsync(string, bool, CancellationToken)`](/classes/platform/webapi/modularity/moduleruntime/#m-seedfolderasync-string-bool-cancellationtoken), [`ModuleRuntime.Validate(ModuleManifest)`](/classes/platform/webapi/modularity/moduleruntime/#m-validate-modulemanifest), [`MyWorkModule.Manifest`](/classes/platform/webapi-modules-core-mywork/root/myworkmodule/#m-manifest)
+**Used by:** [`IntegrationTypesTests.Manifest_subscriptions_default_to_none()`](/classes/platform/webapi-tests/messaging/integrationtypestests/#m-manifest-subscriptions-default-to-none), [`ModuleRuntime.InstallAsync(Stream, string, CancellationToken)`](/classes/platform/webapi/modularity/moduleruntime/#m-installasync-stream-string-cancellationtoken), [`ModuleRuntime.Load(ModuleRecord)`](/classes/platform/webapi/modularity/moduleruntime/#m-load-modulerecord), [`ModuleRuntime.SeedFolderAsync(string, bool, CancellationToken)`](/classes/platform/webapi/modularity/moduleruntime/#m-seedfolderasync-string-bool-cancellationtoken), [`ModuleRuntime.Validate(ModuleManifest)`](/classes/platform/webapi/modularity/moduleruntime/#m-validate-modulemanifest), [`MyWorkModule.Manifest`](/classes/platform/webapi-modules-core-mywork/root/myworkmodule/#m-manifest), [`SubscriberModule.Manifest`](/classes/platform/eventsfixture-subscriber/root/subscribermodule/#m-manifest)
 
 **Source:** [IRuntimeModule.cs, line 65](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/IRuntimeModule.cs#L65) · [class source](#source-code)
 
@@ -262,7 +264,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** What lists such as "My work" need to know of the module's work items and can't read from their events: each type's page in the client and which of its states are closed. Data the host reads at install; see [`WorkItemTypeDefinition`](/classes/platform/webapi-contracts/workitems/workitemtypedefinition/).
 
 **Uses:** [`WorkItemTypeDefinition`](/classes/platform/webapi-contracts/workitems/workitemtypedefinition/)  
-**Used by:** [`ModuleRuntime.InstallAsync(Stream, string, CancellationToken)`](/classes/platform/webapi/modularity/moduleruntime/#m-installasync-stream-string-cancellationtoken), [`ModuleRuntime.SeedFolderAsync(string, bool, CancellationToken)`](/classes/platform/webapi/modularity/moduleruntime/#m-seedfolderasync-string-bool-cancellationtoken), [`ModuleRuntime.Validate(ModuleManifest)`](/classes/platform/webapi/modularity/moduleruntime/#m-validate-modulemanifest)
+**Used by:** [`ModuleRuntime.InstallAsync(Stream, string, CancellationToken)`](/classes/platform/webapi/modularity/moduleruntime/#m-installasync-stream-string-cancellationtoken), [`ModuleRuntime.SeedFolderAsync(string, bool, CancellationToken)`](/classes/platform/webapi/modularity/moduleruntime/#m-seedfolderasync-string-bool-cancellationtoken), [`ModuleRuntime.Validate(ModuleManifest)`](/classes/platform/webapi/modularity/moduleruntime/#m-validate-modulemanifest), [`PublisherModule.Manifest`](/classes/platform/eventsfixture-publisher/root/publishermodule/#m-manifest)
 
 **Source:** [IRuntimeModule.cs, line 72](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/IRuntimeModule.cs#L72) · [class source](#source-code)
 

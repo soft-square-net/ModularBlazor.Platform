@@ -18,7 +18,7 @@ A membership rule refused the change; [`MembershipException.ToResult()`](/classe
 
 ## Uses
 
-- External: `<anonymous type: string error, string message, string userId>`, `Microsoft.AspNetCore.Http.IResult`, `Microsoft.AspNetCore.Http.Results`, `Microsoft.AspNetCore.Http.StatusCodes`, `System.Collections.Generic.Dictionary<TKey, TValue>`, `System.Exception`
+- External: `<anonymous type: string primary, string secondary>`, `Microsoft.AspNetCore.Http.IResult`, `Microsoft.AspNetCore.Http.Results`, `Microsoft.AspNetCore.Http.StatusCodes`, `System.Collections.Generic.Dictionary<TKey, TValue>`, `System.Exception`
 
 ## Used by
 
@@ -143,7 +143,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
-**Uses:** [`MembershipException.Error`](/classes/platform/webapi-identity-server/admin/membershipexception/#m-error), [`MembershipException.StatusCode`](/classes/platform/webapi-identity-server/admin/membershipexception/#m-statuscode), [`MembershipException.UserId`](/classes/platform/webapi-identity-server/admin/membershipexception/#m-userid), `<anonymous type: string error, string message, string userId>`, `Microsoft.AspNetCore.Http.IResult`, `Microsoft.AspNetCore.Http.Results`, `Microsoft.AspNetCore.Http.StatusCodes`, `System.Collections.Generic.Dictionary<TKey, TValue>`, `System.Exception`  
+**Uses:** [`MembershipException.Error`](/classes/platform/webapi-identity-server/admin/membershipexception/#m-error), [`MembershipException.StatusCode`](/classes/platform/webapi-identity-server/admin/membershipexception/#m-statuscode), [`MembershipException.UserId`](/classes/platform/webapi-identity-server/admin/membershipexception/#m-userid), `<anonymous type: string primary, string secondary>`, `Microsoft.AspNetCore.Http.IResult`, `Microsoft.AspNetCore.Http.Results`, `Microsoft.AspNetCore.Http.StatusCodes`, `System.Collections.Generic.Dictionary<TKey, TValue>`, `System.Exception`  
 **Used by:** [`MembershipAdminEndpoints.InviteAsync(string, InviteMember, ClaimsPrincipal, IdentityDb, Memberships, CancellationToken)`](/classes/platform/webapi-identity-server/admin/membershipadminendpoints/#m-inviteasync-string-invitemember-claimsprincipal-identitydb-memberships-cancellationtoken), [`MembershipAdminEndpoints.RemoveAsync(string, string, ClaimsPrincipal, IdentityDb, Memberships, CancellationToken)`](/classes/platform/webapi-identity-server/admin/membershipadminendpoints/#m-removeasync-string-string-claimsprincipal-identitydb-memberships-cancellationtoken), [`MembershipAdminEndpoints.SetStatusAsync(string, string, MembershipStatus, ClaimsPrincipal, IdentityDb, Memberships, CancellationToken)`](/classes/platform/webapi-identity-server/admin/membershipadminendpoints/#m-setstatusasync-string-string-membershipstatus-claimsprincipal-identitydb-memberships-cancellationtoken), [`ServiceAdminEndpoints.MapServiceAdmin(IEndpointRouteBuilder)`](/classes/platform/webapi-identity-server/admin/serviceadminendpoints/#m-mapserviceadmin-iendpointroutebuilder)
 
 **Source:** [Memberships.cs, lines 47–52](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Admin/Memberships.cs#L47-L52) · [class source](#source-code)

@@ -9,7 +9,7 @@ description: "sealed record AccountRolesInput in soft.square.net.WebApi.Identity
 
 `record AccountRolesInput`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/Identity/WebApi.Identity.Server/Admin/PlatformAdmin.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/Identity/WebApi.Identity.Server/Admin/PlatformAdmin.cs#L25)
 
 :::caution[Not documented yet]

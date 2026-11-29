@@ -26,6 +26,7 @@ This type has no `///` comments. Add `<summary>` (purpose), `<serves>` (what it 
 
 - [`MyWorkModule`](/classes/platform/webapi-modules-core-mywork/root/myworkmodule/)
 - [`OutboxInboxTests`](/classes/platform/webapi-tests/messaging/outboxinboxtests/)
+- [`SubscriberModule`](/classes/platform/eventsfixture-subscriber/root/subscribermodule/)
 
 ## Source code
 
@@ -70,7 +71,7 @@ public static class IntegrationServiceCollectionExtensions
 **Purpose.** Registers `THandler` (scoped) for the event types matching `pattern` (see [`IntegrationTypes.Matches(string, string)`](/classes/platform/webapi-contracts/messaging/integrationtypes/#m-matches-string-string)). List the pattern in the manifest's [`ModuleManifest.Subscriptions`](/classes/platform/webapi-contracts/root/modulemanifest/#m-subscriptions) as well.
 
 **Uses:** [`IIntegrationEventHandler`](/classes/platform/webapi-contracts/messaging/iintegrationeventhandler/), [`IntegrationHandlerRegistration.IntegrationHandlerRegistration(string, Type)`](/classes/platform/webapi-contracts/messaging/integrationhandlerregistration/#m-integrationhandlerregistration-string-type), [`IntegrationHandlerRegistration`](/classes/platform/webapi-contracts/messaging/integrationhandlerregistration/), [`IntegrationTypes.ValidatePattern(string)`](/classes/platform/webapi-contracts/messaging/integrationtypes/#m-validatepattern-string), [`IntegrationTypes`](/classes/platform/webapi-contracts/messaging/integrationtypes/), `Microsoft.Extensions.DependencyInjection.IServiceCollection`, `Microsoft.Extensions.DependencyInjection.ServiceCollectionServiceExtensions`  
-**Used by:** [`MyWorkModule.ConfigureServices(IServiceCollection, IConfiguration)`](/classes/platform/webapi-modules-core-mywork/root/myworkmodule/#m-configureservices-iservicecollection-iconfiguration), [`OutboxInboxTests.InitializeAsync()`](/classes/platform/webapi-tests/messaging/outboxinboxtests/#m-initializeasync)
+**Used by:** [`MyWorkModule.ConfigureServices(IServiceCollection, IConfiguration)`](/classes/platform/webapi-modules-core-mywork/root/myworkmodule/#m-configureservices-iservicecollection-iconfiguration), [`OutboxInboxTests.InitializeAsync()`](/classes/platform/webapi-tests/messaging/outboxinboxtests/#m-initializeasync), [`SubscriberModule.ConfigureServices(IServiceCollection, IConfiguration)`](/classes/platform/eventsfixture-subscriber/root/subscribermodule/#m-configureservices-iservicecollection-iconfiguration)
 
 **Source:** [IntegrationEvents.cs, lines 90–97](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Messaging/IntegrationEvents.cs#L90-L97) · [class source](#source-code)
 

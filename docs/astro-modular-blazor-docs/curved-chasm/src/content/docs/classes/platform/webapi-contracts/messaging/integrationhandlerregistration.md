@@ -9,7 +9,7 @@ description: "A handler type registered for an event type pattern (module contai
 
 `record IntegrationHandlerRegistration`
 
-**Implements:** `IEquatable`  
+**Implements:** `System.IEquatable<T>`  
 **Source:** [src/WebApi/WebApi.Contracts/Messaging/IntegrationEvents.cs](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/Messaging/IntegrationEvents.cs#L81)
 
 ## Purpose
