@@ -58,6 +58,16 @@ Types or members without comments are marked **Not documented yet**. A plain `//
 | Platform | WebApi.Modules.Core.Tenancy | 14 | 5 (35%) | 48 | 7 (14%) |
 | Platform | WebApi.SharedKernel | 11 | 11 (100%) | 12 | 3 (25%) |
 | Platform | WebApi.Tests | 68 | 28 (41%) | 453 | 7 (1%) |
+| Module.Content | Content.Contracts | 16 | 16 (100%) | 161 | 91 (56%) |
+| Module.Content | Content.Playground | 1 | 1 (100%) | 1 | 0 (0%) |
+| Module.Content | Module.Content | 20 | 11 (55%) | 226 | 55 (24%) |
+| Module.Content | WebApi.Modules.Content.Core | 59 | 58 (98%) | 544 | 191 (35%) |
+| Module.Content | WebApi.Modules.Content.Infrastructure | 35 | 23 (65%) | 152 | 25 (16%) |
+| Module.Content | WebApi.Modules.Content.IntegrationTests | 21 | 13 (61%) | 180 | 8 (4%) |
+| Module.Content | WebApi.Modules.Content.MigrationTests | 6 | 5 (83%) | 52 | 16 (30%) |
+| Module.Content | WebApi.Modules.Content.UnitTests | 44 | 29 (65%) | 556 | 36 (6%) |
+| Module.Content | WebApi.Modules.Content.UseCases | 179 | 135 (75%) | 797 | 219 (27%) |
+| Module.Content | WebApi.Modules.Content.Web | 78 | 76 (97%) | 206 | 28 (13%) |
 | Module.Organization | Module.Organization | 50 | 26 (52%) | 428 | 61 (14%) |
 | Module.Organization | Module.Organization.Tests | 9 | 8 (88%) | 108 | 2 (1%) |
 | Module.Organization | Organization.Contracts | 58 | 41 (70%) | 440 | 54 (12%) |

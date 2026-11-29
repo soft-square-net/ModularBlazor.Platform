@@ -32,6 +32,7 @@ The host maps `GET /api/{prefix}/lookups/{name}`, `GET .../{name}/keys` and `POS
 ## Used by
 
 - [`BrokenLookups`](/classes/platform/webapi-tests/lookups/brokenlookups/)
+- [`ContentLookups`](/classes/module-content/webapi-modules-content-web/lookups/contentlookups/)
 - [`GuardedLookups`](/classes/platform/webapi-tests/lookups/guardedlookups/)
 - [`InventoryLookups`](/classes/platform/webapi-tests/lookups/inventorylookups/)
 - [`LookupSet`](/classes/platform/webapi/lookups/lookupset/)

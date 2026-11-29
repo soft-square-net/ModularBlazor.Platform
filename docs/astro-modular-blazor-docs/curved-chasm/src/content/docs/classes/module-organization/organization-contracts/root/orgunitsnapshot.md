@@ -25,6 +25,7 @@ A unit as the unit events carry it. [`OrgUnitSnapshot.Categories`](/classes/modu
 
 - [`CentralFlows`](/classes/module-organization/webapi-modules-organization-integrationtests/root/centralflows/)
 - [`Mapping`](/classes/module-organization/webapi-modules-organization-usecases/root/mapping/)
+- [`OrgUnitEventsHandler`](/classes/module-content/webapi-modules-content-usecases/units/orguniteventshandler/)
 - [`ReplicaSync`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/replicasync/)
 - [`UnitCreated`](/classes/module-organization/organization-contracts/root/unitcreated/)
 - [`UnitReplica`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/unitreplica/)
@@ -231,7 +232,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** `System.Guid`  
-**Used by:** [`ReplicaSync.ApplyUnit(ReplicaSet, FeedEntryDto, OrgUnitSnapshot, Changes, bool)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/replicasync/#m-applyunit-replicaset-feedentrydto-orgunitsnapshot-changes-bool), [`UnitReplica.Set(OrgUnitSnapshot)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/unitreplica/#m-set-orgunitsnapshot)
+**Used by:** [`OrgUnitEventsHandler.HandleAsync(IntegrationEnvelope, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/units/orguniteventshandler/#m-handleasync-integrationenvelope-cancellationtoken), [`ReplicaSync.ApplyUnit(ReplicaSet, FeedEntryDto, OrgUnitSnapshot, Changes, bool)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/replicasync/#m-applyunit-replicaset-feedentrydto-orgunitsnapshot-changes-bool), [`UnitReplica.Set(OrgUnitSnapshot)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/unitreplica/#m-set-orgunitsnapshot)
 
 **Source:** [OrgEvents.cs, line 45](https://github.com/soft-square-net/ModularBlazor.Module.Organization/blob/main/src/Organization.Contracts/OrgEvents.cs#L45) · [class source](#source-code)
 

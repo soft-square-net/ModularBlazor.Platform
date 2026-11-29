@@ -22,10 +22,15 @@ _No other code units._
 ## Used by
 
 - [`AggregateRoot<TId>`](/classes/platform/webapi-sharedkernel/root/aggregateroot-tid/)
+- [`ContentWorkItemChanged`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentworkitemchanged/)
+- [`ContentWorkItemRemoved`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentworkitemremoved/)
 - [`DomainEventDispatcher`](/classes/platform/webapi-data/root/domaineventdispatcher/)
+- [`FakeContentStore`](/classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore/)
+- [`FeedEvent`](/classes/module-content/webapi-modules-content-core/feedaggregate/feedevent/)
 - [`IDomainEventHandler<TEvent>`](/classes/platform/webapi-sharedkernel/root/idomaineventhandler-tevent/)
 - [`IDomainEventHandler`](/classes/platform/webapi-sharedkernel/root/idomaineventhandler/)
 - [`IHasDomainEvents`](/classes/platform/webapi-sharedkernel/root/ihasdomainevents/)
+- [`PostLiveChanged`](/classes/module-content/webapi-modules-content-core/postaggregate/postlivechanged/)
 - [`TenantDbContext`](/classes/platform/webapi-data/root/tenantdbcontext/)
 
 ## Source code

@@ -27,12 +27,17 @@ An entity that is the root of an aggregate. It can raise domain events ([`Aggreg
 
 ## Used by
 
+- [`Category`](/classes/module-content/webapi-modules-content-core/categoryaggregate/category/)
+- [`ContentItem`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/)
 - [`FeedEntry`](/classes/module-organization/webapi-modules-organization-core/feedaggregate/feedentry/)
 - [`Membership`](/classes/module-organization/webapi-modules-organization-core/membershipaggregate/membership/)
 - [`OrgUnit`](/classes/module-organization/webapi-modules-organization-core/orgunitaggregate/orgunit/)
 - [`Org`](/classes/module-organization/webapi-modules-organization-core/orgaggregate/org/)
 - [`Person`](/classes/module-organization/webapi-modules-organization-core/personaggregate/person/)
+- [`Pipeline`](/classes/module-content/webapi-modules-content-core/pipelineaggregate/pipeline/)
 - [`PositionDefinition`](/classes/module-organization/webapi-modules-organization-core/positionaggregate/positiondefinition/)
+- [`Post`](/classes/module-content/webapi-modules-content-core/postaggregate/post/)
+- [`Press`](/classes/module-content/webapi-modules-content-core/pressaggregate/press/)
 - [`TenantLink`](/classes/module-organization/webapi-modules-organization-core/tenantlinkaggregate/tenantlink/)
 - [`TenantSeed`](/classes/module-organization/webapi-modules-organization-core/tenantseedaggregate/tenantseed/)
 - [`UnitType`](/classes/module-organization/webapi-modules-organization-core/unittypeaggregate/unittype/)
@@ -103,7 +108,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** Records an event; it is handled when the aggregate is next saved with SaveChangesAsync.
 
 **Uses:** [`AggregateRoot<TId>._domainEvents`](/classes/platform/webapi-sharedkernel/root/aggregateroot-tid/#m-domainevents), [`IDomainEvent`](/classes/platform/webapi-sharedkernel/root/idomainevent/), `System.ArgumentNullException`, `System.Collections.Generic.List<T>`  
-**Used by:** _no references in the documented code_
+**Used by:** [`ContentItem.Archive(string, DateTimeOffset)`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-archive-string-datetimeoffset), [`ContentItem.Delete(string, DateTimeOffset)`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-delete-string-datetimeoffset), [`ContentItem.Emit(string, string, DateTimeOffset, string)`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-emit-string-string-datetimeoffset-string), [`ContentItem.RaiseWorkItem(ContentWorkItemChange, string, string)`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/#m-raiseworkitem-contentworkitemchange-string-string), [`Post.Change(string, string, DateTimeOffset, Action, string)`](/classes/module-content/webapi-modules-content-core/postaggregate/post/#m-change-string-string-datetimeoffset-action-string)
 
 **Source:** [Entities.cs, lines 22–26](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.SharedKernel/Entities.cs#L22-L26) · [class source](#source-code)
 

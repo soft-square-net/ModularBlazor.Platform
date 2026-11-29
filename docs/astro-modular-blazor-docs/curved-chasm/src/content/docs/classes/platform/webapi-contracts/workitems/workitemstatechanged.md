@@ -23,6 +23,7 @@ Data of `{module}.work-item-state-changed.v1`: the item after the change and the
 ## Used by
 
 - [`MyWorkTests`](/classes/platform/webapi-integrationtests/root/myworktests/)
+- [`ValidationAndEvents`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/)
 - [`WorkItemContractTests`](/classes/platform/webapi-tests/workitems/workitemcontracttests/)
 - [`WorkItemEvents`](/classes/platform/webapi-contracts/workitems/workitemevents/)
 - [`WorkItemStateChangedHandler`](/classes/platform/webapi-modules-core-mywork/root/workitemstatechangedhandler/)
@@ -72,7 +73,7 @@ public sealed record WorkItemStateChanged(WorkItemSnapshot Item, string Previous
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`WorkItemSnapshot`](/classes/platform/webapi-contracts/workitems/workitemsnapshot/)  
-**Used by:** [`WorkItemStateChangedHandler.HandleAsync(IntegrationEnvelope, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/workitemstatechangedhandler/#m-handleasync-integrationenvelope-cancellationtoken)
+**Used by:** [`ValidationAndEvents.AValidActionPublishesTheWorkItemStateChange()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-avalidactionpublishestheworkitemstatechange), [`ValidationAndEvents.TheWorkItemEventsCarryTheSnapshot()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-theworkitemeventscarrythesnapshot), [`WorkItemStateChangedHandler.HandleAsync(IntegrationEnvelope, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/workitemstatechangedhandler/#m-handleasync-integrationenvelope-cancellationtoken)
 
 **Source:** [WorkItems.cs, line 96](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/WorkItems/WorkItems.cs#L96) · [class source](#source-code)
 
@@ -85,7 +86,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`WorkItemContractTests.Publishing_uses_the_owner_module_type_and_the_reference_as_subject()`](/classes/platform/webapi-tests/workitems/workitemcontracttests/#m-publishing-uses-the-owner-module-type-and-the-reference-as-subject)
+**Used by:** [`ValidationAndEvents.AValidActionPublishesTheWorkItemStateChange()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-avalidactionpublishestheworkitemstatechange), [`ValidationAndEvents.TheWorkItemEventsCarryTheSnapshot()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-theworkitemeventscarrythesnapshot), [`WorkItemContractTests.Publishing_uses_the_owner_module_type_and_the_reference_as_subject()`](/classes/platform/webapi-tests/workitems/workitemcontracttests/#m-publishing-uses-the-owner-module-type-and-the-reference-as-subject)
 
 **Source:** [WorkItems.cs, line 96](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/WorkItems/WorkItems.cs#L96) · [class source](#source-code)
 

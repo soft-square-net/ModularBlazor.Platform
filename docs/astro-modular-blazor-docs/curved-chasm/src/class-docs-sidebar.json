@@ -4376,6 +4376,2414 @@
       ]
     },
     {
+      "label": "Module.Content",
+      "collapsed": true,
+      "items": [
+        {
+          "label": "Module.Content overview",
+          "slug": "classes/module-content"
+        },
+        {
+          "label": "Content.Contracts",
+          "collapsed": true,
+          "items": [
+            {
+              "label": "Project overview",
+              "slug": "classes/module-content/content-contracts"
+            },
+            {
+              "label": "Content.Contracts",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "ContentEventTypes",
+                  "slug": "classes/module-content/content-contracts/root/contenteventtypes"
+                },
+                {
+                  "label": "ContentFeedEvent",
+                  "slug": "classes/module-content/content-contracts/root/contentfeedevent"
+                },
+                {
+                  "label": "ContentLiveMessage",
+                  "slug": "classes/module-content/content-contracts/root/contentlivemessage"
+                },
+                {
+                  "label": "ContentLiveTopic",
+                  "slug": "classes/module-content/content-contracts/root/contentlivetopic"
+                },
+                {
+                  "label": "ContentProblem",
+                  "slug": "classes/module-content/content-contracts/root/contentproblem"
+                },
+                {
+                  "label": "ContentValidationFailed",
+                  "slug": "classes/module-content/content-contracts/root/contentvalidationfailed"
+                },
+                {
+                  "label": "ContentWorkItems",
+                  "slug": "classes/module-content/content-contracts/root/contentworkitems"
+                },
+                {
+                  "label": "ContentWorkItems.States",
+                  "slug": "classes/module-content/content-contracts/root/contentworkitems-states"
+                },
+                {
+                  "label": "PostAddressRef",
+                  "slug": "classes/module-content/content-contracts/root/postaddressref"
+                },
+                {
+                  "label": "PostCategoriesChanged",
+                  "slug": "classes/module-content/content-contracts/root/postcategorieschanged"
+                },
+                {
+                  "label": "PostCreated",
+                  "slug": "classes/module-content/content-contracts/root/postcreated"
+                },
+                {
+                  "label": "PostPublication",
+                  "slug": "classes/module-content/content-contracts/root/postpublication"
+                },
+                {
+                  "label": "PostPublicationChanges",
+                  "slug": "classes/module-content/content-contracts/root/postpublicationchanges"
+                },
+                {
+                  "label": "PostRemovalReason",
+                  "slug": "classes/module-content/content-contracts/root/postremovalreason"
+                },
+                {
+                  "label": "PostUnitChanged",
+                  "slug": "classes/module-content/content-contracts/root/postunitchanged"
+                },
+                {
+                  "label": "PostUnpublished",
+                  "slug": "classes/module-content/content-contracts/root/postunpublished"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Content.Playground",
+          "collapsed": true,
+          "items": [
+            {
+              "label": "Project overview",
+              "slug": "classes/module-content/content-playground"
+            },
+            {
+              "label": "(global)",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "Program",
+                  "slug": "classes/module-content/content-playground/global/program"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Module.Content",
+          "collapsed": true,
+          "items": [
+            {
+              "label": "Project overview",
+              "slug": "classes/module-content/module-content"
+            },
+            {
+              "label": "Module.Content",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "BlockKinds",
+                  "slug": "classes/module-content/module-content/root/blockkinds"
+                },
+                {
+                  "label": "BlockKinds.Child",
+                  "slug": "classes/module-content/module-content/root/blockkinds-child"
+                },
+                {
+                  "label": "BlockKinds.ChildWire",
+                  "slug": "classes/module-content/module-content/root/blockkinds-childwire"
+                },
+                {
+                  "label": "BlockKinds.Field",
+                  "slug": "classes/module-content/module-content/root/blockkinds-field"
+                },
+                {
+                  "label": "BlockKinds.FieldWire",
+                  "slug": "classes/module-content/module-content/root/blockkinds-fieldwire"
+                },
+                {
+                  "label": "BlockKinds.VersionWire",
+                  "slug": "classes/module-content/module-content/root/blockkinds-versionwire"
+                },
+                {
+                  "label": "BodyTranslation",
+                  "slug": "classes/module-content/module-content/root/bodytranslation"
+                },
+                {
+                  "label": "ContentNames",
+                  "slug": "classes/module-content/module-content/root/contentnames"
+                },
+                {
+                  "label": "ContentPageBase",
+                  "slug": "classes/module-content/module-content/root/contentpagebase"
+                },
+                {
+                  "label": "ContentPageBase.EditedValues",
+                  "slug": "classes/module-content/module-content/root/contentpagebase-editedvalues"
+                },
+                {
+                  "label": "ContentPageBase.UnitNames",
+                  "slug": "classes/module-content/module-content/root/contentpagebase-unitnames"
+                },
+                {
+                  "label": "ContentPageBase.ValuesParameters",
+                  "slug": "classes/module-content/module-content/root/contentpagebase-valuesparameters"
+                },
+                {
+                  "label": "_Imports",
+                  "slug": "classes/module-content/module-content/root/imports"
+                }
+              ]
+            },
+            {
+              "label": "Module.Content.Pages",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "ContentItemPage",
+                  "slug": "classes/module-content/module-content/pages/contentitempage"
+                },
+                {
+                  "label": "Contents",
+                  "slug": "classes/module-content/module-content/pages/contents"
+                },
+                {
+                  "label": "Contents.PostForm",
+                  "slug": "classes/module-content/module-content/pages/contents-postform"
+                },
+                {
+                  "label": "PostPage",
+                  "slug": "classes/module-content/module-content/pages/postpage"
+                },
+                {
+                  "label": "PostPage.BlockChoice",
+                  "slug": "classes/module-content/module-content/pages/postpage-blockchoice"
+                },
+                {
+                  "label": "PostPage.Overlay",
+                  "slug": "classes/module-content/module-content/pages/postpage-overlay"
+                },
+                {
+                  "label": "Taxonomy",
+                  "slug": "classes/module-content/module-content/pages/taxonomy"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "WebApi.Modules.Content.Core",
+          "collapsed": true,
+          "items": [
+            {
+              "label": "Project overview",
+              "slug": "classes/module-content/webapi-modules-content-core"
+            },
+            {
+              "label": "WebApi.Modules.Content.Core.CategoryAggregate",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "Category",
+                  "slug": "classes/module-content/webapi-modules-content-core/categoryaggregate/category"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Modules.Content.Core.Common",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "Names",
+                  "slug": "classes/module-content/webapi-modules-content-core/common/names"
+                },
+                {
+                  "label": "Slugs",
+                  "slug": "classes/module-content/webapi-modules-content-core/common/slugs"
+                },
+                {
+                  "label": "UnitPathRules",
+                  "slug": "classes/module-content/webapi-modules-content-core/common/unitpathrules"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Modules.Content.Core.ContentAggregate",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "ContentHistoryEntry",
+                  "slug": "classes/module-content/webapi-modules-content-core/contentaggregate/contenthistoryentry"
+                },
+                {
+                  "label": "ContentItem",
+                  "slug": "classes/module-content/webapi-modules-content-core/contentaggregate/contentitem"
+                },
+                {
+                  "label": "ContentRevision",
+                  "slug": "classes/module-content/webapi-modules-content-core/contentaggregate/contentrevision"
+                },
+                {
+                  "label": "ContentTitles",
+                  "slug": "classes/module-content/webapi-modules-content-core/contentaggregate/contenttitles"
+                },
+                {
+                  "label": "ContentWorkItemChange",
+                  "slug": "classes/module-content/webapi-modules-content-core/contentaggregate/contentworkitemchange"
+                },
+                {
+                  "label": "ContentWorkItemChanged",
+                  "slug": "classes/module-content/webapi-modules-content-core/contentaggregate/contentworkitemchanged"
+                },
+                {
+                  "label": "ContentWorkItemRemoved",
+                  "slug": "classes/module-content/webapi-modules-content-core/contentaggregate/contentworkitemremoved"
+                },
+                {
+                  "label": "PostComposition",
+                  "slug": "classes/module-content/webapi-modules-content-core/contentaggregate/postcomposition"
+                },
+                {
+                  "label": "PostSplit",
+                  "slug": "classes/module-content/webapi-modules-content-core/contentaggregate/postsplit"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Modules.Content.Core.ContentAggregate.Specifications",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "ContentDetailSpec",
+                  "slug": "classes/module-content/webapi-modules-content-core/contentaggregate-specifications/contentdetailspec"
+                },
+                {
+                  "label": "ContentsByIdsSpec",
+                  "slug": "classes/module-content/webapi-modules-content-core/contentaggregate-specifications/contentsbyidsspec"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Modules.Content.Core.FeedAggregate",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "FeedEntry",
+                  "slug": "classes/module-content/webapi-modules-content-core/feedaggregate/feedentry"
+                },
+                {
+                  "label": "FeedEvent",
+                  "slug": "classes/module-content/webapi-modules-content-core/feedaggregate/feedevent"
+                },
+                {
+                  "label": "FeedEventTypes",
+                  "slug": "classes/module-content/webapi-modules-content-core/feedaggregate/feedeventtypes"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Modules.Content.Core.PipelineAggregate",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "Pipeline",
+                  "slug": "classes/module-content/webapi-modules-content-core/pipelineaggregate/pipeline"
+                },
+                {
+                  "label": "PipelineAction",
+                  "slug": "classes/module-content/webapi-modules-content-core/pipelineaggregate/pipelineaction"
+                },
+                {
+                  "label": "PipelineDefinition",
+                  "slug": "classes/module-content/webapi-modules-content-core/pipelineaggregate/pipelinedefinition"
+                },
+                {
+                  "label": "PipelineStage",
+                  "slug": "classes/module-content/webapi-modules-content-core/pipelineaggregate/pipelinestage"
+                },
+                {
+                  "label": "PipelineStageKeys",
+                  "slug": "classes/module-content/webapi-modules-content-core/pipelineaggregate/pipelinestagekeys"
+                },
+                {
+                  "label": "StageKind",
+                  "slug": "classes/module-content/webapi-modules-content-core/pipelineaggregate/stagekind"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Modules.Content.Core.PostAggregate",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "ContentRef",
+                  "slug": "classes/module-content/webapi-modules-content-core/postaggregate/contentref"
+                },
+                {
+                  "label": "Post",
+                  "slug": "classes/module-content/webapi-modules-content-core/postaggregate/post"
+                },
+                {
+                  "label": "PostAddress",
+                  "slug": "classes/module-content/webapi-modules-content-core/postaggregate/postaddress"
+                },
+                {
+                  "label": "PostCategory",
+                  "slug": "classes/module-content/webapi-modules-content-core/postaggregate/postcategory"
+                },
+                {
+                  "label": "PostChange",
+                  "slug": "classes/module-content/webapi-modules-content-core/postaggregate/postchange"
+                },
+                {
+                  "label": "PostContent",
+                  "slug": "classes/module-content/webapi-modules-content-core/postaggregate/postcontent"
+                },
+                {
+                  "label": "PostCreateKey",
+                  "slug": "classes/module-content/webapi-modules-content-core/postaggregate/postcreatekey"
+                },
+                {
+                  "label": "PostDocument",
+                  "slug": "classes/module-content/webapi-modules-content-core/postaggregate/postdocument"
+                },
+                {
+                  "label": "PostDocumentRules",
+                  "slug": "classes/module-content/webapi-modules-content-core/postaggregate/postdocumentrules"
+                },
+                {
+                  "label": "PostEditor",
+                  "slug": "classes/module-content/webapi-modules-content-core/postaggregate/posteditor"
+                },
+                {
+                  "label": "PostEvent",
+                  "slug": "classes/module-content/webapi-modules-content-core/postaggregate/postevent"
+                },
+                {
+                  "label": "PostJson",
+                  "slug": "classes/module-content/webapi-modules-content-core/postaggregate/postjson"
+                },
+                {
+                  "label": "PostKinds",
+                  "slug": "classes/module-content/webapi-modules-content-core/postaggregate/postkinds"
+                },
+                {
+                  "label": "PostLiveChange",
+                  "slug": "classes/module-content/webapi-modules-content-core/postaggregate/postlivechange"
+                },
+                {
+                  "label": "PostLiveChanged",
+                  "slug": "classes/module-content/webapi-modules-content-core/postaggregate/postlivechanged"
+                },
+                {
+                  "label": "PostNode",
+                  "slug": "classes/module-content/webapi-modules-content-core/postaggregate/postnode"
+                },
+                {
+                  "label": "PostRemovalReasons",
+                  "slug": "classes/module-content/webapi-modules-content-core/postaggregate/postremovalreasons"
+                },
+                {
+                  "label": "PostSlug",
+                  "slug": "classes/module-content/webapi-modules-content-core/postaggregate/postslug"
+                },
+                {
+                  "label": "PostState",
+                  "slug": "classes/module-content/webapi-modules-content-core/postaggregate/poststate"
+                },
+                {
+                  "label": "PostTranslation",
+                  "slug": "classes/module-content/webapi-modules-content-core/postaggregate/posttranslation"
+                },
+                {
+                  "label": "PostTranslationRules",
+                  "slug": "classes/module-content/webapi-modules-content-core/postaggregate/posttranslationrules"
+                },
+                {
+                  "label": "PublishedPin",
+                  "slug": "classes/module-content/webapi-modules-content-core/postaggregate/publishedpin"
+                },
+                {
+                  "label": "PublishPlan",
+                  "slug": "classes/module-content/webapi-modules-content-core/postaggregate/publishplan"
+                },
+                {
+                  "label": "ReviewerCheck",
+                  "slug": "classes/module-content/webapi-modules-content-core/postaggregate/reviewercheck"
+                },
+                {
+                  "label": "TranslatedText",
+                  "slug": "classes/module-content/webapi-modules-content-core/postaggregate/translatedtext"
+                },
+                {
+                  "label": "UrlPrefixes",
+                  "slug": "classes/module-content/webapi-modules-content-core/postaggregate/urlprefixes"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Modules.Content.Core.PostAggregate.Specifications",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "DuePostIdsSpec",
+                  "slug": "classes/module-content/webapi-modules-content-core/postaggregate-specifications/duepostidsspec"
+                },
+                {
+                  "label": "DueScheduledSpec",
+                  "slug": "classes/module-content/webapi-modules-content-core/postaggregate-specifications/duescheduledspec"
+                },
+                {
+                  "label": "InReviewPostIdsSpec",
+                  "slug": "classes/module-content/webapi-modules-content-core/postaggregate-specifications/inreviewpostidsspec"
+                },
+                {
+                  "label": "PostByIdReadSpec",
+                  "slug": "classes/module-content/webapi-modules-content-core/postaggregate-specifications/postbyidreadspec"
+                },
+                {
+                  "label": "PostByIdSpec",
+                  "slug": "classes/module-content/webapi-modules-content-core/postaggregate-specifications/postbyidspec"
+                },
+                {
+                  "label": "PostDetailSpec",
+                  "slug": "classes/module-content/webapi-modules-content-core/postaggregate-specifications/postdetailspec"
+                },
+                {
+                  "label": "PublishedPostByLegacyIdSpec",
+                  "slug": "classes/module-content/webapi-modules-content-core/postaggregate-specifications/publishedpostbylegacyidspec"
+                },
+                {
+                  "label": "PublishedPostByPublicIdSpec",
+                  "slug": "classes/module-content/webapi-modules-content-core/postaggregate-specifications/publishedpostbypublicidspec"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Modules.Content.Core.PressAggregate",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "Press",
+                  "slug": "classes/module-content/webapi-modules-content-core/pressaggregate/press"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "WebApi.Modules.Content.Infrastructure",
+          "collapsed": true,
+          "items": [
+            {
+              "label": "Project overview",
+              "slug": "classes/module-content/webapi-modules-content-infrastructure"
+            },
+            {
+              "label": "WebApi.Modules.Content.Infrastructure",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "InfrastructureServiceExtensions",
+                  "slug": "classes/module-content/webapi-modules-content-infrastructure/root/infrastructureserviceextensions"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Modules.Content.Infrastructure.Clock",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "ContentClock",
+                  "slug": "classes/module-content/webapi-modules-content-infrastructure/clock/contentclock"
+                },
+                {
+                  "label": "ContentClockTenants",
+                  "slug": "classes/module-content/webapi-modules-content-infrastructure/clock/contentclocktenants"
+                },
+                {
+                  "label": "IContentClockLock",
+                  "slug": "classes/module-content/webapi-modules-content-infrastructure/clock/icontentclocklock"
+                },
+                {
+                  "label": "TenantDatabaseClockLock",
+                  "slug": "classes/module-content/webapi-modules-content-infrastructure/clock/tenantdatabaseclocklock"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Modules.Content.Infrastructure.Data",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "ContentBackfill",
+                  "slug": "classes/module-content/webapi-modules-content-infrastructure/data/contentbackfill"
+                },
+                {
+                  "label": "ContentDbContext",
+                  "slug": "classes/module-content/webapi-modules-content-infrastructure/data/contentdbcontext"
+                },
+                {
+                  "label": "ContentDesignTimeFactory",
+                  "slug": "classes/module-content/webapi-modules-content-infrastructure/data/contentdesigntimefactory"
+                },
+                {
+                  "label": "ContentStore",
+                  "slug": "classes/module-content/webapi-modules-content-infrastructure/data/contentstore"
+                },
+                {
+                  "label": "FeedCommits",
+                  "slug": "classes/module-content/webapi-modules-content-infrastructure/data/feedcommits"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Modules.Content.Infrastructure.Data.Config",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "CategoryConfiguration",
+                  "slug": "classes/module-content/webapi-modules-content-infrastructure/data-config/categoryconfiguration"
+                },
+                {
+                  "label": "ContentHistoryConfiguration",
+                  "slug": "classes/module-content/webapi-modules-content-infrastructure/data-config/contenthistoryconfiguration"
+                },
+                {
+                  "label": "ContentItemConfiguration",
+                  "slug": "classes/module-content/webapi-modules-content-infrastructure/data-config/contentitemconfiguration"
+                },
+                {
+                  "label": "ContentRevisionConfiguration",
+                  "slug": "classes/module-content/webapi-modules-content-infrastructure/data-config/contentrevisionconfiguration"
+                },
+                {
+                  "label": "DataSchemaConstants",
+                  "slug": "classes/module-content/webapi-modules-content-infrastructure/data-config/dataschemaconstants"
+                },
+                {
+                  "label": "FeedEntryConfiguration",
+                  "slug": "classes/module-content/webapi-modules-content-infrastructure/data-config/feedentryconfiguration"
+                },
+                {
+                  "label": "PipelineConfiguration",
+                  "slug": "classes/module-content/webapi-modules-content-infrastructure/data-config/pipelineconfiguration"
+                },
+                {
+                  "label": "PostAddressConfiguration",
+                  "slug": "classes/module-content/webapi-modules-content-infrastructure/data-config/postaddressconfiguration"
+                },
+                {
+                  "label": "PostCategoryConfiguration",
+                  "slug": "classes/module-content/webapi-modules-content-infrastructure/data-config/postcategoryconfiguration"
+                },
+                {
+                  "label": "PostConfiguration",
+                  "slug": "classes/module-content/webapi-modules-content-infrastructure/data-config/postconfiguration"
+                },
+                {
+                  "label": "PostContentConfiguration",
+                  "slug": "classes/module-content/webapi-modules-content-infrastructure/data-config/postcontentconfiguration"
+                },
+                {
+                  "label": "PostCreateKeyConfiguration",
+                  "slug": "classes/module-content/webapi-modules-content-infrastructure/data-config/postcreatekeyconfiguration"
+                },
+                {
+                  "label": "PostEventConfiguration",
+                  "slug": "classes/module-content/webapi-modules-content-infrastructure/data-config/posteventconfiguration"
+                },
+                {
+                  "label": "PostSlugConfiguration",
+                  "slug": "classes/module-content/webapi-modules-content-infrastructure/data-config/postslugconfiguration"
+                },
+                {
+                  "label": "PressConfiguration",
+                  "slug": "classes/module-content/webapi-modules-content-infrastructure/data-config/pressconfiguration"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Modules.Content.Infrastructure.Http",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "DynamicFieldsContentValidator",
+                  "slug": "classes/module-content/webapi-modules-content-infrastructure/http/dynamicfieldscontentvalidator"
+                },
+                {
+                  "label": "DynamicFieldsContentValidator.IssueWire",
+                  "slug": "classes/module-content/webapi-modules-content-infrastructure/http/dynamicfieldscontentvalidator-issuewire"
+                },
+                {
+                  "label": "DynamicFieldsContentValidator.NodeWire",
+                  "slug": "classes/module-content/webapi-modules-content-infrastructure/http/dynamicfieldscontentvalidator-nodewire"
+                },
+                {
+                  "label": "DynamicFieldsContentValidator.ReportWire",
+                  "slug": "classes/module-content/webapi-modules-content-infrastructure/http/dynamicfieldscontentvalidator-reportwire"
+                },
+                {
+                  "label": "DynamicFieldsPostKinds",
+                  "slug": "classes/module-content/webapi-modules-content-infrastructure/http/dynamicfieldspostkinds"
+                },
+                {
+                  "label": "DynamicFieldsPostKinds.FieldVersionWire",
+                  "slug": "classes/module-content/webapi-modules-content-infrastructure/http/dynamicfieldspostkinds-fieldversionwire"
+                },
+                {
+                  "label": "DynamicFieldsPostKinds.FieldWire",
+                  "slug": "classes/module-content/webapi-modules-content-infrastructure/http/dynamicfieldspostkinds-fieldwire"
+                },
+                {
+                  "label": "DynamicFieldsPostKinds.PropertyWire",
+                  "slug": "classes/module-content/webapi-modules-content-infrastructure/http/dynamicfieldspostkinds-propertywire"
+                },
+                {
+                  "label": "DynamicFieldsPostKinds.RootPostFieldWire",
+                  "slug": "classes/module-content/webapi-modules-content-infrastructure/http/dynamicfieldspostkinds-rootpostfieldwire"
+                },
+                {
+                  "label": "OrganizationUnitLookup",
+                  "slug": "classes/module-content/webapi-modules-content-infrastructure/http/organizationunitlookup"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "WebApi.Modules.Content.IntegrationTests",
+          "collapsed": true,
+          "items": [
+            {
+              "label": "Project overview",
+              "slug": "classes/module-content/webapi-modules-content-integrationtests"
+            },
+            {
+              "label": "WebApi.Modules.Content.IntegrationTests.Data",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "ContentClockTicks",
+                  "slug": "classes/module-content/webapi-modules-content-integrationtests/data/contentclockticks"
+                },
+                {
+                  "label": "ContentClockTicks.FakeLock",
+                  "slug": "classes/module-content/webapi-modules-content-integrationtests/data/contentclockticks-fakelock"
+                },
+                {
+                  "label": "ContentClockTicks.FakeLock.Release",
+                  "slug": "classes/module-content/webapi-modules-content-integrationtests/data/contentclockticks-fakelock-release"
+                },
+                {
+                  "label": "ContentClockTicks.ScopeTenant",
+                  "slug": "classes/module-content/webapi-modules-content-integrationtests/data/contentclockticks-scopetenant"
+                },
+                {
+                  "label": "ContentClockTicks.Warnings",
+                  "slug": "classes/module-content/webapi-modules-content-integrationtests/data/contentclockticks-warnings"
+                },
+                {
+                  "label": "ContentDatabase",
+                  "slug": "classes/module-content/webapi-modules-content-integrationtests/data/contentdatabase"
+                },
+                {
+                  "label": "ContentDatabase.OutboxRows",
+                  "slug": "classes/module-content/webapi-modules-content-integrationtests/data/contentdatabase-outboxrows"
+                },
+                {
+                  "label": "ContentDatabase.TestTenant",
+                  "slug": "classes/module-content/webapi-modules-content-integrationtests/data/contentdatabase-testtenant"
+                },
+                {
+                  "label": "CutoverStore",
+                  "slug": "classes/module-content/webapi-modules-content-integrationtests/data/cutoverstore"
+                },
+                {
+                  "label": "EfRepositoryPosts",
+                  "slug": "classes/module-content/webapi-modules-content-integrationtests/data/efrepositoryposts"
+                },
+                {
+                  "label": "IntegrationOutbox",
+                  "slug": "classes/module-content/webapi-modules-content-integrationtests/data/integrationoutbox"
+                },
+                {
+                  "label": "LiveNudges",
+                  "slug": "classes/module-content/webapi-modules-content-integrationtests/data/livenudges"
+                },
+                {
+                  "label": "LiveNudges.Notifier",
+                  "slug": "classes/module-content/webapi-modules-content-integrationtests/data/livenudges-notifier"
+                },
+                {
+                  "label": "LiveNudges.Notifier.Sent",
+                  "slug": "classes/module-content/webapi-modules-content-integrationtests/data/livenudges-notifier-sent"
+                },
+                {
+                  "label": "PostFilingStore",
+                  "slug": "classes/module-content/webapi-modules-content-integrationtests/data/postfilingstore"
+                },
+                {
+                  "label": "PublishedAddresses",
+                  "slug": "classes/module-content/webapi-modules-content-integrationtests/data/publishedaddresses"
+                },
+                {
+                  "label": "SharedContentsStore",
+                  "slug": "classes/module-content/webapi-modules-content-integrationtests/data/sharedcontentsstore"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Modules.Content.IntegrationTests.Http",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "DynamicFieldsContentValidatorTests",
+                  "slug": "classes/module-content/webapi-modules-content-integrationtests/http/dynamicfieldscontentvalidatortests"
+                },
+                {
+                  "label": "DynamicFieldsContentValidatorTests.Handler",
+                  "slug": "classes/module-content/webapi-modules-content-integrationtests/http/dynamicfieldscontentvalidatortests-handler"
+                },
+                {
+                  "label": "DynamicFieldsPostKindsTests",
+                  "slug": "classes/module-content/webapi-modules-content-integrationtests/http/dynamicfieldspostkindstests"
+                },
+                {
+                  "label": "DynamicFieldsPostKindsTests.Handler",
+                  "slug": "classes/module-content/webapi-modules-content-integrationtests/http/dynamicfieldspostkindstests-handler"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "WebApi.Modules.Content.MigrationTests",
+          "collapsed": true,
+          "items": [
+            {
+              "label": "Project overview",
+              "slug": "classes/module-content/webapi-modules-content-migrationtests"
+            },
+            {
+              "label": "WebApi.Modules.Content.MigrationTests",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "MigrationHarness",
+                  "slug": "classes/module-content/webapi-modules-content-migrationtests/root/migrationharness"
+                },
+                {
+                  "label": "MigrationHarness.TestTenant",
+                  "slug": "classes/module-content/webapi-modules-content-migrationtests/root/migrationharness-testtenant"
+                },
+                {
+                  "label": "MySqlMigrations",
+                  "slug": "classes/module-content/webapi-modules-content-migrationtests/root/mysqlmigrations"
+                },
+                {
+                  "label": "OracleMigrations",
+                  "slug": "classes/module-content/webapi-modules-content-migrationtests/root/oraclemigrations"
+                },
+                {
+                  "label": "PostgreSqlMigrations",
+                  "slug": "classes/module-content/webapi-modules-content-migrationtests/root/postgresqlmigrations"
+                },
+                {
+                  "label": "SqlServerMigrations",
+                  "slug": "classes/module-content/webapi-modules-content-migrationtests/root/sqlservermigrations"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "WebApi.Modules.Content.UnitTests",
+          "collapsed": true,
+          "items": [
+            {
+              "label": "Project overview",
+              "slug": "classes/module-content/webapi-modules-content-unittests"
+            },
+            {
+              "label": "WebApi.Modules.Content.UnitTests",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "TestClock",
+                  "slug": "classes/module-content/webapi-modules-content-unittests/root/testclock"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Modules.Content.UnitTests.Client",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "ContentBlockKindsTests",
+                  "slug": "classes/module-content/webapi-modules-content-unittests/client/contentblockkindstests"
+                },
+                {
+                  "label": "ContentBodyTranslationTests",
+                  "slug": "classes/module-content/webapi-modules-content-unittests/client/contentbodytranslationtests"
+                },
+                {
+                  "label": "ContentBodyTranslationTests.Value",
+                  "slug": "classes/module-content/webapi-modules-content-unittests/client/contentbodytranslationtests-value"
+                },
+                {
+                  "label": "ContentPagesTests",
+                  "slug": "classes/module-content/webapi-modules-content-unittests/client/contentpagestests"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Modules.Content.UnitTests.Core.ContentAggregate",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "ContentBuilder",
+                  "slug": "classes/module-content/webapi-modules-content-unittests/core-contentaggregate/contentbuilder"
+                },
+                {
+                  "label": "ContentWorkflow",
+                  "slug": "classes/module-content/webapi-modules-content-unittests/core-contentaggregate/contentworkflow"
+                },
+                {
+                  "label": "PipelineValidation",
+                  "slug": "classes/module-content/webapi-modules-content-unittests/core-contentaggregate/pipelinevalidation"
+                },
+                {
+                  "label": "PostSplitMigration",
+                  "slug": "classes/module-content/webapi-modules-content-unittests/core-contentaggregate/postsplitmigration"
+                },
+                {
+                  "label": "PostWithContents",
+                  "slug": "classes/module-content/webapi-modules-content-unittests/core-contentaggregate/postwithcontents"
+                },
+                {
+                  "label": "WorkItemStages",
+                  "slug": "classes/module-content/webapi-modules-content-unittests/core-contentaggregate/workitemstages"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Modules.Content.UnitTests.Core.PostAggregate",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "PlainBodyTranslations",
+                  "slug": "classes/module-content/webapi-modules-content-unittests/core-postaggregate/plainbodytranslations"
+                },
+                {
+                  "label": "PostBuilder",
+                  "slug": "classes/module-content/webapi-modules-content-unittests/core-postaggregate/postbuilder"
+                },
+                {
+                  "label": "PostCategoriesAndUnits",
+                  "slug": "classes/module-content/webapi-modules-content-unittests/core-postaggregate/postcategoriesandunits"
+                },
+                {
+                  "label": "PostKindsAsKeys",
+                  "slug": "classes/module-content/webapi-modules-content-unittests/core-postaggregate/postkindsaskeys"
+                },
+                {
+                  "label": "PostLiveVersion",
+                  "slug": "classes/module-content/webapi-modules-content-unittests/core-postaggregate/postliveversion"
+                },
+                {
+                  "label": "PostTranslations",
+                  "slug": "classes/module-content/webapi-modules-content-unittests/core-postaggregate/posttranslations"
+                },
+                {
+                  "label": "PostWorkflow",
+                  "slug": "classes/module-content/webapi-modules-content-unittests/core-postaggregate/postworkflow"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Modules.Content.UnitTests.Core.PressAggregate",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "PressCreate",
+                  "slug": "classes/module-content/webapi-modules-content-unittests/core-pressaggregate/presscreate"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Modules.Content.UnitTests.Live",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "FakeLiveNotifier",
+                  "slug": "classes/module-content/webapi-modules-content-unittests/live/fakelivenotifier"
+                },
+                {
+                  "label": "FakeLiveNotifier.Sent",
+                  "slug": "classes/module-content/webapi-modules-content-unittests/live/fakelivenotifier-sent"
+                },
+                {
+                  "label": "LivePostPublisherTests",
+                  "slug": "classes/module-content/webapi-modules-content-unittests/live/livepostpublishertests"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Modules.Content.UnitTests.UseCases",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "FakeContentStore",
+                  "slug": "classes/module-content/webapi-modules-content-unittests/usecases/fakecontentstore"
+                },
+                {
+                  "label": "FakeContentValidator",
+                  "slug": "classes/module-content/webapi-modules-content-unittests/usecases/fakecontentvalidator"
+                },
+                {
+                  "label": "FakePostKindCatalog",
+                  "slug": "classes/module-content/webapi-modules-content-unittests/usecases/fakepostkindcatalog"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Modules.Content.UnitTests.UseCases.Posts",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "ContentActions",
+                  "slug": "classes/module-content/webapi-modules-content-unittests/usecases-posts/contentactions"
+                },
+                {
+                  "label": "CreatePostHandlerHandle",
+                  "slug": "classes/module-content/webapi-modules-content-unittests/usecases-posts/createposthandlerhandle"
+                },
+                {
+                  "label": "CutoverHandlers",
+                  "slug": "classes/module-content/webapi-modules-content-unittests/usecases-posts/cutoverhandlers"
+                },
+                {
+                  "label": "PostActionsAndShifts",
+                  "slug": "classes/module-content/webapi-modules-content-unittests/usecases-posts/postactionsandshifts"
+                },
+                {
+                  "label": "PostChangesChangeAsync",
+                  "slug": "classes/module-content/webapi-modules-content-unittests/usecases-posts/postchangeschangeasync"
+                },
+                {
+                  "label": "PostFilingHandlers",
+                  "slug": "classes/module-content/webapi-modules-content-unittests/usecases-posts/postfilinghandlers"
+                },
+                {
+                  "label": "PostFilingHandlers.FakeUnitLookup",
+                  "slug": "classes/module-content/webapi-modules-content-unittests/usecases-posts/postfilinghandlers-fakeunitlookup"
+                },
+                {
+                  "label": "PostFixture",
+                  "slug": "classes/module-content/webapi-modules-content-unittests/usecases-posts/postfixture"
+                },
+                {
+                  "label": "PostKindHandlers",
+                  "slug": "classes/module-content/webapi-modules-content-unittests/usecases-posts/postkindhandlers"
+                },
+                {
+                  "label": "PostRootHandlers",
+                  "slug": "classes/module-content/webapi-modules-content-unittests/usecases-posts/postroothandlers"
+                },
+                {
+                  "label": "SharedContentHandlers",
+                  "slug": "classes/module-content/webapi-modules-content-unittests/usecases-posts/sharedcontenthandlers"
+                },
+                {
+                  "label": "ValidationAndEvents",
+                  "slug": "classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents"
+                },
+                {
+                  "label": "WorkflowOwnsAssignment",
+                  "slug": "classes/module-content/webapi-modules-content-unittests/usecases-posts/workflowownsassignment"
+                },
+                {
+                  "label": "WorkflowOwnsAssignment.Step",
+                  "slug": "classes/module-content/webapi-modules-content-unittests/usecases-posts/workflowownsassignment-step"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Modules.Content.UnitTests.UseCases.Presses",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "AddPressHandlerHandle",
+                  "slug": "classes/module-content/webapi-modules-content-unittests/usecases-presses/addpresshandlerhandle"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Modules.Content.UnitTests.Web",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "ContentLookupsRegister",
+                  "slug": "classes/module-content/webapi-modules-content-unittests/web/contentlookupsregister"
+                },
+                {
+                  "label": "ContentLookupsRegister.Builder<T>",
+                  "slug": "classes/module-content/webapi-modules-content-unittests/web/contentlookupsregister-builder-t"
+                },
+                {
+                  "label": "ContentLookupsRegister.Definition",
+                  "slug": "classes/module-content/webapi-modules-content-unittests/web/contentlookupsregister-definition"
+                },
+                {
+                  "label": "ContentLookupsRegister.Recorder",
+                  "slug": "classes/module-content/webapi-modules-content-unittests/web/contentlookupsregister-recorder"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "WebApi.Modules.Content.UseCases",
+          "collapsed": true,
+          "items": [
+            {
+              "label": "Project overview",
+              "slug": "classes/module-content/webapi-modules-content-usecases"
+            },
+            {
+              "label": "WebApi.Modules.Content.UseCases",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "ContentAccessDeniedException",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/root/contentaccessdeniedexception"
+                },
+                {
+                  "label": "ContentOptions",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/root/contentoptions"
+                },
+                {
+                  "label": "ContentPermissions",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/root/contentpermissions"
+                },
+                {
+                  "label": "NewsroomOptions",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/root/newsroomoptions"
+                },
+                {
+                  "label": "ResultExtensions",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/root/resultextensions"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Modules.Content.UseCases.Behaviors",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "LoggingBehavior<TMessage, TResponse>",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/behaviors/loggingbehavior-tmessage-tresponse"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Modules.Content.UseCases.Categories",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "CategoryDto",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/categories/categorydto"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Modules.Content.UseCases.Categories.Add",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "AddCategoryCommand",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/categories-add/addcategorycommand"
+                },
+                {
+                  "label": "AddCategoryHandler",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/categories-add/addcategoryhandler"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Modules.Content.UseCases.Categories.List",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "ListCategoriesHandler",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/categories-list/listcategorieshandler"
+                },
+                {
+                  "label": "ListCategoriesQuery",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/categories-list/listcategoriesquery"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Modules.Content.UseCases.Clock",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "DuePublishing",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/clock/duepublishing"
+                },
+                {
+                  "label": "ReviewHandover",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/clock/reviewhandover"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Modules.Content.UseCases.Contents",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "ActOnContentCommand",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/contents/actoncontentcommand"
+                },
+                {
+                  "label": "ActOnContentHandler",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/contents/actoncontenthandler"
+                },
+                {
+                  "label": "ArchiveContentCommand",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/contents/archivecontentcommand"
+                },
+                {
+                  "label": "ArchiveContentHandler",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/contents/archivecontenthandler"
+                },
+                {
+                  "label": "AssignContentCommand",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/contents/assigncontentcommand"
+                },
+                {
+                  "label": "AssignContentHandler",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/contents/assigncontenthandler"
+                },
+                {
+                  "label": "ContentAccess",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/contents/contentaccess"
+                },
+                {
+                  "label": "ContentAssignmentRights",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/contents/contentassignmentrights"
+                },
+                {
+                  "label": "ContentChanges",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/contents/contentchanges"
+                },
+                {
+                  "label": "ContentDetail",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/contents/contentdetail"
+                },
+                {
+                  "label": "ContentDetails",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/contents/contentdetails"
+                },
+                {
+                  "label": "ContentHistoryDto",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/contents/contenthistorydto"
+                },
+                {
+                  "label": "ContentJson",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/contents/contentjson"
+                },
+                {
+                  "label": "ContentListSpec",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/contents/contentlistspec"
+                },
+                {
+                  "label": "ContentPipelines",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/contents/contentpipelines"
+                },
+                {
+                  "label": "ContentRevisionDetail",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/contents/contentrevisiondetail"
+                },
+                {
+                  "label": "ContentRevisionInfo",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/contents/contentrevisioninfo"
+                },
+                {
+                  "label": "ContentSummary",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/contents/contentsummary"
+                },
+                {
+                  "label": "CreateContentCommand",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/contents/createcontentcommand"
+                },
+                {
+                  "label": "CreateContentHandler",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/contents/createcontenthandler"
+                },
+                {
+                  "label": "DeleteContentCommand",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/contents/deletecontentcommand"
+                },
+                {
+                  "label": "DeleteContentHandler",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/contents/deletecontenthandler"
+                },
+                {
+                  "label": "EditContentCommand",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/contents/editcontentcommand"
+                },
+                {
+                  "label": "EditContentHandler",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/contents/editcontenthandler"
+                },
+                {
+                  "label": "FeedEventDto",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/contents/feedeventdto"
+                },
+                {
+                  "label": "FeedPage",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/contents/feedpage"
+                },
+                {
+                  "label": "FeedReader",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/contents/feedreader"
+                },
+                {
+                  "label": "FeedWriter",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/contents/feedwriter"
+                },
+                {
+                  "label": "GetContentHandler",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/contents/getcontenthandler"
+                },
+                {
+                  "label": "GetContentQuery",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/contents/getcontentquery"
+                },
+                {
+                  "label": "GetContentRevisionHandler",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/contents/getcontentrevisionhandler"
+                },
+                {
+                  "label": "GetContentRevisionQuery",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/contents/getcontentrevisionquery"
+                },
+                {
+                  "label": "GetEventsHandler",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/contents/geteventshandler"
+                },
+                {
+                  "label": "GetEventsQuery",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/contents/geteventsquery"
+                },
+                {
+                  "label": "GetPipelineHandler",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/contents/getpipelinehandler"
+                },
+                {
+                  "label": "GetPipelineQuery",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/contents/getpipelinequery"
+                },
+                {
+                  "label": "GetPostEventsHandler",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/contents/getposteventshandler"
+                },
+                {
+                  "label": "GetPostEventsQuery",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/contents/getposteventsquery"
+                },
+                {
+                  "label": "IContentStore",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/contents/icontentstore"
+                },
+                {
+                  "label": "ListContentsHandler",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/contents/listcontentshandler"
+                },
+                {
+                  "label": "ListContentsQuery",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/contents/listcontentsquery"
+                },
+                {
+                  "label": "PipelineInfo",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/contents/pipelineinfo"
+                },
+                {
+                  "label": "PostContentDto",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/contents/postcontentdto"
+                },
+                {
+                  "label": "PostContents",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/contents/postcontents"
+                },
+                {
+                  "label": "PostDocumentSplit",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/contents/postdocumentsplit"
+                },
+                {
+                  "label": "PostEditors",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/contents/posteditors"
+                },
+                {
+                  "label": "PublishPipelineCommand",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/contents/publishpipelinecommand"
+                },
+                {
+                  "label": "PublishPipelineHandler",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/contents/publishpipelinehandler"
+                },
+                {
+                  "label": "RecomposePostsOnContentChange",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/contents/recomposepostsoncontentchange"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Modules.Content.UseCases.Events",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "ContentEventPublisher",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/events/contenteventpublisher"
+                },
+                {
+                  "label": "FeedEventsToOutbox",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/events/feedeventstooutbox"
+                },
+                {
+                  "label": "LiveVersionToOutbox",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/events/liveversiontooutbox"
+                },
+                {
+                  "label": "WorkItemRemovalsToOutbox",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/events/workitemremovalstooutbox"
+                },
+                {
+                  "label": "WorkItemsToOutbox",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/events/workitemstooutbox"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Modules.Content.UseCases.Live",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "IFeedCommitObserver",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/live/ifeedcommitobserver"
+                },
+                {
+                  "label": "LivePostPublisher",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/live/livepostpublisher"
+                },
+                {
+                  "label": "PostLive",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/live/postlive"
+                },
+                {
+                  "label": "PostLiveScopeResolver",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/live/postlivescoperesolver"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Modules.Content.UseCases.Newsroom",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "NewsRoomProjectEvent",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/newsroom/newsroomprojectevent"
+                },
+                {
+                  "label": "NewsRoomProjectEventsHandler",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/newsroom/newsroomprojecteventshandler"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Modules.Content.UseCases.Posts",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "AssignmentRights",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts/assignmentrights"
+                },
+                {
+                  "label": "AttachPostContentCommand",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts/attachpostcontentcommand"
+                },
+                {
+                  "label": "AttachPostContentHandler",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts/attachpostcontenthandler"
+                },
+                {
+                  "label": "DeskPublishing",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts/deskpublishing"
+                },
+                {
+                  "label": "DetachPostContentCommand",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts/detachpostcontentcommand"
+                },
+                {
+                  "label": "DetachPostContentHandler",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts/detachpostcontenthandler"
+                },
+                {
+                  "label": "PermissionPlaces",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts/permissionplaces"
+                },
+                {
+                  "label": "PostAccess",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts/postaccess"
+                },
+                {
+                  "label": "PostActions",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts/postactions"
+                },
+                {
+                  "label": "PostChanges",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts/postchanges"
+                },
+                {
+                  "label": "PostContentEditing",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts/postcontentediting"
+                },
+                {
+                  "label": "PostDetail",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts/postdetail"
+                },
+                {
+                  "label": "PostDetails",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts/postdetails"
+                },
+                {
+                  "label": "PostEventDto",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts/posteventdto"
+                },
+                {
+                  "label": "PostSummary",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts/postsummary"
+                },
+                {
+                  "label": "ReorderPostContentsCommand",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts/reorderpostcontentscommand"
+                },
+                {
+                  "label": "ReorderPostContentsHandler",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts/reorderpostcontentshandler"
+                },
+                {
+                  "label": "ReviewShifts",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts/reviewshifts"
+                },
+                {
+                  "label": "SetPostSlugsCommand",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts/setpostslugscommand"
+                },
+                {
+                  "label": "SetPostSlugsHandler",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts/setpostslugshandler"
+                },
+                {
+                  "label": "UnitFilter",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts/unitfilter"
+                },
+                {
+                  "label": "UnitFilter.ParameterReplacer",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts/unitfilter-parameterreplacer"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Modules.Content.UseCases.Posts.Accept",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "AcceptPostCommand",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts-accept/acceptpostcommand"
+                },
+                {
+                  "label": "AcceptPostHandler",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts-accept/acceptposthandler"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Modules.Content.UseCases.Posts.Approve",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "ApprovePostCommand",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts-approve/approvepostcommand"
+                },
+                {
+                  "label": "ApprovePostHandler",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts-approve/approveposthandler"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Modules.Content.UseCases.Posts.Assign",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "AssignPostCommand",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts-assign/assignpostcommand"
+                },
+                {
+                  "label": "AssignPostHandler",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts-assign/assignposthandler"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Modules.Content.UseCases.Posts.Create",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "CreatePostCommand",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts-create/createpostcommand"
+                },
+                {
+                  "label": "CreatePostHandler",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts-create/createposthandler"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Modules.Content.UseCases.Posts.Edit",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "EditPostCommand",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts-edit/editpostcommand"
+                },
+                {
+                  "label": "EditPostHandler",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts-edit/editposthandler"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Modules.Content.UseCases.Posts.Filing",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "ChangePostCategoriesCommand",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts-filing/changepostcategoriescommand"
+                },
+                {
+                  "label": "ChangePostCategoriesHandler",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts-filing/changepostcategorieshandler"
+                },
+                {
+                  "label": "SetContentUnitCommand",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts-filing/setcontentunitcommand"
+                },
+                {
+                  "label": "SetContentUnitHandler",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts-filing/setcontentunithandler"
+                },
+                {
+                  "label": "SetPostUnitCommand",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts-filing/setpostunitcommand"
+                },
+                {
+                  "label": "SetPostUnitHandler",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts-filing/setpostunithandler"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Modules.Content.UseCases.Posts.GetById",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "GetPostByIdHandler",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts-getbyid/getpostbyidhandler"
+                },
+                {
+                  "label": "GetPostByIdQuery",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts-getbyid/getpostbyidquery"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Modules.Content.UseCases.Posts.GetPublished",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "GetPublishedPostHandler",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts-getpublished/getpublishedposthandler"
+                },
+                {
+                  "label": "GetPublishedPostQuery",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts-getpublished/getpublishedpostquery"
+                },
+                {
+                  "label": "PublishedPost",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts-getpublished/publishedpost"
+                },
+                {
+                  "label": "PublishedSnapshot",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts-getpublished/publishedsnapshot"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Modules.Content.UseCases.Posts.Kinds",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "IPostKindCatalog",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts-kinds/ipostkindcatalog"
+                },
+                {
+                  "label": "ListPostKindsHandler",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts-kinds/listpostkindshandler"
+                },
+                {
+                  "label": "ListPostKindsQuery",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts-kinds/listpostkindsquery"
+                },
+                {
+                  "label": "PostKindCatalogUnavailableException",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts-kinds/postkindcatalogunavailableexception"
+                },
+                {
+                  "label": "PostKindInfo",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts-kinds/postkindinfo"
+                },
+                {
+                  "label": "PostKindRules",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts-kinds/postkindrules"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Modules.Content.UseCases.Posts.List",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "ListPostsHandler",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts-list/listpostshandler"
+                },
+                {
+                  "label": "ListPostsQuery",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts-list/listpostsquery"
+                },
+                {
+                  "label": "PostListSpec",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts-list/postlistspec"
+                },
+                {
+                  "label": "PostView",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts-list/postview"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Modules.Content.UseCases.Posts.ListPublished",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "ListPublishedHandler",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts-listpublished/listpublishedhandler"
+                },
+                {
+                  "label": "ListPublishedQuery",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts-listpublished/listpublishedquery"
+                },
+                {
+                  "label": "PublishedAddress",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts-listpublished/publishedaddress"
+                },
+                {
+                  "label": "PublishedCountSpec",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts-listpublished/publishedcountspec"
+                },
+                {
+                  "label": "PublishedListItem",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts-listpublished/publishedlistitem"
+                },
+                {
+                  "label": "PublishedPage",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts-listpublished/publishedpage"
+                },
+                {
+                  "label": "PublishedPageSpec",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts-listpublished/publishedpagespec"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Modules.Content.UseCases.Posts.Publish",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "PublishPostCommand",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts-publish/publishpostcommand"
+                },
+                {
+                  "label": "PublishPostHandler",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts-publish/publishposthandler"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Modules.Content.UseCases.Posts.PublishDue",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "PublishDuePostsCommand",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts-publishdue/publishduepostscommand"
+                },
+                {
+                  "label": "PublishDuePostsHandler",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts-publishdue/publishduepostshandler"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Modules.Content.UseCases.Posts.Resolve",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "AddressStatus",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts-resolve/addressstatus"
+                },
+                {
+                  "label": "ResolveAddressHandler",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts-resolve/resolveaddresshandler"
+                },
+                {
+                  "label": "ResolveAddressQuery",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts-resolve/resolveaddressquery"
+                },
+                {
+                  "label": "ResolvedAddress",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts-resolve/resolvedaddress"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Modules.Content.UseCases.Posts.Return",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "ReturnPostCommand",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts-return/returnpostcommand"
+                },
+                {
+                  "label": "ReturnPostHandler",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts-return/returnposthandler"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Modules.Content.UseCases.Posts.Root",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "ChangePostRootCommand",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts-root/changepostrootcommand"
+                },
+                {
+                  "label": "ChangePostRootHandler",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts-root/changepostroothandler"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Modules.Content.UseCases.Posts.Schedule",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "SchedulePostCommand",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts-schedule/schedulepostcommand"
+                },
+                {
+                  "label": "SchedulePostHandler",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts-schedule/scheduleposthandler"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Modules.Content.UseCases.Posts.Submit",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "SubmitPostCommand",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts-submit/submitpostcommand"
+                },
+                {
+                  "label": "SubmitPostHandler",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts-submit/submitposthandler"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Modules.Content.UseCases.Posts.Transfer",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "TransferPostCommand",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts-transfer/transferpostcommand"
+                },
+                {
+                  "label": "TransferPostHandler",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts-transfer/transferposthandler"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Modules.Content.UseCases.Posts.Translate",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "PostTranslators",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts-translate/posttranslators"
+                },
+                {
+                  "label": "RemovePostTranslationCommand",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts-translate/removeposttranslationcommand"
+                },
+                {
+                  "label": "RemovePostTranslationHandler",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts-translate/removeposttranslationhandler"
+                },
+                {
+                  "label": "TranslatePostCommand",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts-translate/translatepostcommand"
+                },
+                {
+                  "label": "TranslatePostHandler",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts-translate/translateposthandler"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Modules.Content.UseCases.Posts.Unpublish",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "UnpublishPostCommand",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts-unpublish/unpublishpostcommand"
+                },
+                {
+                  "label": "UnpublishPostHandler",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts-unpublish/unpublishposthandler"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Modules.Content.UseCases.Posts.Unschedule",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "UnschedulePostCommand",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts-unschedule/unschedulepostcommand"
+                },
+                {
+                  "label": "UnschedulePostHandler",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/posts-unschedule/unscheduleposthandler"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Modules.Content.UseCases.Presses",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "PressDto",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/presses/pressdto"
+                },
+                {
+                  "label": "TaxonomyMessages",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/presses/taxonomymessages"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Modules.Content.UseCases.Presses.Add",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "AddPressCommand",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/presses-add/addpresscommand"
+                },
+                {
+                  "label": "AddPressHandler",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/presses-add/addpresshandler"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Modules.Content.UseCases.Presses.List",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "ListPressesHandler",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/presses-list/listpresseshandler"
+                },
+                {
+                  "label": "ListPressesQuery",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/presses-list/listpressesquery"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Modules.Content.UseCases.Units",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "IUnitLookup",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/units/iunitlookup"
+                },
+                {
+                  "label": "OrgUnitEventsHandler",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/units/orguniteventshandler"
+                },
+                {
+                  "label": "SectionMoved",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/units/sectionmoved"
+                },
+                {
+                  "label": "SectionMovedHandler",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/units/sectionmovedhandler"
+                },
+                {
+                  "label": "UnitCategoryRules",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/units/unitcategoryrules"
+                },
+                {
+                  "label": "UnitInfo",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/units/unitinfo"
+                },
+                {
+                  "label": "UnitLookupUnavailableException",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/units/unitlookupunavailableexception"
+                },
+                {
+                  "label": "UnitRules",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/units/unitrules"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Modules.Content.UseCases.Validation",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "ContentValidation",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/validation/contentvalidation"
+                },
+                {
+                  "label": "ContentValidatorUnavailableException",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/validation/contentvalidatorunavailableexception"
+                },
+                {
+                  "label": "IContentValidator",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/validation/icontentvalidator"
+                },
+                {
+                  "label": "ProblemErrors",
+                  "slug": "classes/module-content/webapi-modules-content-usecases/validation/problemerrors"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "WebApi.Modules.Content.Web",
+          "collapsed": true,
+          "items": [
+            {
+              "label": "Project overview",
+              "slug": "classes/module-content/webapi-modules-content-web"
+            },
+            {
+              "label": "WebApi.Modules.Content.Web",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "ContentModule",
+                  "slug": "classes/module-content/webapi-modules-content-web/root/contentmodule"
+                },
+                {
+                  "label": "ContentRoutes",
+                  "slug": "classes/module-content/webapi-modules-content-web/root/contentroutes"
+                },
+                {
+                  "label": "IEndpoint",
+                  "slug": "classes/module-content/webapi-modules-content-web/root/iendpoint"
+                },
+                {
+                  "label": "IPostEndpoint",
+                  "slug": "classes/module-content/webapi-modules-content-web/root/ipostendpoint"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Modules.Content.Web.Categories",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "Add",
+                  "slug": "classes/module-content/webapi-modules-content-web/categories/add"
+                },
+                {
+                  "label": "List",
+                  "slug": "classes/module-content/webapi-modules-content-web/categories/list"
+                },
+                {
+                  "label": "NewCategory",
+                  "slug": "classes/module-content/webapi-modules-content-web/categories/newcategory"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Modules.Content.Web.Configurations",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "MediatorConfig",
+                  "slug": "classes/module-content/webapi-modules-content-web/configurations/mediatorconfig"
+                },
+                {
+                  "label": "ServiceConfigs",
+                  "slug": "classes/module-content/webapi-modules-content-web/configurations/serviceconfigs"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Modules.Content.Web.Contents",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "Act",
+                  "slug": "classes/module-content/webapi-modules-content-web/contents/act"
+                },
+                {
+                  "label": "Archive",
+                  "slug": "classes/module-content/webapi-modules-content-web/contents/archive"
+                },
+                {
+                  "label": "Assign",
+                  "slug": "classes/module-content/webapi-modules-content-web/contents/assign"
+                },
+                {
+                  "label": "ContentAction",
+                  "slug": "classes/module-content/webapi-modules-content-web/contents/contentaction"
+                },
+                {
+                  "label": "ContentAssignment",
+                  "slug": "classes/module-content/webapi-modules-content-web/contents/contentassignment"
+                },
+                {
+                  "label": "ContentEdit",
+                  "slug": "classes/module-content/webapi-modules-content-web/contents/contentedit"
+                },
+                {
+                  "label": "ContentVersion",
+                  "slug": "classes/module-content/webapi-modules-content-web/contents/contentversion"
+                },
+                {
+                  "label": "Create",
+                  "slug": "classes/module-content/webapi-modules-content-web/contents/create"
+                },
+                {
+                  "label": "Delete",
+                  "slug": "classes/module-content/webapi-modules-content-web/contents/delete"
+                },
+                {
+                  "label": "Edit",
+                  "slug": "classes/module-content/webapi-modules-content-web/contents/edit"
+                },
+                {
+                  "label": "Events",
+                  "slug": "classes/module-content/webapi-modules-content-web/contents/events"
+                },
+                {
+                  "label": "Get",
+                  "slug": "classes/module-content/webapi-modules-content-web/contents/get"
+                },
+                {
+                  "label": "GetPipeline",
+                  "slug": "classes/module-content/webapi-modules-content-web/contents/getpipeline"
+                },
+                {
+                  "label": "GetRevision",
+                  "slug": "classes/module-content/webapi-modules-content-web/contents/getrevision"
+                },
+                {
+                  "label": "List",
+                  "slug": "classes/module-content/webapi-modules-content-web/contents/list"
+                },
+                {
+                  "label": "NewContent",
+                  "slug": "classes/module-content/webapi-modules-content-web/contents/newcontent"
+                },
+                {
+                  "label": "PublishPipeline",
+                  "slug": "classes/module-content/webapi-modules-content-web/contents/publishpipeline"
+                },
+                {
+                  "label": "SetUnit",
+                  "slug": "classes/module-content/webapi-modules-content-web/contents/setunit"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Modules.Content.Web.Extensions",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "ContentProblemsFilter",
+                  "slug": "classes/module-content/webapi-modules-content-web/extensions/contentproblemsfilter"
+                },
+                {
+                  "label": "ResultExtensions",
+                  "slug": "classes/module-content/webapi-modules-content-web/extensions/resultextensions"
+                },
+                {
+                  "label": "ValidationProblems",
+                  "slug": "classes/module-content/webapi-modules-content-web/extensions/validationproblems"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Modules.Content.Web.Lookups",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "ContentLookups",
+                  "slug": "classes/module-content/webapi-modules-content-web/lookups/contentlookups"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Modules.Content.Web.Posts",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "Accept",
+                  "slug": "classes/module-content/webapi-modules-content-web/posts/accept"
+                },
+                {
+                  "label": "AcceptRequest",
+                  "slug": "classes/module-content/webapi-modules-content-web/posts/acceptrequest"
+                },
+                {
+                  "label": "Approve",
+                  "slug": "classes/module-content/webapi-modules-content-web/posts/approve"
+                },
+                {
+                  "label": "Assign",
+                  "slug": "classes/module-content/webapi-modules-content-web/posts/assign"
+                },
+                {
+                  "label": "Assignment",
+                  "slug": "classes/module-content/webapi-modules-content-web/posts/assignment"
+                },
+                {
+                  "label": "AttachContent",
+                  "slug": "classes/module-content/webapi-modules-content-web/posts/attachcontent"
+                },
+                {
+                  "label": "Create",
+                  "slug": "classes/module-content/webapi-modules-content-web/posts/create"
+                },
+                {
+                  "label": "DetachContent",
+                  "slug": "classes/module-content/webapi-modules-content-web/posts/detachcontent"
+                },
+                {
+                  "label": "Edit",
+                  "slug": "classes/module-content/webapi-modules-content-web/posts/edit"
+                },
+                {
+                  "label": "Events",
+                  "slug": "classes/module-content/webapi-modules-content-web/posts/events"
+                },
+                {
+                  "label": "GetById",
+                  "slug": "classes/module-content/webapi-modules-content-web/posts/getbyid"
+                },
+                {
+                  "label": "GetPublished",
+                  "slug": "classes/module-content/webapi-modules-content-web/posts/getpublished"
+                },
+                {
+                  "label": "List",
+                  "slug": "classes/module-content/webapi-modules-content-web/posts/list"
+                },
+                {
+                  "label": "ListKinds",
+                  "slug": "classes/module-content/webapi-modules-content-web/posts/listkinds"
+                },
+                {
+                  "label": "ListPublished",
+                  "slug": "classes/module-content/webapi-modules-content-web/posts/listpublished"
+                },
+                {
+                  "label": "NewPost",
+                  "slug": "classes/module-content/webapi-modules-content-web/posts/newpost"
+                },
+                {
+                  "label": "PostCategories",
+                  "slug": "classes/module-content/webapi-modules-content-web/posts/postcategories"
+                },
+                {
+                  "label": "PostContentAttachment",
+                  "slug": "classes/module-content/webapi-modules-content-web/posts/postcontentattachment"
+                },
+                {
+                  "label": "PostContentOrder",
+                  "slug": "classes/module-content/webapi-modules-content-web/posts/postcontentorder"
+                },
+                {
+                  "label": "PostEdit",
+                  "slug": "classes/module-content/webapi-modules-content-web/posts/postedit"
+                },
+                {
+                  "label": "PostRootEdit",
+                  "slug": "classes/module-content/webapi-modules-content-web/posts/postrootedit"
+                },
+                {
+                  "label": "PostSlugsEdit",
+                  "slug": "classes/module-content/webapi-modules-content-web/posts/postslugsedit"
+                },
+                {
+                  "label": "PostTranslationEdit",
+                  "slug": "classes/module-content/webapi-modules-content-web/posts/posttranslationedit"
+                },
+                {
+                  "label": "Publish",
+                  "slug": "classes/module-content/webapi-modules-content-web/posts/publish"
+                },
+                {
+                  "label": "PublishDue",
+                  "slug": "classes/module-content/webapi-modules-content-web/posts/publishdue"
+                },
+                {
+                  "label": "RemoveTranslation",
+                  "slug": "classes/module-content/webapi-modules-content-web/posts/removetranslation"
+                },
+                {
+                  "label": "ReorderContents",
+                  "slug": "classes/module-content/webapi-modules-content-web/posts/reordercontents"
+                },
+                {
+                  "label": "Resolve",
+                  "slug": "classes/module-content/webapi-modules-content-web/posts/resolve"
+                },
+                {
+                  "label": "Return",
+                  "slug": "classes/module-content/webapi-modules-content-web/posts/return"
+                },
+                {
+                  "label": "ReturnRequest",
+                  "slug": "classes/module-content/webapi-modules-content-web/posts/returnrequest"
+                },
+                {
+                  "label": "Schedule",
+                  "slug": "classes/module-content/webapi-modules-content-web/posts/schedule"
+                },
+                {
+                  "label": "ScheduleRequest",
+                  "slug": "classes/module-content/webapi-modules-content-web/posts/schedulerequest"
+                },
+                {
+                  "label": "SetCategories",
+                  "slug": "classes/module-content/webapi-modules-content-web/posts/setcategories"
+                },
+                {
+                  "label": "SetRoot",
+                  "slug": "classes/module-content/webapi-modules-content-web/posts/setroot"
+                },
+                {
+                  "label": "SetSlugs",
+                  "slug": "classes/module-content/webapi-modules-content-web/posts/setslugs"
+                },
+                {
+                  "label": "SetUnit",
+                  "slug": "classes/module-content/webapi-modules-content-web/posts/setunit"
+                },
+                {
+                  "label": "Submit",
+                  "slug": "classes/module-content/webapi-modules-content-web/posts/submit"
+                },
+                {
+                  "label": "Transfer",
+                  "slug": "classes/module-content/webapi-modules-content-web/posts/transfer"
+                },
+                {
+                  "label": "TransferRequest",
+                  "slug": "classes/module-content/webapi-modules-content-web/posts/transferrequest"
+                },
+                {
+                  "label": "Translate",
+                  "slug": "classes/module-content/webapi-modules-content-web/posts/translate"
+                },
+                {
+                  "label": "UnitAssignment",
+                  "slug": "classes/module-content/webapi-modules-content-web/posts/unitassignment"
+                },
+                {
+                  "label": "Unpublish",
+                  "slug": "classes/module-content/webapi-modules-content-web/posts/unpublish"
+                },
+                {
+                  "label": "UnpublishRequest",
+                  "slug": "classes/module-content/webapi-modules-content-web/posts/unpublishrequest"
+                },
+                {
+                  "label": "Unschedule",
+                  "slug": "classes/module-content/webapi-modules-content-web/posts/unschedule"
+                },
+                {
+                  "label": "VersionRequest",
+                  "slug": "classes/module-content/webapi-modules-content-web/posts/versionrequest"
+                }
+              ]
+            },
+            {
+              "label": "WebApi.Modules.Content.Web.Presses",
+              "collapsed": true,
+              "items": [
+                {
+                  "label": "Add",
+                  "slug": "classes/module-content/webapi-modules-content-web/presses/add"
+                },
+                {
+                  "label": "List",
+                  "slug": "classes/module-content/webapi-modules-content-web/presses/list"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
       "label": "Module.Organization",
       "collapsed": true,
       "items": [

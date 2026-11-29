@@ -40,6 +40,8 @@ Derived contexts configure their model in [`TenantDbContext.ConfigureModel(Model
 
 ## Used by
 
+- [`ContentDatabase.OutboxRows`](/classes/module-content/webapi-modules-content-integrationtests/data/contentdatabase-outboxrows/)
+- [`ContentDbContext`](/classes/module-content/webapi-modules-content-infrastructure/data/contentdbcontext/)
 - [`IntegrationEvents<TContext>`](/classes/platform/webapi-data/messaging/integrationevents-tcontext/)
 - [`IntegrationEventsServiceCollectionExtensions`](/classes/platform/webapi-data/root/integrationeventsservicecollectionextensions/)
 - [`IntegrationEventsSettings<TContext>`](/classes/platform/webapi-data/messaging/integrationeventssettings-tcontext/)
@@ -278,7 +280,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** The tenant this context works for; null outside a tenant scope (queries on tenant-owned rows then return nothing).
 
 **Uses:** [`ITenantContext.Tenant`](/classes/platform/webapi-contracts/tenancy/itenantcontext/#m-tenant), [`TenantDbContext._tenant`](/classes/platform/webapi-data/root/tenantdbcontext/#m-tenant), [`TenantInfo.Id`](/classes/platform/webapi-contracts/tenancy/tenantinfo/#m-id)  
-**Used by:** [`IntegrationEvents<TContext>.Publish(string, object, string, string, string)`](/classes/platform/webapi-data/messaging/integrationevents-tcontext/#m-publish-string-object-string-string-string), [`IntegrationInbox<TContext>.ProcessAsync(IntegrationEnvelope, CancellationToken)`](/classes/platform/webapi-data/messaging/integrationinbox-tcontext/#m-processasync-integrationenvelope-cancellationtoken), [`TenantDbContext.OnModelCreating(ModelBuilder)`](/classes/platform/webapi-data/root/tenantdbcontext/#m-onmodelcreating-modelbuilder), [`TenantDbContext.StampTenant()`](/classes/platform/webapi-data/root/tenantdbcontext/#m-stamptenant), [`WorkItemProjector.FindAsync(WorkItemRef, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/workitemprojector/#m-findasync-workitemref-cancellationtoken)
+**Used by:** [`ContentDatabase.OutboxRows.Publish(string, object, string, string, string)`](/classes/module-content/webapi-modules-content-integrationtests/data/contentdatabase-outboxrows/#m-publish-string-object-string-string-string), [`IntegrationEvents<TContext>.Publish(string, object, string, string, string)`](/classes/platform/webapi-data/messaging/integrationevents-tcontext/#m-publish-string-object-string-string-string), [`IntegrationInbox<TContext>.ProcessAsync(IntegrationEnvelope, CancellationToken)`](/classes/platform/webapi-data/messaging/integrationinbox-tcontext/#m-processasync-integrationenvelope-cancellationtoken), [`TenantDbContext.OnModelCreating(ModelBuilder)`](/classes/platform/webapi-data/root/tenantdbcontext/#m-onmodelcreating-modelbuilder), [`TenantDbContext.StampTenant()`](/classes/platform/webapi-data/root/tenantdbcontext/#m-stamptenant), [`WorkItemProjector.FindAsync(WorkItemRef, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/workitemprojector/#m-findasync-workitemref-cancellationtoken)
 
 **Source:** [TenantDbContext.cs, line 38](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Data/TenantDbContext.cs#L38) · [class source](#source-code)
 
@@ -386,7 +388,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`ModuleIsolation.ConfigureHistoryTable(DbContextOptionsBuilder, string)`](/classes/platform/webapi-data/root/moduleisolation/#m-configurehistorytable-dbcontextoptionsbuilder-string), [`ModuleIsolation`](/classes/platform/webapi-data/root/moduleisolation/), [`TenantDbContext.Schema`](/classes/platform/webapi-data/root/tenantdbcontext/#m-schema), `Microsoft.EntityFrameworkCore.DbContextOptionsBuilder`  
-**Used by:** [`PublisherDb.OnConfiguring(DbContextOptionsBuilder)`](/classes/platform/eventsfixture-publisher/root/publisherdb/#m-onconfiguring-dbcontextoptionsbuilder), [`SubscriberDb.OnConfiguring(DbContextOptionsBuilder)`](/classes/platform/eventsfixture-subscriber/root/subscriberdb/#m-onconfiguring-dbcontextoptionsbuilder)
+**Used by:** [`ContentDbContext.OnConfiguring(DbContextOptionsBuilder)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentdbcontext/#m-onconfiguring-dbcontextoptionsbuilder), [`PublisherDb.OnConfiguring(DbContextOptionsBuilder)`](/classes/platform/eventsfixture-publisher/root/publisherdb/#m-onconfiguring-dbcontextoptionsbuilder), [`SubscriberDb.OnConfiguring(DbContextOptionsBuilder)`](/classes/platform/eventsfixture-subscriber/root/subscriberdb/#m-onconfiguring-dbcontextoptionsbuilder)
 
 **Source:** [TenantDbContext.cs, lines 56–57](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Data/TenantDbContext.cs#L56-L57) · [class source](#source-code)
 
@@ -438,7 +440,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** Runs the handlers of the domain events raised by tracked aggregates (repeating while they raise more), then stamps the tenant and writes everything in one save.
 
 **Uses:** [`TenantDbContext.DispatchDomainEventsAsync(CancellationToken)`](/classes/platform/webapi-data/root/tenantdbcontext/#m-dispatchdomaineventsasync-cancellationtoken), [`TenantDbContext.StampTenant()`](/classes/platform/webapi-data/root/tenantdbcontext/#m-stamptenant), [`TenantDbContext.ThrowIfSavingFromHandler()`](/classes/platform/webapi-data/root/tenantdbcontext/#m-throwifsavingfromhandler), `Microsoft.EntityFrameworkCore.DbContext`, `System.Threading.CancellationToken`, `System.Threading.Tasks.Task<TResult>`, `System.Threading.Tasks.Task`  
-**Used by:** _no references in the documented code_
+**Used by:** [`ContentDbContext.SaveChangesAsync(bool, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/data/contentdbcontext/#m-savechangesasync-bool-cancellationtoken)
 
 **Source:** [TenantDbContext.cs, lines 116–122](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Data/TenantDbContext.cs#L116-L122) · [class source](#source-code)
 

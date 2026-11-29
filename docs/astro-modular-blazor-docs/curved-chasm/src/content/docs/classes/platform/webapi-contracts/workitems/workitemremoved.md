@@ -27,7 +27,9 @@ Data of `{module}.work-item-removed.v1`: the item was deleted, archived or other
 
 ## Used by
 
+- [`ContentEventPublisher`](/classes/module-content/webapi-modules-content-usecases/events/contenteventpublisher/)
 - [`MyWorkTests`](/classes/platform/webapi-integrationtests/root/myworktests/)
+- [`ValidationAndEvents`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/)
 - [`WorkItemEvents`](/classes/platform/webapi-contracts/workitems/workitemevents/)
 - [`WorkItemProjector`](/classes/platform/webapi-modules-core-mywork/root/workitemprojector/)
 - [`WorkItemRemovedHandler`](/classes/platform/webapi-modules-core-mywork/root/workitemremovedhandler/)
@@ -74,7 +76,7 @@ public sealed record WorkItemRemoved(WorkItemRef Ref)
 - `Ref` — The item.
 
 **Uses:** [`WorkItemRef`](/classes/platform/webapi-contracts/workitems/workitemref/)  
-**Used by:** [`MyWorkTests.RemovedAsync(WorkItemRef, DateTimeOffset)`](/classes/platform/webapi-integrationtests/root/myworktests/#m-removedasync-workitemref-datetimeoffset)
+**Used by:** [`ContentEventPublisher.WorkItemRemoved(ContentWorkItemRemoved)`](/classes/module-content/webapi-modules-content-usecases/events/contenteventpublisher/#m-workitemremoved-contentworkitemremoved), [`MyWorkTests.RemovedAsync(WorkItemRef, DateTimeOffset)`](/classes/platform/webapi-integrationtests/root/myworktests/#m-removedasync-workitemref-datetimeoffset)
 
 **Source:** [WorkItems.cs, line 103](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/WorkItems/WorkItems.cs#L103) · [class source](#source-code)
 
@@ -89,7 +91,7 @@ public sealed record WorkItemRemoved(WorkItemRef Ref)
 **Purpose.** Why, in the module's words (`deleted`, `archived`); for logs.
 
 **Uses:** _none_  
-**Used by:** [`MyWorkTests.RemovedAsync(WorkItemRef, DateTimeOffset)`](/classes/platform/webapi-integrationtests/root/myworktests/#m-removedasync-workitemref-datetimeoffset)
+**Used by:** [`ContentEventPublisher.WorkItemRemoved(ContentWorkItemRemoved)`](/classes/module-content/webapi-modules-content-usecases/events/contenteventpublisher/#m-workitemremoved-contentworkitemremoved), [`MyWorkTests.RemovedAsync(WorkItemRef, DateTimeOffset)`](/classes/platform/webapi-integrationtests/root/myworktests/#m-removedasync-workitemref-datetimeoffset), [`ValidationAndEvents.AnArchivedOrDeletedContentLeavesTheWorkItemLists(string)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-anarchivedordeletedcontentleavestheworkitemlists-string)
 
 **Source:** [WorkItems.cs, line 106](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/WorkItems/WorkItems.cs#L106) · [class source](#source-code)
 
@@ -102,7 +104,7 @@ public sealed record WorkItemRemoved(WorkItemRef Ref)
 **Purpose.** The item.
 
 **Uses:** [`WorkItemRef`](/classes/platform/webapi-contracts/workitems/workitemref/)  
-**Used by:** [`WorkItemEvents.PublishWorkItemRemoved(IIntegrationEvents, WorkItemRemoved, string, string)`](/classes/platform/webapi-contracts/workitems/workitemevents/#m-publishworkitemremoved-iintegrationevents-workitemremoved-string-string), [`WorkItemProjector.RemoveAsync(IntegrationEnvelope, WorkItemRemoved, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/workitemprojector/#m-removeasync-integrationenvelope-workitemremoved-cancellationtoken)
+**Used by:** [`ValidationAndEvents.AnArchivedOrDeletedContentLeavesTheWorkItemLists(string)`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-anarchivedordeletedcontentleavestheworkitemlists-string), [`WorkItemEvents.PublishWorkItemRemoved(IIntegrationEvents, WorkItemRemoved, string, string)`](/classes/platform/webapi-contracts/workitems/workitemevents/#m-publishworkitemremoved-iintegrationevents-workitemremoved-string-string), [`WorkItemProjector.RemoveAsync(IntegrationEnvelope, WorkItemRemoved, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/workitemprojector/#m-removeasync-integrationenvelope-workitemremoved-cancellationtoken)
 
 **Source:** [WorkItems.cs, line 103](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/WorkItems/WorkItems.cs#L103) · [class source](#source-code)
 

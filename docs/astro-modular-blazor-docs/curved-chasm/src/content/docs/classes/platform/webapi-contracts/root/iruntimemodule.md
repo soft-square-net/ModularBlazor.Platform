@@ -24,6 +24,7 @@ Entry point of a module the host loads at runtime from an uploaded .dll, .zip or
 
 - [`BrandingModule`](/classes/platform/webapi-modules-core-branding/root/brandingmodule/)
 - [`ClientModulesModule`](/classes/platform/webapi-modules-core-clientmodules/root/clientmodulesmodule/)
+- [`ContentModule`](/classes/module-content/webapi-modules-content-web/root/contentmodule/)
 - [`IdentityModule`](/classes/platform/webapi-modules-core-identity/root/identitymodule/)
 - [`MenusModule`](/classes/platform/webapi-modules-core-menus/root/menusmodule/)
 - [`ModuleRuntime`](/classes/platform/webapi/modularity/moduleruntime/)

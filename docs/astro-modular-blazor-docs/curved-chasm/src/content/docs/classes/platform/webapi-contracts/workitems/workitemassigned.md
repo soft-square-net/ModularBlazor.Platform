@@ -24,6 +24,7 @@ Data of `{module}.work-item-assigned.v1`: the item after the change and the assi
 ## Used by
 
 - [`MyWorkTests`](/classes/platform/webapi-integrationtests/root/myworktests/)
+- [`ValidationAndEvents`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/)
 - [`WorkItemAssignedHandler`](/classes/platform/webapi-modules-core-mywork/root/workitemassignedhandler/)
 - [`WorkItemContractTests`](/classes/platform/webapi-tests/workitems/workitemcontracttests/)
 - [`WorkItemEvents`](/classes/platform/webapi-contracts/workitems/workitemevents/)
@@ -73,7 +74,7 @@ public sealed record WorkItemAssigned(WorkItemSnapshot Item, WorkItemAssignee? P
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`WorkItemSnapshot`](/classes/platform/webapi-contracts/workitems/workitemsnapshot/)  
-**Used by:** [`WorkItemAssignedHandler.HandleAsync(IntegrationEnvelope, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/workitemassignedhandler/#m-handleasync-integrationenvelope-cancellationtoken), [`WorkItemContractTests.A_snapshot_serializes_with_lowercase_assignee_kinds_and_round_trips()`](/classes/platform/webapi-tests/workitems/workitemcontracttests/#m-a-snapshot-serializes-with-lowercase-assignee-kinds-and-round-trips), [`WorkItemContractTests.Publishing_uses_the_owner_module_type_and_the_reference_as_subject()`](/classes/platform/webapi-tests/workitems/workitemcontracttests/#m-publishing-uses-the-owner-module-type-and-the-reference-as-subject)
+**Used by:** [`ValidationAndEvents.TheWorkItemEventsCarryTheSnapshot()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-theworkitemeventscarrythesnapshot), [`WorkItemAssignedHandler.HandleAsync(IntegrationEnvelope, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/workitemassignedhandler/#m-handleasync-integrationenvelope-cancellationtoken), [`WorkItemContractTests.A_snapshot_serializes_with_lowercase_assignee_kinds_and_round_trips()`](/classes/platform/webapi-tests/workitems/workitemcontracttests/#m-a-snapshot-serializes-with-lowercase-assignee-kinds-and-round-trips), [`WorkItemContractTests.Publishing_uses_the_owner_module_type_and_the_reference_as_subject()`](/classes/platform/webapi-tests/workitems/workitemcontracttests/#m-publishing-uses-the-owner-module-type-and-the-reference-as-subject)
 
 **Source:** [WorkItems.cs, line 93](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/WorkItems/WorkItems.cs#L93) · [class source](#source-code)
 
@@ -86,7 +87,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** [`WorkItemAssignee`](/classes/platform/webapi-contracts/workitems/workitemassignee/)  
-**Used by:** [`WorkItemAssignedHandler.HandleAsync(IntegrationEnvelope, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/workitemassignedhandler/#m-handleasync-integrationenvelope-cancellationtoken), [`WorkItemContractTests.A_snapshot_serializes_with_lowercase_assignee_kinds_and_round_trips()`](/classes/platform/webapi-tests/workitems/workitemcontracttests/#m-a-snapshot-serializes-with-lowercase-assignee-kinds-and-round-trips)
+**Used by:** [`ValidationAndEvents.TheWorkItemEventsCarryTheSnapshot()`](/classes/module-content/webapi-modules-content-unittests/usecases-posts/validationandevents/#m-theworkitemeventscarrythesnapshot), [`WorkItemAssignedHandler.HandleAsync(IntegrationEnvelope, CancellationToken)`](/classes/platform/webapi-modules-core-mywork/root/workitemassignedhandler/#m-handleasync-integrationenvelope-cancellationtoken), [`WorkItemContractTests.A_snapshot_serializes_with_lowercase_assignee_kinds_and_round_trips()`](/classes/platform/webapi-tests/workitems/workitemcontracttests/#m-a-snapshot-serializes-with-lowercase-assignee-kinds-and-round-trips)
 
 **Source:** [WorkItems.cs, line 93](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/WebApi/WebApi.Contracts/WorkItems/WorkItems.cs#L93) · [class source](#source-code)
 

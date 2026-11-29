@@ -35,6 +35,7 @@ A unit as a deployment's replica has it (the tenant's view of the org tree). [`D
 - [`ListLocalUnitsQuery`](/classes/module-organization/webapi-modules-organization-usecases/local/listlocalunitsquery/)
 - [`LocalEndpoints`](/classes/module-organization/webapi-modules-organization-web/endpoints/localendpoints/)
 - [`LocalQueryTests`](/classes/module-organization/webapi-modules-organization-unittests/usecases/localquerytests/)
+- [`OrganizationUnitLookup`](/classes/module-content/webapi-modules-content-infrastructure/http/organizationunitlookup/)
 - [`ReplicaUnitDirectory`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/replicaunitdirectory/)
 - [`UnitLiveScopes`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/unitlivescopes/)
 
@@ -123,7 +124,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** `System.Guid`  
-**Used by:** [`ConnectorFlows.TheReplicaHoldsTheTenantsSliceAndASecondSyncChangesNothing()`](/classes/module-organization/webapi-modules-organization-integrationtests/root/connectorflows/#m-thereplicaholdsthetenantssliceandasecondsyncchangesnothing)
+**Used by:** [`ConnectorFlows.TheReplicaHoldsTheTenantsSliceAndASecondSyncChangesNothing()`](/classes/module-organization/webapi-modules-organization-integrationtests/root/connectorflows/#m-thereplicaholdsthetenantssliceandasecondsyncchangesnothing), [`OrganizationUnitLookup.FindAsync(Guid, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/http/organizationunitlookup/#m-findasync-guid-cancellationtoken)
 
 **Source:** [UnitDirectory.cs, line 12](https://github.com/soft-square-net/ModularBlazor.Module.Organization/blob/main/src/Organization.Contracts/UnitDirectory.cs#L12) · [class source](#source-code)
 
@@ -136,7 +137,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`ConnectorFlows.TheReplicaHoldsTheTenantsSliceAndASecondSyncChangesNothing()`](/classes/module-organization/webapi-modules-organization-integrationtests/root/connectorflows/#m-thereplicaholdsthetenantssliceandasecondsyncchangesnothing), [`ReplicaUnitDirectory.MembersOfAsync(Guid, CancellationToken)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/replicaunitdirectory/#m-membersofasync-guid-cancellationtoken)
+**Used by:** [`ConnectorFlows.TheReplicaHoldsTheTenantsSliceAndASecondSyncChangesNothing()`](/classes/module-organization/webapi-modules-organization-integrationtests/root/connectorflows/#m-thereplicaholdsthetenantssliceandasecondsyncchangesnothing), [`OrganizationUnitLookup.FindAsync(Guid, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/http/organizationunitlookup/#m-findasync-guid-cancellationtoken), [`ReplicaUnitDirectory.MembersOfAsync(Guid, CancellationToken)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/replicaunitdirectory/#m-membersofasync-guid-cancellationtoken)
 
 **Source:** [UnitDirectory.cs, line 13](https://github.com/soft-square-net/ModularBlazor.Module.Organization/blob/main/src/Organization.Contracts/UnitDirectory.cs#L13) · [class source](#source-code)
 
@@ -149,7 +150,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`OrganizationUnitLookup.FindAsync(Guid, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/http/organizationunitlookup/#m-findasync-guid-cancellationtoken)
 
 **Source:** [UnitDirectory.cs, line 12](https://github.com/soft-square-net/ModularBlazor.Module.Organization/blob/main/src/Organization.Contracts/UnitDirectory.cs#L12) · [class source](#source-code)
 
@@ -162,7 +163,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`OrganizationUnitLookup.FindAsync(Guid, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/http/organizationunitlookup/#m-findasync-guid-cancellationtoken)
 
 **Source:** [UnitDirectory.cs, line 12](https://github.com/soft-square-net/ModularBlazor.Module.Organization/blob/main/src/Organization.Contracts/UnitDirectory.cs#L12) · [class source](#source-code)
 
@@ -201,7 +202,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** [`ConnectorFlows.UnitsMovingOutAndBackTakeTheirMembershipsAndGrantsWithThem()`](/classes/module-organization/webapi-modules-organization-integrationtests/root/connectorflows/#m-unitsmovingoutandbacktaketheirmembershipsandgrantswiththem), [`GetLocalMembersHandler.Handle(GetLocalMembersQuery, CancellationToken)`](/classes/module-organization/webapi-modules-organization-usecases/local/getlocalmembershandler/#m-handle-getlocalmembersquery-cancellationtoken), [`LocalQueryTests.MembersNeedOrgReadOnTheUnitOrAnAncestor()`](/classes/module-organization/webapi-modules-organization-unittests/usecases/localquerytests/#m-membersneedorgreadontheunitoranancestor), [`ReplicaUnitDirectory.AncestorsAsync(Guid, CancellationToken)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/replicaunitdirectory/#m-ancestorsasync-guid-cancellationtoken), [`ReplicaUnitDirectory.CategoriesOfAsync(Guid, CancellationToken)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/replicaunitdirectory/#m-categoriesofasync-guid-cancellationtoken), [`UnitLiveScopes.ScopesAsync(string, string, CancellationToken)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/unitlivescopes/#m-scopesasync-string-string-cancellationtoken)
+**Used by:** [`ConnectorFlows.UnitsMovingOutAndBackTakeTheirMembershipsAndGrantsWithThem()`](/classes/module-organization/webapi-modules-organization-integrationtests/root/connectorflows/#m-unitsmovingoutandbacktaketheirmembershipsandgrantswiththem), [`GetLocalMembersHandler.Handle(GetLocalMembersQuery, CancellationToken)`](/classes/module-organization/webapi-modules-organization-usecases/local/getlocalmembershandler/#m-handle-getlocalmembersquery-cancellationtoken), [`LocalQueryTests.MembersNeedOrgReadOnTheUnitOrAnAncestor()`](/classes/module-organization/webapi-modules-organization-unittests/usecases/localquerytests/#m-membersneedorgreadontheunitoranancestor), [`OrganizationUnitLookup.FindAsync(Guid, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/http/organizationunitlookup/#m-findasync-guid-cancellationtoken), [`ReplicaUnitDirectory.AncestorsAsync(Guid, CancellationToken)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/replicaunitdirectory/#m-ancestorsasync-guid-cancellationtoken), [`ReplicaUnitDirectory.CategoriesOfAsync(Guid, CancellationToken)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/replicaunitdirectory/#m-categoriesofasync-guid-cancellationtoken), [`UnitLiveScopes.ScopesAsync(string, string, CancellationToken)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/unitlivescopes/#m-scopesasync-string-string-cancellationtoken)
 
 **Source:** [UnitDirectory.cs, line 12](https://github.com/soft-square-net/ModularBlazor.Module.Organization/blob/main/src/Organization.Contracts/UnitDirectory.cs#L12) · [class source](#source-code)
 
@@ -253,7 +254,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** _none_  
-**Used by:** _no references in the documented code_
+**Used by:** [`OrganizationUnitLookup.FindAsync(Guid, CancellationToken)`](/classes/module-content/webapi-modules-content-infrastructure/http/organizationunitlookup/#m-findasync-guid-cancellationtoken)
 
 **Source:** [UnitDirectory.cs, line 12](https://github.com/soft-square-net/ModularBlazor.Module.Organization/blob/main/src/Organization.Contracts/UnitDirectory.cs#L12) · [class source](#source-code)
 

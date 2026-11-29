@@ -23,6 +23,7 @@ Data of [`OrgEvents.UnitRemoved`](/classes/module-organization/organization-cont
 ## Used by
 
 - [`FeedEvents`](/classes/module-organization/webapi-modules-organization-usecases/root/feedevents/)
+- [`OrgUnitEventsHandler`](/classes/module-content/webapi-modules-content-usecases/units/orguniteventshandler/)
 - [`ReplicaSync`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/replicasync/)
 
 ## Source code
@@ -97,7 +98,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this member._
 
 **Uses:** `System.Guid`  
-**Used by:** [`ReplicaSync.ApplyRemove(ReplicaSet, FeedEntryDto, UnitRemoved, Changes, bool)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/replicasync/#m-applyremove-replicaset-feedentrydto-unitremoved-changes-bool)
+**Used by:** [`OrgUnitEventsHandler.HandleAsync(IntegrationEnvelope, CancellationToken)`](/classes/module-content/webapi-modules-content-usecases/units/orguniteventshandler/#m-handleasync-integrationenvelope-cancellationtoken), [`ReplicaSync.ApplyRemove(ReplicaSet, FeedEntryDto, UnitRemoved, Changes, bool)`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/replicasync/#m-applyremove-replicaset-feedentrydto-unitremoved-changes-bool)
 
 **Source:** [OrgEvents.cs, line 58](https://github.com/soft-square-net/ModularBlazor.Module.Organization/blob/main/src/Organization.Contracts/OrgEvents.cs#L58) · [class source](#source-code)
 

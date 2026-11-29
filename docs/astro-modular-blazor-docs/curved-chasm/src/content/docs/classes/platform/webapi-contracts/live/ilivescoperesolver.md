@@ -25,6 +25,8 @@ The scopes of a live topic's resource, beyond its own `{kind}:{key}`: e.g. a pos
 - [`LiveScopeSourceTests.Resolver`](/classes/platform/webapi-tests/live/livescopesourcetests-resolver/)
 - [`LiveScopeSourceTests`](/classes/platform/webapi-tests/live/livescopesourcetests/)
 - [`ModuleLiveScopeSource`](/classes/platform/webapi/live/modulelivescopesource/)
+- [`PostLiveScopeResolver`](/classes/module-content/webapi-modules-content-usecases/live/postlivescoperesolver/)
+- [`ServiceConfigs`](/classes/module-content/webapi-modules-content-web/configurations/serviceconfigs/)
 - [`UnitLiveScopes`](/classes/module-organization/webapi-modules-organization-infrastructure/connector/unitlivescopes/)
 
 ## Source code

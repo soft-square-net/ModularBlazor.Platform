@@ -26,6 +26,7 @@ Registered for module contexts by [`TenantEfServices`](/classes/platform/webapi-
 
 ## Used by
 
+- [`MigrationHarness`](/classes/module-content/webapi-modules-content-migrationtests/root/migrationharness/)
 - [`TenantDbDesignTime`](/classes/platform/webapi-data/root/tenantdbdesigntime/)
 - [`TenantEfServices`](/classes/platform/webapi-data/root/tenantefservices/)
 - [`TenantStoreDbContext`](/classes/platform/webapi-data/root/tenantstoredbcontext/)

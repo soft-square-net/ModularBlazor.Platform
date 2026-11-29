@@ -21,6 +21,13 @@ _No other code units._
 
 ## Used by
 
+- [`Category`](/classes/module-content/webapi-modules-content-core/categoryaggregate/category/)
+- [`ContentItem`](/classes/module-content/webapi-modules-content-core/contentaggregate/contentitem/)
+- [`FeedEntry`](/classes/module-content/webapi-modules-content-core/feedaggregate/feedentry/)
+- [`Pipeline`](/classes/module-content/webapi-modules-content-core/pipelineaggregate/pipeline/)
+- [`PostCreateKey`](/classes/module-content/webapi-modules-content-core/postaggregate/postcreatekey/)
+- [`Post`](/classes/module-content/webapi-modules-content-core/postaggregate/post/)
+- [`Press`](/classes/module-content/webapi-modules-content-core/pressaggregate/press/)
 - [`TenantDbContext`](/classes/platform/webapi-data/root/tenantdbcontext/)
 - [`WorkItemEntry`](/classes/platform/webapi-modules-core-mywork/root/workitementry/)
 

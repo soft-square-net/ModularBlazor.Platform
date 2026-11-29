@@ -21,12 +21,14 @@ How a dialog ended, and the data it returned.
 
 ## Used by
 
+- [`ContentPageBase`](/classes/module-content/module-content/root/contentpagebase/)
 - [`IModuleDialogs`](/classes/platform/modularblazor-abstractions/root/imoduledialogs/)
 - [`ModuleDialogService.OpenDialog`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice-opendialog/)
 - [`ModuleDialogService`](/classes/platform/modularblazor-blzwebclient/services/moduledialogservice/)
 - [`PickerDialogExtensions`](/classes/platform/modularblazor-abstractions/root/pickerdialogextensions/)
 - [`PickerTests.OldDialogs`](/classes/platform/clientmodules-tests/root/pickertests-olddialogs/)
 - [`PickerTests`](/classes/platform/clientmodules-tests/root/pickertests/)
+- [`PostPage`](/classes/module-content/module-content/pages/postpage/)
 
 ## Source code
 
@@ -108,7 +110,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** True when the dialog was dismissed rather than closed with a result.
 
 **Uses:** _none_  
-**Used by:** [`DialogResult.DialogResult(bool, JsonElement?)`](/classes/platform/modularblazor-abstractions/root/dialogresult/#m-dialogresult-bool-jsonelement), [`PickerDialogExtensions.PickAsync(IModuleDialogs, string, PickerParameters, DialogOptions, CancellationToken)`](/classes/platform/modularblazor-abstractions/root/pickerdialogextensions/#m-pickasync-imoduledialogs-string-pickerparameters-dialogoptions-cancellationtoken)
+**Used by:** [`ContentPageBase.EditInDialogAsync(ValuesParameters, Func<EditedValues, Task>, Func<Task<bool>>)`](/classes/module-content/module-content/root/contentpagebase/#m-editindialogasync-valuesparameters-func-editedvalues-task-func-task-bool), [`DialogResult.DialogResult(bool, JsonElement?)`](/classes/platform/modularblazor-abstractions/root/dialogresult/#m-dialogresult-bool-jsonelement), [`PickerDialogExtensions.PickAsync(IModuleDialogs, string, PickerParameters, DialogOptions, CancellationToken)`](/classes/platform/modularblazor-abstractions/root/pickerdialogextensions/#m-pickasync-imoduledialogs-string-pickerparameters-dialogoptions-cancellationtoken), [`PostPage.TranslateAsync(string)`](/classes/module-content/module-content/pages/postpage/#m-translateasync-string), [`PostPage`](/classes/module-content/module-content/pages/postpage/)
 
 **Source:** [ModuleDialogs.cs, line 156](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Dialogs/ModuleDialogs.cs#L156) · [class source](#source-code)
 
@@ -136,7 +138,7 @@ _Not documented yet: add `<summary>`, `<serves>` and `<note>` comments to this m
 **Purpose.** The data in the caller's own type (web JSON naming: camelCase, case-insensitive).
 
 **Uses:** [`DialogResult.Data`](/classes/platform/modularblazor-abstractions/root/dialogresult/#m-data), [`DialogResult.Json`](/classes/platform/modularblazor-abstractions/root/dialogresult/#m-json), `System.Text.Json.JsonSerializer`  
-**Used by:** [`PickerDialogExtensions.PickAsync(IModuleDialogs, string, PickerParameters, DialogOptions, CancellationToken)`](/classes/platform/modularblazor-abstractions/root/pickerdialogextensions/#m-pickasync-imoduledialogs-string-pickerparameters-dialogoptions-cancellationtoken)
+**Used by:** [`ContentPageBase.EditInDialogAsync(ValuesParameters, Func<EditedValues, Task>, Func<Task<bool>>)`](/classes/module-content/module-content/root/contentpagebase/#m-editindialogasync-valuesparameters-func-editedvalues-task-func-task-bool), [`PickerDialogExtensions.PickAsync(IModuleDialogs, string, PickerParameters, DialogOptions, CancellationToken)`](/classes/platform/modularblazor-abstractions/root/pickerdialogextensions/#m-pickasync-imoduledialogs-string-pickerparameters-dialogoptions-cancellationtoken), [`PostPage.TranslateAsync(string)`](/classes/module-content/module-content/pages/postpage/#m-translateasync-string), [`PostPage`](/classes/module-content/module-content/pages/postpage/)
 
 **Source:** [ModuleDialogs.cs, line 162](https://github.com/soft-square-net/ModularBlazor.Platform/blob/main/src/ModularBlazor.Abstractions/Dialogs/ModuleDialogs.cs#L162) · [class source](#source-code)
 
