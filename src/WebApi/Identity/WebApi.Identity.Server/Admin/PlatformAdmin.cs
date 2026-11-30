@@ -422,5 +422,5 @@ public sealed partial class PlatformAdmin(
     private static MembershipException Invalid(string field, string message) => new(StatusCodes.Status400BadRequest, field, message);
 
     [GeneratedRegex("^[a-z0-9][a-z0-9._-]{2,63}$")]
-    private static partial Regex ClientIdPattern();
+    internal static partial Regex ClientIdPattern();
 }

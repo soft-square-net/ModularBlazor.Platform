@@ -289,8 +289,10 @@ curl -X POST http://localhost:5080/api/shifts/roles -H "Authorization: Bearer $T
 قبل E3 في Elsa كان يحتاج أيضا `content.assign` و`content.transfer` و`shifts.manage`: اسحبها من المستأجر المرقّى. وأبق
 `content.assign` فقط ما دام `WorkflowOwnsAssignment` في المحتوى معطلا.
 
-لم يعد الإعداد `Elsa:Newsroom:ProjectWorkflow` موجودا: روابط الخطوة 12 تحدد سير العمل الذي يعمل. وامنح عميل خدمة ContentDesigner صلاحية `newsroom.projects` على مستوى المستأجر
-(قراءة فقط) ليعرف الاستوديو هل للمنشور مشروع. واضبط `NewsRoom:ApiBaseUrl` و`Content:ApiBaseUrl` على البوابة: حتى ذلك
+لم يعد الإعداد `Elsa:Newsroom:ProjectWorkflow` موجودا: روابط الخطوة 12 تحدد سير العمل الذي يعمل. وامنح عميل خدمة ContentDesigner الخاص به
+`newsroom.projects` و`dynamicfields.read` على مستوى المستأجر (للقراءة فقط) ليعرف الاستوديو هل للمنشور مشروع وتحمل
+الصفحات العامة JSON-LD. ولموصل Organization وللمناوبات [عملاء خاصون](/ar/backend/auth-implementation/#عملاء-الخدمة)
+أيضا لا يحتاجون إلى منحة. ولا يسجل أي منهم الدخول باسم `elsa-workflows`. واضبط `NewsRoom:ApiBaseUrl` و`Content:ApiBaseUrl` على البوابة: حتى ذلك
 تجيب غرفة الأخبار 503 ولا يقرأ المحتوى أنواع المنشورات ولا الوحدات.
 
 :::caution[من يسند العمل]

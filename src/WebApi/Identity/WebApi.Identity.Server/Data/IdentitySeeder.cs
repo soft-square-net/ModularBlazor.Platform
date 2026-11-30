@@ -2,6 +2,7 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using OpenIddict.Abstractions;
+using soft.square.net.WebApi.Identity.Server.Admin;
 using soft.square.net.WebApi.Identity.Server.Auth;
 using static OpenIddict.Abstractions.OpenIddictConstants;
 
@@ -32,6 +33,13 @@ public sealed class IdentityServerOptions
     /// without a secret.
     /// </summary>
     public ServiceClientOptions ImpersonationClient { get; set; } = new() { ClientId = "webapi-impersonation" };
+    /// <summary>
+    /// Further service clients of the WebApi (client credentials, scope <c>api</c>): one for each connector or service
+    /// that calls it, so that none signs in as another, such as <c>elsa-workflows</c>, and holds its rights. Registering
+    /// a client grants it nothing: what it may do is each tenant's grants, and what a module's settings trust it with.
+    /// An entry without a secret is not registered.
+    /// </summary>
+    public List<ExtraServiceClientOptions> ServiceClients { get; set; } = [];
     public SeedOptions Seed { get; set; } = new();
 }
 
@@ -47,6 +55,15 @@ public sealed class ServiceClientOptions
     public string ClientId { get; set; } = "elsa-workflows";
     /// <summary>Development value in appsettings.Development.json; production from a secret store.</summary>
     public string? ClientSecret { get; set; }
+}
+
+/// <summary>One entry of <c>Identity:ServiceClients</c>. It has no default id: each entry names its own client.</summary>
+public sealed class ExtraServiceClientOptions
+{
+    public string ClientId { get; set; } = "";
+    /// <summary>From a secret store; a Development value only in a Development setup.</summary>
+    public string? ClientSecret { get; set; }
+    public string? DisplayName { get; set; }
 }
 
 public sealed class SeedOptions
@@ -140,6 +157,8 @@ public static class IdentitySeeder
 
     internal static async Task EnsureClientsAsync(IOpenIddictApplicationManager applications, IdentityServerOptions options, ILogger logger, CancellationToken ct)
     {
+        CheckServiceClients(options); // before anything is written: a wrong list changes no client
+
         // Public SPA client: Authorization Code + PKCE, refresh tokens, no secret.
         var blazor = new OpenIddictApplicationDescriptor
         {
@@ -202,6 +221,8 @@ public static class IdentitySeeder
                 },
             }, ct, logger);
 
+        await EnsureServiceClientsAsync(applications, options, logger, ct);
+
         // Confidential service client: client credentials only.
         if (string.IsNullOrEmpty(options.ElsaClient.ClientSecret))
         {
@@ -225,7 +246,7 @@ public static class IdentitySeeder
     /*───────────────────────Ahmed_Galal───────────────────────────*/
     var scalar = new OpenIddictApplicationDescriptor
     {
-      ClientId = "scalar-client",
+      ClientId = ScalarClientId,
       ClientType = ClientTypes.Public,
       ConsentType = ConsentTypes.Implicit,
       DisplayName = "Scalar API Documentation",
@@ -262,6 +283,72 @@ public static class IdentitySeeder
     await UpsertAsync(applications, scalar, ct);
     /*───────────────────────Ahmed_Galal───────────────────────────*/
   }
+
+    private const string ScalarClientId = "scalar-client";
+
+    /// <summary>
+    /// Refuses a wrong <c>Identity:ServiceClients</c> list: an entry must not replace a built-in client (the Blazor
+    /// client would become a service's, say) or another entry, and its id is a client id as the admin UI takes one. A
+    /// GUID is refused too: it is the form of a user id, and a client's token would then use that user's grants.
+    /// </summary>
+    private static void CheckServiceClients(IdentityServerOptions options)
+    {
+        var builtIn = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            options.BlazorClient.ClientId, options.ElsaStudioClient.ClientId, options.ElsaViewerClient.ClientId,
+            options.ElsaClient.ClientId, options.AdminClient.ClientId, options.ImpersonationClient.ClientId, ScalarClientId,
+        };
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        for (var i = 0; i < options.ServiceClients.Count; i++)
+        {
+            var id = options.ServiceClients[i].ClientId;
+            var problem =
+                !PlatformAdmin.ClientIdPattern().IsMatch(id) || Guid.TryParse(id, out _)
+                    ? "a client id is 3 to 64 characters (lower-case letters, digits, '.', '_' and '-') and not a GUID"
+                    : builtIn.Contains(id) ? $"'{id}' is a built-in client"
+                    : !seen.Add(id) ? $"'{id}' is listed twice"
+                    : null;
+            if (problem is not null) throw new InvalidOperationException($"Identity:ServiceClients:{i}:ClientId: {problem}.");
+        }
+    }
+
+    /// <summary>
+    /// The clients of <c>Identity:ServiceClients</c>: client credentials and the <c>api</c> scope, nothing else. A client
+    /// made in the admin UI with the same id is left as it is: configuration never takes it over.
+    /// </summary>
+    private static async Task EnsureServiceClientsAsync(IOpenIddictApplicationManager applications, IdentityServerOptions options,
+        ILogger logger, CancellationToken ct)
+    {
+        var manager = (RotatingApplicationManager)applications;
+        foreach (var client in options.ServiceClients)
+        {
+            if (string.IsNullOrEmpty(client.ClientSecret))
+            {
+                logger.LogWarning("Identity:ServiceClients has no secret for {Client}; it is not registered.", client.ClientId);
+                continue;
+            }
+            if (await manager.FindByClientIdAsync(client.ClientId, ct) is { } existing &&
+                RotatingApplicationManager.Text(await manager.GetStoredPropertiesAsync(existing, ct), RotatingApplicationManager.ManagedBy)
+                    == RotatingApplicationManager.ManagedByUi)
+            {
+                logger.LogError("{Client} of Identity:ServiceClients was made in the admin UI; it is left as it is. " +
+                    "Delete it there, or remove it from the configuration.", client.ClientId);
+                continue;
+            }
+            await UpsertAsync(applications, new OpenIddictApplicationDescriptor
+            {
+                ClientId = client.ClientId,
+                ClientSecret = client.ClientSecret,
+                ClientType = ClientTypes.Confidential,
+                DisplayName = string.IsNullOrWhiteSpace(client.DisplayName) ? client.ClientId : client.DisplayName.Trim(),
+                Permissions =
+                {
+                    Permissions.Endpoints.Token, Permissions.GrantTypes.ClientCredentials,
+                    Permissions.Prefixes.Scope + IdentityClaims.ApiScope,
+                },
+            }, ct, logger);
+        }
+    }
 
     /// <summary>
     /// Elsa Studio signs the user in by itself, for the tenant it asks for: the same user, membership and tenant checks

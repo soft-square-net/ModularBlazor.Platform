@@ -43,6 +43,29 @@ accepts it and this service accepts it only on the service admin API (below). Th
 `appsettings.Development.json` (`Identity:AdminClient`); elsewhere a secret store, and the client is not registered
 while it is missing.
 
+### Further service clients (`Identity:ServiceClients`)
+
+Each connector or service that calls the WebApi gets a client of its own, so that none signs in as `elsa-workflows`
+and holds its rights. List them here; each is confidential, client credentials, scope `api`:
+
+| Key (environment variable) | What it is |
+| --- | --- |
+| `Identity:ServiceClients:0:ClientId` (`Identity__ServiceClients__0__ClientId`) | The client id: 3 to 64 lower-case letters, digits, `.`, `_`, `-` |
+| `…:0:ClientSecret` | From a secret store. Without one the entry is not registered |
+| `…:0:DisplayName` | Optional |
+
+- Registering a client grants it **nothing**. Its rights are the grants a tenant gives it (`userId` = the client id)
+  and what a module's settings trust it with (for example `Organization:ServiceClients`). Like any signed-in service,
+  it can still call, in any tenant it names, the routes that ask only for a signed-in caller.
+- The service doesn't start when an entry names a built-in client, repeats an id, or has an id that isn't a client id.
+- An entry with the id of a client made in the admin UI is left alone (an error in the log).
+- Removing an entry doesn't delete the client, and the admin UI can't delete a configured one. To retire it, first
+  take away its grants and trust: that removes its rights. Then give the entry a new random secret that nothing else
+  holds. After a rotation in the admin UI the configured value no longer replaces the secret
+  ([below](#secret-rotation-of-the-built-in-clients)): rotate it there instead.
+- Without this list, a deployment can create the same kind of client in the admin UI
+  ([Platform admin API](#platform-admin-api): `client_credentials`, scope `api`).
+
 These are the **built-in** clients (property `managed_by` = `config`). Extra clients can be created in the admin UI
 (`managed_by` = `ui`, see [Platform admin API](#platform-admin-api)); the seeder never touches those.
 
@@ -53,7 +76,8 @@ a second, **next** secret (stored hashed in the application's properties) during
 
 1. The admin UI starts a rotation: a new secret is made and shown once. Both secrets are accepted.
 2. The admin puts the new secret in the secret store (for `elsa-workflows`: `Identity:ElsaClient:ClientSecret` of this
-   service and of the WebApi) and restarts the client. The first token issued with the new secret records
+   service and of the WebApi; for a listed service client: its `Identity:ServiceClients:{n}:ClientSecret` here and the
+   connector's own secret setting) and restarts the client. The first token issued with the new secret records
    `next_secret_used`.
 3. The admin completes the rotation (allowed only once the new secret was used): it becomes the secret and the old
    one stops working. Cancelling drops the new one instead.
@@ -80,7 +104,7 @@ User tokens carry only these claims:
 They never carry permissions, presses, categories or shifts. OpenIddict adds its own technical claims (`client_id`,
 `scope`, `jti`, `oi_*`); ignore them.
 
-Client-credentials tokens have `sub` = `client_id` = `elsa-workflows`, a `name`, and no `tenant`. The service
+Client-credentials tokens have `sub` = `client_id` (such as `elsa-workflows`), a `name`, and no `tenant`. The service
 sends `X-Tenant` on every call and the host checks it.
 
 ## Flows

@@ -134,6 +134,8 @@ The playground is not in the solution, and CI does not run it.
 
 - Bind each post kind in NewsRoom (`/newsroom/admin/bindings`). Upgrade Content together with Elsa: Elsa needs a Content
   that publishes its own due posts, hands reviews back and has `POST /posts/{id}/unschedule`.
+- Let only the engine sign in as `elsa-workflows`. Other connectors get
+  [clients of their own](/backend/auth-implementation/#service-clients).
 - Give `elsa-workflows`, **in each tenant**, these tenant-wide grants:
 
   | Permission | Used for |

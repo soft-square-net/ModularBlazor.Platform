@@ -133,6 +133,7 @@ OpenIddict (خادم التفويض) مع ASP.NET Core Identity (الحسابا�
 | --- | --- | --- |
 | `blazor-client` | عام | Authorization Code مع PKCE (إلزامي)، ورمز التجديد؛ النطاقات `openid profile email offline_access api` |
 | `elsa-workflows` | سري | client credentials؛ النطاق `api` |
+| كل عنصر في `Identity:ServiceClients` | سري | client credentials؛ النطاق `api` ([عملاء الخدمة](#عملاء-الخدمة)) |
 
 | المطالبة | المعنى |
 | --- | --- |
@@ -143,6 +144,50 @@ OpenIddict (خادم التفويض) مع ASP.NET Core Identity (الحسابا�
 | `amr` | كيف سجل المستخدم الدخول، مصفوفة JSON (`["pwd"]`، أو مع `"mfa"`) |
 
 لا تحمل الرموز أبدا صلاحيات ولا صحفا ولا فئات ولا مناوبات.
+
+### عملاء الخدمة
+
+يسجل كل موصل أو خدمة تستدعي WebApi الدخول **بعميل خاص به** وبسر خاص به. أما `elsa-workflows` فلمحرك سير العمل وحده:
+لا يقبل المحتوى أوامر سير العمل إلا منه (`Content:Workflow:ServiceSubject`)، فأي خدمة أخرى تحمل سره تستطيع التصرف باسم
+المحرك. المعرفات التالية هي المستعملة في العرض التوضيحي لغرفة الأخبار؛ ويصلح أي معرف، لأن كل موصل يقرأ معرف عميله من
+إعداداته.
+
+| العميل | الإعدادات التي تسميه | ما يمنح له |
+| --- | --- | --- |
+| `elsa-workflows` | `Identity:ElsaClient:ClientId` و`…:ClientSecret` | في كل مستأجر، على مستوى المستأجر: [منح Elsa الست](/ar/modules/elsa/) |
+| `organization-connector` | `Organization:ClientId` و`…:ClientSecret` | لا منحة. أدرجه في `Organization:ServiceClients` في النشر **المركزي** |
+| `shifts-organization` | `Shifts:Organization:ClientId` و`…:ClientSecret` | لا شيء: سرد وحدات المستأجر يحتاج إلى مستدع مسجل الدخول فقط |
+| `contentdesigner-service` | `ContentDesigner:ServiceClientId` و`…:ServiceClientSecret` | في كل مستأجر، على مستوى المستأجر: `dynamicfields.read` (لـ JSON-LD في الصفحات العامة)، ومع غرفة الأخبار `newsroom.projects` (بوابة النشر) |
+
+- **سجل** العميل في قائمة `Identity:ServiceClients` في خدمة الهوية (`Identity__ServiceClients__0__ClientId`
+  و`…__ClientSecret`، و`…__DisplayName` اختياريا)، أو أنشئه في واجهة الإدارة (client credentials، النطاق `api`).
+  والتسجيل لا يمنح شيئا.
+- **امنح** لكل مستأجر: `POST /api/identity/grants` مع وضع معرف العميل في `userId`.
+- **احفظ كل سر في إعدادات المضيف**، مثل `Modules:Settings:shifts:Shifts:Organization:ClientSecret`. وقيمة المضيف تغلب
+  القيمة المحفوظة في إعدادات الوحدة.
+- العميل الذي لا منح له ليس ممنوعا من كل شيء: كأي خدمة مسجلة الدخول، يستطيع في أي مستأجر يسميه استدعاء المسارات التي
+  تطلب مستدعيا مسجل الدخول فقط. وكان `elsa-workflows` يستطيع ذلك أيضا.
+- من دون `dynamicfields.read` تظهر صفحات ContentDesigner العامة، لكن من دون JSON-LD ودون أي تنبيه.
+
+#### الانتقال من `elsa-workflows` المشترك
+
+أعارت بعض الإعدادات `elsa-workflows` لموصل Organization وللمناوبات ولـ ContentDesigner. الترقية وحدها لا تغير شيئا:
+تبقى تعمل حتى تنقلها أنت.
+
+1. أنشئ العملاء الجدد. تحتاج `Identity:ServiceClients` إلى منصة تحتويها؛ وواجهة الإدارة تعمل من دونها أيضا.
+2. امنح عميل ContentDesigner منحه في كل مستأجر.
+3. في النشر المركزي أضف `organization-connector` إلى `Organization:ServiceClients`. وأبق `elsa-workflows` في القائمة حتى
+   ينتقل الموصل في **كل** نشر.
+4. غير معرف العميل والسر لكل موصل، وأعد تشغيل مضيفه. واحذف أي سر لـ ContentDesigner محفوظ في إعدادات الوحدة.
+5. تحقق: تصل تغييرات المؤسسة الجديدة، وتسرد المناوبات وحداتها (`POST /api/shifts/units/resync`)، وينشر ContentDesigner،
+   وتحمل صفحة تصميم عامة JSON-LD.
+6. بعد ذلك فقط أزل ما لم يعد المحرك يحتاجه:
+   - `elsa-workflows` من `Organization:ServiceClients`؛
+   - في كل مستأجر، منحته `newsroom.projects` إن كان سببها ContentDesigner (`DELETE /api/identity/grants/{id}`). فالمحرك
+     يقرأ المشاريع بصلاحية `newsroom.workflow`؛
+   - دوّر سره، لأن خدمات أخرى حملته.
+
+   وأبق `Content:Workflow:ServiceSubject` ومنح المحرك الست.
 
 ### التدفقات
 

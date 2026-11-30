@@ -173,7 +173,9 @@ tokens that were already issued stay valid until they expire, at most 10 minutes
 | `GET /platform/scopes` | → `ScopeInfo[] {name, displayName, description, resources, builtIn}` |
 
 **Built-in clients** (`blazor-client`, `elsa-workflows`, `webapi-identity-admin`, `scalar-client`) come from the
-identity service's configuration and are read-only here. Their secret is rotated with an **overlap window**:
+identity service's configuration and are read-only here, as are the
+[service clients](/backend/auth-implementation/#service-clients) listed in `Identity:ServiceClients`. Their secret is
+rotated with an **overlap window**:
 
 1. **Rotate secret** starts the rotation and shows the new secret once. The old and the new secret both work.
 2. Put the new secret where the client reads it, then restart that client. The repository README lists the

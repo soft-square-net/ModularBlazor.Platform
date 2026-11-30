@@ -141,6 +141,7 @@ and rotate on every use. Resource servers validate with `JwtBearer`, `MapInbound
 | --- | --- | --- |
 | `blazor-client` | public | Authorization Code + PKCE (required), refresh token; scopes `openid profile email offline_access api` |
 | `elsa-workflows` | confidential | client credentials; scope `api` |
+| each entry of `Identity:ServiceClients` | confidential | client credentials; scope `api` ([Service clients](#service-clients)) |
 
 | Claim | Meaning |
 | --- | --- |
@@ -151,6 +152,51 @@ and rotate on every use. Resource servers validate with `JwtBearer`, `MapInbound
 | `amr` | How the user signed in, a JSON array (`["pwd"]`, or with `"mfa"`) |
 
 Tokens never carry permissions, presses, categories or shifts.
+
+### Service clients
+
+Each connector or service that calls the WebApi signs in as **its own client**, with its own secret. `elsa-workflows`
+belongs to the workflow engine alone: Content accepts workflow commands only from it
+(`Content:Workflow:ServiceSubject`), so another service holding its secret could act as the engine. The ids below are
+the ones the NewsRoom demo uses; any id works, because each connector reads its client id from its own settings.
+
+| Client | Settings that name it | What to give it |
+| --- | --- | --- |
+| `elsa-workflows` | `Identity:ElsaClient:ClientId`, `…:ClientSecret` | In each tenant, tenant-wide: [Elsa's six grants](/modules/elsa/#before-deploying) |
+| `organization-connector` | `Organization:ClientId`, `…:ClientSecret` | No grant. List it in the **central** deployment's `Organization:ServiceClients` |
+| `shifts-organization` | `Shifts:Organization:ClientId`, `…:ClientSecret` | Nothing: listing a tenant's units asks only for a signed-in caller |
+| `contentdesigner-service` | `ContentDesigner:ServiceClientId`, `…:ServiceClientSecret` | In each tenant, tenant-wide: `dynamicfields.read` (JSON-LD on public pages) and, with NewsRoom, `newsroom.projects` (the publish gate) |
+
+- **Register** a client in the identity service's `Identity:ServiceClients` list
+  (`Identity__ServiceClients__0__ClientId`, `…__ClientSecret`, optionally `…__DisplayName`), or create it in the admin
+  UI ([Identity admin](/modules/identity-admin/): client credentials, scope `api`). Registering grants nothing.
+- **Grant** per tenant: `POST /api/identity/grants` with `userId` set to the client id.
+- **Keep each secret in the host's configuration**, for example
+  `Modules:Settings:shifts:Shifts:Organization:ClientSecret`. A host value wins over one saved in the module settings.
+- A client with no grant is not shut out of everything: like any signed-in service, it can call, in any tenant it
+  names, the routes that ask only for a signed-in caller. `elsa-workflows` could do that too.
+- Without `dynamicfields.read`, ContentDesigner's public pages still render, but silently without JSON-LD.
+
+#### Moving off a shared `elsa-workflows`
+
+Some setups lent `elsa-workflows` to the Organization connector, Shifts and ContentDesigner. Upgrading changes nothing
+by itself: they keep working until you switch them.
+
+1. Create the new clients. `Identity:ServiceClients` needs a Platform that has it; the admin UI also works without it.
+2. In each tenant, give ContentDesigner's client its grants.
+3. On the central deployment, add `organization-connector` to `Organization:ServiceClients`. Keep `elsa-workflows` in
+   the list until the connector of **every** deployment has switched.
+4. Change each connector's client id and secret, and restart its host. Remove a ContentDesigner secret saved in the
+   module settings.
+5. Check: new organization changes arrive, Shifts lists its units (`POST /api/shifts/units/resync`), ContentDesigner
+   publishes, and a public design page has its JSON-LD.
+6. Only then remove what the engine no longer needs:
+   - `elsa-workflows` from `Organization:ServiceClients`;
+   - in each tenant, its `newsroom.projects` grant if ContentDesigner was the reason for it
+     (`DELETE /api/identity/grants/{id}`). The engine reads projects through `newsroom.workflow`;
+   - rotate its secret, because other services have held it.
+
+   Keep `Content:Workflow:ServiceSubject` and the engine's six grants.
 
 ### Flows
 

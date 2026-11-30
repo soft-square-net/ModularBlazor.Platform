@@ -48,7 +48,8 @@ It follows the [Clean Architecture layout](/backend/module-template-clean-archit
 - **Unit cache.** Shifts keeps a cache of the tenant's Organization units (`unit_cache`): type, path, names, tags,
   time zone, categories, version. It is filled by `org.unit-*.v1` and `org.membership-changed.v1` events, by a first
   fill when the tenant initializes (as the module's service client, `Shifts:Organization:*`), and by
-  `POST /units/resync`. Older versions never overwrite newer ones; a removal is a tombstone.
+  `POST /units/resync`. Use [a client of its own](/backend/auth-implementation/#service-clients); it needs no grant.
+  Older versions never overwrite newer ones; a removal is a tombstone.
 - **A shift belongs to a unit** (`Shift.UnitId`). A shift may still name a legacy section; a unit-only shift takes the
   section mapped to its unit, if any. A shift is never moved to another unit (409).
 - **Authority.** `shifts.manage` on `UnitScopes.For(path)`, so a manager of a Department plans its Sections' shifts.
