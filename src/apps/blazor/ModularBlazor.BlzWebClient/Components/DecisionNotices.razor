@@ -1,4 +1,6 @@
+@using System.Globalization
 @using Microsoft.AspNetCore.Components.Authorization
+@using soft.square.net.ModularBlazor.BlzWebClient.Services
 @using soft.square.net.ModularBlazor.Abstractions.Live
 @using soft.square.net.ModularBlazor.BlzWebClient.Services.Decisions
 @implements IAsyncDisposable
@@ -19,7 +21,7 @@
     <div class="mud-paper mud-elevation-8 blz-notice" @key="notice.Task">
       <p class="mud-typography mud-typography-body2">
         <strong>@L["A decision is waiting for you"]</strong>
-        <span dir="auto">@notice.Title</span>
+        <span dir="auto">@MyWorkView.ItemTitle(notice.Titles, notice.Title, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName)</span>
       </p>
       <div class="blz-notice-actions">
         <button type="button" class="mud-button-root mud-button-filled mud-button-primary mud-button-small" @onclick="() => OpenAsync(notice)">
@@ -40,7 +42,7 @@
   private string? _userId;
   private bool _disposed;
 
-  private sealed record Notice(DecisionRef Task, string Title);
+  private sealed record Notice(DecisionRef Task, string Title, Dictionary<string, string>? Titles);
 
   protected override async Task OnInitializedAsync()
   {
@@ -86,7 +88,7 @@
     return InvokeAsync(() =>
     {
       _notices.RemoveAll(n => n.Task == task);
-      _notices.Add(new Notice(task, payload.Title ?? ""));
+      _notices.Add(new Notice(task, payload.Title ?? "", payload.Titles));
       if (_notices.Count > Most) _notices.RemoveAt(0);
       StateHasChanged();
     });

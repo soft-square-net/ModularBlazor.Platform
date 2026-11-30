@@ -298,6 +298,32 @@ public sealed class MyWorkTests(EventsInfrastructure infrastructure) : IAsyncLif
         (await second.NextAsync()).ShouldBe("{}");
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task The_decision_notice_carries_the_titles_by_language(bool forApprovers)
+    {
+        var user = NewUser();
+        var item = new WorkItemRef(Module, DecisionTasks.WorkItemType, Guid.NewGuid().ToString("n"));
+        var snapshot = Snapshot(item, DecisionTasks.OpenState, WorkItemAssignee.User(user));
+        if (forApprovers)
+        {
+            var unit = NewUnit();
+            await GrantAsync(new NewGrant(user, "leave.request.approve", unit), GrantSources.Standing);
+            snapshot = Approval(item, new ApproverRule("leave.request.approve", [[unit]]));
+        }
+        await using var live = await ConnectAsync(user);
+
+        await AssignedAsync(snapshot with { Titles = new Dictionary<string, string> { ["en"] = "Approve leave", ["ar"] = "اعتماد إجازة" } },
+            null, Start);
+
+        var heard = new[] { await live.NextMessageAsync(), await live.NextMessageAsync() };
+        using var notice = JsonDocument.Parse(heard.Single(m => m.Type == DecisionTasks.RequestedMessage).Payload);
+        notice.RootElement.GetProperty("title").GetString().ShouldBe(snapshot.Title);
+        notice.RootElement.GetProperty("titles").GetProperty("ar").GetString().ShouldBe("اعتماد إجازة");
+        notice.RootElement.GetProperty("titles").GetProperty("en").GetString().ShouldBe("Approve leave");
+    }
+
     [Fact]
     public async Task A_decision_for_a_shift_role_is_its_holders_while_their_shift_in_the_unit_runs()
     {

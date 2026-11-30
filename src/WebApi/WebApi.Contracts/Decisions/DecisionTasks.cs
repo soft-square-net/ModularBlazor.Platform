@@ -29,8 +29,9 @@ public static class DecisionTasks
 
     /// <summary>
     /// The live message "My work" sends on <c>user:{id}</c> when a decision task becomes someone's: the payload is
-    /// <c>{"item":"module:decision:id","title":"…","page":"my-work/decisions/…"}</c> (page may be null). It is a hint to
-    /// show; the task is read again from its module.
+    /// <c>{"item":"module:decision:id","title":"…","titles":{"en":"…","ar":"…"},"page":"my-work/decisions/…"}</c>
+    /// (<c>titles</c> and <c>page</c> may be null; a language that has no title shows <c>title</c>). It is a hint to show;
+    /// the task is read again from its module.
     /// </summary>
     public const string RequestedMessage = "decision.requested";
 
