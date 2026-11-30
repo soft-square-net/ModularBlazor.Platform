@@ -27,6 +27,11 @@ public sealed class IdentityServerOptions
     public ServiceClientOptions ElsaClient { get; set; } = new();
     /// <summary>The WebApi's identity-admin module: the only caller of the service admin API (scope identity.admin).</summary>
     public ServiceClientOptions AdminClient { get; set; } = new() { ClientId = "webapi-identity-admin" };
+    /// <summary>
+    /// The WebApi's impersonation module: the only caller of the ticket API (scope identity.impersonate). Not registered
+    /// without a secret.
+    /// </summary>
+    public ServiceClientOptions ImpersonationClient { get; set; } = new() { ClientId = "webapi-impersonation" };
     public SeedOptions Seed { get; set; } = new();
 }
 
@@ -121,6 +126,16 @@ public static class IdentitySeeder
         };
         if (await scopes.FindByNameAsync(admin.Name, ct) is { } existingAdmin) await scopes.UpdateAsync(existingAdmin, admin, ct);
         else await scopes.CreateAsync(admin, ct);
+
+        // The impersonation module's tickets: like the admin scope, a token for this service alone.
+        var impersonate = new OpenIddictScopeDescriptor
+        {
+            Name = ImpersonationNames.Scope,
+            DisplayName = "Impersonation tickets",
+            Resources = { IdentityClaims.IdentityAudience },
+        };
+        if (await scopes.FindByNameAsync(impersonate.Name, ct) is { } existingImpersonate) await scopes.UpdateAsync(existingImpersonate, impersonate, ct);
+        else await scopes.CreateAsync(impersonate, ct);
     }
 
     internal static async Task EnsureClientsAsync(IOpenIddictApplicationManager applications, IdentityServerOptions options, ILogger logger, CancellationToken ct)
@@ -137,6 +152,8 @@ public static class IdentitySeeder
                 Permissions.Endpoints.Authorization, Permissions.Endpoints.Token, Permissions.Endpoints.EndSession,
                 Permissions.Endpoints.Revocation,
                 Permissions.GrantTypes.AuthorizationCode, Permissions.GrantTypes.RefreshToken,
+                // Acting as another member: the person's own token plus a ticket (Auth/Impersonation.cs).
+                Permissions.GrantTypes.TokenExchange,
                 Permissions.ResponseTypes.Code,
                 Permissions.Scopes.Profile, Permissions.Scopes.Email, Permissions.Prefixes.Scope + IdentityClaims.ApiScope,
             },
@@ -164,6 +181,24 @@ public static class IdentitySeeder
                 {
                     Permissions.Endpoints.Token, Permissions.GrantTypes.ClientCredentials,
                     Permissions.Prefixes.Scope + IdentityClaims.AdminScope,
+                },
+            }, ct, logger);
+
+        // The WebApi's impersonation module: client credentials, the ticket scope only. Not registered without a secret.
+        if (string.IsNullOrEmpty(options.ImpersonationClient.ClientSecret))
+            logger.LogInformation("Identity:ImpersonationClient:ClientSecret is not set; the {Client} client is not registered (no impersonation).",
+                options.ImpersonationClient.ClientId);
+        else
+            await UpsertAsync(applications, new OpenIddictApplicationDescriptor
+            {
+                ClientId = options.ImpersonationClient.ClientId,
+                ClientSecret = options.ImpersonationClient.ClientSecret,
+                ClientType = ClientTypes.Confidential,
+                DisplayName = "WebApi impersonation",
+                Permissions =
+                {
+                    Permissions.Endpoints.Token, Permissions.GrantTypes.ClientCredentials,
+                    Permissions.Prefixes.Scope + ImpersonationNames.Scope,
                 },
             }, ct, logger);
 

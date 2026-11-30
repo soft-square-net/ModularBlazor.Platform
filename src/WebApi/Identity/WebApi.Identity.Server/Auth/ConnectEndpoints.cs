@@ -108,7 +108,7 @@ public static class ConnectEndpoints
         return Results.SignIn(new ClaimsPrincipal(identity), authenticationScheme: OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
     }
 
-    private static async Task<IResult> TokenAsync(HttpContext context, UserManager<ApplicationUser> users, TokenIssuer issuer,
+    internal static async Task<IResult> TokenAsync(HttpContext context, UserManager<ApplicationUser> users, TokenIssuer issuer,
         IOpenIddictApplicationManager applications)
     {
         var request = context.GetOpenIddictServerRequest()
@@ -129,13 +129,26 @@ public static class ConnectEndpoints
             // The run viewer is a person's: no service gets its scope.
             if (scopes.Contains(IdentityClaims.ElsaViewScope))
                 return Forbid(Errors.InvalidScope, $"'{IdentityClaims.ElsaViewScope}' is for signed-in users only.");
-            var admin = scopes.Contains(IdentityClaims.AdminScope);
+            // The ticket scope of the impersonation module, the same way: alone, for this service only.
+            var admin = scopes.Contains(IdentityClaims.AdminScope) || scopes.Contains(ImpersonationNames.Scope);
             if (admin && scopes.Length > 1)
-                return Forbid(Errors.InvalidScope, $"Ask for '{IdentityClaims.AdminScope}' alone.");
+                return Forbid(Errors.InvalidScope, $"Ask for '{scopes.First(s => s is IdentityClaims.AdminScope or ImpersonationNames.Scope)}' alone.");
             identity.SetScopes(scopes);
             identity.SetResources(admin ? IdentityClaims.IdentityAudience : IdentityClaims.Audience);
             identity.SetDestinations(_ => [Destinations.AccessToken]);
             return Results.SignIn(new ClaimsPrincipal(identity), authenticationScheme: OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
+        }
+
+        if (request.IsTokenExchangeGrantType())
+        {
+            // OpenIddict has validated the subject token (signature, expiry, not revoked); the rest is ours.
+            var subject = (await context.AuthenticateAsync(OpenIddictServerAspNetCoreDefaults.AuthenticationScheme)).Principal;
+            if (subject is null) return Forbid(Errors.InvalidGrant, "The subject token is not valid.");
+            var (principal, error, description) = await ImpersonationExchange.CreateAsync(subject,
+                (string?)request[ImpersonationNames.TicketParameter], request.ClientId, context.RequestServices, ct);
+            return principal is null
+                ? Forbid(error!, description!)
+                : Results.SignIn(principal, authenticationScheme: OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
         }
 
         if (request.IsAuthorizationCodeGrantType() || request.IsRefreshTokenGrantType())

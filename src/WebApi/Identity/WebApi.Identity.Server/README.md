@@ -27,9 +27,10 @@ tokens last 10 minutes (`Identity:AccessTokenLifetime`). Refresh tokens last 14 
 
 | Client | Type | Flows | Scopes |
 | --- | --- | --- | --- |
-| `blazor-client` | public | Authorization Code + **PKCE (required)**, refresh token | `openid profile email offline_access api` |
+| `blazor-client` | public | Authorization Code + **PKCE (required)**, refresh token, token exchange ([impersonation](#impersonation)) | `openid profile email offline_access api` |
 | `elsa-workflows` | confidential | client credentials | `api` |
 | `webapi-identity-admin` | confidential | client credentials | `identity.admin` (alone) |
+| `webapi-impersonation` | confidential | client credentials | `identity.impersonate` (alone; tickets only) |
 
 The seeder registers the clients (create or update) at every start. The `blazor-client` redirect URIs are in
 `appsettings.json` (`Identity:BlazorClient`), for the Blazor client on `https://localhost:5001`. The
@@ -74,6 +75,7 @@ User tokens carry only these claims:
 | `name` | The tenant profile's display name if there is one, else the account's |
 | `email` | The account email |
 | `amr` | How the user signed in, always a JSON array (`["pwd"]`, or with `"mfa"`) |
+| `act`, `imp_sid` | Only in an impersonated token: the person really acting (`{"sub","name"}`) and the session ([Impersonation](#impersonation)) |
 
 They never carry permissions, presses, categories or shifts. OpenIddict adds its own technical claims (`client_id`,
 `scope`, `jti`, `oi_*`); ignore them.
@@ -222,6 +224,54 @@ What only platform admins manage; the module checks `platform.tenants.manage` fi
 A UI-managed client may use `authorization_code` (PKCE always required, at least one absolute redirect URI),
 `refresh_token` (with the code grant) and `client_credentials` (confidential only). Its scopes must exist;
 `identity.admin` is never allowed. `openid` needs no permission, so it is listed for every code-flow client.
+
+## Impersonation
+
+An admin can act as another member for a limited time. The WebApi's impersonation module decides who may act as whom,
+from grants and the "never higher" rule, and keeps the session and the audit. This service checks the account rules and
+issues the token. See the platform docs, `backend/impersonation.md`.
+
+1. **Ticket.** The module calls `POST /api/service/impersonation/tickets` with a client-credentials token of
+   `webapi-impersonation` (scope `identity.impersonate`, audience `modular-identity`; policy `identity-impersonation`).
+   - Body: `{"tenant","actorUserId","targetUserId","sessionId","sessionExpiresAt"}`.
+   - Answer: `{"ticket","expiresAt","sessionExpiresAt"}`.
+   - The ticket lasts 60 s and is used once. It is stored hashed in `AspNetUserTokens` of the actor (provider
+     `impersonation-tickets`), so there is no migration.
+   - **Refusals** are problems with an `error` code:
+
+     | Code | When |
+     | --- | --- |
+     | `same_user` | The actor is the target |
+     | `invalid_session_end` | The session ends in the past or more than `Identity:Impersonation:MaxSession` (60 min) away |
+     | `actor_not_found` / `target_not_found` | 404 |
+     | `actor_locked` / `target_locked` | 409 |
+     | `actor_not_member` | The actor is neither a platform admin nor an Active member of the tenant |
+     | `target_not_member` | The target is not an Active member |
+     | `target_platform_role` | A platform admin is never impersonated |
+
+2. **Exchange.** The app (client `blazor-client` only) calls `connect/token` with these form fields:
+   - `grant_type=urn:ietf:params:oauth:grant-type:token-exchange`;
+   - `subject_token` = the person's own access token (`subject_token_type=urn:ietf:params:oauth:token-type:access_token`);
+   - `impersonation_ticket` = the ticket;
+   - `scope=api`.
+
+   OpenIddict validates the subject token. This service then:
+   - refuses a subject token that already has `act` (no chaining);
+   - checks that the token is for the WebApi;
+   - uses the ticket once;
+   - checks that the subject token's tenant is the ticket's (or that it is a platform admin's platform token);
+   - checks that the actor may still sign in;
+   - applies the tenant's `RequireMfa` to the **actor's** sign-in;
+   - checks the target's rules again.
+
+   The answer is an access token for the target: `sub`, `tenant`, `name`, `email` and `amr`, plus `act` and `imp_sid`,
+   scope `api` only. It lasts `Identity:Impersonation:AccessTokenLifetime` (5 min), capped at the session's end, and
+   has **no refresh token**. The app asks again with a new ticket.
+3. **Refused while acting.** The membership admin API refuses any token that has `act`. The service APIs only ever
+   take client tokens.
+
+The client isn't registered without `Identity:ImpersonationClient:ClientSecret`: no secret, no impersonation. The
+Development value is in `appsettings.Development.json`; elsewhere it comes from a secret store.
 
 ## Data
 

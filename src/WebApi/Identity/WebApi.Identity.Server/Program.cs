@@ -74,11 +74,14 @@ builder.Services.AddOpenIddict()
 
         o.AllowAuthorizationCodeFlow().RequireProofKeyForCodeExchange()
          .AllowClientCredentialsFlow()
-         .AllowRefreshTokenFlow();
+         .AllowRefreshTokenFlow()
+         // Impersonation (RFC 8693): the person's own access token plus a ticket from the WebApi module.
+         .AllowTokenExchangeFlow();
 
         o.RegisterScopes(Scopes.OpenId, Scopes.Profile, Scopes.Email, Scopes.OfflineAccess, IdentityClaims.ApiScope, IdentityClaims.AdminScope,
-            IdentityClaims.ElsaViewScope);
-        o.RegisterClaims(Claims.Subject, Claims.Name, Claims.Email, Claims.Role, IdentityClaims.Tenant, IdentityClaims.Amr);
+            IdentityClaims.ElsaViewScope, ImpersonationNames.Scope);
+        o.RegisterClaims(Claims.Subject, Claims.Name, Claims.Email, Claims.Role, IdentityClaims.Tenant, IdentityClaims.Amr,
+            ImpersonationNames.ActorClaim, ImpersonationNames.SessionClaim);
 
         o.SetAccessTokenLifetime(options.AccessTokenLifetime)
          .SetRefreshTokenLifetime(options.RefreshTokenLifetime);
@@ -125,6 +128,8 @@ builder.Services.AddScoped<soft.square.net.WebApi.Identity.Server.Admin.Platform
 builder.Services.AddLoginTime(); // login_at in the login cookie: lets an admin end one browser's sign-in (SessionEnds)
 builder.Services.AddMembershipAdmin();
 builder.Services.AddServiceAdmin();
+builder.Services.AddImpersonation(builder.Configuration);
+builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddIdentityLocalization(builder.Configuration);
 builder.Services.AddRazorPages();
 builder.Services.AddHealthChecks();
@@ -160,6 +165,7 @@ app.MapConnectEndpoints();
 app.MapMembershipAdmin();
 app.MapMemberNames();
 app.MapServiceAdmin();
+app.MapImpersonation();
 app.MapRazorPages();
 
 app.Run();

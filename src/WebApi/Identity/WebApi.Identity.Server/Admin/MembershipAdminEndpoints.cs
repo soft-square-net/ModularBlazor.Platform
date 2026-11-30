@@ -78,7 +78,9 @@ public static class MembershipAdminEndpoints
         services.AddScoped<Memberships>();
         services.AddAuthorizationBuilder().AddPolicy(Policy, p => p
             .AddAuthenticationSchemes(OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme)
-            .RequireAuthenticatedUser());
+            .RequireAuthenticatedUser()
+            // Never while acting as another member: an impersonated token manages no members.
+            .RequireAssertion(context => context.User.FindFirst(soft.square.net.WebApi.Identity.Server.Auth.ImpersonationNames.ActorClaim) is null));
     }
 
     private static IResult Denied => Results.Problem("Requires the platform-admin role or an active tenant-admin membership in this tenant (token for the same tenant).", statusCode: StatusCodes.Status403Forbidden);
