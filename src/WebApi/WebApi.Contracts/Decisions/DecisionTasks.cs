@@ -61,13 +61,15 @@ public sealed record DecisionChoice(string Key, IReadOnlyDictionary<string, stri
 }
 
 /// <summary>
-/// Who may answer: one person (<see cref="UserId"/>), or whoever holds a role on a running shift of a unit now
-/// (<see cref="UnitId"/> and <see cref="Permission"/>). Exactly one of the two.
+/// Who may answer: one person (<see cref="UserId"/>), whoever holds a role on a running shift of a unit now
+/// (<see cref="UnitId"/> and <see cref="Permission"/>), or whoever may approve a record (<see cref="Approvers"/>).
+/// Exactly one of the three.
 /// <para>
 /// The platform knows a shift role by what it grants: while a person is checked in, their shift gives them the role's
 /// permissions in the scope <c>unit:{id}</c>, with a source <c>shift:{id}</c> (see <see cref="GrantSources"/>). So a
 /// role is named by a permission it grants, and everyone whose shift grants that permission in the unit may answer.
-/// A standing grant, a grant for the whole tenant or for a unit above or below does not count.
+/// A standing grant, a grant for the whole tenant or for a unit above or below does not count. A record's approvers
+/// count more: see <see cref="ApproverRule"/>.
 /// </para>
 /// </summary>
 public sealed record DecisionAssignee
@@ -80,18 +82,34 @@ public sealed record DecisionAssignee
     /// <summary>A permission the role grants on its shifts, e.g. <c>content.review</c>.</summary>
     public string? Permission { get; init; }
 
+    /// <summary>
+    /// Whoever may approve a record: positions and shifts, in its unit or one above (<see cref="ApproverRule"/>). A task
+    /// with this assignee publishes the rule with its work item (<see cref="WorkItemSnapshot.Approvers"/>).
+    /// </summary>
+    public ApproverRule? Approvers { get; init; }
+
     public static DecisionAssignee User(string userId) => new() { UserId = userId };
+
+    public static DecisionAssignee RecordApprovers(ApproverRule rule) => new() { Approvers = rule };
 
     public static DecisionAssignee ShiftRole(string unitId, string permission) => new() { UnitId = unitId, Permission = permission };
 
     [JsonIgnore]
-    public bool IsValid => !string.IsNullOrWhiteSpace(UserId)
-        ? string.IsNullOrWhiteSpace(UnitId) && string.IsNullOrWhiteSpace(Permission)
-        : !string.IsNullOrWhiteSpace(UnitId) && !string.IsNullOrWhiteSpace(Permission);
+    public bool IsValid => Approvers is { } rule
+        ? string.IsNullOrWhiteSpace(UserId) && string.IsNullOrWhiteSpace(UnitId) && string.IsNullOrWhiteSpace(Permission)
+          && rule.IsValid()
+        : !string.IsNullOrWhiteSpace(UserId)
+            ? string.IsNullOrWhiteSpace(UnitId) && string.IsNullOrWhiteSpace(Permission)
+            : !string.IsNullOrWhiteSpace(UnitId) && !string.IsNullOrWhiteSpace(Permission);
 
-    /// <summary>The same assignee as a work item's: a user, or a role (the permission; the item's unit is the unit).</summary>
+    /// <summary>
+    /// The same assignee as a work item's: a user, a role (the permission; the item's unit is the unit), or a record's
+    /// approvers (the permission; set <see cref="WorkItemSnapshot.Approvers"/> to <see cref="Approvers"/> as well).
+    /// </summary>
     public WorkItemAssignee ToWorkItemAssignee() =>
-        UserId is { Length: > 0 } user ? WorkItemAssignee.User(user) : WorkItemAssignee.Role(Permission!);
+        Approvers is { } rule ? WorkItemAssignee.Approvers(rule.Permission)
+        : UserId is { Length: > 0 } user ? WorkItemAssignee.User(user)
+        : WorkItemAssignee.Role(Permission!);
 }
 
 /// <summary>The run of a process that asks: the module that runs it and the run's id there.</summary>
@@ -169,10 +187,21 @@ public sealed record DecisionProblem(string Code)
 /// </summary>
 public static class DecisionAccess
 {
-    public static async Task<bool> MayAnswerAsync(
-        DecisionAssignee assignee, string? userId, IGrantStore grants, DateTimeOffset now, CancellationToken ct = default)
+    public static Task<bool> MayAnswerAsync(
+        DecisionAssignee assignee, string? userId, IGrantStore grants, DateTimeOffset now, CancellationToken ct = default) =>
+        MayAnswerActingAsync(assignee, userId, actorId: null, grants, now, ct);
+
+    /// <summary>
+    /// <see cref="MayAnswerAsync"/> for a caller who may be impersonating: <paramref name="actorId"/> is
+    /// <see cref="IAccessScopes.ActorId"/>. A record's approvers (<see cref="DecisionAssignee.Approvers"/>) refuse an
+    /// excluded person acting as someone else, so a module that asks them uses this.
+    /// </summary>
+    public static async Task<bool> MayAnswerActingAsync(DecisionAssignee assignee, string? userId, string? actorId,
+        IGrantStore grants, DateTimeOffset now, CancellationToken ct = default)
     {
         if (string.IsNullOrEmpty(userId) || !assignee.IsValid) return false;
+        if (assignee.Approvers is { } rule)
+            return ApproverAccess.Qualifies(rule, await grants.ListAsync(userId, null, ct), userId, now, actorId);
         if (assignee.UserId is { Length: > 0 } user) return string.Equals(user, userId, StringComparison.Ordinal);
         return HoldsShiftRole(await grants.ListAsync(userId, null, ct), userId, assignee.UnitId!, assignee.Permission!, now);
     }

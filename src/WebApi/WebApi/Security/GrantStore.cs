@@ -18,6 +18,11 @@ internal sealed class GrantStore(ITenantContext tenant, IGrantRepository reposit
     public Task<IReadOnlyList<AccessGrant>> ListAsync(string? userId = null, string? source = null, CancellationToken ct = default) =>
         repository.ListAsync(TenantId, userId, source, ct);
 
+    public async Task<IReadOnlyList<AccessGrant>> ListHoldersAsync(string permission, IReadOnlyCollection<string> scopes,
+        CancellationToken ct = default) =>
+        [.. (await repository.ListByPermissionAsync(TenantId, permission, ct))
+            .Where(grant => scopes.Contains(grant.Scope, StringComparer.OrdinalIgnoreCase))];
+
     public async Task<AccessGrant> AddAsync(NewGrant grant, string source = GrantSources.Standing, CancellationToken ct = default)
     {
         var created = Create(grant, source);

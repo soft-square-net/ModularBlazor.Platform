@@ -26,6 +26,10 @@ An item is yours when its current assignee is:
 - **a unit you are a member of now** (`WorkItemAssignee.Unit(unitId)`): see [Unit items](#unit-items). Only the
   assignee counts; an item's `unitId` alone puts it in nobody's list.
 
+- **a decision you may take as a record's approver**: see
+  [A record's approvers](/backend/decision-tasks/#a-records-approvers). One that someone else is told to take first has
+  `alsoCanDecide: true` and is shown under **I can also decide**.
+
 Not listed:
 
 - Items assigned to a **role**. The host cannot tell safely who holds it. The one exception is a

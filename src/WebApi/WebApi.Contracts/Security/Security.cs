@@ -189,6 +189,16 @@ public interface IGrantStore
 {
     Task<IReadOnlyList<AccessGrant>> ListAsync(string? userId = null, string? source = null, CancellationToken ct = default);
 
+    /// <summary>
+    /// Every user's grants of one permission in one of these scopes (compared without case), whatever their time window:
+    /// the caller checks <see cref="AccessGrant.IsActiveAt"/>. A grant for the whole tenant is returned only when the
+    /// scopes name it.
+    /// </summary>
+    async Task<IReadOnlyList<AccessGrant>> ListHoldersAsync(string permission, IReadOnlyCollection<string> scopes,
+        CancellationToken ct = default) =>
+        [.. (await ListAsync(null, null, ct)).Where(g =>
+            g.Permission == permission && scopes.Contains(g.Scope, StringComparer.OrdinalIgnoreCase))];
+
     Task<AccessGrant> AddAsync(NewGrant grant, string source = GrantSources.Standing, CancellationToken ct = default);
 
     /// <summary>Removes one grant; false when it does not exist in this tenant.</summary>

@@ -129,6 +129,16 @@ internal static partial class ModuleWorkflowRules
                 problems.Add($"{at}: decisionPermission '{permission}' must be a permission the module's own manifest declares.");
             if (action.DecisionRequired && action.DecisionPermission is null)
                 problems.Add($"{at}: a required decision needs decisionPermission.");
+            if (action.ApproversPath is { } approvers)
+            {
+                if (action.DecisionPermission is null)
+                    problems.Add($"{at}: an approvers path needs decisionPermission.");
+                if (!IsOwnPath(approvers))
+                    problems.Add($"{at}: the approvers path '{approvers}' is not a route of the module's own API: segments of " +
+                                 "letters, digits, '-', '_' and '.' separated by '/', no leading '/', and at most one segment '{id}'.");
+                else if (!paths.Add(approvers))
+                    problems.Add($"{at}: an action or an approvers route has the path '{approvers}'.");
+            }
 
             if (action.Outcomes is null || action.Outcomes.Count is 0 or > MaxOutcomes)
                 problems.Add($"{at}: declare 1 to {MaxOutcomes} outcomes.");
@@ -240,7 +250,7 @@ internal static partial class ModuleWorkflowRules
     }
 
     /// <summary>
-    /// At activation: every declared action, and every event's confirm path, is a <c>POST</c> route this module maps under
+    /// At activation: every declared action, approvers path and event confirm path is a <c>POST</c> route this module maps under
     /// <paramref name="basePath"/> (<c>/api/{prefix}</c>), and one that does not allow anonymous callers.
     /// </summary>
     /// <exception cref="ModuleException">400, naming each action and event without such a route.</exception>
@@ -249,6 +259,8 @@ internal static partial class ModuleWorkflowRules
         if (workflows is null) return;
         var problems = new List<string>();
         var routes = workflows.Actions.Select(a => (Of: $"action '{a.Key}' v{a.Version}", a.Path))
+            .Concat(workflows.Actions.Where(a => a.ApproversPath is not null)
+                .Select(a => (Of: $"approvers of action '{a.Key}' v{a.Version}", Path: a.ApproversPath!)))
             .Concat(workflows.Events.Select(e => (Of: $"event '{e.Key}' v{e.Version}", Path: e.ConfirmPath)));
         foreach (var (of, path) in routes)
         {

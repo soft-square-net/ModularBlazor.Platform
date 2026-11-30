@@ -50,6 +50,10 @@ public sealed class MyWorkViewTests
             Item("1", "Published", closed: true), Item("2", "InProgress"), Item("3", "submitted"), Item("4", "in-progress")
         };
 
+        MyWorkView.Group([items[1] with { AlsoCanDecide = true }, items[1] with { AlsoCanDecide = false }],
+                i => MyWorkView.Readable(i.State), "Mine too")
+            .Select(g => (g.Label == "Mine too", g.Also, g.Items.Count)).ShouldBe([(false, false, 1), (true, true, 1)]);
+
         var groups = MyWorkView.Group(items, i => MyWorkView.Readable(i.State));
 
         groups.Select(g => g.Label).ShouldBe(["In progress", "Submitted", "Published"]);

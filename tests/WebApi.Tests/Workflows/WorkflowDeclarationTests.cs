@@ -56,6 +56,23 @@ public sealed class WorkflowDeclarationTests : IDisposable
         Should.Throw<ModuleException>(() => Accept(workflows, prefix)).Message;
 
     [Fact]
+    public void An_approvers_path_is_kept_and_is_the_modules_own_unshared_and_for_a_decision()
+    {
+        var approvers = Action() with { ApproversPath = "workflow/requests/{id}/approvers" };
+        Accept(Declaration() with { Actions = [approvers] })!.Action("approve", 1)!.ApproversPath
+            .ShouldBe("workflow/requests/{id}/approvers");
+
+        Refused(Declaration() with { Actions = [approvers with { ApproversPath = "../content/approvers" }] })
+            .ShouldContain("approvers path");
+        Refused(Declaration() with { Actions = [approvers with { ApproversPath = approvers.Path }] })
+            .ShouldContain("has the path");
+        Refused(Declaration() with { Actions = [approvers with { ApproversPath = Event().ConfirmPath }] })
+            .ShouldContain("has the path");
+        Refused(Declaration() with { Actions = [approvers with { DecisionPermission = null, DecisionRequired = false }] })
+            .ShouldContain("needs decisionPermission");
+    }
+
+    [Fact]
     public void A_module_that_declares_nothing_is_unchanged() => Accept(null, prefix: "other-prefix").ShouldBeNull();
 
     [Fact]

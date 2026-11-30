@@ -21,8 +21,9 @@
 
 @*
   "My work": the caller's own items from every module (GET /api/my-work, the mywork core module), grouped by state. The
-  server decides which items are the caller's: assigned to them, to a shift they are checked in to, or to a unit they are
-  a member of. An item links to its owner's page, which does its own access check. The list is read again on the live
+  server decides which items are the caller's: assigned to them, to a shift they are checked in to, to a unit they are
+  a member of, or a decision they may take as a record's approver (those someone else is expected to take first are in
+  their own group). An item links to its owner's page, which does its own access check. The list is read again on the live
   message my-work.changed, after a reconnect, and when the user comes back to the window (shift grants and memberships
   also start and end by the clock, with no message). A decision task's page, my-work/decisions/{module}/{id}, is this
   list with the task's dialog open over it.
@@ -72,7 +73,7 @@
 
     @foreach (var group in _groups)
     {
-      <section class="mud-paper mud-elevation-1 blz-card" @key="(group.Label, group.Closed)">
+      <section class="mud-paper mud-elevation-1 blz-card" @key="(group.Label, group.Closed, group.Also)">
         <h2 class="mud-typography mud-typography-h6">
           @group.Label <span class="blz-chip">@group.Items.Count</span>
           @if (group.Closed)
@@ -80,6 +81,12 @@
             <span class="blz-chip">@L["Closed"]</span>
           }
         </h2>
+        @if (group.Also)
+        {
+          <p class="mud-typography mud-typography-body2 blz-muted">
+            @L["Others are expected to decide these first. You can decide them too: the first answer counts."]
+          </p>
+        }
         <div class="blz-scroll">
           <table class="blz-versions blz-my-work">
             <thead>
@@ -311,7 +318,7 @@
     _list = list;
     _groups = list is null
         ? []
-        : MyWorkView.Group(list.Items, i => MyWorkView.Label(i.StateTitles, i.State, Language, Translate));
+        : MyWorkView.Group(list.Items, i => MyWorkView.Label(i.StateTitles, i.State, Language, Translate), L["I can also decide"]);
   }
 
   private string Translate(string text) => L[text];
@@ -327,6 +334,7 @@
             ? title
             : L["Your unit"],
     "role" => L["Your role on a shift"],
+    "approvers" => L["You, as an approver"],
     _ => assignee.Kind
   };
 
