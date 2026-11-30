@@ -16,6 +16,8 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" PrivateAssets="all" />
     <PackageReference Include="Shouldly" Version="4.3.0" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.*" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.Authentication" Version="10.0.*" />
+    <PackageReference Include="Microsoft.Extensions.Http" Version="10.0.*" />
   </ItemGroup>
 
   <ItemGroup>
@@ -25,6 +27,9 @@
     <Compile Include="..\..\src\apps\blazor\ModularBlazor.BlzWebClient\Services\MyWorkView.cs" Link="Linked\MyWorkView.cs" />
     <Compile Include="..\..\src\apps\blazor\ModularBlazor.BlzWebClient\Services\Decisions\DecisionForm.cs" Link="Linked\DecisionForm.cs" />
     <Compile Include="..\..\src\WebApi\WebApi.Contracts\Decisions\DecisionSchema.cs" Link="Linked\DecisionSchema.cs" />
+    <!-- The identity switch (acting as another member) and the auth wiring it rewires. -->
+    <Compile Include="..\..\src\apps\blazor\ModularBlazor.BlzWebClient\Auth\Acting\*.cs" Link="Linked\Acting\%(Filename).cs" />
+    <Compile Include="..\..\src\apps\blazor\ModularBlazor.BlzWebClient\Auth\*.cs" Link="Linked\Auth\%(Filename).cs" />
   </ItemGroup>
 
   <ItemGroup>
