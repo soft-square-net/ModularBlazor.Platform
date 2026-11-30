@@ -97,6 +97,7 @@ public sealed class ImpersonationExchangeTests : IAsyncLifetime
         builder.Services.AddScoped<TenantAuthorizations>();
         builder.Services.AddScoped<SessionEnds>();
         builder.Services.AddMembershipAdmin();
+        builder.Services.AddMemberSearch();
         builder.Services.AddImpersonation(builder.Configuration);
         builder.Services.AddSingleton(TimeProvider.System);
 
@@ -106,6 +107,8 @@ public sealed class ImpersonationExchangeTests : IAsyncLifetime
         _app.UseAuthorization();
         _app.MapPost("/connect/token", TokenAsync);
         _app.MapMembershipAdmin();
+        _app.MapMemberNames();
+        _app.MapMemberSearch();
         _app.MapImpersonation();
 
         await SeedAsync();
@@ -360,5 +363,40 @@ public sealed class ImpersonationExchangeTests : IAsyncLifetime
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", acting);
         using var response = await _http.SendAsync(request, Ct);
         response.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
+    public async Task An_impersonated_token_reads_the_names_its_member_may_read()
+    {
+        var acting = (await ExchangeAsync(await OwnTokenAsync("boss", "acme"), await TicketAsync("acme", "boss", "editor")))
+            .GetProperty("access_token").GetString()!;
+        var request = new HttpRequestMessage(HttpMethod.Post, "api/tenants/acme/user-names")
+        {
+            Content = JsonContent.Create(new { ids = new[] { _ids["boss"], _ids["editor"] } })
+        };
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", acting);
+        using var response = await _http.SendAsync(request, Ct);
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        using var names = JsonDocument.Parse(await response.Content.ReadAsStringAsync(Ct));
+        names.RootElement.EnumerateArray().Select(n => n.GetProperty("userId").GetString())
+            .ShouldBe([_ids["boss"], _ids["editor"]], ignoreOrder: true);
+    }
+
+    [Fact]
+    public async Task An_impersonated_token_searches_members_by_name_like_its_member()
+    {
+        var acting = (await ExchangeAsync(await OwnTokenAsync("boss", "acme"), await TicketAsync("acme", "boss", "editor")))
+            .GetProperty("access_token").GetString()!;
+        var request = new HttpRequestMessage(HttpMethod.Post, "api/tenants/acme/member-search")
+        {
+            Content = JsonContent.Create(new { q = "boss", includeEmails = true })
+        };
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", acting);
+        using var response = await _http.SendAsync(request, Ct);
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        using var page = JsonDocument.Parse(await response.Content.ReadAsStringAsync(Ct));
+        var item = page.RootElement.GetProperty("items").EnumerateArray().ShouldHaveSingleItem();
+        item.GetProperty("userId").GetString().ShouldBe(_ids["boss"]);
+        item.GetProperty("email").ValueKind.ShouldBe(JsonValueKind.Null); // names only, as for the member's own token
     }
 }
