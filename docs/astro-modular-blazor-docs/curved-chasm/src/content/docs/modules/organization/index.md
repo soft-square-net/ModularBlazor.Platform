@@ -69,7 +69,8 @@ permissions:
 - **Platform admins** create orgs and may do everything.
 - **Org admins** (the org's admin list, by issuer and subject) manage their whole org.
 - **Positions:** a membership with a position gives its permissions on that unit and every unit below it.
-- **Service clients** (`Organization:ServiceClients`) read deployment seeds and the feed, and report seed status.
+- **Service clients** (`Organization:ServiceClients`) read every org, read deployment seeds and the feed, and report
+  seed status. List only clients made for that, such as the connector's own.
 
 Tokens are accepted only from `Organization:TrustedIssuers`.
 
@@ -93,7 +94,9 @@ Callers with a tenant the central deployment knows, or with none, are authorized
 
 The connector is active once `Organization:CentralUrl` names the central module route. It signs in with a
 client-credentials token (`TokenEndpoint`, `ClientId`, `ClientScope`, `ClientSecret`; keep the secret in the host's
-configuration as `Modules:Settings:organization:Organization:ClientSecret`).
+configuration as `Modules:Settings:organization:Organization:ClientSecret`). Give it a
+[client of its own](/backend/auth-implementation/#service-clients), not the workflow engine's: it needs no tenant grant,
+only its place in the central `Organization:ServiceClients`.
 
 - **Seeds.** It is the platform's [`ITenantSeedSource`](/backend/tenant-seeds/). The host's reconciler pulls the
   deployment's seeds through it. Every `PollInterval` (30 s) it also pulls them itself and publishes

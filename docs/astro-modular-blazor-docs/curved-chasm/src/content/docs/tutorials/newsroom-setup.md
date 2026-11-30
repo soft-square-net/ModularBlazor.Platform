@@ -305,8 +305,10 @@ Before Elsa's E3 it also needed `content.assign`, `content.transfer` and `shifts
 tenant. Keep `content.assign` only while Content's `WorkflowOwnsAssignment` is off.
 
 There is no `Elsa:Newsroom:ProjectWorkflow` any more: the bindings of step 12 say which workflow runs. Give the
-ContentDesigner's own service client `newsroom.projects` tenant-wide (read only), so the studio can tell whether a post
-has a project. Set `NewsRoom:ApiBaseUrl` and `Content:ApiBaseUrl` to the gateway: until then NewsRoom answers 503 and
+ContentDesigner's own service client `newsroom.projects` and `dynamicfields.read` tenant-wide (both read only), so the
+studio can tell whether a post has a project and public pages carry their JSON-LD. The Organization connector and Shifts
+have [clients of their own](/backend/auth-implementation/#service-clients) too, which need no grant. None of them signs
+in as `elsa-workflows`. Set `NewsRoom:ApiBaseUrl` and `Content:ApiBaseUrl` to the gateway: until then NewsRoom answers 503 and
 Content cannot read post kinds or units.
 
 :::caution[Who assigns work]

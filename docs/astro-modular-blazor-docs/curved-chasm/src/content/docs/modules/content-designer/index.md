@@ -74,8 +74,11 @@ gated by the project.
 - Of several projects for one post, an InProduction or ReadyForDesk one opens publishing; a Published one does so only
   when it is the newest.
 - NewsRoom lists only the projects the asker may see, so the module asks as its **service client** first. With NewsRoom
-  installed, set `ServiceAuthority`, `ServiceClientId` and `ServiceClientSecret` and grant that client
-  `newsroom.projects` tenant-wide in each tenant.
+  installed, set `ServiceAuthority`, `ServiceClientId` and `ServiceClientSecret` to a
+  [client of ContentDesigner's own](/backend/auth-implementation/#service-clients), and grant it `newsroom.projects`
+  tenant-wide in each tenant.
+- The same client renders public pages for visitors who are not signed in. Grant it `dynamicfields.read` tenant-wide
+  too, with or without NewsRoom: without it those pages render without JSON-LD.
 - Publishing a design again changes only the design (a new published version pinning the contents as they are now),
   not the post or its project.
 - The studio shows the project and its state under the toolbar with a link to it, disables **Publish** and says why,

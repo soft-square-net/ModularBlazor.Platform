@@ -28,7 +28,8 @@ description: وحدة التشغيل Shifts (المناوبات v2). تخطط ا
 ## الوحدات
 
 - **ذاكرة الوحدات:** تحفظ المناوبات نسخة من وحدات المستأجر (`unit_cache`)، تملؤها أحداث `org.unit-*.v1`
-  و`org.membership-changed.v1`، وتعبئة أولى عند تهيئة المستأجر، و`POST /units/resync`.
+  و`org.membership-changed.v1`، وتعبئة أولى عند تهيئة المستأجر (بعميل خدمة الوحدة `Shifts:Organization:*`، وليكن
+  [عميلا خاصا بها](/ar/backend/auth-implementation/#عملاء-الخدمة) لا يحتاج إلى منحة)، و`POST /units/resync`.
 - **المناوبة تنتمي إلى وحدة** (`Shift.UnitId`)، ولا تنقل إلى وحدة أخرى (409).
 - **السلطة:** `shifts.manage` على `UnitScopes.For(path)`، فمدير الإدارة يخطط مناوبات أقسامها.
 - **الأعضاء:** من `MembersOfAsync` للوحدة وكل ما فوقها. وإن تعذر الوصول إلى الهيكل التنظيمي فالجواب **503**.
