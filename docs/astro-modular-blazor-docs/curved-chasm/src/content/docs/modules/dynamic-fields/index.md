@@ -55,7 +55,7 @@ The module's id, route prefix and database schema are `dynamicfields`; its permi
 **A field** is one kind of content (a news post, a paragraph, an image, an album) as one schema.org type, with:
 
 - its **values**: key, label, kind (Text, RichText, Integer, Decimal, Boolean, Date, DateTime, Url, Choice, Asset,
-  Keyword, Term), required, list or single, limits, and the schema.org property it is published as;
+  Keyword, Term, Lookup, User), required, list or single, limits, and the schema.org property it is published as;
 - its **style** choices: theme tokens, optionally per breakpoint (`{ "base": "full", "md": "half" }`), never free CSS
   (this settles the open question in the note above);
 - the fields it may contain as **children**, with counts. Fields are reusable;
@@ -103,6 +103,25 @@ and two dialogs other modules open through [module dialogs](/guides/module-dialo
 `Module.DynamicFields/edit-content` (the one generic editor for a node's values and style) and
 `Module.DynamicFields/translate-content`. Asset, Keyword and Term values get a Pick button when
 `Module.Keywords/pick-concepts` or `Module.Taxonomies/pick-terms` is installed.
+
+### User values
+
+A **User** value (module 1.x on Platform `1.0.0-preview.15`) holds members of the tenant: the user id (the token's
+`sub`) as a JSON string, or an array when the value is multiple. Names and email addresses are never stored.
+
+- The JSON Schema marks it `"x-reference": "user"`; the dialect schema `"refKind": "user"`. An optional `unitId` is the
+  organization unit the Organization module's people picker opens in.
+- The editor shows it with the platform's [`UserField`](/backend/user-names/#pick-people-in-a-form): names, email
+  addresses only for users who hold `users.email.read`, a "Suspended" mark; **Browse…** opens the `picker:user` dialog.
+- Validation checks the shape, then asks `IUserNames` once per request. An id that is not a member is an issue; so is
+  every User value when the identity service cannot answer (content is never accepted unchecked, as with lookups).
+- Search may index it as `keyword` (the id) or `exists`. JSON-LD always leaves it out, even when it names a schema.org
+  property: user ids never reach JSON-LD.
+
+Every starter post has **`staffAuthors`** ("Staff authors"): a User value, multiple and optional, beside the `author`
+byline, which stays text. It is not a schema.org property. Starters installed earlier do not get it (installing skips
+existing keys): add it in the builder, or reinstall an unused starter. A public site will show staff authors' names
+through a narrow public names endpoint, which is not built yet.
 
 The field builder (`/dynamicfields/build`) uses MudTail's theme tokens only (colours, radius, shadows), so it follows
 the classic and earth styles, dark mode and RTL (PR #13). It has a sticky header with Save, Publish and Try; a section
@@ -153,6 +172,6 @@ D1 lands what P1c needs before the schema engine becomes the default, and reserv
 
   `as` is `keyword`, `text`, `number`, `date` or `exists`; `name` defaults to `{fieldKey}.{valueKey}` and is shared across
   fields (one `author` facet over articles, news and reviews). Text takes keyword, text or exists; rich text only text;
-  numbers number; dates date; Choice, Term, Keyword and Lookup keyword; Asset only exists (all but rich text also
+  numbers number; dates date; Choice, Term, Keyword, Lookup and User keyword; Asset only exists (all but rich text also
   exists). A field indexes at most 20 values; a tenant at most `DynamicFields:MaxIndexedNames` names (default 200), and a
   shared name keeps one type. Search maps each name as `idx.{name}`. The builder's "Find and filter" step comes with P3.
