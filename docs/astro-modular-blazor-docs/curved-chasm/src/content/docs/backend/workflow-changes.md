@@ -28,7 +28,7 @@ Related pages: [Problems and decisions](/backend/workflow-decisions/),
 | 4a follow-up | A press reads only the shipped `system` workflows | Module.Elsa #16 | Merged |
 | NewsRoom fix | "Ready for desk" link; an approved project whose workflow never started | NewsRoom #9 | Merged |
 | 4b | NewsRoom chooses the workflow per post kind and press; Elsa starts exactly that one | NewsRoom #10, Module.Elsa #17 | Merged |
-| 4c | ContentDesigner Workflow panel | Module.Elsa #19, ContentDesigner #20 | Pull requests open |
+| 4c | ContentDesigner Workflow panel | Module.Elsa #19, ContentDesigner #20 | Merged |
 | 5 | Other modules provide steps and events | Design document first | Not started |
 
 ## Step 1: the trial
