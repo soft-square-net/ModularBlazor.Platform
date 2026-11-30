@@ -178,6 +178,8 @@ module's private settings, over anything in the module catalog:
 | `Identity:ElsaClient:ClientSecret` (`Identity__ElsaClient__ClientSecret`) | Its secret, the same as the identity service's | yes |
 | `Elsa:IdentityAuthority` (`Elsa__IdentityAuthority`) | The identity service's address. The module sends the client secret here for a token | yes |
 | `Elsa:PlatformApiBaseUrl` (`Elsa__PlatformApiBaseUrl`) | The gateway's address. The module sends its token here | yes |
+| `Workflows:Domains:{domain}:ClientId`, `…:ClientSecret` | The client of another [business domain](/backend/workflow-providers/#identities-per-domain), not the newsroom | only for such a domain; not read before step 5c |
+| `Workflows:CatalogReader:ClientId`, `…:ClientSecret` | The client that reads the [provider catalog](/backend/workflow-providers/#the-catalog-reader) | only with such a domain; not read before step 5c |
 
 Set them on **every host that runs `elsa`** (the workflow pool, or the one host of an all-in-one deployment), as
 environment variables or in that host's configuration, then restart it. The two addresses must be absolute `http` or
@@ -192,6 +194,10 @@ address that could be edited through the module settings API could send either o
   `400`, names the host key to set, and changes nothing. The two secrets (the client secret and the connection string)
   and the client id are refused without being compared. A pool without the two addresses, such as a core pool that does
   not run `elsa`, refuses any address.
+- Every name under `Workflows:Domains` and `Workflows:CatalogReader` is the host's too: a value that is not blank
+  answers `400`, even when it equals the host's. The module gets such a pair only when it is complete and, for a domain,
+  when the host's [rules](/backend/workflow-providers/#identities-per-domain) give that client to the domain. A pair that
+  is half set, or a client the domain may not use, is a setup error.
 - A line saved before this check stays in the catalog and is not used. Remove it: until you do, a save that still has
   it with a value other than the host's is refused.
 

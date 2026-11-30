@@ -158,6 +158,8 @@ OpenIddict (خادم التفويض) مع ASP.NET Core Identity (الحسابا�
 | `organization-connector` | `Organization:ClientId` و`…:ClientSecret` | لا منحة. أدرجه في `Organization:ServiceClients` في النشر **المركزي** |
 | `shifts-organization` | `Shifts:Organization:ClientId` و`…:ClientSecret` | لا شيء: سرد وحدات المستأجر يحتاج إلى مستدع مسجل الدخول فقط |
 | `contentdesigner-service` | `ContentDesigner:ServiceClientId` و`…:ServiceClientSecret` | في كل مستأجر، على مستوى المستأجر: `dynamicfields.read` (لـ JSON-LD في الصفحات العامة)، ومع غرفة الأخبار `newsroom.projects` (بوابة النشر) |
+| `workflow-{domain}`، عميل لكل مجال عمل | `Workflows:Domains:{domain}:ClientId` و`…:ClientSecret` | في كل مستأجر يستخدم المجال: [صلاحية الأوامر](/ar/backend/workflow-providers/#هويات-المجالات) لوحدات المجال |
+| `workflow-catalog` | `Workflows:CatalogReader:ClientId` و`…:ClientSecret` و`Workflows:CatalogClients:N` | لا منحة. إدراجه يتيح له قراءة [فهرس المزوّدين](/ar/backend/workflow-providers/#قارئ-الفهرس) |
 
 - **سجل** العميل في قائمة `Identity:ServiceClients` في خدمة الهوية (`Identity__ServiceClients__0__ClientId`
   و`…__ClientSecret`، و`…__DisplayName` اختياريا)، أو أنشئه في واجهة الإدارة (client credentials، النطاق `api`).
@@ -166,7 +168,17 @@ OpenIddict (خادم التفويض) مع ASP.NET Core Identity (الحسابا�
 - **احفظ كل سر في إعدادات المضيف**، مثل `Modules:Settings:shifts:Shifts:Organization:ClientSecret`. وقيمة المضيف تغلب
   القيمة المحفوظة في إعدادات الوحدة.
 - العميل الذي لا منح له ليس ممنوعا من كل شيء: كأي خدمة مسجلة الدخول، يستطيع في أي مستأجر يسميه استدعاء المسارات التي
-  تطلب مستدعيا مسجل الدخول فقط. وكان `elsa-workflows` يستطيع ذلك أيضا.
+  تطلب مستدعيا مسجل الدخول فقط. وكان `elsa-workflows` يستطيع ذلك أيضا. وفي تشغيل بتاريخ 2026-11-30 (المنصة مع
+  Organization وShifts وDynamicFields وContent وNewsRoom وStorage وContentDesigner وSite وElsa، وبعض نسخ الوحدات أقدم من
+  أحدثها) استطاع عميل كهذا أن يقرأ، ضمن أشياء أخرى:
+  - `/api/tenancy/tenants`: **كل المستأجرين** مع أسماء مضيفيهم وخادم قاعدة البيانات وأسماء قواعد البيانات؛ وكذلك
+    `/api/tenancy/current` و`/api/pool`؛
+  - شجرة وحدات Organization للمستأجر المسمّى (الأسماء والفئات دون الأعضاء)؛
+  - المطبوعات والفئات ومسار الإنتاج والقائمة العامة في Content؛
+  - قوائم البحث (lookups) والقوائم والهوية البصرية وبيان وحدات العميل.
+
+  ورفضته المسودات والتخزين وتعريفات الحقول وواجهة Elsa وعمليات الرفع وفهرس المزوّدين، ولم تنجح أي عملية كتابة جرّبها.
+  ولم تُجرَّب كل المسارات ولا كل الوحدات. فلا تعط سر عميل إلا لخدمة تأتمنها على هذه القراءات في كل مستأجريك.
 - من دون `dynamicfields.read` تظهر صفحات ContentDesigner العامة، لكن من دون JSON-LD ودون أي تنبيه.
 
 #### الانتقال من `elsa-workflows` المشترك
