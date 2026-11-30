@@ -478,6 +478,112 @@ public sealed class ProviderModuleTests : IAsyncLifetime
         }
     }
 
+    [Fact]
+    public async Task The_providers_approvers_route_meets_the_approvers_contract_and_may_refuse_an_answer()
+    {
+        await InstallAsync();
+        await Runtime.ActivateAsync("leave", Ct);
+        var harness = new ApproversHarness(this);
+
+        await WorkflowApproversContract.VerifyAsync(harness, Ct);
+
+        var @case = await harness.ArrangeAsync(Ct);
+        var asked = new WorkflowApproversRequest(@case.RunId, @case.Record, @case.Area);
+        var answer = (await harness.SendAsync(Engine, asked, Ct)).Approvers.ShouldNotBeNull();
+        answer.Levels.Single().Single().ShouldBe("area:sales");
+        var rule = answer.ToRule(harness.Manifest.Workflows!.Action("approve", 1)!).ShouldNotBeNull();
+        rule.Permission.ShouldBe("leave.request.approve");
+
+        (await harness.SendAsync(Engine, asked with { UserId = "someone", Choice = "approve" }, Ct)).Approvers!.Refused.ShouldBeFalse();
+        (await harness.SendAsync(Engine, asked with { UserId = "someone", Choice = "too-much" }, Ct)).Approvers!.Refused.ShouldBeTrue();
+        (await harness.SendAsync(Engine, asked with { UserId = "someone" }, Ct)).Status.ShouldBe(400);
+    }
+
+    [Theory]
+    [InlineData("caller", "workflow-contract-stranger")]
+    [InlineData("record", "Another record")]
+    [InlineData("excluded", "does not exclude")]
+    public async Task The_approvers_contract_fails_a_module_that_answers_too_much(string check, string failure)
+    {
+        await InstallAsync();
+        await Runtime.ActivateAsync("leave", Ct);
+
+        var failed = await Should.ThrowAsync<WorkflowContractException>(() =>
+            WorkflowApproversContract.VerifyAsync(new ApproversHarness(this, check), Ct));
+
+        failed.Failures.ShouldContain(f => f.Contains(failure, StringComparison.Ordinal),
+            string.Join(Environment.NewLine, failed.Failures));
+    }
+
+    /// <summary>The fixture's route; with <paramref name="forgotten"/> it behaves as a module that does not look.</summary>
+    private sealed class ApproversHarness(ProviderModuleTests host, string? forgotten = null) : IWorkflowApproversHarness
+    {
+        private Guid? _grant;
+        private WorkflowApproversContractCase _case = null!;
+
+        public ModuleManifest Manifest { get; } = Read();
+
+        public string ActionKey => "approve";
+        public int ActionVersion => 1;
+        public string EngineId => Engine;
+
+        public async Task<WorkflowApproversContractCase> ArrangeAsync(CancellationToken ct)
+        {
+            _grant ??= await host.GrantAsync(Engine, "leave.workflow.command", AccessScope.Tenant);
+            string id = Guid.NewGuid().ToString("n"), other = Guid.NewGuid().ToString("n"), run = Guid.NewGuid().ToString("n");
+            await host.PostTestAsync("requests", new { id, runId = run, area = "sales" }, ct);
+            await host.PostTestAsync("requests", new { id = other, runId = Guid.NewGuid().ToString("n"), area = "sales" }, ct);
+            return _case = new($"leave:request:{id}", run, "sales", $"leave:request:{other}", "finance", ["leave-requester"]);
+        }
+
+        public async Task<WorkflowApproversReply> SendAsync(string callerId, WorkflowApproversRequest request, CancellationToken ct)
+        {
+            if (forgotten == "caller") callerId = Engine;
+            if (forgotten == "record" && request.Record != _case.Record)
+                request = request with { Record = _case.Record };
+            var id = request.Record.Split(':')[^1];
+            var message = new HttpRequestMessage(HttpMethod.Post, $"/api/leave/workflow/requests/{id}/approvers")
+            {
+                Content = JsonContent.Create(request)
+            };
+            message.Headers.Authorization = new AuthenticationHeaderValue("Bearer", Token(callerId));
+            message.Headers.Add(TenancyNames.Header, Tenant);
+            var response = await host._http.SendAsync(message, ct);
+            var answer = response.IsSuccessStatusCode
+                ? await response.Content.ReadFromJsonAsync<WorkflowApproversResponse>(ct)
+                : null;
+            if (forgotten == "excluded" && answer is not null) answer = answer with { Excluded = [] };
+            return new((int)response.StatusCode, answer);
+        }
+
+        public Task<string> SnapshotAsync(string record, CancellationToken ct) => host.SnapshotAsync(record, ct);
+
+        public async Task RevokeEngineAsync(WorkflowApproversContractCase @case, CancellationToken ct)
+        {
+            if (_grant is { } id) await host.RevokeAsync(Engine, id);
+            _grant = null;
+        }
+
+        private static ModuleManifest Read()
+        {
+            var titles = new Dictionary<string, string>();
+            return new("leave", "Leave", "1.0.0", "leave")
+            {
+                Workflows = new(new("hr", titles), "leave.workflow.command")
+                {
+                    Actions =
+                    [
+                        new("approve", 1, "request", "workflow/requests/{id}/approve", titles, [])
+                        {
+                            DecisionPermission = "leave.request.approve",
+                            ApproversPath = "workflow/requests/{id}/approvers"
+                        }
+                    ]
+                }
+            };
+        }
+    }
+
     private async Task PostTestAsync(string what, object body, CancellationToken ct)
     {
         var request = new HttpRequestMessage(HttpMethod.Post, $"/api/leave/test/{what}") { Content = JsonContent.Create(body) };

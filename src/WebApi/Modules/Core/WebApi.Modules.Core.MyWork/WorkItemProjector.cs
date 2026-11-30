@@ -25,14 +25,18 @@ public sealed class WorkItemProjector(MyWorkDb db, MyWorkLive live, ILogger<Work
         if (!added && !IsNewer(row, at, item.Sequence, removal: false)) return;
 
         var before = AssigneeOf(row);
+        var beforeRule = await RuleOfAsync(item.Ref, row, ct);
         var beforeUnit = row.UnitId;
         var beforeState = added || row.RemovedAt is not null ? null : row.State;
-        var (kind, assigneeId) = Stored(item);
+        var (kind, assigneeId, rule) = Stored(item);
         row.Title = Cut(string.IsNullOrWhiteSpace(item.Title) ? item.Ref.Id : item.Title, WorkItemEntry.MaxTitle); // Oracle: "" is NULL
         row.Titles = TitlesJson(item.Titles);
         row.State = Cut(string.IsNullOrWhiteSpace(item.State) ? "-" : item.State, WorkItemEntry.MaxState);
         row.AssigneeKind = kind;
         row.AssigneeId = assigneeId;
+        row.ApproverNamed = rule?.Named;
+        row.ApproverExcluded = rule is null ? null : StoredApprovers.Excluded(rule);
+        if (!StoredApprovers.Same(beforeRule, rule)) await ReplaceScopesAsync(item.Ref, rule, ct);
         row.DueAt = item.DueAt is { } due ? Instant(due) : null;
         row.UnitId = string.IsNullOrEmpty(item.UnitId) ? null : Cut(item.UnitId, WorkItemEntry.MaxUnitId);
         row.ChangedAt = at;
@@ -42,11 +46,90 @@ public sealed class WorkItemProjector(MyWorkDb db, MyWorkLive live, ILogger<Work
 
         var after = AssigneeOf(row);
         // The event does not say which unit the previous assignee had: the one held here, else the item's.
-        await live.ItemChangedAsync(item.Ref, [(before, beforeUnit), (previousAssignee, beforeUnit ?? row.UnitId), (after, row.UnitId)], ct);
+        await live.ItemChangedAsync(item.Ref,
+            [(before, beforeUnit, beforeRule), (previousAssignee, beforeUnit ?? row.UnitId, null), (after, row.UnitId, rule)], ct);
+
+        var open = item.Ref.Type == DecisionTasks.WorkItemType && row.State == DecisionTasks.OpenState;
+        if (rule is not null && open)
+        {
+            await AlertAsync(item.Ref, row.Title, await live.AlertedAsync(rule, ct), await ToldAsync(item.Ref, ct), ct);
+            return;
+        }
+        if (beforeRule is not null) db.Alerts.RemoveRange(await db.Alerts.Of(item.Ref).ToListAsync(ct));
         // Told once, when an open decision task becomes someone's, not on every later event of it.
-        if (item.Ref.Type == DecisionTasks.WorkItemType && row.State == DecisionTasks.OpenState &&
-            (beforeState != DecisionTasks.OpenState || before != after || beforeUnit != row.UnitId))
+        if (open && (beforeState != DecisionTasks.OpenState || before != after || beforeUnit != row.UnitId))
             await live.DecisionRequestedAsync(item.Ref, row.Title, after, row.UnitId, ct);
+    }
+
+    /// <summary>The most waiting approvals looked at when who should be told may have changed.</summary>
+    public const int MaxRechecked = 500;
+
+    /// <summary>
+    /// A check-in, a check-out or a membership change can change who should be told of a waiting approval (someone nearer
+    /// can answer now, or the last nearer one left): those who should be and were not yet are told. A grant that starts or
+    /// ends by the clock or by hand raises no event: the list shows the item, without the message.
+    /// </summary>
+    public async Task AlertWaitingAsync(CancellationToken ct)
+    {
+        var waiting = await db.Items.AsNoTracking()
+            .Where(e => e.RemovedAt == null && e.AssigneeKind == StoredApprovers.Kind && e.Type == DecisionTasks.WorkItemType
+                        && e.State == DecisionTasks.OpenState)
+            .OrderByDescending(e => e.ChangedAt).ThenBy(e => e.Module).ThenBy(e => e.ItemId)
+            .Take(MaxRechecked + 1)
+            .ToListAsync(ct);
+        if (waiting.Count > MaxRechecked)
+        {
+            log.LogWarning("More than {Count} approvals wait; the older ones are not rechecked for people to tell", MaxRechecked);
+            waiting.RemoveAt(MaxRechecked);
+        }
+        if (waiting.Count == 0) return;
+
+        var ids = waiting.Select(e => e.ItemId).ToArray();
+        var scopes = (await db.ApproverScopes.AsNoTracking().Where(s => ids.Contains(s.ItemId)).ToListAsync(ct))
+            .ToLookup(s => new WorkItemRef(s.Module, s.Type, s.ItemId));
+        var told = (await db.Alerts.Where(a => ids.Contains(a.ItemId)).ToListAsync(ct))
+            .ToLookup(a => new WorkItemRef(a.Module, a.Type, a.ItemId), a => a.UserId);
+        var rules = new List<(WorkItemRef Item, string Title, ApproverRule Rule)>();
+        foreach (var row in waiting)
+        {
+            var item = new WorkItemRef(row.Module, row.Type, row.ItemId);
+            if (StoredApprovers.Read(row, scopes[item]) is { } rule) rules.Add((item, row.Title, rule));
+        }
+        // The grants are read once per permission, however many questions wait.
+        foreach (var group in rules.GroupBy(r => r.Rule.Permission, StringComparer.Ordinal))
+        {
+            var holders = await live.HoldersAsync(group.Key, [.. group.SelectMany(r => r.Rule.AllScopes()).Distinct()], ct);
+            foreach (var (item, title, rule) in group)
+                await AlertAsync(item, title, live.Alerted(rule, holders), [.. told[item]], ct);
+        }
+    }
+
+    private async Task AlertAsync(WorkItemRef item, string title, IReadOnlyList<string> alerted, IReadOnlyCollection<string> told,
+        CancellationToken ct)
+    {
+        var news = alerted.Except(told, StringComparer.Ordinal)
+            .Where(user => user.Length <= WorkItemEntry.MaxAssigneeId).ToArray();
+        if (news.Length == 0) return;
+        await live.DecisionRequestedAsync(item, title, news, ct);
+        db.Alerts.AddRange(news.Select(user => new WorkItemAlert
+        {
+            Id = Guid.NewGuid(), TenantId = db.CurrentTenantId!, Module = item.Module, Type = item.Type, ItemId = item.Id,
+            UserId = user
+        }));
+    }
+
+    private async Task<IReadOnlyCollection<string>> ToldAsync(WorkItemRef item, CancellationToken ct) =>
+        await db.Alerts.Of(item).Select(a => a.UserId).ToListAsync(ct);
+
+    private async Task<ApproverRule?> RuleOfAsync(WorkItemRef item, WorkItemEntry row, CancellationToken ct) =>
+        row.AssigneeKind == StoredApprovers.Kind
+            ? StoredApprovers.Read(row, await db.ApproverScopes.Of(item).AsNoTracking().ToListAsync(ct))
+            : null;
+
+    private async Task ReplaceScopesAsync(WorkItemRef item, ApproverRule? rule, CancellationToken ct)
+    {
+        db.ApproverScopes.RemoveRange(await db.ApproverScopes.Of(item).ToListAsync(ct));
+        if (rule is not null) db.ApproverScopes.AddRange(StoredApprovers.Rows(db.CurrentTenantId!, item, rule));
     }
 
     public async Task RemoveAsync(IntegrationEnvelope envelope, WorkItemRemoved? removed, CancellationToken ct)
@@ -57,16 +140,24 @@ public sealed class WorkItemProjector(MyWorkDb db, MyWorkLive live, ILogger<Work
         if (!added && !IsNewer(row, at, removed.Sequence, removal: true)) return;
 
         var before = added || row.RemovedAt is not null ? null : AssigneeOf(row);
+        var beforeRule = before is null ? null : await RuleOfAsync(removed.Ref, row, ct);
+        if (row.AssigneeKind == StoredApprovers.Kind)
+        {
+            await ReplaceScopesAsync(removed.Ref, null, ct);
+            db.Alerts.RemoveRange(await db.Alerts.Of(removed.Ref).ToListAsync(ct));
+        }
         // The row stays, as the proof that the item was gone at this moment.
         if (added) (row.Title, row.State) = (Cut(removed.Ref.Id, WorkItemEntry.MaxTitle), "-");
         row.AssigneeKind = null;
         row.AssigneeId = null;
+        row.ApproverNamed = null;
+        row.ApproverExcluded = null;
         row.ChangedAt = at;
         row.Sequence = removed.Sequence ?? row.Sequence;
         row.RemovedAt = at;
         row.Revision++;
 
-        await live.ItemChangedAsync(removed.Ref, [(before, row.UnitId)], ct);
+        await live.ItemChangedAsync(removed.Ref, [(before, row.UnitId, beforeRule)], ct);
     }
 
     private static bool IsNewer(WorkItemEntry row, DateTimeOffset at, long? sequence, bool removal)
@@ -102,16 +193,27 @@ public sealed class WorkItemProjector(MyWorkDb db, MyWorkLive live, ILogger<Work
         return valid;
     }
 
-    private (string? Kind, string? Id) Stored(WorkItemSnapshot item)
+    private (string? Kind, string? Id, ApproverRule? Rule) Stored(WorkItemSnapshot item)
     {
-        if (item.Assignee is not { } assignee || string.IsNullOrEmpty(assignee.Id)) return (null, null);
+        if (item.Assignee is not { } assignee || string.IsNullOrEmpty(assignee.Id)) return (null, null, null);
         if (assignee.Id.Length > WorkItemEntry.MaxAssigneeId)
         {
             // Cutting an id could make it someone else's: leave the item with nobody.
             log.LogWarning("The assignee id of work item {Item} is too long; it is listed for nobody", item.Ref.ToString());
-            return (null, null);
+            return (null, null, null);
         }
-        return (assignee.Kind.ToString().ToLowerInvariant(), assignee.Id);
+        ApproverRule? rule = null;
+        if (assignee.Kind == WorkItemAssigneeKind.Approvers)
+        {
+            // Only a decision task is listed for approvers, and only with a rule that agrees with its assignee.
+            rule = item.Approvers;
+            if (item.Ref.Type != DecisionTasks.WorkItemType || rule is null || !rule.IsValid() || rule.Permission != assignee.Id)
+            {
+                log.LogWarning("Work item {Item} names no usable approver rule; it is listed for nobody", item.Ref.ToString());
+                return (null, null, null);
+            }
+        }
+        return (assignee.Kind.ToString().ToLowerInvariant(), assignee.Id, rule);
     }
 
     internal static WorkItemAssignee? AssigneeOf(WorkItemEntry row) =>
@@ -197,25 +299,27 @@ public sealed class WorkItemRemovedHandler(WorkItemProjector projector) : IInteg
 /// A membership started, changed or ended: which unit items are the person's may have changed, so their page reads the
 /// list again. Nothing is stored: who belongs to a unit is asked each time the list is read.
 /// </summary>
-public sealed class MembershipHandler(MyWorkLive live) : IIntegrationEventHandler
+public sealed class MembershipHandler(MyWorkLive live, WorkItemProjector projector) : IIntegrationEventHandler
 {
-    public Task HandleAsync(IntegrationEnvelope envelope, CancellationToken ct)
+    public async Task HandleAsync(IntegrationEnvelope envelope, CancellationToken ct)
     {
-        if (envelope.Data.ValueKind == JsonValueKind.Object && envelope.Data.TryGetProperty("subject", out var user)
-            && user.ValueKind == JsonValueKind.String && user.GetString() is { Length: > 0 } userId)
-            live.UserChanged(userId);
-        return Task.CompletedTask;
+        if (envelope.Data.ValueKind != JsonValueKind.Object || !envelope.Data.TryGetProperty("subject", out var user)
+            || user.ValueKind != JsonValueKind.String || user.GetString() is not { Length: > 0 } userId)
+            return;
+        live.UserChanged(userId);
+        await projector.AlertWaitingAsync(ct);
     }
 }
 
 /// <summary>A check-in or check-out changes which shift items are the person's: their page reads the list again.</summary>
-public sealed class ShiftAttendanceHandler(MyWorkLive live) : IIntegrationEventHandler
+public sealed class ShiftAttendanceHandler(MyWorkLive live, WorkItemProjector projector) : IIntegrationEventHandler
 {
-    public Task HandleAsync(IntegrationEnvelope envelope, CancellationToken ct)
+    public async Task HandleAsync(IntegrationEnvelope envelope, CancellationToken ct)
     {
-        if (envelope.Data.ValueKind == JsonValueKind.Object && envelope.Data.TryGetProperty("userId", out var user)
-            && user.ValueKind == JsonValueKind.String && user.GetString() is { Length: > 0 } userId)
-            live.UserChanged(userId);
-        return Task.CompletedTask;
+        if (envelope.Data.ValueKind != JsonValueKind.Object || !envelope.Data.TryGetProperty("userId", out var user)
+            || user.ValueKind != JsonValueKind.String || user.GetString() is not { Length: > 0 } userId)
+            return;
+        live.UserChanged(userId);
+        await projector.AlertWaitingAsync(ct);
     }
 }

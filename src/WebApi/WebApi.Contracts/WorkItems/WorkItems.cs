@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json.Serialization;
+using soft.square.net.WebApi.Contracts.Decisions;
 using soft.square.net.WebApi.Contracts.Messaging;
 
 namespace soft.square.net.WebApi.Contracts.WorkItems;
@@ -45,7 +46,12 @@ public enum WorkItemAssigneeKind
     /// <summary>Anyone holding a role (in the item's unit, when it has one).</summary>
     [JsonStringEnumMemberName("role")] Role,
     /// <summary>An organization unit as a whole (Organization module).</summary>
-    [JsonStringEnumMemberName("unit")] Unit
+    [JsonStringEnumMemberName("unit")] Unit,
+    /// <summary>
+    /// Whoever may approve a record, for a decision task only: the id is the permission, and the item carries the rule
+    /// (<see cref="WorkItemSnapshot.Approvers"/>).
+    /// </summary>
+    [JsonStringEnumMemberName("approvers")] Approvers
 }
 
 /// <summary>The assignee of a work item: a user, a shift, a role or a unit, by id. Serialized as <c>{"kind":"user","id":"…"}</c>.</summary>
@@ -58,6 +64,8 @@ public sealed record WorkItemAssignee(WorkItemAssigneeKind Kind, string Id)
     public static WorkItemAssignee Role(string role) => new(WorkItemAssigneeKind.Role, role);
 
     public static WorkItemAssignee Unit(string unitId) => new(WorkItemAssigneeKind.Unit, unitId);
+
+    public static WorkItemAssignee Approvers(string permission) => new(WorkItemAssigneeKind.Approvers, permission);
 
     /// <summary><c>user:42</c>, <c>shift:7</c>, <c>role:editor</c>, <c>unit:desk-1</c> (the same form as the live topics and scopes).</summary>
     public override string ToString() => $"{Kind.ToString().ToLowerInvariant()}:{Id}";
@@ -93,6 +101,12 @@ public sealed record WorkItemSnapshot(
     /// reader's language and falls back to <see cref="Title"/>. Optional: an event without it keeps working.
     /// </summary>
     public IReadOnlyDictionary<string, string>? Titles { get; init; }
+
+    /// <summary>
+    /// Who may decide, for a decision task assigned to <see cref="WorkItemAssigneeKind.Approvers"/>: its permission is
+    /// the assignee's id. "My work" lists such an item for nobody without a valid rule.
+    /// </summary>
+    public ApproverRule? Approvers { get; init; }
 }
 
 /// <summary>Data of <c>{module}.work-item-assigned.v1</c>: the item after the change and the assignee before it.</summary>

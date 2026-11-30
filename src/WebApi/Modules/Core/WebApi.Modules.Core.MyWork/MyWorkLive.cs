@@ -29,21 +29,46 @@ public sealed class MyWorkLive(ILiveNotifier notifier, IGrantStore grants, IUnit
     private readonly HashSet<(string UserId, string? Item)> _pending = [];
     private readonly Dictionary<(string UserId, string Item), JsonElement> _requests = [];
 
-    /// <param name="holders">Who had or has the item, each with the unit it had then (a shift role is one in a unit).</param>
-    public async Task ItemChangedAsync(WorkItemRef item, IEnumerable<(WorkItemAssignee? Assignee, string? UnitId)> holders, CancellationToken ct)
+    /// <param name="holders">
+    /// Who had or has the item, each with the unit it had then (a shift role is one in a unit) and, for approvers, the rule.
+    /// </param>
+    public async Task ItemChangedAsync(WorkItemRef item,
+        IEnumerable<(WorkItemAssignee? Assignee, string? UnitId, ApproverRule? Rule)> holders, CancellationToken ct)
     {
-        foreach (var (assignee, unitId) in holders.Distinct())
-            foreach (var userId in await PeopleAsync(item, assignee, unitId, ct))
+        foreach (var (assignee, unitId, rule) in holders.Distinct())
+            foreach (var userId in rule is null ? await PeopleAsync(item, assignee, unitId, ct) : await QualifiedAsync(rule, ct))
                 _pending.Add((userId, item.ToString()));
     }
+
+    /// <summary>Everyone who may answer by <paramref name="rule"/> now.</summary>
+    private async Task<IReadOnlyList<string>> QualifiedAsync(ApproverRule rule, CancellationToken ct)
+    {
+        var now = clock.GetUtcNow();
+        return [.. (await grants.ListHoldersAsync(rule.Permission, rule.AllScopes(), ct))
+            .Where(g => g.IsActiveAt(now) && !rule.Excluded.Contains(g.UserId, StringComparer.OrdinalIgnoreCase))
+            .Select(g => g.UserId).Distinct(StringComparer.Ordinal)];
+    }
+
+    public Task<IReadOnlyList<AccessGrant>> HoldersAsync(string permission, IReadOnlyCollection<string> scopes, CancellationToken ct) =>
+        grants.ListHoldersAsync(permission, scopes, ct);
+
+    /// <summary>Who is told first by <paramref name="rule"/> now (<see cref="ApproverAccess.Alerted"/>).</summary>
+    public IReadOnlyList<string> Alerted(ApproverRule rule, IReadOnlyList<AccessGrant> holders) =>
+        ApproverAccess.Alerted(rule, holders, clock.GetUtcNow());
+
+    public async Task<IReadOnlyList<string>> AlertedAsync(ApproverRule rule, CancellationToken ct) =>
+        Alerted(rule, await HoldersAsync(rule.Permission, rule.AllScopes(), ct));
 
     /// <summary>
     /// A decision task became someone's: <see cref="DecisionTasks.RequestedMessage"/>, besides the list message, to
     /// everyone who may answer it now.
     /// </summary>
-    public async Task DecisionRequestedAsync(WorkItemRef item, string title, WorkItemAssignee? assignee, string? unitId, CancellationToken ct)
+    public async Task DecisionRequestedAsync(WorkItemRef item, string title, WorkItemAssignee? assignee, string? unitId, CancellationToken ct) =>
+        await DecisionRequestedAsync(item, title, await PeopleAsync(item, assignee, unitId, ct), ct);
+
+    /// <summary><see cref="DecisionTasks.RequestedMessage"/> to <paramref name="people"/>, besides their list message.</summary>
+    public async Task DecisionRequestedAsync(WorkItemRef item, string title, IReadOnlyList<string> people, CancellationToken ct)
     {
-        var people = await PeopleAsync(item, assignee, unitId, ct);
         if (people.Count == 0) return;
         var definition = (await catalog.ListAsync(ct))
             .FirstOrDefault(m => m.ModuleId == item.Module)?.Types.FirstOrDefault(t => t.Type == item.Type);

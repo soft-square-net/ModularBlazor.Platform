@@ -33,6 +33,7 @@ public sealed class ProviderModule : IRuntimeModule
                 {
                     DecisionPermission = Approve,
                     DecisionRequired = true,
+                    ApproversPath = "workflow/requests/{id}/approvers",
                     InputSchema = Schema("""{"type":"object","properties":{"note":{"type":"string","maxLength":20}}}""")
                 }
             ],
@@ -55,7 +56,11 @@ public sealed class ProviderModule : IRuntimeModule
         services.AddSingleton<LeaveStore>();
         services.AddScoped<WorkflowCommandGuard>();
         services.AddScoped<WorkflowEventGuard>();
+        services.AddScoped<WorkflowApproversGuard>();
     }
+
+    /// <summary>Who the fixture never lets decide.</summary>
+    public const string Requester = "leave-requester";
 
     private static JsonElement Schema(string json)
     {
@@ -128,6 +133,18 @@ public sealed class LeaveRoutes : ICarterModule
                     store.Applied[command.CommandId] = new(accepted.RequestHash, response);
                     return Results.Ok(response);
                 }
+            })
+            .RequirePermission(ProviderModule.Command);
+
+        app.MapPost("/workflow/requests/{id}/approvers", async (string id, WorkflowApproversRequest request,
+                WorkflowApproversGuard guard, LeaveStore store, CancellationToken ct) =>
+            {
+                var check = await guard.CheckAsync(ProviderModule.Declared, new("approve", 1, id, request), store, ct);
+                if (check.Refusal is { } refusal) return refusal.ToResult();
+                var accepted = check.Accepted!;
+                // The module's own part: who is near, who is kept out, and a choice it refuses.
+                return Results.Ok(accepted.Answer([[.. accepted.State.Scopes]], excluded: [ProviderModule.Requester],
+                    refused: request.Choice == "too-much"));
             })
             .RequirePermission(ProviderModule.Command);
 

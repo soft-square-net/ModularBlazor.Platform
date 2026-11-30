@@ -33,6 +33,12 @@ public sealed record MyWorkItem(
 
     /// <summary>This item's state by language, when its module declares it.</summary>
     public IReadOnlyDictionary<string, string>? StateTitles { get; init; }
+
+    /// <summary>
+    /// An open decision for a record's approvers that the caller may answer but was not the one to be told: someone nearer
+    /// the record, or the person it names, is. The page lists these apart ("I can also decide").
+    /// </summary>
+    public bool AlsoCanDecide { get; init; }
 }
 
 /// <param name="Total">Every matching item, of which <paramref name="Items"/> is one page.</param>
@@ -51,7 +57,9 @@ public sealed class MyWorkQuery(MyWorkDb db, IGrantStore grants, IUnitMembership
     public const int DefaultTake = 100;
     public const int MaxTake = 500;
 
-    public async Task<MyWorkList> ListAsync(string userId, bool includeClosed, int skip, int take, CancellationToken ct)
+    /// <param name="actorId">The real person when the caller acts as <paramref name="userId"/> (impersonation).</param>
+    public async Task<MyWorkList> ListAsync(string userId, bool includeClosed, int skip, int take, CancellationToken ct,
+        string? actorId = null)
     {
         var now = clock.GetUtcNow();
         var held = (await grants.ListAsync(userId, null, ct)).Where(g => g.UserId == userId && g.IsActiveAt(now)).ToArray();
@@ -67,13 +75,23 @@ public sealed class MyWorkQuery(MyWorkDb db, IGrantStore grants, IUnitMembership
         var role = nameof(WorkItemAssigneeKind.Role).ToLowerInvariant();
         var units = await UnitsOfAsync(userId, unit, ct);
         var unitIds = units.Select(u => u.UnitId).ToArray();
+        var approvers = StoredApprovers.Kind;
+        var approvals = ApprovalsOf(held);
+        var excluded = StoredApprovers.Marker(userId);
+        var excludedActor = StoredApprovers.Marker(actorId ?? userId);
         var query = db.Items.AsNoTracking().Where(e => e.RemovedAt == null
             && ((e.AssigneeKind == user && e.AssigneeId == userId)
                 || (e.AssigneeKind == shift && shifts.Contains(e.AssigneeId!))
                 || (e.AssigneeKind == unit && unitIds.Contains(e.AssigneeId!))
                 // A decision task for a shift role: only for those holding that role on a running shift of its unit now.
                 || (e.AssigneeKind == role && e.Type == DecisionTasks.WorkItemType && e.UnitId != null
-                    && roles.Contains(e.UnitId + RoleSeparator + e.AssigneeId))));
+                    && roles.Contains(e.UnitId + RoleSeparator + e.AssigneeId))
+                // A record's approvers: those holding the permission in one of its scopes now, unless excluded.
+                || (e.AssigneeKind == approvers && e.Type == DecisionTasks.WorkItemType
+                    && (e.ApproverExcluded == null
+                        || (!e.ApproverExcluded.Contains(excluded) && !e.ApproverExcluded.Contains(excludedActor)))
+                    && db.ApproverScopes.Any(s => s.Module == e.Module && s.Type == e.Type && s.ItemId == e.ItemId
+                        && approvals.Contains(s.Scope + RoleSeparator + e.AssigneeId)))));
         if (!includeClosed)
             foreach (var ((module, type), definition) in types)
                 if (definition.ClosedStates.Count > 0)
@@ -85,6 +103,7 @@ public sealed class MyWorkQuery(MyWorkDb db, IGrantStore grants, IUnitMembership
             .Skip(Math.Max(0, skip)).Take(Math.Clamp(take, 1, MaxTake))
             .ToListAsync(ct);
 
+        var also = await AlsoCanDecideAsync(userId, rows, now, ct);
         var items = rows.Select(row =>
         {
             var definition = types.GetValueOrDefault((row.Module, row.Type));
@@ -94,7 +113,8 @@ public sealed class MyWorkQuery(MyWorkDb db, IGrantStore grants, IUnitMembership
             {
                 Titles = WorkItemProjector.TitlesOf(row.Titles),
                 TypeTitles = definition?.Titles,
-                StateTitles = definition?.StateTitles?.GetValueOrDefault(row.State)
+                StateTitles = definition?.StateTitles?.GetValueOrDefault(row.State),
+                AlsoCanDecide = also.Contains((row.Module, row.Type, row.ItemId))
             };
         }).ToList();
         return new MyWorkList(items, total, shifts) { Units = units };
@@ -132,6 +152,40 @@ public sealed class MyWorkQuery(MyWorkDb db, IGrantStore grants, IUnitMembership
     }
 
     private const string RoleSeparator = "|";
+
+    /// <summary>
+    /// "{scope}|{permission}" for each thing the user holds now in a scope, the scope in lowercase. A grant for the whole
+    /// tenant is left out: it makes nobody a record's approver.
+    /// </summary>
+    private static string[] ApprovalsOf(IEnumerable<AccessGrant> active) =>
+        active.Where(g => g.Scope != AccessScope.Tenant && !g.Scope.Contains(RoleSeparator) && !g.Permission.Contains(RoleSeparator))
+            .Select(g => g.Scope.ToLowerInvariant() + RoleSeparator + g.Permission)
+            .Distinct(StringComparer.Ordinal)
+            .ToArray();
+
+    /// <summary>Of the page's open approvals, those the caller was not the one to be told of.</summary>
+    private async Task<HashSet<(string, string, string)>> AlsoCanDecideAsync(string userId, IReadOnlyList<WorkItemEntry> rows,
+        DateTimeOffset now, CancellationToken ct)
+    {
+        var also = new HashSet<(string, string, string)>();
+        var waiting = rows.Where(r => r.AssigneeKind == StoredApprovers.Kind && r.State == DecisionTasks.OpenState).ToArray();
+        if (waiting.Length == 0) return also;
+        var ids = waiting.Select(r => r.ItemId).ToArray();
+        var scopes = (await db.ApproverScopes.AsNoTracking().Where(s => ids.Contains(s.ItemId)).ToListAsync(ct))
+            .ToLookup(s => (s.Module, s.Type, s.ItemId));
+        var holders = new Dictionary<string, IReadOnlyList<AccessGrant>>(StringComparer.Ordinal);
+        foreach (var group in waiting.GroupBy(r => r.AssigneeId!, StringComparer.Ordinal))
+        {
+            var wanted = group.SelectMany(r => scopes[(r.Module, r.Type, r.ItemId)].Select(s => s.Scope))
+                .Distinct(StringComparer.Ordinal).ToArray();
+            holders[group.Key] = await grants.ListHoldersAsync(group.Key, wanted, ct);
+        }
+        foreach (var row in waiting)
+            if (StoredApprovers.Read(row, scopes[(row.Module, row.Type, row.ItemId)]) is { } rule
+                && !ApproverAccess.Alerted(rule, holders[rule.Permission], now).Contains(userId, StringComparer.Ordinal))
+                also.Add((row.Module, row.Type, row.ItemId));
+        return also;
+    }
 
     /// <summary>"{unit}|{permission}" for each thing the user's running shifts grant them in a unit.</summary>
     private static string[] ShiftRolesOf(IEnumerable<AccessGrant> active)

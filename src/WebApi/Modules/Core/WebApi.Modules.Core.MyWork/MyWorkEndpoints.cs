@@ -15,7 +15,8 @@ public sealed class MyWorkEndpoints : ICarterModule
     public void AddRoutes(IEndpointRouteBuilder app) =>
         app.MapGet("", async (bool? includeClosed, int? skip, int? take, IAccessScopes access, MyWorkQuery query, CancellationToken ct) =>
                 access.UserId is { } userId
-                    ? Results.Ok(await query.ListAsync(userId, includeClosed ?? false, skip ?? 0, take ?? MyWorkQuery.DefaultTake, ct))
+                    ? Results.Ok(await query.ListAsync(userId, includeClosed ?? false, skip ?? 0, take ?? MyWorkQuery.DefaultTake, ct,
+                        access.ActorId))
                     : Results.Unauthorized())
             .RequireAuthorization()
             .Produces<MyWorkList>()

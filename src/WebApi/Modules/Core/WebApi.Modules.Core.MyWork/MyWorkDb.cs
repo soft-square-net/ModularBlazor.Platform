@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
+using soft.square.net.WebApi.Contracts.Decisions;
 using soft.square.net.WebApi.Contracts.Tenancy;
 using soft.square.net.WebApi.Contracts.WorkItems;
 using soft.square.net.WebApi.Data;
@@ -35,11 +36,17 @@ public sealed class WorkItemEntry : ITenantOwned
 
     public string State { get; set; } = "";
 
-    /// <summary><c>user</c>, <c>shift</c>, <c>role</c> or <c>unit</c>; null when unassigned (or only ever removed).</summary>
+    /// <summary><c>user</c>, <c>shift</c>, <c>role</c>, <c>unit</c> or <c>approvers</c>; null when unassigned (or only ever removed).</summary>
     public string? AssigneeKind { get; set; }
     public string? AssigneeId { get; set; }
     public DateTimeOffset? DueAt { get; set; }
     public string? UnitId { get; set; }
+
+    /// <summary>For <c>approvers</c>: <see cref="Contracts.Decisions.ApproverRule.Named"/>.</summary>
+    public string? ApproverNamed { get; set; }
+
+    /// <summary>For <c>approvers</c>: the excluded users in lowercase, each between line breaks.</summary>
+    public string? ApproverExcluded { get; set; }
 
     /// <summary>When the newest applied event happened (UTC, whole microseconds, what every engine keeps).</summary>
     public DateTimeOffset ChangedAt { get; set; }
@@ -62,6 +69,10 @@ public sealed class MyWorkDb(DbContextOptions<MyWorkDb> options, ITenantContext 
 
     public DbSet<WorkItemEntry> Items => Set<WorkItemEntry>();
 
+    public DbSet<WorkItemApproverScope> ApproverScopes => Set<WorkItemApproverScope>();
+
+    public DbSet<WorkItemAlert> Alerts => Set<WorkItemAlert>();
+
     protected override void ConfigureModel(ModelBuilder modelBuilder)
     {
         var item = modelBuilder.Entity<WorkItemEntry>();
@@ -78,6 +89,29 @@ public sealed class MyWorkDb(DbContextOptions<MyWorkDb> options, ITenantContext 
         item.Property(e => e.UnitId).HasMaxLength(WorkItemEntry.MaxUnitId);
         item.Property(e => e.Revision).IsConcurrencyToken();
         item.HasIndex(e => new { e.TenantId, e.AssigneeKind, e.AssigneeId });
+        item.Property(e => e.ApproverNamed).HasMaxLength(WorkItemEntry.MaxAssigneeId);
+        item.Property(e => e.ApproverExcluded).HasMaxLength(WorkItemEntry.MaxTitles);
+
+        // A key of its own: with the item's columns, a scope would pass SQL Server's 900-byte key limit.
+        var scope = modelBuilder.Entity<WorkItemApproverScope>();
+        scope.ToTable("work_item_approver_scopes");
+        scope.HasKey(e => e.Id);
+        scope.Property(e => e.Id).ValueGeneratedNever();
+        scope.Property(e => e.Module).HasMaxLength(WorkItemEntry.MaxName);
+        scope.Property(e => e.Type).HasMaxLength(WorkItemEntry.MaxName);
+        scope.Property(e => e.ItemId).HasMaxLength(WorkItemEntry.MaxItemId);
+        scope.Property(e => e.Scope).HasMaxLength(ApproverRule.MaxText);
+        scope.HasIndex(e => new { e.TenantId, e.Module, e.Type, e.ItemId });
+
+        var alert = modelBuilder.Entity<WorkItemAlert>();
+        alert.ToTable("work_item_alerts");
+        alert.HasKey(e => e.Id);
+        alert.Property(e => e.Id).ValueGeneratedNever();
+        alert.Property(e => e.Module).HasMaxLength(WorkItemEntry.MaxName);
+        alert.Property(e => e.Type).HasMaxLength(WorkItemEntry.MaxName);
+        alert.Property(e => e.ItemId).HasMaxLength(WorkItemEntry.MaxItemId);
+        alert.Property(e => e.UserId).HasMaxLength(WorkItemEntry.MaxAssigneeId);
+        alert.HasIndex(e => new { e.TenantId, e.Module, e.Type, e.ItemId });
     }
 }
 

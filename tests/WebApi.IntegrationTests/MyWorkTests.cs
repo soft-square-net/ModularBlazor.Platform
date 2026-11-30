@@ -345,6 +345,122 @@ public sealed class MyWorkTests(EventsInfrastructure infrastructure) : IAsyncLif
     }
 
     [Fact]
+    public async Task A_decision_for_a_records_approvers_is_listed_for_whoever_qualifies_and_the_nearest_are_told()
+    {
+        var (nearest, higher, head) = (NewUser(), NewUser(), NewUser());
+        var (requester, tenantWide, sibling, ended, otherPermission) = (NewUser(), NewUser(), NewUser(), NewUser(), NewUser());
+        var (desk, news, company) = (NewUnit(), NewUnit(), NewUnit());
+        const string approve = "leave.request.approve";
+        var now = DateTimeOffset.UtcNow;
+        var shift = Random.Shared.Next(1000, int.MaxValue).ToString();
+        await GrantAsync(new NewGrant(nearest, approve, desk, now.AddHours(-1), now.AddHours(1)), GrantSources.Shift(shift));
+        await GrantAsync(new NewGrant(higher, approve, news), GrantSources.Standing);
+        await GrantAsync(new NewGrant(head, approve, company.ToUpperInvariant()), "org:company");
+        await GrantAsync(new NewGrant(requester, approve, desk), GrantSources.Standing);
+        await GrantAsync(new NewGrant(tenantWide, approve, AccessScope.Tenant), GrantSources.Standing);
+        await GrantAsync(new NewGrant(sibling, approve, NewUnit()), GrantSources.Standing);
+        await GrantAsync(new NewGrant(ended, approve, desk, now.AddHours(-2), now.AddHours(-1)), GrantSources.Standing);
+        await GrantAsync(new NewGrant(otherPermission, "leave.request.submit", desk), GrantSources.Standing);
+        await using var first = await ConnectAsync(nearest);
+        await using var second = await ConnectAsync(higher);
+        var rule = new ApproverRule(approve, [[desk], [news], [company]]) { Excluded = [requester.ToUpperInvariant()] };
+        var item = new WorkItemRef(Module, DecisionTasks.WorkItemType, Guid.NewGuid().ToString("n"));
+
+        await HandledAsync(await AssignedAsync(Approval(item, rule), null, Start));
+
+        // The nearest is told (the question's own message and the list's); the others only hear that their list changed.
+        var told = new[] { await first.NextMessageAsync(), await first.NextMessageAsync() };
+        told.Select(m => m.Type).Order().ShouldBe([DecisionTasks.RequestedMessage, "my-work.changed"]);
+        (await second.NextAsync()).ShouldContain(item.ToString());
+        var mine = (await ListAsync(nearest)).Items.Single();
+        mine.Assignee.ShouldBe(WorkItemAssignee.Approvers(approve));
+        mine.AlsoCanDecide.ShouldBeFalse();
+        foreach (var user in (string[])[higher, head])
+            (await ListAsync(user)).Items.Single().AlsoCanDecide.ShouldBeTrue();
+        foreach (var user in (string[])[requester, tenantWide, sibling, ended, otherPermission, NewUser()])
+            (await ListAsync(user, includeClosed: true)).Total.ShouldBe(0);
+
+        // Another event of the same open task tells nobody twice.
+        await HandledAsync(await StateAsync(Approval(item, rule), DecisionTasks.OpenState, Start.AddMinutes(1)));
+        (await first.NextAsync()).ShouldContain(item.ToString());
+        (await second.NextAsync()).ShouldContain(item.ToString());
+
+        // The nearest person checks out: the next level is told, once.
+        await EndGrantsAsync(nearest, GrantSources.Shift(shift));
+        await HandledAsync(await SendAsync(Envelope("shifts.checked-out.v1", new { userId = nearest }, "shift:" + shift, Start, "shifts")));
+        var next = await second.NextMessageAsync();
+        next.Type.ShouldBe(DecisionTasks.RequestedMessage);
+        next.Payload.ShouldContain(item.ToString());
+        (await ListAsync(higher)).Items.Single().AlsoCanDecide.ShouldBeFalse();
+        (await ListAsync(head)).Items.Single().AlsoCanDecide.ShouldBeTrue();
+        (await ListAsync(nearest, includeClosed: true)).Total.ShouldBe(0);
+        (await infrastructure.ScalarAsync(
+            $"""SELECT count(*) FROM mywork.work_item_alerts WHERE "ItemId" = '{item.Id}' """)).ShouldBe(2);
+
+        // Answered: closed for everyone who could, and what was kept to tell people once is gone.
+        await HandledAsync(await StateAsync(Approval(item, rule) with { State = DecisionTasks.AnsweredState },
+            DecisionTasks.OpenState, Start.AddMinutes(2)));
+        (await infrastructure.ScalarAsync(
+            $"""SELECT count(*) FROM mywork.work_item_alerts WHERE "ItemId" = '{item.Id}' """)).ShouldBe(0);
+        var closed = (await ListAsync(higher, includeClosed: true)).Items.Single();
+        closed.State.ShouldBe(DecisionTasks.AnsweredState);
+        closed.AlsoCanDecide.ShouldBeFalse();
+
+        await HandledAsync(await RemovedAsync(item, Start.AddMinutes(3)));
+        (await ListAsync(higher, includeClosed: true)).Total.ShouldBe(0);
+        (await infrastructure.ScalarAsync(
+            $"""SELECT count(*) FROM mywork.work_item_approver_scopes WHERE "ItemId" = '{item.Id}' """)).ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task A_named_approver_is_the_one_told_and_a_changed_rule_changes_who_sees_the_task()
+    {
+        var (nearest, named) = (NewUser(), NewUser());
+        var (desk, company, moved) = (NewUnit(), NewUnit(), NewUnit());
+        const string approve = "leave.request.approve";
+        await GrantAsync(new NewGrant(nearest, approve, desk), GrantSources.Standing);
+        await GrantAsync(new NewGrant(named, approve, company), GrantSources.Standing);
+        var rule = new ApproverRule(approve, [[desk], [company]]) { Named = named };
+        var item = new WorkItemRef(Module, DecisionTasks.WorkItemType, Guid.NewGuid().ToString("n"));
+
+        await HandledAsync(await AssignedAsync(Approval(item, rule), null, Start));
+
+        (await ListAsync(named)).Items.Single().AlsoCanDecide.ShouldBeFalse();
+        (await ListAsync(nearest)).Items.Single().AlsoCanDecide.ShouldBeTrue();
+
+        // The record moved: the desk is no longer one of its units.
+        await HandledAsync(await StateAsync(Approval(item, rule with { Levels = [[moved], [company]] }),
+            DecisionTasks.OpenState, Start.AddMinutes(1)));
+        (await ListAsync(nearest, includeClosed: true)).Total.ShouldBe(0);
+        (await ListAsync(named)).Total.ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task An_approvers_item_without_a_usable_rule_or_that_is_no_decision_is_nobodys()
+    {
+        var user = NewUser();
+        var desk = NewUnit();
+        const string approve = "leave.request.approve";
+        await GrantAsync(new NewGrant(user, approve, desk), GrantSources.Standing);
+        await GrantAsync(new NewGrant(user, approve, AccessScope.Tenant), GrantSources.Standing);
+        var rule = new ApproverRule(approve, [[desk]]);
+        WorkItemSnapshot[] wrong =
+        [
+            Approval(NewDecision(), rule) with { Approvers = null },
+            Approval(NewDecision(), rule with { Levels = [[AccessScope.Tenant]] }),
+            Approval(NewDecision(), rule) with { Assignee = WorkItemAssignee.Approvers("leave.other") },
+            Approval(new WorkItemRef(Module, "order", Guid.NewGuid().ToString("n")), rule) with { State = "Open" }
+        ];
+
+        foreach (var snapshot in wrong)
+            await HandledAsync(await AssignedAsync(snapshot, null, Start));
+
+        (await ListAsync(user, includeClosed: true)).Total.ShouldBe(0);
+
+        WorkItemRef NewDecision() => new(Module, DecisionTasks.WorkItemType, Guid.NewGuid().ToString("n"));
+    }
+
+    [Fact]
     public async Task The_list_needs_a_signed_in_caller()
     {
         using var client = _replica.CreateClient();
@@ -362,6 +478,18 @@ public sealed class MyWorkTests(EventsInfrastructure infrastructure) : IAsyncLif
         infrastructure.ExecuteAsync($"INSERT INTO evt_publisher.unit_members VALUES ('{unit}', '{user}')");
 
     private static string NewUser() => "user-" + Guid.NewGuid().ToString("n");
+
+    private static string NewUnit() => AccessScope.Of("unit", Guid.NewGuid().ToString("n"));
+
+    private static WorkItemSnapshot Approval(WorkItemRef item, ApproverRule rule) =>
+        Snapshot(item, DecisionTasks.OpenState, WorkItemAssignee.Approvers(rule.Permission)) with { Approvers = rule };
+
+    private async Task EndGrantsAsync(string user, string source)
+    {
+        var tenant = _replica.Services.GetRequiredService<ITenantDirectory>().Find("acme")!;
+        await using var scope = _replica.Services.CreateTenantScope(tenant);
+        await scope.ServiceProvider.GetRequiredService<IGrantStore>().EndAsync(user, source, DateTimeOffset.UtcNow, TestContext.Current.CancellationToken);
+    }
 
     private static WorkItemSnapshot Snapshot(WorkItemRef item, string state, WorkItemAssignee? assignee, DateTimeOffset? due = null) =>
         new(item, "Title " + item.Id, state, assignee, due, null);
@@ -499,5 +627,6 @@ public sealed class MyWorkTests(EventsInfrastructure infrastructure) : IAsyncLif
         public Dictionary<string, string>? Titles { get; init; }
         public Dictionary<string, string>? TypeTitles { get; init; }
         public Dictionary<string, string>? StateTitles { get; init; }
+        public bool AlsoCanDecide { get; init; }
     }
 }

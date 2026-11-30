@@ -74,6 +74,51 @@ supported.
   task: the workflow reads the answer from the stored task only.
 - Whoever answered may still read the task and their answer after their shift ends.
 
+## A record's approvers
+
+:::caution[Platform part only]
+The platform can list, announce and check such a task. **Ask user cannot create one yet**: Module.Elsa needs its own
+change, and no platform release contains this part.
+:::
+
+A task may be for **whoever may approve a record** (`DecisionAssignee.RecordApprovers(rule)`) in place of one person or
+one shift role. The rules above stay as they were for the other two.
+
+An `ApproverRule` has a **permission**, **levels** of scopes nearest first (a unit, the unit above it, and so on), an
+optional **named** person and up to 8 **excluded** users.
+
+**May answer:** whoever holds the permission **now** in a scope of any level and is not excluded, however they hold it:
+
+| How it is held | When it counts |
+| --- | --- |
+| An Organization position | While the membership lasts |
+| A shift role | While checked in (and the check-out grace) |
+| A grant an administrator gave in that scope | While it is valid |
+
+A grant for the **whole tenant** and platform roles do not count. An excluded person cannot answer, neither as themselves
+nor while [acting as another member](/backend/impersonation/). Naming a person gives them no right: they must qualify.
+
+**Is told:** the named person when they qualify; otherwise everyone who qualifies at the nearest level that has anyone
+(at most 200). The others find the task in [My work](/backend/my-work/) under **I can also decide**, without a message,
+and may answer it. The first answer wins. When nobody qualifies, nobody is told and the task waits.
+
+People are told once per task. "My work" looks again, for at most the 500 newest waiting approvals, at each check-in,
+check-out and membership change. A grant that starts or ends by the clock or by hand raises no event: the task appears in
+the list without a message.
+
+**Who can see more:** compared with a task for one person, everyone who qualifies sees the task's title in "My work" and
+may open and answer it. Keep private details out of the title and message.
+
+A module that creates such a task:
+
+1. gives the work item the assignee `assignee.ToWorkItemAssignee()` **and** `Approvers = assignee.Approvers`. Without a
+   valid rule that agrees with the assignee, the item is listed for nobody;
+2. checks every read and answer with `DecisionAccess.MayAnswerActingAsync`, passing `IAccessScopes.ActorId`;
+3. publishes the item again when the rule changes (the record moved, say). Until then the list follows the old rule, so
+   check with a fresh rule before accepting an answer.
+
+It needs a host that has this part. An older host cannot read the assignee kind `approvers`.
+
 ## Questions of newsroom runs
 
 The newsroom's run workflows (step 4a) do **not** use the generic Ask user. Asking and doing what was answered is one

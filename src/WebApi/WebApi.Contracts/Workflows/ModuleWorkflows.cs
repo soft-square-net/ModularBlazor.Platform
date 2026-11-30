@@ -88,6 +88,15 @@ public sealed record WorkflowActionDefinition(
 
     /// <summary>The command must carry a person's decision. Needs <see cref="DecisionPermission"/>.</summary>
     public bool DecisionRequired { get; init; }
+
+    /// <summary>
+    /// The route under the module's own prefix, by the rules of <see cref="Path"/> and shared with nothing else, where the
+    /// module says who may decide this action about a record: the engine calls it with <c>POST</c> and a
+    /// <see cref="WorkflowApproversRequest"/> (<see cref="WorkflowApproversGuard"/>). Those who qualify hold
+    /// <see cref="DecisionPermission"/> (which it needs) in the units or other scopes the module names
+    /// (<see cref="Decisions.ApproverRule"/>). Null: a workflow cannot ask "the approvers of this record" for it.
+    /// </summary>
+    public string? ApproversPath { get; init; }
 }
 
 /// <summary>

@@ -221,6 +221,29 @@ app.MapPost("/workflow/requests/{id}/approve", async (string id, WorkflowCommand
 Give the command id a unique key and the record's version a concurrency check. Then a command sent twice at once
 changes the record once, and a change made after the checks is not overwritten.
 
+## Who may decide: the approvers route
+
+:::caution[Platform part only]
+The workflow engine does not call this route yet.
+:::
+
+An action with a `DecisionPermission` may also declare `ApproversPath`, a `POST` route of the module's own, shared with
+no action or event. It is checked at upload and activation like the other routes. There the module says who may decide
+about one record ([a record's approvers](/backend/decision-tasks/#a-records-approvers)).
+
+The engine sends `WorkflowApproversRequest { runId, record, area, userId?, choice? }`. `WorkflowApproversGuard` checks
+that the caller is the domain's workflow identity with the command permission, and that the run, record and area are the
+stored ones. The module answers with `accepted.Answer(levels, named, excluded, refused)`:
+
+- **levels**: the record's scopes by nearness, nearest first. Each must be one of the record's scopes, which are what a
+  command is checked against later;
+- **named** and **excluded**, as in the rule;
+- **refused**: when the request names a user and a choice, the module may refuse that answer, for example above an
+  amount. It may ask other modules first. A module can only narrow who qualifies.
+
+The permission is always the action's `DecisionPermission`: the answer cannot name another. Test the route with
+`WorkflowApproversContract.VerifyAsync` (below).
+
 ## Identities per domain
 
 Each business domain has **a service client of its own**, such as `workflow-hr`. A module accepts commands and event

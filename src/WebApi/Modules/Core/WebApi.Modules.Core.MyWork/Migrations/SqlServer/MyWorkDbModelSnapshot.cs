@@ -87,6 +87,87 @@ namespace soft.square.net.WebApi.Modules.Core.MyWork.Migrations.SqlServer
                     b.ToTable("integration_outbox", "mywork");
                 });
 
+            modelBuilder.Entity("soft.square.net.WebApi.Modules.Core.MyWork.WorkItemAlert", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ItemId")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Module")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("TenantId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("TenantId", "Module", "Type", "ItemId");
+
+                    b.ToTable("work_item_alerts", "mywork");
+                });
+
+            modelBuilder.Entity("soft.square.net.WebApi.Modules.Core.MyWork.WorkItemApproverScope", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ItemId")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int>("Level")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Module")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("Scope")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("TenantId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("TenantId", "Module", "Type", "ItemId");
+
+                    b.ToTable("work_item_approver_scopes", "mywork");
+                });
+
             modelBuilder.Entity("soft.square.net.WebApi.Modules.Core.MyWork.WorkItemEntry", b =>
                 {
                     b.Property<string>("TenantId")
@@ -102,6 +183,14 @@ namespace soft.square.net.WebApi.Modules.Core.MyWork.Migrations.SqlServer
                         .HasColumnType("nvarchar(64)");
 
                     b.Property<string>("ItemId")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("ApproverExcluded")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<string>("ApproverNamed")
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
