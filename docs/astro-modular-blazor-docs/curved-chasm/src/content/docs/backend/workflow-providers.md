@@ -167,6 +167,10 @@ while a run is active.
 
 ### What the engine must do (step 5c)
 
+- **Use a provider for a domain only after an administrator lists that module for that domain.** Until then, send it
+  nothing: no confirm call, no command and no domain token, and take none of its default workflows. A manifest that names
+  a domain is not enough. Any installed module can name an open domain, and a module that is called receives the domain's
+  token. The platform does **not** enforce this, and its provider catalog lists every active provider, listed or not.
 - Ignore the notice's sender name. The module is the one named by the event type, and the record must be its own.
 - Use the area, definition and payload **from the answer**, and check the payload against the declared schema.
 - For a start, use the **returned** run id, and create that run only if it does not exist. So a repeated notice, or a
