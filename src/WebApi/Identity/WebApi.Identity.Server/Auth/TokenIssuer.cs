@@ -135,10 +135,14 @@ public sealed class TokenIssuer(IdentityDb db, UserManager<ApplicationUser> user
         return values.Count == 0 ? ["pwd"] : values.Distinct().ToArray();
     }
 
-    private static IEnumerable<string> GetDestinations(Claim claim)
+    internal static IEnumerable<string> GetDestinations(Claim claim)
     {
         switch (claim.Type)
         {
+            // Impersonation: who really acts, and the session; the access token only (Auth/Impersonation.cs).
+            case ImpersonationNames.ActorClaim or ImpersonationNames.SessionClaim:
+                yield return Destinations.AccessToken;
+                yield break;
             case Claims.Name or Claims.Email:
                 yield return Destinations.AccessToken;
                 if (claim.Subject!.HasScope(claim.Type == Claims.Name ? Scopes.Profile : Scopes.Email))
