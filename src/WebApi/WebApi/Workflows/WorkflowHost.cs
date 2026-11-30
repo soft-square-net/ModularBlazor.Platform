@@ -20,7 +20,7 @@ internal sealed class ConfiguredWorkflowIdentities(IConfiguration configuration)
     /// <summary>The engine's first client, the newsroom's: no other domain may use it.</summary>
     internal const string NewsroomClient = "elsa-workflows";
 
-    private const string Domains = "Workflows:Domains";
+    internal const string Domains = "Workflows:Domains";
 
     public string? ClientIdOf(string domain)
     {

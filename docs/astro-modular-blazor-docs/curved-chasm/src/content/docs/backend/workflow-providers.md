@@ -9,9 +9,9 @@ A module such as HR or finance can offer **events**, **actions** and **default w
 workflows, without a change to Module.Elsa. Elsa still decides the process. Each module keeps its own records and has the last word on
 them.
 
-:::caution[Platform side only]
-This is step 5a. The engine does not read the declarations yet (step 5c), and each domain's own service client is not
-set up yet (step 5b). A module that declares nothing behaves as before.
+:::caution[The engine does not use this yet]
+The platform side (step 5a) and the [identities per domain](#identities-per-domain) (step 5b) are here. The engine does
+not read the declarations or sign in as a domain yet (step 5c). A module that declares nothing behaves as before.
 :::
 
 ## Words
@@ -87,7 +87,7 @@ the contents of their default workflows. An engine in another pool needs no acce
 
 - **Who:** only the clients listed in `Workflows:CatalogClients:0`, `…:1`, matched against the token's subject. Nothing
   is listed by default, so **everyone gets 403**, platform admins included. A token used while acting as someone is
-  refused.
+  refused. List the engine's [catalog reader](#the-catalog-reader), not a domain's client.
 - **Answer:** `revision` and `providers`, each with `module`, `version`, `workflows` and `definitions`. Actions are
   under `/api/{module}/`.
 - **Caching:** the `ETag` is the revision; send `If-None-Match` to get 304.
@@ -221,18 +221,74 @@ app.MapPost("/workflow/requests/{id}/approve", async (string id, WorkflowCommand
 Give the command id a unique key and the record's version a concurrency check. Then a command sent twice at once
 changes the record once, and a change made after the checks is not overwritten.
 
-### The domain's client
+## Identities per domain
 
-The host names one client per domain, in host configuration only, never in module settings:
+Each business domain has **a service client of its own**, such as `workflow-hr`. A module accepts commands and event
+confirmations only from the client its host names for the module's domain. The host names it in host configuration only,
+never in module settings:
 
 ```
 Workflows__Domains__hr__ClientId=workflow-hr
 ```
 
-With no value, **every command is refused**. A client named for two domains counts for neither. No domain but the
-newsroom may use `elsa-workflows` (or the host's `Identity:ElsaClient:ClientId`).
+With no value, **every command and confirmation is refused**. A client named for two domains counts for neither. No
+domain but the newsroom may use `elsa-workflows` (or the host's `Identity:ElsaClient:ClientId`). The newsroom keeps
+that client until step 5e.
 
-Declaring workflows grants nothing: an administrator grants `CommandPermission` to the domain's client, per tenant.
+**Nothing grants rights by itself.** Installing a module, declaring a domain, registering a client and naming it in host
+configuration grant nothing. An administrator grants `CommandPermission` to the domain's client, **tenant by tenant**.
+
+### The catalog reader
+
+The catalog is read by one more client, `workflow-catalog` in these examples: **no grant and no domain**. This is the
+narrowest choice. It cannot send a command or confirm an event, because it is no domain's client, even if someone grants
+it the permission. A domain's client is refused the catalog because it is not listed. Listing a domain's client, or
+`elsa-workflows`, would use one business area's secret for a job that spans all of them.
+
+### Where each setting goes
+
+| Setting (environment variable) | Where | Secret |
+| --- | --- | --- |
+| `Identity__ServiceClients__N__ClientId`, `…__ClientSecret` | The identity service: one entry per domain client, and one for the catalog reader | yes |
+| `Workflows__Domains__{domain}__ClientId` | Every pool that runs a provider of the domain, and every pool that runs `elsa` | no |
+| `Workflows__CatalogClients__N` | Every pool that can answer `/api/workflow-providers` | no |
+| `Workflows__Domains__{domain}__ClientSecret` | Only the pools that run `elsa` | yes |
+| `Workflows__CatalogReader__ClientId`, `…__ClientSecret` | Only the pools that run `elsa` | the secret |
+
+The host hands module `elsa`, and no other module, the settings under `Workflows:Domains` and `Workflows:CatalogReader`
+([Elsa's host keys](/modules/elsa/#secrets-and-settings)). The engine will pick the pair by the **run's** domain (step
+5c). The newsroom has no pair there: it stays on `Identity:ElsaClient`. A pair is handed over only when it is complete
+and the host gives that client to that domain. Saved module settings and `Modules:Settings` cannot add or replace one.
+
+Give **every client its own random secret** and keep it in the host's secret store, never in the repository or in a
+module setting. Nothing checks that two clients have different secrets. If they share one, whoever holds it can sign in
+as both.
+
+### Setting up a domain on an existing installation
+
+Upgrading changes nothing by itself, and an installation with no business domain needs no new setting. For a new domain
+(here `hr`, with the module `leave`):
+
+1. Create two random secrets. On the identity service, register `workflow-hr` and, the first time, `workflow-catalog` in
+   [`Identity:ServiceClients`](/backend/auth-implementation/#service-clients), then restart it. Use the next free
+   numbers in the list, and keep the entries you have.
+2. On every pool that runs `leave` or `elsa`, set `Workflows__Domains__hr__ClientId=workflow-hr`.
+3. On every pool that can answer the catalog, add `workflow-catalog` to `Workflows__CatalogClients__N`.
+4. On the pools that run `elsa`, set `Workflows__Domains__hr__ClientSecret`, `Workflows__CatalogReader__ClientId` and
+   `Workflows__CatalogReader__ClientSecret`. Restart the pools you changed.
+5. Check **Setup errors** on the **Host modules** page. It reports a pair that is only half set, and a client that the
+   domain may not use. A missing grant or an unlisted catalog reader does **not** appear there.
+6. In each tenant that should run HR workflows, an administrator grants the module's command permission:
+   `POST /api/identity/grants` with
+   `{ "userId": "workflow-hr", "permission": "leave.workflow.command", "scope": "tenant" }`.
+
+Deleting that grant stops the client's commands and confirmations in the tenant. Until step 5c, these steps only make
+the module accept the client: the engine does not use it yet.
+
+:::caution[A registered client can read some things with no grant]
+A domain's secret also opens, in **every** tenant, the routes that ask only for a signed-in caller. See
+[Service clients](/backend/auth-implementation/#service-clients) before you hand out a secret.
+:::
 
 :::note[Trust]
 The module trusts the engine about **who** decided, and checks that person's rights. It does not ask the engine to

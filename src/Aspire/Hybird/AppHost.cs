@@ -21,6 +21,13 @@ var elsaClientSecret = builder.ExecutionContext.IsPublishMode
     || !string.IsNullOrEmpty(builder.Configuration["Parameters:elsa-client-secret"])
     ? builder.AddParameter("elsa-client-secret", secret: true)
     : builder.AddParameter("elsa-client-secret", "dev-elsa-workflows-secret", secret: true);
+// The workflow engine's client for the provider catalog: it gets no grant and belongs to no domain. Its secret follows
+// the same rule; the identity service and the workflow pool get it.
+const string CatalogClient = "workflow-catalog";
+var catalogClientSecret = builder.ExecutionContext.IsPublishMode
+    || !string.IsNullOrEmpty(builder.Configuration["Parameters:workflow-catalog-client-secret"])
+    ? builder.AddParameter("workflow-catalog-client-secret", secret: true)
+    : builder.AddParameter("workflow-catalog-client-secret", "dev-workflow-catalog-secret", secret: true);
 
 // ---------------------------------------------------------------- shared infrastructure
 
@@ -94,6 +101,9 @@ var identity = builder.AddProject<Projects.WebApi_Identity_Server>("identity", l
     .WithHttpEndpoint(port: IdentityPort)
     .WithExternalHttpEndpoints()
     .WithEnvironment("Identity__ElsaClient__ClientSecret", elsaClientSecret)
+    .WithEnvironment("Identity__ServiceClients__0__ClientId", CatalogClient)
+    .WithEnvironment("Identity__ServiceClients__0__ClientSecret", catalogClientSecret)
+    .WithEnvironment("Identity__ServiceClients__0__DisplayName", "Workflow provider catalog")
     .WithReference(identityDb, connectionName: "identity").WaitFor(identityDb)
     .WithHttpHealthCheck("/health");
 deploy.ConfigureIdentity(identity);
@@ -139,6 +149,10 @@ foreach (var replica in workflow)
     replica.WithReference(elsaDatabase, connectionName: "elsa").WaitFor(elsaDatabase)
         .WithEnvironment("Identity__ElsaClient__ClientId", "elsa-workflows")
         .WithEnvironment("Identity__ElsaClient__ClientSecret", elsaClientSecret)
+        // Host-only, handed to module elsa alone. A business domain adds Workflows__Domains__{domain}__ClientSecret
+        // here, beside the ClientId every pool gets (the lab has no such domain yet).
+        .WithEnvironment("Workflows__CatalogReader__ClientId", CatalogClient)
+        .WithEnvironment("Workflows__CatalogReader__ClientSecret", catalogClientSecret)
         .WithEnvironment("Elsa__Schema", "elsa")
         .WithEnvironment("Elsa__IdentityAuthority", deploy.IdentityIssuer)
         .WithEnvironment("Elsa__PlatformApiBaseUrl", deploy.GatewayUrl);
@@ -247,6 +261,9 @@ IResourceBuilder<ProjectResource>[] AddPool(string name, string role, int replic
             .WithEnvironment("Auth__Audience", "modular-webapi")
             // Where a pool asks another module whether the caller may see a run's record (IRunRecordAccess).
             .WithEnvironment("Runs__RecordCheckBaseUrl", deploy.GatewayUrl)
+            // Who may read the workflow provider catalog, which any pool may answer. A business domain's command
+            // client goes here too, on every pool: Workflows__Domains__{domain}__ClientId.
+            .WithEnvironment("Workflows__CatalogClients__0", CatalogClient)
             // The Blazor WebAssembly client calls the gateway from its own origin; YARP passes the preflight through.
             .WithEnvironment("Cors__AllowedOrigins__0", deploy.ClientOrigin)
             .WaitFor(identity)

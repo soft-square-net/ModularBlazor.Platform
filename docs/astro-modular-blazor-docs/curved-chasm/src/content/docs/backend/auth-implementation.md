@@ -166,6 +166,8 @@ the ones the NewsRoom demo uses; any id works, because each connector reads its 
 | `organization-connector` | `Organization:ClientId`, `…:ClientSecret` | No grant. List it in the **central** deployment's `Organization:ServiceClients` |
 | `shifts-organization` | `Shifts:Organization:ClientId`, `…:ClientSecret` | Nothing: listing a tenant's units asks only for a signed-in caller |
 | `contentdesigner-service` | `ContentDesigner:ServiceClientId`, `…:ServiceClientSecret` | In each tenant, tenant-wide: `dynamicfields.read` (JSON-LD on public pages) and, with NewsRoom, `newsroom.projects` (the publish gate) |
+| `workflow-{domain}`, one per business domain | `Workflows:Domains:{domain}:ClientId`, `…:ClientSecret` | In each tenant that uses the domain: the [command permission](/backend/workflow-providers/#identities-per-domain) of the domain's modules |
+| `workflow-catalog` | `Workflows:CatalogReader:ClientId`, `…:ClientSecret`, and `Workflows:CatalogClients:N` | No grant. Listing it lets it read the [provider catalog](/backend/workflow-providers/#the-catalog-reader) |
 
 - **Register** a client in the identity service's `Identity:ServiceClients` list
   (`Identity__ServiceClients__0__ClientId`, `…__ClientSecret`, optionally `…__DisplayName`), or create it in the admin
@@ -174,7 +176,18 @@ the ones the NewsRoom demo uses; any id works, because each connector reads its 
 - **Keep each secret in the host's configuration**, for example
   `Modules:Settings:shifts:Shifts:Organization:ClientSecret`. A host value wins over one saved in the module settings.
 - A client with no grant is not shut out of everything: like any signed-in service, it can call, in any tenant it
-  names, the routes that ask only for a signed-in caller. `elsa-workflows` could do that too.
+  names, the routes that ask only for a signed-in caller. `elsa-workflows` could do that too. In a run on 2026-11-30
+  (Platform with Organization, Shifts, DynamicFields, Content, NewsRoom, Storage, ContentDesigner, Site and Elsa; some
+  module builds older than their latest), such a client could read, among other things:
+  - `/api/tenancy/tenants`: **every tenant**, with its hosts, database server and database names; also
+    `/api/tenancy/current` and `/api/pool`;
+  - the Organization unit tree of the named tenant (names and categories, not members);
+  - Content's presses, categories, pipeline and public list;
+  - lookups, menus, branding and the client-module manifest.
+
+  Drafts, storage, field definitions, the Elsa API, uploads and the provider catalog refused it, and none of the writes
+  it tried succeeded. Not every route or module was tried. So give a client's secret only to a service you would trust
+  with these reads in all your tenants.
 - Without `dynamicfields.read`, ContentDesigner's public pages still render, but silently without JSON-LD.
 
 #### Moving off a shared `elsa-workflows`

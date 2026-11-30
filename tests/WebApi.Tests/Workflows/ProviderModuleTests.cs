@@ -281,6 +281,31 @@ public sealed class ProviderModuleTests : IAsyncLifetime
         (await harness.SendAsync(Engine, @case.Command, Ct)).Status.ShouldBe(403);
     }
 
+    [Fact]
+    public async Task Another_domains_client_is_refused_even_with_the_same_grant()
+    {
+        const string Finance = "workflow-finance";
+        await InstallAsync();
+        await Runtime.ActivateAsync("leave", Ct);
+        _app.Configuration["Workflows:Domains:finance:ClientId"] = Finance;
+        await GrantAsync(Finance, "leave.workflow.command", AccessScope.Tenant);
+        var commands = new Harness(this);
+        var @case = await commands.ArrangeAsync(Ct); // grants hr's client and the decider
+        var events = new EventHarness(this, "submitted");
+        var happening = await events.ArrangeAsync(Ct);
+        var confirm = new WorkflowEventConfirmRequest(happening.Notice.Occurrence, "run-1", happening.Notice.Record,
+            happening.Notice.Area);
+        var before = await commands.SnapshotAsync(@case.Command.Record, Ct);
+
+        (await commands.SendAsync(Finance, @case.Command, Ct)).Status.ShouldBe(403);
+        (await events.SendAsync(Finance, confirm, Ct)).Status.ShouldBe(403);
+        (await CatalogAsync(Finance)).StatusCode.ShouldBe(HttpStatusCode.Forbidden); // a command client is not listed
+        (await commands.SnapshotAsync(@case.Command.Record, Ct)).ShouldBe(before);
+
+        (await commands.SendAsync(Engine, @case.Command, Ct)).Status.ShouldBe(200);
+        (await events.SendAsync(Engine, confirm, Ct)).Confirmation.ShouldNotBeNull();
+    }
+
     [Theory]
     [InlineData("submitted")]
     [InlineData("withdrawn")]
