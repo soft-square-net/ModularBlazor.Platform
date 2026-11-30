@@ -130,9 +130,11 @@ public static class ConnectEndpoints
             if (scopes.Contains(IdentityClaims.ElsaViewScope))
                 return Forbid(Errors.InvalidScope, $"'{IdentityClaims.ElsaViewScope}' is for signed-in users only.");
             // The ticket scope of the impersonation module, the same way: alone, for this service only.
-            var admin = scopes.Contains(IdentityClaims.AdminScope) || scopes.Contains(ImpersonationNames.Scope);
+            // The members scope of the WebApi host's members client, the same way.
+            var admin = scopes.Contains(IdentityClaims.AdminScope) || scopes.Contains(ImpersonationNames.Scope) || scopes.Contains(IdentityClaims.MembersScope);
             if (admin && scopes.Length > 1)
-                return Forbid(Errors.InvalidScope, $"Ask for '{scopes.First(s => s is IdentityClaims.AdminScope or ImpersonationNames.Scope)}' alone.");
+                return Forbid(Errors.InvalidScope,
+                    $"Ask for '{scopes.First(s => s is IdentityClaims.AdminScope or ImpersonationNames.Scope or IdentityClaims.MembersScope)}' alone.");
             identity.SetScopes(scopes);
             identity.SetResources(admin ? IdentityClaims.IdentityAudience : IdentityClaims.Audience);
             identity.SetDestinations(_ => [Destinations.AccessToken]);

@@ -64,9 +64,10 @@ public sealed class ShellContributionTests
         read.Document.ShouldBeTrue();
 
         var dialog = System.Text.Json.JsonSerializer.Deserialize<ModuleDialogInfo>(System.Text.Json.JsonSerializer.Serialize(
-            new soft.square.net.WebApi.Modules.Core.ClientModules.ClientModuleDialog("M/pick", "Pick", ["picker:asset"]), web), web)!;
+            new soft.square.net.WebApi.Modules.Core.ClientModules.ClientModuleDialog("M/pick", "Pick", ["picker:asset"], ["org.read"]), web), web)!;
         dialog.Id.ShouldBe("M/pick");
         dialog.Provides.ShouldBe(["picker:asset"]);
+        dialog.Permissions.ShouldBe(["org.read"]);
     }
 
     [Fact]

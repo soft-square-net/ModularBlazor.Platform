@@ -1,3 +1,6 @@
+using System.Text.Json.Serialization;
+using soft.square.net.Share.All;
+
 namespace soft.square.net.ModularBlazor.Abstractions;
 
 /// <summary>
@@ -18,24 +21,34 @@ public static class PickerCapabilities
 
     /// <summary>Concepts (people, places, organisations) of a knowledge graph.</summary>
     public const string Concept = "picker:concept";
+
+    /// <summary>
+    /// Members of the current tenant (ids are user ids, the token's <c>sub</c>). The host provides one that searches by
+    /// name; a module such as Organization may provide a richer one (by organization unit), which callers then get
+    /// instead. <see cref="PickerParameters.UnitId"/> applies; <see cref="PickedItem.Detail"/> is the email address when
+    /// the user may see it.
+    /// </summary>
+    public const string User = "picker:user";
 }
 
 /// <summary>
-/// What a picker dialog is opened with (web JSON: <c>{ multiple, selected, accept?, publicOnly? }</c>).
+/// What a picker dialog is opened with (web JSON: <c>{ multiple, selected, accept?, publicOnly?, unitId? }</c>).
 /// A picker ignores what does not apply to it.
 /// </summary>
 /// <param name="Multiple">True: the user may pick several items.</param>
 /// <param name="Selected">The ids picked already, shown as selected.</param>
 /// <param name="Accept">Assets: what may be picked, like an HTML accept attribute ("image/*", ".pdf,.docx").</param>
 /// <param name="PublicOnly">Assets: only files with a public URL (for content that is published).</param>
+/// <param name="UnitId">Users: the organization unit to start in (a picker that knows units; others ignore it).</param>
 public sealed record PickerParameters(
     bool Multiple = false,
     IReadOnlyList<string>? Selected = null,
     string? Accept = null,
-    bool? PublicOnly = null);
+    bool? PublicOnly = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? UnitId = null);
 
 /// <summary>
-/// What a picker dialog closes with (web JSON: <c>{ ids, items: [{ id, text, thumbnailUrl?, url? }] }</c>): the ids in
+/// What a picker dialog closes with (web JSON: <c>{ ids, items: [{ id, text, thumbnailUrl?, url?, detail? }] }</c>): the ids in
 /// the order picked, and enough about each item to show it without asking its module.
 /// </summary>
 public sealed record PickerResult(IReadOnlyList<string> Ids, IReadOnlyList<PickedItem> Items);
@@ -45,7 +58,9 @@ public sealed record PickerResult(IReadOnlyList<string> Ids, IReadOnlyList<Picke
 /// <param name="Text">What to show for it (a file name, a term's name).</param>
 /// <param name="ThumbnailUrl">A small image, when it has one.</param>
 /// <param name="Url">Where it is served (an asset's public URL).</param>
-public sealed record PickedItem(string Id, string Text, string? ThumbnailUrl = null, string? Url = null);
+/// <param name="Detail">A second line to show under the text (a user's email address, when the user may see it).</param>
+public sealed record PickedItem(string Id, string Text, string? ThumbnailUrl = null, string? Url = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Detail = null);
 
 public static class PickerDialogExtensions
 {
@@ -62,4 +77,35 @@ public static class PickerDialogExtensions
         var result = await dialogs.ShowAsync(id, parameters ?? new PickerParameters(), options, cancellationToken);
         return result.Canceled ? null : result.As<PickerResult>() ?? new PickerResult([], []);
     }
+}
+
+/// <summary>
+/// How a host orders the dialogs that provide a capability (<see cref="IModuleDialogs.FindProviders"/>): the modules'
+/// dialogs the user may be offered, in module id order, then the host's own, which are fallbacks.
+/// </summary>
+public static class DialogProviders
+{
+    /// <param name="moduleDialogs">The dialogs of the user's catalog.</param>
+    /// <param name="hostDialogs">The host's own dialogs (no module, no permissions).</param>
+    /// <param name="permissions">
+    /// The user's permissions. A dialog with <see cref="ModuleDialogInfo.Permissions"/> is offered only when one of them is
+    /// held; while they are not loaded (or there are none), it is not offered and the next provider is.
+    /// </param>
+    public static IReadOnlyList<ModuleDialogInfo> Order(string capability, IEnumerable<ModuleDialogInfo> moduleDialogs,
+        IEnumerable<ModuleDialogInfo> hostDialogs, Shell.IUserPermissions? permissions)
+    {
+        if (string.IsNullOrWhiteSpace(capability)) return [];
+        var modules = moduleDialogs
+            .Where(d => d.HasCapability(capability) && MayOffer(d, permissions))
+            .OrderBy(d => d.ModuleId, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(d => d.Id, StringComparer.OrdinalIgnoreCase);
+        var host = hostDialogs
+            .Where(d => d.HasCapability(capability))
+            .OrderBy(d => d.Id, StringComparer.OrdinalIgnoreCase);
+        return modules.Concat(host).ToList();
+    }
+
+    private static bool MayOffer(ModuleDialogInfo dialog, Shell.IUserPermissions? permissions) =>
+        dialog.Permissions is not { Count: > 0 } required
+        || (permissions is { IsLoaded: true } held && required.Any(held.Has));
 }

@@ -1,0 +1,195 @@
+@namespace soft.square.net.ModularBlazor.Abstractions.Users
+@using Microsoft.Extensions.Localization
+@using Microsoft.AspNetCore.Components.Web
+@using soft.square.net.ModularBlazor.Abstractions.Lookups
+@inject IUserSearchService Users
+@inject IModuleDialogs Dialogs
+@inject IStringLocalizer<UserField> L
+
+@*
+  A form field that holds user ids and shows people: name, email address (for users who may see addresses) and a
+  "suspended" mark. Type a name to pick quickly (the host's member search), or "Browse…" for the user picker: the
+  Organization module's when it is installed and the user may read it (filter by unit), else the host's.
+    <UserField Label="Assignee" @bind-Value="_assigneeId" />
+    <UserField Label="Members" Multiple @bind-Values="_memberIds" UnitId="@_unitId" />
+  The value is always the user id (the token's sub); names are looked up, never stored.
+*@
+
+<div class="mud-input-control mud-user-field @(Disabled ? "mud-disabled" : "")">
+  @if (Label is { Length: > 0 })
+  {
+    <label class="mud-input-label" for="@_inputId">
+      @Label
+      @if (Required)
+      {
+        <span class="mud-required" aria-hidden="true"> *</span>
+      }
+    </label>
+  }
+  @if (Ids.Count > 0)
+  {
+    <div class="mud-lookup-picker__chips mud-user-field__chips" aria-label="@(Label ?? L["People"])">
+      @foreach (var id in Ids)
+      {
+        var known = _people.GetValueOrDefault(id);
+        <span class="mud-lookup-chip mud-lookup-chip--selected mud-user-field__chip @(known is null ? "mud-user-field__chip--unknown" : "")" @key="id"
+              title="@(known is null ? id : known.Email ?? known.DisplayName)">
+          <bdi>@(known?.DisplayName ?? (_resolving ? L["Loading…"] : L["Unknown user"]))</bdi>
+          @if (known?.Email is { } email)
+          {
+            <span class="mud-user-field__email" dir="ltr">@email</span>
+          }
+          @if (known?.IsSuspended == true)
+          {
+            <span class="mud-user-field__suspended">@L["Suspended"]</span>
+          }
+          @if (!Disabled)
+          {
+            <button type="button" aria-label="@L["Remove {0}", known?.DisplayName ?? id]" @onclick="() => RemoveAsync(id)">✕</button>
+          }
+        </span>
+      }
+    </div>
+  }
+  @if (!Disabled && (Multiple || Ids.Count == 0 || _changing))
+  {
+    <div class="mud-user-field__add" id="@_inputId">
+      <div class="mud-user-field__search">
+        <LookupAutocomplete Source="SearchAsync" Placeholder="@(Placeholder ?? L["Type a name…"])" MinChars="0"
+                            Value="_pick" ValueChanged="PickedAsync" />
+      </div>
+      <button type="button" class="mud-button-root mud-button-outlined mud-button-primary mud-button-small" @onclick="BrowseAsync"
+              aria-label="@L["Browse people"]">@L["Browse…"]</button>
+    </div>
+  }
+  else if (!Disabled)
+  {
+    <button type="button" class="mud-button-root mud-button-text mud-button-primary mud-button-small" @onclick="() => _changing = true">@L["Change"]</button>
+  }
+  @if (_notice is not null)
+  {
+    <span class="mud-input-helper-text mud-user-field__notice" role="alert">@_notice</span>
+  }
+  else if (HelperText is { Length: > 0 })
+  {
+    <span class="mud-input-helper-text">@HelperText</span>
+  }
+</div>
+
+@code {
+  [Parameter] public string? Label { get; set; }
+  [Parameter] public string? Placeholder { get; set; }
+  [Parameter] public string? HelperText { get; set; }
+  [Parameter] public bool Required { get; set; }
+  [Parameter] public bool Disabled { get; set; }
+
+  /// <summary>Several people (<see cref="Values"/>) instead of one (<see cref="Value"/>).</summary>
+  [Parameter] public bool Multiple { get; set; }
+
+  /// <summary>One user id.</summary>
+  [Parameter] public string? Value { get; set; }
+  [Parameter] public EventCallback<string?> ValueChanged { get; set; }
+
+  /// <summary>Several user ids, in the order picked.</summary>
+  [Parameter] public IReadOnlyList<string> Values { get; set; } = [];
+  [Parameter] public EventCallback<IReadOnlyList<string>> ValuesChanged { get; set; }
+
+  /// <summary>The organization unit the picker starts in (a picker that knows units uses it).</summary>
+  [Parameter] public string? UnitId { get; set; }
+
+  /// <summary>The picker dialog's title; default "Choose a person" / "Choose people".</summary>
+  [Parameter] public string? PickerTitle { get; set; }
+
+  private readonly string _inputId = $"user-field-{Guid.NewGuid():n}";
+  private readonly Dictionary<string, UserItem> _people = new(StringComparer.Ordinal);
+  private LookupItem? _pick;
+  private bool _resolving;
+  private bool _changing;
+  private string? _notice;
+
+  private IReadOnlyList<string> Ids => Multiple
+    ? Values.Where(v => !string.IsNullOrWhiteSpace(v)).Distinct(StringComparer.Ordinal).ToList()
+    : string.IsNullOrWhiteSpace(Value) ? [] : [Value];
+
+  protected override async Task OnParametersSetAsync()
+  {
+    var missing = Ids.Where(id => !_people.ContainsKey(id)).ToList();
+    if (missing.Count == 0) return;
+    _resolving = true;
+    foreach (var (id, person) in await Users.ResolveAsync(missing)) _people[id] = person;
+    _resolving = false;
+  }
+
+  private async Task<LookupPage> SearchAsync(LookupQuery query, CancellationToken ct)
+  {
+    try
+    {
+      var page = await Users.SearchAsync(query.Q, query.Skip, query.Take, ct);
+      foreach (var person in page.Items) _people[person.UserId] = person;
+      return new LookupPage(page.Items.Select(ToLookupItem).ToList(), page.HasMore);
+    }
+    catch (UserSearchException e)
+    {
+      throw new InvalidOperationException(e.Message, e); // the autocomplete shows "Could not load the list"
+    }
+  }
+
+  private LookupItem ToLookupItem(UserItem person)
+  {
+    var detail = string.Join(" · ", new[] { person.Email, person.IsSuspended ? L["Suspended"].Value : null }.OfType<string>());
+    return new LookupItem(person.UserId, person.DisplayName)
+    {
+      Extra = detail.Length == 0 ? null : new Dictionary<string, string?> { ["detail"] = detail }
+    };
+  }
+
+  private async Task PickedAsync(LookupItem? item)
+  {
+    _pick = item;
+    if (item is null) return;
+    await AddAsync([item.Key]);
+    _pick = null; // the box is for the next one
+  }
+
+  private async Task BrowseAsync()
+  {
+    _notice = null;
+    PickerResult? result;
+    try
+    {
+      result = await Dialogs.PickAsync(PickerCapabilities.User, new PickerParameters(Multiple, Ids, UnitId: UnitId),
+        new DialogOptions { Title = PickerTitle ?? (Multiple ? L["Choose people"] : L["Choose a person"]) });
+    }
+    catch (ModuleDialogException)
+    {
+      _notice = L["The user picker is not available."];
+      return;
+    }
+    if (result is null) return; // canceled
+    foreach (var item in result.Items)
+    {
+      if (!_people.ContainsKey(item.Id)) _people[item.Id] = new UserItem(item.Id, item.Text, item.Detail);
+    }
+    if (Multiple) await SetAsync(result.Ids);
+    else await SetAsync(result.Ids.Take(1).ToList());
+  }
+
+  private Task AddAsync(IReadOnlyList<string> ids) => SetAsync(Multiple ? Ids.Concat(ids).Distinct(StringComparer.Ordinal).ToList() : ids.Take(1).ToList());
+
+  private Task RemoveAsync(string id) => SetAsync(Ids.Where(i => i != id).ToList());
+
+  private async Task SetAsync(IReadOnlyList<string> ids)
+  {
+    _changing = false;
+    if (Multiple)
+    {
+      Values = ids;
+      await ValuesChanged.InvokeAsync(ids);
+    }
+    else
+    {
+      Value = ids.FirstOrDefault();
+      await ValueChanged.InvokeAsync(Value);
+    }
+  }
+}

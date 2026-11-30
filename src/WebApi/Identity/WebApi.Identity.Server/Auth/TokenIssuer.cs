@@ -24,6 +24,11 @@ public static class IdentityClaims
     /// <see cref="IdentityAudience"/> alone, so the WebApi never accepts them.
     /// </summary>
     public const string AdminScope = "identity.admin";
+    /// <summary>
+    /// Scope of the member search with email addresses (<c>/api/service/tenants/{tenant}/member-search</c>), for the
+    /// WebApi host's members client only. Like <see cref="AdminScope"/>, its tokens are for <see cref="IdentityAudience"/> alone.
+    /// </summary>
+    public const string MembersScope = "identity.members";
     /// <summary>This service as a resource server: the audience of <see cref="AdminScope"/> tokens.</summary>
     public const string IdentityAudience = "modular-identity";
     /// <summary>

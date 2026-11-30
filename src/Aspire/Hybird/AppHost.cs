@@ -29,6 +29,13 @@ var catalogClientSecret = builder.ExecutionContext.IsPublishMode
     ? builder.AddParameter("workflow-catalog-client-secret", secret: true)
     : builder.AddParameter("workflow-catalog-client-secret", "dev-workflow-catalog-secret", secret: true);
 
+// The WebApi host's members client: member search with email addresses, for callers holding users.email.read. Same
+// rule; the identity service and every pool get it (without it, pickers show names only).
+var membersClientSecret = builder.ExecutionContext.IsPublishMode
+    || !string.IsNullOrEmpty(builder.Configuration["Parameters:members-client-secret"])
+    ? builder.AddParameter("members-client-secret", secret: true)
+    : builder.AddParameter("members-client-secret", "dev-webapi-members-secret", secret: true);
+
 // ---------------------------------------------------------------- shared infrastructure
 
 // Message broker. Replicas receive ConnectionStrings:broker; the management UI is linked from the dashboard.
@@ -101,6 +108,7 @@ var identity = builder.AddProject<Projects.WebApi_Identity_Server>("identity", l
     .WithHttpEndpoint(port: IdentityPort)
     .WithExternalHttpEndpoints()
     .WithEnvironment("Identity__ElsaClient__ClientSecret", elsaClientSecret)
+    .WithEnvironment("Identity__MembersClient__ClientSecret", membersClientSecret)
     .WithEnvironment("Identity__ServiceClients__0__ClientId", CatalogClient)
     .WithEnvironment("Identity__ServiceClients__0__ClientSecret", catalogClientSecret)
     .WithEnvironment("Identity__ServiceClients__0__DisplayName", "Workflow provider catalog")
@@ -259,6 +267,8 @@ IResourceBuilder<ProjectResource>[] AddPool(string name, string role, int replic
             // Tokens from the identity service: JwtBearer reads its discovery document and JWKS (http in the lab).
             .WithEnvironment("Auth__Authority", deploy.IdentityIssuer)
             .WithEnvironment("Auth__Audience", "modular-webapi")
+            // The members client (user pickers: email addresses for callers holding users.email.read).
+            .WithEnvironment("Auth__Members__ClientSecret", membersClientSecret)
             // Where a pool asks another module whether the caller may see a run's record (IRunRecordAccess).
             .WithEnvironment("Runs__RecordCheckBaseUrl", deploy.GatewayUrl)
             // Who may read the workflow provider catalog, which any pool may answer. A business domain's command

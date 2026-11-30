@@ -56,6 +56,10 @@ namespace soft.square.net.ClientModules.Fixture.Dialogs
   [ClientDialog("Module.Fixture/pick-file", Title = "Pick a file", Provides = new[] { "picker:asset", "Not A Capability" })]
   public sealed class PickFile : ComponentBase;
 
+  // A picker offered only to users who hold one of its permissions; the bad name is dropped with a warning.
+  [ClientDialog("Module.Fixture/pick-person", Provides = new[] { "picker:user" }, Permissions = new[] { "org.read", "not a permission!" })]
+  public sealed class PickPerson : ComponentBase;
+
   // No capabilities: listed, found by id only.
   [ClientDialog("Module.Fixture/confirm")]
   public sealed class Confirm : ComponentBase;

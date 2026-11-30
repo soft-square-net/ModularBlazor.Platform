@@ -62,6 +62,9 @@ public static class SecurityHostExtensions
         services.AddHttpClient(IdentityServiceUserNames.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(10))
             .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false });
         services.AddScoped<IUserNames, IdentityServiceUserNames>();
+        // Members for user pickers: the caller's token (names), or the members client for callers allowed to see addresses.
+        services.AddSingleton<MembersClientTokens>();
+        services.AddScoped<IUserSearch, IdentityServiceUserSearch>();
         // Whether the caller may see a process's run, asked of the module that owns the run's record, with their token.
         services.AddHttpClient(RunRecordAccess.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(10))
             .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false, UseCookies = false });
