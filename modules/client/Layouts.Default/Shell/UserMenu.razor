@@ -75,14 +75,17 @@ else
     await Auth.LogoutAsync(); // clears the session and goes to the login page
   }
 
-  private static string Initials(string name)
+  /// <summary>
+  /// The first letters of the first and last words that start with a letter: "Erin Editor (Acme)" is "EE", never "E(".
+  /// </summary>
+  internal static string Initials(string name)
   {
-    var parts = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-    return parts.Length switch
+    var words = name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Where(w => char.IsLetter(w[0])).ToArray();
+    return words.Length switch
     {
       0 => "?",
-      1 => parts[0][..1].ToUpperInvariant(),
-      _ => (parts[0][..1] + parts[^1][..1]).ToUpperInvariant(),
+      1 => words[0][..1].ToUpperInvariant(),
+      _ => (words[0][..1] + words[^1][..1]).ToUpperInvariant(),
     };
   }
 

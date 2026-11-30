@@ -292,5 +292,8 @@
   "You are acting as": "أنت تعمل الآن باسم",
   "Return to me": "العودة إلى حسابي",
   "Ends in {0} min": "تنتهي خلال {0} دقيقة",
-  "Ends in less than a minute": "تنتهي خلال أقل من دقيقة"
+  "Ends in less than a minute": "تنتهي خلال أقل من دقيقة",
+  "Acting ended: the session's time ran out. You are yourself again.": "انتهى العمل باسم العضو: انتهى وقت الجلسة. عدت إلى حسابك.",
+  "Acting ended: the session was ended. You are yourself again.": "انتهى العمل باسم العضو: أُنهيت الجلسة. عدت إلى حسابك.",
+  "Close": "إغلاق"
 }

@@ -26,6 +26,20 @@ public interface IIdentitySwitch
     /// <summary>Starts acting in the session the module just created.</summary>
     Task<IdentitySwitchResult> StartAsync(string sessionId, CancellationToken ct = default);
 
+    /// <summary>
+    /// Starts acting in a session of <paramref name="tenant"/>, for a person whose own token has no tenant (a platform
+    /// administrator): the host sends it as <c>X-Tenant</c> when it asks the module for tickets and ends the session.
+    /// With a null tenant it is <see cref="StartAsync(string, CancellationToken)"/>. A host without tenants of its own
+    /// keeps the default, which supports only that.
+    /// </summary>
+    Task<IdentitySwitchResult> StartAsync(string sessionId, string? tenant, CancellationToken ct = default) =>
+        string.IsNullOrWhiteSpace(tenant)
+            ? StartAsync(sessionId, ct)
+            : throw new NotSupportedException("This host can not act in a tenant other than the signed-in person's own.");
+
+    /// <summary>Why acting last stopped; null before it ever did. Read it in <see cref="Changed"/> once <see cref="Current"/> is null.</summary>
+    ActingEndReason? LastEnd => null;
+
     /// <summary>Stops acting and ends the session on the server ("Return to me").</summary>
     Task ReturnAsync(CancellationToken ct = default);
 }
@@ -40,6 +54,19 @@ public sealed record ActingIdentity(
     string ActorId,
     string? ActorName,
     DateTimeOffset SessionExpiresAt);
+
+/// <summary>Why acting stopped.</summary>
+public enum ActingEndReason
+{
+    /// <summary>The person chose "Return to me".</summary>
+    Returned,
+    /// <summary>The session's time ran out.</summary>
+    Expired,
+    /// <summary>The session ended elsewhere (ended by an administrator, or refused on renewal).</summary>
+    Ended,
+    /// <summary>The person signed out.</summary>
+    SignedOut,
+}
 
 public enum IdentitySwitchResult
 {
@@ -63,6 +90,12 @@ public static class ImpersonationRoutes
     /// 4xx means the session is not active for this person.
     /// </summary>
     public static string Ticket(string sessionId) => $"api/impersonation/sessions/{Uri.EscapeDataString(sessionId)}/ticket";
+
+    /// <summary>
+    /// The header naming the tenant of a session, sent on <see cref="Ticket"/> and <see cref="End"/> when the person's
+    /// own token has no tenant (a platform administrator acting in a tenant).
+    /// </summary>
+    public const string TenantHeader = "X-Tenant";
 
     /// <summary><c>POST</c>: ends the session (204; 404 when it is already gone).</summary>
     public static string End(string sessionId) => $"api/impersonation/sessions/{Uri.EscapeDataString(sessionId)}/end";

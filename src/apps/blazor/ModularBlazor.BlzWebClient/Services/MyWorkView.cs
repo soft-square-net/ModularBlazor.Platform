@@ -25,7 +25,8 @@ public sealed record MyWorkItemDto(
     string? Page,
     DateTimeOffset ChangedAt,
     Dictionary<string, string>? TypeTitles = null,
-    Dictionary<string, string>? StateTitles = null);
+    Dictionary<string, string>? StateTitles = null,
+    Dictionary<string, string>? Titles = null);
 
 /// <summary>The items of one state, as the page shows them.</summary>
 public sealed record MyWorkGroup(string Label, bool Closed, IReadOnlyList<MyWorkItemDto> Items);
@@ -70,6 +71,15 @@ public static class MyWorkView
 
         static bool IsAcronym(string text) => text.Length > 1 && text.All(c => !char.IsLower(c)) && text.Any(char.IsUpper);
     }
+
+    /// <summary>
+    /// An item's title in a language: its module's title in that language (<c>ar-eg</c>, else <c>ar</c>), else the one
+    /// title every item has.
+    /// </summary>
+    public static string ItemTitle(MyWorkItemDto item, string language) =>
+        Title(item.Titles, language)
+        ?? (language.IndexOf('-') is > 0 and var dash ? Title(item.Titles, language[..dash]) : null)
+        ?? item.Title;
 
     /// <summary>The text of <paramref name="titles"/> in a language (<c>ar</c>), or null.</summary>
     public static string? Title(IReadOnlyDictionary<string, string>? titles, string language) =>

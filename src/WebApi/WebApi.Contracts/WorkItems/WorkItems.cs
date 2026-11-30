@@ -68,7 +68,7 @@ public sealed record WorkItemAssignee(WorkItemAssigneeKind Kind, string Id)
 /// live updates without calling the owning module.
 /// </summary>
 /// <param name="Ref">The item.</param>
-/// <param name="Title">A short, human-readable title.</param>
+/// <param name="Title">A short, human-readable title; shown when <see cref="Titles"/> has none in the reader's language.</param>
 /// <param name="State">The owning module's state name (e.g. <c>InProgress</c>); only the owner gives it a meaning.</param>
 /// <param name="Assignee">Who it is assigned to now; null when unassigned.</param>
 /// <param name="DueAt">When it is due, if it has a deadline.</param>
@@ -87,6 +87,12 @@ public sealed record WorkItemSnapshot(
     /// happened. A module that sets it sets it on every event of the item, removal included.
     /// </summary>
     public long? Sequence { get; init; }
+
+    /// <summary>
+    /// The title by language (<c>en</c>, <c>ar</c>, …), when the module writes it in more than one; "My work" shows the
+    /// reader's language and falls back to <see cref="Title"/>. Optional: an event without it keeps working.
+    /// </summary>
+    public IReadOnlyDictionary<string, string>? Titles { get; init; }
 }
 
 /// <summary>Data of <c>{module}.work-item-assigned.v1</c>: the item after the change and the assignee before it.</summary>

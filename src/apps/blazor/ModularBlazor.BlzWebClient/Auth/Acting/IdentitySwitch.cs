@@ -11,25 +11,31 @@ public interface IActingBackend
     /// <summary>The signed-in person's own access token (never an impersonated one), or null.</summary>
     Task<string?> OwnTokenAsync();
 
-    /// <summary>A ticket from the module, asked with the person's own token; null when the session is not active.</summary>
-    Task<ImpersonationTicket?> TicketAsync(string sessionId);
+    /// <summary>
+    /// A ticket from the module, asked with the person's own token (and <paramref name="tenant"/> as <c>X-Tenant</c>
+    /// when given); null when the session is not active.
+    /// </summary>
+    Task<ImpersonationTicket?> TicketAsync(string sessionId, string? tenant);
 
     /// <summary>Ends the session on the module, with the person's own token (best effort).</summary>
-    Task EndAsync(string sessionId);
+    Task EndAsync(string sessionId, string? tenant);
 
     /// <summary>The RFC 8693 token exchange at the identity service; null when refused.</summary>
     Task<ExchangedToken?> ExchangeAsync(string ownToken, string ticket);
 }
 
-/// <summary>Where the session id survives a reload (sessionStorage in the browser).</summary>
+/// <summary>Where the session survives a reload (sessionStorage in the browser).</summary>
 public interface IActingStorage
 {
-    Task<string?> GetAsync();
+    Task<KeptSession?> GetAsync();
 
-    Task SetAsync(string sessionId);
+    Task SetAsync(KeptSession session);
 
     Task RemoveAsync();
 }
+
+/// <summary>What a reload needs to resume: the session, and its tenant when the person's own token has none.</summary>
+public sealed record KeptSession(string SessionId, string? Tenant = null);
 
 public sealed record ExchangedToken(string AccessToken, DateTimeOffset ExpiresAt);
 
@@ -57,9 +63,11 @@ public sealed class IdentitySwitch(IActingBackend backend, IActingStorage storag
     private State? _state;
     private bool _resumed;
 
-    private sealed record State(ActingIdentity Identity, ClaimsPrincipal Principal, string Token, DateTimeOffset TokenExpiresAt);
+    private sealed record State(ActingIdentity Identity, ClaimsPrincipal Principal, string Token, DateTimeOffset TokenExpiresAt, string? Tenant);
 
     public ActingIdentity? Current => _state?.Identity;
+
+    public ActingEndReason? LastEnd { get; private set; }
 
     /// <summary>The impersonated user as the app's authentication state shows them, or null.</summary>
     public ClaimsPrincipal? Principal => _state?.Principal;
@@ -76,15 +84,15 @@ public sealed class IdentitySwitch(IActingBackend backend, IActingStorage storag
         {
             if (_resumed) return;
             _resumed = true;
-            string? sessionId;
-            try { sessionId = await storage.GetAsync(); }
+            KeptSession? kept;
+            try { kept = await storage.GetAsync(); }
             catch (Exception e) { log.LogDebug(e, "The kept impersonation session could not be read"); return; }
-            if (sessionId is null) return;
-            var result = await StartLockedAsync(sessionId);
+            if (kept is null) return;
+            var result = await StartLockedAsync(kept.SessionId, kept.Tenant);
             started = result == IdentitySwitchResult.Started;
             if (!started)
             {
-                log.LogInformation("The kept impersonation session {Session} was not resumed: {Result}", sessionId, result);
+                log.LogInformation("The kept impersonation session {Session} was not resumed: {Result}", kept.SessionId, result);
                 await ForgetStorageAsync();
             }
         }
@@ -92,13 +100,16 @@ public sealed class IdentitySwitch(IActingBackend backend, IActingStorage storag
         if (started) Raise();
     }
 
-    public async Task<IdentitySwitchResult> StartAsync(string sessionId, CancellationToken ct = default)
+    public Task<IdentitySwitchResult> StartAsync(string sessionId, CancellationToken ct = default) => StartAsync(sessionId, null, ct);
+
+    public async Task<IdentitySwitchResult> StartAsync(string sessionId, string? tenant, CancellationToken ct = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(sessionId);
+        tenant = string.IsNullOrWhiteSpace(tenant) ? null : tenant.Trim();
         await EnsureResumedAsync();
         IdentitySwitchResult result;
         await _gate.WaitAsync(ct);
-        try { result = await StartLockedAsync(sessionId); }
+        try { result = await StartLockedAsync(sessionId, tenant); }
         finally { _gate.Release(); }
         if (result == IdentitySwitchResult.Started) Raise();
         return result;
@@ -106,18 +117,20 @@ public sealed class IdentitySwitch(IActingBackend backend, IActingStorage storag
 
     public async Task ReturnAsync(CancellationToken ct = default)
     {
-        string? sessionId;
+        State? ended;
         await _gate.WaitAsync(ct);
         try
         {
-            sessionId = _state?.Identity.SessionId;
+            ended = _state;
             _state = null;
+            if (ended is not null) LastEnd = ActingEndReason.Returned;
             await ForgetStorageAsync();
         }
         finally { _gate.Release(); }
-        if (sessionId is null) return;
+        if (ended is null) return;
+        var sessionId = ended.Identity.SessionId;
         Raise();
-        try { await backend.EndAsync(sessionId); }
+        try { await backend.EndAsync(sessionId, ended.Tenant); }
         catch (Exception e) { log.LogWarning(e, "Ending impersonation session {Session} on the server failed; it ends at its expiry", sessionId); }
     }
 
@@ -130,6 +143,7 @@ public sealed class IdentitySwitch(IActingBackend backend, IActingStorage storag
         {
             had = _state is not null;
             _state = null;
+            if (had) LastEnd = ActingEndReason.SignedOut;
             await ForgetStorageAsync();
         }
         finally { _gate.Release(); }
@@ -155,13 +169,13 @@ public sealed class IdentitySwitch(IActingBackend backend, IActingStorage storag
             if (_state is null) return ActingToken.NotActing;
             if (_state.TokenExpiresAt - clock.GetUtcNow() > RenewBefore) return new(true, _state.Token, _state.TokenExpiresAt);
             var sessionId = _state.Identity.SessionId;
-            var result = _state.Identity.SessionExpiresAt <= clock.GetUtcNow()
-                ? IdentitySwitchResult.SessionNotActive
-                : await StartLockedAsync(sessionId);
+            var expired = _state.Identity.SessionExpiresAt <= clock.GetUtcNow();
+            var result = expired ? IdentitySwitchResult.SessionNotActive : await StartLockedAsync(sessionId, _state.Tenant);
             ended = result != IdentitySwitchResult.Started;
             if (ended)
             {
                 log.LogInformation("Impersonation session {Session} could not be renewed ({Result}); back to the signed-in person", sessionId, result);
+                LastEnd = expired ? ActingEndReason.Expired : ActingEndReason.Ended;
                 _state = null;
                 await ForgetStorageAsync();
                 answer = ActingToken.Failed;
@@ -174,11 +188,11 @@ public sealed class IdentitySwitch(IActingBackend backend, IActingStorage storag
         return answer;
     }
 
-    private async Task<IdentitySwitchResult> StartLockedAsync(string sessionId)
+    private async Task<IdentitySwitchResult> StartLockedAsync(string sessionId, string? tenant)
     {
         var own = await backend.OwnTokenAsync();
         if (own is null) return IdentitySwitchResult.NotSignedIn;
-        var ticket = await backend.TicketAsync(sessionId);
+        var ticket = await backend.TicketAsync(sessionId, tenant);
         if (ticket is null) return IdentitySwitchResult.SessionNotActive;
         var exchanged = await backend.ExchangeAsync(own, ticket.Ticket);
         if (exchanged is null) return IdentitySwitchResult.ExchangeRefused;
@@ -188,8 +202,8 @@ public sealed class IdentitySwitch(IActingBackend backend, IActingStorage storag
             return IdentitySwitchResult.ExchangeRefused;
         }
         var expires = exchanged.ExpiresAt < ticket.SessionExpiresAt ? exchanged.ExpiresAt : ticket.SessionExpiresAt;
-        _state = new State(read.Identity, read.Principal, exchanged.AccessToken, expires);
-        try { await storage.SetAsync(sessionId); }
+        _state = new State(read.Identity, read.Principal, exchanged.AccessToken, expires, tenant);
+        try { await storage.SetAsync(new KeptSession(sessionId, tenant)); }
         catch (Exception e) { log.LogDebug(e, "The impersonation session could not be kept for a reload"); }
         return IdentitySwitchResult.Started;
     }

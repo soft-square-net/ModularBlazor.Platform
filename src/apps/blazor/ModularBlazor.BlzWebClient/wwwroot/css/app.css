@@ -230,6 +230,18 @@ small { color: var(--muted); }
 :root:has(.blz-acting) { --blz-acting-inset: 64px; }
 body:has(.blz-acting) { padding-block-end: var(--blz-acting-inset); }
 body:has(.blz-acting) .blz-notices { inset-block-end: calc(var(--blz-acting-inset) + 12px); }
+/* MudTail's toasts ("saved") sit at bottom: 24px in an inline style, above every layer: lift them over the banner. */
+body:has(.blz-acting) #mud-toast-container { bottom: calc(var(--blz-acting-inset) + 12px) !important; }
+/* Why acting stopped, when the person did not choose it (expiry, ended elsewhere): opposite corner to the notices. */
+.blz-acting-ended {
+  position: fixed; inset-block-end: 16px; inset-inline-start: 16px; z-index: 1300;
+  display: flex; align-items: center; gap: 8px; width: min(420px, calc(100vw - 32px)); padding: 8px 8px 8px 16px;
+  border-radius: var(--mud-default-borderradius, 8px); border-inline-start: 4px solid #b54708;
+  background: var(--mud-palette-surface, var(--surface, #ffffff)); color: var(--mud-palette-text-primary, var(--text, #1d2939));
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .2);
+}
+.blz-acting-ended p { flex: 1 1 auto; margin: 0; overflow-wrap: anywhere; }
+.blz-acting-ended .mud-button-root { flex: 0 0 auto; min-height: 44px; }
 @media (max-width: 599px) {
   .blz-acting { gap: 8px; padding: 8px 12px; }
   .blz-acting-icon { display: none; }

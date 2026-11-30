@@ -1,3 +1,4 @@
+using System.Text.Encodings.Web;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -28,6 +29,7 @@ public sealed class WorkItemProjector(MyWorkDb db, MyWorkLive live, ILogger<Work
         var beforeState = added || row.RemovedAt is not null ? null : row.State;
         var (kind, assigneeId) = Stored(item);
         row.Title = Cut(string.IsNullOrWhiteSpace(item.Title) ? item.Ref.Id : item.Title, WorkItemEntry.MaxTitle); // Oracle: "" is NULL
+        row.Titles = TitlesJson(item.Titles);
         row.State = Cut(string.IsNullOrWhiteSpace(item.State) ? "-" : item.State, WorkItemEntry.MaxState);
         row.AssigneeKind = kind;
         row.AssigneeId = assigneeId;
@@ -124,6 +126,50 @@ public sealed class WorkItemProjector(MyWorkDb db, MyWorkLive live, ILogger<Work
     }
 
     private static string Cut(string text, int length) => text.Length <= length ? text : text[..length];
+
+    /// <summary>
+    /// The titles by language as stored: languages are lowercase codes (<c>ar</c>, <c>en-gb</c>), empty titles are left
+    /// out, each title is cut like <see cref="WorkItemEntry.Title"/>, and languages that would take the JSON past
+    /// <see cref="WorkItemEntry.MaxTitles"/> are left out (in code order). Null when nothing is left.
+    /// </summary>
+    internal static string? TitlesJson(IReadOnlyDictionary<string, string>? titles)
+    {
+        if (titles is null) return null;
+        var valid = new SortedDictionary<string, string>(StringComparer.Ordinal);
+        foreach (var (language, title) in titles)
+        {
+            var code = language?.Trim().ToLowerInvariant();
+            if (code is not { Length: > 0 and <= 16 } || !code.All(c => c is (>= 'a' and <= 'z') or (>= '0' and <= '9') or '-')
+                || string.IsNullOrWhiteSpace(title))
+                continue;
+            valid[code] = Cut(title, WorkItemEntry.MaxTitle);
+        }
+        var kept = new SortedDictionary<string, string>(StringComparer.Ordinal);
+        string? json = null;
+        foreach (var (code, title) in valid)
+        {
+            kept[code] = title;
+            var next = JsonSerializer.Serialize(kept, StoredJson);
+            if (next.Length > WorkItemEntry.MaxTitles)
+            {
+                kept.Remove(code);
+                continue;
+            }
+            json = next;
+        }
+        return json;
+    }
+
+    /// <summary>Letters as they are (Arabic stays one character, not \uXXXX): the column is read only by this module.</summary>
+    private static readonly JsonSerializerOptions StoredJson = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+
+    /// <summary>The stored titles back as a dictionary; null when none (or not readable).</summary>
+    internal static IReadOnlyDictionary<string, string>? TitlesOf(string? json)
+    {
+        if (string.IsNullOrEmpty(json)) return null;
+        try { return JsonSerializer.Deserialize<Dictionary<string, string>>(json); }
+        catch (JsonException) { return null; }
+    }
 }
 
 public sealed class WorkItemAssignedHandler(WorkItemProjector projector) : IIntegrationEventHandler

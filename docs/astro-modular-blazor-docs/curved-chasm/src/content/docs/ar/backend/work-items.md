@@ -15,8 +15,10 @@ sidebar:
 | --- | --- | --- |
 | `WorkItemRef` | `(Module, Type, Id)`، ونصه `module:type:id` | `content:content:42`، `newsroom:post-project:7` |
 | `WorkItemAssignee` | `(Kind, Id)`، و`Kind` هو `User` أو `Shift` أو `Role` أو `Unit` | `WorkItemAssignee.Shift("s-7")`، ونصه `shift:s-7` |
-| `WorkItemSnapshot` | `(Ref, Title, State, Assignee?, DueAt?, UnitId?)`، مع `Sequence` اختيارية | ما تحتاجه القائمة لعرض العنصر |
+| `WorkItemSnapshot` | `(Ref, Title, State, Assignee?, DueAt?, UnitId?)`، مع `Sequence` و`Titles` اختياريتين | ما تحتاجه القائمة لعرض العنصر |
 
+- **`Titles`** العنوان بكل لغة (`{"en":…,"ar":…}`)، لعنوان تكتبه الوحدة بنفسها كالإشعار. تعرض "أعمالي" لغة القارئ،
+  وإلا فـ`Title`، لذا يبقى `Title` مطلوبًا. رموز اللغات بحروف صغيرة، ويُحفظ JSON حتى 2000 حرف.
 - **`State`** اسم الحالة لدى المالك (`InProgress`، `InReview`). المالك وحده يعطيها معنى.
 - **`Assignee`** فارغ (null) إذا لم يسند العنصر. وفي JSON يكون `{"kind":"shift","id":"s-7"}`.
 - **`UnitId`** الوحدة التنظيمية التي ينتمي إليها العنصر، إن وجدت.

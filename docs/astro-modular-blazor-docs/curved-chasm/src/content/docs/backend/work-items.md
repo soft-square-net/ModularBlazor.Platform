@@ -16,8 +16,11 @@ modules ("My work", live updates, reports) can follow every module's items throu
 | --- | --- | --- |
 | `WorkItemRef` | `(Module, Type, Id)`, text `module:type:id` | `content:content:42`, `newsroom:post-project:7` |
 | `WorkItemAssignee` | `(Kind, Id)`, with `Kind` = `User`, `Shift`, `Role` or `Unit` | `WorkItemAssignee.Shift("s-7")`, text `shift:s-7` |
-| `WorkItemSnapshot` | `(Ref, Title, State, Assignee?, DueAt?, UnitId?)`, plus an optional `Sequence` | what a list needs to show the item |
+| `WorkItemSnapshot` | `(Ref, Title, State, Assignee?, DueAt?, UnitId?)`, plus an optional `Sequence` and `Titles` | what a list needs to show the item |
 
+- **`Titles`** is the title by language (`{"en":…,"ar":…}`), for a title the module writes itself, such as a notice.
+  "My work" shows the reader's language and falls back to `Title`, so `Title` stays required. Languages are lowercase
+  codes; the JSON is kept up to 2000 characters.
 - **`State`** is the owner's state name (`InProgress`, `InReview`). Only the owner gives it a meaning.
 - **`Assignee`** is null when the item is unassigned. In JSON it is `{"kind":"shift","id":"s-7"}`.
 - **`UnitId`** is the organization unit the item belongs to, if any.

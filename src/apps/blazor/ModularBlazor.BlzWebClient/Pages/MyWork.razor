@@ -92,14 +92,14 @@
               {
                 <tr @key="item.Item">
                   <td>
-                    @* The title is the owner's text, in whatever language it is written. *@
+                    @* The owner's title in the reader's language when it gives one; else its one title, in whatever language it is written. *@
                     @if (MyWorkView.SafePage(item.Page) is { } link)
                     {
-                      <a href="@link" dir="auto">@item.Title</a>
+                      <a href="@link" dir="auto">@MyWorkView.ItemTitle(item, Language)</a>
                     }
                     else
                     {
-                      <span dir="auto">@item.Title</span>
+                      <span dir="auto">@MyWorkView.ItemTitle(item, Language)</span>
                     }
                   </td>
                   <td>@TypeLabel(item)</td>
