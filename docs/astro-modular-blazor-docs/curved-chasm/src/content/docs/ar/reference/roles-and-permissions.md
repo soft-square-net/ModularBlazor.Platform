@@ -67,7 +67,9 @@ flowchart LR
 | **المحرر المراجع** | `dynamicfields.read` | `editor` (`content.review`) | اعتماد المنشور المسند إليه أو إعادته |
 | **محرر الديسك** | `dynamicfields.read`؛ و`content.editor` على التصنيفات إن كان يكتب أو يراجع أيضا | `desk` (`content.publish` و`content.return`) | مراجعة المحتويات وقبولها وإعادتها؛ ونشر المنشورات وجدولتها وإلغاء جدولتها وإنزالها؛ وإعادة المنشور |
 | **سير العمل** (`elsa-workflows`) | على مستوى المستأجر: `content.unit.assign` و`content.publish` و`shifts.view` و`newsroom.workflow` و`org.read` و`dynamicfields.read` | | إيداع المنشورات والمحتويات، والإسناد، وإبلاغ حالات المشاريع. انظر [Elsa](/ar/modules/elsa/) |
-| **عميل خدمة ContentDesigner** | على مستوى المستأجر: `newsroom.projects` و`dynamicfields.read` | | معرفة هل للمنشور مشروع؛ وJSON-LD في الصفحات العامة |
+| **عميل خدمة ContentDesigner** (`contentdesigner-service`) | على مستوى المستأجر: `newsroom.projects` و`dynamicfields.read` | | معرفة هل للمنشور مشروع؛ وJSON-LD في الصفحات العامة |
+| **عملاء الموصلات** (`organization-connector` و`shifts-organization`) | لا شيء | | موصل الهيكل التنظيمي وذاكرة الوحدات في المناوبات يسجلان الدخول بعميليهما، لا بصفة `elsa-workflows` |
+| **مدير الانتحال** | `impersonation.use` (و`.audit.read` أو `.manage` لقراءة التدقيق) | | العمل باسم عضو لا يملك أكثر منه، 60 دقيقة على الأكثر. انظر [الانتحال](/ar/modules/impersonation/) |
 
 :::caution[قاعدتان يتعثر بهما الناس]
 - **خطوات مراجعة المحتويات تحتاج `content.publish`.** في خط المعالجة الافتراضي تحتاج مراجعة *المحتوى* وقبوله وإعادته
@@ -93,6 +95,9 @@ flowchart LR
 | صفحات **الهيكل التنظيمي** | `org.read`؛ و`org.units.manage` و`org.members.manage` و`org.seeds.manage` للتغيير |
 | **الحقول** (`/dynamicfields`) | `dynamicfields.read`؛ و`dynamicfields.manage` للبناء والنشر |
 | **تصدير Readers وإعداداته** | `readers.read`؛ و`readers.admin` (على مستوى المستأجر) لإعادة التصدير والمزامنة وتحرير الإعدادات؛ و`readers.breaking.send` (على مستوى المستأجر) لإرسال الخبر العاجل |
+| **مهمة القرار** (من عملي) | أن تكون المسند إليه، أو صاحب دورها في مناوبة جارية لوحدتها الآن؛ لا `workflow.run` أبدًا. انظر [مهام القرار](/ar/backend/decision-tasks/) |
+| **Elsa Studio** وواجهة Elsa | `workflow.view` أو `.design` أو `.run` **على مستوى المستأجر**؛ والمنحة لصحيفة أو تصنيف لا تصل إلى شيء إلا مع تشغيل [مرشح الصحيفة](/ar/modules/newsroom/elsa-press-filter/) |
+| **Act as…** و**الجلسات** و**سجل التدقيق** و**الإعدادات** (`/impersonation/...`) | `impersonation.use` أو `platform.impersonate`؛ و`impersonation.audit.read` أو `.manage`؛ و`impersonation.manage` أو `platform.tenants.manage`. محظورة أثناء الانتحال |
 
 ## الفهرس
 
@@ -101,6 +106,7 @@ flowchart LR
 | المنصة | `platform.modules.manage` | وحدات المضيف والعميل: التثبيت والتفعيل والإعدادات |
 | | `platform.tenants.manage` | إنشاء المستأجرين وتغييرهم؛ وإدارة الهوية في أي مستأجر |
 | | `access.grants.manage` | منح الصلاحيات الدائمة وسحبها في المستأجر |
+| | `platform.impersonate` | العمل باسم عضو في أي مستأجر (مدير المنصة) |
 | إدارة الهوية | `identity.members.read` | رؤية الأعضاء وحساباتهم ووصولهم وجلساتهم |
 | | `identity.members.manage` | دعوة الأعضاء وتحريرهم وتعليقهم وإعادة تفعيلهم وإزالتهم؛ وإنهاء الجلسات |
 | الهيكل التنظيمي | `org.read` | قراءة الوحدات والأعضاء والمناصب |
@@ -130,7 +136,10 @@ flowchart LR
 | | `contentdesigner.arrange` | تغيير تصميم المنشور |
 | | `contentdesigner.templates` | قوالب المستندات والكتل |
 | | `contentdesigner.publish` | نشر التصميم وإلغاء نشره |
-| Elsa | `workflow.view` و`workflow.design` و`workflow.run` | واجهة Elsa: القراءة، والتأليف (والتشغيل التجريبي)، والتشغيل والاستئناف |
+| Elsa | `workflow.view` و`workflow.design` و`workflow.run` | واجهة Elsa: القراءة، والتأليف (والتشغيل التجريبي)، والتشغيل والاستئناف. على مستوى المستأجر فقط، إلا مع تشغيل مرشح الصحيفة |
+| الانتحال | `impersonation.use` | العمل باسم عضو آخر ضمن قاعدة "لا أعلى أبدًا" |
+| | `impersonation.audit.read` | قراءة الجلسات وتدقيق الكتابات أثناء الانتحال وتصديره |
+| | `impersonation.manage` | إنهاء أي جلسة أو كلها؛ وتغيير المدد. كل صلاحيات `impersonation.*` محظورة أثناء الانتحال، ولا يُعمل باسم عضو يملك إحداها |
 | التخزين | `storage.access` | استخدام التخزين: مجلدك الرئيسي وما تفتحه لك قوائم الوصول |
 | | `storage.admin` | تجاوز قوائم الوصول، وإدارة المجموعات وسلة المحذوفات كلها |
 | الكلمات المفتاحية | `keywords.read` و`keywords.manage` | قراءة المفاهيم ومطابقتها؛ وإنشاؤها وتحريرها وإيقافها |

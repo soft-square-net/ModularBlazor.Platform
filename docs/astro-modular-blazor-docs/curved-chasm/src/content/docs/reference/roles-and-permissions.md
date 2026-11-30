@@ -67,7 +67,9 @@ These are the jobs [tutorial 1](/tutorials/newsroom-setup/) sets up. "Standing" 
 | **Sub-editor** | `dynamicfields.read` | `editor` (`content.review`) | approve or return the post they are assigned |
 | **Desk editor** | `dynamicfields.read`; `content.editor` on the categories if they also write or review | `desk` (`content.publish`, `content.return`) | review, accept and return contents; publish, schedule, unschedule and take down posts; return a post |
 | **Workflow** (`elsa-workflows`) | tenant-wide: `content.unit.assign`, `content.publish`, `shifts.view`, `newsroom.workflow`, `org.read`, `dynamicfields.read` | | file posts and contents, assign, report project states. See [Elsa](/modules/elsa/#before-deploying) |
-| **ContentDesigner's service client** | tenant-wide: `newsroom.projects`, `dynamicfields.read` | | tell whether a post has a project; JSON-LD on public pages |
+| **ContentDesigner's service client** (`contentdesigner-service`) | tenant-wide: `newsroom.projects`, `dynamicfields.read` | | tell whether a post has a project; JSON-LD on public pages |
+| **Connector clients** (`organization-connector`, `shifts-organization`) | none | | Organization's connector and Shifts' unit cache sign in as their own clients, not as `elsa-workflows`. See [Service clients](/backend/auth-implementation/#service-clients) |
+| **Impersonation admin** | `impersonation.use` (and `.audit.read` or `.manage` to read the audit) | | act as a member who holds no more than they do, for at most 60 minutes. See [Impersonation](/modules/impersonation/) |
 
 :::caution[Two rules people trip on]
 - **Contents' review steps need `content.publish`.** In the default pipeline, reviewing, accepting and returning a
@@ -94,6 +96,9 @@ These are the jobs [tutorial 1](/tutorials/newsroom-setup/) sets up. "Standing" 
 | **Organization** pages | `org.read`; `org.units.manage`, `org.members.manage`, `org.seeds.manage` to change |
 | **Fields** (`/dynamicfields`) | `dynamicfields.read`; `dynamicfields.manage` to build and publish |
 | **Readers export and settings** | `readers.read`; `readers.admin` (tenant-wide) to export again, resync and edit settings; `readers.breaking.send` (tenant-wide) to send breaking news |
+| **Decision task** (from My work) | being its assignee, or holding its role on a running shift of its unit now; never `workflow.run`. See [Decision tasks](/backend/decision-tasks/) |
+| **Elsa Studio** and Elsa's API | `workflow.view`, `.design` or `.run` **tenant-wide**; a grant for one press or category reaches nothing unless the [press filter](/modules/newsroom/elsa-press-filter/) is on |
+| **Act as…**, **Sessions**, **Audit log**, **Settings** (`/impersonation/...`) | `impersonation.use` or `platform.impersonate`; `impersonation.audit.read` or `.manage`; `impersonation.manage` or `platform.tenants.manage`. Blocked while acting |
 
 ## The catalog
 
@@ -102,6 +107,7 @@ These are the jobs [tutorial 1](/tutorials/newsroom-setup/) sets up. "Standing" 
 | Platform | `platform.modules.manage` | Host and client modules: install, activate, settings |
 | | `platform.tenants.manage` | Create and change tenants; identity admin in any tenant |
 | | `access.grants.manage` | Grant and revoke standing permissions in the tenant |
+| | `platform.impersonate` | Act as a member of any tenant (a platform admin) |
 | Identity admin | `identity.members.read` | See members, their accounts, access and sessions |
 | | `identity.members.manage` | Invite, edit, suspend, re-activate and remove members; end sessions |
 | Organization | `org.read` | Read units, members and positions |
@@ -131,7 +137,10 @@ These are the jobs [tutorial 1](/tutorials/newsroom-setup/) sets up. "Standing" 
 | | `contentdesigner.arrange` | Change a post's design |
 | | `contentdesigner.templates` | Document and block templates |
 | | `contentdesigner.publish` | Publish and unpublish a design |
-| Elsa | `workflow.view`, `workflow.design`, `workflow.run` | Elsa's API: read, author (and the dry run), run and resume |
+| Elsa | `workflow.view`, `workflow.design`, `workflow.run` | Elsa's API: read, author (and the dry run), run and resume. Tenant-wide only, unless the press filter is on |
+| Impersonation | `impersonation.use` | Act as another member, within the "never higher" rule |
+| | `impersonation.audit.read` | Read the sessions and the audit of writes made while acting; export it |
+| | `impersonation.manage` | End any session or all of them; change the lengths. Every `impersonation.*` permission is blocked while acting, and a member who holds one cannot be acted as |
 | Storage | `storage.access` | Use Storage: your home folder and what the access lists open to you |
 | | `storage.admin` | Bypass the access lists, manage groups and the whole recycle bin |
 | Keywords | `keywords.read`, `keywords.manage` | Read and match concepts; create, edit, retire |

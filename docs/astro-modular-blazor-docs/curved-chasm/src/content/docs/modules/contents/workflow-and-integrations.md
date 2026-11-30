@@ -69,7 +69,7 @@ is in the module's `docs/workflow-runs.md`. See [Content-type workflows](/module
 
 [Shifts](/modules/shifts/) owns the shifts of each Organization unit, their rota, role definitions (data, not an enum) and the grants generated from the rota. A member's grants run from **check-in** to check-out, on the unit's scopes (`unit:{id}` of the unit and its ancestors) plus the categories the unit serves. A Department grant therefore covers its Sections.
 
-At shift end, Shifts' own clock checks out the members still in at end + grace (15 minutes by default) and ends the shift, so access ends even if nobody checks out. Elsa then reads `GET /api/shifts/shifts/ended` and hands unfinished review Posts back to the Contents queue for reassignment. A manual handover is a manager action; it must end the outgoing shift's grants and transfer only the Posts selected under the agreed Shifts API contract. Contents records the transfer and preserves Post history.
+At shift end, Shifts' own clock checks out the members still in at end + grace (15 minutes by default) and ends the shift, so access ends even if nobody checks out. Content then hands an unfinished review back to the queue once its reviewer can no longer review (after `Content:Newsroom:ReviewHandoverGrace`, 10 minutes by default), and the workflow assigns it again. Elsa no longer reads ended shifts (Elsa E3). A manual handover is a manager action; it must end the outgoing shift's grants and transfer only the Posts selected under the agreed Shifts API contract. Contents records the transfer and preserves Post history.
 
 ```mermaid
 sequenceDiagram
