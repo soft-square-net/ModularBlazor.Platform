@@ -15,6 +15,9 @@ page or the API route it uses, and links to the module page that has the full ru
 | [3. A new field and its editor](/tutorials/custom-field/) | Define a field in DynamicFields, set its values, limits and style, connect it to an editor dialog, and see it in the Content Designer |
 | [4. Test the newsroom with a team](/tutorials/testing-team/) | Build a team of real roles and run four scripted tests: a news item from proposal to takedown, a shift and its handover, a user's day up to check-out, and when the Content Designer lets you arrange and publish |
 
+For what a full browser test of the workflows with decisions showed, with screenshots of each step, see
+[NewsRoom browser test, 30 November 2026](/tutorials/newsroom-browser-test/).
+
 ## Before you start
 
 - **Modules.** The full newsroom uses [Organization](/modules/organization/), [Shifts](/modules/shifts/),
