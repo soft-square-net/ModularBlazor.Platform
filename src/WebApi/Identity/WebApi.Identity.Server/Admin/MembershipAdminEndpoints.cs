@@ -27,6 +27,9 @@ public static class MembershipAdminEndpoints
 {
     public const string Policy = "identity-admin";
 
+    /// <summary>Member names: any signed-in token, also one acting as a member (that member may read the names).</summary>
+    public const string NamesPolicy = "identity-member-names";
+
     public static void MapMembershipAdmin(this IEndpointRouteBuilder app)
     {
         var tenants = app.MapGroup("/api/admin/tenants/{tenant}")
@@ -47,11 +50,11 @@ public static class MembershipAdminEndpoints
     /// <summary>
     /// <c>POST /api/tenants/{tenant}/user-names</c>: display names of the tenant's members, for any of its active members
     /// (token for the same tenant) or a platform admin. The WebApi calls it with its caller's own token. Not an admin
-    /// API: it shares the policy only because that one accepts users' tokens.
+    /// API, so a token acting as a member (Act as) may call it too: the membership checked is that member's.
     /// </summary>
     public static void MapMemberNames(this IEndpointRouteBuilder app) =>
         app.MapPost("/api/tenants/{tenant}/user-names", NamesAsync)
-            .RequireAuthorization(Policy)
+            .RequireAuthorization(NamesPolicy)
             .WithTags("Member names");
 
     private static async Task<IResult> NamesAsync(string tenant, MemberNamesInput input, ClaimsPrincipal caller, Memberships members,
@@ -81,7 +84,10 @@ public static class MembershipAdminEndpoints
             .AddAuthenticationSchemes(OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme)
             .RequireAuthenticatedUser()
             // Never while acting as another member: an impersonated token manages no members.
-            .RequireAssertion(context => context.User.FindFirst(soft.square.net.WebApi.Identity.Server.Auth.ImpersonationNames.ActorClaim) is null));
+            .RequireAssertion(context => context.User.FindFirst(soft.square.net.WebApi.Identity.Server.Auth.ImpersonationNames.ActorClaim) is null))
+            .AddPolicy(NamesPolicy, p => p
+                .AddAuthenticationSchemes(OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme)
+                .RequireAuthenticatedUser());
     }
 
     private static IResult Denied => Results.Problem("Requires the platform-admin role or an active tenant-admin membership in this tenant (token for the same tenant).", statusCode: StatusCodes.Status403Forbidden);

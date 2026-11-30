@@ -11,7 +11,8 @@ namespace soft.square.net.WebApi.Identity.Server.Admin;
 /// <summary>
 /// The member search behind the platform's user picker (<see cref="Memberships.SearchAsync"/>), on two routes:
 /// <list type="bullet">
-/// <item><c>POST /api/tenants/{tenant}/member-search</c>: with a member's own token, like the member names. Names only:
+/// <item><c>POST /api/tenants/{tenant}/member-search</c>: with a member's own token (or one acting as a member), like the
+/// member names. Names only:
 /// <see cref="MemberSearchInput.IncludeEmails"/> is ignored, so a member can never ask for addresses here.</item>
 /// <item><c>POST /api/service/tenants/{tenant}/member-search</c>: for the WebApi host's members client only (client
 /// credentials of <c>Identity:MembersClient</c>, scope <c>identity.members</c>, audience <c>modular-identity</c>).
@@ -41,7 +42,7 @@ public static class MemberSearchEndpoints
     public static void MapMemberSearch(this IEndpointRouteBuilder app)
     {
         app.MapPost("/api/tenants/{tenant}/member-search", MembersAsync)
-            .RequireAuthorization(MembershipAdminEndpoints.Policy)
+            .RequireAuthorization(MembershipAdminEndpoints.NamesPolicy)
             .WithTags("Member names");
 
         app.MapPost("/api/service/tenants/{tenant}/member-search", ServiceAsync)
