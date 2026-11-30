@@ -88,7 +88,9 @@ public sealed record ClientModuleContribution(
 }
 
 /// <summary>A dialog the module provides ([ClientDialog]): its id, default title and capabilities ("picker:asset").</summary>
-public sealed record ClientModuleDialog(string Id, string? Title = null, IReadOnlyList<string>? Provides = null);
+/// <param name="Permissions">A user needs any one of them to be offered it by capability; null: everyone who gets the module.</param>
+public sealed record ClientModuleDialog(string Id, string? Title = null, IReadOnlyList<string>? Provides = null,
+    IReadOnlyList<string>? Permissions = null);
 
 /// <summary>What a layout of the module offers ([LayoutInfo] next to its [LayoutKey]).</summary>
 /// <param name="Role">"app", "admin", "public", "auth" or "blank"; null when it did not say.</param>

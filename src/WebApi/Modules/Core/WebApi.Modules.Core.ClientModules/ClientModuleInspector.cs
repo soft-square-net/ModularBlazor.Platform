@@ -584,7 +584,8 @@ internal static partial class ClientModuleInspector
                 else warnings.Add($"ClientDialog '{id}': '{c}' is not a capability like 'picker:asset'; it is ignored.");
             }
             var title = d.Named.GetValueOrDefault("Title") is string { Length: > 0 } t ? t.Trim() : null;
-            items.Add(new ClientModuleDialog(id, title, provides.Count == 0 ? null : provides));
+            items.Add(new ClientModuleDialog(id, title, provides.Count == 0 ? null : provides,
+                Permissions("ClientDialog", id, d.Named, warnings)));
         }
         return items;
     }

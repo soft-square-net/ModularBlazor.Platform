@@ -43,12 +43,12 @@ $mud-input-borderradius: ${e.borderRadius}px;
 }
 
 [data-theme="dark"] {
-  --mud-palette-surface: #111827;
-  --mud-palette-background: #0b0f19;
-  --mud-palette-text-primary: #f8fafc;
-  --mud-palette-text-secondary: #94a3b8;
-  --mud-palette-lines-default: #1e293b;
-  --mud-palette-lines-inputs: #334155;
+  --mud-palette-surface: #30302e;
+  --mud-palette-background: #262624;
+  --mud-palette-text-primary: #faf9f5;
+  --mud-palette-text-secondary: #c2c0b6;
+  --mud-palette-lines-default: #3d3d3a;
+  --mud-palette-lines-inputs: #52514d;
 }
 
 .mud-rounded { border-radius: var(--mud-default-borderradius, 4px) !important; }
@@ -56,4 +56,4 @@ $mud-input-borderradius: ${e.borderRadius}px;
 .mud-elevation-2 { box-shadow: 0 3px 6px rgba(0,0,0,0.15), 0 2px 4px rgba(0,0,0,0.12) !important; }
 .mud-elevation-4 { box-shadow: 0 14px 28px rgba(0,0,0,0.16), 0 5px 10px rgba(0,0,0,0.12) !important; }
 `}export{o as a,n as i,c as n,s as o,l as r,u as s,a as t};
-//# sourceMappingURL=theme-DzXKqtdC-D04hOwFF.js.map
+//# sourceMappingURL=theme-CPohsaVJ-BL7jdPrr.js.map

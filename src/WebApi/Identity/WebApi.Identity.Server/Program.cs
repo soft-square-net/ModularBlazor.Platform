@@ -79,7 +79,7 @@ builder.Services.AddOpenIddict()
          .AllowTokenExchangeFlow();
 
         o.RegisterScopes(Scopes.OpenId, Scopes.Profile, Scopes.Email, Scopes.OfflineAccess, IdentityClaims.ApiScope, IdentityClaims.AdminScope,
-            IdentityClaims.ElsaViewScope, ImpersonationNames.Scope);
+            IdentityClaims.ElsaViewScope, ImpersonationNames.Scope, IdentityClaims.MembersScope);
         o.RegisterClaims(Claims.Subject, Claims.Name, Claims.Email, Claims.Role, IdentityClaims.Tenant, IdentityClaims.Amr,
             ImpersonationNames.ActorClaim, ImpersonationNames.SessionClaim);
 
@@ -128,6 +128,7 @@ builder.Services.AddScoped<soft.square.net.WebApi.Identity.Server.Admin.Platform
 builder.Services.AddLoginTime(); // login_at in the login cookie: lets an admin end one browser's sign-in (SessionEnds)
 builder.Services.AddMembershipAdmin();
 builder.Services.AddServiceAdmin();
+builder.Services.AddMemberSearch();
 builder.Services.AddImpersonation(builder.Configuration);
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddIdentityLocalization(builder.Configuration);
@@ -164,6 +165,7 @@ app.MapHealthChecks("/health");
 app.MapConnectEndpoints();
 app.MapMembershipAdmin();
 app.MapMemberNames();
+app.MapMemberSearch();
 app.MapServiceAdmin();
 app.MapImpersonation();
 app.MapRazorPages();

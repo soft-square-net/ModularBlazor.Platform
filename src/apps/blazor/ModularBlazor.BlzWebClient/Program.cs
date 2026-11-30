@@ -71,6 +71,8 @@ builder.Services.AddScoped<soft.square.net.ModularBlazor.Abstractions.Menus.IMen
 builder.Services.AddScoped<soft.square.net.ModularBlazor.Abstractions.Lookups.ILookupService, soft.square.net.ModularBlazor.BlzWebClient.Services.LookupService>();
 // Display names for the user ids module pages hold (identity core module's api/identity/users/names).
 builder.Services.AddScoped<soft.square.net.ModularBlazor.Abstractions.Users.IUserNameService, soft.square.net.ModularBlazor.BlzWebClient.Services.UserNameService>();
+// Members for user fields and the host's user picker (platform/pick-user).
+builder.Services.AddScoped<soft.square.net.ModularBlazor.Abstractions.Users.IUserSearchService, soft.square.net.ModularBlazor.BlzWebClient.Services.UserSearchService>();
 builder.Services.AddScoped<ModuleDialogService>();
 builder.Services.AddScoped<soft.square.net.ModularBlazor.Abstractions.IModuleDialogs>(sp => sp.GetRequiredService<ModuleDialogService>());
 // The layout contract (Abstractions/Shell): page context, module contributions (header actions, docks, context

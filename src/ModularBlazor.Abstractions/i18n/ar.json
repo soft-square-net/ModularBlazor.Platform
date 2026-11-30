@@ -88,5 +88,22 @@
   "starts with": "يبدأ بـ",
   "between": "بين",
   "in": "ضمن",
-  "is empty": "فارغ"
+  "is empty": "فارغ",
+
+  "Remove {0}": "إزالة {0}",
+  "Search by name or email…": "ابحث بالاسم أو البريد الإلكتروني…",
+  "Search by name…": "ابحث بالاسم…",
+  "Could not load the members.": "تعذّر تحميل الأعضاء.",
+  "Try again": "حاول مرة أخرى",
+  "Suspended": "موقوف",
+  "No members found.": "لم يُعثر على أعضاء.",
+  "People": "الأشخاص",
+  "Unknown user": "مستخدم غير معروف",
+  "Type a name…": "اكتب اسمًا…",
+  "Browse people": "تصفّح الأشخاص",
+  "Browse…": "تصفّح…",
+  "Change": "تغيير",
+  "Choose a person": "اختر شخصًا",
+  "Choose people": "اختر أشخاصًا",
+  "The user picker is not available.": "أداة اختيار المستخدمين غير متاحة."
 }

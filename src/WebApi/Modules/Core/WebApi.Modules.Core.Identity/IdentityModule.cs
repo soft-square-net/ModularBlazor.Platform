@@ -17,9 +17,16 @@ namespace soft.square.net.WebApi.Modules.Core.Identity;
 /// </summary>
 public sealed class IdentityModule : IRuntimeModule
 {
-    public ModuleManifest Manifest { get; } = new("identity", "Identity", "1.2.0", "identity")
+    public ModuleManifest Manifest { get; } = new("identity", "Identity", "1.3.0", "identity")
     {
-        Description = "Core module: the current principal with its permissions, the permission catalog, grant admin and tenant members' display names."
+        Description = "Core module: the current principal with its permissions, the permission catalog, grant admin, tenant members' display names and the member search of user pickers.",
+        Permissions =
+        [
+            new PermissionDefinition(UserPermissions.EmailRead, "See members' email addresses in user pickers, and find members by address.")
+            {
+                BlockedWhileActing = true
+            }
+        ]
     };
 
     public void ConfigureServices(IServiceCollection services, IConfiguration settings)
@@ -72,6 +79,22 @@ public sealed class IdentityEndpoints : ICarterModule
             .ProducesProblem(StatusCodes.Status503ServiceUnavailable)
             .WithSummary($"Display names of members of this tenant, by user id (at most {IUserNames.MaxIds}), for its active members. " +
                          "Ids that are unknown, not members, or without a display name are absent.");
+
+        // Members of the request's tenant for user pickers (tenant required): by name, a page at a time, or by ids.
+        app.MapPost("/users/search", async (UserSearchRequest request, IUserSearch search, CancellationToken ct) =>
+            {
+                try { return Results.Ok(await search.SearchAsync(request, ct)); }
+                catch (ArgumentException e) { return Results.Problem(e.Message, statusCode: StatusCodes.Status400BadRequest); }
+                catch (UnauthorizedAccessException e) { return Results.Problem(e.Message, statusCode: StatusCodes.Status403Forbidden); }
+                catch (UserNamesUnavailableException e) { return Results.Problem(e.Message, statusCode: StatusCodes.Status503ServiceUnavailable); }
+            })
+            .Produces<UserSearchPage>()
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status503ServiceUnavailable)
+            .WithSummary($"Members of this tenant for user pickers: by name (q, skip, take up to {UserSearchRequest.MaxTake}), or the members with these ids " +
+                         $"(up to {UserSearchRequest.MaxIds}). Joined members only, suspended ones marked; email addresses only for callers who hold " +
+                         $"'{UserPermissions.EmailRead}'.");
 
         // Grants of the request's tenant (tenant required). Shift grants are written by the shifts module, not here.
         var grants = app.MapGroup("/grants").RequirePermission(PlatformPermissions.GrantsManage);

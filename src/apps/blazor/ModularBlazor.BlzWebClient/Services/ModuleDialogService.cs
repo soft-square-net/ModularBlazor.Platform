@@ -2,6 +2,8 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Routing;
 using soft.square.net.ModularBlazor.Abstractions;
+using soft.square.net.ModularBlazor.Abstractions.Shell;
+using soft.square.net.ModularBlazor.BlzWebClient.Components;
 using soft.square.net.ModularBlazor.BlzWebClient.Services.Decisions;
 using soft.square.net.Share.All;
 
@@ -19,13 +21,16 @@ public sealed class ModuleDialogService : IModuleDialogs, IDisposable
     private readonly ModuleManager _modules;
     private readonly ActiveModuleService _active;
     private readonly NavigationManager _navigation;
+    private readonly IUserPermissions? _permissions;
     private readonly List<OpenDialog> _open = [];
 
-    public ModuleDialogService(ModuleManager modules, ActiveModuleService active, NavigationManager navigation)
+    public ModuleDialogService(ModuleManager modules, ActiveModuleService active, NavigationManager navigation,
+        IUserPermissions? permissions = null)
     {
         _modules = modules;
         _active = active;
         _navigation = navigation;
+        _permissions = permissions;
         // The page that opened a dialog is gone: its caller gets "canceled".
         _navigation.LocationChanged += CancelAllOnNavigation;
     }
@@ -50,7 +55,10 @@ public sealed class ModuleDialogService : IModuleDialogs, IDisposable
         new(StringComparer.OrdinalIgnoreCase)
         {
             [DecisionRef.DialogId] = (typeof(Components.DecisionDialog),
-                new ClientDialogAttribute(DecisionRef.DialogId) { Title = "A decision", MaxWidth = "560px" })
+                new ClientDialogAttribute(DecisionRef.DialogId) { Title = "A decision", MaxWidth = "560px" }),
+            // The fallback user picker: tenant members by name. A module that provides picker:user (Organization) wins.
+            [UserPickerDialog.DialogId] = (typeof(UserPickerDialog),
+                new ClientDialogAttribute(UserPickerDialog.DialogId) { Title = "Choose a person", MaxWidth = "560px", Provides = [PickerCapabilities.User] })
         };
 
     public bool IsAvailable(string dialogId)
@@ -59,16 +67,13 @@ public sealed class ModuleDialogService : IModuleDialogs, IDisposable
                // A module listed by an older server has no dialog list: any id under it may exist.
                && (module.Dialogs.Length == 0 || module.Dialogs.Any(d => string.Equals(d.Id, dialogId, StringComparison.OrdinalIgnoreCase))));
 
-    public IReadOnlyList<ModuleDialogInfo> FindProviders(string capability)
-    {
-        if (string.IsNullOrWhiteSpace(capability)) return [];
-        return _modules.Catalog
-            .SelectMany(m => m.Dialogs)
-            .Where(d => d.HasCapability(capability))
-            .OrderBy(d => d.ModuleId, StringComparer.OrdinalIgnoreCase)
-            .ThenBy(d => d.Id, StringComparer.OrdinalIgnoreCase)
-            .ToList();
-    }
+    /// <summary>
+    /// The catalog's dialogs that provide <paramref name="capability"/> and that the user may be offered, then the host's
+    /// own (fallbacks, which any module's provider replaces): <see cref="DialogProviders.Order"/>.
+    /// </summary>
+    public IReadOnlyList<ModuleDialogInfo> FindProviders(string capability) =>
+        DialogProviders.Order(capability, _modules.Catalog.SelectMany(m => m.Dialogs),
+            HostDialogs.Select(h => new ModuleDialogInfo(h.Key, h.Value.Info.Title, h.Value.Info.Provides)), _permissions);
 
     public string? FindProvider(string capability) => FindProviders(capability).FirstOrDefault()?.Id;
 

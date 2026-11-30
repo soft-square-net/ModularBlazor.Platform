@@ -65,7 +65,8 @@ public static class MembershipAdminEndpoints
         return ids.Length == 0 ? Results.Ok(Array.Empty<MemberName>()) : Results.Ok(await members.NamesAsync(tenant, ids, ct));
     }
 
-    private static async Task<bool> CanSeeNamesAsync(ClaimsPrincipal caller, string tenant, Memberships members, CancellationToken ct)
+    /// <summary>Whether the caller may see the tenant's member names: an active member with a token for it, or a platform admin.</summary>
+    internal static async Task<bool> CanSeeNamesAsync(ClaimsPrincipal caller, string tenant, Memberships members, CancellationToken ct)
     {
         if (IsPlatformAdmin(caller)) return true;
         return caller.GetClaim(Claims.Subject) is { } sub

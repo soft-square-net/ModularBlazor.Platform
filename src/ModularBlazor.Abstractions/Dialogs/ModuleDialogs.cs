@@ -35,7 +35,10 @@ public interface IModuleDialogs
 
     /// <summary>
     /// The dialogs in the signed-in user's catalog that provide a capability (<see cref="ClientDialogAttribute.Provides"/>,
-    /// e.g. <see cref="PickerCapabilities.Asset"/>), in module id order. Read from the catalog: no module is loaded.
+    /// e.g. <see cref="PickerCapabilities.Asset"/>), in module id order, followed by the host's own dialogs that provide it
+    /// (a fallback any module replaces by providing the capability). A dialog with
+    /// <see cref="ClientDialogAttribute.Permissions"/> the user holds none of is left out. Read from the catalog: no
+    /// module is loaded.
     /// </summary>
     IReadOnlyList<ModuleDialogInfo> FindProviders(string capability) => [];
 
@@ -213,6 +216,14 @@ public sealed class ClientDialogAttribute(string id) : Attribute
     /// closes with a <see cref="PickerResult"/>. Read from the module's metadata when it is uploaded.
     /// </summary>
     public string[] Provides { get; set; } = [];
+
+    /// <summary>
+    /// The user needs any one of these permissions to be offered the dialog by capability
+    /// (<see cref="IModuleDialogs.FindProviders"/>): a richer picker that needs a module's read permission
+    /// (<c>Permissions = new[] { "org.read" }</c>) then gives way to the next provider for users who lack it. Empty: no
+    /// condition. It only chooses the provider; the dialog's API still decides what the person may see.
+    /// </summary>
+    public string[] Permissions { get; set; } = [];
 }
 
 /// <summary>

@@ -100,3 +100,60 @@
   font-size: 0.8125rem;
   opacity: 0.75;
 }
+
+// User picker and user field (ModularBlazor.Abstractions/Users): people, their email address and a "suspended" mark.
+.mud-user-picker__email {
+  max-width: 45%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mud-user-picker__suspended,
+.mud-user-field__suspended {
+  flex: 0 0 auto;
+  padding-block: 0;
+  padding-inline: 8px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  background-color: rgba(var(--mud-palette-warning-rgb, 255, 152, 0), 0.16);
+  color: var(--mud-palette-warning-darken, var(--mud-palette-warning, #b26a00));
+}
+
+.mud-user-picker__status {
+  padding: 10px 12px;
+  color: var(--mud-palette-text-secondary);
+}
+
+.mud-user-picker__error { color: var(--mud-palette-error); }
+
+.mud-user-field {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.mud-user-field__chips { width: 100%; }
+
+.mud-user-field__email {
+  font-size: 0.75rem;
+  opacity: 0.8;
+}
+
+.mud-user-field__chip--unknown {
+  background-color: rgba(var(--mud-palette-error-rgb, 244, 67, 54), 0.1);
+  color: var(--mud-palette-error);
+}
+
+.mud-user-field__add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+}
+
+.mud-user-field__search { flex: 1 1 220px; min-width: 0; }
+
+.mud-user-field__notice { color: var(--mud-palette-error); }

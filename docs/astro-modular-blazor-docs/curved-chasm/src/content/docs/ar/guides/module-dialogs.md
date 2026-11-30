@@ -170,9 +170,9 @@ if (picked is not null) Use(picked.Items);                 // null: ألغى ا�
 
 ```json
 // المعاملات
-{ "multiple": false, "selected": ["12"], "accept": "image/*", "publicOnly": true }
+{ "multiple": false, "selected": ["12"], "accept": "image/*", "publicOnly": true, "unitId": "…" }
 // النتيجة
-{ "ids": ["12"], "items": [{ "id": "12", "text": "logo.png", "thumbnailUrl": "…", "url": "…" }] }
+{ "ids": ["12"], "items": [{ "id": "12", "text": "logo.png", "thumbnailUrl": "…", "url": "…", "detail": "…" }] }
 ```
 
 | الحقل | معناه |
@@ -181,11 +181,24 @@ if (picked is not null) Use(picked.Items);                 // null: ألغى ا�
 | `selected` | المعرفات المختارة سلفا، تعرض مختارة |
 | `accept` | للأصول فقط: ما يجوز اختياره، كخاصية `accept` في HTML (`"image/*"`، `".pdf,.docx"`) |
 | `publicOnly` | للأصول فقط: الملفات ذات الرابط العام (للمحتوى المنشور) |
+| `unitId` | للمستخدمين فقط: الوحدة التنظيمية التي تبدأ منها أداة الاختيار |
 | `ids` | المعرفات المختارة، نصا، بترتيب اختيارها |
-| `items` | ما يكفي لعرض كل عنصر دون سؤال وحدته: `text`، و`thumbnailUrl` / `url` إن وجدا |
+| `items` | ما يكفي لعرض كل عنصر دون سؤال وحدته: `text`، و`thumbnailUrl` / `url` / `detail` (سطر ثان، كعنوان بريد المستخدم) إن وجدت |
 
 تتجاهل أداة الاختيار ما لا يخصها من الحقول. القدرات القياسية هي `picker:asset` (التخزين) و`picker:keyword` و`picker:term`
-و`picker:concept` (‏`PickerCapabilities`). وأي قدرة أخرى تتبع الشكل نفسه `"{kind}:{name}"`، وتوثق الوحدة التي تعرّفها أشكالها.
+و`picker:concept` و`picker:user` (‏`PickerCapabilities`). ومعرفات `picker:user` معرفات مستخدمين، ويوفر المضيف النافذة
+`platform/pick-user` (انظر [أسماء المستخدمين](/ar/backend/user-names/)).
+
+ومع `Permissions` لا تعرض النافذة إلا لمن يملك واحدة على الأقل من الصلاحيات المذكورة:
+
+```razor
+@attribute [ClientDialog("Module.Organization/pick-person", Provides = new[] { PickerCapabilities.User },
+    Permissions = new[] { "org.read" })]
+```
+
+تعيد `FindProviders` نوافذ الوحدات التي يجوز للمستخدم استخدامها أولا (بترتيب معرف الوحدة)، ثم نوافذ المضيف نفسه، فتكون
+نافذة المضيف هي البديل. وتتخطى النافذة ذات `Permissions` ما دامت صلاحيات المستخدم لم تحمل بعد. وهذا يختار النافذة التي تفتح
+فقط؛ أما ما تقرؤه النافذة فتتحقق منه واجهة برمجة وحدتها. وأي قدرة أخرى تتبع الشكل نفسه `"{kind}:{name}"`، وتوثق الوحدة التي تعرّفها أشكالها.
 
 ## العقد
 

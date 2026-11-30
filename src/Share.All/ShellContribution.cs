@@ -135,7 +135,12 @@ public static class DockPanelAreas
 /// <param name="Id">"{module id}/{name}", e.g. "Module.Storage/pick-asset".</param>
 /// <param name="Title">Its default title (English).</param>
 /// <param name="Provides">Capabilities, "{kind}:{name}" in lower case: "picker:asset", "picker:term".</param>
-public sealed record ModuleDialogInfo(string Id, string? Title = null, IReadOnlyList<string>? Provides = null)
+/// <param name="Permissions">
+/// A user needs any one of them to be offered the dialog by capability (FindProviders); null: everyone who gets the
+/// module. Opening it by id is not checked: its API decides what the person may see.
+/// </param>
+public sealed record ModuleDialogInfo(string Id, string? Title = null, IReadOnlyList<string>? Provides = null,
+    IReadOnlyList<string>? Permissions = null)
 {
     /// <summary>The module that provides it: the part of <see cref="Id"/> before '/'.</summary>
     [System.Text.Json.Serialization.JsonIgnore]

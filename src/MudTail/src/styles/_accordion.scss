@@ -96,6 +96,20 @@
 // Remote autocomplete (lookups): selected rows, status lines, "load more" and chips for multiple values.
 .mud-autocomplete-item.selected { font-weight: 600; }
 
+// A remote item's text in one element, so the matched parts stay together in the flex row.
+.mud-autocomplete-item__text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+// A remote item's second piece (a person's email address): muted, at the end of the row.
+.mud-autocomplete-item__detail {
+  margin-inline-start: 12px;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--mud-palette-text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .mud-autocomplete-status,
 .mud-autocomplete-more {
   padding: 10px 14px;

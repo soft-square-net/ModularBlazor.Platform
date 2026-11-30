@@ -91,6 +91,7 @@ public sealed class IdentityModuleRoutesTests : IAsyncLifetime
             "GET /api/identity/permissions",
             "POST /api/identity/grants/",
             "POST /api/identity/users/names",
+            "POST /api/identity/users/search",
         ]);
         new IdentityModule().Manifest.DefaultSettings.ShouldBeEmpty();
     }

@@ -12,6 +12,8 @@
     <LookupAutocomplete Lookup="inventory.stock-items" Multiple @bind-Values="model.Items" />       several (chips)
     <LookupAutocomplete Lookup="geo.cities" Parent="@model.Country?.Key" @bind-Value="model.City" /> dependent
   The value is a LookupItem (key and text), so a saved value shows without a request. Free text is never a value.
+  Source instead of Lookup searches something that is not a lookup (the host's member search for user fields); an item's
+  Extra["detail"] is shown as a second line under its text.
 *@
 
 <div @ref="_host" class="mud-lookup-autocomplete"></div>
@@ -23,8 +25,11 @@
 }
 
 @code {
-  /// <summary>The lookup's key: "{prefix}.{name}".</summary>
-  [Parameter, EditorRequired] public string Lookup { get; set; } = "";
+  /// <summary>The lookup's key: "{prefix}.{name}". Not needed with <see cref="Source"/>.</summary>
+  [Parameter] public string Lookup { get; set; } = "";
+
+  /// <summary>Where the items come from instead of a lookup: a page for a query (only Q, Skip and Take are set).</summary>
+  [Parameter] public Func<LookupQuery, CancellationToken, Task<LookupPage>>? Source { get; set; }
 
   [Parameter] public string? Label { get; set; }
   [Parameter] public string? Placeholder { get; set; }
@@ -96,6 +101,7 @@
   {
     try
     {
+      if (Source is { } source) return await source(new LookupQuery { Q = q, Skip = skip, Take = take }, CancellationToken.None);
       return await Lookups.SearchAsync(Lookup, new LookupQuery { Q = q, Fields = Fields, Parent = Parent, Filters = Filters, Skip = skip, Take = take });
     }
     catch (Exception e) when (e is HttpRequestException or InvalidOperationException)

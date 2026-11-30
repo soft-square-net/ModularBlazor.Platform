@@ -34,6 +34,12 @@ public sealed class IdentityServerOptions
     /// </summary>
     public ServiceClientOptions ImpersonationClient { get; set; } = new() { ClientId = "webapi-impersonation" };
     /// <summary>
+    /// The WebApi host's members client: the only caller of the member search with email addresses (scope
+    /// identity.members). The host uses it only for callers it has checked for <c>users.email.read</c>. Not registered
+    /// without a secret: the host then searches with the caller's own token, names only.
+    /// </summary>
+    public ServiceClientOptions MembersClient { get; set; } = new() { ClientId = "webapi-members" };
+    /// <summary>
     /// Further service clients of the WebApi (client credentials, scope <c>api</c>): one for each connector or service
     /// that calls it, so that none signs in as another, such as <c>elsa-workflows</c>, and holds its rights. Registering
     /// a client grants it nothing: what it may do is each tenant's grants, and what a module's settings trust it with.
@@ -153,6 +159,16 @@ public static class IdentitySeeder
         };
         if (await scopes.FindByNameAsync(impersonate.Name, ct) is { } existingImpersonate) await scopes.UpdateAsync(existingImpersonate, impersonate, ct);
         else await scopes.CreateAsync(impersonate, ct);
+
+        // The WebApi host's member search with email addresses: a token for this service alone, too.
+        var members = new OpenIddictScopeDescriptor
+        {
+            Name = IdentityClaims.MembersScope,
+            DisplayName = "Member search with email addresses",
+            Resources = { IdentityClaims.IdentityAudience },
+        };
+        if (await scopes.FindByNameAsync(members.Name, ct) is { } existingMembers) await scopes.UpdateAsync(existingMembers, members, ct);
+        else await scopes.CreateAsync(members, ct);
     }
 
     internal static async Task EnsureClientsAsync(IOpenIddictApplicationManager applications, IdentityServerOptions options, ILogger logger, CancellationToken ct)
@@ -218,6 +234,24 @@ public static class IdentitySeeder
                 {
                     Permissions.Endpoints.Token, Permissions.GrantTypes.ClientCredentials,
                     Permissions.Prefixes.Scope + ImpersonationNames.Scope,
+                },
+            }, ct, logger);
+
+        // The WebApi host's members client: client credentials, the members scope only. Not registered without a secret.
+        if (string.IsNullOrEmpty(options.MembersClient.ClientSecret))
+            logger.LogInformation("Identity:MembersClient:ClientSecret is not set; the {Client} client is not registered (member search shows no email addresses).",
+                options.MembersClient.ClientId);
+        else
+            await UpsertAsync(applications, new OpenIddictApplicationDescriptor
+            {
+                ClientId = options.MembersClient.ClientId,
+                ClientSecret = options.MembersClient.ClientSecret,
+                ClientType = ClientTypes.Confidential,
+                DisplayName = "WebApi member search",
+                Permissions =
+                {
+                    Permissions.Endpoints.Token, Permissions.GrantTypes.ClientCredentials,
+                    Permissions.Prefixes.Scope + IdentityClaims.MembersScope,
                 },
             }, ct, logger);
 
@@ -296,7 +330,7 @@ public static class IdentitySeeder
         var builtIn = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
             options.BlazorClient.ClientId, options.ElsaStudioClient.ClientId, options.ElsaViewerClient.ClientId,
-            options.ElsaClient.ClientId, options.AdminClient.ClientId, options.ImpersonationClient.ClientId, ScalarClientId,
+            options.ElsaClient.ClientId, options.AdminClient.ClientId, options.ImpersonationClient.ClientId, options.MembersClient.ClientId, ScalarClientId,
         };
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         for (var i = 0; i < options.ServiceClients.Count; i++)

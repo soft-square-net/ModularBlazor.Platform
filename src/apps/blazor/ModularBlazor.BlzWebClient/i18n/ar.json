@@ -298,5 +298,10 @@
   "Ends in less than a minute": "تنتهي خلال أقل من دقيقة",
   "Acting ended: the session's time ran out. You are yourself again.": "انتهى العمل باسم العضو: انتهى وقت الجلسة. عدت إلى حسابك.",
   "Acting ended: the session was ended. You are yourself again.": "انتهى العمل باسم العضو: أُنهيت الجلسة. عدت إلى حسابك.",
-  "Close": "إغلاق"
+  "Close": "إغلاق",
+
+  "Choose a person": "اختر شخصًا",
+  "Choose people": "اختر أشخاصًا",
+  "Choose": "اختيار",
+  "Choose ({0})": "اختيار ({0})"
 }
