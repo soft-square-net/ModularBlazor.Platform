@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Published as a NuGet package: a workflow provider's test project uses it. -->
+  <Import Project="../../../build/Platform.Packaging.props" />
+  <PropertyGroup>
+    <Description>ModularBlazor: contract tests for a module's workflow actions (the command envelope and the checks the receiving module makes). For test projects only; any test framework.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../WebApi.Contracts/WebApi.Contracts.csproj" />
+  </ItemGroup>
+
+</Project>

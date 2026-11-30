@@ -39,6 +39,7 @@
     <Project Path="src/WebApi/WebApi.Contracts/WebApi.Contracts.csproj" />
     <Project Path="src/WebApi/WebApi.Data/WebApi.Data.csproj" />
     <Project Path="src/WebApi/WebApi.SharedKernel/WebApi.SharedKernel.csproj" />
+    <Project Path="src/WebApi/WebApi.Workflows.Testing/WebApi.Workflows.Testing.csproj" />
     <Project Path="src/WebApi/WebApi/WebApi.csproj" />
   </Folder>
   <Folder Name="/src/WebApi/Identity/">
@@ -64,5 +65,6 @@
     <Project Path="tests/WebApi.IntegrationTests/WebApi.IntegrationTests.csproj" />
     <Project Path="tests/ModularBlazor.Client.Tests/ModularBlazor.Client.Tests.csproj" />
     <Project Path="tests/WebApi.Tests/WebApi.Tests.csproj" />
+    <Project Path="tests/WorkflowsFixture.Provider/WorkflowsFixture.Provider.csproj" />
   </Folder>
 </Solution>

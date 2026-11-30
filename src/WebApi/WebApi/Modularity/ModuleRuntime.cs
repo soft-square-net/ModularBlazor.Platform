@@ -123,6 +123,43 @@ internal sealed partial class ModuleRuntime
         finally { _gate.Release(); }
     }
 
+    /// <summary>
+    /// The workflow declarations of the modules whose desired state is Active, with their default workflow files, read
+    /// under the store lock so an upgrade cannot change a package while it is read.
+    /// </summary>
+    /// <exception cref="ModuleException">503: a declared file cannot be read, so there is no complete answer.</exception>
+    public async Task<IReadOnlyList<Contracts.Workflows.WorkflowProvider>> WorkflowProvidersAsync(CancellationToken ct)
+    {
+        await _gate.WaitAsync(ct);
+        try
+        {
+            using (await _store.LockAsync(ct))
+            {
+                ReloadRecords();
+                var providers = new List<Contracts.Workflows.WorkflowProvider>();
+                foreach (var record in _records.Values.OrderBy(r => r.Id, StringComparer.Ordinal))
+                {
+                    if (record.DesiredState != ModuleState.Active || record.Workflows is not { } workflows) continue;
+                    var package = Path.Combine(_root, record.Id, record.Version);
+                    var definitions = new List<Contracts.Workflows.WorkflowDefinitionFile>();
+                    foreach (var path in workflows.DefaultWorkflows)
+                    {
+                        if (!Workflows.ModuleWorkflowRules.TryReadDefinition(package, path, out var definition, out var problem))
+                        {
+                            _log.LogError("Module {Id}: {Problem} The workflow provider catalog cannot be answered", record.Id, problem);
+                            throw new ModuleException($"The workflow provider catalog cannot be read: module '{record.Id}' has a bad package.",
+                                StatusCodes.Status503ServiceUnavailable);
+                        }
+                        definitions.Add(new(path, definition));
+                    }
+                    providers.Add(new(record.Id, record.Version, workflows, definitions));
+                }
+                return providers;
+            }
+        }
+        finally { _gate.Release(); }
+    }
+
     public async Task<ModuleRecord> InstallAsync(Stream content, string fileName, CancellationToken ct)
     {
         var staging = Path.Combine(_root, ".staging", Guid.NewGuid().ToString("n"));
@@ -133,6 +170,7 @@ internal sealed partial class ModuleRuntime
             await ExtractAsync(content, fileName, staging, ct);
             var (entry, manifest, lookups) = Inspect(staging);
             Validate(manifest);
+            var workflows = Workflows.ModuleWorkflowRules.Accept(manifest, staging);
 
             await _gate.WaitAsync(ct);
             try
@@ -176,6 +214,7 @@ internal sealed partial class ModuleRuntime
                         WorkItemTypes = manifest.WorkItemTypes.ToList(),
                         Lookups = lookups,
                         Subscriptions = manifest.Subscriptions.ToList(),
+                        Workflows = workflows,
                         InstalledAt = DateTimeOffset.UtcNow
                     };
                     _records[record.Id] = record;
@@ -358,10 +397,12 @@ internal sealed partial class ModuleRuntime
         string entry;
         ModuleManifest manifest;
         List<LookupDescriptor> lookups;
+        Contracts.Workflows.ModuleWorkflows? workflows;
         try
         {
             (entry, manifest, lookups) = Inspect(folder);
             Validate(manifest);
+            workflows = Workflows.ModuleWorkflowRules.Accept(manifest, folder);
         }
         catch (Exception e) when (e is ModuleException or IOException or BadImageFormatException or TypeLoadException)
         {
@@ -427,7 +468,8 @@ internal sealed partial class ModuleRuntime
                     Lookups = lookups,
                     Subscriptions = manifest.Subscriptions.ToList(),
                     LiveTopics = manifest.LiveTopics.ToList(),
-                    WorkItemTypes = manifest.WorkItemTypes.ToList()
+                    WorkItemTypes = manifest.WorkItemTypes.ToList(),
+                    Workflows = workflows
                 };
                 _store.Save(_records.Values);
                 _log.LogInformation("Installed {Kind} module {Id} {Version} ({Mode})", kind.ToLowerInvariant(), manifest.Id, manifest.Version,
@@ -849,6 +891,7 @@ internal sealed partial class ModuleRuntime
             {
                 // Plain strings only: nothing of the module instance is kept.
                 DeclaredPermissions = module.Manifest.Permissions.Select(p => p.Name).ToHashSet(StringComparer.Ordinal),
+                Workflows = record.Workflows, // the checked copy: host types only
                 HotUnload = module.Manifest.HotUnload,
                 Pipeline = module as IModulePipeline,
                 HostedServices = new ModuleHostedServices(record.Id, container, _log)
@@ -882,6 +925,7 @@ internal sealed partial class ModuleRuntime
 
         var endpoints = builder.DataSources.SelectMany(source => source.Endpoints).OfType<RouteEndpoint>().ToArray();
         ModuleAuthorization.Validate(record.Id, module.DeclaredPermissions, endpoints, module.Context);
+        Workflows.ModuleWorkflowRules.ValidateRoutes(record.Id, $"{_routeBase}/{record.RoutePrefix}", module.Workflows, endpoints);
         return endpoints.Select(endpoint => WithModuleServices(endpoint, module.Container)).ToArray();
     }
 
@@ -1125,6 +1169,7 @@ internal sealed partial class ModuleRuntime
         public IReadOnlyList<Endpoint>? Endpoints { get; set; }
         public bool Routed { get; set; }
         public IReadOnlySet<string> DeclaredPermissions { get; init; } = new HashSet<string>();
+        public Contracts.Workflows.ModuleWorkflows? Workflows { get; init; }
         public bool HotUnload { get; init; } = true;
         public bool RestartLogged { get; set; }
         /// <summary>The module instance, when it has a private pipeline; dropped with the copy.</summary>

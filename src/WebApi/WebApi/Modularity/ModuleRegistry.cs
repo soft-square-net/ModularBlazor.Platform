@@ -58,6 +58,12 @@ public sealed class ModuleRecord
     public List<string> Subscriptions { get; init; } = [];
 
     /// <summary>
+    /// The manifest's workflow declaration, checked at install; a copy made of host types only. Null: the module offers
+    /// nothing to workflows (also for a module installed before the catalog kept this, until it is installed again).
+    /// </summary>
+    public Contracts.Workflows.ModuleWorkflows? Workflows { get; init; }
+
+    /// <summary>
     /// What the pools that run the module found wrong with their configuration of it (module <c>elsa</c>: its host-only
     /// keys). Written by those pools, so every pool's admin API shows it; empty when there is nothing to fix.
     /// </summary>
