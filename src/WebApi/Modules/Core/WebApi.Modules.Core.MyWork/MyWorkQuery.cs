@@ -25,6 +25,9 @@ public sealed record MyWorkItem(
     string? Page,
     DateTimeOffset ChangedAt)
 {
+    /// <summary>The item's title by language, when its module gives it; <see cref="Title"/> otherwise.</summary>
+    public IReadOnlyDictionary<string, string>? Titles { get; init; }
+
     /// <summary>The type's name by language, when its module declares one.</summary>
     public IReadOnlyDictionary<string, string>? TypeTitles { get; init; }
 
@@ -89,6 +92,7 @@ public sealed class MyWorkQuery(MyWorkDb db, IGrantStore grants, IUnitMembership
                 definition?.ClosedStates.Contains(row.State, StringComparer.Ordinal) == true,
                 WorkItemProjector.AssigneeOf(row)!, row.DueAt, row.UnitId, definition?.PageOf(row.ItemId), row.ChangedAt)
             {
+                Titles = WorkItemProjector.TitlesOf(row.Titles),
                 TypeTitles = definition?.Titles,
                 StateTitles = definition?.StateTitles?.GetValueOrDefault(row.State)
             };

@@ -102,11 +102,11 @@ public sealed class HttpActingBackend(IServiceScopeFactory scopes, IHttpClientFa
         return (await provider.RequestAccessToken()).TryGetToken(out var token) ? token.Value : null;
     }
 
-    public async Task<ImpersonationTicket?> TicketAsync(string sessionId)
+    public async Task<ImpersonationTicket?> TicketAsync(string sessionId, string? tenant)
     {
         try
         {
-            using var response = await SelfAsync(ImpersonationRoutes.Ticket(sessionId));
+            using var response = await SelfAsync(ImpersonationRoutes.Ticket(sessionId), tenant);
             if (!response.IsSuccessStatusCode)
             {
                 log.LogInformation("No ticket for impersonation session {Session}: {Status}", sessionId, (int)response.StatusCode);
@@ -121,9 +121,9 @@ public sealed class HttpActingBackend(IServiceScopeFactory scopes, IHttpClientFa
         }
     }
 
-    public async Task EndAsync(string sessionId)
+    public async Task EndAsync(string sessionId, string? tenant)
     {
-        using var _ = await SelfAsync(ImpersonationRoutes.End(sessionId));
+        using var _ = await SelfAsync(ImpersonationRoutes.End(sessionId), tenant);
     }
 
     public async Task<ExchangedToken?> ExchangeAsync(string ownToken, string ticket)
@@ -160,10 +160,11 @@ public sealed class HttpActingBackend(IServiceScopeFactory scopes, IHttpClientFa
         }
     }
 
-    private async Task<HttpResponseMessage> SelfAsync(string route)
+    private async Task<HttpResponseMessage> SelfAsync(string route, string? tenant)
     {
         var request = new HttpRequestMessage(HttpMethod.Post, route);
         if (await OwnTokenAsync() is { } own) request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", own);
+        if (tenant is not null) request.Headers.TryAddWithoutValidation(ImpersonationRoutes.TenantHeader, tenant);
         return await http.CreateClient(ActingOptions.SelfClient).SendAsync(request);
     }
 
@@ -173,14 +174,27 @@ public sealed class HttpActingBackend(IServiceScopeFactory scopes, IHttpClientFa
     }
 }
 
-/// <summary>The session id in sessionStorage (this tab only; gone when the tab closes).</summary>
+/// <summary>
+/// The session in sessionStorage (this tab only; gone when the tab closes): its id, or <c>{tenant}/{id}</c> when it has
+/// a tenant of its own (a tenant id has no '/').
+/// </summary>
 public sealed class SessionStorageActingStorage(IJSRuntime js) : IActingStorage
 {
     public const string Key = "modular.acting.session";
 
-    public async Task<string?> GetAsync() => await js.InvokeAsync<string?>("sessionStorage.getItem", Key);
+    public async Task<KeptSession?> GetAsync() => Parse(await js.InvokeAsync<string?>("sessionStorage.getItem", Key));
 
-    public async Task SetAsync(string sessionId) => await js.InvokeVoidAsync("sessionStorage.setItem", Key, sessionId);
+    public async Task SetAsync(KeptSession session) => await js.InvokeVoidAsync("sessionStorage.setItem", Key, Format(session));
+
+    internal static string Format(KeptSession session) =>
+        session.Tenant is { Length: > 0 } tenant ? $"{tenant}/{session.SessionId}" : session.SessionId;
+
+    internal static KeptSession? Parse(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value)) return null;
+        var slash = value.IndexOf('/');
+        return slash > 0 && slash < value.Length - 1 ? new KeptSession(value[(slash + 1)..], value[..slash]) : new KeptSession(value);
+    }
 
     public async Task RemoveAsync() => await js.InvokeVoidAsync("sessionStorage.removeItem", Key);
 }

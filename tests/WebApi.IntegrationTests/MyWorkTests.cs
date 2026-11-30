@@ -89,6 +89,28 @@ public sealed class MyWorkTests(EventsInfrastructure infrastructure) : IAsyncLif
     }
 
     [Fact]
+    public async Task The_title_by_language_is_kept_with_the_item_and_a_newer_event_without_it_clears_it()
+    {
+        var user = NewUser();
+        var item = new WorkItemRef(Module, "order", "titles-" + Guid.NewGuid().ToString("N"));
+        var titled = Snapshot(item, "Open", WorkItemAssignee.User(user)) with
+        {
+            Titles = new Dictionary<string, string> { ["EN"] = "Acme Admin acted as you", ["ar"] = "عمل Acme Admin باسمك", ["x y"] = "dropped", ["fr"] = " " },
+        };
+
+        await AssignedAsync(titled, null, Start);
+        var listed = (await WaitForAsync(user, l => l.Items.Count == 1)).Items[0];
+        listed.Title.ShouldBe("Title " + item.Id); // the one title stays
+        listed.Titles.ShouldNotBeNull();
+        listed.Titles.Count.ShouldBe(2); // a language that is not a code, and an empty title, are left out
+        listed.Titles["en"].ShouldBe("Acme Admin acted as you");
+        listed.Titles["ar"].ShouldBe("عمل Acme Admin باسمك");
+
+        await StateAsync(Snapshot(item, "Waiting", WorkItemAssignee.User(user)), "Open", Start.AddMinutes(1));
+        (await WaitForAsync(user, l => l.Items.Single().State == "Waiting")).Items[0].Titles.ShouldBeNull();
+    }
+
+    [Fact]
     public async Task Late_duplicate_and_out_of_order_events_do_not_bring_back_an_old_state()
     {
         var (first, second) = (NewUser(), NewUser());
@@ -474,6 +496,7 @@ public sealed class MyWorkTests(EventsInfrastructure infrastructure) : IAsyncLif
     private sealed record Listed(WorkItemRef Item, string Title, string State, bool Closed, WorkItemAssignee Assignee, DateTimeOffset? DueAt,
         string? UnitId, string? Page, DateTimeOffset ChangedAt)
     {
+        public Dictionary<string, string>? Titles { get; init; }
         public Dictionary<string, string>? TypeTitles { get; init; }
         public Dictionary<string, string>? StateTitles { get; init; }
     }

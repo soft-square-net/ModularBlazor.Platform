@@ -30,6 +30,19 @@ public sealed class MyWorkViewTests
     }
 
     [Fact]
+    public void An_items_title_is_its_modules_title_in_the_readers_language_else_its_one_title()
+    {
+        var item = new MyWorkItemDto(new MyWorkRefDto("impersonation", "notice", "1"), "Acme Admin acted as you", "Unread", false,
+            new MyWorkAssigneeDto("user", "u1"), null, null, null, DateTimeOffset.UnixEpoch,
+            Titles: new Dictionary<string, string> { ["ar"] = "عمل Acme Admin باسمك", ["en"] = "Acme Admin acted as you" });
+
+        MyWorkView.ItemTitle(item, "ar").ShouldBe("عمل Acme Admin باسمك");
+        MyWorkView.ItemTitle(item, "ar-EG").ShouldBe("عمل Acme Admin باسمك"); // the language without its region
+        MyWorkView.ItemTitle(item, "fr").ShouldBe("Acme Admin acted as you");
+        MyWorkView.ItemTitle(item with { Titles = null }, "ar").ShouldBe("Acme Admin acted as you");
+    }
+
+    [Fact]
     public void Items_are_grouped_by_the_shown_state_in_list_order_with_closed_groups_last()
     {
         var items = new[]

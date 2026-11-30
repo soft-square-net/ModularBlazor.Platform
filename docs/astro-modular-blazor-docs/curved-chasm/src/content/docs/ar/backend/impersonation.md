@@ -79,7 +79,9 @@ Permissions = [new("payroll.export", "Export salaries") { BlockedWhileActing = t
 ## العميل (`src/apps/blazor/ModularBlazor.BlzWebClient/Auth/Acting`)
 
 `IIdentitySwitch` (في ModularBlazor.Abstractions، الملف `Auth/IIdentitySwitch.cs`) ملك المضيف. تنشئ الوحدة جلسة عبر
-واجهتها، ثم تستدعي `StartAsync(sessionId)`. وبعدها يقوم المبدّل بما يلي:
+واجهتها، ثم تستدعي `StartAsync(sessionId)`. ورمز مسؤول المنصة لا مستأجر فيه: فتستدعي الوحدة حينها
+`StartAsync(sessionId, tenant)`، ويرسل المبدّل ذلك المستأجر في الترويسة `X-Tenant` مع كل تذكرة ومع الإنهاء، ويحفظه مع
+معرّف الجلسة لإعادة التحميل. وبعدها يقوم المبدّل بما يلي:
 
 1. يطلب من الوحدة تذكرة لمرة واحدة: `POST api/impersonation/sessions/{id}/ticket`، والجواب
    `{"ticket","sessionExpiresAt"}`، دائمًا برمز الشخص **نفسه** (العميل `WebApi.Acting`)؛
@@ -106,7 +108,8 @@ Permissions = [new("payroll.export", "Export salaries") { BlockedWhileActing = t
 حسابي** باسم الشخص نفسه). كان معالج إطار العمل يحتفظ بالرمز حتى دقيقتين، فكانت القوائم وغيرها تخرج لحظات برمز المدير.
 
 يُسقط `ReturnAsync` ("العودة إلى حسابي") الرمز، وينهي الجلسة (`POST …/sessions/{id}/end`)، ويعود إلى الحساب الأصلي.
-ويُوقف تسجيلُ الخروج الانتحالَ.
+ويُوقف تسجيلُ الخروج الانتحالَ. وتقول `LastEnd` لماذا توقف الانتحال آخر مرة: `Returned` أو `Expired` أو `Ended`
+(من مكان آخر، أو رُفض التجديد) أو `SignedOut`.
 
 **الشريط** (`Components/ActingBanner.razor` في `App.razor`) ملك المضيف، فيبقى حين تُفرَّغ الوحدة. وهو شريط
 كهرماني في أسفل كل صفحة لا يمكن إغلاقه. يعرض اسم العضو وبريده والوقت المتبقي مع زر **العودة إلى حسابي** (44 بكسل)،
@@ -134,6 +137,9 @@ Permissions = [new("payroll.export", "Export salaries") { BlockedWhileActing = t
 - **Elsa** (‏Module.Elsa #22): جواب [اسأل المستخدم](/ar/backend/decision-tasks/) يسجل `AnsweredByActor`.
 
 ## الوحدة
+وله نصوص عربية وقواعد CSS منطقية للعرض من اليمين إلى اليسار. وحين ينتهي الوقت يوقف الانتحال بنفسه ولو لم يطلب أي
+طلبٍ رمزًا. وإذا توقف الانتحال دون أن يختار الشخص ذلك (`Expired` أو `Ended`) يظهر إشعار يقول السبب حتى يغلقه أو تمضي
+دقيقة. وترتفع إشعارات MudTail المنبثقة فوق الشريط.
 
 الجلسات، وقواعد "من يعمل باسم من"، والمنتقي، وصفحات التدقيق، والإشعار للعضو في [وحدة الانتحال](/ar/modules/impersonation/).
 ويجب أن تُحمَّل وحدة واحدة بالضبط: بدونها، أو مع اثنتين، يأخذ كل رمز انتحال 401.

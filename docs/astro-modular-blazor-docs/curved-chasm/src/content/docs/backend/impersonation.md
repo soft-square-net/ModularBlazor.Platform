@@ -80,7 +80,9 @@ the signed-in person's own.
 ## The client (`src/apps/blazor/ModularBlazor.BlzWebClient/Auth/Acting`)
 
 `IIdentitySwitch` (ModularBlazor.Abstractions, `Auth/IIdentitySwitch.cs`) is the host's. The module creates a session on
-its API, then calls `StartAsync(sessionId)`. The switch then:
+its API, then calls `StartAsync(sessionId)`. A platform admin's own token has no tenant: the module then calls
+`StartAsync(sessionId, tenant)`, and the switch sends that tenant as `X-Tenant` on every ticket and on the end, and keeps
+it with the session id for a reload. The switch then:
 
 1. asks the module for a one-time ticket: `POST api/impersonation/sessions/{id}/ticket`, answered
    `{"ticket","sessionExpiresAt"}`, always with the person's **own** token (client `WebApi.Acting`);
@@ -108,7 +110,8 @@ already made as the member (and the first call after **Return to me** as the per
 cached a token for up to 2 minutes, so menus and other calls briefly went out with the admin's own token.
 
 `ReturnAsync` ("Return to me") forgets the token, ends the session (`POST …/sessions/{id}/end`) and switches back.
-Signing out stops acting.
+Signing out stops acting. `LastEnd` says why acting last stopped: `Returned`, `Expired`, `Ended` (elsewhere, or refused
+on renewal) or `SignedOut`.
 
 The **banner** (`Components/ActingBanner.razor`, in `App.razor`) belongs to the host, so it stays when the module is
 unloaded. It's an amber strip along the bottom of every page that can't be closed. It shows the member's name and email
@@ -138,6 +141,9 @@ The host's write audit covers every module. Two modules also name the real perso
 - **Elsa** (Module.Elsa #22): an [Ask user](/backend/decision-tasks/) answer records `AnsweredByActor`.
 
 ## The module
+and the time left, with **Return to me** (44 px), and has Arabic texts and logical CSS for RTL. When the time runs out it
+stops acting itself, even if no request asks for a token. When acting stops without the person choosing it (`Expired`
+or `Ended`), a notice says why until they close it or a minute passes. MudTail's toasts move above the strip.
 
 Sessions, the "who may act as whom" rules, the picker, the audit pages and the notice to the member are in the
 [Impersonation module](/modules/impersonation/). Exactly one such module must be loaded: without it, or with two, every

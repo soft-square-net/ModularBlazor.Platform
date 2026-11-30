@@ -135,6 +135,10 @@ namespace soft.square.net.WebApi.Modules.Core.MyWork.Migrations.MySql
                         .HasMaxLength(500)
                         .HasColumnType("varchar(500)");
 
+                    b.Property<string>("Titles")
+                        .HasMaxLength(2000)
+                        .HasColumnType("varchar(2000)");
+
                     b.Property<string>("UnitId")
                         .HasMaxLength(100)
                         .HasColumnType("varchar(100)");
