@@ -51,6 +51,10 @@ State on 2026-11-29. To change a choice, see [How to change these choices](/back
 - **Resolved** in step 2: its own scope `elsa.view` and audience `modular-elsa-viewer`, accepted on Elsa's API only, and
   there only on routes that read. The gate does not limit it to one run, and the same user can still sign in with
   another client.
+- **Widened by one request** after step 4c, approved by the user ("Yes, only that check", 2026-11-30): the token is also
+  accepted on `GET /api/content/run-records/{type}/{id}/runs/{runId}`, so that the press filter can ask Content with it.
+  The answer is yes or no. Every other address outside Elsa's API still refuses the token. See
+  [A press and a post's run](/backend/workflow-scopes/#a-press-and-a-posts-run).
 
 ### G1: a press check does not keep a run to its own post
 
@@ -223,7 +227,7 @@ None of these is decided or approved.
 | Item | Needed before |
 | --- | --- |
 | With the filter on, whole-tenant `workflow.view` and `workflow.run` read more of runs than before ([who gains](/backend/workflow-scopes/#who-gains-and-who-loses)). It was reported after 4a, with no approval recorded | Switching the filter on |
-| A press user reads its press's runs through Elsa's API with no check that they may see the post. Step 4c did not change this | Switching the filter on |
+| With the [post check](/modules/newsroom/elsa-press-filter/#the-post-access-check), a press user still reads [more of a run](/modules/newsroom/elsa-press-filter/#what-a-passing-user-reads) than the Workflow panel shows, and reads a [run with no post](/modules/newsroom/elsa-press-filter/#runs-with-no-post) of its press's own definition on the press right alone | Switching the filter on |
 | Scheduled unpublish is offered only after **Publish now**, not after **Schedule**. The plan listed scheduled unpublishing without this limit | A review of 4a's choice |
 | A decided `accept` can take a draft, which nobody can do by hand | A decision |
 | A content task's `assign` was not compared with the manual rules | A review |

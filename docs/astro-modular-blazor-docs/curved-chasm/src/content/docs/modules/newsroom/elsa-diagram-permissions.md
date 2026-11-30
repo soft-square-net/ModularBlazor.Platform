@@ -175,8 +175,8 @@ someone grants the rights.
 | Press `view` + `run`, filter on, shipped run workflow, own press's post | Opens shipped and own, cannot save | Yes, if they may see the post | If Content shows them the post | By NewsRoom's rule |
 | The same user, tenant-made `system` copy of that workflow | Cannot open the copy | No | If Content shows them the post | By NewsRoom's rule |
 
-The panel's rows were checked for step 4c in English and Arabic in a browser, or through the API. The press user's own
-post right is checked by Content for the panel, but **Elsa's API does not check it** for the viewer: see
+The panel's rows were checked for step 4c in English and Arabic in a browser, or through the API. With the filter on,
+**Elsa's API also checks** that a press user may see the post, on every call of the viewer: see
 [the post access check](/modules/newsroom/elsa-press-filter/#the-post-access-check).
 
 ## Future option: widen access

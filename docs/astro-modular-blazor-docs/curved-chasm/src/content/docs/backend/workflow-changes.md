@@ -55,7 +55,8 @@ connection four times with no tenant. More than 20 tenants, load and other datab
 - A generic [decision task](/backend/decision-tasks/) contract with a JSON Schema subset, and `DecisionAccess`.
 - "My work" items of type `decision` with a live notice, and the dialog `platform/decision` in English and Arabic.
 - `IRunRecordAccess`: asks the record's module whether the caller may see a run's record.
-- The `elsa.view` scope with the audience `modular-elsa-viewer`, accepted on Elsa's API only.
+- The `elsa.view` scope with the audience `modular-elsa-viewer`, accepted on Elsa's API only (since the
+  [post check for press users](/backend/workflow-scopes/#a-press-and-a-posts-run), also on Content's run check).
 - Studio's two sign-in clients, registered only when their redirect URIs are set; the app host route `/studio/elsa/`
   with `frame-ancestors`.
 

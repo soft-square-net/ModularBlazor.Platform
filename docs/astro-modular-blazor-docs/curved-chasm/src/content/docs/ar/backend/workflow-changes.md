@@ -54,7 +54,8 @@ sidebar:
 - عقد عام لـ[مهمة القرار](/ar/backend/decision-tasks/) بجزء من JSON Schema، و`DecisionAccess`.
 - عناصر "عملي" من نوع `decision` مع تنبيه حي، والنافذة `platform/decision` بالعربية والإنجليزية.
 - `IRunRecordAccess`: تسأل وحدة السجل هل يجوز للمستدعي رؤية تشغيل السجل.
-- النطاق `elsa.view` بالجمهور `modular-elsa-viewer`، مقبول على واجهة Elsa وحدها.
+- النطاق `elsa.view` بالجمهور `modular-elsa-viewer`، مقبول على واجهة Elsa وحدها (ومنذ
+  [فحص المنشور لمستخدمي الصحف](/ar/backend/workflow-scopes/#الصحيفة-وتشغيل-المنشور) على فحص التشغيل في المحتوى أيضا).
 - عميلا تسجيل الدخول لـ Studio، يسجلان فقط حين تضبط عناوين العودة؛ ومسار مضيف التطبيق `/studio/elsa/` مع
   `frame-ancestors`.
 

@@ -183,9 +183,9 @@ The newsroom moves to the same contract last.
 
 | Permission | With the press filter off (default) | With the filter on |
 | --- | --- | --- |
-| `workflow.view` | Any `GET` or `HEAD` on Elsa's API, whole tenant only | Whole tenant: also reads runs. A press: its definitions, the shipped `system` ones (see [scopes](/backend/workflow-scopes/)) and its runs |
+| `workflow.view` | Any `GET` or `HEAD` on Elsa's API, whole tenant only | Whole tenant: also reads runs. A press: its definitions, the shipped `system` ones (see [scopes](/backend/workflow-scopes/)) and its runs; a [post's run](/backend/workflow-scopes/#a-press-and-a-posts-run) only if it may see the post |
 | `workflow.design` | Any other method that is not a run call, whole tenant only | A press creates, changes, publishes and deletes its own definitions |
-| `workflow.run` | `workflow-instances`, `events`, `bookmarks`, `resume`, `tasks`, `execute` and `dispatch`, whole tenant only | Whole tenant: also reads activity executions. A press starts its definitions and reads its runs |
+| `workflow.run` | `workflow-instances`, `events`, `bookmarks`, `resume`, `tasks`, `execute` and `dispatch`, whole tenant only | Whole tenant: also reads activity executions. A press starts its definitions and reads its runs, with the same rule for a post's run |
 | Per-task answer | The assignee, or the role holder on a running shift of the unit. No workflow permission | The same |
 | Per-run timeline | May see the record, and the run belongs to it | The same |
 
