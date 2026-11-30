@@ -227,7 +227,7 @@ None of these is decided or approved.
 | Item | Needed before |
 | --- | --- |
 | With the filter on, whole-tenant `workflow.view` and `workflow.run` read more of runs than before ([who gains](/backend/workflow-scopes/#who-gains-and-who-loses)). It was reported after 4a, with no approval recorded | Switching the filter on |
-| A press user reads its press's runs through Elsa's API with no check that they may see the post. Step 4c did not change this | Switching the filter on |
+| With the [post check](/modules/newsroom/elsa-press-filter/#the-post-access-check), a press user still reads [more of a run](/modules/newsroom/elsa-press-filter/#what-a-passing-user-reads) than the Workflow panel shows, and reads a [run with no post](/modules/newsroom/elsa-press-filter/#runs-with-no-post) of its press's own definition on the press right alone | Switching the filter on |
 | Scheduled unpublish is offered only after **Publish now**, not after **Schedule**. The plan listed scheduled unpublishing without this limit | A review of 4a's choice |
 | A decided `accept` can take a draft, which nobody can do by hand | A decision |
 | A content task's `assign` was not compared with the manual rules | A review |

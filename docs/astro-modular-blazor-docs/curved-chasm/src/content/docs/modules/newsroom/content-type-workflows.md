@@ -11,7 +11,8 @@ The user approved this design and its steps. It applies the general rules in
 
 - **Merged:** NewsRoom's choice at approval (step 4b). Run workflows wait while Content's switch is off.
 - **Merged, switched off:** Content's part (step 3) and Elsa's engine, guards and default run workflows (step 4a).
-- **In open pull requests:** the ContentDesigner [Workflow panel](/backend/workflow-changes/) (step 4c).
+- **Merged:** the ContentDesigner [Workflow panel](/backend/workflow-changes/) (step 4c). Who sees what is in
+  [Elsa diagram permissions](/modules/newsroom/elsa-diagram-permissions/).
 
 What NewsRoom does today is in [Workflows and assignment](/modules/newsroom/workflows-and-assignment/) and
 [Proposals and projects](/modules/newsroom/proposals-and-projects/). Each section below ends with what is true today.
@@ -144,8 +145,9 @@ progress finish on their current workflow: running projects are **drained** befo
 - **Before it is built,** the user sees which fields the viewer shows: everyone who can see the post would see the
   decision notes and names.
 
-**Today:** the studio has NewsRoom's **Workflow status** pane, which shows the project's state and the bound workflow,
-not the run's progress.
+**Today:** step 4c built the panel. It differs from the plan above: people who may see the post get a trimmed timeline,
+and Elsa's diagram only opens for people with workflow rights. See
+[Elsa diagram permissions](/modules/newsroom/elsa-diagram-permissions/). NewsRoom's **Workflow status** pane stays.
 
 ## What stays in which module
 

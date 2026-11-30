@@ -27,7 +27,7 @@ sidebar:
 | متابعة 4a | مستخدم الصحيفة لا يقرأ من تعريفات `system` إلا المشحونة | Module.Elsa #16 | مدموج |
 | إصلاح NewsRoom | رابط "جاهز للمكتب"، ومشروع معتمد لم يبدأ سير عمله | NewsRoom #9 | مدموج |
 | 4b | تختار NewsRoom سير العمل لكل نوع منشور وصحيفة؛ وتبدأ Elsa ذلك السير بالضبط | NewsRoom #10 وModule.Elsa #17 | مدموجة |
-| 4c | لوحة سير العمل في ContentDesigner | Module.Elsa #19 وContentDesigner #20 | مدموجة |
+| 4c | لوحة سير العمل في ContentDesigner | Module.Elsa #19 وContentDesigner #20 | مدمجة |
 | 5 | الوحدات الأخرى توفر الخطوات والأحداث | وثيقة التصميم أولا | لم تبدأ |
 
 ## الخطوة 1: التجربة
