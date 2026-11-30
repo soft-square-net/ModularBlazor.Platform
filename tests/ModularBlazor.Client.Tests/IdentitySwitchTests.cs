@@ -231,6 +231,61 @@ public sealed class IdentitySwitchTests
         sp.GetRequiredService<ICurrentUserService>().ShouldNotBeNull();
     }
 
+    [Fact]
+    public async Task The_token_handler_follows_the_switch_on_the_very_next_request()
+    {
+        var identitySwitch = NewSwitch();
+        var sent = new Recorder();
+        var handler = new AccessTokenHandler(new ActingAccessTokenProvider(new OwnTokens(), identitySwitch), new TestNavigation(),
+            [new Uri("http://localhost:5080/")]) { InnerHandler = sent };
+        using var client = new HttpClient(handler) { BaseAddress = new Uri("http://localhost:5080/") };
+
+        await client.GetAsync("api/menus");
+        sent.Tokens[^1].ShouldBe("own-token");
+
+        // The framework's handler kept the person's own token here, for up to two minutes after the switch.
+        _backend.NextToken = Jwt(Payload());
+        await identitySwitch.StartAsync("s1");
+        await client.GetAsync("api/menus");
+        sent.Tokens[^1].ShouldBe(_backend.NextToken);
+
+        await identitySwitch.ReturnAsync();
+        await client.GetAsync("api/menus");
+        sent.Tokens[^1].ShouldBe("own-token");
+    }
+
+    [Fact]
+    public async Task The_token_handler_sends_no_token_to_other_origins_and_fails_without_one()
+    {
+        var sent = new Recorder();
+        var handler = new AccessTokenHandler(new OwnTokens(), new TestNavigation(), [new Uri("http://localhost:5080/")]) { InnerHandler = sent };
+        using var client = new HttpClient(handler);
+
+        await client.GetAsync("http://elsewhere.test/api/menus");
+        sent.Tokens[^1].ShouldBeNull();
+
+        var identitySwitch = NewSwitch();
+        _backend.NextToken = Jwt(Payload());
+        await identitySwitch.StartAsync("s1");
+        _backend.SessionActive = false;
+        _clock.Now = Start.AddMinutes(6); // the exchanged token is stale and the session is no longer active
+        var failing = new AccessTokenHandler(new ActingAccessTokenProvider(new OwnTokens(), identitySwitch), new TestNavigation(),
+            [new Uri("http://localhost:5080/")]) { InnerHandler = sent };
+        using var acting = new HttpClient(failing);
+        await Should.ThrowAsync<AccessTokenNotAvailableException>(() => acting.GetAsync("http://localhost:5080/api/menus"));
+    }
+
+    private sealed class Recorder : HttpMessageHandler
+    {
+        public List<string?> Tokens { get; } = [];
+
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            Tokens.Add(request.Headers.Authorization?.Parameter);
+            return Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.OK));
+        }
+    }
+
     private sealed class Clock(DateTimeOffset now) : TimeProvider
     {
         public DateTimeOffset Now { get; set; } = now;

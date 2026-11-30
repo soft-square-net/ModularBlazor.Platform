@@ -29,7 +29,8 @@
     "nav main context"
     "nav docks docks";
   block-size: 100vh;
-  block-size: 100dvh;
+  /* The host's "acting as" banner sets --blz-acting-inset while it shows, so nothing hides behind it. */
+  block-size: calc(100dvh - var(--blz-acting-inset, 0px));
   overflow: hidden;
   background-color: var(--mud-palette-background);
   color: var(--mud-palette-text-primary);
@@ -366,7 +367,7 @@
   .shell { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "bar bar" "main context" "docks docks"; }
   .shell-drawer {
     position: fixed;
-    inset-block: 0;
+    inset-block: 0 var(--blz-acting-inset, 0px);
     inset-inline-start: 0;
     z-index: 1150;
     inline-size: min(var(--shell-nav-w), 85vw);
@@ -561,7 +562,7 @@
   .shell { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "nav bar" "nav main" "nav docks"; }
   .shell-context {
     position: fixed;
-    inset-block: 0;
+    inset-block: 0 var(--blz-acting-inset, 0px);
     inset-inline-end: 0;
     z-index: 1150;
     inline-size: min(var(--shell-context-w), 92vw);

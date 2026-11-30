@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Components.WebAssembly.Authentication;
 using Microsoft.Extensions.Configuration;
@@ -42,8 +43,7 @@ public static class AuthServiceExtensions
         {
             var identity = new Uri(authority.EndsWith('/') ? authority : authority + "/");
             services.AddHttpClient(IdentityClient, client => client.BaseAddress = identity)
-                .AddHttpMessageHandler(sp => sp.GetRequiredService<AuthorizationMessageHandler>()
-                    .ConfigureHandler(authorizedUrls: [identity.ToString()]));
+                .AddHttpMessageHandler(sp => TokenHandler(sp, identity));
             // The impersonation token exchange: no token handler, the person's own token goes in the form.
             services.AddHttpClient(ActingOptions.ExchangeClient, client => client.BaseAddress = identity);
         }
@@ -103,15 +103,21 @@ public static class AuthServiceExtensions
     {
         var baseAddress = new Uri(gatewayBaseUrl.EndsWith('/') ? gatewayBaseUrl : gatewayBaseUrl + "/");
         services.AddHttpClient(WebApiClient, client => client.BaseAddress = baseAddress)
-            .AddHttpMessageHandler(sp => sp.GetRequiredService<AuthorizationMessageHandler>()
-                .ConfigureHandler(authorizedUrls: [baseAddress.ToString()]));
+            .AddHttpMessageHandler(sp => TokenHandler(sp, baseAddress));
         // Same gateway, no token: the anonymous client manifest and public module files (before sign-in, the
-        // AuthorizationMessageHandler would throw for want of a token).
+        // token handler would throw for want of a token).
         services.AddHttpClient(WebApiPublicClient, client => client.BaseAddress = baseAddress);
         // Same gateway for the identity switch's own calls (tickets, ending a session): it adds the person's own token.
         services.AddHttpClient(ActingOptions.SelfClient, client => client.BaseAddress = baseAddress);
         return services;
     }
+
+    /// <summary>
+    /// The token handler of the authorized clients: it asks the app's token provider on every request, so a switch of
+    /// identity (acting as another member, or returning) applies to the very next call.
+    /// </summary>
+    private static AccessTokenHandler TokenHandler(IServiceProvider sp, Uri authorized) =>
+        new(sp.GetRequiredService<IAccessTokenProvider>(), sp.GetRequiredService<NavigationManager>(), [authorized]);
 
     /// <summary>Named HttpClient for the gateway without a token (anonymous endpoints).</summary>
     public const string WebApiPublicClient = "WebApi.Public";
