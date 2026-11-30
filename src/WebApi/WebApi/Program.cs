@@ -10,6 +10,7 @@ using soft.square.net.WebApi.Modularity;
 using soft.square.net.WebApi.OpenApi;
 using soft.square.net.WebApi.Security;
 using soft.square.net.WebApi.Tenancy;
+using soft.square.net.WebApi.Workflows;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -25,6 +26,9 @@ builder.Services.AddPlatformLocalization(builder.Configuration);
 builder.AddPlatformTenancy("broker");
 // Runtime modules: install (upload + manifest) -> activate (load + services + routes) -> deactivate / unload / uninstall.
 builder.Services.AddRuntimeModules(builder.Configuration);
+// Workflow providers: modules' declarations for the workflow engine, and each domain's service identity (from the
+// host's Workflows:* settings only; unset means nobody).
+builder.Services.AddPlatformWorkflowProviders();
 // Several replicas: broadcast lifecycle changes over the broker so every replica converges (needs ConnectionStrings:broker).
 builder.AddRuntimeModuleBroadcast("broker");
 // Integration events between modules: each module's outbox -> topic exchange "integration" -> a durable queue per

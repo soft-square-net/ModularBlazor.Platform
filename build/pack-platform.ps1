@@ -24,6 +24,7 @@ $projects = @(
   'src/WebApi/WebApi.Contracts/WebApi.Contracts.csproj',
   'src/WebApi/WebApi.SharedKernel/WebApi.SharedKernel.csproj',
   'src/WebApi/WebApi.Data/WebApi.Data.csproj',
+  'src/WebApi/WebApi.Workflows.Testing/WebApi.Workflows.Testing.csproj',
   'src/ModularBlazor.Module.Sdk/ModularBlazor.Module.Sdk.csproj'
 )
 

@@ -70,4 +70,11 @@ public sealed record ModuleManifest(string Id, string Name, string Version, stri
     /// <see cref="WorkItems.WorkItemTypeDefinition"/>.
     /// </summary>
     public IReadOnlyList<WorkItems.WorkItemTypeDefinition> WorkItemTypes { get; init; } = [];
+
+    /// <summary>
+    /// What the module offers to the workflows of a business domain: record types, actions and default workflows
+    /// (<see cref="Workflows.ModuleWorkflows"/>). Data the host checks and reads at install. Null (the default): the
+    /// module offers nothing, and nothing changes for it.
+    /// </summary>
+    public Workflows.ModuleWorkflows? Workflows { get; init; }
 }
