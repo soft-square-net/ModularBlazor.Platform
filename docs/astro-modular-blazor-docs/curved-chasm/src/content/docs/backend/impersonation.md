@@ -104,18 +104,51 @@ The OIDC library's service stays registered as itself, for sign-in and the perso
 If renewing fails (session ended, expired or refused), acting stops and that one request fails. It never goes out with
 the person's own token instead.
 
+**The token follows the switch at once** (Platform #91). The "WebApi" and "Identity" HTTP clients use
+`Auth/AccessTokenHandler`, which asks `IAccessTokenProvider` on every request, so the first call after the switch is
+already made as the member (and the first call after **Return to me** as the person again). The framework's handler
+cached a token for up to 2 minutes, so menus and other calls briefly went out with the admin's own token.
+
 `ReturnAsync` ("Return to me") forgets the token, ends the session (`POST …/sessions/{id}/end`) and switches back.
 Signing out stops acting. `LastEnd` says why acting last stopped: `Returned`, `Expired`, `Ended` (elsewhere, or refused
 on renewal) or `SignedOut`.
 
 The **banner** (`Components/ActingBanner.razor`, in `App.razor`) belongs to the host, so it stays when the module is
 unloaded. It's an amber strip along the bottom of every page that can't be closed. It shows the member's name and email
+and the time left, with **Return to me** (44 px), and has Arabic texts and logical CSS for RTL. It never covers the
+layout: it sets `--blz-acting-inset` to its real height (`js/acting-inset.js`, a ResizeObserver; 64 px and 96 px are
+the fallbacks), and Layouts.Default takes that inset off the shell's height and its fixed mobile drawer and context
+sheet. It is cleared on return.
+
+## The identity service (Platform #88)
+
+- **The ticket.** A client `webapi-impersonation` exists only when the identity service's
+  `Identity:ImpersonationClient:ClientSecret` is set; only it may ask `POST /api/service/impersonation/tickets` (scope
+  `identity.impersonate`). Tickets are one-time and stored as a SHA-256 hash in `AspNetUserTokens` (no migration).
+- **The exchange.** `blazor-client` may use the token exchange grant, but only with a valid ticket. The exchange checks
+  that both accounts are unlocked, that the member is an Active member of the tenant, and that the member has no platform
+  role: **a platform admin can never be the target**. Exchanging a token that already has `act` (chaining) is refused.
+- **The result.** The new access token carries `act` and `imp_sid`, lasts at most 5 minutes, never outlives the session,
+  and has no refresh token. A token with `act` cannot use the membership admin API.
+- The refusal codes are listed in the identity service's README.
+
+## Who really acted, in the modules' history
+
+The host's write audit covers every module. Two modules also name the real person in their own records (P5):
+
+- **Content** (Content #25): post and content history entries get `ActedBy`, shown as "mona (by ahmed)" on the post page
+  and the content item page. Commands still run as the member, with the member's rights.
+- **Elsa** (Module.Elsa #22): an [Ask user](/backend/decision-tasks/) answer records `AnsweredByActor`.
+
+## The module
 and the time left, with **Return to me** (44 px), and has Arabic texts and logical CSS for RTL. When the time runs out it
 stops acting itself, even if no request asks for a token. When acting stops without the person choosing it (`Expired`
 or `Ended`), a notice says why until they close it or a minute passes. MudTail's toasts move above the strip.
 
-## Not part of this step
+Sessions, the "who may act as whom" rules, the picker, the audit pages and the notice to the member are in the
+[Impersonation module](/modules/impersonation/). Exactly one such module must be loaded: without it, or with two, every
+acting token gets 401.
 
-- The identity service's token exchange: the next Platform step.
-- The impersonation module: sessions, the picker, the "never higher" rule, the audit pages, the notice to the member.
-- Recording the actor in Elsa's Ask-user answers and in Content's history.
+All the parts are merged: P1 (contract, host, client: Platform #87), P2 (identity service: #88), P3 and P4 (the module:
+Module.Impersonation #1, #3, #4), P5 (history in Content and Elsa) and the P6 fixes (#91). They need Platform
+**1.0.0-preview.12**.

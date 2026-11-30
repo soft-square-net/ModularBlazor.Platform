@@ -214,10 +214,10 @@ dotnet user-secrets set "Parameters:elsa-client-secret" "<dev-secret>" --project
 
 | Issue | Why it matters | Suggested fix |
 | --- | --- | --- |
-| Definition ids are unique across tenants | Creating, through the API, a definition id another tenant uses answers 500 and changes nothing | Prefix ids with the tenant, or fix the store's key |
+| Definition ids in a shared database | With one database for all tenants, Elsa's unique index on definition id and version has no tenant column. Since #21 the engine widens it to include the tenant at each start (not with `Elsa:RunMigrations=false`: then run the SQL in the module's README yourself) | Check the index at every Elsa upgrade: the module changes something Elsa owns. An engine per tenant (`Elsa:PerTenantDatabases`) avoids it |
 | Elsa's own waiting activities in loops | A delay or an event activity reached by a backward connection can end a run as Finished without an error (Elsa 3.9.0). The newsroom activities are fixed; authored definitions are not | Test every loop of an authored definition twice |
 | A run that was already waiting after a backward step before the upgrade | It has lost the mark and can still end early later | Not repaired; restart such projects by hand if they stop |
-| No run progress in the post studio | Elsa Studio is hosted on its own address; until step 4c is installed the post studio has only NewsRoom's **Workflow status** pane, which shows the binding | Step 4c, the Workflow panel (pull requests open) |
+| Activations Elsa gives up on | Elsa swallows a tenant activation that fails (for example, the database drops mid-start) and does not repeat it. Since #21 only a cancelled start is handled | Restart the pool if a tenant's workflows answer errors after a failed start |
 | Not run live | Two pool replicas, a second tenant with NewsRoom, a workflow waiting on its own schedule, posts scheduled before the upgrade | Add them to `check-newsroom.ps1` |
 | The secret injection is hard-coded for the module id `elsa` in `ModuleRuntime` | Any other module that needs a host secret needs a host change, and any package that claims the id `elsa` receives these secrets | A manifest-declared list of required host keys, allowlisted per module id by the operator |
 | Without `Elsa:PlatformApiBaseUrl` the module calls `http://localhost:5080` | On a host without the key, the workflows' token goes to whatever listens on that port | Module.Elsa: send nothing when the key is missing |
@@ -243,6 +243,16 @@ All three new settings are off by default. Step by step: [Workflow changes](/bac
 | Default run workflows | `newsroom-run-post`, `newsroom-run-content`, JSON files, read-only; migration `RunBindingsAndAuthorizations` | #15 |
 | Test start | `Elsa:Newsroom:TestStart`, for trials | #15 |
 | Exactly the chosen workflow | Runs the version NewsRoom chose, with the post's end time; refuses another press's, an unpublished or a missing version | #17 |
+| Timeline details | The run timeline also gives due times, step kinds, step names and whether a diagram can be drawn, for the ContentDesigner [Workflow panel](/modules/content-designer/) | #19 |
+| A press user must see the post | With the press filter on, a press user opens a post's run only if Content says, with the caller's own token, that they may see the post and that it stores that run; otherwise 404. Post runs are left out of press users' run lists. Fails closed when Content cannot be asked. Needs Platform #86 for the diagram viewer | #20 |
+| A safe first start | The engine starts in the background; until it has started, Elsa's routes answer **503** and other work waits. A failed start shows as a fault of `ElsaEngineService`. In a shared database the definition index includes the tenant (see [Open issues](#open-issues)) | #21 |
+| The real person in Ask user | An answer given while [acting as another member](/backend/impersonation/) records who really answered: `decision_tasks.AnsweredByActor` (migration `DecisionAnsweredByActor`), the output **Answered on behalf by**, the journal key `AnsweredByActor` and the log line. The answer stays the member's | #22 |
+| Shared workflows are read-only | In a shared database (`Elsa:PerTenantDatabases=false`) no tenant can save, publish, retract, import over or delete a workflow written in code, or reuse its definition or row id: **403**, with the press filter on or off. Copy it under a new id instead. With an engine per tenant nothing changes | #23 |
+| Own service clients in the playground | The Organization connector, Shifts and ContentDesigner sign in as their own clients, not as `elsa-workflows` (Platform #90) | #24 |
+
+**The API needs the workflow permission tenant-wide** (#12). A `workflow.view`, `workflow.design` or `workflow.run`
+grant limited to a press or a category reaches nothing; with the press filter on, press holders pass only through the
+filter's own rules ([Workflow scopes](/backend/workflow-scopes/)).
 
 The run workflows need a Content with the step 3 and 4a changes. Upgrade Content first. The workflows written in code
 described below stay registered and are not changed.

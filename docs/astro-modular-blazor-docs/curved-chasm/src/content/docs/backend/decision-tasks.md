@@ -33,6 +33,11 @@ The activity waits on a bookmark, and the run goes on through the outcome named 
 **Choice**, **Answers** (the fields), **Answered by** and **Answered at**. The run's history records who answered, when,
 and what.
 
+An answer given while [acting as another member](/backend/impersonation/) stays the member's answer, and also records
+the person really acting: the output **Answered on behalf by** (empty when the member answered), the journal key
+`AnsweredByActor` and the column `decision_tasks.AnsweredByActor` (Module.Elsa #22). The newsroom run's questions
+record it too.
+
 **Publishing refuses** a workflow whose Ask user could not ask: no assignee or two kinds of assignee, no English title,
 bad choices, a bad due time or an unsupported field. Choices, labels, fields and the due time must be **written in the
 activity**, not computed, because a computed value cannot be checked when the workflow is published. The assignee,
