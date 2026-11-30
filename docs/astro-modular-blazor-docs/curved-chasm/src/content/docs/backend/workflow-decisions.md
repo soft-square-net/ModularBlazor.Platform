@@ -42,7 +42,7 @@ State on 2026-11-29. To change a choice, see [How to change these choices](/back
 - **Chosen:** the trimmed timeline; Elsa's diagram only for holders of a workflow right over that press (2026-11-29).
   This changes the plan's preview point for ordinary viewers.
 - **Resolved** in step 2: [the timeline](/backend/decision-tasks/#showing-a-run-to-people-who-may-see-its-record) gives
-  step names, kinds, statuses and times only. The panel that shows either view is step 4c.
+  step names, kinds, statuses and times only. ContentDesigner's Workflow panel shows both views (step 4c).
 
 ### The viewer's token worked in other modules
 
@@ -112,7 +112,8 @@ State on 2026-11-29. To change a choice, see [How to change these choices](/back
 - **Chosen:** 2026-11-29, "Yes, only shipped".
 - **Resolved:** Module.Elsa #16, merged on 2026-11-29.
 - **Side effect:** when the tenant's own `system` workflow runs for a press's post, the press can read the run but not
-  its definition, so Studio cannot draw the diagram for them. Step 4c must handle it.
+  its definition, so Studio cannot draw the diagram for them. The Workflow panel (step 4c) then shows the timeline and no
+  diagram button.
 
 ## State and process
 
@@ -222,8 +223,7 @@ None of these is decided or approved.
 | Item | Needed before |
 | --- | --- |
 | With the filter on, whole-tenant `workflow.view` and `workflow.run` read more of runs than before ([who gains](/backend/workflow-scopes/#who-gains-and-who-loses)). It was reported after 4a, with no approval recorded | Switching the filter on |
-| A press user reads its press's runs with no check that they may see the post | Step 4c |
-| Studio cannot draw the diagram for a press user when the run uses the tenant's own `system` workflow | Step 4c |
+| A press user reads its press's runs through Elsa's API with no check that they may see the post. Step 4c did not change this | Switching the filter on |
 | Scheduled unpublish is offered only after **Publish now**, not after **Schedule**. The plan listed scheduled unpublishing without this limit | A review of 4a's choice |
 | A decided `accept` can take a draft, which nobody can do by hand | A decision |
 | A content task's `assign` was not compared with the manual rules | A review |

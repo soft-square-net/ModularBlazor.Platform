@@ -11,7 +11,7 @@ The user approved this design and its steps. It applies the general rules in
 
 - **Merged:** NewsRoom's choice at approval (step 4b). Run workflows wait while Content's switch is off.
 - **Merged, switched off:** Content's part (step 3) and Elsa's engine, guards and default run workflows (step 4a).
-- **Not started:** the ContentDesigner Workflow panel (step 4c).
+- **In open pull requests:** the ContentDesigner [Workflow panel](/backend/workflow-changes/) (step 4c).
 
 What NewsRoom does today is in [Workflows and assignment](/modules/newsroom/workflows-and-assignment/) and
 [Proposals and projects](/modules/newsroom/proposals-and-projects/). Each section below ends with what is true today.

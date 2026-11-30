@@ -1,11 +1,11 @@
 ---
 title: Workflow changes, step by step
-description: What changed for the content-type workflows in each step, by repository. It covers the trial, steps 2, 3 and 4a, Elsa Studio in Arabic, the NewsRoom fix, step 4b and what comes next.
+description: What changed for the content-type workflows in each step, by repository. It covers the trial, steps 2, 3 and 4a, Elsa Studio in Arabic, the NewsRoom fix, steps 4b and 4c and what comes next.
 sidebar:
   order: 24
 ---
 
-:::note[State on 2026-11-29]
+:::note[State on 2026-11-30]
 **Merged** means the pull request is on `main`. It does not mean released or deployed. For this work only the platform
 packages were released, as `1.0.0-preview.11`, which contains step 2's platform part. No module release was made for it.
 All new switches are **off**.
@@ -28,7 +28,7 @@ Related pages: [Problems and decisions](/backend/workflow-decisions/),
 | 4a follow-up | A press reads only the shipped `system` workflows | Module.Elsa #16 | Merged |
 | NewsRoom fix | "Ready for desk" link; an approved project whose workflow never started | NewsRoom #9 | Merged |
 | 4b | NewsRoom chooses the workflow per post kind and press; Elsa starts exactly that one | NewsRoom #10, Module.Elsa #17 | Merged |
-| 4c | ContentDesigner Workflow panel | ContentDesigner | Not started |
+| 4c | ContentDesigner Workflow panel | Module.Elsa #19, ContentDesigner #20 | Pull requests open |
 | 5 | Other modules provide steps and events | Design document first | Not started |
 
 ## Step 1: the trial
@@ -163,9 +163,43 @@ system with data, and the press filter or per-tenant engines on. Neither pull re
 :::caution
 A run workflow such as `newsroom-run-post` moves on only while Content's `commandsOnly` switch is **on**. With it off the
 instance is created, its first step keeps retrying and the project stays **Approved**. The switch stays off until all of
-step 4 is installed, so **do not list a run workflow in a real tenant before then**. NewsRoom's README does not say this.
+step 4 is installed, so **do not list a run workflow in a real tenant before then**. NewsRoom's and Module.Elsa's READMEs
+say this too (NewsRoom #11, Module.Elsa #18).
 :::
+
+## Step 4c: the Workflow panel (Module.Elsa #19, ContentDesigner #20)
+
+ContentDesigner's studio has a **Workflow** pane. It only reads, with the signed-in user's own token, so Content, Elsa and
+NewsRoom each decide what that user gets. ContentDesigner has no route for it and adds no right.
+
+| Part | Who sees it |
+| --- | --- |
+| The run's status and times, the time the whole post is due, each step's name, kind, status and times, and the due time of a step that waits for an answer | Whoever may see the post |
+| The NewsRoom project: state and reason, post kind, section, approval, last update, the chosen workflow (or, for an older project, the binding), setup and draft problems | Whoever can already open the project |
+| **Diagram**: Elsa Studio's read-only viewer in a window | Whoever may see the post, has a Studio to open, and holds the workflow rights with which Elsa gives them the run and its workflow. With the press filter off that is `workflow.view`, `workflow.run` and `workflow.design`, each for the whole tenant |
+
+**Not shown:** who or what a step waits for, past answers, typed notes or fields, the contents' own tasks, and why a run
+faulted.
+
+**Module.Elsa:** the [run timeline](/backend/decision-tasks/) now also gives the post's end time, each waiting question's
+due time, each step's type, and whether to offer the diagram. It leaves out the shipped workflows' internal step names
+and the names Studio makes up.
+
+:::caution
+A name that a workflow's author gives a step is read by **everyone who may see the post**. Elsa Studio says so on the
+workflow definition pages. The diagram button restricts nothing: what its user can read is what Elsa's API gives them,
+and the viewer is not limited to one run.
+:::
+
+- **No timeline** for a post without a run: Content names a run only for the run workflows.
+- **No due time** for a wait on a timer.
+- **No diagram** without Studio, or for a press's user on a tenant-made `system` workflow they cannot read. The timeline
+  shows.
+- Whether Elsa itself must check that a press's user may see the post is **still open**. It is needed before the press
+  filter is switched on. Step 4c does not change the filter.
+
+The panel is described in ContentDesigner's README, "The Workflow panel" (and `README.ar.md`).
 
 ## What is next
 
-**4c.** The Workflow panel in ContentDesigner. Before it is built, the user sees every field it would show.
+**5.** Other modules provide steps and events. A design document comes first.
