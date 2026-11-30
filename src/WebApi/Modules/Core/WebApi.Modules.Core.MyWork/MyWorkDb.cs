@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 using soft.square.net.WebApi.Contracts.Tenancy;
+using soft.square.net.WebApi.Contracts.WorkItems;
 using soft.square.net.WebApi.Data;
 using soft.square.net.WebApi.SharedKernel;
 
@@ -17,6 +18,8 @@ public sealed class WorkItemEntry : ITenantOwned
     public const int MaxItemId = 200;
     public const int MaxAssigneeId = 200;
     public const int MaxTitle = 500;
+    /// <summary>The titles by language, as JSON: within Oracle's NVARCHAR2 limit, so every engine keeps the same.</summary>
+    public const int MaxTitles = 2000;
     public const int MaxState = 100;
     public const int MaxUnitId = 100;
 
@@ -26,6 +29,10 @@ public sealed class WorkItemEntry : ITenantOwned
     public string ItemId { get; set; } = "";
 
     public string Title { get; set; } = "";
+
+    /// <summary>The event's <see cref="WorkItemSnapshot.Titles"/> as JSON (<c>{"en":…,"ar":…}</c>); null when it had none.</summary>
+    public string? Titles { get; set; }
+
     public string State { get; set; } = "";
 
     /// <summary><c>user</c>, <c>shift</c>, <c>role</c> or <c>unit</c>; null when unassigned (or only ever removed).</summary>
@@ -64,6 +71,7 @@ public sealed class MyWorkDb(DbContextOptions<MyWorkDb> options, ITenantContext 
         item.Property(e => e.Type).HasMaxLength(WorkItemEntry.MaxName);
         item.Property(e => e.ItemId).HasMaxLength(WorkItemEntry.MaxItemId);
         item.Property(e => e.Title).HasMaxLength(WorkItemEntry.MaxTitle);
+        item.Property(e => e.Titles).HasMaxLength(WorkItemEntry.MaxTitles);
         item.Property(e => e.State).HasMaxLength(WorkItemEntry.MaxState);
         item.Property(e => e.AssigneeKind).HasMaxLength(16);
         item.Property(e => e.AssigneeId).HasMaxLength(WorkItemEntry.MaxAssigneeId);

@@ -131,7 +131,56 @@ public sealed class IdentitySwitchTests
 
         (await identitySwitch.TokenAsync()).ShouldBe(ActingToken.Failed);
         _backend.Tickets.ShouldBe(1);
+        identitySwitch.LastEnd.ShouldBe(ActingEndReason.Expired);
     }
+
+    [Fact]
+    public async Task A_session_refused_on_renewal_ended_elsewhere()
+    {
+        var identitySwitch = NewSwitch();
+        _backend.NextToken = Jwt(Payload());
+        await identitySwitch.StartAsync("s1");
+        _backend.SessionActive = false;
+        _clock.Now = Start.AddMinutes(5);
+
+        (await identitySwitch.TokenAsync()).ShouldBe(ActingToken.Failed);
+        identitySwitch.LastEnd.ShouldBe(ActingEndReason.Ended);
+    }
+
+    [Fact]
+    public async Task A_session_of_a_chosen_tenant_sends_it_on_every_ticket_and_the_end_and_a_reload_keeps_it()
+    {
+        var identitySwitch = NewSwitch();
+        _backend.NextToken = Jwt(Payload());
+        (await identitySwitch.StartAsync("s1", " acme ")).ShouldBe(IdentitySwitchResult.Started);
+        _storage.Value.ShouldBe("acme/s1");
+
+        _clock.Now = Start.AddMinutes(5); // the renewal asks in the same tenant
+        (await identitySwitch.TokenAsync()).Acting.ShouldBeTrue();
+        _backend.TicketTenants.ShouldBe(["acme", "acme"]);
+
+        var resumed = NewSwitch(); // resumes (and, the fake token being due, renews) in the same tenant
+        (await resumed.TokenAsync()).Acting.ShouldBeTrue();
+        _backend.TicketTenants.Count.ShouldBeGreaterThan(2);
+        _backend.TicketTenants.ShouldAllBe(t => t == "acme");
+
+        await resumed.ReturnAsync();
+        _backend.EndTenants.ShouldBe(["acme"]);
+        resumed.LastEnd.ShouldBe(ActingEndReason.Returned);
+
+        _backend.NextToken = Jwt(Payload("s2"));
+        (await NewSwitch().StartAsync("s2")).ShouldBe(IdentitySwitchResult.Started); // a tenant member's own: no header
+        _backend.TicketTenants[^1].ShouldBeNull();
+        _storage.Value.ShouldBe("s2");
+    }
+
+    [Theory]
+    [InlineData("s1", "s1", null)]
+    [InlineData("acme/s1", "s1", "acme")]
+    [InlineData("/s1", "/s1", null)]
+    [InlineData("acme/", "acme/", null)]
+    public void The_kept_session_reads_back_as_written(string kept, string session, string? tenant) =>
+        SessionStorageActingStorage.Parse(kept).ShouldBe(new KeptSession(session, tenant));
 
     [Fact]
     public async Task Returning_ends_the_session_on_the_server_and_forgets_it_here()
@@ -302,19 +351,23 @@ public sealed class IdentitySwitchTests
         public int Tickets { get; private set; }
         public List<(string Own, string Ticket)> Exchanged { get; } = [];
         public List<string> Ended { get; } = [];
+        public List<string?> TicketTenants { get; } = [];
+        public List<string?> EndTenants { get; } = [];
 
         public Task<string?> OwnTokenAsync() => Task.FromResult(OwnToken);
 
-        public Task<ImpersonationTicket?> TicketAsync(string sessionId)
+        public Task<ImpersonationTicket?> TicketAsync(string sessionId, string? tenant)
         {
+            TicketTenants.Add(tenant);
             if (!SessionActive) return Task.FromResult<ImpersonationTicket?>(null);
             Tickets++;
             return Task.FromResult<ImpersonationTicket?>(new($"ticket-{Tickets}", SessionExpiresAt));
         }
 
-        public Task EndAsync(string sessionId)
+        public Task EndAsync(string sessionId, string? tenant)
         {
             Ended.Add(sessionId);
+            EndTenants.Add(tenant);
             return Task.CompletedTask;
         }
 
@@ -328,13 +381,14 @@ public sealed class IdentitySwitchTests
 
     private sealed class MemoryStorage : IActingStorage
     {
+        /// <summary>As sessionStorage holds it.</summary>
         public string? Value { get; set; }
 
-        public Task<string?> GetAsync() => Task.FromResult(Value);
+        public Task<KeptSession?> GetAsync() => Task.FromResult(SessionStorageActingStorage.Parse(Value));
 
-        public Task SetAsync(string sessionId)
+        public Task SetAsync(KeptSession session)
         {
-            Value = sessionId;
+            Value = SessionStorageActingStorage.Format(session);
             return Task.CompletedTask;
         }
 

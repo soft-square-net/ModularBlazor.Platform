@@ -138,6 +138,10 @@ namespace soft.square.net.WebApi.Modules.Core.MyWork.Migrations.Oracle
                         .HasMaxLength(500)
                         .HasColumnType("NVARCHAR2(500)");
 
+                    b.Property<string>("Titles")
+                        .HasMaxLength(2000)
+                        .HasColumnType("NVARCHAR2(2000)");
+
                     b.Property<string>("UnitId")
                         .HasMaxLength(100)
                         .HasColumnType("NVARCHAR2(100)");

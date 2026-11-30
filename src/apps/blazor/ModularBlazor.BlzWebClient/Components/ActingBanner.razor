@@ -29,10 +29,20 @@
     </button>
   </div>
 }
+else if (_ended is { } why)
+{
+  @* Acting stopped without the person choosing it: say why, until they close it (or a minute passes). *@
+  <div class="blz-acting-ended" role="status" aria-live="polite">
+    <p>@(why == ActingEndReason.Expired ? L["Acting ended: the session's time ran out. You are yourself again."] : L["Acting ended: the session was ended. You are yourself again."])</p>
+    <button type="button" class="mud-button-root mud-button-text mud-button-small" @onclick="CloseEnded">@L["Close"]</button>
+  </div>
+}
 
 @code {
   private Timer? _timer;
   private bool _returning;
+  private ActingEndReason? _ended;
+  private DateTimeOffset _endedAt;
   private ElementReference _banner;
   private IJSObjectReference? _module;
   private IJSObjectReference? _inset; // js/acting-inset.js: keeps --blz-acting-inset equal to the banner's height
@@ -40,8 +50,8 @@
   protected override void OnInitialized()
   {
     Switch.Changed += OnChanged;
-    // The countdown, and the end of a session nobody renewed (the next token request notices it too).
-    _timer = new Timer(_ => _ = InvokeAsync(StateHasChanged), null, TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(30));
+    // The countdown, and the end of a session whose time ran out even when no request asks for a token.
+    _timer = new Timer(_ => _ = InvokeAsync(TickAsync), null, TimeSpan.FromSeconds(15), TimeSpan.FromSeconds(15));
     _ = Switch.EnsureResumedAsync();
   }
 
@@ -58,7 +68,22 @@
     finally { _returning = false; }
   }
 
-  private void OnChanged() => _ = InvokeAsync(StateHasChanged);
+  private async Task TickAsync()
+  {
+    if (Switch.Current is { } acting && acting.SessionExpiresAt <= DateTimeOffset.UtcNow)
+      await Switch.TokenAsync(); // stops acting (raising Changed) when the session is over
+    if (_ended is not null && DateTimeOffset.UtcNow - _endedAt > TimeSpan.FromMinutes(1)) _ended = null;
+    StateHasChanged();
+  }
+
+  private void OnChanged() => _ = InvokeAsync(() =>
+  {
+    _ended = Switch.Current is null && Switch.LastEnd is ActingEndReason.Expired or ActingEndReason.Ended ? Switch.LastEnd : null;
+    _endedAt = DateTimeOffset.UtcNow;
+    StateHasChanged();
+  });
+
+  private void CloseEnded() => _ended = null;
 
   protected override async Task OnAfterRenderAsync(bool firstRender)
   {

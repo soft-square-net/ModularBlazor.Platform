@@ -139,6 +139,10 @@ namespace soft.square.net.WebApi.Modules.Core.MyWork.Migrations.SqlServer
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
+                    b.Property<string>("Titles")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
                     b.Property<string>("UnitId")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
