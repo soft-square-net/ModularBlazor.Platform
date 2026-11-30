@@ -60,8 +60,8 @@ public interface IWorkflowCommandHarness
 }
 
 /// <summary>One or more checks of the contract failed.</summary>
-public sealed class WorkflowContractException(IReadOnlyList<string> failures)
-    : Exception($"The workflow command contract is not met:{Environment.NewLine}- {string.Join($"{Environment.NewLine}- ", failures)}")
+public sealed class WorkflowContractException(IReadOnlyList<string> failures, string contract = "workflow command")
+    : Exception($"The {contract} contract is not met:{Environment.NewLine}- {string.Join($"{Environment.NewLine}- ", failures)}")
 {
     public IReadOnlyList<string> Failures { get; } = failures;
 }

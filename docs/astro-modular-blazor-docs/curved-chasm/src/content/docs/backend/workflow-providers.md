@@ -1,24 +1,23 @@
 ---
 title: Workflow providers
-description: How a module offers workflow actions and default workflows without a change to Module.Elsa — the manifest's Workflows declaration, the provider catalog route, the command checks and their contract test kit.
+description: How a module offers workflow events, actions and default workflows without a change to Module.Elsa — the manifest's Workflows declaration, the provider catalog route, event confirmation, the command checks and the contract test kits.
 sidebar:
   order: 34
 ---
 
-A module such as HR or finance can offer **actions** and **default workflows** to a business area's workflows, without
-a change to Module.Elsa. Elsa still decides the process. Each module keeps its own records and has the last word on
+A module such as HR or finance can offer **events**, **actions** and **default workflows** to a business area's
+workflows, without a change to Module.Elsa. Elsa still decides the process. Each module keeps its own records and has the last word on
 them.
 
 :::caution[Platform side only]
 This is step 5a. The engine does not read the declarations yet (step 5c), and each domain's own service client is not
-set up yet (step 5b). **Events** (starting or waking a run) are not part of the declaration yet. A module that declares
-nothing behaves as before.
+set up yet (step 5b). A module that declares nothing behaves as before.
 :::
 
 ## Words
 
 - **Domain:** one business area with its own workflows, such as `hr`.
-- **Provider:** a module that offers actions or default workflows to a domain.
+- **Provider:** a module that offers events, actions or default workflows to a domain.
 - **Record:** what a run is about, written `module:type:id`.
 - **Area:** the part of a tenant that owns a record (in a newsroom, the press).
 
@@ -40,6 +39,13 @@ Workflows = new(new WorkflowDomain("hr", Titles("HR", "الموارد البشر
             InputSchema = schema   // JsonElement; call .Clone() on a parsed document
         }
     ],
+    Events =
+    [
+        new("submitted", 1, "request", WorkflowEventKinds.Start, "workflow/requests/{id}/submitted",
+            Titles("Submitted", "قُدّم")) { PayloadSchema = payload },
+        new("withdrawn", 1, "request", WorkflowEventKinds.Signal, "workflow/requests/{id}/withdrawn",
+            Titles("Withdrawn", "سُحب"))
+    ],
     DefaultWorkflows = ["Workflows/leave-request.v1.json"]
 }
 ```
@@ -52,18 +58,22 @@ An upload that breaks one of these rules is refused with 400:
 | --- | --- |
 | Route prefix | The same as the module's id, because records are addressed by module |
 | Domain | A lowercase letter, then up to 31 of `a-z`, `0-9`, `-`. `newsroom` is refused for now |
-| Titles | `en` and `ar` for the domain, record types, actions and outcomes |
+| Titles | `en` and `ar` for the domain, record types, events, actions and outcomes |
 | `CommandPermission`, `DecisionPermission` | Permissions the module's **own** manifest declares |
 | Record types | 1 to 20 |
 | Actions | Up to 50; each key and version once; 1 to 20 outcomes |
 | Action path | Relative to the module's own prefix: plain segments and at most one `{id}`. No scheme, host, query, escape or dot segment. Each action version has its own path |
+| Events | Up to 50; each key and version once; the kind is `start` or `signal` |
+| Confirm path | The rules of an action path. No action or other event has the same path |
+| Module id, with events | Usable in an event type: `{module}.workflow-signal.v1` |
+| Payload schema | The same dialect as an input schema |
 | Input schema | The [decision task dialect](/backend/decision-tasks/) |
 | Default workflows | Up to 20 `.json` files in the package, each a JSON object of at most 256 KB |
 
 ### Checked at activation
 
-Every action must be a `POST` route the module maps under `/api/{module}/`, and the route must not allow anonymous
-callers. A [module pipeline](/backend/runtime-modules/)'s catch-all does not count. This check runs on the pools that
+Every action path and confirm path must be a `POST` route the module maps under `/api/{module}/`, and the route must
+not allow anonymous callers. A [module pipeline](/backend/runtime-modules/)'s catch-all does not count. This check runs on the pools that
 serve the module's routes. If it fails, activation answers 400 there; the module's wanted state stays Active, so the
 catalog still lists it, and calls to the missing route fail.
 
@@ -87,6 +97,85 @@ the contents of their default workflows. An engine in another pool needs no acce
 
 A module installed before the catalog stored this field offers nothing until it is installed again. During a rolling
 upgrade, a replica on the old version that saves the catalog drops the field; install the module again afterwards.
+
+## Events
+
+An event starts a run or wakes one. **The platform cannot prove which module published an integration event:** module
+code writes the sender's name, and it can reach the broker directly. So an event is **only a notice**. Before any start
+or signal, the engine asks the module that owns the record, on that module's own route, as the domain's identity, in the
+event's tenant. It acts only on the module's answer.
+
+### The notice
+
+The module publishes an ordinary [integration event](/backend/integration-events/) in the same transaction as the change
+that caused it. The type is `WorkflowSignal.TypeOf("leave")`, that is `leave.workflow-signal.v1`:
+
+```json
+{ "event": "submitted", "version": 1, "record": "leave:request:42", "area": "sales", "occurrence": "…" }
+```
+
+`occurrence` is the module's own id for this happening. The module **stores** it with the change, and every copy of the
+notice carries the same one. The notice carries no data for the process.
+
+### The confirm route
+
+The engine sends `POST /api/{module}/{confirmPath}`:
+
+```json
+{ "occurrence": "…", "runId": "…", "record": "leave:request:42", "area": "sales" }
+```
+
+The module answers from its own data:
+
+```json
+{ "runId": "…", "record": "leave:request:42", "area": "sales", "definition": "leave-request",
+  "payload": { "reason": "holiday" } }
+```
+
+| Kind | `runId` sent | Answer | What the module stores |
+| --- | --- | --- | --- |
+| `start` | The id the engine offers for a new run | The run **stored for the occurrence**: the offered id the first time, and the same id ever after. `definition` names the workflow the module wants | The run id, on the occurrence **and** on the record, in one transaction. Command check 3 compares with it |
+| `signal` | The run the engine is about to wake | The same id, only when it is the record's stored run. No `definition` | Nothing |
+
+`WorkflowEventGuard` checks the caller and the record:
+
+| # | Check | Refused with |
+| --- | --- | --- |
+| 1 | The caller is the domain's workflow client, is not acting as someone, and holds `CommandPermission` in the tenant | 403 `workflow-caller` |
+| | The request is well formed | 400 `workflow-command-invalid` |
+| 2 | The record is this module's, of the event's type and of `area`; the client's `CommandPermission` covers its scopes; for a signal, `runId` is the stored run | 404 `workflow-event` |
+| 3 | **The module's part:** it raised this occurrence of this event for this record | 404 `workflow-event` (`WorkflowRefusal.NotConfirmed`) |
+
+```csharp
+services.AddScoped<WorkflowEventGuard>();
+
+app.MapPost("/workflow/requests/{id}/submitted", async (string id, WorkflowEventConfirmRequest request,
+        WorkflowEventGuard guard, LeaveStore store, CancellationToken ct) =>
+    {
+        var check = await guard.CheckAsync(manifest, new("submitted", 1, id, request), store, ct);
+        if (check.Refusal is { } refusal) return refusal.ToResult();
+        // Find the occurrence of this record and event, else return WorkflowRefusal.NotConfirmed.ToResult().
+        // A start with no run yet: save request.RunId on the occurrence and on the record, in one transaction,
+        // with a concurrency check, so of two requests at once one id wins. Then answer the stored id.
+    })
+    .RequirePermission("leave.workflow.command");
+```
+
+A second happening on the same record is a new occurrence. If the module confirms its start, the record's stored run
+becomes the new one, and commands of the earlier run are refused. A module that does not want that does not confirm it
+while a run is active.
+
+### What the engine must do (step 5c)
+
+- Ignore the notice's sender name. The module is the one named by the event type, and the record must be its own.
+- Use the area, definition and payload **from the answer**, and check the payload against the declared schema.
+- For a start, use the **returned** run id, and create that run only if it does not exist. So a repeated notice, or a
+  stop between the answer and the new run, still gives exactly one run.
+- For a signal, wake only the run it asked about, and act once per module, occurrence and run.
+- Start only a definition of the module's domain.
+
+Confirmation stops forged and mistaken notices, a wrong module or tenant, and repeats. It does **not** stop hostile code
+installed in the same process as the module or the engine.
 
 ## Commands
 
@@ -160,6 +249,17 @@ It checks that a valid command is carried out once and replayed; that a reused c
 record, a person without the right or whose right was revoked, a stale version and a client without
 `CommandPermission` are refused **without changing anything**; and that copies sent at the same moment change the
 record once. It cannot check an impersonated caller or the module's other data rules.
+
+For each event, implement `IWorkflowEventHarness` the same way:
+
+```csharp
+await WorkflowEventContract.VerifyAsync(new SubmittedHarness(host), ct);
+```
+
+It checks that a raised notice is confirmed and can be asked again; that a start keeps its **first** run id, also when
+several requests arrive at once; that another caller, an unknown occurrence, another area or record, a signal for another
+run and a client without `CommandPermission` are refused **without changing anything**; and that the answer's definition
+and payload fit the declaration. It cannot check that the module publishes the notice with its change.
 
 The repository's `tests/WorkflowsFixture.Provider` and `tests/WebApi.Tests/Workflows/ProviderModuleTests.cs` are a
 complete example.

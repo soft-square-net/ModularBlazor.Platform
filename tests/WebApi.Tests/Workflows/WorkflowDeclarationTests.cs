@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using soft.square.net.WebApi.Contracts;
+using soft.square.net.WebApi.Contracts.Messaging;
 using soft.square.net.WebApi.Contracts.Workflows;
 using soft.square.net.WebApi.Modularity;
 using soft.square.net.WebApi.Workflows;
@@ -28,10 +29,17 @@ public sealed class WorkflowDeclarationTests : IDisposable
             InputSchema = Json("""{"type":"object","properties":{"note":{"type":"string"}}}""")
         };
 
+    private static WorkflowEventDefinition Event(string key = "submitted", string path = "workflow/requests/{id}/submitted") =>
+        new(key, 1, "request", WorkflowEventKinds.Start, path, Titles)
+        {
+            PayloadSchema = Json("""{"type":"object","properties":{"reason":{"type":"string"}}}""")
+        };
+
     private static ModuleWorkflows Declaration() => new(new("hr", Titles), "leave.command")
     {
         RecordTypes = [new("request", Titles)],
-        Actions = [Action()]
+        Actions = [Action()],
+        Events = [Event()]
     };
 
     private static ModuleManifest Manifest(ModuleWorkflows? workflows, string prefix = "leave") =>
@@ -58,6 +66,8 @@ public sealed class WorkflowDeclarationTests : IDisposable
         kept.ShouldNotBeSameAs(declared);
         kept.Action("approve", 1)!.Path.ShouldBe("workflow/requests/{id}/approve");
         kept.Action("approve", 1)!.InputSchema!.Value.GetProperty("type").GetString().ShouldBe("object");
+        kept.Event("submitted", 1)!.Kind.ShouldBe(WorkflowEventKinds.Start);
+        kept.Event("submitted", 1)!.PayloadSchema!.Value.GetProperty("type").GetString().ShouldBe("object");
     }
 
     [Theory]
@@ -105,6 +115,20 @@ public sealed class WorkflowDeclarationTests : IDisposable
         { "input schema", w => w with { Actions = [Action() with { InputSchema = Json("""{"type":"object","properties":{"x":{"type":"object"}}}""") }] } },
         { "decisionPermission", w => w with { Actions = [Action() with { DecisionPermission = "content.post.publish" }] } },
         { "required decision", w => w with { Actions = [Action() with { DecisionPermission = null }] } },
+        { "not declared", w => w with { Events = [Event() with { RecordType = "payslip" }] } },
+        { "more than once", w => w with { Events = [Event(), Event(path: "workflow/other")] } },
+        { "version", w => w with { Events = [Event() with { Version = 0 }] } },
+        { "key", w => w with { Events = [Event("Submitted")] } },
+        { "kind", w => w with { Events = [Event() with { Kind = "Start" }] } },
+        { "kind", w => w with { Events = [Event() with { Kind = null! }] } },
+        { "confirm path", w => w with { Events = [Event(path: "../content/posts")] } },
+        { "confirm path", w => w with { Events = [Event(path: "https://evil.example/x")] } },
+        { "has the path", w => w with { Events = [Event(path: "workflow/requests/{id}/approve")] } },
+        { "has the path", w => w with { Events = [Event(), Event("withdrawn", "WORKFLOW/requests/{id}/submitted")] } },
+        { "payload schema", w => w with { Events = [Event() with { PayloadSchema = Json("""{"type":"object","properties":{"x":{"type":"object"}}}""") }] } },
+        { "At most", w => w with { Events = [.. Enumerable.Range(0, 51).Select(i => Event($"e{i}", $"workflow/e{i}"))] } },
+        { "Titles of event", w => w with { Events = [Event() with { Titles = new Dictionary<string, string>() }] } },
+        { "events", w => w with { Events = null! } },
         { "Default workflow", w => w with { DefaultWorkflows = ["../outside.json"] } },
         { "Default workflow", w => w with { DefaultWorkflows = ["/etc/x.json"] } },
         { "Default workflow", w => w with { DefaultWorkflows = ["a.txt"] } },
@@ -115,6 +139,14 @@ public sealed class WorkflowDeclarationTests : IDisposable
     [MemberData(nameof(Bad))]
     public void A_bad_declaration_is_refused(string says, Func<ModuleWorkflows, ModuleWorkflows> change) =>
         Refused(change(Declaration())).ShouldContain(says);
+
+    [Fact]
+    public void A_notice_has_one_type_per_module_and_the_engines_pattern_matches_it()
+    {
+        WorkflowSignal.TypeOf("leave").ShouldBe("leave.workflow-signal.v1");
+        IntegrationTypes.Matches(WorkflowSignal.Pattern, WorkflowSignal.TypeOf("leave")).ShouldBeTrue();
+        IntegrationTypes.Matches(WorkflowSignal.Pattern, "leave.workflow-signal.v2").ShouldBeFalse();
+    }
 
     [Fact]
     public void A_provider_serves_its_api_under_its_own_id() =>
@@ -145,7 +177,24 @@ public sealed class WorkflowDeclarationTests : IDisposable
 
     // The runtime maps module routes under /api/{prefix}; the declared path is relative to that.
     private static void CheckRoutes(Action<IEndpointRouteBuilder> map) =>
-        ModuleWorkflowRules.ValidateRoutes("leave", "/api/leave", Declaration(), Routes(map));
+        ModuleWorkflowRules.ValidateRoutes("leave", "/api/leave", Declaration() with { Events = [] }, Routes(map));
+
+    [Fact]
+    public void Activation_refuses_an_event_without_a_confirm_route_of_its_own()
+    {
+        static void Check(Action<IEndpointRouteBuilder> confirm) =>
+            ModuleWorkflowRules.ValidateRoutes("leave", "/api/leave", Declaration(), Routes(r =>
+            {
+                r.MapPost("/workflow/requests/{id}/approve", () => 1);
+                confirm(r);
+            }));
+
+        Check(r => r.MapPost("/workflow/requests/{id}/submitted", () => 1));
+        Should.Throw<ModuleException>(() => Check(_ => { })).Message.ShouldContain("event 'submitted'");
+        Should.Throw<ModuleException>(() => Check(r => r.MapGet("/workflow/requests/{id}/submitted", () => 1)));
+        Should.Throw<ModuleException>(() => Check(r => r.MapPost("/workflow/requests/{id}/submitted", () => 1).AllowAnonymous()))
+            .Message.ShouldContain("anonymous");
+    }
 
     [Fact]
     public void Activation_accepts_an_action_the_module_maps() =>

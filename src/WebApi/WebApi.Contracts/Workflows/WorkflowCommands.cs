@@ -40,14 +40,18 @@ public sealed record AppliedWorkflowCommand(string RequestHash, WorkflowCommandR
 /// <param name="Scopes">The record's access scopes, as the module's own pages check them.</param>
 public sealed record WorkflowRecordState(string? RunId, string Area, IReadOnlyCollection<string> Scopes);
 
+/// <summary>The module's help to <see cref="WorkflowEventGuard"/>: the read is of the current tenant.</summary>
+public interface IWorkflowRecords
+{
+    /// <summary>The record as it is now, or null when there is none.</summary>
+    Task<WorkflowRecordState?> FindRecordAsync(RunRecordRef record, CancellationToken ct);
+}
+
 /// <summary>The module's help to <see cref="WorkflowCommandGuard"/>: both reads are of the current tenant.</summary>
-public interface IWorkflowCommandRecords
+public interface IWorkflowCommandRecords : IWorkflowRecords
 {
     /// <summary>The command carried out under this id, or null.</summary>
     Task<AppliedWorkflowCommand?> FindAppliedAsync(string commandId, CancellationToken ct);
-
-    /// <summary>The record as it is now, or null when there is none.</summary>
-    Task<WorkflowRecordState?> FindRecordAsync(RunRecordRef record, CancellationToken ct);
 }
 
 /// <summary>
@@ -70,10 +74,10 @@ public interface IWorkflowIdentities
 /// <param name="Command">The body.</param>
 public sealed record WorkflowCommandCall(string ActionKey, int ActionVersion, string? RouteRecordId, WorkflowCommandEnvelope? Command);
 
-/// <summary>Why a command was refused.</summary>
-/// <param name="Status">400, 403 or 409.</param>
+/// <summary>Why a command or an event confirmation was refused.</summary>
+/// <param name="Status">400, 403, 404 or 409.</param>
 /// <param name="Code">One of the constants here.</param>
-public sealed record WorkflowCommandRefusal(int Status, string Code, string Detail)
+public sealed record WorkflowRefusal(int Status, string Code, string Detail)
 {
     /// <summary>The caller is not the domain's workflow identity, or lacks the module's command permission.</summary>
     public const string Caller = "workflow-caller";
@@ -85,6 +89,15 @@ public sealed record WorkflowCommandRefusal(int Status, string Code, string Deta
     public const string Record = "workflow-record";
     /// <summary>The decision is missing, not allowed, or its person may not decide this now.</summary>
     public const string Decision = "workflow-decision";
+    /// <summary>The module does not confirm the event. One answer, whatever is not so.</summary>
+    public const string Event = "workflow-event";
+
+    /// <summary>
+    /// The 404 of a confirm route. The module answers it too, when it raised no such occurrence of the event for the
+    /// record.
+    /// </summary>
+    public static WorkflowRefusal NotConfirmed { get; } =
+        new(StatusCodes.Status404NotFound, Event, "There is no such event to confirm.");
 
     /// <summary>What is wrong with the input, field by field.</summary>
     public IReadOnlyList<DecisionFieldError> InputErrors { get; init; } = [];
@@ -112,7 +125,7 @@ public sealed record WorkflowCommandCheck
 {
     private WorkflowCommandCheck() { }
 
-    public WorkflowCommandRefusal? Refusal { get; private init; }
+    public WorkflowRefusal? Refusal { get; private init; }
     public WorkflowCommandResponse? Replay { get; private init; }
     public WorkflowCommandAccepted? Accepted { get; private init; }
 
@@ -162,13 +175,12 @@ public sealed class WorkflowCommandGuard(IWorkflowIdentities identities, IAccess
 
         // 1. Who is calling, before anything about the command or a record is read.
         var engine = identities.ClientIdOf(workflows.Domain.Key);
-        if (string.IsNullOrWhiteSpace(engine) || access.IsActing || !string.Equals(access.UserId, engine, StringComparison.Ordinal)
-            || !await access.HasPermissionAsync(workflows.CommandPermission, ct))
-            return WorkflowCommandCheck.Refused(StatusCodes.Status403Forbidden, WorkflowCommandRefusal.Caller,
+        if (!await WorkflowCaller.IsEngineAsync(engine, workflows, access, ct))
+            return WorkflowCommandCheck.Refused(StatusCodes.Status403Forbidden, WorkflowRefusal.Caller,
                 "Only the workflow identity of this module's domain sends workflow commands.");
 
         if (Shape(action, call, out var errors) is { } problem)
-            return WorkflowCommandCheck.Refused(StatusCodes.Status400BadRequest, WorkflowCommandRefusal.Invalid, problem, errors);
+            return WorkflowCommandCheck.Refused(StatusCodes.Status400BadRequest, WorkflowRefusal.Invalid, problem, errors);
         var command = call.Command!;
 
         // 2. Applied before?
@@ -176,23 +188,23 @@ public sealed class WorkflowCommandGuard(IWorkflowIdentities identities, IAccess
         if (await records.FindAppliedAsync(command.CommandId, ct) is { } applied)
             return string.Equals(applied.RequestHash, hash, StringComparison.Ordinal)
                 ? WorkflowCommandCheck.Replayed(applied.Response)
-                : WorkflowCommandCheck.Refused(StatusCodes.Status409Conflict, WorkflowCommandRefusal.CommandIdReused,
+                : WorkflowCommandCheck.Refused(StatusCodes.Status409Conflict, WorkflowRefusal.CommandIdReused,
                     $"Command '{command.CommandId}' was already used for something else.");
 
         // 3. The record, its run and its area.
-        var wrongRecord = WorkflowCommandCheck.Refused(StatusCodes.Status403Forbidden, WorkflowCommandRefusal.Record,
+        var wrongRecord = WorkflowCommandCheck.Refused(StatusCodes.Status403Forbidden, WorkflowRefusal.Record,
             "This run may not change that record.");
         if (!RunRecordRef.TryParse(command.Record, out var record)
             || !string.Equals(record.Module, manifest.Id, StringComparison.Ordinal)
             || !string.Equals(record.Type, action.RecordType, StringComparison.Ordinal)
-            || (HasId(action) && !string.Equals(call.RouteRecordId, record.Id, StringComparison.Ordinal)))
+            || (WorkflowCaller.HasId(action.Path) && !string.Equals(call.RouteRecordId, record.Id, StringComparison.Ordinal)))
             return wrongRecord;
         var state = await records.FindRecordAsync(record, ct);
         if (state is null || state.RunId is null || !string.Equals(state.RunId, command.RunId, StringComparison.Ordinal)
             || !string.Equals(state.Area, command.Area, StringComparison.Ordinal))
             return wrongRecord;
         if (!await access.HasPermissionAsync(workflows.CommandPermission, state.Scopes, ct))
-            return WorkflowCommandCheck.Refused(StatusCodes.Status403Forbidden, WorkflowCommandRefusal.Caller,
+            return WorkflowCommandCheck.Refused(StatusCodes.Status403Forbidden, WorkflowRefusal.Caller,
                 "The workflow identity may not send commands for this record.");
 
         // 4. The person who decided, as they are now.
@@ -211,11 +223,8 @@ public sealed class WorkflowCommandGuard(IWorkflowIdentities identities, IAccess
         return WorkflowCommandCheck.Accept(new(action, command, record, state, hash));
 
         static WorkflowCommandCheck Decision(int status, string detail) =>
-            WorkflowCommandCheck.Refused(status, WorkflowCommandRefusal.Decision, detail);
+            WorkflowCommandCheck.Refused(status, WorkflowRefusal.Decision, detail);
     }
-
-    private static bool HasId(WorkflowActionDefinition action) =>
-        action.Path.Split('/').Contains(WorkflowActionDefinition.IdPlaceholder);
 
     /// <summary>What is wrong with the command itself, before anything is read.</summary>
     private static string? Shape(WorkflowActionDefinition action, WorkflowCommandCall call, out IReadOnlyList<DecisionFieldError> errors)

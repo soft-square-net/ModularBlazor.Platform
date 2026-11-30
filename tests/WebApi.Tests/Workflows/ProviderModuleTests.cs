@@ -29,7 +29,7 @@ namespace soft.square.net.WebApi.Tests.Workflows;
 
 /// <summary>
 /// A workflow provider loaded at runtime on a real host (WorkflowsFixture.Provider): installed like an upload, listed in
-/// the provider catalog while active, and its action held to the command contract through its real route.
+/// the provider catalog while active, and its action and events held to their contracts through its real routes.
 /// </summary>
 public sealed class ProviderModuleTests : IAsyncLifetime
 {
@@ -149,6 +149,12 @@ public sealed class ProviderModuleTests : IAsyncLifetime
         provider.Version.ShouldBe("1.0.0");
         provider.Workflows.CommandPermission.ShouldBe("leave.workflow.command");
         provider.Workflows.Actions.ShouldHaveSingleItem().InputSchema!.Value.GetProperty("properties").TryGetProperty("note", out _).ShouldBeTrue();
+        provider.Workflows.Events.Select(e => (e.Key, e.Kind, e.ConfirmPath)).ShouldBe(
+        [
+            ("submitted", WorkflowEventKinds.Start, "workflow/requests/{id}/submitted"),
+            ("withdrawn", WorkflowEventKinds.Signal, "workflow/requests/{id}/withdrawn")
+        ]);
+        provider.Workflows.Event("submitted", 1)!.PayloadSchema!.Value.GetProperty("properties").TryGetProperty("reason", out _).ShouldBeTrue();
         provider.Definitions.ShouldHaveSingleItem().Definition.GetProperty("name").GetString().ShouldBe("leave-request");
         catalog.Revision.ShouldNotBe(empty.Revision);
         (await CatalogAsync(Engine, $"\"{catalog.Revision}\"")).StatusCode.ShouldBe(HttpStatusCode.NotModified);
@@ -275,6 +281,194 @@ public sealed class ProviderModuleTests : IAsyncLifetime
         (await harness.SendAsync(Engine, @case.Command, Ct)).Status.ShouldBe(403);
     }
 
+    [Theory]
+    [InlineData("submitted")]
+    [InlineData("withdrawn")]
+    public async Task The_providers_events_meet_the_confirm_contract(string happening)
+    {
+        await InstallAsync();
+        await Runtime.ActivateAsync("leave", Ct);
+
+        await WorkflowEventContract.VerifyAsync(new EventHarness(this, happening), Ct);
+    }
+
+    /// <summary>The event kit has to catch a module that leaves a check out, made the same way as above.</summary>
+    [Theory]
+    [InlineData("submitted", "caller", "asked by")]
+    [InlineData("submitted", "occurrence", "did not raise")]
+    [InlineData("submitted", "area", "Another area")]
+    [InlineData("submitted", "record", "Another record")]
+    [InlineData("submitted", "rebinding", "first run id")]
+    [InlineData("submitted", "definition", "names the workflow definition")]
+    [InlineData("submitted", "payload", "payload schema")]
+    [InlineData("withdrawn", "run", "another run")]
+    [InlineData("withdrawn", "occurrence", "did not raise")]
+    public async Task The_contract_fails_a_module_that_confirms_too_much(string happening, string check, string failure)
+    {
+        await InstallAsync();
+        await Runtime.ActivateAsync("leave", Ct);
+
+        var failed = await Should.ThrowAsync<WorkflowContractException>(() =>
+            WorkflowEventContract.VerifyAsync(new Gullible(new EventHarness(this, happening), check), Ct));
+
+        failed.Failures.ShouldContain(f => f.Contains(failure, StringComparison.Ordinal),
+            string.Join(Environment.NewLine, failed.Failures));
+    }
+
+    [Fact]
+    public async Task A_confirmed_start_binds_the_run_that_commands_are_checked_against()
+    {
+        await InstallAsync();
+        await Runtime.ActivateAsync("leave", Ct);
+        var events = new EventHarness(this, "submitted");
+        var @case = await events.ArrangeAsync(Ct);
+        var commands = new Harness(this);
+        await commands.ArrangeAsync(Ct); // grants the engine and the decider
+        var command = new WorkflowCommandEnvelope("command-1", "run-1", @case.Notice.Record, @case.Notice.Area, 1,
+            new(Decider, "task-1"));
+
+        (await commands.SendAsync(Engine, command, Ct)).Status.ShouldBe(403); // no run is stored yet
+
+        var request = new WorkflowEventConfirmRequest(@case.Notice.Occurrence, "run-1", @case.Notice.Record, @case.Notice.Area);
+        var confirmed = (await events.SendAsync(Engine, request, Ct)).Confirmation.ShouldNotBeNull();
+        confirmed.RunId.ShouldBe("run-1");
+        confirmed.Definition.ShouldBe("leave-request");
+        confirmed.Payload!.Value.GetProperty("reason").GetString().ShouldBe("holiday");
+
+        (await commands.SendAsync(Engine, command, Ct)).Status.ShouldBe(200);
+        (await events.SendAsync(Engine, request with { RunId = "run id" }, Ct)).Status.ShouldBe(400);
+        _app.Configuration["Workflows:Domains:hr:ClientId"] = "";
+        (await events.SendAsync(Engine, request, Ct)).Status.ShouldBe(403);
+    }
+
+    /// <summary>Makes the real module behave as one that does not look: what it would refuse is put right first.</summary>
+    private sealed class Gullible(EventHarness real, string forgotten) : IWorkflowEventHarness
+    {
+        private WorkflowEventContractCase _case = null!;
+
+        public ModuleManifest Manifest => real.Manifest;
+        public string EventKey => real.EventKey;
+        public int EventVersion => real.EventVersion;
+        public string EngineId => real.EngineId;
+
+        public async Task<WorkflowEventContractCase> ArrangeAsync(CancellationToken ct) => _case = await real.ArrangeAsync(ct);
+
+        public async Task<WorkflowEventReply> SendAsync(string callerId, WorkflowEventConfirmRequest request, CancellationToken ct)
+        {
+            var offered = request.RunId;
+            var notice = _case.Notice;
+            request = forgotten switch
+            {
+                "occurrence" => request with { Occurrence = notice.Occurrence },
+                "area" => request with { Area = notice.Area },
+                "record" => request with { Record = notice.Record },
+                "run" => request with { RunId = _case.RunId! },
+                _ => request
+            };
+            var reply = await real.SendAsync(forgotten == "caller" ? EngineId : callerId, request, ct);
+            if (reply.Confirmation is not { } answer) return reply;
+            return reply with
+            {
+                Confirmation = forgotten switch
+                {
+                    "rebinding" => answer with { RunId = offered },
+                    "definition" => answer with { Definition = null },
+                    "payload" => answer with { Payload = JsonSerializer.SerializeToElement(new { other = 1 }) },
+                    _ => answer
+                }
+            };
+        }
+
+        public Task<string> SnapshotAsync(string record, CancellationToken ct) => real.SnapshotAsync(record, ct);
+        public Task RevokeEngineAsync(WorkflowEventContractCase @case, CancellationToken ct) => real.RevokeEngineAsync(@case, ct);
+    }
+
+    private sealed class EventHarness(ProviderModuleTests host, string happening) : IWorkflowEventHarness
+    {
+        private Guid? _grant;
+
+        public ModuleManifest Manifest { get; } = ReadEvents();
+
+        public string EventKey => happening;
+        public int EventVersion => 1;
+        public string EngineId => Engine;
+
+        private bool Starts => happening == "submitted";
+
+        public async Task<WorkflowEventContractCase> ArrangeAsync(CancellationToken ct)
+        {
+            _grant ??= await host.GrantAsync(Engine, "leave.workflow.command", AccessScope.Tenant);
+
+            string id = Guid.NewGuid().ToString("n"), other = Guid.NewGuid().ToString("n"), occurrence = Guid.NewGuid().ToString("n");
+            var run = Starts ? null : Guid.NewGuid().ToString("n");
+            await host.PostTestAsync("requests", new { id, runId = run, area = "sales" }, ct);
+            await host.PostTestAsync("requests",
+                new { id = other, runId = Starts ? null : Guid.NewGuid().ToString("n"), area = "sales" }, ct);
+            await host.PostTestAsync("occurrences", new { occurrence, requestId = id, @event = happening }, ct);
+
+            return new(new(happening, 1, $"leave:request:{id}", "sales", occurrence), run, $"leave:request:{other}", "finance");
+        }
+
+        public async Task<WorkflowEventReply> SendAsync(string callerId, WorkflowEventConfirmRequest request, CancellationToken ct)
+        {
+            var id = request.Record.Split(':')[^1];
+            var message = new HttpRequestMessage(HttpMethod.Post, $"/api/leave/workflow/requests/{id}/{happening}")
+            {
+                Content = JsonContent.Create(request)
+            };
+            message.Headers.Authorization = new AuthenticationHeaderValue("Bearer", Token(callerId));
+            message.Headers.Add(TenancyNames.Header, Tenant);
+            var response = await host._http.SendAsync(message, ct);
+            return new((int)response.StatusCode, response.IsSuccessStatusCode
+                ? await response.Content.ReadFromJsonAsync<WorkflowEventConfirmation>(ct)
+                : null);
+        }
+
+        public Task<string> SnapshotAsync(string record, CancellationToken ct) => host.SnapshotAsync(record, ct);
+
+        public async Task RevokeEngineAsync(WorkflowEventContractCase @case, CancellationToken ct)
+        {
+            if (_grant is { } id) await host.RevokeAsync(Engine, id);
+            _grant = null;
+        }
+
+        private static ModuleManifest ReadEvents()
+        {
+            var titles = new Dictionary<string, string>();
+            using var schema = JsonDocument.Parse("""{"type":"object","properties":{"reason":{"type":"string","maxLength":50}}}""");
+            return new("leave", "Leave", "1.0.0", "leave")
+            {
+                Workflows = new(new("hr", titles), "leave.workflow.command")
+                {
+                    Events =
+                    [
+                        new("submitted", 1, "request", WorkflowEventKinds.Start, "workflow/requests/{id}/submitted", titles)
+                        {
+                            PayloadSchema = schema.RootElement.Clone()
+                        },
+                        new("withdrawn", 1, "request", WorkflowEventKinds.Signal, "workflow/requests/{id}/withdrawn", titles)
+                    ]
+                }
+            };
+        }
+    }
+
+    private async Task PostTestAsync(string what, object body, CancellationToken ct)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Post, $"/api/leave/test/{what}") { Content = JsonContent.Create(body) };
+        request.Headers.Add(TenancyNames.Header, Tenant);
+        (await _http.SendAsync(request, ct)).EnsureSuccessStatusCode();
+    }
+
+    private async Task<string> SnapshotAsync(string record, CancellationToken ct)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Get, $"/api/leave/test/requests/{record.Split(':')[^1]}");
+        request.Headers.Add(TenancyNames.Header, Tenant);
+        var response = await _http.SendAsync(request, ct);
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadAsStringAsync(ct);
+    }
+
     private async Task<Guid> GrantAsync(string user, string permission, string scope)
     {
         var id = Guid.NewGuid();
@@ -329,28 +523,14 @@ public sealed class ProviderModuleTests : IAsyncLifetime
                 : null);
         }
 
-        public async Task<string> SnapshotAsync(string record, CancellationToken ct)
-        {
-            var request = new HttpRequestMessage(HttpMethod.Get, $"/api/leave/test/requests/{record.Split(':')[^1]}");
-            request.Headers.Add(TenancyNames.Header, Tenant);
-            var response = await host._http.SendAsync(request, ct);
-            response.EnsureSuccessStatusCode();
-            return await response.Content.ReadAsStringAsync(ct);
-        }
+        public Task<string> SnapshotAsync(string record, CancellationToken ct) => host.SnapshotAsync(record, ct);
 
         public Task RevokeDeciderAsync(WorkflowContractCase @case, CancellationToken ct) => RevokeAsync(Decider, "leave.request.approve");
 
         public Task RevokeEngineAsync(WorkflowContractCase @case, CancellationToken ct) => RevokeAsync(Engine, "leave.workflow.command");
 
-        private async Task SeedAsync(string id, string run, CancellationToken ct)
-        {
-            var request = new HttpRequestMessage(HttpMethod.Post, "/api/leave/test/requests")
-            {
-                Content = JsonContent.Create(new { id, runId = run, area = "sales" })
-            };
-            request.Headers.Add(TenancyNames.Header, Tenant);
-            (await host._http.SendAsync(request, ct)).EnsureSuccessStatusCode();
-        }
+        private Task SeedAsync(string id, string run, CancellationToken ct) =>
+            host.PostTestAsync("requests", new { id, runId = run, area = "sales" }, ct);
 
         private async Task GrantOnceAsync(string user, string permission, string scope)
         {

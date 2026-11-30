@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Routing.Patterns;
 using soft.square.net.WebApi.Contracts;
 using soft.square.net.WebApi.Contracts.Decisions;
+using soft.square.net.WebApi.Contracts.Messaging;
 using soft.square.net.WebApi.Contracts.Runs;
 using soft.square.net.WebApi.Contracts.Security;
 using soft.square.net.WebApi.Contracts.Workflows;
@@ -20,6 +21,7 @@ internal static partial class ModuleWorkflowRules
 {
     public const int MaxRecordTypes = 20;
     public const int MaxActions = 50;
+    public const int MaxEvents = 50;
     public const int MaxOutcomes = 20;
     public const int MaxDefaultWorkflows = 20;
     public const int MaxDefinitionBytes = 256 * 1024;
@@ -81,9 +83,9 @@ internal static partial class ModuleWorkflowRules
         if (workflows.CommandPermission is null || !own.Contains(workflows.CommandPermission))
             problems.Add("commandPermission must be a permission the module's own manifest declares.");
 
-        if (workflows.RecordTypes is null || workflows.Actions is null || workflows.DefaultWorkflows is null)
+        if (workflows.RecordTypes is null || workflows.Actions is null || workflows.Events is null || workflows.DefaultWorkflows is null)
         {
-            problems.Add("recordTypes, actions and defaultWorkflows are lists.");
+            problems.Add("recordTypes, actions, events and defaultWorkflows are lists.");
             return;
         }
 
@@ -121,9 +123,7 @@ internal static partial class ModuleWorkflowRules
                              "'-', '_' and '.' separated by '/', no leading '/', and at most one segment '{id}'.");
             else if (!paths.Add(action.Path)) problems.Add($"{at}: another action has the path '{action.Path}'.");
 
-            if (action.InputSchema is { } schema && schema.ValueKind is not (JsonValueKind.Null or JsonValueKind.Undefined)
-                && !DecisionSchema.TryRead(schema, out _, out var wrong))
-                problems.Add($"{at}: input schema: {string.Join(" ", wrong)}");
+            Schema(action.InputSchema, $"{at}: input schema", problems);
 
             if (action.DecisionPermission is { } permission && !own.Contains(permission))
                 problems.Add($"{at}: decisionPermission '{permission}' must be a permission the module's own manifest declares.");
@@ -144,11 +144,54 @@ internal static partial class ModuleWorkflowRules
             }
         }
 
+        Events(manifest.Id, workflows.Events, types, paths, problems);
+
         if (workflows.DefaultWorkflows.Count > MaxDefaultWorkflows) problems.Add($"At most {MaxDefaultWorkflows} default workflows.");
         var files = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var file in workflows.DefaultWorkflows)
             if (!IsPackageFile(file)) problems.Add($"Default workflow '{file}': a relative path to a .json file in the package, with '/'.");
             else if (!files.Add(file)) problems.Add($"Default workflow '{file}' is listed more than once.");
+    }
+
+    private static void Events(string moduleId, IReadOnlyList<WorkflowEventDefinition> events, HashSet<string> types,
+        HashSet<string> paths, List<string> problems)
+    {
+        if (events.Count == 0) return;
+        if (events.Count > MaxEvents) problems.Add($"At most {MaxEvents} events.");
+        if (!IntegrationTypes.IsValidType(WorkflowSignal.TypeOf(moduleId)))
+            problems.Add($"A module that declares events needs an id usable in an integration event type " +
+                         $"('{WorkflowSignal.TypeOf(moduleId)}'): lowercase.");
+        var declared = new HashSet<(string, int)>();
+        foreach (var happening in events)
+        {
+            if (happening is null)
+            {
+                problems.Add("An event is empty.");
+                continue;
+            }
+            var at = $"event '{happening.Key}' v{happening.Version}";
+            if (happening.Key is null || !Key().IsMatch(happening.Key) || happening.Version is < 1 or > 9999)
+                problems.Add($"{at}: the key is a lowercase letter, then a-z, 0-9 and '-'; the version is 1 to 9999.");
+            else if (!declared.Add((happening.Key, happening.Version))) problems.Add($"{at} is declared more than once.");
+            Titles(happening.Titles, at, problems);
+            if (happening.RecordType is null || !types.Contains(happening.RecordType))
+                problems.Add($"{at}: record type '{happening.RecordType}' is not declared.");
+            if (happening.Kind is not (WorkflowEventKinds.Start or WorkflowEventKinds.Signal))
+                problems.Add($"{at}: the kind is '{WorkflowEventKinds.Start}' or '{WorkflowEventKinds.Signal}'.");
+            if (!IsOwnPath(happening.ConfirmPath))
+                problems.Add($"{at}: the confirm path '{happening.ConfirmPath}' is not a route of the module's own API: segments of " +
+                             "letters, digits, '-', '_' and '.' separated by '/', no leading '/', and at most one segment '{id}'.");
+            else if (!paths.Add(happening.ConfirmPath))
+                problems.Add($"{at}: an action or another event has the path '{happening.ConfirmPath}'.");
+            Schema(happening.PayloadSchema, $"{at}: payload schema", problems);
+        }
+    }
+
+    private static void Schema(JsonElement? schema, string of, List<string> problems)
+    {
+        if (schema is { } given && given.ValueKind is not (JsonValueKind.Null or JsonValueKind.Undefined)
+            && !DecisionSchema.TryRead(given, out _, out var wrong))
+            problems.Add($"{of}: {string.Join(" ", wrong)}");
     }
 
     /// <summary>
@@ -197,24 +240,26 @@ internal static partial class ModuleWorkflowRules
     }
 
     /// <summary>
-    /// At activation: every declared action is a <c>POST</c> route this module maps under <paramref name="basePath"/>
-    /// (<c>/api/{prefix}</c>), and one that does not allow anonymous callers.
+    /// At activation: every declared action, and every event's confirm path, is a <c>POST</c> route this module maps under
+    /// <paramref name="basePath"/> (<c>/api/{prefix}</c>), and one that does not allow anonymous callers.
     /// </summary>
-    /// <exception cref="ModuleException">400, naming each action without such a route.</exception>
+    /// <exception cref="ModuleException">400, naming each action and event without such a route.</exception>
     public static void ValidateRoutes(string moduleId, string basePath, ModuleWorkflows? workflows, IReadOnlyList<RouteEndpoint> endpoints)
     {
         if (workflows is null) return;
         var problems = new List<string>();
-        foreach (var action in workflows.Actions)
+        var routes = workflows.Actions.Select(a => (Of: $"action '{a.Key}' v{a.Version}", a.Path))
+            .Concat(workflows.Events.Select(e => (Of: $"event '{e.Key}' v{e.Version}", Path: e.ConfirmPath)));
+        foreach (var (of, path) in routes)
         {
-            var wanted = $"{basePath.Trim('/')}/{action.Path}".Split('/');
+            var wanted = $"{basePath.Trim('/')}/{path}".Split('/');
             var matches = endpoints.Where(e => Serves(e.RoutePattern, wanted)
                 && e.Metadata.GetMetadata<HttpMethodMetadata>() is { HttpMethods: var methods }
                 && methods.Contains(HttpMethods.Post, StringComparer.OrdinalIgnoreCase)).ToList();
             if (matches.Count == 0)
-                problems.Add($"action '{action.Key}' v{action.Version}: the module maps no POST /{string.Join('/', wanted)}");
+                problems.Add($"{of}: the module maps no POST /{string.Join('/', wanted)}");
             else if (matches.Any(e => e.Metadata.GetMetadata<IAllowAnonymous>() is not null))
-                problems.Add($"action '{action.Key}' v{action.Version}: its route allows anonymous callers");
+                problems.Add($"{of}: its route allows anonymous callers");
         }
         if (problems.Count > 0)
             throw new ModuleException($"Module '{moduleId}' cannot be activated: {string.Join("; ", problems)}.");

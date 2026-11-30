@@ -4,8 +4,8 @@ namespace soft.square.net.WebApi.Contracts.Workflows;
 
 /// <summary>
 /// What a module offers to the workflows of one business domain (<see cref="ModuleManifest.Workflows"/>): the kinds of
-/// records a process can be about, the actions a process can ask the module to carry out, and ready-made workflow
-/// definitions. Data the host reads and checks at install, without running anything of it; the workflow engine reads it
+/// records a process can be about, the events that start or wake a process, the actions a process can ask the module to
+/// carry out, and ready-made workflow definitions. Data the host reads and checks at install, without running anything of it; the workflow engine reads it
 /// from the host's catalog (<see cref="WorkflowProviderCatalog"/>).
 /// <para>
 /// Declaring grants nothing. The domain's workflow identity needs <see cref="CommandPermission"/>, which an
@@ -20,6 +20,8 @@ public sealed record ModuleWorkflows(WorkflowDomain Domain, string CommandPermis
 
     public IReadOnlyList<WorkflowActionDefinition> Actions { get; init; } = [];
 
+    public IReadOnlyList<WorkflowEventDefinition> Events { get; init; } = [];
+
     /// <summary>
     /// Workflow definition files in the module's package, as paths relative to the package folder with '/', e.g.
     /// <c>Workflows/leave-request.v1.json</c>. The platform checks that each is a JSON object and hands it on as it is;
@@ -30,6 +32,10 @@ public sealed record ModuleWorkflows(WorkflowDomain Domain, string CommandPermis
     /// <summary>The action with this key and version, or null.</summary>
     public WorkflowActionDefinition? Action(string key, int version) =>
         Actions.FirstOrDefault(a => a.Key == key && a.Version == version);
+
+    /// <summary>The event with this key and version, or null.</summary>
+    public WorkflowEventDefinition? Event(string key, int version) =>
+        Events.FirstOrDefault(e => e.Key == key && e.Version == version);
 }
 
 /// <summary>
@@ -82,6 +88,40 @@ public sealed record WorkflowActionDefinition(
 
     /// <summary>The command must carry a person's decision. Needs <see cref="DecisionPermission"/>.</summary>
     public bool DecisionRequired { get; init; }
+}
+
+/// <summary>
+/// Something that happens to a record and starts or wakes a process. The module announces it with a
+/// <see cref="WorkflowSignal"/>, which is only a notice: before the engine acts it asks the module on
+/// <c>POST /api/{module}/{ConfirmPath}</c> (<see cref="WorkflowEventGuard"/>) and uses only that answer.
+/// </summary>
+/// <param name="Key">A lowercase letter, then at most 63 of a-z, 0-9 and '-'.</param>
+/// <param name="Version">From 1. A released version keeps its meaning; a change is a new version with its own path.</param>
+/// <param name="RecordType">One of <see cref="ModuleWorkflows.RecordTypes"/>.</param>
+/// <param name="Kind">One of <see cref="WorkflowEventKinds"/>.</param>
+/// <param name="ConfirmPath">
+/// The confirm route under the module's own prefix, by the rules of <see cref="WorkflowActionDefinition.Path"/>. No
+/// action or other event version has the same path.
+/// </param>
+public sealed record WorkflowEventDefinition(
+    string Key, int Version, string RecordType, string Kind, string ConfirmPath,
+    IReadOnlyDictionary<string, string> Titles)
+{
+    /// <summary>
+    /// <see cref="WorkflowEventConfirmation.Payload"/>, as a JSON Schema in the dialect of decision tasks
+    /// (<see cref="Decisions.DecisionSchema"/>). Null: the event carries nothing.
+    /// </summary>
+    public JsonElement? PayloadSchema { get; init; }
+}
+
+/// <summary>What an event does to processes.</summary>
+public static class WorkflowEventKinds
+{
+    /// <summary>Starts the definition the module names in its confirm answer.</summary>
+    public const string Start = "start";
+
+    /// <summary>Wakes the run stored on the record, when it waits for the event.</summary>
+    public const string Signal = "signal";
 }
 
 /// <summary>One way an action can end; the module names it in <see cref="WorkflowCommandResponse.Outcome"/>.</summary>
