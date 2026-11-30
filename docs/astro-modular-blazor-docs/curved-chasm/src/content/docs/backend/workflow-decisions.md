@@ -51,6 +51,10 @@ State on 2026-11-29. To change a choice, see [How to change these choices](/back
 - **Resolved** in step 2: its own scope `elsa.view` and audience `modular-elsa-viewer`, accepted on Elsa's API only, and
   there only on routes that read. The gate does not limit it to one run, and the same user can still sign in with
   another client.
+- **Widened by one request** after step 4c, approved by the user ("Yes, only that check", 2026-11-30): the token is also
+  accepted on `GET /api/content/run-records/{type}/{id}/runs/{runId}`, so that the press filter can ask Content with it.
+  The answer is yes or no. Every other address outside Elsa's API still refuses the token. See
+  [A press and a post's run](/backend/workflow-scopes/#a-press-and-a-posts-run).
 
 ### G1: a press check does not keep a run to its own post
 

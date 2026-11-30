@@ -38,7 +38,8 @@ Other modules will choose their own scope: a company, a branch, a department.
 | Create, import, publish, delete | Its press's | All |
 | Change a shipped default | No: copy it | No: a default changes only with a new module version |
 | Run a definition | Its press's | All |
-| See runs, instances and logs | Runs of its press, also of `system` workflows. A `system` run with no post stays hidden | All |
+| See runs, instances and logs | Runs of its press, also of `system` workflows. A post's run only if they may see the post. A `system` run with no post stays hidden | All |
+| Find a post's run in Elsa's instance list | No: it is neither listed nor counted. Open it from the post | Yes |
 | Relabel a definition | Refused | Refused |
 
 A press needs the matching right: reading takes `workflow.view` (runs also `workflow.run`), changing takes
@@ -47,14 +48,31 @@ A press needs the matching right: reading takes `workflow.view` (runs also `work
 The check stands in front of **the whole Elsa API**, and it fails closed: a route that is not on its list is refused for
 everyone, tenant admins included. What a caller may not read answers 404; what they may read but not change answers 403.
 
+## A press and a post's run
+
+A press right alone opens no post's run. For a run bound to a post, a content's run included, the filter also asks
+Content, through the platform's run-record check and with the caller's own token, whether the caller may see the post and
+whether the post stores that main run. Anything but yes answers 404.
+
+- The check **only narrows**: seeing a post gives nothing in Elsa without the press's workflow right.
+- It is asked on every call and nothing is remembered, so ended access closes the run at the next call. It **fails
+  closed** when Content cannot be asked.
+- A run the post does not store yet, or at all, stays closed to press holders: before **File the post** succeeds, while
+  the post waits for moderation, or a further run of the same post.
+- Whole-tenant holders are not checked. A run without a post stays with its press.
+- The run viewer's token is accepted on Elsa's API and, besides, **only** on
+  `GET /api/content/run-records/{type}/{id}/runs/{runId}`. The Elsa module needs a platform host with that rule: without
+  it, a press holder's diagram of a post's run does not open.
+- It decides **whether** a run opens, not what of it: whoever passes reads the whole run through Elsa's API.
+
 **What a press's author may use:** the newsroom run activities and run questions, and Elsa's flow and timing steps.
 Everything else is refused: the generic Ask user, the older newsroom activities, starting other workflows, publishing
 events and tasks. Web request activities are refused for every author while the filter is on. The full list is in the
 module's `docs/content-workflows.md`.
 
 **Known limits:** a press workflow's `Event` hears tenant-wide event names; the activity catalog is the same for
-everyone; a check for a unique name tells whether a name is taken; a press user reads its press's runs with no check
-that they may see the post.
+everyone; a check for a unique name tells whether a name is taken; a run without a post is read on the press's right
+alone.
 
 ## Who gains and who loses
 

@@ -93,7 +93,7 @@ the tenant databases and is not seen centrally. Keep the central database until 
 | --- | --- |
 | Key | `Elsa:PressFilter` |
 | Off | Elsa's API needs `workflow.view`, `design` or `run` **for the whole tenant**. A grant for one press opens nothing |
-| On | Press holders get in, limited to their press. Unlisted routes are refused for everyone. **Web request activities are removed** |
+| On | Press holders get in, limited to their press, and read a [post's run](/backend/workflow-scopes/#a-press-and-a-posts-run) only if they may see the post. Unlisted routes are refused for everyone. **Web request activities are removed** |
 
 Before switching it on:
 
@@ -102,6 +102,8 @@ Before switching it on:
 - Read [who gains and who loses](/backend/workflow-scopes/#who-gains-and-who-loses). Whole-tenant holders read more of
   runs, and that extra access has **no approval recorded yet**.
 - Use a Module.Elsa build with #16 (merged 2026-11-29) if press users must not see the tenant's own `system` workflows.
+- For the post check, use a Module.Elsa build that has it **and** a platform host that accepts the run viewer's token on
+  Content's run check. Set `Runs:RecordCheckBaseUrl` on Elsa's pool to an address that reaches Content.
 
 Switching it off again takes the press holders' access away. No data changes. Labels already stored stay.
 

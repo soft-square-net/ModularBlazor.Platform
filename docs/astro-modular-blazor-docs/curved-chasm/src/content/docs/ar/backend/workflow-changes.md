@@ -27,7 +27,7 @@ sidebar:
 | متابعة 4a | مستخدم الصحيفة لا يقرأ من تعريفات `system` إلا المشحونة | Module.Elsa #16 | مدموج |
 | إصلاح NewsRoom | رابط "جاهز للمكتب"، ومشروع معتمد لم يبدأ سير عمله | NewsRoom #9 | مدموج |
 | 4b | تختار NewsRoom سير العمل لكل نوع منشور وصحيفة؛ وتبدأ Elsa ذلك السير بالضبط | NewsRoom #10 وModule.Elsa #17 | مدموجة |
-| 4c | لوحة سير العمل في ContentDesigner | Module.Elsa #19 وContentDesigner #20 | طلبا دمج مفتوحان |
+| 4c | لوحة سير العمل في ContentDesigner | Module.Elsa #19 وContentDesigner #20 | مدموجة |
 | 5 | الوحدات الأخرى توفر الخطوات والأحداث | وثيقة التصميم أولا | لم تبدأ |
 
 ## الخطوة 1: التجربة
@@ -54,7 +54,8 @@ sidebar:
 - عقد عام لـ[مهمة القرار](/ar/backend/decision-tasks/) بجزء من JSON Schema، و`DecisionAccess`.
 - عناصر "عملي" من نوع `decision` مع تنبيه حي، والنافذة `platform/decision` بالعربية والإنجليزية.
 - `IRunRecordAccess`: تسأل وحدة السجل هل يجوز للمستدعي رؤية تشغيل السجل.
-- النطاق `elsa.view` بالجمهور `modular-elsa-viewer`، مقبول على واجهة Elsa وحدها.
+- النطاق `elsa.view` بالجمهور `modular-elsa-viewer`، مقبول على واجهة Elsa وحدها (ومنذ
+  [فحص المنشور لمستخدمي الصحف](/ar/backend/workflow-scopes/#الصحيفة-وتشغيل-المنشور) على فحص التشغيل في المحتوى أيضا).
 - عميلا تسجيل الدخول لـ Studio، يسجلان فقط حين تضبط عناوين العودة؛ ومسار مضيف التطبيق `/studio/elsa/` مع
   `frame-ancestors`.
 

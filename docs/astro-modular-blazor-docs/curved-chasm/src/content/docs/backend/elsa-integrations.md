@@ -13,7 +13,7 @@ The user approved the plan and steps 2 to 5 on **2026-11-29**.
   default workflows).
 - **Off by default:** Content's per-tenant switch and Elsa's three new settings. 4a was not checked in a browser or
   against real modules.
-- **In open pull requests:** step 4c, the [Workflow panel](/backend/workflow-changes/).
+- **Also merged:** step 4c, the [Workflow panel](/backend/workflow-changes/).
 - **Not started:** step 5.
 
 See [what changed](/backend/workflow-changes/), [problems and decisions](/backend/workflow-decisions/),
@@ -183,9 +183,9 @@ The newsroom moves to the same contract last.
 
 | Permission | With the press filter off (default) | With the filter on |
 | --- | --- | --- |
-| `workflow.view` | Any `GET` or `HEAD` on Elsa's API, whole tenant only | Whole tenant: also reads runs. A press: its definitions, the shipped `system` ones (see [scopes](/backend/workflow-scopes/)) and its runs |
+| `workflow.view` | Any `GET` or `HEAD` on Elsa's API, whole tenant only | Whole tenant: also reads runs. A press: its definitions, the shipped `system` ones (see [scopes](/backend/workflow-scopes/)) and its runs; a [post's run](/backend/workflow-scopes/#a-press-and-a-posts-run) only if it may see the post |
 | `workflow.design` | Any other method that is not a run call, whole tenant only | A press creates, changes, publishes and deletes its own definitions |
-| `workflow.run` | `workflow-instances`, `events`, `bookmarks`, `resume`, `tasks`, `execute` and `dispatch`, whole tenant only | Whole tenant: also reads activity executions. A press starts its definitions and reads its runs |
+| `workflow.run` | `workflow-instances`, `events`, `bookmarks`, `resume`, `tasks`, `execute` and `dispatch`, whole tenant only | Whole tenant: also reads activity executions. A press starts its definitions and reads its runs, with the same rule for a post's run |
 | Per-task answer | The assignee, or the role holder on a running shift of the unit. No workflow permission | The same |
 | Per-run timeline | May see the record, and the run belongs to it | The same |
 
@@ -201,7 +201,7 @@ The newsroom moves to the same contract last.
 | 3 | Content: commands, the run ID on the post, locks, processing times | Merged, switch off |
 | 4a | Per-tenant engines, press filter, guarded activities, default workflows | Merged, settings off |
 | 4b | NewsRoom: choosing the workflow at approval, end times, deadlines | Merged |
-| 4c | The ContentDesigner Workflow panel | Pull requests open |
+| 4c | The ContentDesigner Workflow panel | Merged |
 | 5 | Other modules provide steps, events and actions | Not started; design first |
 
 ## Choices and open items

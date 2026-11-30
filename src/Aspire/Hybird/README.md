@@ -50,7 +50,8 @@ running; they then keep the data volumes in use, and the next run needs them sto
 
 **Elsa Studio (optional).** Serve the app the Elsa module repository builds (`studio/ElsaStudio.Host`) and start the
 lab with `--Studio:Elsa:Address=<address as the gateway reaches it>`. The gateway is a container: for a server on this machine that is `http://host.docker.internal:<port>`, not `localhost`. The identity service then registers the clients `elsa-studio`
-(scope `api`) and `elsa-viewer` (scope `elsa.view`, whose tokens the pools accept on `/api/elsa/elsa/api` only), and
+(scope `api`) and `elsa-viewer` (scope `elsa.view`, whose tokens the pools accept on `/api/elsa/elsa/api` and, besides,
+only on `GET /api/content/run-records/{type}/{id}/runs/{runId}`), and
 the gateway serves it under `/studio/elsa/` with `Content-Security-Policy: frame-ancestors 'self' <client origin>`
 (published: set `Studio:Elsa:FrameAncestor` to the client's origin). Without the setting there is no route and no
 client.
