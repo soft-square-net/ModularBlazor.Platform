@@ -16,6 +16,8 @@ artifacts/
 !/src/apps/blazor/ModularBlazor.BlzWebClient/node-app/package.json
 # Translations (i18n/{culture}.json, embedded in each assembly): source files, never secrets.
 !**/i18n/*.json
+# Test input of WebApi.Tests: the workflow provider fixture's default workflows.
+!/tests/WorkflowsFixture.Provider/Workflows/*.json
 /modules/client/Layouts.Admin/node-app/package-lock.json
 /modules/client/Layouts.Admin/node-app/yarn.lock
 
