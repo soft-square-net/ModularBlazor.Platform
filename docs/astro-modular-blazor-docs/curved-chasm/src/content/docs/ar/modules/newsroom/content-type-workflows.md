@@ -11,7 +11,7 @@ sidebar:
 
 - **مدموج:** اختيار NewsRoom عند الاعتماد (الخطوة 4b). وينتظر سير عمل التشغيل ما دام مفتاح المحتوى مطفأ.
 - **مدموج ومطفأ:** جزء المحتوى (الخطوة 3) ومحرك Elsa وحراسته وسير العمل الافتراضي للتشغيل (الخطوة 4a).
-- **لم تبدأ:** لوحة سير العمل في ContentDesigner (الخطوة 4c).
+- **في طلبات دمج مفتوحة:** [لوحة سير العمل](/ar/backend/workflow-changes/) في ContentDesigner (الخطوة 4c).
 
 ما تفعله غرفة الأخبار اليوم موصوف في [Workflows and assignment](/modules/newsroom/workflows-and-assignment/) و
 [Proposals and projects](/modules/newsroom/proposals-and-projects/) (بالإنجليزية). وينتهي كل قسم أدناه بما هو صحيح اليوم.

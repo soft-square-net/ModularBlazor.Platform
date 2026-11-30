@@ -121,7 +121,7 @@ While Content's workflow switch is on and a live run uses a content (see
 [Content-type workflows](/modules/newsroom/content-type-workflows/#content-lock)), the studio shows who holds its lock and
 until when. It is read-only while someone else holds it, takes the lock when you start editing and refreshes your lock
 while you edit. Typing does not take back a lock you lost; Content enforces the lock in any case. The run's progress is
-not shown yet (step 4c).
+in the [Workflow panel](/backend/workflow-changes/) (step 4c, in an open pull request).
 
 ## API
 

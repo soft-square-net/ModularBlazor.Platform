@@ -42,7 +42,7 @@ Why things behave this way is in [Workflow problems and decisions](/backend/work
 | 403 on Elsa's API with a grant for one press | With the press filter off, only whole-tenant grants count | Grant for the whole tenant, or turn the filter on after reading [what it changes](/backend/workflow-settings/#the-press-filter) |
 | 403 "This workflow operation is not available." | The filter is on and the route is not on its list. It is refused for tenant admins too | Expected. A new route needs to be listed in code |
 | A press user gets 404 on a workflow that exists | It belongs to another press, or is hidden from presses | Expected: what a caller may not read answers 404 |
-| A press user cannot see a `system` workflow's diagram for their own run | With Module.Elsa #16, a press reads only the shipped `system` definitions | Open item for step 4c. A tenant-wide holder can see it |
+| A press user cannot see a `system` workflow's diagram for their own run | With Module.Elsa #16, a press reads only the shipped `system` definitions | Expected: the Workflow panel shows the timeline and no diagram button. A tenant-wide holder can see it |
 | 403 "A shipped workflow is read-only" | The defaults change only with a new module version | Copy it under a new name |
 | A saved workflow is refused or no longer runs after the filter was switched on | It uses web request activities, or a press workflow uses an activity that is not listed | Remove those steps |
 | Creating a definition answers 500 | In the central database, definition IDs are unique across tenants | Let Elsa generate IDs, or use unique ones |

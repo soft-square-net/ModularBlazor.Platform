@@ -40,7 +40,7 @@ Nothing here has been run end to end. Before switching on:
    converted entries before approvals resume. **Do not list a run workflow in a real tenant yet:** it waits while
    `commandsOnly` is off.
 2. Check 4a in a browser in English and Arabic, against real Content, NewsRoom and Shifts.
-3. Finish and install step 4c.
+3. Merge, release and install step 4c.
 4. Give the engine its grants (the module's `src/README.md`), including `content.unit.assign` and `dynamicfields.read`.
 5. Rehearse the drain if you will use per-tenant engines.
 6. Turn on Content's `commandsOnly` **last**, tenant by tenant, and only when all of step 4 is installed.

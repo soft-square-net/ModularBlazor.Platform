@@ -13,7 +13,8 @@ The user approved the plan and steps 2 to 5 on **2026-11-29**.
   default workflows).
 - **Off by default:** Content's per-tenant switch and Elsa's three new settings. 4a was not checked in a browser or
   against real modules.
-- **Not started:** step 4c and step 5.
+- **In open pull requests:** step 4c, the [Workflow panel](/backend/workflow-changes/).
+- **Not started:** step 5.
 
 See [what changed](/backend/workflow-changes/), [problems and decisions](/backend/workflow-decisions/),
 [how to change these choices](/backend/workflow-settings/) and [troubleshooting](/reference/workflow-troubleshooting/).
@@ -162,7 +163,8 @@ There are two views, for two kinds of people:
 **The timeline is checked per run:** the person must be able to see the record, and the run must belong to that record,
 both as the record's own module says. See [Decision tasks](/backend/decision-tasks/#showing-a-run-to-people-who-may-see-its-record).
 
-Content serves its side of the check since step 3. Showing either view inside a module's pages is step 4c.
+Content serves its side of the check since step 3. ContentDesigner's Workflow panel shows both views
+(step 4c).
 
 ## Other modules (step 5)
 
@@ -199,7 +201,7 @@ The newsroom moves to the same contract last.
 | 3 | Content: commands, the run ID on the post, locks, processing times | Merged, switch off |
 | 4a | Per-tenant engines, press filter, guarded activities, default workflows | Merged, settings off |
 | 4b | NewsRoom: choosing the workflow at approval, end times, deadlines | Merged |
-| 4c | The ContentDesigner Workflow panel | Not started |
+| 4c | The ContentDesigner Workflow panel | Pull requests open |
 | 5 | Other modules provide steps, events and actions | Not started; design first |
 
 ## Choices and open items

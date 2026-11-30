@@ -133,15 +133,19 @@ For Elsa runs, the route is:
 GET /api/elsa/runs/{runId}/timeline?record=content:post:42
 ```
 
-It returns the run's status and start and end times, and for each step its **name, kind, status, start and end**.
-Nothing else: no definition, no workflow state or variables, no step inputs or outputs, no error texts, no names of
-people and no choices. Only modules listed in `Elsa:Timeline:RecordModules` (default `content`) are asked.
+It returns the run's status and start and end times, the time the whole post is due, and for each step its **name, type,
+kind, status, start and end**, with the due time of a step that waits for an answer. `diagram` says whether to offer the
+caller Elsa's viewer. Nothing else: no definition, no workflow state or variables, no step inputs or outputs, no error
+texts, no names of people and no choices. The shipped workflows' internal step names and the names Studio makes up are
+left out; **any other name a workflow's author gives a step is read by everyone who may see the record**. Only modules
+listed in `Elsa:Timeline:RecordModules` (default `content`) are asked.
 
 Content serves its `run-records/post/{id}/runs/{runId}` route since step 3. A post has a run only after a run was bound
-to it, and no page shows the timeline yet (step 4c).
+to it. ContentDesigner's [Workflow panel](/backend/workflow-changes/) shows the timeline (step 4c).
 
 Elsa's own viewer, with the diagram and everything in it, stays for holders of a workflow permission, which today must
-be held for the whole tenant.
+be held for the whole tenant. With the press filter off, opening a run in it takes `workflow.view`, `workflow.run` and
+`workflow.design`: it reads the activity executions with a `POST` that counts as a change.
 
 ## Writing a module that uses decision tasks
 
