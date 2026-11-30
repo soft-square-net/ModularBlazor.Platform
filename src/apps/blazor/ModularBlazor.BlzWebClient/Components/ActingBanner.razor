@@ -1,7 +1,8 @@
 @using soft.square.net.ModularBlazor.Abstractions.Auth
 @using soft.square.net.ModularBlazor.BlzWebClient.Auth.Acting
-@implements IDisposable
+@implements IAsyncDisposable
 @inject IdentitySwitch Switch
+@inject IJSRuntime JS
 @inject IStringLocalizer<App> L
 
 @*
@@ -12,7 +13,7 @@
 
 @if (Switch.Current is { } acting)
 {
-  <div class="blz-acting" role="status" aria-live="polite">
+  <div @ref="_banner" class="blz-acting" role="status" aria-live="polite">
     <span class="blz-acting-icon" aria-hidden="true">⚠</span>
     <p class="blz-acting-text">
       <strong>@L["You are acting as"]</strong>
@@ -32,6 +33,9 @@
 @code {
   private Timer? _timer;
   private bool _returning;
+  private ElementReference _banner;
+  private IJSObjectReference? _module;
+  private IJSObjectReference? _inset; // js/acting-inset.js: keeps --blz-acting-inset equal to the banner's height
 
   protected override void OnInitialized()
   {
@@ -56,9 +60,41 @@
 
   private void OnChanged() => _ = InvokeAsync(StateHasChanged);
 
-  public void Dispose()
+  protected override async Task OnAfterRenderAsync(bool firstRender)
+  {
+    try
+    {
+      if (Switch.Current is not null && _inset is null)
+      {
+        _module ??= await JS.InvokeAsync<IJSObjectReference>("import", "./js/acting-inset.js");
+        _inset = await _module.InvokeAsync<IJSObjectReference>("track", _banner);
+      }
+      else if (Switch.Current is null && _inset is not null)
+      {
+        await StopInsetAsync();
+      }
+    }
+    catch (JSException) { /* the CSS fallbacks in css/app.css stay */ }
+  }
+
+  private async Task StopInsetAsync()
+  {
+    if (_inset is null) return;
+    var inset = _inset;
+    _inset = null;
+    await inset.InvokeVoidAsync("dispose");
+    await inset.DisposeAsync();
+  }
+
+  public async ValueTask DisposeAsync()
   {
     Switch.Changed -= OnChanged;
     _timer?.Dispose();
+    try
+    {
+      await StopInsetAsync();
+      if (_module is not null) await _module.DisposeAsync();
+    }
+    catch (JSDisconnectedException) { }
   }
 }
