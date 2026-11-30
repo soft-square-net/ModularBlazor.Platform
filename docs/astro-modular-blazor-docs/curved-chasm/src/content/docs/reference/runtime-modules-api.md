@@ -58,7 +58,7 @@ held it after 20 passes, and the copy is then listed under `/unloading` and re-c
 
 | Path | Does |
 | --- | --- |
-| `GET /api/pool` | Pool, role, enabled modules and instance of the replica that answered, plus the names (never the values) of its connection strings |
+| `GET /api/pool` | Pool, role, enabled modules and instance of the replica that answered, plus the names (never the values) of its connection strings. Needs `platform.modules.manage` |
 | `GET /health` | Health check used by the gateway and the orchestrator (anonymous) |
 | `GET /openapi/webapi.json` | OpenAPI document of the host's built-in endpoints (admin, `/api/pool`, `/health`) |
 | `GET /openapi/modules/{id}.json` | OpenAPI document of one module; `404` unless it is routed on this replica |
@@ -83,7 +83,8 @@ The OpenAPI and Scalar endpoints are anonymous and exist in Development, or when
 | `identity` | `GET /api/identity/me` (anonymous; with the caller's permissions when signed in) | none |
 | `identity` | `POST /api/identity/users/names` (display names of the tenant's members; see [User names](/backend/user-names/)) | signed in, active member of the tenant |
 | `identity` | `GET /api/identity/permissions` (catalog), `GET`/`POST /api/identity/grants`, `DELETE /api/identity/grants/{id}` | `access.grants.manage` |
-| `tenancy` | `GET /api/tenancy/tenants`, `/tenants/{id}`, `/current` | signed in |
+| `tenancy` | `GET /api/tenancy/tenants`, `/tenants/{id}` | `platform.tenants.manage` |
+| `tenancy` | `GET /api/tenancy/current` (the database server and name are empty without `platform.tenants.manage`) | signed in |
 | `tenancy` | `POST /api/tenancy/tenants`, `PATCH /api/tenancy/tenants/{id}`, `POST /api/tenancy/tenants/{id}/activate`, `/suspend`, `/provision` | `platform.tenants.manage` |
 | `tenancy` | `GET /api/tenancy/subscriptions` (report), `GET`/`POST /api/tenancy/tenants/{id}/subscriptions`, `POST …/subscriptions/{subscriptionId}/extend`, `/cancel` | `platform.tenants.manage` |
 

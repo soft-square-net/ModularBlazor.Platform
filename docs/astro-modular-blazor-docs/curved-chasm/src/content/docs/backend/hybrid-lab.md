@@ -57,7 +57,7 @@ ConnectionStrings    broker, redis, TenantStore  injected by Aspire
 ```
 
 `GET /api/pool` (or `GET /pools/{pool}/api/pool` through the gateway) shows which pool, role and replica answered,
-and which connections it was wired to.
+and which connections it was wired to. It needs a token with `platform.modules.manage` (the `platform-admin` role).
 
 ## Try the module lifecycle across pools
 

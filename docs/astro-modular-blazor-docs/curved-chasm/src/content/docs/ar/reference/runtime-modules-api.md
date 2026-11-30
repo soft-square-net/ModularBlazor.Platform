@@ -53,7 +53,7 @@ sidebar:
 
 | المسار | يفعل |
 | --- | --- |
-| `GET /api/pool` | المجموعة والدور والوحدات المفعلة ومعرف النسخة التي أجابت، مع أسماء سلاسل اتصالها (لا قيمها أبدا) |
+| `GET /api/pool` | المجموعة والدور والوحدات المفعلة ومعرف النسخة التي أجابت، مع أسماء سلاسل اتصالها (لا قيمها أبدا). يتطلب `platform.modules.manage` |
 | `GET /health` | فحص الصحة الذي تستخدمه البوابة والمنسق (دون دخول) |
 | `GET /openapi/webapi.json` | مستند OpenAPI لنقاط النهاية المدمجة في المضيف (الإدارة و`/api/pool` و`/health`) |
 | `GET /openapi/modules/{id}.json` | مستند OpenAPI لوحدة واحدة؛ و`404` ما لم تكن مساراتها مربوطة على هذه النسخة |
@@ -71,7 +71,8 @@ sidebar:
 | `identity` | `GET /api/identity/me` (دون دخول؛ ومع صلاحيات المستدعي حين يكون مسجلا) | لا شيء |
 | `identity` | `POST /api/identity/users/names` (أسماء العرض لأعضاء المستأجر؛ انظر [أسماء المستخدمين](/ar/backend/user-names/)) | مسجل الدخول، وعضو نشط في المستأجر |
 | `identity` | `GET /api/identity/permissions` (الفهرس)، و`GET`/`POST /api/identity/grants`، و`DELETE /api/identity/grants/{id}` | `access.grants.manage` |
-| `tenancy` | `GET /api/tenancy/tenants`، و`/tenants/{id}`، و`/current` | مسجل الدخول |
+| `tenancy` | `GET /api/tenancy/tenants`، و`/tenants/{id}` | `platform.tenants.manage` |
+| `tenancy` | `GET /api/tenancy/current` (يبقى خادم قاعدة البيانات واسمها فارغين من دون `platform.tenants.manage`) | مسجل الدخول |
 | `tenancy` | `POST /api/tenancy/tenants`، و`PATCH /api/tenancy/tenants/{id}`، و`POST /api/tenancy/tenants/{id}/activate`، و`/suspend`، و`/provision` | `platform.tenants.manage` |
 | `tenancy` | `GET /api/tenancy/subscriptions` (التقرير)، و`GET`/`POST /api/tenancy/tenants/{id}/subscriptions`، و`POST …/subscriptions/{subscriptionId}/extend`، و`/cancel` | `platform.tenants.manage` |
 
