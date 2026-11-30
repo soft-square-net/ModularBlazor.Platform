@@ -48,7 +48,7 @@ Modules__Path        App_Data/modules-catalog   one catalog for every pool
 ConnectionStrings    broker, redis, TenantStore  injected by Aspire
 ```
 
-يبين `GET /api/pool` (أو `GET /pools/{pool}/api/pool` عبر البوابة) أي مجموعة ودور ونسخة أجابت، وبأي اتصالات ربطت.
+يبين `GET /api/pool` (أو `GET /pools/{pool}/api/pool` عبر البوابة) أي مجموعة ودور ونسخة أجابت، وبأي اتصالات ربطت. ويتطلب رمزا يملك `platform.modules.manage` (الدور `platform-admin`).
 
 ## جرب دورة حياة الوحدة عبر المجموعات
 

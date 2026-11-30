@@ -3,7 +3,7 @@
   "info": {
     "title": "Tenancy",
     "description": "Core module: tenant directory admin (tenant store), subscriptions, tenant database provisioning and the current tenant.",
-    "version": "2.2.0"
+    "version": "2.3.0"
   },
   "servers": [
     {
@@ -184,7 +184,7 @@
         "tags": [
           "Tenancy"
         ],
-        "summary": "The tenant of this request, as the host resolved it (header, host name, then token claim).",
+        "summary": "The tenant of this request, as the host resolved it (header, host name, then token claim). The database server and name are empty without platform.tenants.manage.",
         "operationId": "Tenancy_GetCurrent",
         "responses": {
           "200": {

@@ -92,7 +92,7 @@ unloadable and upgradeable.
 |---|---|---|
 | `identity` | `WebApi.Modules.Core.Identity` | `GET /api/identity/me`; `POST /users/names` ([User names](#user-names)); [grants and the permission catalog](#authentication-and-authorization) |
 | `mywork` | `WebApi.Modules.Core.MyWork` | `GET /api/my-work` ([My work](#my-work-modulescorewebapimodulescoremywork)) |
-| `tenancy` | `WebApi.Modules.Core.Tenancy` | `GET /api/tenancy/tenants`, `/tenants/{id}`, `/current`; `POST /tenants` (provisions the tenant's database), `PATCH /tenants/{id}` (rename, hosts, suspend). See [Multi-tenancy](#multi-tenancy). |
+| `tenancy` | `WebApi.Modules.Core.Tenancy` | `GET /api/tenancy/tenants`, `/tenants/{id}`, `/current`; `POST /tenants` (provisions the tenant's database), `PATCH /tenants/{id}` (rename, hosts, suspend). Everything but `/current` needs `platform.tenants.manage`; `/current` leaves the database server and name empty without it. See [Multi-tenancy](#multi-tenancy). |
 
 - **Packaging:** `WebApi.csproj` builds every `Modules/Core/*/*.csproj` (a `ProjectReference` without the assembly)
   and copies each one's output to `CoreModules/<AssemblyName>/` in the build output, and on publish to the publish

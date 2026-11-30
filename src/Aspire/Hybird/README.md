@@ -57,7 +57,7 @@ the gateway serves it under `/studio/elsa/` with `Content-Security-Policy: frame
 client.
 
 `GET /api/pool`, or `GET /pools/{pool}/api/pool`, shows which pool, role and replica answered, and which
-connections it was wired to.
+connections it was wired to. It needs a token with `platform.modules.manage`.
 
 ## Logs (OpenSearch)
 

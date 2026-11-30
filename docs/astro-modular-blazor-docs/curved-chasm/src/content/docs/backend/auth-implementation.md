@@ -179,8 +179,7 @@ the ones the NewsRoom demo uses; any id works, because each connector reads its 
   names, the routes that ask only for a signed-in caller. `elsa-workflows` could do that too. In a run on 2026-11-30
   (Platform with Organization, Shifts, DynamicFields, Content, NewsRoom, Storage, ContentDesigner, Site and Elsa; some
   module builds older than their latest), such a client could read, among other things:
-  - `/api/tenancy/tenants`: **every tenant**, with its hosts, database server and database names; also
-    `/api/tenancy/current` and `/api/pool`;
+  - `/api/tenancy/current` for the named tenant;
   - the Organization unit tree of the named tenant (names and categories, not members);
   - Content's presses, categories, pipeline and public list;
   - lookups, menus, branding and the client-module manifest.
@@ -188,6 +187,10 @@ the ones the NewsRoom demo uses; any id works, because each connector reads its 
   Drafts, storage, field definitions, the Elsa API, uploads and the provider catalog refused it, and none of the writes
   it tried succeeded. Not every route or module was tried. So give a client's secret only to a service you would trust
   with these reads in all your tenants.
+- That run also read the full tenant list and `/api/pool`. Since `tenancy` 2.3.0, `/api/tenancy/tenants` and
+  `/tenants/{id}` need `platform.tenants.manage`, `/api/pool` needs `platform.modules.manage`, and
+  `/api/tenancy/current` leaves the database server and name empty without `platform.tenants.manage`. This applies to
+  people as well as to clients.
 - Without `dynamicfields.read`, ContentDesigner's public pages still render, but silently without JSON-LD.
 
 #### Moving off a shared `elsa-workflows`

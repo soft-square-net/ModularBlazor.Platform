@@ -22,14 +22,14 @@ namespace soft.square.net.WebApi.Modules.Core.Tenancy;
 /// <item>Creating a tenant provisions its database; modules then migrate their schema in it (ITenantInitializer).</item>
 /// <item>On activation it seeds the tenants listed in its settings (the lab's acme and globex) when they are missing.</item>
 /// </list>
-/// Platform-level endpoints: they work without a tenant. Reading needs a signed-in caller; writing needs
-/// <see cref="PlatformPermissions.TenantsManage"/>.
+/// Platform-level endpoints: they work without a tenant. Everything needs <see cref="PlatformPermissions.TenantsManage"/>,
+/// except <c>/current</c>: any signed-in caller reads the request's tenant, without where its database lives.
 /// </summary>
 public sealed class TenancyModule : IRuntimeModule
 {
-    // 2.2.0: named endpoints (typed client), activate/suspend actions and subscriptions. A newer shipped version makes
-    // every replica upgrade the catalog's copy on startup.
-    public ModuleManifest Manifest { get; } = new("tenancy", "Tenancy", "2.2.0", "tenancy")
+    // 2.3.0: listing and reading tenants needs platform.tenants.manage, and /current hides the database placement from
+    // everyone else. A newer shipped version makes every replica upgrade the catalog's copy on startup.
+    public ModuleManifest Manifest { get; } = new("tenancy", "Tenancy", "2.3.0", "tenancy")
     {
         Description = "Core module: tenant directory admin (tenant store), subscriptions, tenant database provisioning and the current tenant.",
         DefaultSettings = new Dictionary<string, string?>
@@ -142,6 +142,7 @@ public sealed partial class TenancyEndpoints : ICarterModule
         var platform = app.MapGroup("").TenantOptional();
 
         platform.MapGet("/tenants", (ITenantDirectory tenants) => tenants.All.OrderBy(t => t.Id))
+            .RequirePermission(PlatformPermissions.TenantsManage)
             .WithName("Tenancy_ListTenants")
             .WithSummary("Every tenant, as this replica's directory has it.");
 
@@ -149,16 +150,22 @@ public sealed partial class TenancyEndpoints : ICarterModule
                 tenants.Find(id) is { } tenant ? Results.Ok(tenant) : Results.NotFound())
             .Produces<TenantInfo>()
             .Produces(StatusCodes.Status404NotFound)
+            .RequirePermission(PlatformPermissions.TenantsManage)
             .WithName("Tenancy_GetTenant");
 
-        platform.MapGet("/current", (ITenantContext context) =>
-                context.Tenant is { } tenant
-                    ? Results.Ok(new CurrentTenant(tenant, context.ResolvedBy))
-                    : Results.Problem("No tenant resolved from the X-Tenant header, the host name or the token.", statusCode: StatusCodes.Status404NotFound))
+        platform.MapGet("/current", async (ITenantContext context, IAccessScopes access, CancellationToken ct) =>
+            {
+                if (context.Tenant is not { } tenant)
+                    return Results.Problem("No tenant resolved from the X-Tenant header, the host name or the token.", statusCode: StatusCodes.Status404NotFound);
+                // Where the tenant's database lives is for those who manage tenants; empty for everyone else.
+                if (!await access.HasPermissionAsync(PlatformPermissions.TenantsManage, ct))
+                    tenant = tenant with { DatabaseServer = "", DatabaseName = "" };
+                return Results.Ok(new CurrentTenant(tenant, context.ResolvedBy));
+            })
             .Produces<CurrentTenant>()
             .ProducesProblem(StatusCodes.Status404NotFound)
             .WithName("Tenancy_GetCurrent")
-            .WithSummary("The tenant of this request, as the host resolved it (header, host name, then token claim).");
+            .WithSummary("The tenant of this request, as the host resolved it (header, host name, then token claim). The database server and name are empty without platform.tenants.manage.");
 
         platform.MapPost("/tenants", async (CreateTenantRequest request, HttpContext http, ITenantDirectory tenants,
                 TenantDatabases databases, IOptions<TenancyOptions> options, ILogger<TenancyEndpoints> log, CancellationToken ct) =>
