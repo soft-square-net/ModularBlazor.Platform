@@ -1,4 +1,6 @@
+using System.Text.Json;
 using soft.square.net.ModularBlazor.BlzWebClient.Services;
+using soft.square.net.ModularBlazor.BlzWebClient.Services.Decisions;
 
 namespace soft.square.net.ModularBlazor.Client.Tests;
 
@@ -27,6 +29,21 @@ public sealed class MyWorkViewTests
         MyWorkView.Label(titles, "InProduction", "en", t => t).ShouldBe("In production");
         MyWorkView.Label(null, "InProduction", "ar", Translate).ShouldBe("مترجم");
         MyWorkView.Label(null, "Untranslated", "ar", Translate).ShouldBe("Untranslated");
+    }
+
+    [Fact]
+    public void The_decision_notice_picks_its_title_the_way_the_list_does()
+    {
+        // The live message as it arrives, with and without titles (an older host sends none).
+        var message = JsonSerializer.Deserialize<DecisionRequestedDto>(
+            """{"item":"elsa:decision:1","title":"Approve leave","titles":{"en":"Approve leave","ar":"اعتماد إجازة"},"page":null}""",
+            JsonSerializerOptions.Web)!;
+        var old = JsonSerializer.Deserialize<DecisionRequestedDto>("""{"item":"elsa:decision:1","title":"Approve leave"}""",
+            JsonSerializerOptions.Web)!;
+
+        MyWorkView.ItemTitle(message.Titles, message.Title!, "ar").ShouldBe("اعتماد إجازة");
+        MyWorkView.ItemTitle(message.Titles, message.Title!, "fr").ShouldBe("Approve leave");
+        MyWorkView.ItemTitle(old.Titles, old.Title!, "ar").ShouldBe("Approve leave");
     }
 
     [Fact]

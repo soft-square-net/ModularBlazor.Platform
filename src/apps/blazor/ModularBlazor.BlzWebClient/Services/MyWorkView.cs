@@ -78,10 +78,13 @@ public static class MyWorkView
     /// An item's title in a language: its module's title in that language (<c>ar-eg</c>, else <c>ar</c>), else the one
     /// title every item has.
     /// </summary>
-    public static string ItemTitle(MyWorkItemDto item, string language) =>
-        Title(item.Titles, language)
-        ?? (language.IndexOf('-') is > 0 and var dash ? Title(item.Titles, language[..dash]) : null)
-        ?? item.Title;
+    public static string ItemTitle(MyWorkItemDto item, string language) => ItemTitle(item.Titles, item.Title, language);
+
+    /// <summary>The same choice for anything else that carries an item's titles, like the "a decision is waiting" notice.</summary>
+    public static string ItemTitle(IReadOnlyDictionary<string, string>? titles, string title, string language) =>
+        Title(titles, language)
+        ?? (language.IndexOf('-') is > 0 and var dash ? Title(titles, language[..dash]) : null)
+        ?? title;
 
     /// <summary>The text of <paramref name="titles"/> in a language (<c>ar</c>), or null.</summary>
     public static string? Title(IReadOnlyDictionary<string, string>? titles, string language) =>

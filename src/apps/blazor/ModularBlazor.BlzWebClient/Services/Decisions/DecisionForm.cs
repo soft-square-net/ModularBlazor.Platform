@@ -74,7 +74,7 @@ public sealed record DecisionRef(string Module, string Id)
 }
 
 /// <summary>The live message's payload.</summary>
-public sealed record DecisionRequestedDto(string? Item, string? Title, string? Page);
+public sealed record DecisionRequestedDto(string? Item, string? Title, string? Page, Dictionary<string, string>? Titles = null);
 
 /// <summary>What the person has typed, and the answer it makes.</summary>
 public sealed class DecisionForm

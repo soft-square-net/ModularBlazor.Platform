@@ -63,16 +63,19 @@ public sealed class MyWorkLive(ILiveNotifier notifier, IGrantStore grants, IUnit
     /// A decision task became someone's: <see cref="DecisionTasks.RequestedMessage"/>, besides the list message, to
     /// everyone who may answer it now.
     /// </summary>
-    public async Task DecisionRequestedAsync(WorkItemRef item, string title, WorkItemAssignee? assignee, string? unitId, CancellationToken ct) =>
-        await DecisionRequestedAsync(item, title, await PeopleAsync(item, assignee, unitId, ct), ct);
+    /// <param name="titles">The titles by language, when the module sent them: the client shows the person's own.</param>
+    public async Task DecisionRequestedAsync(WorkItemRef item, string title, IReadOnlyDictionary<string, string>? titles,
+        WorkItemAssignee? assignee, string? unitId, CancellationToken ct) =>
+        await DecisionRequestedAsync(item, title, titles, await PeopleAsync(item, assignee, unitId, ct), ct);
 
     /// <summary><see cref="DecisionTasks.RequestedMessage"/> to <paramref name="people"/>, besides their list message.</summary>
-    public async Task DecisionRequestedAsync(WorkItemRef item, string title, IReadOnlyList<string> people, CancellationToken ct)
+    public async Task DecisionRequestedAsync(WorkItemRef item, string title, IReadOnlyDictionary<string, string>? titles,
+        IReadOnlyList<string> people, CancellationToken ct)
     {
         if (people.Count == 0) return;
         var definition = (await catalog.ListAsync(ct))
             .FirstOrDefault(m => m.ModuleId == item.Module)?.Types.FirstOrDefault(t => t.Type == item.Type);
-        var payload = JsonSerializer.SerializeToElement(new { item = item.ToString(), title, page = definition?.PageOf(item.Id) });
+        var payload = JsonSerializer.SerializeToElement(new { item = item.ToString(), title, titles, page = definition?.PageOf(item.Id) });
         foreach (var userId in people) _requests[(userId, item.ToString())] = payload;
     }
 

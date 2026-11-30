@@ -52,13 +52,13 @@ public sealed class WorkItemProjector(MyWorkDb db, MyWorkLive live, ILogger<Work
         var open = item.Ref.Type == DecisionTasks.WorkItemType && row.State == DecisionTasks.OpenState;
         if (rule is not null && open)
         {
-            await AlertAsync(item.Ref, row.Title, await live.AlertedAsync(rule, ct), await ToldAsync(item.Ref, ct), ct);
+            await AlertAsync(item.Ref, row, await live.AlertedAsync(rule, ct), await ToldAsync(item.Ref, ct), ct);
             return;
         }
         if (beforeRule is not null) db.Alerts.RemoveRange(await db.Alerts.Of(item.Ref).ToListAsync(ct));
         // Told once, when an open decision task becomes someone's, not on every later event of it.
         if (open && (beforeState != DecisionTasks.OpenState || before != after || beforeUnit != row.UnitId))
-            await live.DecisionRequestedAsync(item.Ref, row.Title, after, row.UnitId, ct);
+            await live.DecisionRequestedAsync(item.Ref, row.Title, TitlesOf(row.Titles), after, row.UnitId, ct);
     }
 
     /// <summary>The most waiting approvals looked at when who should be told may have changed.</summary>
@@ -89,28 +89,28 @@ public sealed class WorkItemProjector(MyWorkDb db, MyWorkLive live, ILogger<Work
             .ToLookup(s => new WorkItemRef(s.Module, s.Type, s.ItemId));
         var told = (await db.Alerts.Where(a => ids.Contains(a.ItemId)).ToListAsync(ct))
             .ToLookup(a => new WorkItemRef(a.Module, a.Type, a.ItemId), a => a.UserId);
-        var rules = new List<(WorkItemRef Item, string Title, ApproverRule Rule)>();
+        var rules = new List<(WorkItemRef Item, WorkItemEntry Row, ApproverRule Rule)>();
         foreach (var row in waiting)
         {
             var item = new WorkItemRef(row.Module, row.Type, row.ItemId);
-            if (StoredApprovers.Read(row, scopes[item]) is { } rule) rules.Add((item, row.Title, rule));
+            if (StoredApprovers.Read(row, scopes[item]) is { } rule) rules.Add((item, row, rule));
         }
         // The grants are read once per permission, however many questions wait.
         foreach (var group in rules.GroupBy(r => r.Rule.Permission, StringComparer.Ordinal))
         {
             var holders = await live.HoldersAsync(group.Key, [.. group.SelectMany(r => r.Rule.AllScopes()).Distinct()], ct);
-            foreach (var (item, title, rule) in group)
-                await AlertAsync(item, title, live.Alerted(rule, holders), [.. told[item]], ct);
+            foreach (var (item, row, rule) in group)
+                await AlertAsync(item, row, live.Alerted(rule, holders), [.. told[item]], ct);
         }
     }
 
-    private async Task AlertAsync(WorkItemRef item, string title, IReadOnlyList<string> alerted, IReadOnlyCollection<string> told,
+    private async Task AlertAsync(WorkItemRef item, WorkItemEntry row, IReadOnlyList<string> alerted, IReadOnlyCollection<string> told,
         CancellationToken ct)
     {
         var news = alerted.Except(told, StringComparer.Ordinal)
             .Where(user => user.Length <= WorkItemEntry.MaxAssigneeId).ToArray();
         if (news.Length == 0) return;
-        await live.DecisionRequestedAsync(item, title, news, ct);
+        await live.DecisionRequestedAsync(item, row.Title, TitlesOf(row.Titles), news, ct);
         db.Alerts.AddRange(news.Select(user => new WorkItemAlert
         {
             Id = Guid.NewGuid(), TenantId = db.CurrentTenantId!, Module = item.Module, Type = item.Type, ItemId = item.Id,
