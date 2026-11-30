@@ -288,5 +288,9 @@
   "Your answer was not recorded: the question was already answered.": "لم تُسجَّل إجابتك: سبقت الإجابة عن هذا السؤال.",
   "Your answer was not recorded: the question was withdrawn.": "لم تُسجَّل إجابتك: سُحب السؤال.",
   "Your role on a shift": "دورك في وردية",
-  "{0} answered “{1}” on {2}.": "أجاب {0} بـ«{1}» في {2}."
+  "{0} answered “{1}” on {2}.": "أجاب {0} بـ«{1}» في {2}.",
+  "You are acting as": "أنت تعمل الآن باسم",
+  "Return to me": "العودة إلى حسابي",
+  "Ends in {0} min": "تنتهي خلال {0} دقيقة",
+  "Ends in less than a minute": "تنتهي خلال أقل من دقيقة"
 }

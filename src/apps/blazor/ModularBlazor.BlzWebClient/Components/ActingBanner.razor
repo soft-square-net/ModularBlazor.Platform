@@ -1,0 +1,64 @@
+@using soft.square.net.ModularBlazor.Abstractions.Auth
+@using soft.square.net.ModularBlazor.BlzWebClient.Auth.Acting
+@implements IDisposable
+@inject IdentitySwitch Switch
+@inject IStringLocalizer<App> L
+
+@*
+  While acting as another member: on every page, whatever the layout, a strip that cannot be closed says who the app is
+  working as, when the session ends, and offers "Return to me". Owned by the host, not by the impersonation module, so it
+  stays while that module is unloaded. Rendered once, in App.razor.
+*@
+
+@if (Switch.Current is { } acting)
+{
+  <div class="blz-acting" role="status" aria-live="polite">
+    <span class="blz-acting-icon" aria-hidden="true">⚠</span>
+    <p class="blz-acting-text">
+      <strong>@L["You are acting as"]</strong>
+      <span dir="auto">@(acting.Name ?? acting.UserId)</span>
+      @if (!string.IsNullOrEmpty(acting.Email))
+      {
+        <span class="blz-acting-email" dir="ltr">@acting.Email</span>
+      }
+      <span class="blz-acting-time">@Remaining(acting)</span>
+    </p>
+    <button type="button" class="mud-button-root mud-button-filled mud-button-small blz-acting-return" disabled="@_returning" @onclick="ReturnAsync">
+      @L["Return to me"]
+    </button>
+  </div>
+}
+
+@code {
+  private Timer? _timer;
+  private bool _returning;
+
+  protected override void OnInitialized()
+  {
+    Switch.Changed += OnChanged;
+    // The countdown, and the end of a session nobody renewed (the next token request notices it too).
+    _timer = new Timer(_ => _ = InvokeAsync(StateHasChanged), null, TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(30));
+    _ = Switch.EnsureResumedAsync();
+  }
+
+  private string Remaining(ActingIdentity acting)
+  {
+    var minutes = (int)Math.Ceiling((acting.SessionExpiresAt - DateTimeOffset.UtcNow).TotalMinutes);
+    return minutes <= 1 ? L["Ends in less than a minute"] : L["Ends in {0} min", minutes];
+  }
+
+  private async Task ReturnAsync()
+  {
+    _returning = true;
+    try { await Switch.ReturnAsync(); }
+    finally { _returning = false; }
+  }
+
+  private void OnChanged() => _ = InvokeAsync(StateHasChanged);
+
+  public void Dispose()
+  {
+    Switch.Changed -= OnChanged;
+    _timer?.Dispose();
+  }
+}

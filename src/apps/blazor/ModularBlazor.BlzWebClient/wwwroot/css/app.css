@@ -211,6 +211,28 @@ small { color: var(--muted); }
 .blz-notice p strong, .blz-notice p span { display: block; }
 .blz-notice-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 
+/* ---------- acting as another member (Components/ActingBanner) ----------
+   A strip along the bottom of every page that cannot be closed; it never covers a layout's app bar. The notices and the
+   page's end move up so nothing hides behind it. */
+.blz-acting {
+  position: fixed; inset-inline: 0; inset-block-end: 0; z-index: 1300;
+  display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 16px;
+  background: #b54708; color: #ffffff; box-shadow: 0 -2px 8px rgba(0, 0, 0, .25);
+}
+.blz-acting-icon { font-size: 1.25rem; }
+.blz-acting-text { flex: 1 1 auto; margin: 0; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; overflow-wrap: anywhere; }
+.blz-acting-email, .blz-acting-time { opacity: .9; font-size: .875rem; }
+.blz-acting-return { flex: 0 0 auto; min-height: 44px; background: #ffffff !important; color: #7a2e0e !important; }
+.blz-acting-return:focus-visible { outline: 3px solid #ffffff; outline-offset: 2px; }
+body:has(.blz-acting) { padding-block-end: 64px; }
+body:has(.blz-acting) .blz-notices { inset-block-end: 76px; }
+@media (max-width: 599px) {
+  .blz-acting { gap: 8px; padding: 8px 12px; }
+  .blz-acting-icon { display: none; }
+  body:has(.blz-acting) { padding-block-end: 96px; }
+  body:has(.blz-acting) .blz-notices { inset-block-end: 108px; }
+}
+
 /* ---------- right-to-left ----------
    Arabic is the default language (<html dir="rtl">): the rules above use logical properties (inline-start/end), so
    they mirror themselves. Arabic letters join, so letter-spacing would break the words apart. */

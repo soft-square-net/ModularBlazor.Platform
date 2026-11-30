@@ -70,6 +70,10 @@ public static class SecurityHostExtensions
         services.AddSingleton<UnitMembershipSources>();
         services.AddSingleton<IModuleLifecycleObserver>(sp => sp.GetRequiredService<UnitMembershipSources>());
         services.AddScoped<IUnitMemberships, UnitMemberships>();
+        // Impersonation: the module that owns sessions (IActingSessionSource) and the permissions nobody holds while acting.
+        services.AddSingleton<ActingSessionSources>();
+        services.AddSingleton<IModuleLifecycleObserver>(sp => sp.GetRequiredService<ActingSessionSources>());
+        services.AddSingleton<ActingBlockedPermissions>();
 
         // Grants live in the tenant store when there is one (migrated with it), otherwise in memory (single local instance).
         if (!string.IsNullOrWhiteSpace(configuration.GetConnectionString(TenancyHostExtensions.StoreConnectionName)))
@@ -91,13 +95,15 @@ public static class SecurityHostExtensions
     }
 
     /// <summary>
-    /// Authentication, then tenant resolution (it reads the token's tenant claim), then authorization (grants are per
-    /// tenant). Call after <c>UseRouting</c>.
+    /// Authentication, then tenant resolution (it reads the token's tenant claim), then the impersonation check, then
+    /// authorization (grants are per tenant). Call after <c>UseRouting</c>.
     /// </summary>
     public static IApplicationBuilder UsePlatformSecurity(this IApplicationBuilder app)
     {
         app.UseAuthentication();
         app.UseTenancy();
+        // Impersonated tokens (claim "act"): an active session or nothing, and every write audited with the actor.
+        app.UseMiddleware<ActingMiddleware>();
         // Development only: Access:DevGrants (grants a dev setup needs, by email), before permissions are checked.
         if (app.ApplicationServices.GetRequiredService<IHostEnvironment>().IsDevelopment())
             app.UseMiddleware<DevGrantSeeder>();

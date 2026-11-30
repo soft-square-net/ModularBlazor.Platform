@@ -33,19 +33,34 @@ public static class PlatformPermissions
     public const string TenantsManage = "platform.tenants.manage";
     /// <summary>Manage grants inside a tenant (tenant admins; platform admins in any tenant).</summary>
     public const string GrantsManage = "access.grants.manage";
+    /// <summary>
+    /// Act as a member of any tenant (impersonation, see <see cref="ActingClaims"/>) without a tenant grant. Platform
+    /// admins hold it through their role; tenant admins use the impersonation module's own tenant permission instead.
+    /// </summary>
+    public const string Impersonate = "platform.impersonate";
 
     public static IReadOnlyList<PermissionDefinition> All { get; } =
     [
         new(ModulesManage, "Install, activate, configure and remove runtime modules."),
         new(TenantsManage, "Create, rename, suspend and re-activate tenants."),
-        new(GrantsManage, "Grant and revoke permissions inside a tenant.")
+        new(GrantsManage, "Grant and revoke permissions inside a tenant."),
+        new(Impersonate, "Act as a member of any tenant, for a limited time, recorded with the real actor.")
     ];
 
     public static bool IsPlatform(string permission) => All.Any(p => p.Name == permission);
 }
 
 /// <summary>A permission a module declares in its manifest (shown in the permission catalog for role admin).</summary>
-public sealed record PermissionDefinition(string Name, string? Description = null);
+public sealed record PermissionDefinition(string Name, string? Description = null)
+{
+    /// <summary>
+    /// Never held while someone acts as another user (a token with <see cref="ActingClaims.Actor"/>), whoever the
+    /// target is: the host answers "no" for it everywhere (<see cref="IAccessScopes"/>, <c>RequirePermission</c>). Set it on
+    /// permissions that move rights, reveal secrets or change accounts. Platform permissions and every
+    /// <c>impersonation.*</c> permission are always blocked.
+    /// </summary>
+    public bool BlockedWhileActing { get; init; }
+}
 
 /// <summary>
 /// Satisfied when the caller holds at least one of the permissions in the current tenant (in any scope), or through a
@@ -136,6 +151,16 @@ public interface IAccessScopes
 {
     /// <summary>The caller's <c>sub</c>, or null when anonymous or outside a request.</summary>
     string? UserId { get; }
+
+    /// <summary>
+    /// The person really acting when the caller is impersonated (the token's <see cref="ActingClaims.Actor"/>), else
+    /// null. <see cref="UserId"/> is then the impersonated user, whose rights apply. Record both on writes that show who
+    /// did something ("Mona, by Ahmed"); the host already audits every write made while acting.
+    /// </summary>
+    string? ActorId => null;
+
+    /// <summary>The caller is impersonated: <see cref="ActorId"/> acts as <see cref="UserId"/>.</summary>
+    bool IsActing => ActorId is not null;
 
     /// <summary>The caller holds the permission in some scope (or tenant-wide, or through a platform role).</summary>
     Task<bool> HasPermissionAsync(string permission, CancellationToken ct = default);
