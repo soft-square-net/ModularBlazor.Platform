@@ -1364,6 +1364,12 @@
               "string"
             ]
           },
+          "assemblyName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
           "assets": {
             "type": [
               "null",

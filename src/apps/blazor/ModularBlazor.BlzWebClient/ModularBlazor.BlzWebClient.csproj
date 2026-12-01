@@ -79,7 +79,9 @@
   <!-- The pages the Content Designer renders for signed-out readers link these two MudTail stylesheets by plain URL
        (ContentDesigner:Stylesheets). They are not this app's styles (it gets MudTail from the UI.MudTail module), so a
        gateway routes the public site's hosts here for them (docs: guides/hosting). Not copied: they are the files
-       UI.MudTail embeds, from the same build. Only these two are served, nothing else of any module. -->
+       UI.MudTail embeds, from the same build. Only these two are served, nothing else of any module.
+       Deprecated: the WebApi now serves /_content/{packageId}/** of public client modules from the active version
+       (docs: guides/hosting). Kept for one release so gateways that route here keep working; then removed. -->
   <PropertyGroup>
     <_PublicSiteCssRoot>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)../../../../modules/client/UI.MudTail/wwwroot/css/'))</_PublicSiteCssRoot>
   </PropertyGroup>

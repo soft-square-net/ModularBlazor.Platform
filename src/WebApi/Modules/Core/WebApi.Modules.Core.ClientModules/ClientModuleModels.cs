@@ -183,6 +183,12 @@ public sealed record ClientModuleVersion
     public string? PlatformVersion { get; init; }
 
     /// <summary>
+    /// The primary assembly's name (soft.square.net.UI.MudTail): its files are also served at _content/{name}/ for
+    /// public modules. Null: installed before it was recorded (the id with the platform's prefix is used then).
+    /// </summary>
+    public string? AssemblyName { get; init; }
+
+    /// <summary>
     /// The static files taken out of the package (wwwroot: css, js, fonts...), stored under files/{id}/{version}/assets/
     /// and served from real URLs. Null: installed before assets were extracted (done on the next start).
     /// </summary>

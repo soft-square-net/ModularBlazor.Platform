@@ -13,6 +13,10 @@
     <PackageReference Include="xunit.v3" Version="3.2.2" />
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" PrivateAssets="all" />
     <PackageReference Include="Shouldly" Version="4.3.0" />
+    <!-- ModuleContentTests: the module's endpoints over HTTP. -->
+    <PackageReference Include="Microsoft.AspNetCore.TestHost" Version="10.0.3" />
+    <!-- The host provides Carter to modules at run time (their reference excludes it); the endpoints need it here. -->
+    <PackageReference Include="Carter" Version="10.0.0" />
   </ItemGroup>
 
   <ItemGroup>
