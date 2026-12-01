@@ -86,18 +86,29 @@ public sealed class MenuService : IMenuService, IDisposable
     if (_modules.HasWorkList)
     {
       var work = ModuleManager.HostNavItem("My work", WorkPage, 5);
-      items.Add(new MenuItem($"host:{WorkPage}", MenuItemKinds.Link, MenuZones.Main, work.Title, work.Href, Order: work.Order, Titles: work.Titles));
+      items.Add(new MenuItem($"host:{WorkPage}", MenuItemKinds.Link, MenuZones.Main, work.Title, work.Href, Icon: "list-todo", Order: work.Order,
+          Titles: work.Titles));
     }
     items.AddRange(_modules.HostNav.Select(n =>
-        new MenuItem($"host:{n.Href}", MenuItemKinds.Link, MenuZones.Secondary, n.Title, n.Href, Order: n.Order, Titles: n.Titles)));
+        new MenuItem($"host:{n.Href}", MenuItemKinds.Link, MenuZones.Secondary, n.Title, n.Href, Icon: HostIcon(n.Href), Order: n.Order,
+            Titles: n.Titles)));
     if (_customizations.CanManage)
     {
       var page = ModuleManager.HostNavItem("Menus", AdminPage, 912);
-      items.Add(new MenuItem($"host:{AdminPage}", MenuItemKinds.Link, MenuZones.Secondary, page.Title, page.Href, Order: page.Order, Titles: page.Titles));
+      items.Add(new MenuItem($"host:{AdminPage}", MenuItemKinds.Link, MenuZones.Secondary, page.Title, page.Href, Icon: "menu", Order: page.Order,
+          Titles: page.Titles));
     }
     var unique = items.DistinctBy(i => i.Id, StringComparer.OrdinalIgnoreCase).ToList();
     return withCustomizations ? MenuCustomizations.Apply(unique, _customizations.Current) : unique;
   }
+
+  /// <summary>The icons of the app's own admin pages (Lucide names the shell's sprite carries); null: the placeholder.</summary>
+  private static string? HostIcon(string href) => href switch
+  {
+    "host-modules" => "server",
+    "client-modules" => "puzzle",
+    _ => null
+  };
 
   /// <summary>The zones' trees. Pure: public for tests.</summary>
   public static Dictionary<string, IReadOnlyList<MenuNode>> Build(IReadOnlyList<MenuItem> items)
