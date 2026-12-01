@@ -76,8 +76,9 @@ $max-order: 24;
 // breakpoint, so a later (wider) breakpoint wins.
 @mixin tokens($s) {
   // width: how much of the line a block takes. Width before align, so align's margins win.
-  [data-mb-width#{$s}="content"] { inline-size: auto; max-inline-size: var(--mb-measure-content); margin-inline: auto; }
-  [data-mb-width#{$s}="wide"] { inline-size: auto; max-inline-size: var(--mb-measure-wide); margin-inline: auto; }
+  // 100% rather than auto: the same in a block's flow, and it still fills the line in an ordered (flex) region below.
+  [data-mb-width#{$s}="content"] { inline-size: 100%; max-inline-size: var(--mb-measure-content); margin-inline: auto; }
+  [data-mb-width#{$s}="wide"] { inline-size: 100%; max-inline-size: var(--mb-measure-wide); margin-inline: auto; }
   [data-mb-width#{$s}="full"] { inline-size: auto; max-inline-size: none; margin-inline: 0; }
   [data-mb-width#{$s}="half"] { inline-size: calc(50% - var(--mb-gap) / 2); max-inline-size: none; }
   [data-mb-width#{$s}="third"] { inline-size: calc(100% / 3 - var(--mb-gap) * 2 / 3); max-inline-size: none; }
@@ -120,8 +121,8 @@ $max-order: 24;
   }
 
   // layout: a region's measure.
-  [data-mb-layout#{$s}="standard"] { max-inline-size: var(--mb-layout-standard); margin-inline: auto; padding-inline: var(--mb-gutter); }
-  [data-mb-layout#{$s}="wide"] { max-inline-size: var(--mb-layout-wide); margin-inline: auto; padding-inline: var(--mb-gutter); }
+  [data-mb-layout#{$s}="standard"] { inline-size: 100%; max-inline-size: var(--mb-layout-standard); margin-inline: auto; padding-inline: var(--mb-gutter); }
+  [data-mb-layout#{$s}="wide"] { inline-size: 100%; max-inline-size: var(--mb-layout-wide); margin-inline: auto; padding-inline: var(--mb-gutter); }
   [data-mb-layout#{$s}="full"] { max-inline-size: none; margin-inline: 0; padding-inline: 0; }
 
   // span: columns a block takes in its parent's grid.
@@ -130,7 +131,10 @@ $max-order: 24;
   }
   [data-mb-span#{$s}="full"] { grid-column: 1 / -1; }
 
-  // order: the visual order in this view (the reading order stays the post's).
+  // order: the visual order in this view (the reading order stays the post's). `order` only moves flex and grid
+  // items, so a parent laid out as plain blocks (the page, a section, a column) becomes a flex column from the
+  // breakpoint its children are ordered at. Zero specificity: a grid from `columns` and `hidden` still win.
+  :where([data-mb-page]:has(> [data-mb-order#{$s}]), [data-mb-page] :has(> [data-mb-order#{$s}])) { display: flex; flex-direction: column; }
   [data-mb-order#{$s}="first"] { order: -1; }
   [data-mb-order#{$s}="last"] { order: #{$max-order + 1}; }
   @for $n from -1 through $max-order {
