@@ -26,6 +26,7 @@
     <Compile Include="..\..\src\apps\blazor\ModularBlazor.BlzWebClient\Services\Live\LiveChannel.cs" Link="Linked\LiveChannel.cs" />
     <Compile Include="..\..\src\apps\blazor\ModularBlazor.BlzWebClient\Services\MyWorkView.cs" Link="Linked\MyWorkView.cs" />
     <Compile Include="..\..\src\apps\blazor\ModularBlazor.BlzWebClient\Services\Decisions\DecisionForm.cs" Link="Linked\DecisionForm.cs" />
+    <Compile Include="..\..\src\apps\blazor\ModularBlazor.BlzWebClient\Services\Decisions\DecisionNoticeList.cs" Link="Linked\DecisionNoticeList.cs" />
     <Compile Include="..\..\src\WebApi\WebApi.Contracts\Decisions\DecisionSchema.cs" Link="Linked\DecisionSchema.cs" />
     <!-- The identity switch (acting as another member) and the auth wiring it rewires. -->
     <Compile Include="..\..\src\apps\blazor\ModularBlazor.BlzWebClient\Auth\Acting\*.cs" Link="Linked\Acting\%(Filename).cs" />

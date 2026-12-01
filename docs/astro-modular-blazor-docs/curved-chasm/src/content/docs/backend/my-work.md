@@ -195,6 +195,11 @@ to whoever had or now has the item. For a shift item, these are the people with 
 item, the unit's current members. Check-in and check-out send it to the person, and so does Organization's
 `org.membership-changed.v1`.
 
+The web client also uses this message for its "A decision is waiting for you" notice. When the item of a notice on
+screen changes (or the payload is `{}`, or after a reconnect), it reads the question from the owning module again and
+closes the notice when the question is no longer open or the person can no longer answer it. If the module cannot be
+read, the notice stays. An end by the clock sends no message, so such a notice stays until it is opened or dismissed.
+
 The payload is `{"item":"module:type:id"}`, or `{}` after a check-in, a check-out or a membership change. Treat it as
 "read the list again".
 
