@@ -202,6 +202,7 @@ other users get the change on their next check.
 | --- | --- |
 | `GET /api/client-modules/manifest` | Anonymous allowed; the modules for the caller, `ETag` / `If-None-Match` |
 | `GET /api/client-modules/files/{id}/{version}/{file}` | Anonymous allowed for public modules; the others need a user the module is for |
+| `GET`/`HEAD /_content/{packageId}/{**path}` | Anonymous; a file of a public module's active version, by its assembly name or id (pages rendered outside the client link stylesheets so; see [Hosting](/guides/hosting/#public-site-stylesheets)) |
 | `GET /api/client-modules/modules`, `GET …/modules/{id}` | The catalog |
 | `POST /api/client-modules/uploads` (form field `package`) | Upload and inspect; returns a token |
 | `GET` / `DELETE /api/client-modules/uploads/{token}` | The upload, or discard it |

@@ -42,6 +42,9 @@ internal sealed record InspectedPackage(
     /// <summary>The platform contracts (ModularBlazor.Abstractions) the module was built against, "major.minor.patch".</summary>
     public string? PlatformVersion { get; init; }
 
+    /// <summary>The primary assembly's name (soft.square.net.UI.MudTail): its static files' _content/{name}/ address.</summary>
+    public string? AssemblyName { get; init; }
+
     /// <summary>
     /// SHA-256 over the files' names and hashes: equal for the same files, whatever the upload's format. A .nupkg is
     /// hashed by its content (the entries NuGet does not regenerate on every pack), so packing the same code again is
@@ -257,7 +260,8 @@ internal static partial class ClientModuleInspector
             Contributions = contributions,
             Dialogs = dialogs,
             LayoutDetails = primary.Info.LayoutDetails,
-            PlatformVersion = primary.Info.PlatformVersion?.ToString(3)
+            PlatformVersion = primary.Info.PlatformVersion?.ToString(3),
+            AssemblyName = primary.Info.Name
         };
     }
 

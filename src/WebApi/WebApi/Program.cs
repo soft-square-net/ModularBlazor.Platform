@@ -69,6 +69,7 @@ app.UsePlatformLocalization(); // first: everything after it (errors included) r
 
 // After routing (endpoint metadata): CORS (preflight requests are answered here, before authentication), then
 // authenticate, resolve the tenant (header, host, token claim), then authorize (grants are per tenant).
+app.UseClientModuleContent(); // /_content/{packageId}/** → the client-modules module, before routing picks the endpoint
 app.UseRouting();
 app.UseCors();
 app.UsePlatformSecurity();

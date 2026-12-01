@@ -103,6 +103,23 @@ public sealed class ClientModulesEndpoints : ICarterModule
             .ExcludeFromDescription()
             .WithName("ClientModules_GetAsset");
 
+        // A public module's files at the address Razor class libraries use, for pages rendered outside the Blazor client
+        // (the Content Designer's public pages link MudTail's stylesheets so). The host rewrites /_content/{packageId}/**
+        // to this route. Always the active version: the names carry no hash, so browsers revalidate (304 while the
+        // file is the same) and an upgrade or rollback shows at once, on every replica (they share the catalog).
+        root.MapMethods("/content/{packageId}/{**path}", [HttpMethods.Get, HttpMethods.Head], (string packageId, string? path, HttpContext http, ClientModuleCatalog catalog) =>
+            {
+                if (path is null || catalog.ResolveContent(packageId, path) is not { } found)
+                    return Results.NotFound();
+                http.Response.Headers.CacheControl = "public, no-cache";
+                http.Response.Headers.XContentTypeOptions = "nosniff";
+                return Results.File(found.Path, ClientModuleAssets.ContentType(found.Asset.Path),
+                    entityTag: new EntityTagHeaderValue($"\"{found.Asset.Sha256}\""));
+            })
+            .AllowAnonymous()
+            .ExcludeFromDescription()
+            .WithName("ClientModules_GetContent");
+
         // Development only, with ClientModules:Local (404 otherwise): Server-Sent Events for the client app's dev reload.
         // "hello" on connect (the client checks the manifest: it may have missed a change), then "changed" with the ids of
         // the local client modules installed again after a rebuild. The stream ends after a few minutes; the client

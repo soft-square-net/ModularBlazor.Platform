@@ -2113,6 +2113,9 @@ namespace soft.square.net.WebApi.Modules.Core.ClientModules.Client
         [System.Text.Json.Serialization.JsonPropertyName("platformVersion")]
         public string? PlatformVersion { get; set; } = default!;
 
+        [System.Text.Json.Serialization.JsonPropertyName("assemblyName")]
+        public string? AssemblyName { get; set; } = default!;
+
         [System.Text.Json.Serialization.JsonPropertyName("assets")]
         public System.Collections.Generic.IReadOnlyList<ClientModuleAsset>? Assets { get; set; } = default!;
 

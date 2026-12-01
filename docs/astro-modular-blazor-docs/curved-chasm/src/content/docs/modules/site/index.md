@@ -41,7 +41,7 @@ The platform needs no route at the root. The gateway sends the **site's host nam
 
 | On the site host | Goes to |
 | --- | --- |
-| `/_content/soft.square.net.UI.MudTail/css/**` | The Blazor client host, which serves MudTail's two stylesheets anonymously since Platform PR #64 (not yet in a tagged release) |
+| `/_content/**` | The WebApi unchanged: it serves public client modules' files there, MudTail's stylesheets among them (after `1.0.0-preview.16`; see [Hosting](/guides/hosting/#public-site-stylesheets)). With `1.0.0-preview.11` to `.16`: `/_content/soft.square.net.UI.MudTail/css/**` to the Blazor client host |
 | `/api/storage/public/**`, `/api/storage/links/**` | The WebApi unchanged: public images, and the path a public image redirects to |
 | everything else, `/{path}` | The WebApi at `/api/site/web/{path}` |
 

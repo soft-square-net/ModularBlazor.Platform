@@ -122,40 +122,44 @@ The pages the Content Designer renders for signed-out readers link two MudTail s
 /_content/soft.square.net.UI.MudTail/css/packs/editorial.min.css
 ```
 
-**The Blazor client host serves them**, anonymously, in run mode (`dotnet run`) and in the published nginx image. The
-WebApi does not: it hands MudTail to the app through the client-modules API. The two files are the ones the UI.MudTail
-module embeds, taken from the same build, and nothing else of any module is served this way. This needs a platform
-release after `1.0.0-preview.10`: rebuild and redeploy the client host (and the WebApi, for the studio's canvas). No
-module has to be rebuilt or uploaded again.
+**The WebApi serves them.** `GET` and `HEAD /_content/{packageId}/{**path}` answer with a file of a client module, the
+address a Razor class library's files have in an ASP.NET app. The host hands the request to the client-modules core
+module (`/api/client-modules/content/{packageId}/{**path}`), which serves it from its catalog:
 
-On the gateway, send that path on the **site host names** to the client host, before the route that sends everything
-else to the public site:
+- **The active version.** Upload a newer UI.MudTail, or roll it back, on the `/client-modules` page and the sites get
+  those stylesheets at once, on every replica (they share `ClientModules:Path`). Nothing is copied by hand.
+- **Public modules only**: enabled, with *Requires sign-in* off and no tenant restriction. These are the modules a
+  signed-out visitor already gets in the manifest, so nothing new becomes reachable. Every other path is a `404`.
+- `{packageId}` is the module's assembly name (`soft.square.net.UI.MudTail`) or its id (`UI.MudTail`). `{path}` is a
+  path under the module's `wwwroot`. Only the files recorded for that version are served: `..`, empty segments and
+  drive letters are refused.
+- `Cache-Control: public, no-cache` with a strong `ETag` (the file's SHA-256). The file names carry no hash, so browsers
+  revalidate and get a `304` while the file is the same.
+- The content type comes from the extension (`text/css`, `text/javascript`, fonts, images), with
+  `X-Content-Type-Options: nosniff`.
+
+This needs a platform release after `1.0.0-preview.16`. No module has to be rebuilt or uploaded again.
+
+On the gateway, send that path on the **site host names** to the WebApi pool that serves `/api/client-modules`, before
+the route that sends everything else to the public site:
 
 | Match on the site hosts | Order | To |
 | --- | --- | --- |
-| `/_content/soft.square.net.UI.MudTail/css/{**rest}` | -2 | the Blazor client host: resource `blzwebclient`, its `http` endpoint (`http://localhost:5070` in the lab; port 8080 in the published container) |
+| `/_content/{**rest}` | -2 | the WebApi, unchanged (the pool that runs the client-modules module) |
 
-Use this narrow path rather than `/_content/{**rest}`: readers need nothing else from the client host, and no other
-client file becomes reachable on a site host. The cluster must point at the client host; the WebApi pools answer 401
-for these paths. The other site-host routes (pages, public files) are listed in Module.Site's README.
-
-```csharp title="With a gateway built by the Aspire app host (siteAssets: a cluster for the blzwebclient endpoint)"
-yarp.AddRoute("/_content/soft.square.net.UI.MudTail/css/{**rest}", siteAssets)
+```csharp title="With a gateway built by the Aspire app host (webApi: the cluster of that pool)"
+yarp.AddRoute("/_content/{**rest}", webApi)
     .WithMatchHosts(siteHosts)
     .WithOrder(-2);
 ```
 
-If you host the client yourself:
-
-- Under a path such as `/app/` (above), the files are at `/app/_content/…`. Rewrite the site hosts' `/_content/…`
-  to that path, in the gateway or in nginx.
-- Answer **404** for a missing file under `/_content/`, never the app's `index.html`, and keep directory listing off.
-  The image's `deploy/nginx.conf` does both.
-- The file names carry no hash. Let browsers revalidate (`Cache-Control: no-cache` with ETags), so a new release
-  shows at once.
-
 To check a deployment, request both addresses on a site host without signing in: each answers `200` with
-`Content-Type: text/css`.
+`Content-Type: text/css`. A WebApi pool that does not run the client-modules module answers `401` there.
+
+**Before this release** the Blazor client host served the two files (since `1.0.0-preview.11`), from its own build:
+the gateway rule `/_content/soft.square.net.UI.MudTail/css/{**rest}` went to the client host (`blzwebclient`). The
+client host still serves them, so that rule keeps working, but it is **deprecated**: it serves only those two files,
+from the client's build rather than the active UI.MudTail, and goes in a later release. Point the rule at the WebApi.
 
 AMP pages link neither file: their CSS is inside the page.
 
