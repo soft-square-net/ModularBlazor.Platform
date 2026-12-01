@@ -7,16 +7,19 @@
 @inject AuthenticationStateProvider Authentication
 @inject ILiveChannel Live
 @inject IModuleDialogs Dialogs
+@inject IHttpClientFactory HttpClients
 @inject IStringLocalizer<App> L
 
 @*
   "A question is waiting for you", on whatever page is open: the live message decision.requested on the user's own topic
   ("My work" sends it). It does not take the focus or cover the page's controls for good: open it or dismiss it. What it
-  says is only a hint; the dialog reads the task from its module, which decides who may. Rendered once, in App.razor.
+  says is only a hint; the dialog reads the task from its module, which decides who may. A notice closes by itself once
+  its question no longer waits for this person (answered, cancelled, no longer theirs): on my-work.changed, and after a
+  reconnect, the module is asked again. Rendered once, in App.razor.
 *@
 
 <div class="blz-notices" role="region" aria-label="@L["Notifications"]" aria-live="polite">
-  @foreach (var notice in _notices)
+  @foreach (var notice in _notices.Shown)
   {
     <div class="mud-paper mud-elevation-8 blz-notice" @key="notice.Task">
       <p class="mud-typography mud-typography-body2">
@@ -27,25 +30,24 @@
         <button type="button" class="mud-button-root mud-button-filled mud-button-primary mud-button-small" @onclick="() => OpenAsync(notice)">
           @L["Open"]
         </button>
-        <button type="button" class="module-dialog-close" aria-label="@L["Dismiss"]" title="@L["Dismiss"]" @onclick="() => _notices.Remove(notice)">✕</button>
+        <button type="button" class="module-dialog-close" aria-label="@L["Dismiss"]" title="@L["Dismiss"]" @onclick="() => { _notices.Remove(notice); }">✕</button>
       </div>
     </div>
   }
 </div>
 
 @code {
-  private const int Most = 3;
+  private const string ChangedMessage = "my-work.changed";
 
-  private readonly List<Notice> _notices = [];
+  private DecisionNoticeList _notices = default!;
   private readonly SemaphoreSlim _gate = new(1, 1);
   private IAsyncDisposable? _subscription;
   private string? _userId;
   private bool _disposed;
 
-  private sealed record Notice(DecisionRef Task, string Title, Dictionary<string, string>? Titles);
-
   protected override async Task OnInitializedAsync()
   {
+    _notices = new DecisionNoticeList(() => HttpClients.CreateClient(HttpClientNames.WebApi));
     Authentication.AuthenticationStateChanged += OnAuthenticationChanged;
     await FollowAsync(Authentication.GetAuthenticationStateAsync());
   }
@@ -68,7 +70,8 @@
       _notices.Clear();
       StateHasChanged();
       if (id is null) return;
-      _subscription = await Live.SubscribeAsync($"user:{id}", OnMessageAsync);
+      _subscription = await Live.SubscribeAsync($"user:{id}", OnMessageAsync,
+          options: new LiveSubscribeOptions { OnResync = _ => RecheckSoon(null) });
     }
     catch (Exception e) when (e is LiveSubscriptionException or HttpRequestException)
     {
@@ -82,19 +85,28 @@
 
   private Task OnMessageAsync(LiveMessage message)
   {
+    if (message.Type == ChangedMessage) return RecheckSoon(message.Read<MyWorkChangedDto>()?.Item);
     if (message.Type != "decision.requested" || message.Read<DecisionRequestedDto>() is not { } payload ||
         DecisionRef.From(payload.Item, payload.Page) is not { } task)
       return Task.CompletedTask;
     return InvokeAsync(() =>
     {
-      _notices.RemoveAll(n => n.Task == task);
-      _notices.Add(new Notice(task, payload.Title ?? "", payload.Titles));
-      if (_notices.Count > Most) _notices.RemoveAt(0);
+      _notices.Add(new DecisionNotice(task, payload.Item, payload.Title ?? "", payload.Titles));
       StateHasChanged();
     });
   }
 
-  private async Task OpenAsync(Notice notice)
+  /// <summary>Does not keep the live channel waiting while the module is asked.</summary>
+  private Task RecheckSoon(string? item)
+  {
+    _ = InvokeAsync(async () =>
+    {
+      if (await _notices.RecheckAsync(item) && !_disposed) StateHasChanged();
+    });
+    return Task.CompletedTask;
+  }
+
+  private async Task OpenAsync(DecisionNotice notice)
   {
     _notices.Remove(notice);
     await Dialogs.ShowAsync(DecisionRef.DialogId, notice.Task);
