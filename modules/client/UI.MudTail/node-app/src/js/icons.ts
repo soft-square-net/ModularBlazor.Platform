@@ -1,5 +1,5 @@
 // The Lucide icons the shell's sprite carries, by name (MenuLink Icon = "users", [Dock(Icon = "messages-square")]).
-// A name not listed here shows its entry's first letter instead; a module adds its own with addIcons(). Kept short on
+// A name not listed here shows a neutral placeholder (circle-dashed) instead; a module adds its own with addIcons(). Kept short on
 // purpose: every icon here is in module.js, which every page loads.
 import {
   House,
@@ -121,6 +121,18 @@ import {
   Eye,
   LogOut,
   LogIn,
+  CalendarClock,
+  CalendarDays,
+  Archive,
+  BadgeCheck,
+  Copy,
+  Timer,
+  UserCheck,
+  GitFork,
+  Link,
+  Sprout,
+  Lightbulb,
+  CircleDashed,
 } from 'lucide';
 
 export type IconNode = [string, Record<string, string | number>][];
@@ -222,6 +234,19 @@ export const SHELL_ICONS: Record<string, IconNode> = {
   'chevron-left': ChevronLeft,
   'chevron-up': ChevronUp,
   'x': X,
+  // Names modules already use (Shifts, Organization, NewsRoom), and the placeholder for an unknown name.
+  'calendar-clock': CalendarClock,
+  'calendar-days': CalendarDays,
+  'archive': Archive,
+  'badge-check': BadgeCheck,
+  'copy': Copy,
+  'timer': Timer,
+  'user-check': UserCheck,
+  'git-fork': GitFork,
+  'link': Link,
+  'sprout': Sprout,
+  'lightbulb': Lightbulb,
+  'circle-dashed': CircleDashed,
   'plus': Plus,
   'pencil': Pencil,
   'trash': Trash2,

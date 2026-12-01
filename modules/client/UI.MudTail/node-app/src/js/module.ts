@@ -146,7 +146,7 @@ export default function init(ctx: ModuleContext) {
   return {
     ...MudTail,
     moduleId: ctx.moduleId,
-    /** The icon names the sprite has (for a layout to fall back to a letter). */
+    /** The icon names the sprite has (for a layout to draw a placeholder for any other name). */
     iconNames: () => [...names],
     addIcons,
     /** 'light' | 'dark' | 'system' */

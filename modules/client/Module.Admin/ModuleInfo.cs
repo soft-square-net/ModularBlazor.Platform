@@ -9,5 +9,5 @@ using soft.square.net.ModularBlazor.Abstractions;
 
 // Its menu: an "Administration" group in the secondary menu, which other modules' admin pages join with
 // Parent = "Module.Admin:admin" (Module.Tenants does). It replaces the single NavTitle entry above in hosts that read it.
-[assembly: MenuGroup("admin", "Administration", Href = "admin", Zone = "secondary", Order = 90)]
+[assembly: MenuGroup("admin", "Administration", Href = "admin", Zone = "secondary", Order = 90, Icon = "shield")]
 [assembly: MenuLink("members", "Members", "admin/members", Parent = "admin", Order = 20)]

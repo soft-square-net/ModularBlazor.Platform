@@ -1,21 +1,18 @@
 @*
-  An icon from UI.MudTail's sprite (a Lucide name: "users", "messages-square"), or the first letter of Fallback when
-  the sprite has no such icon (or none was given). Decorative: the entry's title carries the meaning.
+  An icon from UI.MudTail's sprite (a Lucide name: "users", "messages-square"), or a neutral placeholder (a dashed
+  circle) when the sprite has no such icon or none was given, so every entry keeps the same shape and the rail stays
+  aligned. Decorative: the entry's title carries the meaning.
 *@
-@if (Known(Name))
-{
-  <svg class="shell-icon @Class" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2"
-       stroke-linecap="round" stroke-linejoin="round"><use href="#mt-i-@Name" /></svg>
-}
-else
-{
-  <span class="shell-icon shell-icon--letter @Class" aria-hidden="true">@Letter</span>
-}
+<svg class="shell-icon @(Known(Name) ? null : "shell-icon--placeholder") @Class" aria-hidden="true" focusable="false" fill="none"
+     stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#mt-i-@(Known(Name) ? Name : Placeholder)" /></svg>
 
 @code {
+  /// <summary>Drawn for a missing or unknown icon name (in UI.MudTail's sprite).</summary>
+  internal const string Placeholder = "circle-dashed";
+
   [Parameter] public string? Name { get; set; }
 
-  /// <summary>The text whose first letter stands in for a missing icon.</summary>
+  /// <summary>Kept for callers. The title no longer stands in for a missing icon; the placeholder does.</summary>
   [Parameter] public string? Fallback { get; set; }
 
   [Parameter] public string? Class { get; set; }
@@ -25,6 +22,4 @@ else
 
   private static bool Known(string? name) =>
     !string.IsNullOrEmpty(name) && (Names is null || Names.Contains(name));
-
-  private string Letter => string.IsNullOrWhiteSpace(Fallback) ? "•" : Fallback.Trim()[..1].ToUpperInvariant();
 }
