@@ -1,4 +1,4 @@
-// Local AI (optional, on by default in the lab): an Ollama container serving one small quantized Qwen model, reached
+// Local AI (optional, off by default; Ai:Enabled=true): an Ollama container serving one small quantized Qwen model, reached
 // through the gateway at /ai/ollama/ (the Ollama REST API: /ai/ollama/api/chat, /ai/ollama/api/generate, ...) and, for
 // OpenAI-compatible clients, /ai/ollama/v1/.
 //
@@ -47,7 +47,7 @@ internal sealed class AiStack
     public static AiStack? AddIfEnabled(IDistributedApplicationBuilder builder, Deployment deploy)
     {
         var config = builder.Configuration.GetSection("Ai");
-        if (deploy.Publishing || !config.GetValue("Enabled", true)) return null;
+        if (deploy.Publishing || !config.GetValue("Enabled", false)) return null;
 
         var ollama = builder.AddOllama("ollama")
             .WithImageTag(config["ImageTag"] ?? OllamaTag)

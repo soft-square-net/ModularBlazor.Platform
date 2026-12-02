@@ -103,8 +103,8 @@ var deploy = new Deployment(builder, IdentityPort, GatewayPort, BlzWebClientPort
 // Optional logs stack (Logs.cs): OpenTelemetry Collector -> OpenSearch + Dashboards. On by default; Logs:Enabled=false
 // turns it off. The services added below send their telemetry to it through deploy.ConfigureService.
 deploy.Logs = LogsStack.AddIfEnabled(builder, deploy);
-// Optional local AI (Ai.cs): Ollama with one small quantized Qwen model, routed by the gateway at /ai/ollama/. On by
-// default in the lab; Ai:Enabled=false turns it off. Not published.
+// Optional local AI (Ai.cs): Ollama with one small quantized Qwen model, routed by the gateway at /ai/ollama/. Off by
+// default (it downloads about 7 GB on first start); Ai:Enabled=true turns it on. Not published.
 var ai = AiStack.AddIfEnabled(builder, deploy);
 // Resource "identity-db" (names are unique across resources), database "identity", passed as ConnectionStrings:identity.
 var identityDb = tenantData.AddDatabase("identity-db", databaseName: "identity");
