@@ -6,6 +6,7 @@
 //                                  ├─► Redis                   cache, locks, data-protection keys, rate-limit counters
 //                                  └─► tenant data (Postgres)  tenant store + per-tenant databases
 //
+//   Local AI (Ai.cs):          gateway /ai/ollama/** ─► Ollama (one small Qwen model, one request at a time)
 //   Observability: every replica exports OpenTelemetry (traces, metrics, logs) to the Aspire dashboard.
 //   Published (aspire publish), the same model becomes Docker Compose files or a Helm chart: see Deploy.cs.
 //   Not modelled locally: the CDN (static Blazor _framework files) and edge TLS; see README.md.
@@ -102,6 +103,9 @@ var deploy = new Deployment(builder, IdentityPort, GatewayPort, BlzWebClientPort
 // Optional logs stack (Logs.cs): OpenTelemetry Collector -> OpenSearch + Dashboards. On by default; Logs:Enabled=false
 // turns it off. The services added below send their telemetry to it through deploy.ConfigureService.
 deploy.Logs = LogsStack.AddIfEnabled(builder, deploy);
+// Optional local AI (Ai.cs): Ollama with one small quantized Qwen model, routed by the gateway at /ai/ollama/. On by
+// default in the lab; Ai:Enabled=false turns it off. Not published.
+var ai = AiStack.AddIfEnabled(builder, deploy);
 // Resource "identity-db" (names are unique across resources), database "identity", passed as ConnectionStrings:identity.
 var identityDb = tenantData.AddDatabase("identity-db", databaseName: "identity");
 var identity = builder.AddProject<Projects.WebApi_Identity_Server>("identity", launchProfileName: null)
@@ -201,6 +205,8 @@ var gateway = builder.AddYarp("gateway")
         // the client skips negotiation, so one connection is one request and needs no sticky session, and every
         // replica receives every live message over the broker fanout "live", from whichever pool published it.
         yarp.AddRoute("/hubs/live", coreCluster);
+        // Local AI: one generation at a time, long timeout, streamed (see Ai.cs).
+        ai?.Route(yarp);
         yarp.AddRoute("/{**catch-all}", coreCluster);
 
         // Lab only: reach one pool directly (its admin API, /api/pool, /openapi, /scalar) through the gateway.
@@ -225,6 +231,7 @@ var gateway = builder.AddYarp("gateway")
 // the gateway the matching discovery entries.
 foreach (var replica in core.Concat(sales).Concat(worker).Concat(workflow))
     gateway.WithReference(replica).WaitFor(replica);
+ai?.Reference(gateway);
 deploy.ConfigureGateway(gateway);
 
 // soft.square.net.ModularBlazor.BlzWebClient: the Blazor WebAssembly client of the WebApi platform, served by the
