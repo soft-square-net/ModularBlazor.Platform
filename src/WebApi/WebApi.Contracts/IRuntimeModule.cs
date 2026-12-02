@@ -77,4 +77,12 @@ public sealed record ModuleManifest(string Id, string Name, string Version, stri
     /// module offers nothing, and nothing changes for it.
     /// </summary>
     public Workflows.ModuleWorkflows? Workflows { get; init; }
+
+    /// <summary>
+    /// The providers the module offers for contracts that many modules may provide: publish checks, keyword suggesters,
+    /// trend sources (<see cref="Providers.ProviderContracts"/>). Data the host checks and records at install, so every
+    /// pool can ask them (in process, or over HTTP at <c>/api/{prefix}/providers/{contract}/{key}</c>, which the host
+    /// maps). Register each implementation in the module's services too.
+    /// </summary>
+    public IReadOnlyList<Providers.ModuleProvider> Providers { get; init; } = [];
 }

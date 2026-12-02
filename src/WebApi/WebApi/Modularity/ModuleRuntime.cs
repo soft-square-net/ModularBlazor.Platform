@@ -212,6 +212,7 @@ internal sealed partial class ModuleRuntime
                         Permissions = manifest.Permissions.ToList(),
                         LiveTopics = manifest.LiveTopics.ToList(),
                         WorkItemTypes = manifest.WorkItemTypes.ToList(),
+                        Providers = manifest.Providers.ToList(),
                         Lookups = lookups,
                         Subscriptions = manifest.Subscriptions.ToList(),
                         Workflows = workflows,
@@ -469,6 +470,7 @@ internal sealed partial class ModuleRuntime
                     Subscriptions = manifest.Subscriptions.ToList(),
                     LiveTopics = manifest.LiveTopics.ToList(),
                     WorkItemTypes = manifest.WorkItemTypes.ToList(),
+                    Providers = manifest.Providers.ToList(),
                     Workflows = workflows
                 };
                 _store.Save(_records.Values);
@@ -920,6 +922,8 @@ internal sealed partial class ModuleRuntime
             ((ICarterModule)ActivatorUtilities.CreateInstance(module.Container.Root, type)).AddRoutes(group);
         if (module.Container.Root.GetService(typeof(LookupSet)) is LookupSet lookups) // /api/{prefix}/lookups/{name}
             LookupEndpoints.Map(group, lookups);
+        if (record.Providers.Count > 0) // /api/{prefix}/providers/{contract}/{key}
+            Providers.ProviderEndpoints.Map(group, record.Providers);
         if (module.Pipeline is { } pipeline) // catch-all /api/{prefix}/{**path}, validated like any module endpoint
             ModulePipelines.Map(group, pipeline, module.Container.Root, $"{_routeBase}/{record.RoutePrefix}", record.Id);
 
@@ -1039,6 +1043,22 @@ internal sealed partial class ModuleRuntime
                 throw new ModuleException($"Invalid integration event subscription '{pattern}': lowercase words separated by dots, '*' inside a word, '#' as a whole word.");
         ValidateLiveTopics(manifest.LiveTopics);
         ValidateWorkItemTypes(manifest.WorkItemTypes);
+        ValidateProviders(manifest.Providers);
+    }
+
+    /// <summary>Providers: a known contract, a valid key, each declared once.</summary>
+    internal static void ValidateProviders(IReadOnlyList<Contracts.Providers.ModuleProvider> providers)
+    {
+        foreach (var provider in providers)
+        {
+            if (provider is null || !Contracts.Providers.ProviderContracts.IsKnown(provider.Contract))
+                throw new ModuleException($"Unknown provider contract '{provider?.Contract}': one of {string.Join(", ", Contracts.Providers.ProviderContracts.All)}.");
+            if (!Contracts.Providers.ProviderContracts.IsValidKey(provider.Key))
+                throw new ModuleException($"Invalid {provider.Contract} key '{provider.Key}': lowercase words of a-z and 0-9 joined by '.' or '-', "
+                    + $"at most {Contracts.Providers.ProviderContracts.MaxKeyLength} characters.");
+        }
+        if (providers.GroupBy(p => (p.Contract, p.Key)).FirstOrDefault(g => g.Count() > 1) is { } duplicate)
+            throw new ModuleException($"The {duplicate.Key.Contract} '{duplicate.Key.Key}' is declared more than once.");
     }
 
     /// <summary>
