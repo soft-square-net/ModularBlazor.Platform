@@ -169,6 +169,19 @@ host setting `Indexing:Indexable`; unset, it is **true only in the Production en
 Off, a site marks every page `noindex`, serves a robots.txt that disallows everything, sends no IndexNow pings, submits
 no sitemaps and shows a "staging" ribbon. Only the flag lives in the platform; Site applies it (SEO phase 3).
 
+### Hosts that are never indexed
+
+The flag is about a tenant's **site** hosts. The platform's own hosts are never indexed, whatever the flag says:
+
+- The gateway adds `X-Robots-Tag: noindex, nofollow` to every answer on its routes (the API, Elsa Studio, the live hub,
+  local AI, the lab's pool routes), errors included (`NotIndexed` in `src/Aspire/Hybird/AppHost.cs`).
+- The WebApi answers `GET /robots.txt` with `User-agent: *` / `Disallow: /`, anonymously and without a tenant
+  (`WebApi/Indexing/NonSiteRobots.cs`). It reaches the gateway's host through the catch-all route.
+- Site hosts are routed to the Site module by host-matched routes with a lower order (see Module.Site's README). Those
+  routes do **not** get the header: Site decides per page and per environment, and serves their `robots.txt` itself.
+
+Not covered yet: the identity service and the Blazor client have their own hosts, outside the gateway, and send neither.
+
 ## Settings
 
 | Key | Default | Use |
