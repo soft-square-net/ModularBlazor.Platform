@@ -5,6 +5,7 @@ using OpenTelemetry.Trace;
 using soft.square.net.WebApi.Live;
 using soft.square.net.WebApi.Localization;
 using soft.square.net.WebApi.Lookups;
+using soft.square.net.WebApi.Providers;
 using soft.square.net.WebApi.Messaging;
 using soft.square.net.WebApi.Modularity;
 using soft.square.net.WebApi.OpenApi;
@@ -37,6 +38,9 @@ builder.AddPlatformIntegrationEvents("broker");
 // Lookups: key/text lists over modules' entities, served under each module's prefix; the catalog at /api/lookups and
 // ILookupClient for server-side checks by other modules (in process, or over Lookups:RemoteBaseUrl).
 builder.Services.AddPlatformLookups();
+// Contracts modules provide to each other: publish checks, keyword suggesters, trend sources (IPublishChecks, ...: in
+// process, or over Providers:RemoteBaseUrl), CDN purgers (ICdnCache; no CDN by default) and Indexing:Indexable.
+builder.Services.AddPlatformProviders(builder.Configuration);
 // Authentication (JWT from the identity service; dev tokens via dotnet user-jwts), a fallback policy that requires a
 // signed-in caller, and permissions evaluated against per-tenant grants (IAccessScopes / IGrantStore for modules).
 builder.AddPlatformSecurity("broker");

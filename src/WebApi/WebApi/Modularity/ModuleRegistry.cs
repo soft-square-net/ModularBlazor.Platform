@@ -54,6 +54,9 @@ public sealed class ModuleRecord
     /// <summary>The module's lookups (metadata only), read when it was installed: the lookup catalog.</summary>
     public List<Contracts.Lookups.LookupDescriptor> Lookups { get; init; } = [];
 
+    /// <summary>The providers the manifest declares (publish checks, keyword suggesters, trend sources): who to ask.</summary>
+    public List<Contracts.Providers.ModuleProvider> Providers { get; init; } = [];
+
     /// <summary>Integration event patterns the manifest subscribes to; the pool's queue is bound to them.</summary>
     public List<string> Subscriptions { get; init; } = [];
 
