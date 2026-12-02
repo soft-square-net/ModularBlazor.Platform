@@ -99,7 +99,7 @@ before exposing it any further. Publish with `Logs__Enabled=false` to leave the 
 
 ## Local AI (Ollama + Qwen3.5)
 
-An optional local inference server, **on by default in the lab** (`Ai.cs`, not published). **Ollama** serves one small
+An optional local inference server, **off by default** (`Ai.cs`, not published; the first start downloads about 7 GB). **Ollama** serves one small
 quantized model, **Qwen3.5 4B at Q4_K_M** (`qwen3.5:4b-q4_K_M`, about 3.4 GB), chosen to fit a laptop GPU with 4-8 GB
 of VRAM while keeping good Arabic and English. The gateway routes it, so modules and tools call one address:
 
@@ -127,7 +127,7 @@ Settings, in `appsettings.json` or on the command line:
 
 | Setting | Default | |
 |---|---|---|
-| `Ai:Enabled` | `true` | `false` leaves Ollama out of the lab. |
+| `Ai:Enabled` | `false` | `true` adds Ollama to the lab. |
 | `Ai:Model` | `qwen3.5:4b-q4_K_M` | Any Ollama tag: `qwen3.5:9b-q4_K_M` on 8 GB+ of VRAM, `qwen3.5:2b` for CPU only. |
 | `Ai:Gpu` | none (CPU) | `nvidia` or `amd`. Needs the NVIDIA Container Toolkit (Linux) or Docker Desktop with WSL 2 and a current NVIDIA driver (Windows); without it the container does not start. |
 | `Ai:ContextLength` | `8192` | Tokens per request; the main VRAM cost after the weights. |
@@ -140,7 +140,7 @@ Settings, in `appsettings.json` or on the command line:
 Run the lab with the GPU, then try it:
 
 ```bash
-dotnet run --project src/Aspire/Hybird --launch-profile http -- --Ai:Gpu=nvidia
+dotnet run --project src/Aspire/Hybird --launch-profile http -- --Ai:Enabled=true --Ai:Gpu=nvidia
 ```
 
 ```bash
