@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using soft.square.net.WebApi.Contracts.Tenancy;
 using soft.square.net.WebApi.Modularity;
+using soft.square.net.WebApi.Security;
 using soft.square.net.WebApi.Tenancy.Seeds;
 
 namespace soft.square.net.WebApi.Tenancy;
@@ -16,13 +17,15 @@ namespace soft.square.net.WebApi.Tenancy;
 internal sealed class ModuleTenantInitializer : IModuleLifecycleObserver, ITenantReadiness
 {
     private readonly TenantDirectory _directory;
+    private readonly ServiceClientGrants? _serviceClients;
     private readonly ILogger<ModuleTenantInitializer> _log;
     private readonly ConcurrentDictionary<IServiceProvider, Entry> _entries = new(ReferenceEqualityComparer.Instance);
     private readonly ConcurrentDictionary<string, Entry> _current = new(StringComparer.OrdinalIgnoreCase);
 
-    public ModuleTenantInitializer(TenantDirectory directory, ILogger<ModuleTenantInitializer> log)
+    public ModuleTenantInitializer(TenantDirectory directory, ILogger<ModuleTenantInitializer> log, ServiceClientGrants? serviceClients = null)
     {
         _directory = directory;
+        _serviceClients = serviceClients;
         _log = log;
         directory.Changed += OnTenantChanged;
     }
@@ -101,6 +104,17 @@ internal sealed class ModuleTenantInitializer : IModuleLifecycleObserver, ITenan
         await Task.Yield();
         var ct = entry.Stopping.Token;
         if (entry.Activation is { } activation) await activation.WaitAsync(ct);
+
+        // The module's service client gets its declared rights here (ModuleManifest.ServiceClient). A failure is logged
+        // and does not stop the module: the next initialization of this tenant (restart, swap, tenant change) retries.
+        if (_serviceClients is not null)
+        {
+            try { await _serviceClients.ApplyAsync(entry.ModuleId, tenant, ct); }
+            catch (Exception e) when (e is not OperationCanceledException)
+            {
+                _log.LogWarning(e, "The service client of module {Module} could not be granted its rights in tenant {Tenant}", entry.ModuleId, tenant.Id);
+            }
+        }
 
         foreach (var initializer in entry.Services.GetServices<ITenantInitializer>())
         {

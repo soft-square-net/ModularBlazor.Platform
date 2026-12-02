@@ -103,7 +103,7 @@ sidebar:
 | `OpenApi:Enabled` | `false` (مفعل في بيئة التطوير) | يخدم مستندات OpenAPI وScalar خارج بيئة التطوير |
 | `Modules:CorePath` | `CoreModules` | مجلد حزم الوحدات الأساسية المشحونة مع الإصدار |
 | `Modules:Settings:{id}:{key}` | لا شيء | تجاوز المضيف لإعداد وحدة، مثل `Modules__Settings__client-modules__ClientModules__Path=/data/client-modules`. يتقدم على إعدادات الفهرس (القيم الافتراضية في البيان وقيم المسؤول) في هذه النسخة، ولا يكتب أبدا في `modules.json` |
-| `Access:DevGrants:N` | لا شيء | لبيئة التطوير فقط: `{Tenant, Email, Permissions[], Scope}` (النطاق افتراضيا `tenant`، و`module.*` لكل صلاحيات الوحدة). عندما يستدعي هذا الحساب الواجهة في ذلك المستأجر، تكتب المنح الناقصة بالمصدر `dev`. تستخدمه بيئات التجربة لأن معرفات الحسابات المزروعة عشوائية |
+| `Access:DevGrants:N` | لا شيء | لبيئة التطوير فقط: `{Tenant, Email, Permissions[], Scope}` (النطاق افتراضيا `tenant`، و`module.*` لكل صلاحيات الوحدة). تكتب المنح الناقصة بالمصدر `dev` **عند بدء WebApi** (يبحث عن كل بريد في مستأجره عبر عميل الأعضاء `Auth:Members:ClientSecret`، ويعيد المحاولة 10 دقائق ريثما تبدأ خدمة الهوية، ومرة أخرى عند تحميل وحدة)، وكذلك عندما يستدعي هذا الحساب الواجهة في ذلك المستأجر. لذلك يجد "التصرف بصفة" ومنتقو المستخدمين الحسابات قبل أن تسجل الدخول. تستخدمه بيئات التجربة والمختبر لأن معرفات الحسابات المزروعة عشوائية |
 | `Modules:Local:{id}` | لا شيء | لبيئة التطوير فقط: مجلد مخرجات بناء وحدة، يثبت عند بدء التشغيل كأنه رفع إذا تغيرت ملفاته (نشطا أول مرة). تستخدمه بيئات التجربة (playground) في مستودعات الوحدات، ويتجاهل مع تحذير في البيئات الأخرى |
 | `Auth:Authority` | لا شيء | خدمة الهوية (اكتشاف OIDC وJWKS). ودونها يطبق `Authentication:Schemes:Bearer` (`dotnet user-jwts`) |
 | `Auth:Audience` | `modular-webapi` | جمهور الرمز المتوقع |
@@ -127,6 +127,7 @@ public sealed record ModuleManifest(string Id, string Name, string Version, stri
     public string? Description { get; init; }
     public IReadOnlyDictionary<string, string?> DefaultSettings { get; init; }
     public IReadOnlyList<PermissionDefinition> Permissions { get; init; } = [];
+    public ServiceClientRights? ServiceClient { get; init; }   // عميل الخدمة الخاص بالوحدة، يمنح لكل مستأجر
 }
 ```
 
@@ -137,6 +138,7 @@ public sealed record ModuleManifest(string Id, string Name, string Version, stri
 | `RoutePrefix` | قاعدة `Id` نفسها؛ وفريد بين الوحدات المثبتة |
 | `DefaultSettings` | مفاتيح إعداد مسطحة (`Section:Key`)؛ تنسخ إلى الفهرس عند التثبيت |
 | `Permissions` | كل صلاحية تستخدمها نقاط نهايتها بـ `RequirePermission`؛ ويفشل التفعيل عند صلاحية غير مصرح بها |
+| `ServiceClient` | اختياري. الحقوق التي يحتاجها **عميل الخدمة الخاص بالوحدة** في كل مستأجر: `ClientIdSetting` اسم إعداد الوحدة الذي يحمل معرف العميل، و`Permissions` صلاحيات أي وحدة، وليست صلاحيات المنصة أبدا (ترفض عند التثبيت). ما دامت الوحدة مفعلة يمنحها المضيف لذلك العميل في كل مستأجر نشط (مصدر المنحة `module:{id}`)، ويسحبها عند إلغاء التفعيل أو التفريغ أو الإزالة. وإعداد معرف فارغ لا يمنح شيئا. انظر [عملاء الخدمة](/ar/backend/auth-implementation/#عملاء-الخدمة) |
 
 تحوي الحزمة **صنفا واحدا فقط** عاما وغير مجرد يطبق `IRuntimeModule` وله منشئ بلا معاملات. وتأتي نقاط النهاية من
 أصناف `ICarterModule` فيها. الخدمات ذات المفاتيح غير مدعومة بعد.

@@ -246,6 +246,7 @@ internal sealed partial class ModuleRuntime
     {
         var record = await SetDesiredStateAsync(id, ModuleState.Inactive, ct);
         await ApplyAndPublishAsync(record.Id, "deactivated", ct);
+        await RevokeServiceClientAsync(record.Id, ct);
         return await StatusAsync(record.Id, ct);
     }
 
@@ -255,10 +256,18 @@ internal sealed partial class ModuleRuntime
     {
         var record = await SetDesiredStateAsync(id, ModuleState.Installed, ct, deferred);
         var result = await ApplyAndPublishAsync(record.Id, "unloaded", ct);
+        await RevokeServiceClientAsync(record.Id, ct);
         return result.Unloaded.TryGetValue(record.Id, out var unload)
             ? unload
             : new UnloadResult(record.Id, Unloaded: true, GcPasses: 0, Note: "The module was not loaded on this replica.");
     }
+
+    /// <summary>
+    /// The module stopped everywhere (deactivated, unloaded or uninstalled by an admin): its service client loses the
+    /// rights it was granted in every tenant. Done once, by the replica that took the admin's call.
+    /// </summary>
+    private Task RevokeServiceClientAsync(string moduleId, CancellationToken ct) =>
+        _hostRoot.GetService<Security.ServiceClientGrants>()?.RemoveAsync(moduleId, ct) ?? Task.CompletedTask;
 
     /// <summary>Load contexts that were unloaded but not yet collected; runs GCs and drops the collected ones.</summary>
     public Task<IReadOnlyList<string>> PendingUnloadsAsync(CancellationToken ct)
@@ -288,6 +297,7 @@ internal sealed partial class ModuleRuntime
         finally { _gate.Release(); }
 
         var result = await ApplyAndPublishAsync(moduleId, "uninstalled", ct);
+        await RevokeServiceClientAsync(moduleId, ct);
         var folder = Path.Combine(_root, moduleId);
         if (Directory.Exists(folder)) Directory.Delete(folder, recursive: true); // every replica loaded it from bytes
         return result.Unloaded.TryGetValue(moduleId, out var unload)
@@ -869,6 +879,7 @@ internal sealed partial class ModuleRuntime
             // configuration into this module's private configuration and never copied into modules.json.
             if (ElsaHostSettings.Applies(record.Id)) ElsaHostSettings.Inject(moduleSettings, hostConfiguration);
             var settings = new ConfigurationBuilder().AddInMemoryCollection(moduleSettings).Build();
+            ValidateServiceClient(module.Manifest.ServiceClient);
             module.ConfigureServices(services, settings);
             if (module is IModulePipeline) ModulePipelines.AddPipelineServices(services, _hostRoot, _log);
 
@@ -900,6 +911,9 @@ internal sealed partial class ModuleRuntime
             };
             // Integration event subscriptions as the manifest declares them now (strings only).
             _hostRoot.GetService<Messaging.ModuleSubscriptions>()?.Set(record.Id, module.Manifest.Subscriptions);
+            // The service client's rights (strings only), granted per tenant when the tenants are initialized below.
+            _hostRoot.GetService<Security.ServiceClientGrants>()?.Loaded(
+                Security.ModuleServiceClient.From(record.Id, module.Manifest.ServiceClient, key => settings[key]), record.Id);
             // Tenancy (per-tenant initialization) and other host observers; they let go in ReleaseAsync.
             foreach (var observer in _hostRoot.GetServices<IModuleLifecycleObserver>()) observer.Loaded(record.Id, container.Root);
             return loaded;
@@ -1044,6 +1058,14 @@ internal sealed partial class ModuleRuntime
         ValidateLiveTopics(manifest.LiveTopics);
         ValidateWorkItemTypes(manifest.WorkItemTypes);
         ValidateProviders(manifest.Providers);
+        ValidateServiceClient(manifest.ServiceClient);
+    }
+
+    /// <summary>The module's service client: a setting that names it and grantable, non-platform permissions.</summary>
+    internal static void ValidateServiceClient(Contracts.Security.ServiceClientRights? rights)
+    {
+        try { Security.ModuleServiceClient.Validate(rights); }
+        catch (ArgumentException e) { throw new ModuleException(e.Message); }
     }
 
     /// <summary>Providers: a known contract, a valid key, each declared once.</summary>

@@ -172,7 +172,8 @@ the ones the NewsRoom demo uses; any id works, because each connector reads its 
 - **Register** a client in the identity service's `Identity:ServiceClients` list
   (`Identity__ServiceClients__0__ClientId`, `…__ClientSecret`, optionally `…__DisplayName`), or create it in the admin
   UI ([Identity admin](/modules/identity-admin/): client credentials, scope `api`). Registering grants nothing.
-- **Grant** per tenant: `POST /api/identity/grants` with `userId` set to the client id.
+- **Grant** per tenant: `POST /api/identity/grants` with `userId` set to the client id, or let the module declare
+  it (below).
 - **Keep each secret in the host's configuration**, for example
   `Modules:Settings:shifts:Shifts:Organization:ClientSecret`. A host value wins over one saved in the module settings.
 - A client with no grant is not shut out of everything: like any signed-in service, it can call, in any tenant it
@@ -192,6 +193,30 @@ the ones the NewsRoom demo uses; any id works, because each connector reads its 
   `/api/tenancy/current` leaves the database server and name empty without `platform.tenants.manage`. This applies to
   people as well as to clients.
 - Without `dynamicfields.read`, ContentDesigner's public pages still render, but silently without JSON-LD.
+
+#### A module's own client, granted on activation
+
+A module that calls other modules with a client of its own can declare the rights that client needs, instead of
+asking an admin to grant them in every tenant:
+
+```csharp
+Manifest = new ModuleManifest("content", "Content", "1.2.0", "content")
+{
+    ServiceClient = new ServiceClientRights("Content:Render:ServiceClientId", ["dynamicfields.read"]),
+};
+```
+
+- While the module is **active**, the host grants each permission to the client named by the setting, tenant-wide (or
+  in `Scope`), in every active tenant and in tenants added later. It does this when it initializes the module for the
+  tenant, so a restart, a new version or a settings change brings the grants back in line.
+- The grants are ordinary ones with the source `module:{id}`: listed by `GET /api/identity/grants`. The host keeps
+  exactly the declared set under that source. A different client id or permission list replaces the old grants;
+  grants an admin made by hand, under another source, are left alone.
+- **Deactivating**, unloading or uninstalling the module revokes them in every tenant.
+- An empty client-id setting grants nothing (and removes earlier grants): the deployment has no client for the module.
+- Platform permissions are refused at install. Permissions of modules that are not installed yet are granted anyway,
+  and work once those modules are.
+- Registering the client in the identity service and keeping its secret are unchanged.
 
 #### Moving off a shared `elsa-workflows`
 
