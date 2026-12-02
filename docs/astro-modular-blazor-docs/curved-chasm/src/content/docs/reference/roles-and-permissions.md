@@ -108,6 +108,7 @@ These are the jobs [tutorial 1](/tutorials/newsroom-setup/) sets up. "Standing" 
 | | `platform.tenants.manage` | Create and change tenants; identity admin in any tenant |
 | | `access.grants.manage` | Grant and revoke standing permissions in the tenant |
 | | `platform.impersonate` | Act as a member of any tenant (a platform admin) |
+| Branding, Menus (core) | `branding.manage`, `menus.manage` | Change the tenant's brand; change the tenant's menus |
 | Identity admin | `identity.members.read` | See members, their accounts, access and sessions |
 | | `identity.members.manage` | Invite, edit, suspend, re-activate and remove members; end sessions |
 | Organization | `org.read` | Read units, members and positions |
@@ -124,6 +125,8 @@ These are the jobs [tutorial 1](/tutorials/newsroom-setup/) sets up. "Standing" 
 | | `content.return` | Return a post with a reason |
 | | `content.transfer` | Hand an unfinished post over by hand |
 | | `content.publish` | Publish, schedule, unschedule, take down; the content pipeline's review steps |
+| | `content.publish-override` | Publish or schedule although the publish checks (SEO) block it, with a reason; the default `desk` shift role carries it |
+| | `content.events`, `content.pipeline` | Read the tenant's change feed; publish the content pipeline (workflow services) |
 | | `content.unit.assign` | Put a post or a content in a unit; the workflow's assignment. For the workflow's service identity only |
 | | `content.manage` | Presses and categories |
 | NewsRoom | `newsroom.propose` | Write and submit proposals |
@@ -133,6 +136,7 @@ These are the jobs [tutorial 1](/tutorials/newsroom-setup/) sets up. "Standing" 
 | | `newsroom.manage` | Bindings on its units; tenant-wide, routing rules and workload reconcile |
 | DynamicFields | `dynamicfields.read` | Read fields and versions; needed by anyone whose action Content or NewsRoom checks against DynamicFields |
 | | `dynamicfields.manage` | Build, publish and delete fields; install the starter library |
+| | `dynamicfields.displays` | Edit, publish and delete displays; resolve draft displays |
 | ContentDesigner | `contentdesigner.read` | Open designs and the studio, run checks and previews |
 | | `contentdesigner.arrange` | Change a post's design |
 | | `contentdesigner.templates` | Document and block templates |
@@ -143,10 +147,17 @@ These are the jobs [tutorial 1](/tutorials/newsroom-setup/) sets up. "Standing" 
 | | `impersonation.manage` | End any session or all of them; change the lengths. Every `impersonation.*` permission is blocked while acting, and a member who holds one cannot be acted as |
 | Storage | `storage.access` | Use Storage: your home folder and what the access lists open to you |
 | | `storage.admin` | Bypass the access lists, manage groups and the whole recycle bin |
+| | `storage.events` | Read Storage's event feed (workflow services) |
 | Keywords | `keywords.read`, `keywords.manage` | Read and match concepts; create, edit, retire |
 | Taxonomies | `taxonomies.read`, `taxonomies.manage` | Read and change taxonomy schemes and terms |
 | Module.Ai | `ai.use`, `ai.configure` | Ask the assistant; configure providers, keys and budget |
+| | `ai.escalate`, `ai.behavior.read` | Send to an external provider on purpose; see behaviour statistics (declared, not checked yet) |
+| SEO | `seo.policy`, `seo.cornerstones`, `seo.reports` | Change the SEO policy and publication profile; mark cornerstones; read the orphan report |
 | Readers | `readers.read`, `readers.admin`, `readers.breaking.send` | See the export; export again, resync, settings; send breaking news (the last two tenant-wide) |
+
+Each module's section has a **Permissions, roles and scopes** page with who needs each permission, why, and the routes
+that check it; the platform's rules, OAuth scopes and service clients are on
+[Platform permissions, roles and scopes](/modules/platform/permissions/).
 
 To check what a person holds now, open their member page in identity admin (`/identity/members/{userId}`): it lists
 their standing and shift grants and the permissions they have now.
