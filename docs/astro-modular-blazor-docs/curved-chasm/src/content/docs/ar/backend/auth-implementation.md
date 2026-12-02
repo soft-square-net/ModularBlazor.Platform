@@ -164,7 +164,9 @@ OpenIddict (خادم التفويض) مع ASP.NET Core Identity (الحسابا�
 - **سجل** العميل في قائمة `Identity:ServiceClients` في خدمة الهوية (`Identity__ServiceClients__0__ClientId`
   و`…__ClientSecret`، و`…__DisplayName` اختياريا)، أو أنشئه في واجهة الإدارة (client credentials، النطاق `api`).
   والتسجيل لا يمنح شيئا.
-- **امنح** لكل مستأجر: `POST /api/identity/grants` مع وضع معرف العميل في `userId`.
+- **امنح** لكل مستأجر: `POST /api/identity/grants` مع وضع معرف العميل في `userId`، أو دع الوحدة تصرح بها في
+  `ModuleManifest.ServiceClient`: ما دامت مفعلة يمنح المضيف تلك الصلاحيات لعميلها في كل مستأجر نشط (المصدر
+  `module:{id}`)، ويسحبها عند إلغاء تفعيلها. التفاصيل في النسخة الإنجليزية من هذه الصفحة.
 - **احفظ كل سر في إعدادات المضيف**، مثل `Modules:Settings:shifts:Shifts:Organization:ClientSecret`. وقيمة المضيف تغلب
   القيمة المحفوظة في إعدادات الوحدة.
 - العميل الذي لا منح له ليس ممنوعا من كل شيء: كأي خدمة مسجلة الدخول، يستطيع في أي مستأجر يسميه استدعاء المسارات التي

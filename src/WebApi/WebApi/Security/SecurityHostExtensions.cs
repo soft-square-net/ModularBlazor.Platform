@@ -77,6 +77,19 @@ public static class SecurityHostExtensions
         services.AddSingleton<ActingSessionSources>();
         services.AddSingleton<IModuleLifecycleObserver>(sp => sp.GetRequiredService<ActingSessionSources>());
         services.AddSingleton<ActingBlockedPermissions>();
+        // A module's own service client gets the rights its manifest declares, in each tenant, while the module is active.
+        services.AddSingleton<ServiceClientGrants>();
+
+        // Development only: Access:DevGrants, written at startup (people found through the members client) and, for
+        // anyone not found then, when they first call the API (UsePlatformSecurity).
+        if (builder.Environment.IsDevelopment())
+        {
+            services.AddSingleton<DevGrants>();
+            services.AddSingleton<IDevGrantAccounts, IdentityServiceDevGrantAccounts>();
+            services.AddSingleton<DevGrantStartup>();
+            services.AddHostedService(sp => sp.GetRequiredService<DevGrantStartup>());
+            services.AddSingleton<IModuleLifecycleObserver>(sp => sp.GetRequiredService<DevGrantStartup>());
+        }
 
         // Grants live in the tenant store when there is one (migrated with it), otherwise in memory (single local instance).
         if (!string.IsNullOrWhiteSpace(configuration.GetConnectionString(TenancyHostExtensions.StoreConnectionName)))

@@ -115,6 +115,33 @@ public static class GrantSources
 
     /// <summary>Written from a shift's rota: <c>shift:{shiftId}</c>.</summary>
     public static string Shift(string shiftId) => $"shift:{shiftId}";
+
+    /// <summary>
+    /// Written by the host for a module's own service client while the module is active (<see cref="ServiceClientRights"/>):
+    /// <c>module:{moduleId}</c>.
+    /// </summary>
+    public static string Module(string moduleId) => $"module:{moduleId}";
+}
+
+/// <summary>
+/// The rights a module's own service client needs in every tenant, declared in <see cref="ModuleManifest.ServiceClient"/>.
+/// While the module is active, the host grants them to the client in each active tenant (grant source
+/// <see cref="GrantSources.Module"/>), and revokes them when the module is deactivated, unloaded or uninstalled. The
+/// client is registered in the identity service as before; this only saves the per-tenant <c>POST /api/identity/grants</c>.
+/// </summary>
+/// <param name="ClientIdSetting">
+/// The module setting that holds the client id, e.g. <c>Content:Render:ServiceClientId</c> (a module setting, a host
+/// override <c>Modules:Settings:{id}:{key}</c> wins). Empty or unset: the module has no client in this deployment, and
+/// the host grants nothing (and removes what it granted before).
+/// </param>
+/// <param name="Permissions">
+/// Permission names, any module's (e.g. <c>dynamicfields.read</c>), granted even while that module is not installed.
+/// Platform permissions are refused at install.
+/// </param>
+public sealed record ServiceClientRights(string ClientIdSetting, IReadOnlyList<string> Permissions)
+{
+    /// <summary>The scope of every grant; tenant-wide by default.</summary>
+    public string Scope { get; init; } = AccessScope.Tenant;
 }
 
 /// <summary>

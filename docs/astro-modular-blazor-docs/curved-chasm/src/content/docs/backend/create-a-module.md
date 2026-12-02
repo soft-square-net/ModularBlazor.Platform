@@ -632,9 +632,12 @@ webApi.WithEnvironment("Access__DevGrants__0__Tenant", "acme")
       .WithEnvironment("Access__DevGrants__0__Permissions__0", "notes.*");   // every permission the module declares
 ```
 
-The first time that account calls the API in that tenant, the WebApi writes the grants it is missing. They are
-ordinary grants with the source `dev`: listed by `GET /api/identity/grants` and revocable like any other. A wildcard
-covers the permissions of modules installed later as well.
+When the WebApi starts, it looks each email up in its tenant and writes the grants the account is missing, so "Act as"
+and user pickers find the account before it ever signs in. That needs the WebApi's members client
+(`Auth:Members:ClientSecret`, which the lab sets); without it, or for an account the identity service doesn't have
+yet, the grants are written the first time that account calls the API in that tenant. They are ordinary grants with
+the source `dev`: listed by `GET /api/identity/grants` and revocable like any other (a revoked one comes back on the
+next start). A wildcard covers the permissions of modules installed later as well.
 
 The playground uses the lab's ports (identity 5090, API 5080, client 5070), because the identity service registers
 the client for them. Stop the Hybird lab first. Data stays in the playground's Docker volume and in

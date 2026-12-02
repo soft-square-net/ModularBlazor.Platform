@@ -85,4 +85,11 @@ public sealed record ModuleManifest(string Id, string Name, string Version, stri
     /// maps). Register each implementation in the module's services too.
     /// </summary>
     public IReadOnlyList<Providers.ModuleProvider> Providers { get; init; } = [];
+
+    /// <summary>
+    /// The rights the module's own service client needs in each tenant, e.g. Content's render client needs
+    /// <c>dynamicfields.read</c> (<see cref="Security.ServiceClientRights"/>). The host grants them on activation, in every
+    /// active tenant and in tenants added later, and revokes them on deactivation. Null (the default): nothing is granted.
+    /// </summary>
+    public Security.ServiceClientRights? ServiceClient { get; init; }
 }
