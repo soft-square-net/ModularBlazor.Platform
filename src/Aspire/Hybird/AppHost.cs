@@ -184,11 +184,11 @@ var gateway = builder.AddYarp("gateway")
         var workflowCluster = Cluster(yarp, "workflow", workflow);
 
         // Extracted modules go to their own pool; everything else to the core pool.
-        yarp.AddRoute("/api/sales/{**catch-all}", salesCluster);
-        yarp.AddRoute("/api/greeting/{**catch-all}", salesCluster);
-        yarp.AddRoute("/api/shifts/{**catch-all}", salesCluster);
-        yarp.AddRoute("/api/content/{**catch-all}", salesCluster);
-        yarp.AddRoute("/api/elsa/{**catch-all}", workflowCluster);
+        NotIndexed(yarp.AddRoute("/api/sales/{**catch-all}", salesCluster));
+        NotIndexed(yarp.AddRoute("/api/greeting/{**catch-all}", salesCluster));
+        NotIndexed(yarp.AddRoute("/api/shifts/{**catch-all}", salesCluster));
+        NotIndexed(yarp.AddRoute("/api/content/{**catch-all}", salesCluster));
+        NotIndexed(yarp.AddRoute("/api/elsa/{**catch-all}", workflowCluster));
         if (!string.IsNullOrWhiteSpace(studioAddress))
         {
             // Same origin as /api/elsa/, so Studio calls the API directly. Only the gateway itself (the sign-in's hidden
@@ -196,7 +196,7 @@ var gateway = builder.AddYarp("gateway")
             // Studio:Elsa:FrameAncestor names it, and without it no other site may frame Studio.
             var framedBy = builder.Configuration["Studio:Elsa:FrameAncestor"]
                 ?? (deploy.Publishing ? "" : $"http://localhost:{BlzWebClientPort}");
-            yarp.AddRoute("/studio/elsa/{**catch-all}", yarp.AddCluster("elsa-studio", [studioAddress]))
+            NotIndexed(yarp.AddRoute("/studio/elsa/{**catch-all}", yarp.AddCluster("elsa-studio", [studioAddress])))
                 .WithTransformPathRemovePrefix("/studio/elsa")
                 .WithTransformResponseHeader("Content-Security-Policy", $"frame-ancestors 'self' {framedBy}".TrimEnd(),
                     append: false);
@@ -204,10 +204,11 @@ var gateway = builder.AddYarp("gateway")
         // The live hub (WebSockets; YARP upgrades and proxies them as they come). Any core replica serves any client:
         // the client skips negotiation, so one connection is one request and needs no sticky session, and every
         // replica receives every live message over the broker fanout "live", from whichever pool published it.
-        yarp.AddRoute("/hubs/live", coreCluster);
+        NotIndexed(yarp.AddRoute("/hubs/live", coreCluster));
         // Local AI: one generation at a time, long timeout, streamed (see Ai.cs).
-        ai?.Route(yarp);
-        yarp.AddRoute("/{**catch-all}", coreCluster);
+        if (ai is not null) NotIndexed(ai.Route(yarp));
+        // Also /robots.txt: the WebApi answers "Disallow: /" (WebApi/Indexing/NonSiteRobots.cs).
+        NotIndexed(yarp.AddRoute("/{**catch-all}", coreCluster));
 
         // Lab only: reach one pool directly (its admin API, /api/pool, /openapi, /scalar) through the gateway.
         // X-Forwarded-Prefix tells the pool which path it was reached through, so its Scalar and OpenAPI URLs keep it.
@@ -221,11 +222,18 @@ var gateway = builder.AddYarp("gateway")
         }
 
         void PoolRoute(string pool, YarpCluster cluster) =>
-            yarp.AddRoute($"/pools/{pool}/{{**catch-all}}", cluster)
+            NotIndexed(yarp.AddRoute($"/pools/{pool}/{{**catch-all}}", cluster))
                 .WithTransformPathRemovePrefix($"/pools/{pool}")
                 // The default X-Forwarded transforms would overwrite the prefix with the (empty) PathBase.
                 .WithTransformXForwarded(xPrefix: ForwardedTransformActions.Off)
                 .WithTransformRequestHeader("X-Forwarded-Prefix", $"/pools/{pool}", append: false);
+
+        // Only a tenant's site hosts may be indexed (Module.Seo, "Environments and leaks"). Every route above serves the
+        // platform itself (API, Studio, live hub, local AI), so every answer on it, errors included, says noindex.
+        // Site routes (host-matched, see Module.Site's README) must not use this: Site decides per page and per
+        // environment (Indexing:Indexable), and answers their /robots.txt itself.
+        static YarpRoute NotIndexed(YarpRoute route) =>
+            route.WithTransformResponseHeader("X-Robots-Tag", "noindex, nofollow", append: false, ResponseCondition.Always);
     });
 // The clusters name each replica by service-discovery name (http://core-1, ...); referencing the replicas gives
 // the gateway the matching discovery entries.

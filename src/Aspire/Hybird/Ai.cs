@@ -83,8 +83,8 @@ internal sealed class AiStack
         return new AiStack(ollama, model, timeout);
     }
 
-    /// <summary>The gateway route and cluster for Ollama (call inside the gateway's WithConfiguration).</summary>
-    public void Route(IYarpConfigurationBuilder yarp)
+    /// <summary>The gateway route and cluster for Ollama (call inside the gateway's WithConfiguration); returns the route.</summary>
+    public YarpRoute Route(IYarpConfigurationBuilder yarp)
     {
         var cluster = yarp.AddCluster(_ollama.GetEndpoint("http"))
             // One connection to Ollama: YARP sends one request at a time and the others wait for it, in order.
@@ -104,7 +104,7 @@ internal sealed class AiStack
             });
 
         // /ai/ollama/api/chat -> ollama /api/chat (and /ai/ollama/v1/chat/completions -> /v1/chat/completions).
-        yarp.AddRoute($"{RoutePrefix}/{{**catch-all}}", cluster)
+        return yarp.AddRoute($"{RoutePrefix}/{{**catch-all}}", cluster)
             .WithTransformPathRemovePrefix(RoutePrefix);
     }
 

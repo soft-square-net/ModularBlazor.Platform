@@ -38,7 +38,7 @@ running; they then keep the data volumes in use, and the next run needs them sto
 
 | Resource | What it is |
 |---|---|
-| `gateway` (http://localhost:5080) | YARP. `/api/sales/**` and `/api/greeting/**` go to the sales pool; `/ai/ollama/**` goes to Ollama (see "Local AI"); everything else goes to core. `/pools/{core\|sales\|worker}/**` reaches one pool directly (lab only). |
+| `gateway` (http://localhost:5080) | YARP. `/api/sales/**` and `/api/greeting/**` go to the sales pool; `/ai/ollama/**` goes to Ollama (see "Local AI"); everything else goes to core. `/pools/{core\|sales\|worker}/**` reaches one pool directly (lab only). Every answer carries `X-Robots-Tag: noindex, nofollow`, and `/robots.txt` (from the WebApi) disallows everything: only a tenant's site hosts may be indexed. |
 | `identity` (http://localhost:5090) | Identity service (`src/WebApi/Identity/WebApi.Identity.Server`): OpenIddict + ASP.NET Core Identity, database `identity` on `tenant-data` (resource `identity-db`). Issuer `http://localhost:5090/`, audience `modular-webapi`, JWKS `/.well-known/jwks`. Clients `blazor-client` (Code + PKCE) and `elsa-workflows` (client credentials). Not routed through the gateway. See its README for flows, claims and dev accounts. |
 | `core-1..2` | Core pool, Role=Api: every module except the extracted ones (sales pool, workflow pool), including the core modules identity, tenancy and client-modules (active by default) and any module you upload |
 | `sales-1..4` | Sales pool, Role=Api, modules: sales, greeting (the sample module stands in for Sales) |

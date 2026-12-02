@@ -2,6 +2,7 @@ using Carter;
 using OpenTelemetry;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Trace;
+using soft.square.net.WebApi.Indexing;
 using soft.square.net.WebApi.Live;
 using soft.square.net.WebApi.Localization;
 using soft.square.net.WebApi.Lookups;
@@ -84,6 +85,7 @@ if (ModularOpenApi.IsEnabled(app.Configuration, app.Environment))
 }
 
 app.MapHealthChecks("/health").AllowAnonymous();
+app.MapNonSiteRobots();   // /robots.txt "Disallow: /" for the platform's own hosts (site hosts are routed to Site)
 app.MapCarter();          // endpoints compiled into this app, including the module admin API and /api/pool
 app.MapRuntimeModules();  // endpoints of modules activated at runtime
 app.MapPlatformLive();    // the live hub (/hubs/live, WebSockets; the token in access_token)
