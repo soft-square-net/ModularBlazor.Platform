@@ -38,7 +38,7 @@ running; they then keep the data volumes in use, and the next run needs them sto
 
 | Resource | What it is |
 |---|---|
-| `gateway` (http://localhost:5080) | YARP. `/api/sales/**` and `/api/greeting/**` go to the sales pool; everything else goes to core. `/pools/{core\|sales\|worker}/**` reaches one pool directly (lab only). |
+| `gateway` (http://localhost:5080) | YARP. `/api/sales/**` and `/api/greeting/**` go to the sales pool; `/ai/ollama/**` goes to Ollama (see "Local AI"); everything else goes to core. `/pools/{core\|sales\|worker}/**` reaches one pool directly (lab only). |
 | `identity` (http://localhost:5090) | Identity service (`src/WebApi/Identity/WebApi.Identity.Server`): OpenIddict + ASP.NET Core Identity, database `identity` on `tenant-data` (resource `identity-db`). Issuer `http://localhost:5090/`, audience `modular-webapi`, JWKS `/.well-known/jwks`. Clients `blazor-client` (Code + PKCE) and `elsa-workflows` (client credentials). Not routed through the gateway. See its README for flows, claims and dev accounts. |
 | `core-1..2` | Core pool, Role=Api: every module except the extracted ones (sales pool, workflow pool), including the core modules identity, tenancy and client-modules (active by default) and any module you upload |
 | `sales-1..4` | Sales pool, Role=Api, modules: sales, greeting (the sample module stands in for Sales) |
@@ -96,6 +96,62 @@ Published, the stack replaces the Aspire dashboard (Compose and Kubernetes). Das
 public: Compose binds it to `127.0.0.1:5601` on the host (use an SSH tunnel), and on Kubernetes use
 `kubectl -n modularblazor port-forward svc/opensearch-dashboards-service 5601`. Turn on the OpenSearch security plugin
 before exposing it any further. Publish with `Logs__Enabled=false` to leave the stack out and keep the Aspire dashboard.
+
+## Local AI (Ollama + Qwen3.5)
+
+An optional local inference server, **on by default in the lab** (`Ai.cs`, not published). **Ollama** serves one small
+quantized model, **Qwen3.5 4B at Q4_K_M** (`qwen3.5:4b-q4_K_M`, about 3.4 GB), chosen to fit a laptop GPU with 4-8 GB
+of VRAM while keeping good Arabic and English. The gateway routes it, so modules and tools call one address:
+
+```
+module / tool ──► gateway http://localhost:5080/ai/ollama/** ──(one request at a time)──► ollama ──► volume hybird-ollama-models
+```
+
+| Resource | What it is |
+|---|---|
+| `ollama` | `ollama/ollama:0.40.19`. Model weights in the volume `hybird-ollama-models` (`/root/.ollama`), so they download once. |
+| `qwen` | The model. On the first start the dashboard shows it downloading; nothing waits for it, so the rest of the lab starts at once. Modules that need it later take `WithReference(ai.Model)` (`ConnectionStrings:qwen`). |
+
+Laptop-safe settings on the container: `OLLAMA_MAX_LOADED_MODELS=1`, `OLLAMA_NUM_PARALLEL=1`, `OLLAMA_MAX_QUEUE=16`,
+`OLLAMA_CONTEXT_LENGTH=8192`, `OLLAMA_FLASH_ATTENTION=1`, `OLLAMA_KV_CACHE_TYPE=q8_0` (halves the context's VRAM) and
+`OLLAMA_KEEP_ALIVE=10m` (an idle model is unloaded and the GPU freed).
+
+The gateway route `/ai/ollama/{**catch-all}` strips the prefix (`/ai/ollama/api/chat` → `/api/chat`, and the
+OpenAI-compatible `/ai/ollama/v1/chat/completions`). Its cluster allows **one connection** to Ollama, so a second
+request waits at the gateway until the first one has finished streaming; responses are **streamed** chunk by chunk
+(no buffering); and the **activity timeout is 10 minutes** (it restarts on every chunk, so it bounds the wait in line plus
+the time to the first token, not the length of the answer). For more machines later, each Ollama node becomes one more
+destination of the cluster, each still limited to one request.
+
+Settings, in `appsettings.json` or on the command line:
+
+| Setting | Default | |
+|---|---|---|
+| `Ai:Enabled` | `true` | `false` leaves Ollama out of the lab. |
+| `Ai:Model` | `qwen3.5:4b-q4_K_M` | Any Ollama tag: `qwen3.5:9b-q4_K_M` on 8 GB+ of VRAM, `qwen3.5:2b` for CPU only. |
+| `Ai:Gpu` | none (CPU) | `nvidia` or `amd`. Needs the NVIDIA Container Toolkit (Linux) or Docker Desktop with WSL 2 and a current NVIDIA driver (Windows); without it the container does not start. |
+| `Ai:ContextLength` | `8192` | Tokens per request; the main VRAM cost after the weights. |
+| `Ai:KvCacheType` | `q8_0` | `f16` for full precision, `q4_0` to save more VRAM. |
+| `Ai:KeepAlive` | `10m` | How long an idle model stays loaded. |
+| `Ai:MaxQueue` | `16` | Requests Ollama queues before answering 503. |
+| `Ai:RequestTimeoutMinutes` | `10` | The gateway's activity timeout for the route. |
+| `Ai:ImageTag` | `0.40.19` | Ollama image tag (Qwen3.5 needs 0.17 or later). |
+
+Run the lab with the GPU, then try it:
+
+```bash
+dotnet run --project src/Aspire/Hybird --launch-profile http -- --Ai:Gpu=nvidia
+```
+
+```bash
+curl http://localhost:5080/ai/ollama/api/chat -d '{"model":"qwen3.5:4b-q4_K_M","messages":[{"role":"user","content":"اكتب عنوانا لخبر عن الطقس"}]}'
+```
+
+The first start downloads the Ollama image (about 4 GB with the GPU libraries) and the model (about 3.4 GB); later
+starts reuse both. `docker exec` into the `ollama` container and run `ollama ps` to see whether the model sits on the
+GPU (`100% GPU`) or spilled onto the CPU. The route has no sign-in, which is fine on localhost; Phase 3 puts the AI
+calls behind the platform's own authenticated endpoints. Ollama (MIT), the Qwen3.5 weights (Apache 2.0) and
+`CommunityToolkit.Aspire.Hosting.Ollama` (MIT) are free to use.
 
 ## Deploying
 

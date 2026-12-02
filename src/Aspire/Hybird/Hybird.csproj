@@ -24,6 +24,8 @@
     <PackageReference Include="Aspire.Hosting.SqlServer" Version="13.6.5" />
     <PackageReference Include="Aspire.Hosting.MySql" Version="13.6.5" />
     <PackageReference Include="Aspire.Hosting.Oracle" Version="13.6.5" />
+    <!-- Local AI (Ai.cs): Ollama container + model pull. MIT; 13.6.1 is the release built on Aspire 13.6. -->
+    <PackageReference Include="CommunityToolkit.Aspire.Hosting.Ollama" Version="13.6.1" />
     <!-- Transitive (Aspire.Hosting.MySql health check) 2.3.1 has a known vulnerability: pin the patched version. -->
     <PackageReference Include="MySqlConnector" Version="2.6.2" />
   </ItemGroup>
