@@ -231,6 +231,19 @@ public sealed class ModuleProviderTests
     }
 
     [Fact]
+    public async Task A_new_draft_at_version_0_is_asked_for_and_a_negative_version_is_refused()
+    {
+        _directory.Add(ProviderContracts.KeywordSuggester, "seo", "seo.text");
+        Load("seo", s => s.AddScoped<IKeywordSuggester>(_ => new FakeSuggester("seo.text", onRequestOnly: false)));
+        var suggesters = new KeywordSuggesters(Providers(Acme));
+
+        var answers = await suggesters.SuggestAsync(new KeywordSuggestionRequest("38", 0, "en"));
+        answers.Single(a => a.Key == "seo.text").Result.ShouldNotBeNull().ShouldNotBeEmpty();
+
+        await Should.ThrowAsync<ArgumentException>(() => suggesters.SuggestAsync(new KeywordSuggestionRequest("38", -1, "en")));
+    }
+
+    [Fact]
     public async Task Trend_sources_answer_on_their_own_and_invalid_topics_are_dropped()
     {
         _directory.Add(ProviderContracts.TrendSource, "seo", "seo.wikipedia");
