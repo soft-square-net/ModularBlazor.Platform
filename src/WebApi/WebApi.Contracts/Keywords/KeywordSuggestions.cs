@@ -26,7 +26,10 @@ public interface IKeywordSuggester
 
 /// <summary>The post to suggest for. The tenant is the scope's.</summary>
 /// <param name="PostId">The post's id, as Content writes it.</param>
-/// <param name="Version">The post version the suggestions are for.</param>
+/// <param name="Version">
+/// The post version the suggestions are for. 0 is a new draft that was never saved again (Content's first version), and
+/// the SEO panel asks for it as for any other.
+/// </param>
 /// <param name="Culture">The language to suggest in.</param>
 public sealed record KeywordSuggestionRequest(string PostId, int Version, string Culture)
 {
@@ -46,7 +49,7 @@ public sealed record KeywordSuggestionRequest(string PostId, int Version, string
     public int Take { get; init; } = 20;
 
     public bool IsValid() =>
-        PostId is { Length: > 0 and <= 128 } && !PostId.Any(char.IsControl) && Version > 0
+        PostId is { Length: > 0 and <= 128 } && !PostId.Any(char.IsControl) && Version >= 0
         && Culture is { Length: > 0 and <= 16 } && !Culture.Any(char.IsWhiteSpace)
         && Take is > 0 and <= MaxTake
         && Chosen is { Count: <= MaxConcepts } && Dismissed is { Count: <= MaxConcepts };
