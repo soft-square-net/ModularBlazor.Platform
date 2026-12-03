@@ -169,7 +169,8 @@ A tenant admin sees only that tenant's members, never the user's other tenants.
 | Method and path | What it does |
 | --- | --- |
 | `GET /api/admin/tenants/{tenant}/members` | Lists the members (status, role, invited by, dates) |
-| `POST /api/admin/tenants/{tenant}/members` `{"email","role?","displayName?"}` | Invites a member (status `Invited`). An unknown email gets a new account without a password. The user accepts on `/Account/Invitations` |
+| `POST /api/admin/tenants/{tenant}/members` `{"email","role?","displayName?"}` | Invites a member (status `Invited`). An unknown email gets a new account without a password, and the answer carries its `setPasswordLink` `{"url","expiresAt"}`. The user accepts on `/Account/Invitations` |
+| `POST …/members/{userId}/set-password-link` | A fresh set-password link for a member whose account has no password; earlier links stop working. A tenant admin gets one only for an account of this tenant alone (see below) |
 | `POST …/members/{userId}/suspend` | Sets `Suspended` and **revokes that tenant's refresh tokens and codes** |
 | `POST …/members/{userId}/activate` | Sets a suspended member back to `Active` (an invited user has to accept) |
 | `DELETE …/members/{userId}` | Removes the membership and the tenant profile, and **revokes that tenant's refresh tokens and codes** |
@@ -179,7 +180,25 @@ Revocation works through the tenant-bound authorizations: OpenIddict refuses eve
 authorization. Access tokens already issued stay valid until they expire (at most 10 minutes). The WebApi host's
 per-request membership check closes that gap.
 
-TODO: an invitation email with a set-password link for new accounts.
+### Set-password links
+
+An invited account that is new has no password, so its user could not sign in. The invitation's answer carries a
+one-time link to **`/Account/SetPassword`** (`Admin/SetPasswordLinks.cs`, `Pages/Account/SetPassword.cshtml`). The
+admin passes it on: Administration → Members shows it with a copy button after **Invite**, and its row action **New
+set-password link** issues another. On the page the user chooses a password (English or Arabic, RTL), is signed in and
+lands on `/Account/Invitations`.
+
+- The token is ASP.NET Identity's password-reset token from its own provider (`SetPassword`), valid for
+  `Identity:SetPasswordLinkLifetime` (default 3 days). It holds the account's security stamp, so it works once:
+  setting the password changes the stamp, and so does issuing a newer link.
+- A link is only for an account that **never set a password** (409 `has_password`), and the page never replaces one.
+- Whoever sets the password owns the account and every invitation on it. So a **tenant admin** gets a link only for an
+  account that belongs to no other tenant and holds no platform role (409 `other_tenants` / `platform_role`); a
+  platform admin gets one for any account without a password.
+- The link starts with `Identity:Issuer` (the service's public URL), else the request's own URL.
+- The page sends `Referrer-Policy: no-referrer` and `Cache-Control: no-store`, since the token is in its URL.
+
+TODO: send the invitation email with this link; until then the admin hands it over.
 
 ## Service admin API
 
@@ -193,10 +212,12 @@ Errors are `{"error","message"}` problems with the usual status codes (404 not a
 | --- | --- |
 | `GET /api/service/tenants/{tenant}/members?search=` | Members with their account facts (email confirmed, locked out, two-factor, password set) |
 | `GET …/members/{userId}` | One member |
-| `POST …/members` `{"email","role","displayName?","jobTitle?"}` | Invites; creates the account if needed, and the tenant's settings row if the tenant has none yet |
+| `POST …/members` `{"email","role","displayName?","jobTitle?"}` | Invites; creates the account if needed (the answer then carries its `setPasswordLink`), and the tenant's settings row if the tenant has none yet |
+| `POST …/members/{userId}/set-password-link?platformAdmin=` | A fresh set-password link by the tenant rules above; `platformAdmin=true` when the module's caller is a platform admin |
 | `PUT …/members/{userId}` `{"role?","displayName?","jobTitle?"}` | Changes the role and the tenant profile |
 | `POST …/members/{userId}/suspend` / `activate` | As above; suspending revokes the tenant's authorizations |
 | `DELETE …/members/{userId}` | Removes the membership and profile, revokes the tenant's authorizations |
+| `POST /api/service/platform/accounts/{userId}/set-password-link` | A fresh set-password link for any account without a password (platform admins) |
 
 Both APIs share one implementation (`Admin/Memberships.cs`).
 

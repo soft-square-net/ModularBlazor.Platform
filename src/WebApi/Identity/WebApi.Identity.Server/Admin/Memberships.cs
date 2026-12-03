@@ -30,7 +30,8 @@ public sealed record MemberDetails(
     bool TwoFactorEnabled,
     bool HasPassword);
 
-public sealed record MemberInvited(string UserId, string Status, bool NewAccount);
+/// <param name="SetPasswordLink">For a new account: the one-time link where its user sets a password (no email is sent yet).</param>
+public sealed record MemberInvited(string UserId, string Status, bool NewAccount, SetPasswordLink? SetPasswordLink = null);
 public sealed record MemberStatusChanged(string UserId, string Tenant, string Status, int RevokedAuthorizations);
 public sealed record MemberRemoved(string UserId, string Tenant, bool Removed, int RevokedAuthorizations);
 
@@ -189,7 +190,8 @@ public sealed class Memberships(IdentityDb db, UserManager<ApplicationUser> user
 
     /// <summary>
     /// Invites an account into the tenant (status Invited until the user accepts on /Account/Invitations). An unknown
-    /// email gets a new account without a password. <paramref name="ensureTenant"/>: a tenant the identity service has
+    /// email gets a new account without a password; the endpoints answer with its set-password link
+    /// (<see cref="SetPasswordLinks"/>). <paramref name="ensureTenant"/>: a tenant the identity service has
     /// not heard of yet gets its row (the caller vouches for it: the WebApi resolved it); otherwise it is a 404.
     /// </summary>
     public async Task<MemberInvited> InviteAsync(string tenant, InviteMember input, string? invitedBy, bool ensureTenant, CancellationToken ct)
