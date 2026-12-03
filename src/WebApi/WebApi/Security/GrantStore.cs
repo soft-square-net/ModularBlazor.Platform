@@ -57,6 +57,9 @@ internal sealed class GrantStore(ITenantContext tenant, IGrantRepository reposit
             throw new ArgumentException("A grant needs a user, a permission and a scope.");
         if (grant.ValidFrom is { } from && grant.ValidTo is { } to && to <= from)
             throw new ArgumentException("A grant's end must be after its start.");
+        // Permission checks compare names exactly, so a stored pattern ("news.*") would grant nothing.
+        if (grant.Permission.Contains('*'))
+            throw new ArgumentException($"'{grant.Permission}' is a pattern; grant each permission by name (see /api/identity/permissions).");
         if (PlatformPermissions.IsPlatform(grant.Permission) && grant.Permission != PlatformPermissions.GrantsManage)
             throw new ArgumentException($"'{grant.Permission}' is a platform permission; it comes from platform roles, not tenant grants.");
         return new AccessGrant(Guid.NewGuid(), TenantId, grant.UserId, grant.Permission, grant.Scope, grant.ValidFrom, grant.ValidTo,
