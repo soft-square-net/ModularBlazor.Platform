@@ -18,7 +18,8 @@
 .adm-card-section h2 { margin: 0 0 12px; }
 .adm-form { display: grid; gap: 4px; }
 .adm-grid { display: grid; gap: 0 16px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
-.adm-row-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.adm-row-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; align-items: center; }
+.adm-grow { flex: 1 1 320px; min-width: 0; }
 .adm-cards { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
 .adm-card {
   display: block; padding: 20px; border-radius: var(--mud-default-borderradius, 8px); text-decoration: none;

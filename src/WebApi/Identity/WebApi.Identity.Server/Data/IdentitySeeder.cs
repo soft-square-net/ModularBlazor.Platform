@@ -14,6 +14,12 @@ public sealed class IdentityServerOptions
     public Uri? Issuer { get; set; }
     public TimeSpan AccessTokenLifetime { get; set; } = TimeSpan.FromMinutes(10);
     public TimeSpan RefreshTokenLifetime { get; set; } = TimeSpan.FromDays(14);
+
+    public static readonly TimeSpan DefaultSetPasswordLinkLifetime = TimeSpan.FromDays(3);
+
+    /// <summary>How long a set-password link works (Identity:SetPasswordLinkLifetime, e.g. "3.00:00:00").</summary>
+    public TimeSpan SetPasswordLinkLifetime { get; set; } = DefaultSetPasswordLinkLifetime;
+
     public BlazorClientOptions BlazorClient { get; set; } = new();
     /// <summary>
     /// Elsa Studio's own sign-in (a public client). Registered only when it has redirect URIs: a deployment that hosts
