@@ -121,6 +121,11 @@ GET /connect/authorize?client_id=blazor-client&response_type=code&redirect_uri=â
    - If neither is given, a single active membership picks itself.
    - With several, the user goes to the **tenant picker** `/Account/SelectTenant`.
    - With none, only a user with a platform role gets a token, a *platform token* without `tenant`.
+   - A user with a platform role and any membership always goes to the picker, which also offers **Platform** (a
+     platform token). Otherwise a platform admin who joined one tenant could never get back to the platform pages.
+   - `tenant=~platform` asks for a platform token directly (refused without a platform role).
+   - Silent requests (`prompt=none`) never show the picker: one membership picks itself, several get
+     `interaction_required`.
 3. Issuing checks:
    - The account may sign in and isn't locked out.
    - The membership exists and is **Active**.

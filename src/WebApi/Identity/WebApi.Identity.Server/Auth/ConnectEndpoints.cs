@@ -17,6 +17,12 @@ public static class ConnectEndpoints
 {
     public const string AuthorizePath = "/connect/authorize";
 
+    /// <summary>
+    /// The <c>tenant</c> value that asks for a platform sign-in (a token without a tenant), for a platform role. Not a
+    /// tenant id: those are slugs (lower case letters, digits and dashes).
+    /// </summary>
+    public const string PlatformTenant = "~platform";
+
     public static void MapConnectEndpoints(this IEndpointRouteBuilder app)
     {
         app.MapMethods(AuthorizePath, [HttpMethods.Get, HttpMethods.Post], (Delegate)AuthorizeAsync).ExcludeFromDescription();
@@ -69,22 +75,30 @@ public static class ConnectEndpoints
             return Results.Challenge(new AuthenticationProperties { RedirectUri = context.Request.PathBase + context.Request.Path + context.Request.QueryString },
                 [IdentityConstants.ApplicationScheme]);
 
-        // One token = one tenant. Ask for it, or take the only active membership, or let the user pick.
-        var tenantId = RequestedTenant(request);
-        if (tenantId is null)
+        // One token = one tenant (or none, for a platform role). Ask for it, or take the only active membership, or let
+        // the user pick.
+        string? tenantId;
+        var requested = RequestedTenant(request);
+        if (requested is not null && requested != PlatformTenant) tenantId = requested;
+        else
         {
             var active = await db.TenantMemberships.AsNoTracking()
                 .Where(m => m.UserId == user.Id && m.Status == MembershipStatus.Active)
                 .Select(m => m.TenantId).ToListAsync(ct);
-            if (active.Count == 1) tenantId = active[0];
-            else if (active.Count > 1)
+            var platformRole = (await users.GetRolesAsync(user)).Any(r => IdentityClaims.PlatformRoles.Contains(r));
+            var choice = ChooseTenant(requested == PlatformTenant, active, platformRole, request.HasPromptValue(PromptValues.None));
+            switch (choice.Kind)
             {
-                if (request.HasPromptValue(PromptValues.None))
+                case TenantChoiceKind.Ask:
+                    var returnUrl = context.Request.PathBase + context.Request.Path + QueryString.Create(ParametersOf(context.Request));
+                    return Results.Redirect("/Account/SelectTenant?returnUrl=" + Uri.EscapeDataString(returnUrl));
+                case TenantChoiceKind.InteractionRequired:
                     return Forbid(Errors.InteractionRequired, "Several tenants are available: pass the 'tenant' parameter.");
-                var returnUrl = context.Request.PathBase + context.Request.Path + QueryString.Create(ParametersOf(context.Request));
-                return Results.Redirect("/Account/SelectTenant?returnUrl=" + Uri.EscapeDataString(returnUrl));
+                default:
+                    // Tenant: the only active membership. Platform: no tenant; CheckAsync refuses it without a platform role.
+                    tenantId = choice.TenantId;
+                    break;
             }
-            // No membership: only a platform role gets a token (without a tenant); CheckAsync decides.
         }
 
         // An admin ended this browser's sign-in for the tenant (Sessions): it signs in again before it gets anything here.
@@ -211,6 +225,26 @@ public static class ConnectEndpoints
             [OpenIddictServerAspNetCoreConstants.Properties.ErrorDescription] = description,
         }),
         [OpenIddictServerAspNetCoreDefaults.AuthenticationScheme]);
+
+    public enum TenantChoiceKind { Tenant, Platform, Ask, InteractionRequired }
+
+    public readonly record struct TenantChoice(TenantChoiceKind Kind, string? TenantId = null);
+
+    /// <summary>
+    /// The tenant of a sign-in that names none (or asks for the platform). A member of one tenant gets it, of several
+    /// picks one (Account/SelectTenant). A platform role (platform-admin) with any membership always picks, since its
+    /// platform sign-in (no tenant) is a choice of its own: taking its only tenant would leave it no way back to the
+    /// platform pages (creating orgs, tenants). Silent requests (prompt=none) cannot ask: they keep the only tenant, or
+    /// get interaction_required for several; an explicit platform request is always answered.
+    /// </summary>
+    public static TenantChoice ChooseTenant(bool platformRequested, IReadOnlyList<string> activeTenants, bool platformRole, bool silent)
+    {
+        if (platformRequested || activeTenants.Count == 0) return new(TenantChoiceKind.Platform);
+        if (silent)
+            return activeTenants.Count == 1 ? new(TenantChoiceKind.Tenant, activeTenants[0]) : new(TenantChoiceKind.InteractionRequired);
+        if (activeTenants.Count == 1 && !platformRole) return new(TenantChoiceKind.Tenant, activeTenants[0]);
+        return new(TenantChoiceKind.Ask);
+    }
 
     private static List<KeyValuePair<string, StringValues>> ParametersOf(HttpRequest request) =>
         request.HasFormContentType ? [.. request.Form] : [.. request.Query];
