@@ -113,6 +113,9 @@ public static class MembershipAdminEndpoints
     /// <summary>
     /// Invites an account into the tenant (status Invited until the user accepts on /Account/Invitations). An unknown
     /// email gets a new account without a password. TODO: send the invitation email and a set-password link.
+    /// A platform admin vouches for the tenant, as for its policy (PUT): a tenant created on a WebApi after this service
+    /// started (the Tenants page, an Organization tenant seed) gets its row with its first member. A tenant admin only
+    /// ever administers a tenant this service knows.
     /// </summary>
     private static async Task<IResult> InviteAsync(string tenant, InviteMember input, ClaimsPrincipal caller, IdentityDb db,
         Memberships members, CancellationToken ct)
@@ -120,7 +123,7 @@ public static class MembershipAdminEndpoints
         if (!await CanAdministerAsync(caller, tenant, db, ct)) return Denied;
         try
         {
-            var invited = await members.InviteAsync(tenant, input, caller.GetClaim(Claims.Subject), ensureTenant: false, ct);
+            var invited = await members.InviteAsync(tenant, input, caller.GetClaim(Claims.Subject), ensureTenant: IsPlatformAdmin(caller), ct);
             return Results.Created($"/api/admin/tenants/{tenant}/members/{invited.UserId}", invited);
         }
         catch (MembershipException e) { return e.ToResult(); }
