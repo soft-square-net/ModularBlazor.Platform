@@ -44,7 +44,8 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(o =>
         o.ClaimsIdentity.EmailClaimType = Claims.Email;
     })
     .AddEntityFrameworkStores<IdentityDb>()
-    .AddDefaultTokenProviders();
+    .AddDefaultTokenProviders()
+    .AddSetPasswordLinks(); // one-time links to /Account/SetPassword for invited accounts (Admin/SetPasswordLinks.cs)
 builder.Services.ConfigureApplicationCookie(o =>
 {
     o.LoginPath = "/Account/Login";
