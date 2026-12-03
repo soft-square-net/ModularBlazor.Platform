@@ -70,7 +70,8 @@ public sealed class MembershipInviteTests : IAsyncLifetime
                 o.ClaimsIdentity.EmailClaimType = Claims.Email;
             })
             .AddEntityFrameworkStores<IdentityDb>()
-            .AddDefaultTokenProviders();
+            .AddDefaultTokenProviders()
+            .AddSetPasswordLinks();
         builder.Services.AddOpenIddict()
             .AddCore(o =>
             {
