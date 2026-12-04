@@ -1,0 +1,952 @@
+{
+	"scannedOn": "2026-12-04",
+	"repos": {
+		"ai": "modularblazor.module.ai",
+		"content": "modularblazor.module.content",
+		"contentdesigner": "modularblazor.module.contentdesigner",
+		"dynamicfields": "modularblazor.module.dynamicfields",
+		"elsa": "modularblazor.module.elsa",
+		"impersonation": "modularblazor.module.impersonation",
+		"keywords": "modularblazor.module.keywords",
+		"newsroom": "modularblazor.module.newsroom",
+		"organization": "modularblazor.module.organization",
+		"readers": "modularblazor.module.readers",
+		"seo": "modularblazor.module.seo",
+		"shifts": "modularblazor.module.shifts",
+		"site": "modularblazor.module.site",
+		"storage": "modularblazor.module.storage",
+		"tasks": "Module.Tasks",
+		"taxonomies": "modularblazor.module.taxonomies"
+	},
+	"sdk": {
+		"ai": "1.0.0-preview.20",
+		"content": "1.0.0-preview.20",
+		"contentdesigner": "1.0.0-preview.18",
+		"dynamicfields": "1.0.0-preview.15",
+		"elsa": "1.0.0-preview.15",
+		"impersonation": "1.0.0-preview.15",
+		"keywords": "1.0.0-preview.7",
+		"newsroom": "1.0.0-preview.9",
+		"organization": "1.0.0-preview.15",
+		"readers": "1.0.0-preview.9",
+		"seo": "1.0.0-preview.19",
+		"shifts": "1.0.0-preview.15",
+		"site": "1.0.0-preview.20",
+		"storage": "1.0.0-preview.7",
+		"tasks": "1.0.0-preview.20",
+		"taxonomies": "1.0.0-preview.7"
+	},
+	"build": [
+		{
+			"from": "content",
+			"to": "dynamicfields",
+			"what": "DynamicFields.Rendering 1.0.0-preview.2",
+			"where": "WebApi.Modules.Content.UseCases.csproj"
+		},
+		{
+			"from": "content",
+			"to": "organization",
+			"what": "Organization.Contracts 1.0.0-preview.1",
+			"where": "WebApi.Modules.Content.UseCases.csproj"
+		},
+		{
+			"from": "content",
+			"to": "seo",
+			"what": "Seo.Linking + Seo.Linking.Rendering 1.0.0-preview.2",
+			"where": "WebApi.Modules.Content.Web.csproj"
+		},
+		{
+			"from": "contentdesigner",
+			"to": "dynamicfields",
+			"what": "DynamicFields.Rendering 1.0.0-preview.2",
+			"where": "Module.ContentDesigner.csproj"
+		},
+		{
+			"from": "contentdesigner",
+			"to": "organization",
+			"what": "Organization.Contracts 1.0.0-preview.1",
+			"where": "WebApi.Modules.ContentDesigner.UseCases.csproj"
+		},
+		{
+			"from": "newsroom",
+			"to": "content",
+			"what": "Content.Contracts 1.0.0-preview.3",
+			"where": "WebApi.Modules.NewsRoom.UseCases.csproj"
+		},
+		{
+			"from": "newsroom",
+			"to": "organization",
+			"what": "Organization.Contracts 1.0.0-preview.2",
+			"where": "WebApi.Modules.NewsRoom.UseCases.csproj"
+		},
+		{
+			"from": "newsroom",
+			"to": "shifts",
+			"what": "Shifts.Contracts 2.0.0-preview.1",
+			"where": "WebApi.Modules.NewsRoom.UseCases.csproj"
+		},
+		{
+			"from": "seo",
+			"to": "content",
+			"what": "Content.Contracts 1.0.0-preview.3",
+			"where": "WebApi.Modules.Seo.UseCases.csproj"
+		},
+		{
+			"from": "seo",
+			"to": "dynamicfields",
+			"what": "DynamicFields.Rendering 1.0.0-preview.2",
+			"where": "Seo.Linking.Rendering.csproj, WebApi.Modules.Seo.UseCases.csproj"
+		},
+		{
+			"from": "shifts",
+			"to": "organization",
+			"what": "Organization.Client + Organization.Contracts 1.0.0-preview.1",
+			"where": "WebApi.Modules.Shifts.UseCases.csproj"
+		},
+		{
+			"from": "site",
+			"to": "content",
+			"what": "Content.Contracts 1.0.0-preview.2",
+			"where": "WebApi.Modules.Site.UseCases.csproj"
+		},
+		{
+			"from": "tasks",
+			"to": "organization",
+			"what": "Organization.Contracts 1.0.0-preview.1",
+			"where": "WebApi.Modules.Tasks.UseCases.csproj"
+		}
+	],
+	"http": [
+		{
+			"from": "ai",
+			"to": "content",
+			"files": [
+				"Module.Ai/Panels/AssistantPanel.razor",
+				"WebApi.Modules.Ai.Infrastructure/Http/FormatCalls.cs",
+				"WebApi.Modules.Ai.Infrastructure/Http/ModuleCalls.cs"
+			],
+			"items": [
+				"api/content"
+			]
+		},
+		{
+			"from": "ai",
+			"to": "dynamicfields",
+			"files": [
+				"WebApi.Modules.Ai.Infrastructure/Http/FormatCalls.cs",
+				"WebApi.Modules.Ai.Infrastructure/Http/ModuleCalls.cs"
+			],
+			"items": [
+				"api/dynamicfields"
+			]
+		},
+		{
+			"from": "ai",
+			"to": "keywords",
+			"files": [
+				"WebApi.Modules.Ai.Infrastructure/Http/ModuleCalls.cs"
+			],
+			"items": [
+				"api/keywords"
+			]
+		},
+		{
+			"from": "content",
+			"to": "dynamicfields",
+			"files": [
+				"Module.Content/ContentPageBase.cs",
+				"WebApi.Modules.Content.Infrastructure/Http/DynamicFieldsContentValidator.cs",
+				"WebApi.Modules.Content.Infrastructure/Http/DynamicFieldsPostKinds.cs"
+			],
+			"items": [
+				"api/dynamicfields"
+			]
+		},
+		{
+			"from": "content",
+			"to": "keywords",
+			"files": [
+				"WebApi.Modules.Content.Infrastructure/Http/GatewayListSubjects.cs",
+				"WebApi.Modules.Content.Infrastructure/Http/GatewayRenderSources.cs",
+				"WebApi.Modules.Content.Infrastructure/Http/KeywordLinkSources.cs"
+			],
+			"items": [
+				"api/keywords"
+			]
+		},
+		{
+			"from": "content",
+			"to": "organization",
+			"files": [
+				"Module.Content/ContentPageBase.cs",
+				"WebApi.Modules.Content.Infrastructure/Http/OrganizationUnitLookup.cs"
+			],
+			"items": [
+				"api/organization"
+			]
+		},
+		{
+			"from": "content",
+			"to": "seo",
+			"files": [
+				"WebApi.Modules.Content.Infrastructure/Http/GatewaySeoSiteSettings.cs",
+				"WebApi.Modules.Content.Infrastructure/Http/KeywordLinkSources.cs",
+				"WebApi.Modules.Content.Web/Configurations/SeoLinking.cs"
+			],
+			"items": [
+				"api/seo"
+			]
+		},
+		{
+			"from": "content",
+			"to": "storage",
+			"files": [
+				"WebApi.Modules.Content.Infrastructure/Http/GatewayRenderSources.cs"
+			],
+			"items": [
+				"api/storage"
+			]
+		},
+		{
+			"from": "content",
+			"to": "taxonomies",
+			"files": [
+				"WebApi.Modules.Content.Infrastructure/Http/GatewayListSubjects.cs",
+				"WebApi.Modules.Content.Infrastructure/Http/GatewayRenderSources.cs"
+			],
+			"items": [
+				"api/taxonomies"
+			]
+		},
+		{
+			"from": "contentdesigner",
+			"to": "content",
+			"files": [
+				"Module.ContentDesigner/Studio/WorkflowView.cs",
+				"WebApi.Modules.ContentDesigner.Infrastructure/Http/ContentApi.cs"
+			],
+			"items": [
+				"api/content"
+			]
+		},
+		{
+			"from": "contentdesigner",
+			"to": "dynamicfields",
+			"files": [
+				"Module.ContentDesigner/Studio/DisplayDrafts.cs",
+				"Module.ContentDesigner/Studio/DisplayOptions.cs",
+				"Module.ContentDesigner/Studio/WorkflowView.cs",
+				"WebApi.Modules.ContentDesigner.Infrastructure/Http/DisplaysApi.cs",
+				"WebApi.Modules.ContentDesigner.Infrastructure/Http/FieldsApi.cs"
+			],
+			"items": [
+				"api/dynamicfields"
+			]
+		},
+		{
+			"from": "contentdesigner",
+			"to": "elsa",
+			"files": [
+				"Module.ContentDesigner/Studio/WorkflowView.cs"
+			],
+			"items": [
+				"api/elsa"
+			]
+		},
+		{
+			"from": "contentdesigner",
+			"to": "keywords",
+			"files": [
+				"WebApi.Modules.ContentDesigner.Infrastructure/Http/TermsApi.cs"
+			],
+			"items": [
+				"api/keywords"
+			]
+		},
+		{
+			"from": "contentdesigner",
+			"to": "newsroom",
+			"files": [
+				"Module.ContentDesigner/Studio/WorkflowView.cs",
+				"WebApi.Modules.ContentDesigner.Infrastructure/Http/NewsRoomApi.cs"
+			],
+			"items": [
+				"api/newsroom"
+			]
+		},
+		{
+			"from": "contentdesigner",
+			"to": "organization",
+			"files": [
+				"Module.ContentDesigner/Studio/WorkflowView.cs",
+				"WebApi.Modules.ContentDesigner.Infrastructure/Http/OrganizationApi.cs"
+			],
+			"items": [
+				"api/organization"
+			]
+		},
+		{
+			"from": "contentdesigner",
+			"to": "seo",
+			"files": [
+				"Module.ContentDesigner/Studio/TenantAmp.cs"
+			],
+			"items": [
+				"api/seo"
+			]
+		},
+		{
+			"from": "contentdesigner",
+			"to": "storage",
+			"files": [
+				"ContentDesigner.Rendering/Model/RenderModel.cs",
+				"Module.ContentDesigner/Studio/StudioAssetLinks.cs",
+				"WebApi.Modules.ContentDesigner.UseCases/ContentDesignerOptions.cs",
+				"WebApi.Modules.ContentDesigner.Web/ContentDesignerModule.cs"
+			],
+			"items": [
+				"api/storage"
+			]
+		},
+		{
+			"from": "contentdesigner",
+			"to": "taxonomies",
+			"files": [
+				"WebApi.Modules.ContentDesigner.Infrastructure/Http/TermsApi.cs"
+			],
+			"items": [
+				"api/taxonomies"
+			]
+		},
+		{
+			"from": "dynamicfields",
+			"to": "content",
+			"files": [
+				"Module.DynamicFields/Displays/DisplaysTab.razor"
+			],
+			"items": [
+				"api/content"
+			]
+		},
+		{
+			"from": "dynamicfields",
+			"to": "seo",
+			"files": [
+				"Module.DynamicFields/Displays/TenantAmp.cs",
+				"Module.DynamicFields/Suggestions/IConceptSuggestions.cs"
+			],
+			"items": [
+				"api/seo"
+			]
+		},
+		{
+			"from": "elsa",
+			"to": "content",
+			"files": [
+				"WebApi.Modules.Elsa.Infrastructure/Newsroom/Platform/Modules.cs"
+			],
+			"items": [
+				"api/content"
+			]
+		},
+		{
+			"from": "elsa",
+			"to": "newsroom",
+			"files": [
+				"WebApi.Modules.Elsa.Infrastructure/Newsroom/Platform/Ports.cs"
+			],
+			"items": [
+				"api/newsroom"
+			]
+		},
+		{
+			"from": "elsa",
+			"to": "organization",
+			"files": [
+				"WebApi.Modules.Elsa.Infrastructure/Newsroom/Platform/Modules.cs"
+			],
+			"items": [
+				"api/organization"
+			]
+		},
+		{
+			"from": "elsa",
+			"to": "shifts",
+			"files": [
+				"WebApi.Modules.Elsa.Infrastructure/Newsroom/Platform/Modules.cs"
+			],
+			"items": [
+				"api/shifts"
+			]
+		},
+		{
+			"from": "newsroom",
+			"to": "content",
+			"files": [
+				"Module.NewsRoom/Services/NewsRoomDirectory.cs",
+				"WebApi.Modules.NewsRoom.Infrastructure/Http/ContentPostsApi.cs",
+				"WebApi.Modules.NewsRoom.Infrastructure/Http/WorkloadSources.cs"
+			],
+			"items": [
+				"api/content"
+			]
+		},
+		{
+			"from": "newsroom",
+			"to": "dynamicfields",
+			"files": [
+				"Module.NewsRoom/Services/NewsRoomDirectory.cs",
+				"WebApi.Modules.NewsRoom.Infrastructure/Http/DynamicFieldsPostKinds.cs",
+				"WebApi.Modules.NewsRoom.Infrastructure/Http/DynamicFieldsProposalForm.cs"
+			],
+			"items": [
+				"api/dynamicfields"
+			]
+		},
+		{
+			"from": "newsroom",
+			"to": "organization",
+			"files": [
+				"Module.NewsRoom/Services/NewsRoomDirectory.cs",
+				"WebApi.Modules.NewsRoom.Infrastructure/Http/OrganizationUnitLookup.cs"
+			],
+			"items": [
+				"api/organization"
+			]
+		},
+		{
+			"from": "newsroom",
+			"to": "shifts",
+			"files": [
+				"WebApi.Modules.NewsRoom.Infrastructure/Http/WorkloadSources.cs"
+			],
+			"items": [
+				"api/shifts"
+			]
+		},
+		{
+			"from": "organization",
+			"to": "host",
+			"files": [
+				"Module.Organization/Model/PermissionCatalog.cs"
+			],
+			"items": [
+				"api/identity"
+			]
+		},
+		{
+			"from": "organization",
+			"to": "taxonomies",
+			"files": [
+				"Module.Organization/Model/SectionTerms.cs"
+			],
+			"items": [
+				"api/taxonomies"
+			]
+		},
+		{
+			"from": "readers",
+			"to": "content",
+			"files": [
+				"WebApi.Modules.Readers.Infrastructure/Http/ContentHttp.cs"
+			],
+			"items": [
+				"api/content"
+			]
+		},
+		{
+			"from": "readers",
+			"to": "contentdesigner",
+			"files": [
+				"WebApi.Modules.Readers.Infrastructure/Http/PublicSideHttp.cs"
+			],
+			"items": [
+				"api/contentdesigner"
+			]
+		},
+		{
+			"from": "readers",
+			"to": "dynamicfields",
+			"files": [
+				"WebApi.Modules.Readers.Infrastructure/Http/NamesHttp.cs"
+			],
+			"items": [
+				"api/dynamicfields"
+			]
+		},
+		{
+			"from": "readers",
+			"to": "keywords",
+			"files": [
+				"WebApi.Modules.Readers.Infrastructure/Http/NamesHttp.cs"
+			],
+			"items": [
+				"api/keywords"
+			]
+		},
+		{
+			"from": "readers",
+			"to": "organization",
+			"files": [
+				"WebApi.Modules.Readers.Infrastructure/Http/NamesHttp.cs"
+			],
+			"items": [
+				"api/organization"
+			]
+		},
+		{
+			"from": "readers",
+			"to": "storage",
+			"files": [
+				"WebApi.Modules.Readers.Infrastructure/Http/PublicSideHttp.cs"
+			],
+			"items": [
+				"api/storage"
+			]
+		},
+		{
+			"from": "readers",
+			"to": "taxonomies",
+			"files": [
+				"WebApi.Modules.Readers.Infrastructure/Http/NamesHttp.cs"
+			],
+			"items": [
+				"api/taxonomies"
+			]
+		},
+		{
+			"from": "seo",
+			"to": "ai",
+			"files": [
+				"Module.Seo/Panel/SeoPanel.Suggestions.cs"
+			],
+			"items": [
+				"api/ai"
+			]
+		},
+		{
+			"from": "seo",
+			"to": "content",
+			"files": [
+				"Module.Seo/Panel/SeoPanel.Suggestions.cs",
+				"Module.Seo/Panel/SeoPanel.razor.cs",
+				"WebApi.Modules.Seo.Infrastructure/Http/ContentSiteLists.cs",
+				"WebApi.Modules.Seo.Infrastructure/Http/LinkSources.cs",
+				"WebApi.Modules.Seo.Infrastructure/Http/SeoGateway.cs"
+			],
+			"items": [
+				"api/content"
+			]
+		},
+		{
+			"from": "seo",
+			"to": "dynamicfields",
+			"files": [
+				"Module.Seo/SeoPageBase.cs"
+			],
+			"items": [
+				"api/dynamicfields"
+			]
+		},
+		{
+			"from": "seo",
+			"to": "keywords",
+			"files": [
+				"WebApi.Modules.Seo.Infrastructure/Http/KeywordsConceptDirectory.cs",
+				"WebApi.Modules.Seo.Infrastructure/Http/LinkSources.cs"
+			],
+			"items": [
+				"api/keywords"
+			]
+		},
+		{
+			"from": "seo",
+			"to": "storage",
+			"files": [
+				"Module.Seo/Panel/SeoPanel.razor.cs",
+				"WebApi.Modules.Seo.Infrastructure/Http/SeoGateway.cs"
+			],
+			"items": [
+				"api/storage"
+			]
+		},
+		{
+			"from": "shifts",
+			"to": "host",
+			"files": [
+				"Module.Shifts/Model/PermissionCatalog.cs"
+			],
+			"items": [
+				"api/identity"
+			]
+		},
+		{
+			"from": "shifts",
+			"to": "organization",
+			"files": [
+				"WebApi.Modules.Shifts.Infrastructure/Organization/OrganizationAccess.cs"
+			],
+			"items": [
+				"api/organization"
+			]
+		},
+		{
+			"from": "site",
+			"to": "content",
+			"files": [
+				"WebApi.Modules.Site.Infrastructure/Http/ContentSiteSource.cs"
+			],
+			"items": [
+				"api/content"
+			]
+		},
+		{
+			"from": "site",
+			"to": "contentdesigner",
+			"files": [
+				"WebApi.Modules.Site.Infrastructure/Http/ContentSiteSource.cs"
+			],
+			"items": [
+				"api/contentdesigner"
+			]
+		},
+		{
+			"from": "site",
+			"to": "seo",
+			"files": [
+				"WebApi.Modules.Site.Infrastructure/Http/SeoSiteSource.cs"
+			],
+			"items": [
+				"api/seo"
+			]
+		},
+		{
+			"from": "tasks",
+			"to": "organization",
+			"files": [
+				"WebApi.Modules.Tasks.Infrastructure/Http/OrganizationUnitLookup.cs"
+			],
+			"items": [
+				"api/organization"
+			]
+		}
+	],
+	"event": [
+		{
+			"from": "content",
+			"to": "dynamicfields",
+			"files": [
+				"WebApi.Modules.Content.UseCases/Posts/Render/RenderPost.cs"
+			],
+			"items": [
+				"dynamicfields.display-published.v1"
+			]
+		},
+		{
+			"from": "content",
+			"to": "newsroom",
+			"files": [
+				"WebApi.Modules.Content.UseCases/Newsroom/NewsRoomProjectEventsHandler.cs"
+			],
+			"items": [
+				"newsroom.project-approved.v1",
+				"newsroom.project-reapproved.v1",
+				"newsroom.project-state-changed.v1"
+			]
+		},
+		{
+			"from": "content",
+			"to": "organization",
+			"files": [
+				"WebApi.Modules.Content.UseCases/Units/UnitEventHandlers.cs"
+			],
+			"items": [
+				"OrgEvents.AnyUnitEvent",
+				"OrgEvents.UnitMoved",
+				"OrgEvents.UnitRemoved",
+				"OrgEvents.UnitCreated",
+				"OrgEvents.UnitUpdated"
+			]
+		},
+		{
+			"from": "content",
+			"to": "seo",
+			"files": [
+				"WebApi.Modules.Content.UseCases/Posts/Render/TenantAmp.cs"
+			],
+			"items": [
+				"seo.policy-changed.v1"
+			]
+		},
+		{
+			"from": "content",
+			"to": "shifts",
+			"files": [
+				"WebApi.Modules.Content.UseCases/Shifts/ShiftLockReleaseHandler.cs",
+				"WebApi.Modules.Content.UseCases/Units/UnitEventHandlers.cs"
+			],
+			"items": [
+				"shifts.checked-out.v1",
+				"shifts.ended.v1",
+				"shifts.section-moved.v1"
+			]
+		},
+		{
+			"from": "elsa",
+			"to": "content",
+			"files": [
+				"WebApi.Modules.Elsa.Infrastructure/Newsroom/Events/NewsroomEvents.cs"
+			],
+			"items": [
+				"content.work-item-*.v1",
+				"content.post-*.v1"
+			]
+		},
+		{
+			"from": "elsa",
+			"to": "newsroom",
+			"files": [
+				"WebApi.Modules.Elsa.Infrastructure/ElsaModule.cs",
+				"WebApi.Modules.Elsa.Infrastructure/Newsroom/Events/NewsroomEventHandler.cs",
+				"WebApi.Modules.Elsa.Infrastructure/Newsroom/Events/NewsroomEvents.cs"
+			],
+			"items": [
+				"NewsroomEvents.Subscriptions",
+				"NewsroomEvents.ProjectApproved",
+				"NewsroomEvents.ProjectBindingAvailable",
+				"NewsroomEvents.ProjectReapproved",
+				"NewsroomEvents.ProjectStateChanged",
+				"newsroom.project-approved.v1",
+				"newsroom.project-reapproved.v1",
+				"newsroom.project-state-changed.v1",
+				"newsroom.project-binding-available.v1"
+			]
+		},
+		{
+			"from": "elsa",
+			"to": "shifts",
+			"files": [
+				"WebApi.Modules.Elsa.Infrastructure/Newsroom/Events/NewsroomEvents.cs"
+			],
+			"items": [
+				"shifts.checked-in.v1",
+				"shifts.checked-out.v1",
+				"shifts.handover.v1",
+				"shifts.ended.v1",
+				"shifts.published.v1",
+				"shifts.member-added.v1"
+			]
+		},
+		{
+			"from": "newsroom",
+			"to": "*",
+			"files": [
+				"WebApi.Modules.NewsRoom.UseCases/Events/WorkloadEventHandlers.cs"
+			],
+			"items": [
+				"WorkItemEvents.AnyAssigned",
+				"WorkItemEvents.AnyStateChanged"
+			]
+		},
+		{
+			"from": "newsroom",
+			"to": "content",
+			"files": [
+				"WebApi.Modules.NewsRoom.UseCases/Events/ContentEventHandlers.cs",
+				"WebApi.Modules.NewsRoom.UseCases/Events/WorkloadEventHandlers.cs"
+			],
+			"items": [
+				"ContentEvents.PostStateChanged",
+				"ContentEvents.PostUnpublished",
+				"ContentEvents.PostCategoriesChanged",
+				"ContentEvents.ContentDeleted",
+				"ContentEvents.ContentArchived"
+			]
+		},
+		{
+			"from": "newsroom",
+			"to": "organization",
+			"files": [
+				"WebApi.Modules.NewsRoom.UseCases/Units/UnitMovedHandler.cs"
+			],
+			"items": [
+				"OrgEvents.UnitMoved"
+			]
+		},
+		{
+			"from": "newsroom",
+			"to": "shifts",
+			"files": [
+				"WebApi.Modules.NewsRoom.UseCases/Events/WorkloadEventHandlers.cs"
+			],
+			"items": [
+				"ShiftsEvents.Published",
+				"ShiftsEvents.Updated",
+				"ShiftsEvents.Cancelled",
+				"ShiftsEvents.CheckedIn",
+				"ShiftsEvents.CheckedOut",
+				"ShiftsEvents.Ended",
+				"ShiftsEvents.SectionMoved"
+			]
+		},
+		{
+			"from": "readers",
+			"to": "content",
+			"files": [
+				"WebApi.Modules.Readers.UseCases/Events/ReadersSubscriptions.cs"
+			],
+			"items": [
+				"content.post-changed.v1",
+				"content.post-state-changed.v1",
+				"content.post-categories-changed.v1",
+				"content.post-unit-changed.v1",
+				"content.post-published.v1",
+				"content.post-updated.v1",
+				"content.post-unpublished.v1"
+			]
+		},
+		{
+			"from": "readers",
+			"to": "organization",
+			"files": [
+				"WebApi.Modules.Readers.UseCases/Events/ReadersSubscriptions.cs"
+			],
+			"items": [
+				"org.unit-updated.v1"
+			]
+		},
+		{
+			"from": "seo",
+			"to": "content",
+			"files": [
+				"WebApi.Modules.Seo.UseCases/Links/PostIndexer.cs",
+				"WebApi.Modules.Seo.UseCases/SeoEvents.cs"
+			],
+			"items": [
+				"ContentEvents.PostPublished",
+				"ContentEvents.PostUpdated",
+				"ContentEvents.PostUnpublished"
+			]
+		},
+		{
+			"from": "shifts",
+			"to": "organization",
+			"files": [
+				"WebApi.Modules.Shifts.UseCases/Units/OrgEventsHandler.cs"
+			],
+			"items": [
+				"OrgEvents.AnyUnitEvent",
+				"OrgEvents.MembershipChanged",
+				"OrgEvents.UnitCreated",
+				"OrgEvents.UnitUpdated",
+				"OrgEvents.UnitMoved",
+				"OrgEvents.UnitRemoved"
+			]
+		},
+		{
+			"from": "site",
+			"to": "content",
+			"files": [
+				"WebApi.Modules.Site.UseCases/Events/PublicationEvents.cs"
+			],
+			"items": [
+				"ContentEvents.PostPublished",
+				"ContentEvents.PostUpdated",
+				"ContentEvents.PostUnpublished"
+			]
+		},
+		{
+			"from": "site",
+			"to": "contentdesigner",
+			"files": [
+				"WebApi.Modules.Site.UseCases/Events/PublicationEvents.cs"
+			],
+			"items": [
+				"contentdesigner.design-*.v1"
+			]
+		},
+		{
+			"from": "site",
+			"to": "readers",
+			"files": [
+				"WebApi.Modules.Site.UseCases/Formats/SiteFormats.cs"
+			],
+			"items": [
+				"readers.site-settings-changed.v1"
+			]
+		}
+	],
+	"picker": [
+		{
+			"from": "contentdesigner",
+			"to": "keywords",
+			"files": [
+				"Module.ContentDesigner/Panels/ContentValuesForm.razor"
+			],
+			"items": [
+				"picker:keyword"
+			]
+		},
+		{
+			"from": "contentdesigner",
+			"to": "storage",
+			"files": [
+				"Module.ContentDesigner/Panels/ContentValuesForm.razor"
+			],
+			"items": [
+				"picker:asset"
+			]
+		},
+		{
+			"from": "contentdesigner",
+			"to": "taxonomies",
+			"files": [
+				"Module.ContentDesigner/Panels/ContentValuesForm.razor"
+			],
+			"items": [
+				"picker:term"
+			]
+		},
+		{
+			"from": "dynamicfields",
+			"to": "keywords",
+			"files": [
+				"Module.DynamicFields/Dialogs/Pickers.cs"
+			],
+			"items": [
+				"picker:keyword"
+			]
+		},
+		{
+			"from": "dynamicfields",
+			"to": "storage",
+			"files": [
+				"Module.DynamicFields/Dialogs/Pickers.cs"
+			],
+			"items": [
+				"picker:asset"
+			]
+		},
+		{
+			"from": "dynamicfields",
+			"to": "taxonomies",
+			"files": [
+				"Module.DynamicFields/Dialogs/Pickers.cs"
+			],
+			"items": [
+				"picker:term"
+			]
+		},
+		{
+			"from": "seo",
+			"to": "storage",
+			"files": [
+				"Module.Seo/Pages/ProfilePage.razor",
+				"Module.Seo/Panel/SeoPanel.razor.cs"
+			],
+			"items": [
+				"picker:asset"
+			]
+		}
+	]
+}

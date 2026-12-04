@@ -7,6 +7,7 @@ sidebar:
 
 This page shows how the modules depend on each other. Each diagram shows **one kind** of coupling, so no diagram
 has to draw them all at once. Shapes and lines follow the [legend](../).
+To see every kind at once, with the file each edge was read from, open the interactive [dependency map](../dependency-map/).
 
 ## The modules
 

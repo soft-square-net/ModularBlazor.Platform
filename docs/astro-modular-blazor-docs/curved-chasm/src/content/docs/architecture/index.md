@@ -25,6 +25,7 @@ They describe the default branches as of 2026-11-28:
 | Page | What it shows |
 |---|---|
 | [Module dependencies](./module-dependencies/) | Every module, and how they depend on each other: package and contract references, runtime dependencies, broker events, and which pool runs what. |
+| [Dependency map](./dependency-map/) | All the dependencies on one interactive map, with a filter per kind, a module inspector, and the file each edge was read from. Kept current by the [dependency map tools](./dependency-map-tools/). |
 | [Context: dataflow level 0](./context-dataflow/) | The whole platform as one process, with its actors and external systems. The modules are shown as processes, with the HTTP calls, events and payloads between them. |
 | Dataflow level 1 (sidebar) | One page per module: its endpoints, handlers and background services, its tables, and every flow in and out. |
 

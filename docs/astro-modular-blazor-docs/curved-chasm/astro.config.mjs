@@ -159,6 +159,8 @@ export default defineConfig({
 					items: [
 						'architecture',
 						'architecture/module-dependencies',
+						'architecture/dependency-map',
+						'architecture/dependency-map-tools',
 						'architecture/context-dataflow',
 						{
 							label: 'Dataflow level 1',
