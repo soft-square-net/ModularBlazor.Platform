@@ -408,7 +408,60 @@ These are the platform lab's ports, so stop the lab first.
 | 7 | Integration: `pick-files` and `pick-folder` dialogs for other modules, a `GET /events?after=` outbox feed for Elsa, background thumbnails, a virus-scan hook (ClamAV) | Done |
 
 Later: the editable address bar (PR #5), the public redirect to a path (PR #6) and `Storage:PublicBaseUrl` (PR #7).
-Storage is on Platform 1.0.0-preview.7 (PR #4).
+Storage is on Platform 1.0.0-preview.7 (PR #4). Since then: the [Office editor](#office-editor-collabora-over-wopi),
+[lifecycle](#holds-retention-tiers-and-events) and [explorer extensions](#extensions-for-other-modules) below.
+
+## Office editor (Collabora over WOPI)
+
+Office documents (Word, Excel, PowerPoint, OpenDocument, PDF: whatever the engine lists) open in **Collabora Online**
+in the Explorer. Storage is the **WOPI host**, so the access lists, versions, virus scan and quota stay the only rules.
+A document opens for editing when the user has Write data on it, otherwise read-only.
+
+- `GET /office/capabilities` lists the extensions; `POST /items/{id}/office-session { hostOrigin, language }` returns
+  the editor's page and a WOPI access token, which the page posts as a form into a frame (never in a URL).
+- Every WOPI call (`/wopi/{tenant}/files/{id}`…) checks Collabora's proof-key signature, the token (one file, one
+  tenant, one user; 10 hours by default) and the user's rights **now**, so removing access applies at once.
+- Editing uses WOPI locks (table `wopi_locks`, 30 minutes unless refreshed), Save as (`PUT_RELATIVE`), rename and
+  PutFile. A session's first save makes a new version and its autosaves overwrite it; a save the user asks for closes
+  it, so the history has one version per deliberate save. The page answers the editor's messages (Save As, rename,
+  close).
+- Settings `Storage:Office:Url` (empty: off), `InternalUrl`, `WopiBaseUrl`, `TokenLifetime`, `VerifyProof`,
+  `MaxFileSize`. The playground runs Collabora CODE on port 9980 (`Playground:Office=off` leaves it out); production
+  needs a Collabora Online subscription.
+
+## Holds, retention, tiers and events
+
+- **Holds** keep a file, or one of its versions, from going away: a held file cannot be deleted, binned or purged (nor
+  a folder above it), and a held version is never pruned. A hold names its owner and reference (a module and its
+  record), and the owner releases them. `storage.lifecycle` places and releases holds; a **legal hold** is released only
+  with `storage.legal-holds` (or `storage.admin`). "Previous versions" shows a file's holds.
+- **Version retention**, per tenant (`KeepVersions`, `KeepVersionDays` in the placement): the sweeper removes earlier
+  versions beyond the newest N and those replaced more than N days ago; never the current one, never a held one.
+- **Tiers:** the tenant's placement is its Hot tier; `Cool` and `Archive` placements (a connection, a bucket and a
+  prefix; an S3 `StorageClass` such as `STANDARD_IA`) take older bytes. `POST /items/tier { itemIds, tier,
+  currentVersionOnly }` moves them in the background; the file stays readable throughout. Classes that need a restore
+  (`GLACIER`, `DEEP_ARCHIVE`) are refused.
+- **Integration events** (`storage.*.v1`, data `StorageItemChanged`): `file-versioned`, `item-deleted`,
+  `item-restored`, `item-purged`, `hold-changed`, `versions-pruned`, `tier-changed`, published with the change.
+
+| Route (under `/api/storage`) | Does |
+| --- | --- |
+| `GET /items/{id}/holds`; `POST /items/{id}/holds` `{ fileVersion?, owner, reference, reason?, legal }` | A file's holds; hold a file or one version |
+| `DELETE /holds/{id}`, `POST /holds/release` `{ owner, reference }` | Release one hold, or every hold of a reference |
+| `GET /tiers`, `GET /items/{id}/tiers`; `POST /items/tier` | The tenant's tiers; where a file's versions are; move files |
+| `POST /items/batch` | Up to 200 items with the caller's rights on each (items without Read attributes left out), for modules that keep data about files |
+
+## Extensions for other modules
+
+`Module.Storage/pick-files` now provides `picker:asset`, so DynamicFields' editor finds it by capability. Other modules
+also add to the Files explorer by convention, without Storage referencing them ([Media](/modules/media/) uses all
+three):
+
+| Extension | How a module provides it | What the explorer does |
+| --- | --- | --- |
+| File command | A dialog with `Provides = ["storage:file-action"]` | A menu command on files the user can read, opened with `{ ids, folderId }`; a result refreshes the folder |
+| After upload | A dialog with `Provides = ["storage:after-upload"]` | After an upload, a banner offers it for the uploaded files; never opened by itself |
+| Details rows | A lookup named `file-details` (key = file id) | Rows `[{ label, value }]` in the details pane, in the user's language |
 
 ## Known issues
 

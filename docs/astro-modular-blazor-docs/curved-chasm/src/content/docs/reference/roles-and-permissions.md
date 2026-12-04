@@ -148,6 +148,9 @@ These are the jobs [tutorial 1](/tutorials/newsroom-setup/) sets up. "Standing" 
 | Storage | `storage.access` | Use Storage: your home folder and what the access lists open to you |
 | | `storage.admin` | Bypass the access lists, manage groups and the whole recycle bin |
 | | `storage.events` | Read Storage's event feed (workflow services) |
+| | `storage.lifecycle`, `storage.legal-holds` | Place and release holds and move files between tiers (other modules' services); release a legal hold |
+| Media | `media.access` | Describe and search files; each file's Storage access list decides read and change |
+| Archiving | `archiving.view`, `archiving.manage` | Search the archive and read snapshots; capture a missing text (`archiving.restore`, `.purge`, `.legal-hold` declared for later) |
 | Keywords | `keywords.read`, `keywords.manage` | Read and match concepts; create, edit, retire |
 | Taxonomies | `taxonomies.read`, `taxonomies.manage` | Read and change taxonomy schemes and terms |
 | Module.Ai | `ai.use`, `ai.configure` | Ask the assistant; configure providers, keys and budget |

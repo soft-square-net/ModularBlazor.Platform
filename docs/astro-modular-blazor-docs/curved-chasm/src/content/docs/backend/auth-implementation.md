@@ -33,7 +33,7 @@ request ─► UseRouting ─► UseAuthentication (JwtBearer) ─► UseTenancy
 | `RequirePermission(...)`, `PermissionRequirement`, `PlatformClaims`, `PlatformRoles`, `PlatformPermissions`, `AccessScope`, `GrantSources`, `IAccessScopes`, `IGrantStore`, `IPermissionCatalog`, `ModuleManifest.Permissions` | `WebApi.Contracts/Security` | Everything a module sees. Host types only, so nothing in the authorization pipeline can pin a module |
 | JwtBearer, fallback policy, permission handler, grant cache and store, broker invalidation | `WebApi/Security` | `builder.AddPlatformSecurity("broker")`; `app.UseRouting(); app.UsePlatformSecurity();` |
 | Activation checks | `Modularity/ModuleAuthorization.cs` | Activation fails (400) on an undeclared permission, a requirement type defined by the module, or a named policy |
-| Grant admin, permission catalog, `/me` with permissions | `identity` core module 1.1.0 | `GET`/`POST /api/identity/grants`, `DELETE /grants/{id}` (`access.grants.manage`), `GET /permissions` |
+| Grant admin, permission catalog, `/me` with permissions | `identity` core module 1.1.0 | `GET`/`POST /api/identity/grants`, `DELETE /grants/{id}` (`access.grants.manage`), `GET /permissions`. A grant names one exact permission: `POST` answers 400 for a name that neither the platform nor an installed module declares, and the grant store refuses any name with `*`, whoever writes it. Only `Access:DevGrants` takes `x.*`, and expands it before it writes |
 
 ### Tokens
 
@@ -244,6 +244,10 @@ by itself: they keep working until you switch them.
 - **Sign in for a tenant:** the authorize request names the tenant (`tenant=acme`, or `login_hint=tenant:acme`). A
   single active membership picks itself; several go to a tenant picker; none gives a token only to a platform-role
   user (a *platform token* without `tenant`).
+- **Platform admins choose.** A user with a platform role and any membership always gets the tenant picker, which
+  also offers **Platform** (a token without a tenant), so joining a tenant never locks them out of the platform pages.
+  `tenant=~platform` asks for the platform token directly. Silent requests (`prompt=none`) never show the picker: one
+  membership picks itself, several give `interaction_required`.
 - **Issuing checks** the account (not locked out), an **Active** membership, and the tenant's security policy. A
   failure is an OAuth error such as `access_denied` with a description.
 - **Refresh** checks everything again.

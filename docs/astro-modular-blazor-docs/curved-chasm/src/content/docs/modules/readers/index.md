@@ -22,6 +22,14 @@ flowchart LR
     R --> CDN["CDN"] --> Site["Site / browsers"]
 ```
 
+:::note[Since R1]
+- **Reader formats** (Personalized Formatter F3): the exporter's Site settings page has a **Reader formats** section
+  (consent mode, exploration share, allowed formats), sent in `readers.site-settings-changed.v1` as `formats`. See
+  [Page formats](/modules/content-designer/formats/#reader-formats-on-the-public-site-modulesite-and-modulereaders-f3).
+- **For apps (M0):** the export carries the body as blocks, image sizes, reading time, the archive state and the
+  post's concepts, for the readers' mobile app.
+:::
+
 ## The exporter (`Module.Readers`)
 
 **Only what an anonymous reader can already get from Content leaves.** An event only puts a post in the export queue.

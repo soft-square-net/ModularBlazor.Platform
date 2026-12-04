@@ -4,8 +4,8 @@ description: The SEO runtime module (Module.Seo). The tenant's SEO policy and pu
 ---
 
 > **Status: implemented** in the repository
-> [`ModularBlazor.Module.Seo`](https://github.com/soft-square-net/ModularBlazor.Module.Seo) (`main`, wave 7b of its
-> rollout). The full design and what is built are in the repository's `docs/` folder (`design.md`, `policy.md`,
+> [`ModularBlazor.Module.Seo`](https://github.com/soft-square-net/ModularBlazor.Module.Seo) (`main`, wave 9c of its
+> rollout, with "Suggest with AI" in the panel). The full design and what is built are in the repository's `docs/` folder (`design.md`, `policy.md`,
 > `checks.md`, `panel.md`, `links.md`, `suggestions.md`).
 
 **SEO** is a runtime module (id, route prefix and schema `seo`). It owns:
@@ -25,3 +25,24 @@ It provides `PublishCheck` and three `KeywordSuggester` providers through the pl
 [provider contracts](/backend/provider-contracts/), and follows Content's publication events for the link graph.
 
 Its permissions are on [Permissions, roles and scopes](/modules/seo/permissions/).
+
+## The site (phase 3, wave 9c)
+
+Since wave 9c the module also owns the site as crawlers see it (the repository's `docs/site.md`). Waves 10–11 (sitemaps,
+feeds, `llms.txt`, Site and Content reading these answers) come next.
+
+- **Site settings** in the policy (`site`): per crawler group allowed or blocked (`search` and `ai-answers` allowed,
+  `ai-training` blocked by default), overrides per crawler (`GPTBot: true`), paths kept out, extra `robots.txt` lines,
+  the **thin-tag threshold** (a tag page with fewer posts is `noindex`; default 3) and whether `llms.txt` is served.
+- **Publication settings** (`publication`): **AMP** (off for new tenants; Content reads it) and the **primary host**,
+  to which other site hosts answer 301. The profile gains the home page's description per language; tag pages live
+  at `/tags` (`/ar/tags/{slug}`).
+- **Manual redirects** (`/api/seo/redirects`; reading for any member, changes with `seo.policy`): 301, 302 or 410 from
+  an old path (with its query, if any) to a site path or an http(s) address. Chains are refused; at most
+  `Seo:MaxRedirects` (20 000) per tenant. Content's address history still answers posts' own old addresses.
+- **Anonymous answers** under `/api/seo/site/` (tenant from the host or `X-Tenant`): `settings.json` (version,
+  `indexable`, `amp`, hosts per language, languages, tag prefix), `redirects.json`, `head.json?page=home|section|tag`
+  (title, description, `noindex` with its reason), `robots.txt` by crawler group, and `.well-known/tdmrep.json` (the
+  W3C TDM reservation, `1` while AI training is blocked). All follow the host's indexable flag: off, `robots.txt`
+  disallows everything and every head is `noindex`.
+- Screens: **Site and crawlers**, **Redirects**, and the profile changes, in Arabic and English.

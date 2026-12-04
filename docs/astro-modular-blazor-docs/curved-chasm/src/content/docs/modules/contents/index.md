@@ -111,7 +111,70 @@ serves them to its own picker at `GET /api/content/kinds`. Each root field has a
 | Create with a kind that is not published | 400 |
 | Publish or schedule a kind with no published root field | 409: the post can be edited but has no URL yet |
 | DynamicFields unreachable | 503 |
-| URL | `/{urlPrefix}/{slug}`, the prefix stored at publish (`PublishedUrlPrefix`); `canonicalPath` on the detail and the public read |
+| URL | Made by the kind's **URL pattern**, kept with the live version at publish (`PublishedUrlPrefix`, `PublishedUrlPattern`); `canonicalPath` on the detail and the public read. `GET /posts/{id}` also returns `urlPattern` and `plannedPaths` (culture → the path a publication now would give) |
+
+**URL patterns** are Contents' own (`post_kind_urls`, one row per kind a tenant changed):
+
+| Kind | Default pattern | Example |
+| --- | --- | --- |
+| `post.news` | `{urlPrefix}/{year}/{month}/{day}/{publicId}` | `/ar/news/2026/12/02/k3x9q2m7ab` |
+| any other | `{urlPrefix}/{slug}` | `/ar/articles/my-post` (the public id when the post has no slug) |
+
+- **Tokens:** `{urlPrefix}`, `{year}`, `{month}`, `{day}`, `{slug}`, `{publicId}`. The last segment is exactly `{slug}`
+  or `{publicId}`, at least one segment comes before it, and each token appears at most once (400 otherwise).
+- **The date** is the post's first publish date (`FirstPublishedAt`, UTC). It never changes, so a dated address is
+  permanent. A `{publicId}` pattern gives one address for every language; a `{slug}` pattern gives one per slug.
+- **Changing a pattern:** `PUT /kinds/{kind}/url-pattern { urlPattern }` (`content.manage`, tenant-wide; blank
+  restores the default), or the **Post kinds & addresses** page (`/contents/kinds`), with a live example. Published
+  posts keep their address until they are next published; then the old one answers `moved` (301).
+- **Dated news is the default for new tenants only.** Tenants that had published news keep `{urlPrefix}/{slug}` for
+  `post.news` (migration `ExistingNewsKeepSlugs`) until an admin opts in on the kinds page.
+- **Every language in its own subfolder.** Patterns have no `{language}` token: a post answers at
+  `/{language}/{pattern}` for each of its languages (its own, its published translations', its slugs' cultures). An
+  address from before subfolders, another language asked with `?culture=`, a parent tag or another letter case answers
+  `moved` (301).
+
+### Public addresses, lists and going offline
+
+All public reads are anonymous and return published data only. The tenant comes from the host name or `X-Tenant`.
+
+| Endpoint | Answer |
+| --- | --- |
+| `GET /public/resolve?prefix=&slug=&culture=` | What is at an address: `found` (with the published post), `moved` (a permanent redirect to `location`) or `gone`; 404 when no post ever had it |
+| `GET /public?page=&pageSize=&prefix=` | The published posts that have an address, oldest first, with every language's path (for a sitemap) |
+| `GET /public/lists/{language}[/terms/{term}\|/concepts/{concept}]?page=&display=` | A public list, newest first: all posts in a language, or those about a Taxonomies term or a Keywords concept. Each item has its title, summary, lead image, dates, its address in every language, `noindex`, and whether its canonical is elsewhere. With `display=card\|teaser\|list-item`, each item's HTML in that list display |
+| `GET /public/{publicId}?culture=` | The published snapshot |
+
+- **Redirects.** An address a post gave up answers `moved`, straight to its current address. A live address always
+  wins: a new post can take an old one, and the earlier post's redirect from it ends.
+- **The list index** (`post_listings`) is kept in the same save as each change of what readers get. A backfill lists
+  posts published before it.
+- **Unpublish and takedown:** `POST /posts/{id}/unpublish { version, reason?, note? }` (`content.publish`; `reason` is
+  `unpublished` or `takedown`). Every address answers `gone` and the public read 404. The working version stays; a
+  post that was Published, Approved or Scheduled goes to `AwaitingDeskReapproval`. Publishing again brings the
+  addresses back.
+
+### Rendering a post's page
+
+Contents renders a post as a whole HTML document through DynamicFields' displays, on the server
+(`soft.square.net.DynamicFields.Rendering`): the head (title, description, Open Graph, canonical, `hreflang`,
+`amphtml`, JSON-LD) and the body.
+
+| Endpoint | Renders |
+| --- | --- |
+| `GET /posts/{id}/render?display=&device=&culture=` | The working copy and its translations, for callers who may see the post. Always `noindex`, never cached. The post page's **Preview** |
+| `GET /public/{publicId}/render?display=&device=&culture=` | The live version and its published translations, for anyone |
+
+- `display` defaults to `full`; `device` is `default`, `mobile`, `tablet`, `desktop` or `amp`.
+- **AMP** follows the tenant's Module.Seo publication profile (`GET /api/seo/site/settings.json`, kept 60 seconds).
+  Without Module.Seo, AMP is off.
+- **Anonymous renders** call DynamicFields, Keywords and Taxonomies with Contents' own service client
+  (`Content:Render:ServiceClientId` and secret); grant it the read permissions in each tenant. Without one, a cached
+  page is served, else 503.
+- **Caching:** `Content:Render:CacheMinutes` (10), at most `CacheEntries` (500) pages.
+  `dynamicfields.display-published.v1` drops the pages of that field.
+- **Other settings:** `Content:Render:SiteBaseUrl`, `SiteName`, `Stylesheets`, `AmpCss`, `AuthorUrlTemplate`,
+  `KeywordUrlTemplate` and `TermUrlTemplate`.
 
 The old enum names (`Article`, `News`, `Video`, `Reportage`, `PhotoStory`, `Other`) were migrated to `post.article`,
 `post.news`, `post.video`, `post.reportage`, `post.photo-story` and `post.other` on all four engines, and are still
@@ -124,6 +187,14 @@ values ("Fill in the values" on the post page); nothing is migrated automaticall
 - **Categories.** `PrimaryCategoryId` (column `articles.CategoryId`) plus `post_categories` rows: the primary and up to
   20 categories of the post's press. `PUT /posts/{id}/categories { version, primaryCategoryId, categoryIds }`.
   Categories have `NameEn` and `NameAr`.
+- **A category points to a Taxonomies term** (`termId`; null for a category that is no term). It keeps its own id, so
+  posts, grants and events still name categories by id; the term is the shared vocabulary Organization's Sections list.
+  One term can be a category of several presses, at most once in each: `POST /categories { termId, pressId, nameEn,
+  nameAr }` makes the id `{pressId}-{termId}` (409 when the press has the term already). On **Presses & categories**,
+  **Choose terms…** opens `Module.Taxonomies/pick-terms`. A post keeps each category's term (`post_categories.TermId`);
+  a unit serves a post when its categories list a category id **or a term id** of the post, and the post's grant scopes
+  add `category:{termId}`, so a Shifts grant on a Section's term covers it. The category events carry `termIds`.
+  Categories made before keep no term and match by id, as before.
 - **Units.** A post and a content may have an Organization `UnitId` and its stored `UnitPath`. `PUT /posts/{id}/unit`
   and `PUT /contents/{id}/unit` need **`content.unit.assign`** (granted to nobody by default; it is meant for the
   workflow's service identity). A unit must serve one of the post's categories (or `*`): 409 otherwise, 400 for an
