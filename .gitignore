@@ -13,6 +13,8 @@ artifacts/
 # Launch profiles set ASPNETCORE_ENVIRONMENT=Development, which is what loads user secrets (the lab's passwords).
 !**/Properties/launchSettings.json
 !/modules/client/Layouts.Default/node-app/package.json
+# The docs site's dependency map data (written by scripts/dependency-map, read at build time).
+!/docs/astro-modular-blazor-docs/curved-chasm/src/data/dependency-map/*.json
 !/src/apps/blazor/ModularBlazor.BlzWebClient/node-app/package.json
 # Translations (i18n/{culture}.json, embedded in each assembly): source files, never secrets.
 !**/i18n/*.json

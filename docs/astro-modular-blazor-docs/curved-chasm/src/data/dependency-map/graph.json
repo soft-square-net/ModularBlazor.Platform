@@ -1,0 +1,1327 @@
+{
+	"schema": 1,
+	"readOn": "2026-12-04",
+	"kinds": {
+		"build": {
+			"label": "Build-time package",
+			"labelAr": "حزمة وقت البناء",
+			"color": "build",
+			"stroke": "solid"
+		},
+		"http": {
+			"label": "HTTP call",
+			"labelAr": "استدعاء HTTP",
+			"color": "http",
+			"stroke": "dash"
+		},
+		"event": {
+			"label": "Integration event",
+			"labelAr": "حدث تكامل",
+			"color": "event",
+			"stroke": "dot"
+		},
+		"ui": {
+			"label": "UI contract (panel, picker, lookup)",
+			"labelAr": "عقد واجهة (لوحة، منتقٍ، بحث)",
+			"color": "ui",
+			"stroke": "dash"
+		},
+		"provider": {
+			"label": "Provider contract",
+			"labelAr": "عقد مزوّد",
+			"color": "provider",
+			"stroke": "solid"
+		},
+		"platform": {
+			"label": "Platform package / SDK",
+			"labelAr": "حزمة المنصة / SDK",
+			"color": "platform",
+			"stroke": "solid"
+		}
+	},
+	"rows": [
+		{
+			"label": "Edge apps & orchestration",
+			"labelAr": "تطبيقات الحافة والتنسيق",
+			"ids": [
+				"site",
+				"readers",
+				"elsa"
+			]
+		},
+		{
+			"label": "Editorial workflow",
+			"labelAr": "سير العمل التحريري",
+			"ids": [
+				"contentdesigner",
+				"newsroom"
+			]
+		},
+		{
+			"label": "Content core",
+			"labelAr": "نواة المحتوى",
+			"ids": [
+				"ai",
+				"seo",
+				"content"
+			]
+		},
+		{
+			"label": "Operations",
+			"labelAr": "العمليات",
+			"ids": [
+				"impersonation",
+				"tasks",
+				"shifts"
+			]
+		},
+		{
+			"label": "Foundation modules",
+			"labelAr": "وحدات الأساس",
+			"ids": [
+				"storage",
+				"keywords",
+				"taxonomies",
+				"dynamicfields",
+				"organization"
+			]
+		},
+		{
+			"label": "Platform host",
+			"labelAr": "مضيف المنصة",
+			"ids": [
+				"shell",
+				"host",
+				"mywork"
+			]
+		},
+		{
+			"label": "Platform packages",
+			"labelAr": "حزم المنصة",
+			"ids": [
+				"abs",
+				"share",
+				"sdk",
+				"contracts",
+				"kernel",
+				"data"
+			]
+		}
+	],
+	"nodes": {
+		"site": {
+			"title": "Site",
+			"repo": "modularblazor.module.site",
+			"provides": "Public web pages (server-rendered) from Content and ContentDesigner renders.",
+			"providesAr": "صفحات الويب العامة (تُعرض على الخادم) من Content ومن عروض ContentDesigner.",
+			"module": true,
+			"sdk": "1.0.0-preview.20"
+		},
+		"readers": {
+			"title": "Readers",
+			"repo": "modularblazor.module.readers",
+			"provides": "Reader-facing export index and breaking alerts. Publishes readers.* events; Site listens to readers.site-settings-changed.v1.",
+			"providesAr": "فهرس التصدير الموجّه للقرّاء وتنبيهات الأخبار العاجلة. تنشر أحداث readers.*؛ وتستمع Site إلى readers.site-settings-changed.v1.",
+			"module": true,
+			"sdk": "1.0.0-preview.9"
+		},
+		"elsa": {
+			"title": "Elsa",
+			"repo": "modularblazor.module.elsa",
+			"provides": "Workflow engine: workflow provider catalog, decision tasks, workflow-problem work items. No build-time module references.",
+			"providesAr": "محرك سير العمل: كتالوج مزوّدي سير العمل، ومهام القرار، وعناصر عمل مشكلات سير العمل. بلا مراجع وقت بناء لوحدات أخرى.",
+			"module": true,
+			"sdk": "1.0.0-preview.15"
+		},
+		"contentdesigner": {
+			"title": "ContentDesigner",
+			"repo": "modularblazor.module.contentdesigner",
+			"provides": "The post studio that other modules dock panels into; ContentDesigner.Rendering; render endpoints (web + AMP); contentdesigner.design-published.v1.",
+			"providesAr": "استوديو المنشورات الذي تثبّت فيه الوحدات الأخرى لوحاتها؛ وحزمة ContentDesigner.Rendering؛ ونقاط العرض (ويب وAMP)؛ والحدث contentdesigner.design-published.v1.",
+			"module": true,
+			"sdk": "1.0.0-preview.18"
+		},
+		"newsroom": {
+			"title": "NewsRoom",
+			"repo": "modularblazor.module.newsroom",
+			"provides": "Proposals, post projects, workflow bindings, routing and workload; NewsRoom.Contracts; newsroom.project-* and work-item events; Workflow status panel.",
+			"providesAr": "المقترحات ومشاريع المنشورات وربط سير العمل والتوجيه وعبء العمل؛ وحزمة NewsRoom.Contracts؛ وأحداث newsroom.project-* وعناصر العمل؛ ولوحة حالة سير العمل.",
+			"module": true,
+			"sdk": "1.0.0-preview.9"
+		},
+		"ai": {
+			"title": "Ai",
+			"repo": "modularblazor.module.ai",
+			"provides": "Keyword-suggester provider; Assistant panel in the studio.",
+			"providesAr": "مزوّد اقتراح الكلمات المفتاحية؛ ولوحة المساعد في الاستوديو.",
+			"module": true,
+			"sdk": "1.0.0-preview.20"
+		},
+		"seo": {
+			"title": "Seo",
+			"repo": "modularblazor.module.seo",
+			"provides": "Seo.Linking + Seo.Linking.Rendering packages; publish-check provider; three keyword suggesters; SEO panel; seo.policy-changed.v1.",
+			"providesAr": "حزمتا Seo.Linking وSeo.Linking.Rendering؛ ومزوّد فحص ما قبل النشر؛ وثلاثة مقترِحات للكلمات المفتاحية؛ ولوحة SEO؛ والحدث seo.policy-changed.v1.",
+			"module": true,
+			"sdk": "1.0.0-preview.19"
+		},
+		"content": {
+			"title": "Content",
+			"repo": "modularblazor.module.content",
+			"provides": "Content.Contracts; lookup content.categories; content.post-*, content.content-* and work-item events; public post API.",
+			"providesAr": "حزمة Content.Contracts؛ والبحث content.categories؛ وأحداث content.post-* وcontent.content-* وعناصر العمل؛ وواجهة المنشورات العامة.",
+			"module": true,
+			"sdk": "1.0.0-preview.20"
+		},
+		"impersonation": {
+			"title": "Impersonation",
+			"repo": "modularblazor.module.impersonation",
+			"provides": "Acting sessions; notices published as work items.",
+			"providesAr": "جلسات التصرّف نيابةً عن مستخدم؛ وإشعارات تُنشر كعناصر عمل.",
+			"module": true,
+			"sdk": "1.0.0-preview.15"
+		},
+		"tasks": {
+			"title": "Tasks",
+			"repo": "tasks-slice1.bundle (not on GitHub yet)",
+			"provides": "User tasks published as work items.",
+			"providesAr": "مهام المستخدمين تُنشر كعناصر عمل.",
+			"module": true,
+			"sdk": "1.0.0-preview.20",
+			"cls": "new",
+			"note": "bundle"
+		},
+		"shifts": {
+			"title": "Shifts",
+			"repo": "modularblazor.module.shifts",
+			"provides": "Shifts.Contracts; lookups sections and departments; shifts.* events (published, checked-in/out, handover, ended, section-moved…).",
+			"providesAr": "حزمة Shifts.Contracts؛ وبحثا الأقسام والإدارات؛ وأحداث shifts.* (النشر، الحضور والانصراف، التسليم، الانتهاء، نقل القسم…).",
+			"module": true,
+			"sdk": "1.0.0-preview.15"
+		},
+		"storage": {
+			"title": "Storage",
+			"repo": "modularblazor.module.storage",
+			"provides": "picker:asset (Pick files dialog); file, image and public media API; Storage.Shares client module.",
+			"providesAr": "المنتقي picker:asset (حوار اختيار الملفات)؛ وواجهات الملفات والصور والوسائط العامة؛ ووحدة العميل Storage.Shares.",
+			"module": true,
+			"sdk": "1.0.0-preview.7"
+		},
+		"keywords": {
+			"title": "Keywords",
+			"repo": "modularblazor.module.keywords",
+			"provides": "Lookup concepts; picker:keyword and picker:concept; concept API.",
+			"providesAr": "بحث المفاهيم؛ والمنتقيان picker:keyword وpicker:concept؛ وواجهة المفاهيم.",
+			"module": true,
+			"sdk": "1.0.0-preview.7"
+		},
+		"taxonomies": {
+			"title": "Taxonomies",
+			"repo": "modularblazor.module.taxonomies",
+			"provides": "Lookups schemes, terms, term tree; picker:term; terms API.",
+			"providesAr": "بحوث المخططات والمصطلحات وشجرة المصطلحات؛ والمنتقي picker:term؛ وواجهة المصطلحات.",
+			"module": true,
+			"sdk": "1.0.0-preview.7"
+		},
+		"dynamicfields": {
+			"title": "DynamicFields",
+			"repo": "modularblazor.module.dynamicfields",
+			"provides": "DynamicFields.Rendering package; field catalog, validation and JSON-LD API; dynamicfields.display-published.v1.",
+			"providesAr": "حزمة DynamicFields.Rendering؛ وواجهات كتالوج الحقول والتحقق وJSON-LD؛ والحدث dynamicfields.display-published.v1.",
+			"module": true,
+			"sdk": "1.0.0-preview.15"
+		},
+		"organization": {
+			"title": "Organization",
+			"repo": "modularblazor.module.organization",
+			"provides": "Organization.Contracts + Organization.Client packages; lookup people; picker:user; org.unit-*, org.membership-changed and other org.* events.",
+			"providesAr": "حزمتا Organization.Contracts وOrganization.Client؛ وبحث الأشخاص؛ والمنتقي picker:user؛ وأحداث org.unit-* وorg.membership-changed وغيرها من أحداث org.*.",
+			"module": true,
+			"sdk": "1.0.0-preview.15"
+		},
+		"shell": {
+			"title": "Blazor shell",
+			"repo": "platform/src/apps/blazor/ModularBlazor.BlzWebClient",
+			"provides": "Loads client modules at runtime; resolves dialogs and pickers by capability, dock and context panels, lookups UI.",
+			"providesAr": "يحمّل وحدات العميل وقت التشغيل؛ ويحلّ الحوارات والمنتقيات حسب القدرة، ولوحات الإرساء والسياق، وواجهة البحث.",
+			"sub": "BlzWebClient",
+			"cls": "host"
+		},
+		"host": {
+			"title": "WebApi host",
+			"repo": "platform/src/WebApi/WebApi",
+			"provides": "Loads runtime modules (IRuntimeModule); core modules Tenancy, Identity, Menus, ClientModules, Branding; integration event bus; lookup and provider registries.",
+			"providesAr": "يحمّل وحدات التشغيل (IRuntimeModule)؛ والوحدات الأساسية Tenancy وIdentity وMenus وClientModules وBranding؛ وناقل أحداث التكامل؛ وسجلّات البحث والمزوّدين.",
+			"sub": "core modules + gateway",
+			"cls": "host"
+		},
+		"mywork": {
+			"title": "MyWork",
+			"repo": "platform/src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork",
+			"provides": "Each person's work items from every module, kept current from events.",
+			"providesAr": "عناصر عمل كل شخص من كل وحدة، تُحدَّث باستمرار من الأحداث.",
+			"sub": "core module",
+			"cls": "host"
+		},
+		"abs": {
+			"title": "Abstractions",
+			"repo": "platform/src/ModularBlazor.Abstractions",
+			"provides": "Client contracts: IModuleDialogs, PickerCapabilities, Lookup components, UserField, Live, Shell.",
+			"providesAr": "عقود العميل: IModuleDialogs وPickerCapabilities ومكوّنات البحث وUserField وLive وShell.",
+			"sub": "client contracts",
+			"cls": "plat"
+		},
+		"share": {
+			"title": "Share.All",
+			"repo": "platform/src/Share.All",
+			"provides": "Shared models used by host, identity server and Abstractions.",
+			"providesAr": "نماذج مشتركة يستخدمها المضيف وخادم الهوية وAbstractions.",
+			"sub": "shared models",
+			"cls": "plat"
+		},
+		"sdk": {
+			"title": "Module.Sdk",
+			"repo": "platform/src/ModularBlazor.Module.Sdk",
+			"provides": "Every module project uses it. Adds Contracts, SharedKernel, Data and Abstractions by project layer.",
+			"providesAr": "تستخدمه كل مشاريع الوحدات. يضيف Contracts وSharedKernel وData وAbstractions حسب طبقة المشروع.",
+			"sub": "MSBuild SDK",
+			"cls": "plat"
+		},
+		"contracts": {
+			"title": "WebApi.Contracts",
+			"repo": "platform/src/WebApi/WebApi.Contracts",
+			"provides": "IIntegrationEvents, lookups, work items, workflows, decisions, providers, publish checks, keyword suggestions.",
+			"providesAr": "IIntegrationEvents والبحوث وعناصر العمل وسير العمل والقرارات والمزوّدون وفحوص النشر واقتراحات الكلمات المفتاحية.",
+			"sub": "server contracts",
+			"cls": "plat"
+		},
+		"kernel": {
+			"title": "SharedKernel",
+			"repo": "platform/src/WebApi/WebApi.SharedKernel",
+			"provides": "Domain base types.",
+			"providesAr": "أنواع النطاق الأساسية.",
+			"sub": "domain base types",
+			"cls": "plat"
+		},
+		"data": {
+			"title": "WebApi.Data",
+			"repo": "platform/src/WebApi/WebApi.Data",
+			"provides": "EF Core base, multi-provider migrations.",
+			"providesAr": "أساس EF Core وترحيلات متعددة المزوّدين.",
+			"sub": "shared data layer",
+			"cls": "plat"
+		}
+	},
+	"edges": [
+		{
+			"from": "content",
+			"to": "dynamicfields",
+			"kind": "build",
+			"what": "DynamicFields.Rendering 1.0.0-preview.2",
+			"where": "WebApi.Modules.Content.UseCases.csproj",
+			"origin": "scan"
+		},
+		{
+			"from": "content",
+			"to": "organization",
+			"kind": "build",
+			"what": "Organization.Contracts 1.0.0-preview.1",
+			"where": "WebApi.Modules.Content.UseCases.csproj",
+			"origin": "scan"
+		},
+		{
+			"from": "content",
+			"to": "seo",
+			"kind": "build",
+			"what": "Seo.Linking + Seo.Linking.Rendering 1.0.0-preview.2",
+			"where": "WebApi.Modules.Content.Web.csproj",
+			"origin": "scan"
+		},
+		{
+			"from": "contentdesigner",
+			"to": "dynamicfields",
+			"kind": "build",
+			"what": "DynamicFields.Rendering 1.0.0-preview.2",
+			"where": "Module.ContentDesigner.csproj",
+			"origin": "scan"
+		},
+		{
+			"from": "contentdesigner",
+			"to": "organization",
+			"kind": "build",
+			"what": "Organization.Contracts 1.0.0-preview.1",
+			"where": "WebApi.Modules.ContentDesigner.UseCases.csproj",
+			"origin": "scan"
+		},
+		{
+			"from": "newsroom",
+			"to": "content",
+			"kind": "build",
+			"what": "Content.Contracts 1.0.0-preview.3",
+			"where": "WebApi.Modules.NewsRoom.UseCases.csproj",
+			"origin": "scan"
+		},
+		{
+			"from": "newsroom",
+			"to": "organization",
+			"kind": "build",
+			"what": "Organization.Contracts 1.0.0-preview.2",
+			"where": "WebApi.Modules.NewsRoom.UseCases.csproj",
+			"origin": "scan"
+		},
+		{
+			"from": "newsroom",
+			"to": "shifts",
+			"kind": "build",
+			"what": "Shifts.Contracts 2.0.0-preview.1",
+			"where": "WebApi.Modules.NewsRoom.UseCases.csproj",
+			"origin": "scan"
+		},
+		{
+			"from": "seo",
+			"to": "content",
+			"kind": "build",
+			"what": "Content.Contracts 1.0.0-preview.3",
+			"where": "WebApi.Modules.Seo.UseCases.csproj",
+			"origin": "scan"
+		},
+		{
+			"from": "seo",
+			"to": "dynamicfields",
+			"kind": "build",
+			"what": "DynamicFields.Rendering 1.0.0-preview.2",
+			"where": "Seo.Linking.Rendering.csproj, WebApi.Modules.Seo.UseCases.csproj",
+			"origin": "scan"
+		},
+		{
+			"from": "shifts",
+			"to": "organization",
+			"kind": "build",
+			"what": "Organization.Client + Organization.Contracts 1.0.0-preview.1",
+			"where": "WebApi.Modules.Shifts.UseCases.csproj",
+			"origin": "scan"
+		},
+		{
+			"from": "site",
+			"to": "content",
+			"kind": "build",
+			"what": "Content.Contracts 1.0.0-preview.2",
+			"where": "WebApi.Modules.Site.UseCases.csproj",
+			"origin": "scan"
+		},
+		{
+			"from": "tasks",
+			"to": "organization",
+			"kind": "build",
+			"what": "Organization.Contracts 1.0.0-preview.1",
+			"where": "WebApi.Modules.Tasks.UseCases.csproj",
+			"origin": "scan"
+		},
+		{
+			"from": "sdk",
+			"to": "contracts",
+			"kind": "platform",
+			"what": "Added to Application, Infrastructure and entry layers",
+			"where": "Sdk/Sdk.targets",
+			"origin": "curated"
+		},
+		{
+			"from": "sdk",
+			"to": "kernel",
+			"kind": "platform",
+			"what": "Added to Domain and Application layers",
+			"where": "Sdk/Sdk.targets",
+			"origin": "curated"
+		},
+		{
+			"from": "sdk",
+			"to": "data",
+			"kind": "platform",
+			"what": "Added where a layer uses data",
+			"where": "Sdk/Sdk.targets",
+			"origin": "curated"
+		},
+		{
+			"from": "sdk",
+			"to": "abs",
+			"kind": "platform",
+			"what": "Added to client (Razor) projects, compile-only",
+			"where": "Sdk/Sdk.targets",
+			"origin": "curated"
+		},
+		{
+			"from": "abs",
+			"to": "share",
+			"kind": "platform",
+			"what": "ProjectReference",
+			"where": "ModularBlazor.Abstractions.csproj",
+			"origin": "curated"
+		},
+		{
+			"from": "data",
+			"to": "contracts",
+			"kind": "platform",
+			"what": "ProjectReference",
+			"where": "WebApi.Data.csproj",
+			"origin": "curated"
+		},
+		{
+			"from": "data",
+			"to": "kernel",
+			"kind": "platform",
+			"what": "ProjectReference",
+			"where": "WebApi.Data.csproj",
+			"origin": "curated"
+		},
+		{
+			"from": "host",
+			"to": "contracts",
+			"kind": "platform",
+			"what": "ProjectReference",
+			"where": "WebApi.csproj",
+			"origin": "curated"
+		},
+		{
+			"from": "host",
+			"to": "data",
+			"kind": "platform",
+			"what": "ProjectReference",
+			"where": "WebApi.csproj",
+			"origin": "curated"
+		},
+		{
+			"from": "host",
+			"to": "share",
+			"kind": "platform",
+			"what": "ProjectReference",
+			"where": "WebApi.csproj",
+			"origin": "curated"
+		},
+		{
+			"from": "mywork",
+			"to": "contracts",
+			"kind": "platform",
+			"what": "ProjectReference",
+			"where": "WebApi.Modules.Core.MyWork.csproj",
+			"origin": "curated"
+		},
+		{
+			"from": "shell",
+			"to": "abs",
+			"kind": "platform",
+			"what": "ProjectReference",
+			"where": "ModularBlazor.BlzWebClient.csproj",
+			"origin": "curated"
+		},
+		{
+			"from": "ai",
+			"to": "content",
+			"kind": "http",
+			"what": "Reads and updates posts (server and Assistant panel)",
+			"where": "Ai.Infrastructure/Http/ModuleCalls.cs, Module.Ai/Panels/AssistantPanel.razor",
+			"origin": "curated"
+		},
+		{
+			"from": "ai",
+			"to": "dynamicfields",
+			"kind": "http",
+			"what": "Field versions, validate-node",
+			"where": "Ai.Infrastructure/Http/ModuleCalls.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "ai",
+			"to": "keywords",
+			"kind": "http",
+			"what": "concepts/match",
+			"where": "Ai.Infrastructure/Http/ModuleCalls.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "content",
+			"to": "dynamicfields",
+			"kind": "http",
+			"what": "Post kinds, field versions, content validation",
+			"where": "Content.Infrastructure/Http/DynamicFieldsPostKinds.cs, DynamicFieldsContentValidator.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "content",
+			"to": "keywords",
+			"kind": "http",
+			"what": "Concept names for render and keyword links",
+			"where": "Content.Infrastructure/Http/GatewayRenderSources.cs, KeywordLinkSources.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "content",
+			"to": "taxonomies",
+			"kind": "http",
+			"what": "terms/lookup for render",
+			"where": "Content.Infrastructure/Http/GatewayRenderSources.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "content",
+			"to": "storage",
+			"kind": "http",
+			"what": "Images and files for render",
+			"where": "Content.Infrastructure/Http/GatewayRenderSources.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "content",
+			"to": "seo",
+			"kind": "http",
+			"what": "api/seo/policy, api/seo/related",
+			"where": "Content.Infrastructure/Http/KeywordLinkSources.cs, Content.Web/Configurations/SeoLinking.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "content",
+			"to": "organization",
+			"kind": "http",
+			"what": "Organization units",
+			"where": "Content.Infrastructure/Http/OrganizationUnitLookup.cs, Module.Content/ContentPageBase.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "contentdesigner",
+			"to": "content",
+			"kind": "http",
+			"what": "Posts, contents, locks, categories, public post",
+			"where": "ContentDesigner.Infrastructure/Http/ContentApi.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "contentdesigner",
+			"to": "dynamicfields",
+			"kind": "http",
+			"what": "Catalog, fields, displays, validate, JSON-LD",
+			"where": "ContentDesigner.Infrastructure/Http/FieldsApi.cs, DisplaysApi.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "contentdesigner",
+			"to": "newsroom",
+			"kind": "http",
+			"what": "Projects by post, access, workflow binding",
+			"where": "ContentDesigner.Infrastructure/Http/NewsRoomApi.cs, Studio/WorkflowView.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "contentdesigner",
+			"to": "keywords",
+			"kind": "http",
+			"what": "concepts/lookup",
+			"where": "ContentDesigner.Infrastructure/Http/TermsApi.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "contentdesigner",
+			"to": "taxonomies",
+			"kind": "http",
+			"what": "terms/lookup",
+			"where": "ContentDesigner.Infrastructure/Http/TermsApi.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "contentdesigner",
+			"to": "organization",
+			"kind": "http",
+			"what": "local/units",
+			"where": "ContentDesigner.Infrastructure/Http/OrganizationApi.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "contentdesigner",
+			"to": "storage",
+			"kind": "http",
+			"what": "Signed asset links, asset URL template",
+			"where": "Module.ContentDesigner/Studio/StudioAssetLinks.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "contentdesigner",
+			"to": "elsa",
+			"kind": "http",
+			"what": "Workflow run timeline",
+			"where": "Module.ContentDesigner/Studio/WorkflowView.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "dynamicfields",
+			"to": "content",
+			"kind": "http",
+			"what": "Post preview in the Displays tab",
+			"where": "Module.DynamicFields/Displays/DisplaysTab.razor",
+			"origin": "curated"
+		},
+		{
+			"from": "dynamicfields",
+			"to": "seo",
+			"kind": "http",
+			"what": "Concept suggestions",
+			"where": "Module.DynamicFields/Suggestions/IConceptSuggestions.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "elsa",
+			"to": "newsroom",
+			"kind": "http",
+			"what": "Project workflow, binding resolve, routing, workload",
+			"where": "Elsa.Infrastructure/Newsroom/Platform/Ports.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "elsa",
+			"to": "content",
+			"kind": "http",
+			"what": "Workflow commands; assign, accept, publish, schedule posts",
+			"where": "Elsa.Infrastructure/Newsroom/Platform/Modules.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "elsa",
+			"to": "shifts",
+			"kind": "http",
+			"what": "Shifts in a window, one shift",
+			"where": "Elsa.Infrastructure/Newsroom/Platform/Modules.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "elsa",
+			"to": "organization",
+			"kind": "http",
+			"what": "Units, unit categories, unit members",
+			"where": "Elsa.Infrastructure/Newsroom/Platform/Modules.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "newsroom",
+			"to": "shifts",
+			"kind": "http",
+			"what": "Shifts for workload",
+			"where": "NewsRoom.Infrastructure/Http/WorkloadSources.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "newsroom",
+			"to": "content",
+			"kind": "http",
+			"what": "Posts, categories, presses, processing times, contents by assignee",
+			"where": "NewsRoom.Infrastructure/Http/ContentPostsApi.cs, WorkloadSources.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "newsroom",
+			"to": "dynamicfields",
+			"kind": "http",
+			"what": "Post kinds, proposal form, validate-node",
+			"where": "NewsRoom.Infrastructure/Http/DynamicFieldsPostKinds.cs, DynamicFieldsProposalForm.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "newsroom",
+			"to": "organization",
+			"kind": "http",
+			"what": "Units",
+			"where": "NewsRoom.Infrastructure/Http/OrganizationUnitLookup.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "organization",
+			"to": "host",
+			"kind": "http",
+			"what": "api/identity/permissions",
+			"where": "Module.Organization/Model/PermissionCatalog.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "shifts",
+			"to": "organization",
+			"kind": "http",
+			"what": "Organization access",
+			"where": "Shifts.Infrastructure/Organization/OrganizationAccess.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "shifts",
+			"to": "host",
+			"kind": "http",
+			"what": "api/identity/permissions",
+			"where": "Module.Shifts/Model/PermissionCatalog.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "readers",
+			"to": "content",
+			"kind": "http",
+			"what": "Public post, posts, categories, events feed",
+			"where": "Readers.Infrastructure/Http/ContentHttp.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "readers",
+			"to": "dynamicfields",
+			"kind": "http",
+			"what": "Field versions",
+			"where": "Readers.Infrastructure/Http/NamesHttp.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "readers",
+			"to": "keywords",
+			"kind": "http",
+			"what": "concepts/lookup",
+			"where": "Readers.Infrastructure/Http/NamesHttp.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "readers",
+			"to": "taxonomies",
+			"kind": "http",
+			"what": "terms/lookup",
+			"where": "Readers.Infrastructure/Http/NamesHttp.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "readers",
+			"to": "organization",
+			"kind": "http",
+			"what": "Unit names",
+			"where": "Readers.Infrastructure/Http/NamesHttp.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "readers",
+			"to": "contentdesigner",
+			"kind": "http",
+			"what": "Rendered post (web + AMP)",
+			"where": "Readers.Infrastructure/Http/PublicSideHttp.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "readers",
+			"to": "storage",
+			"kind": "http",
+			"what": "Public media",
+			"where": "Readers.Infrastructure/Http/PublicSideHttp.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "seo",
+			"to": "keywords",
+			"kind": "http",
+			"what": "Concepts and concept directory",
+			"where": "Seo.Infrastructure/Http/LinkSources.cs, KeywordsConceptDirectory.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "seo",
+			"to": "content",
+			"kind": "http",
+			"what": "Posts, public render, translations",
+			"where": "Seo.Infrastructure/Http/SeoGateway.cs, Module.Seo/Panel/SeoPanel.razor.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "seo",
+			"to": "storage",
+			"kind": "http",
+			"what": "Image metadata",
+			"where": "Seo.Infrastructure/Http/SeoGateway.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "seo",
+			"to": "dynamicfields",
+			"kind": "http",
+			"what": "Post kinds",
+			"where": "Module.Seo/SeoPageBase.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "seo",
+			"to": "ai",
+			"kind": "http",
+			"what": "api/ai/keywords/availability",
+			"where": "Module.Seo/Panel/SeoPanel.Suggestions.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "site",
+			"to": "content",
+			"kind": "http",
+			"what": "Public resolve, post, list",
+			"where": "Site.Infrastructure/Http/ContentSiteSource.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "site",
+			"to": "contentdesigner",
+			"kind": "http",
+			"what": "Rendered post (web + AMP)",
+			"where": "Site.Infrastructure/Http/ContentSiteSource.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "tasks",
+			"to": "organization",
+			"kind": "http",
+			"what": "Organization units",
+			"where": "Tasks.Infrastructure/Http/OrganizationUnitLookup.cs (bundle)",
+			"origin": "curated"
+		},
+		{
+			"from": "organization",
+			"to": "taxonomies",
+			"kind": "http",
+			"what": "Section terms: terms/lookup (client)",
+			"where": "Module.Organization/Model/SectionTerms.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "contentdesigner",
+			"to": "seo",
+			"kind": "http",
+			"what": "AMP setting: api/seo/site/settings.json",
+			"where": "Module.ContentDesigner/Studio/TenantAmp.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "site",
+			"to": "seo",
+			"kind": "http",
+			"what": "Site SEO settings: api/seo/site/…",
+			"where": "Site.Infrastructure/Http/SeoSiteSource.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "content",
+			"to": "organization",
+			"kind": "event",
+			"what": "org.unit-*.v1",
+			"where": "Content.UseCases/Units/UnitEventHandlers.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "content",
+			"to": "shifts",
+			"kind": "event",
+			"what": "shifts.section-moved, checked-out, ended",
+			"where": "Content.UseCases/Units/UnitEventHandlers.cs, Shifts/ShiftLockReleaseHandler.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "content",
+			"to": "newsroom",
+			"kind": "event",
+			"what": "newsroom.project-approved, reapproved, state-changed",
+			"where": "Content.UseCases/Newsroom/NewsRoomProjectEventsHandler.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "content",
+			"to": "dynamicfields",
+			"kind": "event",
+			"what": "dynamicfields.display-published.v1",
+			"where": "Content.Infrastructure/InfrastructureServiceExtensions.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "elsa",
+			"to": "newsroom",
+			"kind": "event",
+			"what": "newsroom.project-approved, reapproved, state-changed, binding-available",
+			"where": "Elsa.Infrastructure/Newsroom/Events/NewsroomEvents.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "elsa",
+			"to": "content",
+			"kind": "event",
+			"what": "content.work-item-*, content.post-*",
+			"where": "Elsa.Infrastructure/Newsroom/Events/NewsroomEvents.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "elsa",
+			"to": "shifts",
+			"kind": "event",
+			"what": "shifts.checked-in/out, handover, ended, published, member-added",
+			"where": "Elsa.Infrastructure/Newsroom/Events/NewsroomEvents.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "newsroom",
+			"to": "organization",
+			"kind": "event",
+			"what": "org.unit-moved.v1",
+			"where": "NewsRoom.UseCases/Units/UnitMovedHandler.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "newsroom",
+			"to": "content",
+			"kind": "event",
+			"what": "post-state-changed, post-unpublished, post-categories-changed, content-deleted/archived, work items",
+			"where": "NewsRoom.UseCases/Events/ContentEventHandlers.cs, WorkloadEventHandlers.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "newsroom",
+			"to": "shifts",
+			"kind": "event",
+			"what": "shifts.published, updated, cancelled, checked-in/out, ended, section-moved",
+			"where": "NewsRoom.UseCases/Events/WorkloadEventHandlers.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "newsroom",
+			"to": "elsa",
+			"kind": "event",
+			"what": "#.work-item-assigned / state-changed (wildcard)",
+			"where": "NewsRoom.UseCases/Events/WorkloadEventHandlers.cs",
+			"inferred": true,
+			"origin": "curated"
+		},
+		{
+			"from": "newsroom",
+			"to": "impersonation",
+			"kind": "event",
+			"what": "#.work-item-assigned / state-changed (wildcard)",
+			"where": "NewsRoom.UseCases/Events/WorkloadEventHandlers.cs",
+			"inferred": true,
+			"origin": "curated"
+		},
+		{
+			"from": "newsroom",
+			"to": "tasks",
+			"kind": "event",
+			"what": "#.work-item-assigned / state-changed (wildcard)",
+			"where": "NewsRoom.UseCases/Events/WorkloadEventHandlers.cs",
+			"inferred": true,
+			"origin": "curated"
+		},
+		{
+			"from": "readers",
+			"to": "content",
+			"kind": "event",
+			"what": "content.post-changed, state-changed, categories-changed, unit-changed, published, updated, unpublished",
+			"where": "Readers.UseCases/Events/ReadersSubscriptions.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "readers",
+			"to": "organization",
+			"kind": "event",
+			"what": "org.unit-updated.v1",
+			"where": "Readers.UseCases/Events/ReadersSubscriptions.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "seo",
+			"to": "content",
+			"kind": "event",
+			"what": "content.post-published, updated, unpublished",
+			"where": "Seo.UseCases/SeoEvents.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "shifts",
+			"to": "organization",
+			"kind": "event",
+			"what": "org.unit-*, org.membership-changed",
+			"where": "Shifts.UseCases/Units/OrgEventsHandler.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "site",
+			"to": "content",
+			"kind": "event",
+			"what": "content.post-published, updated, unpublished",
+			"where": "Site.UseCases/Events/PublicationEvents.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "site",
+			"to": "contentdesigner",
+			"kind": "event",
+			"what": "contentdesigner.design-*.v1",
+			"where": "Site.UseCases/Events/PublicationEvents.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "mywork",
+			"to": "content",
+			"kind": "event",
+			"what": "#.work-item-* (wildcard)",
+			"where": "Core.MyWork/MyWorkModule.cs",
+			"inferred": true,
+			"origin": "curated"
+		},
+		{
+			"from": "mywork",
+			"to": "newsroom",
+			"kind": "event",
+			"what": "#.work-item-* (wildcard)",
+			"where": "Core.MyWork/MyWorkModule.cs",
+			"inferred": true,
+			"origin": "curated"
+		},
+		{
+			"from": "mywork",
+			"to": "elsa",
+			"kind": "event",
+			"what": "#.work-item-* (wildcard)",
+			"where": "Core.MyWork/MyWorkModule.cs",
+			"inferred": true,
+			"origin": "curated"
+		},
+		{
+			"from": "mywork",
+			"to": "impersonation",
+			"kind": "event",
+			"what": "#.work-item-* (wildcard)",
+			"where": "Core.MyWork/MyWorkModule.cs",
+			"inferred": true,
+			"origin": "curated"
+		},
+		{
+			"from": "mywork",
+			"to": "tasks",
+			"kind": "event",
+			"what": "#.work-item-* (wildcard)",
+			"where": "Core.MyWork/MyWorkModule.cs",
+			"inferred": true,
+			"origin": "curated"
+		},
+		{
+			"from": "mywork",
+			"to": "shifts",
+			"kind": "event",
+			"what": "shifts.checked-in, checked-out",
+			"where": "Core.MyWork/MyWorkModule.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "mywork",
+			"to": "organization",
+			"kind": "event",
+			"what": "org.membership-changed.v1",
+			"where": "Core.MyWork/MyWorkModule.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "content",
+			"to": "seo",
+			"kind": "event",
+			"what": "seo.policy-changed.v1 (drops the cached AMP setting)",
+			"where": "Content.UseCases/Posts/Render/TenantAmp.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "site",
+			"to": "readers",
+			"kind": "event",
+			"what": "readers.site-settings-changed.v1 (formats)",
+			"where": "Site.UseCases/Formats/SiteFormats.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "ai",
+			"to": "contentdesigner",
+			"kind": "ui",
+			"what": "Dock panel 'Assistant' in the studio",
+			"where": "Module.Ai/ModuleInfo.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "seo",
+			"to": "contentdesigner",
+			"kind": "ui",
+			"what": "Dock panel 'SEO' in the Designer",
+			"where": "Module.Seo/ModuleInfo.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "newsroom",
+			"to": "contentdesigner",
+			"kind": "ui",
+			"what": "Dock panel 'Workflow status' in the studio",
+			"where": "Module.NewsRoom/ModuleInfo.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "seo",
+			"to": "content",
+			"kind": "ui",
+			"what": "Context panel on contents/posts/*",
+			"where": "Module.Seo/ModuleInfo.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "contentdesigner",
+			"to": "storage",
+			"kind": "ui",
+			"what": "picker:asset",
+			"where": "Module.ContentDesigner/Panels/ContentValuesForm.razor",
+			"origin": "curated"
+		},
+		{
+			"from": "contentdesigner",
+			"to": "keywords",
+			"kind": "ui",
+			"what": "picker:keyword",
+			"where": "Module.ContentDesigner/Panels/ContentValuesForm.razor",
+			"origin": "curated"
+		},
+		{
+			"from": "contentdesigner",
+			"to": "taxonomies",
+			"kind": "ui",
+			"what": "picker:term",
+			"where": "Module.ContentDesigner/Panels/ContentValuesForm.razor",
+			"origin": "curated"
+		},
+		{
+			"from": "dynamicfields",
+			"to": "storage",
+			"kind": "ui",
+			"what": "picker:asset for Asset fields",
+			"where": "Module.DynamicFields/Dialogs/Pickers.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "dynamicfields",
+			"to": "keywords",
+			"kind": "ui",
+			"what": "picker:keyword for Keyword fields",
+			"where": "Module.DynamicFields/Dialogs/Pickers.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "dynamicfields",
+			"to": "taxonomies",
+			"kind": "ui",
+			"what": "picker:term for Term fields",
+			"where": "Module.DynamicFields/Dialogs/Pickers.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "seo",
+			"to": "storage",
+			"kind": "ui",
+			"what": "picker:asset (share image, publication logo)",
+			"where": "Module.Seo/Panel/SeoPanel.razor.cs, Pages/ProfilePage.razor",
+			"origin": "curated"
+		},
+		{
+			"from": "content",
+			"to": "organization",
+			"kind": "ui",
+			"what": "picker:user via UserField (shell has a fallback)",
+			"where": "UserField in content pages",
+			"inferred": true,
+			"origin": "curated"
+		},
+		{
+			"from": "dynamicfields",
+			"to": "organization",
+			"kind": "ui",
+			"what": "picker:user via UserField (shell has a fallback)",
+			"where": "UserField in dynamicfields pages",
+			"inferred": true,
+			"origin": "curated"
+		},
+		{
+			"from": "elsa",
+			"to": "organization",
+			"kind": "ui",
+			"what": "picker:user via UserField (shell has a fallback)",
+			"where": "UserField in elsa pages",
+			"inferred": true,
+			"origin": "curated"
+		},
+		{
+			"from": "impersonation",
+			"to": "organization",
+			"kind": "ui",
+			"what": "picker:user via UserField (shell has a fallback)",
+			"where": "UserField in impersonation pages",
+			"inferred": true,
+			"origin": "curated"
+		},
+		{
+			"from": "shifts",
+			"to": "organization",
+			"kind": "ui",
+			"what": "picker:user via UserField (shell has a fallback)",
+			"where": "UserField in shifts pages",
+			"inferred": true,
+			"origin": "curated"
+		},
+		{
+			"from": "dynamicfields",
+			"to": "content",
+			"kind": "ui",
+			"what": "Lookup bound in a field definition (ILookupClient)",
+			"where": "DynamicFields.UseCases/Content/LookupReferences.cs",
+			"inferred": true,
+			"origin": "curated"
+		},
+		{
+			"from": "dynamicfields",
+			"to": "organization",
+			"kind": "ui",
+			"what": "Lookup bound in a field definition (ILookupClient)",
+			"where": "DynamicFields.UseCases/Content/LookupReferences.cs",
+			"inferred": true,
+			"origin": "curated"
+		},
+		{
+			"from": "dynamicfields",
+			"to": "shifts",
+			"kind": "ui",
+			"what": "Lookup bound in a field definition (ILookupClient)",
+			"where": "DynamicFields.UseCases/Content/LookupReferences.cs",
+			"inferred": true,
+			"origin": "curated"
+		},
+		{
+			"from": "dynamicfields",
+			"to": "taxonomies",
+			"kind": "ui",
+			"what": "Lookup bound in a field definition (ILookupClient)",
+			"where": "DynamicFields.UseCases/Content/LookupReferences.cs",
+			"inferred": true,
+			"origin": "curated"
+		},
+		{
+			"from": "dynamicfields",
+			"to": "keywords",
+			"kind": "ui",
+			"what": "Lookup bound in a field definition (ILookupClient)",
+			"where": "DynamicFields.UseCases/Content/LookupReferences.cs",
+			"inferred": true,
+			"origin": "curated"
+		},
+		{
+			"from": "content",
+			"to": "seo",
+			"kind": "provider",
+			"what": "IPublishChecks runs Seo's publish check",
+			"where": "Content.UseCases (IPublishChecks), Seo.Web/SeoModule.cs",
+			"origin": "curated"
+		},
+		{
+			"from": "seo",
+			"to": "ai",
+			"kind": "provider",
+			"what": "IKeywordSuggesters merges Ai's keyword suggester",
+			"where": "Seo.UseCases (IKeywordSuggesters), Ai.Web/AiModule.cs",
+			"origin": "curated"
+		}
+	]
+}
