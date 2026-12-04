@@ -51,7 +51,7 @@ flowchart LR
 | --- | --- |
 | Unit types | Per org; each type lists which types it may sit under |
 | Units | A tree. A move rebases the subtree. A unit owns a tenant (through a seed) or inherits the tenant of a unit above it |
-| Section categories | A Section holds at least one Content category id, or `*` alone, meaning every category. A parent's `CategoriesOf` is the union of its Sections, or `["*"]` if any of them holds it (`UnitCategories` in Contracts) |
+| Section categories | A Section holds at least one **Taxonomies term id** (`"42"`), or `*` alone, meaning every category. A Section serves a post when it lists the id **or the term** of one of the post's categories (a Content category points to a term). Ids saved before terms (old Content category ids) keep matching, with no data migration. A parent's `CategoriesOf` is the union of its Sections, or `["*"]` if any of them holds it (`UnitCategories` in Contracts) |
 | Persons | Identity issuer and subject, with an optional employee profile |
 | Memberships | A person in a unit, with an optional position and dates; one primary per person. Times are stored in UTC |
 | Positions | Definitions with permissions. Seeded: `unit-admin` (`org.read`, `org.units.manage`, `org.members.manage`, `org.seeds.manage`) and `manager` (`org.read`, `org.units.manage`, `shifts.manage`) |
@@ -142,8 +142,18 @@ See [Live updates](/backend/live-updates/) for the hub.
 ## The client
 
 The client module (`/organization`) has the orgs, the unit tree (with a live chip), people, positions, seeds and
-links. The Section category picker uses the `content.categories` [lookup](/backend/lookups/) when Contents is
-installed, offers an "All categories" row for `*`, and no longer crashes when Contents is installed (fix F1).
+links.
+
+- **Section categories:** **Choose terms…** on the Units page opens `Module.Taxonomies/pick-terms`; the chips show the
+  terms' names (`taxonomies.read`). An id Taxonomies does not know stays as a chip marked **Unknown**, never dropped
+  silently. Without the dialog, term ids can be typed. An "All categories" row sets `*`.
+- **New user…** (People, next to **Add person**) creates someone with no account yet. It invites the address into the
+  current tenant on the identity service with your own token, adds the person to the org, and shows a one-time
+  **set-password link** to copy (no email is sent; 3 days by default, `Identity:SetPasswordLinkLifetime`). It shows only
+  for holders of `org.members.manage` signed in for a tenant whom the identity service lets manage its members: a
+  platform admin or the tenant's `tenant-admin`. A lost link is reissued from **Administration → Members**
+  (**New set-password link**). Needs Platform PR #120 or later.
+- **Members and tenant admins** are chosen by autocomplete (the [user picker](/backend/user-names/)).
 
 The pages show buttons from the token's `platform-admin` role, so a platform admin in a foreign tenant sees buttons
 the API refuses.

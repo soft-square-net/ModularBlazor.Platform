@@ -13,6 +13,12 @@ Blazor, no sign-in, no client module. It shows **published data only**: it reads
 `/api/content/public` routes and ContentDesigner's anonymous `/api/contentdesigner/render` routes, and sends the tenant
 in `X-Tenant`, with no token or cookie from the reader.
 
+:::note[Reader formats (Personalized Formatter F3)]
+The site may show a post in another page format, chosen in the reader's browser after the canonical page loaded
+(`/site-formats.js`, `?format={key}` variants that are `noindex`), under a per-tenant consent mode set in
+Module.Readers. See [Page formats](/modules/content-designer/formats/#reader-formats-on-the-public-site-modulesite-and-modulereaders-f3).
+:::
+
 ## What it serves
 
 Paths as a reader sees them on the site's host name:

@@ -21,6 +21,8 @@ permissions tenant-wide.
 | `storage.access` | Use Storage: your home folder and whatever the access lists open to you | **Every staff member who uploads or picks media**: writers (images for posts), designers in the studio | Every user route (or `storage.admin`): items, folders, uploads, versions, recycle bin, access lists and owner, sharing, images and focal points, office sessions, people search |
 | `storage.admin` | Full control of every folder and file regardless of the lists; Storage groups; maintenance | **Storage administrators**, tenant admins | Everything `storage.access` opens, with `FullControl`; plus `POST/PUT/DELETE /groups`, `POST /maintenance/sweep`; also reads the event feed |
 | `storage.events` | Read the event feed: what was created, changed, moved, deleted or scanned, with names but no content | **Workflow services** (Elsa) that react to files without opening them | `GET /events` (or `storage.admin`) |
+| `storage.lifecycle` | Place and release holds; move files' bytes to another tier; read any file's holds | **Other modules' services** (Archiving) that keep files from going away | `POST /items/{id}/holds`, `DELETE /holds/{id}`, `POST /holds/release`, `POST /items/tier` (or `storage.admin`) |
+| `storage.legal-holds` | Release a **legal** hold | **Legal** | `DELETE /holds/{id}`, `POST /holds/release` on a legal hold (or `storage.admin`) |
 
 When Storage evaluates **another** user's access (sharing with people, effective access), it checks that user's
 `storage.admin` and `storage.access` grants tenant-wide: without `storage.access` they get no rights at all.

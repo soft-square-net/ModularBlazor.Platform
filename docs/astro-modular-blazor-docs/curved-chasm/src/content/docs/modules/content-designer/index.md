@@ -20,6 +20,16 @@ and renders the published post as HTML and as an AMP page.
 The module's id, route prefix and database schema are `contentdesigner`. Its permissions are `contentdesigner.read`,
 `contentdesigner.arrange`, `contentdesigner.templates` and `contentdesigner.publish`.
 
+:::note[Since the SEO rollout (waves 4b–7a) and the Personalized Formatter (F1)]
+- DynamicFields [displays](/modules/dynamic-fields/displays/) replaced block templates; canvas blocks render through
+  their display, and the items part became the post's body.
+- The studio has a canvas toolbar, overrides per view, **Save to display draft** and an **edit display** mode, text
+  formatting, Focus and Full screen, and an inner dock with Properties (a property grid) and the Toolbox.
+- It hosts Module.Seo's **SEO panel** and catches up at once when the panel saves the post's SEO values.
+- A **Formats** panel suggests, previews and applies a post's page format: see
+  [Page formats](/modules/content-designer/formats/).
+:::
+
 ## The model
 
 - A **post design** belongs to one Content post. It has a draft and, once published, a published state; both hold the

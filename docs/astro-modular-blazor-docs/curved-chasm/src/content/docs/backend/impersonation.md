@@ -129,7 +129,10 @@ sheet. It is cleared on return.
   that both accounts are unlocked, that the member is an Active member of the tenant, and that the member has no platform
   role: **a platform admin can never be the target**. Exchanging a token that already has `act` (chaining) is refused.
 - **The result.** The new access token carries `act` and `imp_sid`, lasts at most 5 minutes, never outlives the session,
-  and has no refresh token. A token with `act` cannot use the membership admin API.
+  and has no refresh token. A token with `act` cannot use the membership admin API. It can still read member names
+  and search members ([user names](/backend/user-names/), the user picker): those two read-only routes need only a
+  signed-in token, the membership check is the acted-as member's, and the search never returns email addresses
+  (Platform #105).
 - The refusal codes are listed in the identity service's README.
 
 ## Who really acted, in the modules' history

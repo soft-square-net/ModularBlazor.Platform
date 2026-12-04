@@ -32,7 +32,7 @@ request ─► UseRouting ─► UseAuthentication (JwtBearer) ─► UseTenancy
 | `RequirePermission(...)` و`PermissionRequirement` و`PlatformClaims` و`PlatformRoles` و`PlatformPermissions` و`AccessScope` و`GrantSources` و`IAccessScopes` و`IGrantStore` و`IPermissionCatalog` و`ModuleManifest.Permissions` | `WebApi.Contracts/Security` | كل ما تراه الوحدة. أنواع المضيف فقط، فلا شيء في خط التفويض يمسك الوحدة |
 | JwtBearer، والسياسة الاحتياطية، ومعالج الصلاحيات، وذاكرة المنح ومخزنها، والإبطال عبر الوسيط | `WebApi/Security` | `builder.AddPlatformSecurity("broker")`؛ و`app.UseRouting(); app.UsePlatformSecurity();` |
 | فحوص التفعيل | `Modularity/ModuleAuthorization.cs` | يفشل التفعيل (400) عند صلاحية غير مصرح بها، أو نوع متطلب معرف في الوحدة، أو سياسة مسماة |
-| إدارة المنح، وفهرس الصلاحيات، و`/me` مع الصلاحيات | الوحدة الأساسية `identity` 1.1.0 | `GET`/`POST /api/identity/grants`، و`DELETE /grants/{id}` (`access.grants.manage`)، و`GET /permissions` |
+| إدارة المنح، وفهرس الصلاحيات، و`/me` مع الصلاحيات | الوحدة الأساسية `identity` 1.1.0 | `GET`/`POST /api/identity/grants`، و`DELETE /grants/{id}` (`access.grants.manage`)، و`GET /permissions`. المنحة تسمي صلاحية واحدة بعينها: يجيب `POST` بـ 400 عن اسم لا تصرح به المنصة ولا وحدة مثبتة، ويرفض مخزن المنح أي اسم فيه `*` أيا كان كاتبه. ولا يقبل `x.*` إلا `Access:DevGrants`، ويوسعه قبل الكتابة |
 
 ### الرموز
 
@@ -211,6 +211,9 @@ OpenIddict (خادم التفويض) مع ASP.NET Core Identity (الحسابا�
 - **الدخول لمستأجر:** يسمي طلب التفويض المستأجر (`tenant=acme`، أو `login_hint=tenant:acme`). والعضوية النشطة الوحيدة تختار
   نفسها؛ والعضويات المتعددة تذهب إلى منتقي المستأجر؛ وانعدامها لا يعطي رمزا إلا لمستخدم له دور منصة (*رمز منصة* دون
   `tenant`).
+- **مسؤول المنصة يختار.** المستخدم الذي له دور منصة وأي عضوية يرى منتقي المستأجر دائما، وفيه أيضا **المنصة** (رمز دون
+  مستأجر)، فلا يحرمه الانضمام إلى مستأجر من صفحات المنصة. ويطلب `tenant=~platform` رمز المنصة مباشرة. أما الطلبات الصامتة
+  (`prompt=none`) فلا تعرض المنتقي أبدا: العضوية الوحيدة تختار نفسها، والعضويات المتعددة تعطي `interaction_required`.
 - **يفحص الإصدار** الحساب (غير مقفل)، وعضوية **نشطة**، وسياسة أمان المستأجر. والفشل خطأ OAuth مثل `access_denied` مع وصف.
 - **التجديد** يفحص كل شيء من جديد.
 - **تبديل المستأجر:** طلب التفويض من جديد بالمستأجر الآخر و`prompt=none`؛ دون كلمة مرور، وزوج رموز جديد مرتبط بذلك المستأجر.

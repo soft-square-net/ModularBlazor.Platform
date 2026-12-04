@@ -3,10 +3,12 @@ title: AI and Search
 description: The plan for two modules. Module.Search owns the OpenSearch content index and embeddings; Module.Ai owns local LLM suggestions and depends on Search, never the reverse.
 ---
 
-:::caution[Status: A1 built locally, not published]
-The plan was reviewed on 2026-11-28. **Module.Ai phase A1** (SEO suggestions) is built and tested, but only as local
-commits: there is no GitHub repository for it yet, so it is not released, not in CI and not in any deployment.
-**Module.Search** and the other phases are planned. Names, routes and phases can still change. See [Module.Ai A1, as
+:::caution[Status: Module.Ai built; Module.Search planned]
+**Module.Ai** is in the repository
+[`ModularBlazor.Module.Ai`](https://github.com/soft-square-net/ModularBlazor.Module.Ai) (`main`): phase A1 (SEO
+suggestions), "Suggest with AI" for keywords (SEO wave 8b) and AI-created
+[page formats](/modules/content-designer/formats/#create-a-format-with-ai-moduleai-f2) (F2). **Module.Search** and the
+other phases are planned. Names, routes and phases can still change. See [Module.Ai A1, as
 built](#moduleai-a1-as-built).
 :::
 
@@ -59,7 +61,9 @@ background embeddings.
 | --- | --- | --- |
 | A0 | Keywords batch match (`POST /concepts/match`); the studio's command and event contract for panels (`IStudioCommands`) | Planned |
 | S1 | Module.Search scaffold, OpenSearch in the playground, per-tenant indices, Content indexer and backfill, BM25 query | Planned |
-| A1 | Module.Ai scaffold, tenant router, Ollama adapter, local-only lock; one slice end to end: SEO optimize | **Built, local commits only** |
+| A1 | Module.Ai scaffold, tenant router, Ollama adapter, local-only lock; one slice end to end: SEO optimize | **Built** (`ModularBlazor.Module.Ai`, `main`) |
+| 8b | "Suggest with AI": an `IKeywordSuggester` (see [provider contracts](/backend/provider-contracts/)) that runs through the job, the GPU gate and the usage records; Module.Seo's panel offers it | **Built** |
+| F2 | Page formats: "Create a format" for a post kind, saved as a DynamicFields display draft. See [Page formats](/modules/content-designer/formats/#create-a-format-with-ai-moduleai-f2) | **Built** |
 | S2 | Embeddings, hybrid query, related posts, the studio "Related" panel | Planned |
 | A2 | Streaming compose, grounded on Search | Planned |
 | A3 | Keyword suggestion (Ai, Keywords match and Search) | Planned |

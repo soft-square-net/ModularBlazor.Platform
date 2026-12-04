@@ -67,7 +67,9 @@ icon adds it:
 await mud.InvokeVoidAsync("addIcons", new Dictionary<string, string> { ["rocket"] = "<path d=\"…\"/>" });
 ```
 
-An unknown name falls back to the entry's first letter.
+A missing or unknown name draws a dashed circle (`circle-dashed`), never a letter: an Arabic alef read as "I" or "!".
+Give every menu entry an icon. The collapsed sidebar is one column of icons: top-level groups open as flyouts there, a
+group's own page becomes the flyout's title link, and the group that holds the current page is highlighted.
 
 ## Picking a layout
 

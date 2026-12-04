@@ -7,6 +7,12 @@ Dynamic Fields is an optional **backend schema and validation module**. It lets 
 
 It has **no representation layer**: it does not render HTML, Blazor components, controls, CSS, or form pages. It returns a stable schema plus display metadata. A frontend or consuming module decides how to render that schema. Server-side validation remains authoritative regardless of client.
 
+:::note[Since the SEO rollout]
+The module now also owns **displays**: templates that show a field's content, rendered by the shared
+`DynamicFields.Rendering` library in the modules that host a page (Content, ContentDesigner, the site). See
+[Displays](/modules/dynamic-fields/displays/) and [Page formats](/modules/content-designer/formats/).
+:::
+
 ## Recommendation
 
 Use [JSON Schema Draft 2020-12](https://json-schema.org/specification) as the data-validation language, wrapped in a platform-owned versioned JSON package that carries form identity and display metadata. Reuse components through pinned, tenant-local versions and compile them into a self-contained schema at publish/export time. Avoid a proprietary tree-only validator and avoid arbitrary remote `$ref` resolution. JSON Schema supports modular schemas through `$defs` and `$ref`; the platform should constrain those features for safe, reproducible forms. [JSON Schema composition](https://json-schema.org/understanding-json-schema/structuring)
