@@ -209,7 +209,7 @@
   }
 }
 .mud-ie__panels { flex: 1 1 auto; min-block-size: 0; overflow-y: auto; padding: 10px 12px 16px; }
-.mud-ie__panels > section { display: grid; gap: 10px; align-content: start; }
+.mud-ie__panels > section { display: grid; gap: 10px; align-content: start; &[hidden] { display: none; } }
 
 .mud-ie__group {
   border-block-end: 1px solid var(--_line);
