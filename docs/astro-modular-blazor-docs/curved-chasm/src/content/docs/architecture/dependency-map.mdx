@@ -1,0 +1,72 @@
+---
+title: Dependency map
+description: An interactive map of the Platform and all 16 module repositories - build-time packages, HTTP calls, integration events, UI contracts, provider contracts and platform packages - with the file each edge was read from.
+tableOfContents: false
+---
+
+import DependencyMap from '../../../components/DependencyMap.astro';
+
+This map puts every dependency between the Platform and its modules on one page. The platform packages sit at the
+bottom, the host above them, and the modules are layered by what they depend on. Every arrow points from the module
+that **needs** something to the module that **supplies** it.
+
+- Turn each kind of edge on or off with the chips above the map.
+- Click a module to see what it needs, what needs it, and what it supplies. The table below the map follows the
+  selection, and you can filter it by module, event name or route.
+- Every edge in the table names the file it was read from.
+
+The [module dependencies](../module-dependencies/) page draws the same couplings as one Mermaid diagram per kind.
+This map shows them all at once. The data behind it is kept current by the
+[dependency map tools](../dependency-map-tools/).
+
+<DependencyMap lang="en" />
+
+## What the map shows
+
+**Content and Seo depend on each other.** Content.Web builds against the Seo.Linking packages, and Seo.UseCases
+builds against Content.Contracts. Each also calls the other over HTTP. There is no cycle between projects, but a
+release has to go in this order: Content.Contracts, then the Seo packages, then Content.Web.
+
+**Organization is the base of the module tier.** Nine modules need it: five through Organization.Contracts, and the
+rest through HTTP, `org.*` events and the user picker. A breaking change in Organization reaches Content, NewsRoom,
+Shifts, ContentDesigner, Elsa, Readers, DynamicFields, Impersonation and Tasks.
+
+**Content is the event hub.** Content's post and work-item events feed NewsRoom, Elsa, Seo, Readers, Site and MyWork.
+NewsRoom and Elsa also listen to Shifts, so Content, Shifts and NewsRoom form the editorial event loop.
+
+**Module SDK versions have drifted.** Keywords, Storage and Taxonomies are on SDK preview.7. NewsRoom and Readers are
+on preview.9. Ai, Content, Site and Tasks are on preview.20. The contract packages drift too: NewsRoom uses
+Organization.Contracts preview.2 while the others use preview.1, and Site uses Content.Contracts preview.2 while
+NewsRoom and Seo use preview.3.
+
+**Elsa is coupled only at runtime.** Elsa has no package references to any module. It drives Content, NewsRoom,
+Shifts and Organization over HTTP and listens to their events, so it can be versioned on its own.
+
+**ContentDesigner is the UI host.** Ai, Seo and NewsRoom dock panels into its studio without referencing it, and it
+finds the Storage, Keywords and Taxonomies pickers by capability. Foundation modules never reference it back.
+
+**Seo settings reach the public side.** Content, ContentDesigner and Site read Seo's site settings (`api/seo/site/…`),
+and Content drops its cached AMP setting when `seo.policy-changed.v1` arrives. Site also listens to
+`readers.site-settings-changed.v1` for the output formats.
+
+## Assumptions and inferred edges
+
+- **Event edges point from the subscriber to the publisher.** The publisher is taken from the event's prefix
+  (`content.*` from Content, `org.*` from Organization, `shifts.*` from Shifts, and so on). This matches every
+  publisher that was checked, but not every outbox write was traced.
+- **Wildcard subscriptions are inferred.** `#.work-item-assigned.v1` and the other wildcards in NewsRoom and the MyWork
+  core module are drawn to every module that publishes work items today: Content, NewsRoom, Elsa, Impersonation and
+  Tasks. The match only happens at runtime.
+- **DynamicFields lookups are potential, not fixed.** DynamicFields checks lookup values through `ILookupClient`
+  against whatever lookup a field definition names. Its edges to the five lookup providers (Content, Organization,
+  Shifts, Taxonomies and Keywords) are marked inferred.
+- **The user picker is inferred.** `picker:user` is supplied by Organization's PickPersonDialog, and the Blazor shell
+  falls back to its own picker when Organization isn't installed.
+- **HTTP edges come from route strings** in hand-written code, on the server and in the browser, through the gateway.
+  Comments and NSwag-generated clients are skipped. A module's calls to its own API are not drawn.
+- **Platform edges show each module's Module SDK version** from its `global.json`. The SDK adds WebApi.Contracts,
+  SharedKernel, Data and Abstractions by project layer, so modules don't reference them directly. The WebApi host
+  also loads every module at runtime. Those 16 edges are left out to keep the picture readable.
+- **Tasks is drawn from the slice 1 bundle** (`tasks-module/tasks-slice1.bundle` in the project files), because it is
+  not a GitHub repository yet.
+- **Published events with no subscriber found:** the `readers.*` events other than `readers.site-settings-changed.v1`.

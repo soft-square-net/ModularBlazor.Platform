@@ -7,7 +7,10 @@
     "start": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "depmap:scan": "node scripts/dependency-map/scan.mjs",
+    "depmap:update": "node scripts/dependency-map/update.mjs",
+    "depmap:check": "node scripts/dependency-map/update.mjs --check"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^7.3.9",

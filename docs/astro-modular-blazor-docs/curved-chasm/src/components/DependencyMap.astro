@@ -1,0 +1,390 @@
+---
+// Interactive module dependency map. The data is src/data/dependency-map/graph.json, kept current by
+// scripts/dependency-map (scan.mjs, update.mjs). See /architecture/dependency-map-tools/.
+import graph from '../data/dependency-map/graph.json';
+
+interface Props {
+	lang?: 'en' | 'ar';
+}
+const { lang = 'en' } = Astro.props;
+
+const text = {
+	en: {
+		kinds: 'Edge kinds',
+		inferred: 'Inferred edges',
+		inferredTag: 'inferred',
+		aria: 'Layered dependency graph of the ModularBlazor platform and its modules',
+		pickTitle: 'Pick a module',
+		pickHint: 'Click any box to see what it needs, what needs it, and what it supplies. Click it again to clear.',
+		mostDepended: 'Most depended-on modules',
+		neededByN: 'needed by {n} modules',
+		countNote: 'Counts include every edge kind except platform packages, inferred edges included.',
+		needs: 'Needs',
+		neededBy: 'Needed by',
+		nothing: 'Nothing in the visible edge kinds.',
+		filter: 'Filter by module, event, route…',
+		filterAria: 'Filter edges',
+		count: '{n} of {t} edges',
+		countFor: ' for {m}',
+		showAll: 'Show all modules',
+		cols: ['Needs', 'Supplied by', 'Kind', 'What', 'Read in'],
+		tableTitle: 'Every edge and where it was read',
+		sdk: 'SDK',
+		read: 'Read from the code on {d}.',
+	},
+	ar: {
+		kinds: 'أنواع الروابط',
+		inferred: 'روابط مستنتجة',
+		inferredTag: 'مستنتج',
+		aria: 'مخطط اعتماديات طبقي لمنصة ModularBlazor ووحداتها',
+		pickTitle: 'اختر وحدة',
+		pickHint: 'انقر أي مربع لترى ما يحتاجه، وما يحتاج إليه، وما يقدّمه. انقره مرة أخرى للإلغاء.',
+		mostDepended: 'الوحدات الأكثر اعتمادًا عليها',
+		neededByN: 'تحتاجها {n} وحدات',
+		countNote: 'تشمل الأعداد كل أنواع الروابط عدا حزم المنصة، ومعها الروابط المستنتجة.',
+		needs: 'تحتاج إلى',
+		neededBy: 'تحتاجها',
+		nothing: 'لا شيء في أنواع الروابط الظاهرة.',
+		filter: 'صفِّ حسب الوحدة أو الحدث أو المسار…',
+		filterAria: 'تصفية الروابط',
+		count: '{n} من {t} رابطًا',
+		countFor: ' لـ {m}',
+		showAll: 'اعرض كل الوحدات',
+		cols: ['تحتاج', 'يقدّمها', 'النوع', 'ماذا', 'قُرئ في'],
+		tableTitle: 'كل رابط والموضع الذي قُرئ منه',
+		sdk: 'SDK',
+		read: 'قُرئ من الشفرة في {d}.',
+	},
+}[lang];
+
+const payload = JSON.stringify({ graph, text, lang });
+---
+
+<div class="depmap not-content" data-depmap>
+	<script type="application/json" data-depmap-data set:html={payload} />
+	<p class="dm-meta">{text.read.replace('{d}', graph.readOn)}</p>
+	<div class="dm-controls" role="group" aria-label={text.kinds} data-controls></div>
+	<div class="dm-main">
+		<div class="dm-canvas" dir="ltr"><svg role="img" aria-label={text.aria} data-svg></svg></div>
+		<aside class="dm-insp" aria-live="polite" data-insp></aside>
+	</div>
+	<h3 class="dm-h">{text.tableTitle}</h3>
+	<div class="dm-tools">
+		<input type="search" placeholder={text.filter} aria-label={text.filterAria} data-q />
+		<span class="dm-meta" data-count></span>
+		<button type="button" class="dm-lnk" data-clear hidden>{text.showAll}</button>
+	</div>
+	<div class="dm-tablewrap">
+		<table>
+			<thead><tr>{text.cols.map((c) => <th>{c}</th>)}</tr></thead>
+			<tbody data-tb></tbody>
+		</table>
+	</div>
+</div>
+
+<style is:global>
+	/* The map needs room: widen the content column on pages that include it. */
+	:root:has(.depmap) {
+		--sl-content-width: 76rem;
+	}
+	.depmap {
+		--dm-bg: var(--sl-color-bg);
+		--dm-panel: var(--sl-color-bg-nav);
+		--dm-fg: var(--sl-color-white);
+		--dm-muted: var(--sl-color-gray-3);
+		--dm-line: var(--sl-color-gray-5);
+		--dm-row: color-mix(in srgb, var(--sl-color-gray-5) 30%, transparent);
+		--dm-node: var(--sl-color-gray-6);
+		--dm-node-b: var(--sl-color-gray-4);
+		--dm-plat: color-mix(in srgb, var(--sl-color-gray-5) 60%, var(--sl-color-bg));
+		--dm-sel: var(--sl-color-white);
+		--k-build: #6f97ff;
+		--k-http: #35c2b8;
+		--k-event: #f0a93a;
+		--k-ui: #b986ee;
+		--k-provider: #f06c97;
+		--k-platform: #6d7c8d;
+		display: grid;
+		gap: 0.9rem;
+		margin-block: 1.25rem 2rem;
+		color: var(--dm-fg);
+		font-family: var(--sl-font);
+		font-size: 0.875rem;
+		line-height: 1.5;
+	}
+	:root[data-theme='light'] .depmap {
+		--dm-row: #eef1f5;
+		--dm-node: #ffffff;
+		--dm-node-b: #9aa7b5;
+		--dm-plat: #e3e9f0;
+		--dm-sel: #17202b;
+		--k-build: #2f5fd0;
+		--k-http: #0f8a83;
+		--k-event: #b86f00;
+		--k-ui: #8a45c4;
+		--k-provider: #d0386b;
+		--k-platform: #8996a6;
+	}
+	.depmap .dm-meta { font-family: var(--sl-font-mono); font-size: 0.75rem; color: var(--dm-muted); margin: 0; }
+	.depmap .dm-controls { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+	.depmap .dm-chip {
+		font-weight: 500; font-size: 0.8125rem; font-family: var(--sl-font); border: 1px solid var(--dm-line); background: var(--dm-panel); color: var(--dm-fg);
+		border-radius: 999px; padding: 0.3rem 0.75rem 0.3rem 0.6rem; display: inline-flex; gap: 0.5rem; align-items: center; cursor: pointer;
+	}
+	.depmap .dm-chip .sw { width: 22px; height: 0; border-top: 3px solid var(--c); }
+	.depmap .dm-chip .sw.dash { border-top-style: dashed; }
+	.depmap .dm-chip .sw.dot { border-top-style: dotted; border-top-width: 4px; }
+	.depmap .dm-chip[aria-pressed='false'] { opacity: 0.45; }
+	.depmap .dm-chip[aria-pressed='false'] .sw { border-top-color: var(--dm-muted); }
+	.depmap .dm-chip .n { font-family: var(--sl-font-mono); font-size: 0.6875rem; color: var(--dm-muted); }
+	.depmap .dm-chip:focus-visible, .depmap .node:focus-visible { outline: 2px solid var(--sl-color-accent); outline-offset: 2px; }
+	.depmap .dm-sep { width: 1px; height: 22px; background: var(--dm-line); margin: 0 0.25rem; }
+	.depmap .dm-main { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; gap: 1rem; align-items: start; }
+	@media (max-width: 72rem) { .depmap .dm-main { grid-template-columns: minmax(0, 1fr); } }
+	.depmap .dm-canvas { background: var(--dm-panel); border: 1px solid var(--dm-line); border-radius: 0.6rem; overflow-x: auto; min-width: 0; }
+	.depmap svg { display: block; width: 100%; min-width: 900px; height: auto; }
+	.depmap .rowband { fill: var(--dm-row); }
+	.depmap .rowlabel { font-weight: 500; font-size: 10.5px; font-family: var(--sl-font-mono); fill: var(--dm-muted); letter-spacing: 0.08em; text-transform: uppercase; }
+	.depmap .node rect { fill: var(--dm-node); stroke: var(--dm-node-b); stroke-width: 1.2; }
+	.depmap .node.plat rect { fill: var(--dm-plat); }
+	.depmap .node.host rect { fill: var(--dm-plat); stroke-dasharray: 4 3; }
+	.depmap .node.new rect { stroke-dasharray: 5 3; }
+	.depmap .node text.t { font-weight: 600; font-size: 13px; font-family: var(--sl-font); fill: var(--dm-fg); }
+	.depmap .node text.s { font-weight: 400; font-size: 10.5px; font-family: var(--sl-font-mono); fill: var(--dm-muted); }
+	.depmap .node { cursor: pointer; }
+	.depmap .node.sel rect { stroke: var(--dm-sel); stroke-width: 2.4; }
+	.depmap .node.dim { opacity: 0.28; }
+	.depmap .edge { fill: none; stroke-width: 1.5; opacity: 0.55; transition: opacity 0.15s; }
+	.depmap .edge.k-build { stroke: var(--k-build); stroke-width: 2; }
+	.depmap .edge.k-http { stroke: var(--k-http); stroke-dasharray: 6 4; }
+	.depmap .edge.k-event { stroke: var(--k-event); stroke-dasharray: 1.5 3.5; stroke-linecap: round; stroke-width: 2; }
+	.depmap .edge.k-ui { stroke: var(--k-ui); stroke-dasharray: 10 3 2 3; }
+	.depmap .edge.k-provider { stroke: var(--k-provider); stroke-width: 2; }
+	.depmap .edge.k-platform { stroke: var(--k-platform); stroke-width: 1; opacity: 0.35; }
+	.depmap .edge.inf { opacity: 0.32; }
+	.depmap .edge.dim { opacity: 0.05; }
+	.depmap .edge.hot { opacity: 1; stroke-width: 2.6; }
+	.depmap .edge.k-platform.hot { stroke-width: 1.6; }
+	.depmap .mk-build { fill: var(--k-build); } .depmap .mk-http { fill: var(--k-http); } .depmap .mk-event { fill: var(--k-event); }
+	.depmap .mk-ui { fill: var(--k-ui); } .depmap .mk-provider { fill: var(--k-provider); } .depmap .mk-platform { fill: var(--k-platform); }
+	.depmap .dm-insp { background: var(--dm-panel); border: 1px solid var(--dm-line); border-radius: 0.6rem; padding: 1rem 1.1rem; display: grid; gap: 0.7rem; min-width: 0; }
+	.depmap .dm-insp h4 { font-size: 1.15rem; font-weight: 600; margin: 0; color: var(--dm-fg); }
+	.depmap .dm-insp .repo { font-family: var(--sl-font-mono); font-size: 0.75rem; color: var(--dm-muted); word-break: break-all; direction: ltr; text-align: start; }
+	.depmap .dm-insp h5 { font-weight: 600; font-size: 0.6875rem; font-family: var(--sl-font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--dm-muted); margin: 0.25rem 0 0; }
+	.depmap .dm-insp ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.4rem; }
+	.depmap .dm-insp li { display: grid; grid-template-columns: 10px minmax(0, 1fr); gap: 0.5rem; align-items: start; font-size: 0.8125rem; }
+	.depmap .dm-insp li .dotk { width: 10px; height: 10px; border-radius: 2px; margin-top: 5px; background: var(--c); }
+	.depmap .dm-insp li .why { color: var(--dm-muted); display: block; font-size: 0.75rem; }
+	.depmap .infb { font-weight: 500; font-size: 10px; font-family: var(--sl-font-mono); color: var(--k-provider); border: 1px solid currentColor; border-radius: 3px; padding: 0 4px; margin-inline-start: 4px; }
+	.depmap .dm-insp p { margin: 0; }
+	.depmap .hint, .depmap .note { color: var(--dm-muted); font-size: 0.8125rem; }
+	.depmap .dm-h { font-size: 1.1rem; margin: 0.75rem 0 0; color: var(--dm-fg); }
+	.depmap .dm-tools { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; }
+	.depmap input[type='search'] {
+		font-size: 0.8125rem; font-family: var(--sl-font); padding: 0.4rem 0.6rem; border: 1px solid var(--dm-line); border-radius: 0.4rem;
+		background: var(--dm-bg); color: var(--dm-fg); width: 17rem; max-width: 100%;
+	}
+	.depmap .dm-lnk { font-weight: 500; font-size: 0.75rem; font-family: var(--sl-font); background: none; border: none; color: var(--sl-color-text-accent); cursor: pointer; padding: 0; }
+	.depmap .dm-tablewrap { overflow-x: auto; border: 1px solid var(--dm-line); border-radius: 0.6rem; }
+	.depmap table { border-collapse: collapse; width: 100%; font-size: 0.8125rem; min-width: 760px; }
+	.depmap th, .depmap td { text-align: start; padding: 0.4rem 0.6rem; border-bottom: 1px solid var(--dm-line); vertical-align: top; }
+	.depmap th { font-weight: 600; font-size: 0.6875rem; font-family: var(--sl-font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--dm-muted); }
+	.depmap td.ev { font-family: var(--sl-font-mono); font-size: 0.72rem; color: var(--dm-muted); word-break: break-all; direction: ltr; }
+	.depmap td.w { direction: ltr; text-align: start; }
+	.depmap td .k { display: inline-flex; gap: 0.4rem; align-items: center; white-space: nowrap; }
+	.depmap td .k i { width: 10px; height: 10px; border-radius: 2px; background: var(--c); }
+	@media (prefers-reduced-motion: reduce) { .depmap .edge { transition: none; } }
+</style>
+
+<script>
+	type Kind = { label: string; labelAr: string; color: string; stroke: string };
+	type Node = { title: string; sub?: string; sdk?: string; note?: string; module?: boolean; repo: string; provides: string; providesAr: string; cls?: string };
+	type Edge = { from: string; to: string; kind: string; what: string; where: string; inferred?: boolean; path?: SVGPathElement };
+	type Data = {
+		graph: { readOn: string; kinds: Record<string, Kind>; rows: { label: string; labelAr: string; ids: string[] }[]; nodes: Record<string, Node>; edges: Edge[] };
+		text: Record<string, any>;
+		lang: 'en' | 'ar';
+	};
+
+	const NS = 'http://www.w3.org/2000/svg';
+	const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+	const fmt = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k) => String(v[k]));
+
+	function mount(root: HTMLElement) {
+		const { graph, text: T, lang } = JSON.parse(root.querySelector('[data-depmap-data]')!.textContent!) as Data;
+		const ar = lang === 'ar';
+		const { kinds: KINDS, rows: ROWS, nodes: N } = graph;
+		const q = <T extends Element>(sel: string) => root.querySelector(sel) as T;
+		const kindLabel = (k: string) => (ar ? KINDS[k].labelAr : KINDS[k].label);
+
+		// Platform edges to the Module SDK come from each module's SDK version.
+		const E: Edge[] = graph.edges.map((e) => ({ ...e }));
+		for (const [id, n] of Object.entries(N)) {
+			if (n.module && n.sdk) E.push({ from: id, to: 'sdk', kind: 'platform', what: `Module SDK ${n.sdk}`, where: 'global.json msbuild-sdks' });
+		}
+		const subtitle = (n: Node) => n.sub ?? `${T.sdk} ${n.sdk?.replace(/^1\.0\.0-/, '')}${n.note ? ' · ' + n.note : ''}`;
+
+		// ---------- Layout ----------
+		const W = 1240, ROWH = 118, TOP = 26, NW = 158, NH = 48, LABELW = 130;
+		const svg = q<SVGSVGElement>('[data-svg]');
+		svg.setAttribute('viewBox', `0 0 ${W} ${TOP + ROWS.length * ROWH + 10}`);
+		const pos: Record<string, { x: number; y: number; row: number }> = {};
+		ROWS.forEach((r, i) => {
+			const y = TOP + i * ROWH + ROWH / 2;
+			const gap = (W - LABELW - 40) / r.ids.length;
+			r.ids.forEach((id, j) => (pos[id] = { x: LABELW + 20 + gap * (j + 0.5), y, row: i }));
+		});
+		const el = (t: string, a: Record<string, string | number> = {}, p?: Element) => {
+			const x = document.createElementNS(NS, t);
+			for (const k in a) x.setAttribute(k, String(a[k]));
+			p?.appendChild(x);
+			return x;
+		};
+		const uid = Math.random().toString(36).slice(2, 7);
+		const defs = el('defs', {}, svg);
+		for (const k in KINDS) {
+			const m = el('marker', { id: `m-${uid}-${k}`, viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' }, defs);
+			el('path', { d: 'M0,1 L10,5 L0,9 z', class: 'mk-' + k }, m);
+		}
+		ROWS.forEach((r, i) => {
+			const y = TOP + i * ROWH;
+			if (i % 2 === 0) el('rect', { x: 0, y: y + 4, width: W, height: ROWH - 8, class: 'rowband' }, svg);
+			el('text', { x: 16, y: y + ROWH / 2 + 4, class: 'rowlabel' }, svg).textContent = ar ? r.labelAr : r.label;
+		});
+		const gE = el('g', {}, svg), gN = el('g', {}, svg);
+		const KOFF: Record<string, number> = { build: -18, http: -9, event: 0, ui: 9, provider: 18, platform: 0 };
+		for (const ed of E) {
+			const a = pos[ed.from], b = pos[ed.to];
+			if (!a || !b) continue;
+			const o = KOFF[ed.kind] ?? 0;
+			const x1 = a.x + o, x2 = b.x + o;
+			let d: string;
+			if (a.row === b.row) {
+				const y1 = a.y - NH / 2, y2 = b.y - NH / 2, lift = 40 + Math.abs(x2 - x1) * 0.12;
+				d = `M${x1},${y1} C${x1},${y1 - lift} ${x2},${y2 - lift} ${x2},${y2}`;
+			} else {
+				const down = b.y > a.y;
+				const y1 = a.y + (down ? NH / 2 : -NH / 2), y2 = b.y + (down ? -NH / 2 : NH / 2), dy = (y2 - y1) * 0.5;
+				d = `M${x1},${y1} C${x1},${y1 + dy} ${x2},${y2 - dy} ${x2},${y2}`;
+			}
+			ed.path = el('path', { d, class: `edge k-${ed.kind}${ed.inferred ? ' inf' : ''}`, 'marker-end': `url(#m-${uid}-${ed.kind})` }, gE) as SVGPathElement;
+			el('title', {}, ed.path).textContent = `${N[ed.from].title} → ${N[ed.to].title} · ${kindLabel(ed.kind)}${ed.inferred ? ` (${T.inferredTag})` : ''}\n${ed.what}`;
+		}
+		const nodeEls: Record<string, Element> = {};
+		for (const id in pos) {
+			const p = pos[id], n = N[id];
+			const g = el('g', { class: 'node ' + (n.cls ?? ''), transform: `translate(${p.x - NW / 2},${p.y - NH / 2})`, tabindex: 0, role: 'button', 'aria-label': n.title }, gN);
+			el('rect', { width: NW, height: NH, rx: 7 }, g);
+			el('text', { x: 12, y: 20, class: 't' }, g).textContent = n.title;
+			el('text', { x: 12, y: 37, class: 's' }, g).textContent = subtitle(n);
+			g.addEventListener('click', () => select(sel === id ? null : id));
+			g.addEventListener('keydown', (ev) => {
+				const k = (ev as KeyboardEvent).key;
+				if (k === 'Enter' || k === ' ') { ev.preventDefault(); select(sel === id ? null : id); }
+			});
+			nodeEls[id] = g;
+		}
+
+		// ---------- Controls ----------
+		const on: Record<string, boolean> = Object.fromEntries(Object.keys(KINDS).map((k) => [k, true]));
+		let showInf = true;
+		let sel: string | null = null;
+		const ctr = q<HTMLElement>('[data-controls]');
+		const chip = (label: string, color: string, sw: string, n: number, onClick: (b: HTMLButtonElement) => void) => {
+			const b = document.createElement('button');
+			b.type = 'button';
+			b.className = 'dm-chip';
+			b.setAttribute('aria-pressed', 'true');
+			b.style.setProperty('--c', color);
+			b.innerHTML = `<span class="sw ${sw === 'solid' ? '' : sw}"></span>${esc(label)}<span class="n">${n}</span>`;
+			b.onclick = () => onClick(b);
+			ctr.appendChild(b);
+		};
+		for (const k in KINDS) {
+			chip(kindLabel(k), `var(--k-${KINDS[k].color})`, KINDS[k].stroke, E.filter((x) => x.kind === k).length, (b) => {
+				on[k] = !on[k];
+				b.setAttribute('aria-pressed', String(on[k]));
+				render();
+			});
+		}
+		ctr.appendChild(Object.assign(document.createElement('span'), { className: 'dm-sep' }));
+		chip(T.inferred, 'var(--dm-muted)', 'dash', E.filter((x) => x.inferred).length, (b) => {
+			showInf = !showInf;
+			b.setAttribute('aria-pressed', String(showInf));
+			render();
+		});
+
+		const visible = (ed: Edge) => on[ed.kind] && (showInf || !ed.inferred);
+		const select = (id: string | null) => { sel = id; render(); };
+
+		function render() {
+			const rel = new Set<string>();
+			for (const ed of E) {
+				if (!ed.path) continue;
+				const v = visible(ed);
+				ed.path.style.display = v ? '' : 'none';
+				ed.path.classList.remove('dim', 'hot');
+				if (sel && v) {
+					if (ed.from === sel || ed.to === sel) { ed.path.classList.add('hot'); rel.add(ed.from); rel.add(ed.to); }
+					else ed.path.classList.add('dim');
+				}
+			}
+			for (const id in nodeEls) {
+				nodeEls[id].classList.toggle('sel', id === sel);
+				nodeEls[id].classList.toggle('dim', !!sel && id !== sel && !rel.has(id));
+			}
+			renderInsp();
+			renderTable();
+		}
+
+		const item = (other: string, ed: Edge) =>
+			`<li style="--c:var(--k-${KINDS[ed.kind].color})"><span class="dotk"></span><span><b>${esc(N[other].title)}</b> · ${esc(kindLabel(ed.kind))}${ed.inferred ? `<span class="infb">${esc(T.inferredTag)}</span>` : ''}<span class="why" dir="ltr">${esc(ed.what)}</span></span></li>`;
+		function grouped(list: Edge[], side: 'out' | 'in') {
+			const by: Record<string, Edge[]> = {};
+			for (const ed of list) (by[side === 'out' ? ed.to : ed.from] ??= []).push(ed);
+			return Object.entries(by)
+				.sort((a, b) => b[1].length - a[1].length || N[a[0]].title.localeCompare(N[b[0]].title))
+				.map(([o, eds]) => eds.map((ed) => item(o, ed)).join(''))
+				.join('');
+		}
+		const insp = q<HTMLElement>('[data-insp]');
+		function renderInsp() {
+			if (!sel) {
+				const mods = Object.keys(N).filter((id) => N[id].module);
+				const fanIn = mods
+					.map((m) => [m, new Set(E.filter((x) => x.to === m && x.kind !== 'platform' && N[x.from]?.module).map((x) => x.from)).size] as const)
+					.sort((x, y) => y[1] - x[1]);
+				insp.innerHTML = `<h4>${esc(T.pickTitle)}</h4><p class="hint">${esc(T.pickHint)}</p>
+					<h5>${esc(T.mostDepended)}</h5><ul>${fanIn.slice(0, 6).map(([m, c]) => `<li style="--c:var(--k-build)"><span class="dotk"></span><span><b>${esc(N[m].title)}</b> · ${esc(fmt(T.neededByN, { n: c }))}</span></li>`).join('')}</ul>
+					<p class="note">${esc(T.countNote)}</p>`;
+				return;
+			}
+			const n = N[sel], vis = E.filter(visible);
+			const out = vis.filter((x) => x.from === sel), inn = vis.filter((x) => x.to === sel);
+			const none = `<p class="hint">${esc(T.nothing)}</p>`;
+			insp.innerHTML = `<h4>${esc(n.title)}</h4><div class="repo">${esc(n.repo)}</div><p>${esc(ar ? n.providesAr : n.provides)}</p>
+				<h5>${esc(T.needs)} (${new Set(out.map((x) => x.to)).size})</h5>${out.length ? `<ul>${grouped(out, 'out')}</ul>` : none}
+				<h5>${esc(T.neededBy)} (${new Set(inn.map((x) => x.from)).size})</h5>${inn.length ? `<ul>${grouped(inn, 'in')}</ul>` : none}`;
+		}
+
+		const input = q<HTMLInputElement>('[data-q]');
+		const clear = q<HTMLButtonElement>('[data-clear]');
+		input.addEventListener('input', renderTable);
+		clear.onclick = () => select(null);
+		function renderTable() {
+			const t = input.value.trim().toLowerCase();
+			const rows = E.filter(visible)
+				.filter((ed) => !sel || ed.from === sel || ed.to === sel)
+				.filter((ed) => !t || [N[ed.from].title, N[ed.to].title, ed.what, ed.where, KINDS[ed.kind].label, KINDS[ed.kind].labelAr].join(' ').toLowerCase().includes(t));
+			q<HTMLElement>('[data-tb]').innerHTML = rows
+				.map((ed) => `<tr><td>${esc(N[ed.from].title)}</td><td>${esc(N[ed.to].title)}</td><td><span class="k" style="--c:var(--k-${KINDS[ed.kind].color})"><i></i>${esc(kindLabel(ed.kind))}${ed.inferred ? ` · ${esc(T.inferredTag)}` : ''}</span></td><td class="w">${esc(ed.what)}</td><td class="ev">${esc(ed.where)}</td></tr>`)
+				.join('');
+			q<HTMLElement>('[data-count]').textContent = fmt(T.count, { n: rows.length, t: E.length }) + (sel ? fmt(T.countFor, { m: N[sel].title }) : '');
+			clear.hidden = !sel;
+		}
+
+		render();
+	}
+
+	document.querySelectorAll<HTMLElement>('[data-depmap]').forEach(mount);
+</script>

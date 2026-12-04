@@ -1,0 +1,71 @@
+---
+title: خريطة الاعتماديات
+description: خريطة تفاعلية للمنصة ولكل مستودعات الوحدات الستة عشر - حزم وقت البناء، واستدعاءات HTTP، وأحداث التكامل، وعقود الواجهة، وعقود المزوّدين، وحزم المنصة - مع الملف الذي قُرئ منه كل رابط.
+tableOfContents: false
+---
+
+import DependencyMap from '../../../../components/DependencyMap.astro';
+
+تجمع هذه الخريطة كل اعتمادية بين المنصة ووحداتها في صفحة واحدة. حزم المنصة في الأسفل، والمضيف فوقها، ثم الوحدات
+مرتبة في طبقات بحسب ما تعتمد عليه. كل سهم يتجه من الوحدة التي **تحتاج** شيئًا إلى الوحدة التي **تقدّمه**.
+
+- فعّل كل نوع من الروابط أو أوقفه من الأزرار فوق الخريطة.
+- انقر وحدة لترى ما تحتاجه، وما يحتاج إليها، وما تقدّمه. يتبع الجدول أسفل الخريطة اختيارك، ويمكنك تصفيته حسب
+  الوحدة أو اسم الحدث أو المسار.
+- كل رابط في الجدول يذكر الملف الذي قُرئ منه.
+
+صفحة [اعتماديات الوحدات](/ar/architecture/module-dependencies/) ترسم الروابط نفسها في مخطط Mermaid لكل نوع. أما هذه الخريطة
+فتعرضها كلها معًا. وتبقي [أدوات خريطة الاعتماديات](/ar/architecture/dependency-map-tools/) بياناتها مطابقة للشفرة.
+
+<DependencyMap lang="ar" />
+
+## ما تُظهره الخريطة
+
+**Content وSeo يعتمد كل منهما على الآخر.** يُبنى Content.Web على حزم Seo.Linking، ويُبنى Seo.UseCases على
+Content.Contracts، ويستدعي كل منهما الآخر عبر HTTP. لا توجد حلقة بين المشاريع، لكن الإصدار يجب أن يسير بهذا الترتيب:
+Content.Contracts، ثم حزم Seo، ثم Content.Web.
+
+**Organization أساس طبقة الوحدات.** تحتاجها تسع وحدات: خمس عبر Organization.Contracts، والبقية عبر HTTP وأحداث
+`org.*` ومنتقي المستخدمين. أي تغيير كاسر فيها يصل إلى Content وNewsRoom وShifts وContentDesigner وElsa وReaders
+وDynamicFields وImpersonation وTasks.
+
+**Content مركز الأحداث.** تغذّي أحداث المنشورات وعناصر العمل في Content كلًا من NewsRoom وElsa وSeo وReaders وSite
+وMyWork. وتستمع NewsRoom وElsa أيضًا إلى Shifts، فتشكّل Content وShifts وNewsRoom حلقة الأحداث التحريرية.
+
+**إصدارات Module SDK متباعدة.** Keywords وStorage وTaxonomies على preview.7، وNewsRoom وReaders على preview.9، وAi
+وContent وSite وTasks على preview.20. وحزم العقود متباعدة أيضًا: تستخدم NewsRoom الإصدار preview.2 من
+Organization.Contracts والبقية preview.1، وتستخدم Site الإصدار preview.2 من Content.Contracts بينما تستخدم NewsRoom
+وSeo الإصدار preview.3.
+
+**Elsa مرتبطة وقت التشغيل فقط.** لا تملك Elsa أي مرجع حزمة إلى وحدة أخرى. تقود Content وNewsRoom وShifts وOrganization
+عبر HTTP وتستمع إلى أحداثها، فيمكن إصدارها مستقلة.
+
+**ContentDesigner مضيف الواجهة.** تثبّت Ai وSeo وNewsRoom لوحاتها في الاستوديو دون الإشارة إليه، وهو يجد منتقيات
+Storage وKeywords وTaxonomies حسب القدرة. ولا تشير وحدات الأساس إليه أبدًا.
+
+**إعدادات Seo تصل إلى الجانب العام.** تقرأ Content وContentDesigner وSite إعدادات الموقع من Seo (`api/seo/site/…`)،
+وتُسقط Content إعداد AMP المخزّن عند وصول `seo.policy-changed.v1`. وتستمع Site أيضًا إلى
+`readers.site-settings-changed.v1` لصيغ الإخراج.
+
+## الافتراضات والروابط المستنتجة
+
+- **روابط الأحداث تتجه من المشترك إلى الناشر.** يُؤخذ الناشر من بادئة الحدث (`content.*` من Content، و`org.*` من
+  Organization، و`shifts.*` من Shifts، وهكذا). يطابق ذلك كل ناشر جرى فحصه، لكن لم تُتتبَّع كل كتابة في صندوق الصادر.
+- **الاشتراكات العامة (wildcard) مستنتجة.** `#.work-item-assigned.v1` وأمثالها في NewsRoom ووحدة MyWork الأساسية
+  مرسومة إلى كل وحدة تنشر عناصر عمل اليوم: Content وNewsRoom وElsa وImpersonation وTasks. فالمطابقة لا تحدث إلا وقت
+  التشغيل.
+- **بحوث DynamicFields محتملة لا ثابتة.** تتحقق DynamicFields من قيم البحث عبر `ILookupClient` مقابل أي بحث يسمّيه
+  تعريف الحقل، فروابطها إلى مزوّدي البحث الخمسة (Content وOrganization وShifts وTaxonomies وKeywords) معلَّمة
+  كمستنتجة.
+- **منتقي المستخدمين مستنتج.** تقدّم Organization المنتقي `picker:user` عبر PickPersonDialog، ويعود غلاف Blazor إلى
+  منتقيه الخاص حين لا تكون Organization مثبّتة.
+- **روابط HTTP مأخوذة من نصوص المسارات** في الشفرة المكتوبة يدويًا، على الخادم وفي المتصفح، عبر البوابة. تُتجاهَل
+  التعليقات والعملاء المولَّدون بـ NSwag، ولا تُرسم استدعاءات الوحدة لواجهتها هي.
+- **روابط المنصة تُظهر إصدار Module SDK لكل وحدة** من ملف `global.json`. يضيف الـ SDK حزم WebApi.Contracts
+  وSharedKernel وData وAbstractions حسب طبقة المشروع، فلا تشير إليها الوحدات مباشرة. ويحمّل مضيف WebApi كل وحدة وقت
+  التشغيل أيضًا، وقد حُذفت هذه الروابط الستة عشر لتبقى الصورة مقروءة.
+- **Tasks مرسومة من حزمة الشريحة الأولى** (`tasks-module/tasks-slice1.bundle` في ملفات المشروع)، لأنها ليست
+  مستودعًا على GitHub بعد.
+- **أحداث منشورة بلا مشترك:** أحداث `readers.*` عدا `readers.site-settings-changed.v1`.
+
+أوصاف الروابط ومسارات الملفات في الجدول تبقى بالإنجليزية كما هي في الشفرة.
