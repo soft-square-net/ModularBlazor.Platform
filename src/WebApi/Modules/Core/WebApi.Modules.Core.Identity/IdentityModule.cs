@@ -102,8 +102,10 @@ public sealed class IdentityEndpoints : ICarterModule
         grants.MapGet("/", (string? userId, string? source, IGrantStore store, CancellationToken ct) => store.ListAsync(userId, source, ct))
             .WithSummary("Grants in this tenant, optionally of one user (?userId=) or one source (?source=standing, shift:...).");
 
-        grants.MapPost("/", async (NewGrant grant, IGrantStore store, CancellationToken ct) =>
+        grants.MapPost("/", async (NewGrant grant, IGrantStore store, IPermissionCatalog catalog, CancellationToken ct) =>
             {
+                if (UnknownPermission(grant.Permission, await catalog.ListAsync(ct)) is { } problem)
+                    return Results.Problem(problem, statusCode: StatusCodes.Status400BadRequest);
                 try
                 {
                     var created = await store.AddAsync(grant, GrantSources.Standing, ct);
@@ -117,4 +119,15 @@ public sealed class IdentityEndpoints : ICarterModule
                 await store.RevokeAsync(id, ct) ? Results.NoContent() : Results.NotFound())
             .WithSummary("Revokes a grant; the user's rights change on every replica at once.");
     }
+
+    /// <summary>
+    /// Why a grant of this permission would grant nothing, or null. Checks compare names exactly, so only a permission
+    /// the platform or an installed module declares is accepted: not a typo, and not a pattern such as <c>news.*</c>.
+    /// Empty names are left to the grant store's own checks.
+    /// </summary>
+    public static string? UnknownPermission(string? permission, IReadOnlyList<ModulePermissionSet> catalog) =>
+        string.IsNullOrWhiteSpace(permission) ? null
+        : permission.Contains('*') ? $"'{permission}' is a pattern; grant each permission by name (see /api/identity/permissions)."
+        : catalog.Any(m => m.Permissions.Any(p => p.Name == permission)) ? null
+        : $"'{permission}' is not a permission of the platform or of any installed module (see /api/identity/permissions).";
 }
