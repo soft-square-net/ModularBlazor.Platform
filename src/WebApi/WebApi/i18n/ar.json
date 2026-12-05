@@ -1,0 +1,8 @@
+{
+  "$comment": "The host's own server texts. Keys are the English text in the code.",
+  "Installing failed: {0}": "تعذّر التثبيت: {0}",
+  "It could not be undone: check what the pack created here.": "تعذّر التراجع: راجع ما أنشأته الحزمة هنا.",
+  "The module cannot take part: {0}": "لا تستطيع الوحدة المشاركة: {0}",
+  "{0} could not export: {1}": "تعذّر على {0} التصدير: {1}",
+  "Choose what goes into the pack.": "اختر ما يدخل في الحزمة."
+}

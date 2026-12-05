@@ -38,6 +38,8 @@ public interface ITenantSeedSource
 - **`Version` must grow with every change.** A version the tenant already has is a no-op.
 - **`Admins`** are token subjects. They get a standing `access.grants.manage` grant on the scope `tenant`, under the
   grant source `seed:{seedId}`, replaced on every applied version.
+- **`Packs`** (optional, `{ Packs = [...] }`) are [configuration packs](/backend/configuration-packs/) the host
+  installs after the modules initialize, before it reports the seed.
 - **`Extra`** is for the source (branding, a slice of the unit tree). The host ignores it.
 - The statuses are `Requested`, `Provisioning`, `Provisioned`, `Adjusted`, `Rejected` and `Failed`.
 

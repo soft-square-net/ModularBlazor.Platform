@@ -37,6 +37,8 @@ public interface ITenantSeedSource
 - **يجب أن يزيد `Version` مع كل تغيير.** الإصدار الذي يملكه المستأجر بالفعل لا يغير شيئا.
 - **`Admins`** معرفات أصحاب الرموز (token subjects). يحصلون على منحة دائمة `access.grants.manage` على النطاق `tenant`،
   تحت مصدر المنح `seed:{seedId}`، وتستبدل مع كل إصدار مطبق.
+- **`Packs`** (اختياري، `{ Packs = [...] }`) هي [حزم إعدادات](/ar/backend/configuration-packs/) يثبّتها المضيف بعد تهيئة
+  الوحدات، قبل الإبلاغ عن البذرة.
 - **`Extra`** للمصدر (الهوية البصرية، شريحة من شجرة الوحدات التنظيمية). يتجاهله المضيف.
 - الحالات هي `Requested` و`Provisioning` و`Provisioned` و`Adjusted` و`Rejected` و`Failed`.
 

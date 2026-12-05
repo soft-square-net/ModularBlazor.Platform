@@ -4,10 +4,12 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using soft.square.net.WebApi.Contracts.Messaging;
+using soft.square.net.WebApi.Contracts.Packs;
 using soft.square.net.WebApi.Contracts.Security;
 using soft.square.net.WebApi.Contracts.Tenancy;
 using soft.square.net.WebApi.Data;
 using soft.square.net.WebApi.Messaging;
+using soft.square.net.WebApi.Packs;
 using soft.square.net.WebApi.Security;
 using soft.square.net.WebApi.Tenancy;
 using soft.square.net.WebApi.Tenancy.Seeds;
@@ -24,6 +26,7 @@ public sealed class TenantSeedReconcilerTests : IAsyncLifetime
     private readonly FakeDatabases _databases = new();
     private readonly FakeLeader _leader = new();
     private readonly FakeGrantChanges _grantChanges = new();
+    private readonly FakePacks _packs = new();
     private ITenantPlacementPolicy _policy = new AcceptAsIsPlacementPolicy();
     private ServiceProvider _host = null!;
     private ServiceProvider? _module;
@@ -62,6 +65,8 @@ public sealed class TenantSeedReconcilerTests : IAsyncLifetime
         .AddSingleton<ILeaderLock>(_leader)
         .AddSingleton<ITenantReadiness, ReadyAtOnce>()
         .AddSingleton<ITenantPlacementPolicy>(new Forward(() => _policy))
+        .AddScoped<ITenantScopeInitializer, NoScope>()
+        .AddSingleton<ISeedPackInstaller>(_packs)
         .AddSingleton<TenantSeedSources>()
         .AddSingleton<TenantSeedReconciler>()
         .AddHostIntegrationHandler<SeedChangedTrigger>(TenantSeedNames.SeedChangedEvent)
@@ -306,6 +311,29 @@ public sealed class TenantSeedReconcilerTests : IAsyncLifetime
         finally { await reconciler.StopAsync(CancellationToken.None); }
     }
 
+    [Fact]
+    public async Task A_seeds_packs_are_installed_after_the_tenant_and_a_failed_one_is_tried_again()
+    {
+        var pack = new ConfigurationPack(ConfigurationPack.FormatName, 1, "news.article", 1,
+            new Dictionary<string, string> { ["ar"] = "خبر", ["en"] = "News" }, []);
+        _source.Seeds = [Seed() with { Packs = [pack] }];
+        _packs.Failure = "dynamicfields post.news: the URL prefix is taken.";
+        LoadSourceModule();
+
+        await CycleAsync();
+
+        (await RecordAsync("acme"))!.SeedVersion.ShouldBeNull();
+        _source.Reports[^1].Status.ShouldBe(SeedStatus.Failed);
+        _source.Reports[^1].Reason.ShouldBe(_packs.Failure);
+
+        _packs.Failure = null;
+        await CycleAsync();
+
+        (await RecordAsync("acme"))!.SeedVersion.ShouldBe(1);
+        _packs.Installed.ShouldBe(["news.article"]);
+        _source.Reports[^1].Status.ShouldBe(SeedStatus.Provisioned);
+    }
+
     private static async Task Eventually(Func<bool> condition)
     {
         for (var i = 0; i < 250 && !condition(); i++) await Task.Delay(20);
@@ -332,6 +360,24 @@ public sealed class TenantSeedReconcilerTests : IAsyncLifetime
             Reports.Add((seedId, version, status, actualPlacement, reason));
             return Task.CompletedTask;
         }
+    }
+
+    private sealed class FakePacks : ISeedPackInstaller
+    {
+        public string? Failure { get; set; }
+        public List<string> Installed { get; } = [];
+
+        public Task InstallAsync(IReadOnlyList<ConfigurationPack> packs, CancellationToken ct)
+        {
+            if (Failure is not null) throw new InvalidOperationException(Failure);
+            Installed.AddRange(packs.Select(p => p.Id));
+            return Task.CompletedTask;
+        }
+    }
+
+    private sealed class NoScope : ITenantScopeInitializer
+    {
+        public void Use(TenantInfo tenant, string source) { }
     }
 
     private sealed class FakeDatabases : ITenantDatabaseCreator
