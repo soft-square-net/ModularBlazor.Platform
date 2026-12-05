@@ -1558,6 +1558,15 @@ namespace soft.square.net.WebApi.Modules.Core.ClientModules.Client
         [System.Text.Json.Serialization.JsonPropertyName("forContext")]
         public System.Collections.Generic.IReadOnlyList<string>? ForContext { get; set; } = default!;
 
+        [System.Text.Json.Serialization.JsonPropertyName("forStudio")]
+        public string? ForStudio { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("area")]
+        public string? Area { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("document")]
+        public bool? Document { get; set; } = default!;
+
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 
         [System.Text.Json.Serialization.JsonExtensionData]
@@ -1666,6 +1675,40 @@ namespace soft.square.net.WebApi.Modules.Core.ClientModules.Client
         [System.Text.Json.Serialization.JsonPropertyName("providesLayouts")]
         public System.Collections.Generic.IReadOnlyList<string>? ProvidesLayouts { get; set; } = default!;
 
+        [System.Text.Json.Serialization.JsonPropertyName("dialogs")]
+        public System.Collections.Generic.IReadOnlyList<ClientModuleDialog>? Dialogs { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("fileHandlers")]
+        public System.Collections.Generic.IReadOnlyList<ClientModuleFileHandler>? FileHandlers { get; set; } = default!;
+
+        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
+
+        [System.Text.Json.Serialization.JsonExtensionData]
+        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
+        {
+            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
+            set { _additionalProperties = value; }
+        }
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class ClientModuleDialog
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("id")]
+        [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
+        public string Id { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("title")]
+        public string? Title { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("provides")]
+        public System.Collections.Generic.IReadOnlyList<string>? Provides { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("permissions")]
+        public System.Collections.Generic.IReadOnlyList<string>? Permissions { get; set; } = default!;
+
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 
         [System.Text.Json.Serialization.JsonExtensionData]
@@ -1691,6 +1734,55 @@ namespace soft.square.net.WebApi.Modules.Core.ClientModules.Client
 
         [System.Text.Json.Serialization.JsonPropertyName("size")]
         public long Size { get; set; } = default!;
+
+        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
+
+        [System.Text.Json.Serialization.JsonExtensionData]
+        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
+        {
+            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
+            set { _additionalProperties = value; }
+        }
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class ClientModuleFileHandler
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("id")]
+        [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
+        public string Id { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("title")]
+        [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
+        public string Title { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("dialog")]
+        [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
+        public string Dialog { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("verb")]
+        [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
+        public string Verb { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("mimeTypes")]
+        public System.Collections.Generic.IReadOnlyList<string>? MimeTypes { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("extensions")]
+        public System.Collections.Generic.IReadOnlyList<string>? Extensions { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("permissions")]
+        public System.Collections.Generic.IReadOnlyList<string>? Permissions { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("icon")]
+        public string? Icon { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("priority")]
+        public int? Priority { get; set; } = 0;
+
+        [System.Text.Json.Serialization.JsonPropertyName("titles")]
+        public System.Collections.Generic.IDictionary<string, string>? Titles { get; set; } = default!;
 
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 
@@ -2038,6 +2130,12 @@ namespace soft.square.net.WebApi.Modules.Core.ClientModules.Client
         [System.Text.Json.Serialization.JsonPropertyName("contributions")]
         public System.Collections.Generic.IReadOnlyList<ClientModuleContribution>? Contributions { get; set; } = default!;
 
+        [System.Text.Json.Serialization.JsonPropertyName("dialogs")]
+        public System.Collections.Generic.IReadOnlyList<ClientModuleDialog>? Dialogs { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("fileHandlers")]
+        public System.Collections.Generic.IReadOnlyList<ClientModuleFileHandler>? FileHandlers { get; set; } = default!;
+
         [System.Text.Json.Serialization.JsonPropertyName("layoutDetails")]
         public System.Collections.Generic.IReadOnlyList<ClientModuleLayout>? LayoutDetails { get; set; } = default!;
 
@@ -2106,6 +2204,12 @@ namespace soft.square.net.WebApi.Modules.Core.ClientModules.Client
 
         [System.Text.Json.Serialization.JsonPropertyName("contributions")]
         public System.Collections.Generic.IReadOnlyList<ClientModuleContribution>? Contributions { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("dialogs")]
+        public System.Collections.Generic.IReadOnlyList<ClientModuleDialog>? Dialogs { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("fileHandlers")]
+        public System.Collections.Generic.IReadOnlyList<ClientModuleFileHandler>? FileHandlers { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("layoutDetails")]
         public System.Collections.Generic.IReadOnlyList<ClientModuleLayout>? LayoutDetails { get; set; } = default!;

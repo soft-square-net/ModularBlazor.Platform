@@ -24,6 +24,8 @@
     <ProjectReference Include="..\..\src\WebApi\Modules\Core\WebApi.Modules.Core.Identity\WebApi.Modules.Core.Identity.csproj" />
     <!-- The "tenancy" core module, for who may read its routes (Tenancy/PlatformReadTests). -->
     <ProjectReference Include="..\..\src\WebApi\Modules\Core\WebApi.Modules.Core.Tenancy\WebApi.Modules.Core.Tenancy.csproj" />
+    <!-- The "preferences" core module, for its store and limits (Preferences/PreferenceStoreTests). -->
+    <ProjectReference Include="..\..\src\WebApi\Modules\Core\WebApi.Modules.Core.Preferences\WebApi.Modules.Core.Preferences.csproj" />
     <!-- The identity service, for its membership rules (Security/MemberNamesTests); aliased: both apps have a global Program. -->
     <ProjectReference Include="..\..\src\WebApi\Identity\WebApi.Identity.Server\WebApi.Identity.Server.csproj" Aliases="identity" />
     <!-- The Blazor client's live channel and its SignalR transport, against real replicas (Live/LiveEndToEndTests). The

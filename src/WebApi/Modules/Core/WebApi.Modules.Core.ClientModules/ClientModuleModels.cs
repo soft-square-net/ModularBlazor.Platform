@@ -92,6 +92,29 @@ public sealed record ClientModuleContribution(
 public sealed record ClientModuleDialog(string Id, string? Title = null, IReadOnlyList<string>? Provides = null,
     IReadOnlyList<string>? Permissions = null);
 
+/// <summary>
+/// A file handler the module declares ([assembly: FileHandler]): the File Browser's "Open with" entry for some file types,
+/// opened as one of the module's dialogs.
+/// </summary>
+/// <param name="Id">"{moduleId}:{localId}".</param>
+/// <param name="Dialog">The module's dialog that opens the file ("{moduleId}/{name}").</param>
+/// <param name="Verb">"view", "edit" or "describe".</param>
+/// <param name="MimeTypes">"type/subtype" or "type/*", lower case.</param>
+/// <param name="Extensions">".png", lower case.</param>
+/// <param name="Permissions">The user needs any one of them to be offered it; null: everyone who gets the module.</param>
+/// <param name="Priority">Higher first.</param>
+public sealed record ClientModuleFileHandler(
+    string Id,
+    string Title,
+    string Dialog,
+    string Verb,
+    IReadOnlyList<string>? MimeTypes = null,
+    IReadOnlyList<string>? Extensions = null,
+    IReadOnlyList<string>? Permissions = null,
+    string? Icon = null,
+    int Priority = 0,
+    IReadOnlyDictionary<string, string>? Titles = null);
+
 /// <summary>What a layout of the module offers ([LayoutInfo] next to its [LayoutKey]).</summary>
 /// <param name="Role">"app", "admin", "public", "auth" or "blank"; null when it did not say.</param>
 public sealed record ClientModuleLayout(
@@ -176,6 +199,9 @@ public sealed record ClientModuleVersion
     /// <summary>The dialogs the module provides ([ClientDialog]), with their capabilities.</summary>
     public IReadOnlyList<ClientModuleDialog> Dialogs { get; init; } = [];
 
+    /// <summary>The file handlers the module declares ([assembly: FileHandler]).</summary>
+    public IReadOnlyList<ClientModuleFileHandler> FileHandlers { get; init; } = [];
+
     /// <summary>What the module's layouts offer ([LayoutInfo]); layouts without it are only in <see cref="Layouts"/>.</summary>
     public IReadOnlyList<ClientModuleLayout> LayoutDetails { get; init; } = [];
 
@@ -254,6 +280,9 @@ public sealed record ClientModuleDescriptor(
 {
     /// <summary>The dialogs it provides, so a caller can find one by capability before the module is downloaded.</summary>
     public IReadOnlyList<ClientModuleDialog> Dialogs { get; init; } = [];
+
+    /// <summary>Its file handlers ("Open with"), so a File Browser can offer them before the module is downloaded.</summary>
+    public IReadOnlyList<ClientModuleFileHandler> FileHandlers { get; init; } = [];
 }
 
 /// <summary>The modules the caller may use; <see cref="ETag"/> changes whenever the list does.</summary>
@@ -296,6 +325,9 @@ public sealed record ClientModuleUpload
 
     /// <summary>The dialogs the module provides ([ClientDialog]), with their capabilities.</summary>
     public IReadOnlyList<ClientModuleDialog> Dialogs { get; init; } = [];
+
+    /// <summary>The file handlers the module declares ([assembly: FileHandler]).</summary>
+    public IReadOnlyList<ClientModuleFileHandler> FileHandlers { get; init; } = [];
 
     /// <summary>What the module's layouts offer ([LayoutInfo]).</summary>
     public IReadOnlyList<ClientModuleLayout> LayoutDetails { get; init; } = [];

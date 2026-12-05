@@ -119,7 +119,7 @@ internal sealed class ClientModuleCatalog
     }
 
     /// <summary>
-    /// Leaves out the menu entries and contributions whose permissions the caller holds none of, and every menu entry
+    /// Leaves out the menu entries, contributions and file handlers whose permissions the caller holds none of, and every menu entry
     /// inside a left-out group (of any module), so a hidden group's links do not surface at the top of the menu.
     /// </summary>
     internal static List<ClientModuleDescriptor> FilterByPermissions(List<ClientModuleDescriptor> modules, IReadOnlySet<string> permissions)
@@ -139,9 +139,10 @@ internal sealed class ClientModuleCatalog
         {
             var menu = m.Menu.Where(i => !hidden.Contains(i.Id)).ToList();
             var contributions = m.Contributions.Where(c => Allowed(c.Permissions)).ToList();
-            return menu.Count == m.Menu.Count && contributions.Count == m.Contributions.Count
+            var handlers = m.FileHandlers.Where(h => Allowed(h.Permissions)).ToList();
+            return menu.Count == m.Menu.Count && contributions.Count == m.Contributions.Count && handlers.Count == m.FileHandlers.Count
                 ? m
-                : m with { Menu = menu, Contributions = contributions };
+                : m with { Menu = menu, Contributions = contributions, FileHandlers = handlers };
         }).ToList();
     }
 
@@ -163,7 +164,8 @@ internal sealed class ClientModuleCatalog
             served ? AssetHashes(v.Assets!, s) : null,
             v.Layouts.Count > 0 ? v.Layouts : null)
         {
-            Dialogs = v.Dialogs
+            Dialogs = v.Dialogs,
+            FileHandlers = v.FileHandlers
         };
     }
 
@@ -373,6 +375,7 @@ internal sealed class ClientModuleCatalog
         {
             Contributions = u.Contributions,
             Dialogs = u.Dialogs,
+            FileHandlers = u.FileHandlers,
             LayoutDetails = u.LayoutDetails,
             PlatformVersion = u.PlatformVersion,
             AssemblyName = staged.AssemblyName
@@ -409,6 +412,7 @@ internal sealed class ClientModuleCatalog
             Menu = package.Menu,
             Contributions = package.Contributions,
             Dialogs = package.Dialogs,
+            FileHandlers = package.FileHandlers,
             LayoutDetails = package.LayoutDetails,
             PlatformVersion = package.PlatformVersion,
             Warnings = package.Warnings,
@@ -726,6 +730,7 @@ internal sealed class ClientModuleCatalog
             Menu = package.Menu,
             Contributions = package.Contributions,
             Dialogs = package.Dialogs,
+            FileHandlers = package.FileHandlers,
             LayoutDetails = package.LayoutDetails,
             PlatformVersion = package.PlatformVersion,
             AssemblyName = package.AssemblyName,

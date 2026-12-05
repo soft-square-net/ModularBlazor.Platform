@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Components;
 using soft.square.net.ModularBlazor.Abstractions;
+using soft.square.net.ModularBlazor.Abstractions.Files;
 using soft.square.net.ModularBlazor.Abstractions.Shell;
 
 [assembly: ClientModule(Id = "Module.Fixture", Name = "Fixture", RoutePrefixes = new[] { "fixture" }, Styles = new[] { "css/fixture.css" })]
@@ -23,6 +24,15 @@ using soft.square.net.ModularBlazor.Abstractions.Shell;
     Document = true, Area = "left")]
 [assembly: DockPanel("tools", "Tools", typeof(soft.square.net.ClientModules.Fixture.Bell), ForStudio = "fixture-studio", Area = "top")]
 [assembly: DockPanel("nostudio", "No studio", typeof(soft.square.net.ClientModules.Fixture.Bell))]
+
+// File handlers ("open with") on the module's own dialogs.
+[assembly: FileHandler("edit-image", "Edit image", "Module.Fixture/pick-file", Verb = "Edit",
+    MimeTypes = new[] { "Image/PNG", "image/*", "not a mime" }, Extensions = new[] { "PNG", ".jpg", ".a b" },
+    Permissions = new[] { "fixture.files.write" }, Icon = "image", Priority = 5000)]
+[assembly: FileHandler("view-any", "View", "Module.Fixture/confirm", MimeTypes = new[] { "text/plain" })]
+[assembly: FileHandler("foreign", "Foreign", "Module.Other/steal", MimeTypes = new[] { "image/png" })]
+[assembly: FileHandler("no-types", "No types", "Module.Fixture/confirm")]
+[assembly: FileHandler("bad-verb", "Bad verb", "Module.Fixture/confirm", Verb = "print", Extensions = new[] { ".txt" })]
 
 namespace soft.square.net.ClientModules.Fixture
 {

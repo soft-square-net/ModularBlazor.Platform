@@ -87,6 +87,15 @@ builder.Services.AddScoped<BrandingService>();
 builder.Services.AddScoped<soft.square.net.ModularBlazor.Abstractions.Shell.IBranding>(sp => sp.GetRequiredService<BrandingService>());
 builder.Services.AddScoped<UserPermissionsService>();
 builder.Services.AddScoped<soft.square.net.ModularBlazor.Abstractions.Shell.IUserPermissions>(sp => sp.GetRequiredService<UserPermissionsService>());
+// The user's own settings, kept by the WebApi's "preferences" core module (IUserPreferences).
+builder.Services.AddScoped<soft.square.net.ModularBlazor.Abstractions.Preferences.IUserPreferences>(sp => new UserPreferenceService(
+    sp.GetRequiredService<IHttpClientFactory>(), sp.GetRequiredService<Microsoft.AspNetCore.Components.Authorization.AuthenticationStateProvider>(),
+    soft.square.net.ModularBlazor.Abstractions.HttpClientNames.WebApi));
+// "Open with": the file handlers modules declare ([assembly: FileHandler]), for the File Browser (IFileHandlers).
+builder.Services.AddScoped<FileHandlerService>();
+builder.Services.AddScoped<soft.square.net.ModularBlazor.Abstractions.Files.IFileHandlers>(sp => sp.GetRequiredService<FileHandlerService>());
+// The open studio sessions other modules' dock panels act on (IStudioHandles): the studio registers one per open item.
+builder.Services.AddScoped<soft.square.net.ModularBlazor.Abstractions.Shell.IStudioHandles, soft.square.net.ModularBlazor.Abstractions.Shell.StudioHandleRegistry>();
 // Development only: a module repo's playground reloads a rebuilt client module in place (see DevModuleReloader).
 builder.Services.AddScoped<DevModuleReloader>();
 

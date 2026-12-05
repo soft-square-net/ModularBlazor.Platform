@@ -33,6 +33,8 @@
     <EventFixtureProject Include="..\EventsFixture.Subscriber\EventsFixture.Subscriber.csproj" />
     <!-- The real "mywork" core module (MyWorkTests), loaded like the test modules. -->
     <EventFixtureProject Include="..\..\src\WebApi\Modules\Core\WebApi.Modules.Core.MyWork\WebApi.Modules.Core.MyWork.csproj" />
+    <!-- The real "preferences" core module (PreferencesTests). -->
+    <EventFixtureProject Include="..\..\src\WebApi\Modules\Core\WebApi.Modules.Core.Preferences\WebApi.Modules.Core.Preferences.csproj" />
     <ProjectReference Include="@(EventFixtureProject)" ReferenceOutputAssembly="false" Private="false" />
   </ItemGroup>
 
