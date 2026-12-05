@@ -103,6 +103,7 @@ public sealed record ClientModuleDialog(string Id, string? Title = null, IReadOn
 /// <param name="Extensions">".png", lower case.</param>
 /// <param name="Permissions">The user needs any one of them to be offered it; null: everyone who gets the module.</param>
 /// <param name="Priority">Higher first.</param>
+/// <param name="Multiple">It takes several files at once.</param>
 public sealed record ClientModuleFileHandler(
     string Id,
     string Title,
@@ -113,7 +114,8 @@ public sealed record ClientModuleFileHandler(
     IReadOnlyList<string>? Permissions = null,
     string? Icon = null,
     int Priority = 0,
-    IReadOnlyDictionary<string, string>? Titles = null);
+    IReadOnlyDictionary<string, string>? Titles = null,
+    bool Multiple = false);
 
 /// <summary>What a layout of the module offers ([LayoutInfo] next to its [LayoutKey]).</summary>
 /// <param name="Role">"app", "admin", "public", "auth" or "blank"; null when it did not say.</param>

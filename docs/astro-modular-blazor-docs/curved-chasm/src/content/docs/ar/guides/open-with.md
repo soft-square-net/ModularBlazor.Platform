@@ -47,6 +47,7 @@ sequenceDiagram
 | `Permissions` | يحتاج المستخدم إلى إحداها ليُعرض عليه المعالج، وإلا أسقطه الخادم من كتالوج المستخدم |
 | `Icon` | اسم أيقونة من Lucide |
 | `Priority` | الأعلى أولا (-1000..1000، الافتراضي 0): محرر مخصص فوق عارض عام |
+| `Multiple` | يقبل المعالج عدة ملفات معا (كلمات مفتاحية تضاف إلى كل الصور المحددة). الافتراضي false: ملف واحد |
 
 يتحقق الخادم من كل معالج عند رفع الوحدة. ويُسقَط المعالج الذي لا يكون حواره من حوارات الوحدة نفسها، أو الذي فعله غير
 معروف، أو الذي لا يحوي نوع MIME صالحا ولا امتدادا، ويظهر تحذير عند الرفع.
@@ -63,6 +64,7 @@ sequenceDiagram
 
     protected override void OnInitialized() => _p = Dialog.GetParameters<FileHandlerParameters>();
     // _p.File: Id, Name, MimeType, Size, Version, Source ("storage"); _p.Verb: "describe"
+    // معالج Multiple فُتح بعدة ملفات: تحويها _p.Files كلها (_p.File أولها)؛ و_p.All تصلح للحالتين
 
     void Saved(string? version) => Dialog.Close(new FileHandlerResult(Changed: true, Version: version));
 }
@@ -90,6 +92,9 @@ if (FileHandlers.Default(file) is { } view) _ = FileHandlers.OpenAsync(view, fil
 | `For(file, verb?)` | المعالجات التي تقبل الملف، الأفضل أولا: الأولوية (الأعلى أولا)، ثم الفعل (عرض، تحرير، وصف)، ثم معرّف الوحدة، ثم المعرّف. وتُسقط المعالجات التي لا يملك المستخدم أيا من صلاحياتها |
 | `Default(file, verb = View)` | أفضل معالج لفعل ما، أو null |
 | `OpenAsync(handler, file, options?)` | يفتح حوار المعالج مع الملف عبر `IModuleDialogs`: نافذة تبقى مفتوحة عند التنقل، ما لم تمرر خيارات (`new DialogOptions { Window = WindowOptions.Modal }` لحوار مشروط) |
+| `All(verb?)` | كل المعالجات التي يحق للمستخدم استعمالها، أيا كان الملف، بالترتيب نفسه. لقائمة تُبنى مرة واحدة ثم تُظهر أو تُخفى لكل ملف بـ`FileHandlerInfo.Matches` (وهكذا يعمل مستعرض MudTail) |
+| `For(files, verb?)` | المعالجات التي تقبل عدة ملفات معا: معالجات `Multiple` التي تطابق كل ملف منها |
+| `OpenAsync(handler, files, options?)` | يفتح عدة ملفات بمعالج `Multiple` (يتلقى حواره `Files`)؛ وعدة ملفات لمعالج ملف واحد ترمي `ArgumentException` |
 | `Changed` | ربما تغيرت القائمة (الدخول، الوحدات، الصلاحيات) |
 
 المطابقة في `FileHandlerInfo.Matches` و`FileHandlerInfo.For` (في Share.All)، فيستطيع الخادم استعمال القواعد نفسها.
@@ -98,9 +103,11 @@ if (FileHandlers.Default(file) is { } view) _ = FileHandlers.OpenAsync(view, fil
 
 | المرحلة | الوحدة | المعالج |
 |---|---|---|
-| S2 | Storage | محرر الصور في MudTail (`Edit`، الصور)، ويحفظ إصدارا جديدا |
-| MD1 | Media | `Describe` (الصور والفيديو والمستندات) |
-| O1 | Office | محرر ONLYOFFICE (`Edit`، المستندات والجداول والعروض) |
+| S2 | Storage | محرر الصور في MudTail (`Edit`، JPEG وPNG وWebP)، ويحفظ إصدارا جديدا؛ ونقطة التركيز لنسخ الصورة (`Describe`)؛ ومحرر المستندات، Collabora Online عبر WOPI (`Edit` و`View`، المستندات والجداول والعروض) |
+| MD1 | Media | `Describe` (أي ملف، `Multiple`) |
+
+ويتحقق مستعرض الملفات من قائمة صلاحيات الملف نفسه أيضا: يحتاج معالج `View` إلى حق قراءة الملف، ومعالج `Edit` إلى حق
+الكتابة فيه، ولا يُعرض أي منهما لملف لم يُفحص من الفيروسات بعد.
 
 ## الاختبار
 

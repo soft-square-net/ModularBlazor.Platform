@@ -38,6 +38,8 @@ public static class FileVerbs
 /// <param name="Permissions">The user needs any one of them to be offered the handler; null: everyone who gets the module.</param>
 /// <param name="Icon">An icon name (Lucide).</param>
 /// <param name="Priority">Higher first; a specific editor above a generic viewer. Default 0.</param>
+/// <param name="Titles">The title in other languages, by culture name ("ar").</param>
+/// <param name="Multiple">It takes several files at once (the dialog gets them all). Default false: one file.</param>
 public sealed record FileHandlerInfo(
     string Id,
     string Title,
@@ -48,7 +50,8 @@ public sealed record FileHandlerInfo(
     IReadOnlyList<string>? Permissions = null,
     string? Icon = null,
     int Priority = 0,
-    IReadOnlyDictionary<string, string>? Titles = null)
+    IReadOnlyDictionary<string, string>? Titles = null,
+    bool Multiple = false)
 {
     /// <summary>The module that declares it: the part of <see cref="Id"/> before ':'.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
@@ -114,9 +117,15 @@ public sealed record FileHandlerInfo(
     /// </summary>
     public static IReadOnlyList<FileHandlerInfo> For(IEnumerable<FileHandlerInfo> handlers, string? mimeType, string? fileName,
         string? verb = null, Func<IReadOnlyList<string>, bool>? allowed = null) =>
+        Ordered(handlers.Where(h => h.Matches(mimeType, fileName)), verb, allowed);
+
+    /// <summary>
+    /// The handlers of a verb (all verbs when null) that the user may use, whatever the file, in <see cref="For"/>'s order.
+    /// </summary>
+    public static IReadOnlyList<FileHandlerInfo> Ordered(IEnumerable<FileHandlerInfo> handlers, string? verb = null,
+        Func<IReadOnlyList<string>, bool>? allowed = null) =>
         handlers
             .Where(h => verb is null || string.Equals(h.Verb, verb, StringComparison.OrdinalIgnoreCase))
-            .Where(h => h.Matches(mimeType, fileName))
             .Where(h => h.Permissions is not { Count: > 0 } p || allowed is null || allowed(p))
             .OrderByDescending(h => h.Priority)
             .ThenBy(h => FileVerbs.Rank(h.Verb))

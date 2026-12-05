@@ -649,9 +649,10 @@ internal static partial class ClientModuleInspector
 
             var priority = Math.Clamp(d.Named.GetValueOrDefault("Priority") as int? ?? 0, -1000, 1000);
             var icon = d.Named.GetValueOrDefault("Icon") is string { Length: > 0 } i ? i.Trim() : null;
+            var multiple = d.Named.GetValueOrDefault("Multiple") as bool? ?? false;
             items.Add(new ClientModuleFileHandler($"{moduleId}:{local}", title, target.Id, verb,
                 mimes.Count == 0 ? null : mimes, extensions.Count == 0 ? null : extensions,
-                Permissions("FileHandler", local, d.Named, warnings), icon, priority, Translations(title, texts)));
+                Permissions("FileHandler", local, d.Named, warnings), icon, priority, Translations(title, texts), multiple));
         }
         return items;
     }

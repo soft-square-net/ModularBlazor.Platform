@@ -37,11 +37,13 @@ public sealed class FileHandlerTests
         edit.Permissions.ShouldBe(["fixture.files.write"]);
         edit.Icon.ShouldBe("image");
         edit.Priority.ShouldBe(1000); // clamped
+        edit.Multiple.ShouldBeFalse();
 
         var view = Fixture.FileHandlers.Single(h => h.Id == "Module.Fixture:view-any");
         view.Verb.ShouldBe("view");
         view.Extensions.ShouldBeNull();
         view.Permissions.ShouldBeNull();
+        view.Multiple.ShouldBeTrue();
 
         Fixture.Warnings.ShouldContain(w => w.StartsWith("FileHandler 'edit-image'") && w.Contains("'not a mime'"));
         Fixture.Warnings.ShouldContain(w => w.StartsWith("FileHandler 'edit-image'") && w.Contains("'.a b'"));
@@ -134,6 +136,51 @@ public sealed class FileHandlerTests
     }
 
     [Fact]
+    public void All_lists_every_handler_the_user_may_use_whatever_the_file()
+    {
+        var handlers = new List<FileHandlerInfo>
+        {
+            new("Module.Media:describe", "Describe", "Module.Media/describe", FileVerbs.Describe, ["image/*"], Permissions: ["media.access"]),
+            new("Module.Storage:edit", "Edit image", "Module.Storage/image-editor", FileVerbs.Edit, ["image/png"]),
+            new("Module.Storage:office", "Edit", "Module.Storage/office", FileVerbs.Edit, Extensions: [".docx"], Priority: 5),
+            new("Module.Secret:view", "View", "Module.Secret/view", FileVerbs.View, ["*/*"], Permissions: ["secret.read"]),
+        };
+        IFileHandlers registry = new FileHandlerRegistry(() => handlers, new RecordingDialogs(), new Permissions(loaded: true, "media.access"));
+
+        registry.All().Select(h => h.Id).ShouldBe(["Module.Storage:office", "Module.Storage:edit", "Module.Media:describe"]);
+        registry.All(FileVerbs.Edit).Select(h => h.Id).ShouldBe(["Module.Storage:office", "Module.Storage:edit"]);
+        new FileHandlerRegistry(() => handlers, new RecordingDialogs(), new Permissions(loaded: false)).All().Select(h => h.Id)
+            .ShouldBe(["Module.Storage:office", "Module.Storage:edit"]); // permissions not loaded yet: only the free ones
+    }
+
+    [Fact]
+    public async Task A_multiple_handler_opens_several_files_at_once_and_a_single_one_refuses_them()
+    {
+        var dialogs = new RecordingDialogs();
+        var describe = new FileHandlerInfo("Module.Media:describe", "Describe", "Module.Media/describe", FileVerbs.Describe, ["image/*"], Multiple: true);
+        var edit = new FileHandlerInfo("Module.Storage:edit", "Edit image", "Module.Storage/image-editor", FileVerbs.Edit, ["image/*"]);
+        var pdfOnly = new FileHandlerInfo("Module.Pdf:describe", "Describe PDF", "Module.Pdf/describe", FileVerbs.Describe, ["application/pdf"], Multiple: true);
+        IFileHandlers registry = new FileHandlerRegistry(() => [describe, edit, pdfOnly], dialogs);
+        FileRef[] files = [new("1", "a.png", "image/png"), new("2", "b.jpg", "image/jpeg")];
+
+        registry.For(files).Select(h => h.Id).ShouldBe(["Module.Media:describe"]);
+        registry.For([files[0]]).Select(h => h.Id).ShouldBe(["Module.Storage:edit", "Module.Media:describe"]);
+        registry.For([]).ShouldBeEmpty();
+
+        await registry.OpenAsync(describe, files);
+        var json = DialogResult.ToJson(dialogs.Shown.Single().Parameters)!.Value;
+        json.GetProperty("file").GetProperty("id").GetString().ShouldBe("1");
+        json.GetProperty("files").EnumerateArray().Select(f => f.GetProperty("id").GetString()).ShouldBe(["1", "2"]);
+        var read = json.Deserialize<FileHandlerParameters>(new JsonSerializerOptions(JsonSerializerDefaults.Web))!;
+        read.All.Select(f => f.Id).ShouldBe(["1", "2"]);
+        new FileHandlerParameters(files[0], FileVerbs.Edit).All.ShouldBe([files[0]]);
+
+        await Should.ThrowAsync<ArgumentException>(() => registry.OpenAsync(edit, files));
+        await registry.OpenAsync(edit, [files[0]]); // one file: as before, no "files"
+        DialogResult.ToJson(dialogs.Shown[1].Parameters)!.Value.GetProperty("files").ValueKind.ShouldBe(JsonValueKind.Null);
+    }
+
+    [Fact]
     public void Before_the_permissions_are_loaded_handlers_that_need_one_are_not_offered()
     {
         var registry = new FileHandlerRegistry(
@@ -146,7 +193,7 @@ public sealed class FileHandlerTests
     public void A_catalog_handler_round_trips_as_the_client_reads_it()
     {
         var server = new ClientModuleFileHandler("m:edit", "Edit", "m/edit", "edit", ["image/*"], [".png"], ["m.write"], "image", 7,
-            new Dictionary<string, string> { ["ar"] = "تحرير" });
+            new Dictionary<string, string> { ["ar"] = "تحرير" }, Multiple: true);
         var json = JsonSerializer.Serialize(server, new JsonSerializerOptions(JsonSerializerDefaults.Web));
         var client = JsonSerializer.Deserialize<FileHandlerInfo>(json, new JsonSerializerOptions(JsonSerializerDefaults.Web))!;
 
@@ -154,6 +201,7 @@ public sealed class FileHandlerTests
         client.ModuleId.ShouldBe("m");
         client.Dialog.ShouldBe("m/edit");
         client.Priority.ShouldBe(7);
+        client.Multiple.ShouldBeTrue();
         client.TitleIn(new System.Globalization.CultureInfo("ar-EG")).ShouldBe("تحرير");
         client.Matches(null, "x.PNG").ShouldBeTrue();
     }

@@ -1001,6 +1001,10 @@
             "additionalProperties": {
               "type": "string"
             }
+          },
+          "multiple": {
+            "type": "boolean",
+            "default": false
           }
         }
       },

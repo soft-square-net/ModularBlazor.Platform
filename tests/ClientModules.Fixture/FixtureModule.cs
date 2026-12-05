@@ -29,7 +29,7 @@ using soft.square.net.ModularBlazor.Abstractions.Shell;
 [assembly: FileHandler("edit-image", "Edit image", "Module.Fixture/pick-file", Verb = "Edit",
     MimeTypes = new[] { "Image/PNG", "image/*", "not a mime" }, Extensions = new[] { "PNG", ".jpg", ".a b" },
     Permissions = new[] { "fixture.files.write" }, Icon = "image", Priority = 5000)]
-[assembly: FileHandler("view-any", "View", "Module.Fixture/confirm", MimeTypes = new[] { "text/plain" })]
+[assembly: FileHandler("view-any", "View", "Module.Fixture/confirm", MimeTypes = new[] { "text/plain" }, Multiple = true)]
 [assembly: FileHandler("foreign", "Foreign", "Module.Other/steal", MimeTypes = new[] { "image/png" })]
 [assembly: FileHandler("no-types", "No types", "Module.Fixture/confirm")]
 [assembly: FileHandler("bad-verb", "Bad verb", "Module.Fixture/confirm", Verb = "print", Extensions = new[] { ".txt" })]

@@ -41,6 +41,13 @@ public sealed class FileHandlerAttribute(string id, string title, string dialog)
 
     /// <summary>Higher first (-1000..1000, default 0): a specific editor above a generic viewer.</summary>
     public int Priority { get; set; }
+
+    /// <summary>
+    /// Whether the handler takes several files at once (keywords to add to all the selected photos). Its dialog then gets
+    /// every file in <see cref="FileHandlerParameters.Files"/> (<see cref="FileHandlerParameters.File"/> is the first).
+    /// Default false: one file.
+    /// </summary>
+    public bool Multiple { get; set; }
 }
 
 /// <summary>
@@ -63,11 +70,22 @@ public static class FileSources
 }
 
 /// <summary>
-/// What a file handler's dialog is opened with (web JSON: <c>{ file: { id, name, mimeType, size, version, source }, verb }</c>).
-/// Read it with <c>Dialog.GetParameters&lt;FileHandlerParameters&gt;()</c>. A handler that saves closes with
+/// What a file handler's dialog is opened with (web JSON: <c>{ file: { id, name, mimeType, size, version, source }, verb,
+/// files }</c>). Read it with <c>Dialog.GetParameters&lt;FileHandlerParameters&gt;()</c>. A handler that saves closes with
 /// <see cref="FileHandlerResult"/>.
 /// </summary>
-public sealed record FileHandlerParameters(FileRef File, string Verb);
+/// <param name="File">The file, or the first of <paramref name="Files"/>.</param>
+/// <param name="Verb">The handler's verb.</param>
+/// <param name="Files">
+/// Every file, when a <see cref="FileHandlerAttribute.Multiple"/> handler was opened with several; null for one file.
+/// Read <see cref="All"/> to handle both.
+/// </param>
+public sealed record FileHandlerParameters(FileRef File, string Verb, IReadOnlyList<FileRef>? Files = null)
+{
+    /// <summary><see cref="Files"/>, or <see cref="File"/> alone.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public IReadOnlyList<FileRef> All => Files is { Count: > 0 } files ? files : [File];
+}
 
 /// <summary>
 /// What a handler's dialog may close with, so the File Browser can refresh: <c>{ changed, version }</c>. A viewer closes
@@ -98,11 +116,43 @@ public interface IFileHandlers
     FileHandlerInfo? Default(FileRef file, string verb = FileVerbs.View) => For(file, verb).FirstOrDefault();
 
     /// <summary>
+    /// Every handler the user may use, whatever the file, in the order of <see cref="For"/> (with <paramref name="verb"/>:
+    /// only that verb's). For a File Browser whose menu is made once and then shown or hidden per file
+    /// (<see cref="FileHandlerInfo.Matches"/>). Registries that cannot list them answer none.
+    /// </summary>
+    IReadOnlyList<FileHandlerInfo> All(string? verb = null) => [];
+
+    /// <summary>
+    /// The handlers that take every one of the files at once: <see cref="FileHandlerInfo.Multiple"/> handlers that match
+    /// each file (one file: <see cref="For"/>).
+    /// </summary>
+    IReadOnlyList<FileHandlerInfo> For(IReadOnlyList<FileRef> files, string? verb = null)
+    {
+        ArgumentNullException.ThrowIfNull(files);
+        if (files.Count == 0) return [];
+        if (files.Count == 1) return For(files[0], verb);
+        return For(files[0], verb).Where(h => h.Multiple && files.All(f => h.Matches(f.MimeType, f.Name))).ToList();
+    }
+
+    /// <summary>
     /// Opens the file with the handler: its dialog, through <see cref="IModuleDialogs"/>, with
     /// <see cref="FileHandlerParameters"/>, as a window unless <paramref name="options"/> say otherwise (a window that
     /// stays open on navigation). Completes when the dialog closes; a caller that does not need the result need not await it.
     /// </summary>
     Task<DialogResult> OpenAsync(FileHandlerInfo handler, FileRef file, DialogOptions? options = null, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Opens several files with a <see cref="FileHandlerInfo.Multiple"/> handler: its dialog gets them all in
+    /// <see cref="FileHandlerParameters.Files"/>. One file opens as <see cref="OpenAsync(FileHandlerInfo, FileRef, DialogOptions?, CancellationToken)"/>.
+    /// </summary>
+    /// <exception cref="ArgumentException">Several files for a handler that takes one.</exception>
+    Task<DialogResult> OpenAsync(FileHandlerInfo handler, IReadOnlyList<FileRef> files, DialogOptions? options = null,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(files);
+        if (files.Count == 1) return OpenAsync(handler, files[0], options, cancellationToken);
+        throw new NotSupportedException("This registry opens one file at a time.");
+    }
 
     /// <summary>Raised when the list may have changed: sign-in, sign-out, a module installed or removed, permissions.</summary>
     event Action? Changed;
@@ -134,11 +184,33 @@ public class FileHandlerRegistry(Func<IEnumerable<FileHandlerInfo>> handlers, IM
 
     public FileHandlerInfo? Default(FileRef file, string verb = FileVerbs.View) => For(file, verb).FirstOrDefault();
 
+    public IReadOnlyList<FileHandlerInfo> All(string? verb = null) =>
+        FileHandlerInfo.Ordered(handlers(), verb, permissions is null ? null : needed => permissions.IsLoaded && permissions.HasAny(needed));
+
+    public IReadOnlyList<FileHandlerInfo> For(IReadOnlyList<FileRef> files, string? verb = null)
+    {
+        ArgumentNullException.ThrowIfNull(files);
+        if (files.Count == 0) return [];
+        if (files.Count == 1) return For(files[0], verb);
+        return For(files[0], verb).Where(h => h.Multiple && files.All(f => h.Matches(f.MimeType, f.Name))).ToList();
+    }
+
     public Task<DialogResult> OpenAsync(FileHandlerInfo handler, FileRef file, DialogOptions? options = null, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(handler);
         ArgumentNullException.ThrowIfNull(file);
         return dialogs.ShowAsync(handler.Dialog, new FileHandlerParameters(file, handler.Verb), options ?? FileHandlerWindows.Default, cancellationToken);
+    }
+
+    public Task<DialogResult> OpenAsync(FileHandlerInfo handler, IReadOnlyList<FileRef> files, DialogOptions? options = null,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(handler);
+        ArgumentNullException.ThrowIfNull(files);
+        if (files.Count == 0) throw new ArgumentException("Give at least one file.", nameof(files));
+        if (files.Count == 1) return OpenAsync(handler, files[0], options, cancellationToken);
+        if (!handler.Multiple) throw new ArgumentException($"The handler '{handler.Id}' takes one file at a time.", nameof(files));
+        return dialogs.ShowAsync(handler.Dialog, new FileHandlerParameters(files[0], handler.Verb, files), options ?? FileHandlerWindows.Default, cancellationToken);
     }
 
     public event Action? Changed;
