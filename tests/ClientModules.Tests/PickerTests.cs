@@ -130,4 +130,44 @@ public sealed class PickerTests
             .As<PickerResult>()!;
         result.Items.ShouldHaveSingleItem().ShouldBe(new PickedItem("u1", "Mona Ali", Detail: "mona@acme.test"));
     }
+    [Fact]
+    public void A_color_or_font_picker_takes_the_tokens_offered_and_answers_a_token()
+    {
+        PickerCapabilities.Color.ShouldBe("picker:color");
+        PickerCapabilities.Font.ShouldBe("picker:font");
+        DialogResult.ToJson(new PickerParameters(Selected: ["accent"], Values: ["primary", "accent"]))!.Value.GetRawText()
+            .ShouldBe("""{"multiple":false,"selected":["accent"],"accept":null,"publicOnly":null,"values":["primary","accent"]}""");
+        // Without values (every token): not written, so older pickers read the same JSON as before.
+        DialogResult.ToJson(new PickerParameters())!.Value.TryGetProperty("values", out _).ShouldBeFalse();
+
+        // DynamicFields sends its own JSON (it does not need this package's newer types): the picker reads it.
+        var sent = DialogResult.ToJson(new { multiple = false, selected = new[] { "serif" }, values = new[] { "serif", "mono" }, label = "Font" })!.Value;
+        var read = System.Text.Json.JsonSerializer.Deserialize<PickerParameters>(sent, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web))!;
+        read.Values.ShouldBe(["serif", "mono"]);
+        read.Selected.ShouldBe(["serif"]);
+    }
+
+    [Fact]
+    public void The_hosts_color_and_font_pickers_are_fallbacks_a_module_replaces()
+    {
+        ModuleDialogInfo[] host =
+        [
+            new("platform/pick-color", "Choose a color", [PickerCapabilities.Color]),
+            new("platform/pick-font", "Choose a font", [PickerCapabilities.Font])
+        ];
+        DialogProviders.Order(PickerCapabilities.Color, [], host, null).ShouldHaveSingleItem().Id.ShouldBe("platform/pick-color");
+        DialogProviders.Order(PickerCapabilities.Font, [], host, null).ShouldHaveSingleItem().Id.ShouldBe("platform/pick-font");
+        DialogProviders.Order(PickerCapabilities.Color, [new ModuleDialogInfo("Module.Brand/pick-color", null, [PickerCapabilities.Color])], host, null)
+            .Select(d => d.Id).ShouldBe(["Module.Brand/pick-color", "platform/pick-color"]);
+    }
+
+    [Fact]
+    public void A_picker_offers_only_known_tokens_in_the_callers_order()
+    {
+        ThemeTokens.Offered(ThemeTokens.Colors, ["accent", "#ff0000", "primary", "accent"]).ShouldBe(["accent", "primary"]);
+        ThemeTokens.Offered(ThemeTokens.Colors, null).ShouldBe(ThemeTokens.Colors);
+        ThemeTokens.Offered(ThemeTokens.Fonts, ["comic-sans"]).ShouldBe(ThemeTokens.Fonts);
+        ThemeTokens.ColorCss("brand-1").ShouldBe("var(--mb-color-brand-1)");
+        ThemeTokens.NameOf("mono").ShouldBe("Monospace");
+    }
 }

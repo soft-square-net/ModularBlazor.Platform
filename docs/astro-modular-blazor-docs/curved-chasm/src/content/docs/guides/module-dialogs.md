@@ -184,7 +184,7 @@ Every `picker:*` dialog takes the same parameters and closes with the same resul
 
 ```json
 // parameters
-{ "multiple": false, "selected": ["12"], "accept": "image/*", "publicOnly": true, "unitId": "…" }
+{ "multiple": false, "selected": ["12"], "accept": "image/*", "publicOnly": true, "unitId": "…", "values": ["…"] }
 // result
 { "ids": ["12"], "items": [{ "id": "12", "text": "logo.png", "thumbnailUrl": "…", "url": "…", "detail": "…" }] }
 ```
@@ -196,6 +196,7 @@ Every `picker:*` dialog takes the same parameters and closes with the same resul
 | `accept` | Assets only: what may be picked, like an HTML `accept` attribute (`"image/*"`, `".pdf,.docx"`) |
 | `publicOnly` | Assets only: files with a public URL (for published content) |
 | `unitId` | Users only: the organization unit the picker starts in |
+| `values` | Colors and fonts only: the theme tokens that may be picked, in order (null: all) |
 | `ids` | The picked ids, as text, in the order picked |
 | `items` | Enough to show each one without asking its module: `text`, and `thumbnailUrl` / `url` / `detail` (a second line, such as a user's email address) when it has them |
 
@@ -203,6 +204,30 @@ A picker ignores fields that don't apply to it. The standard capabilities are `p
 `picker:keyword`, `picker:term`, `picker:concept` and `picker:user` (`PickerCapabilities`). For `picker:user` the ids
 are user ids, and the host provides `platform/pick-user` (see [user names](/backend/user-names/#pick-people-in-a-form)). Any other capability follows the same
 `"{kind}:{name}"` form, and the module that defines it documents its shapes.
+
+### Theme colors and fonts
+
+`picker:color` and `picker:font` pick a **theme token**, never a raw value: the ids are tokens from `ThemeTokens.Colors`
+(`primary`, `secondary`, `surface`, `text`, `muted`, `accent`, `inverse`, `brand-1`, `brand-2`) or `ThemeTokens.Fonts`
+(`body`, `heading`, `serif`, `sans`, `mono`). DynamicFields' typed style values (foreground, background, font) use them.
+The host provides `platform/pick-color` and `platform/pick-font`; a module that provides the capability (a brand
+palette) is offered first. `values` limits what is offered; tokens the picker doesn't know are left out.
+
+```csharp
+var picked = await Dialogs.PickAsync(PickerCapabilities.Color, new PickerParameters(Selected: ["accent"], Values: ["primary", "accent"]));
+// picked?.Ids[0] == "primary"
+```
+
+MudTail maps each token to a palette variable (`--mb-color-{token}`, with `--mb-color-{token}-contrast` for text on it,
+and `--mb-font-{token}`), declared on `:root` and on every `[data-theme]` element, so a token follows the theme and its
+dark mode; a site's theme may override them (`--mb-brand-1`, `--mb-brand-2`). The editorial pack writes them as
+`data-mb-fg`, `data-mb-bg`, `data-mb-font` and `data-mb-font-size` (with `-sm`..`-xl` per breakpoint).
+
+The pickers' body is `ThemeTokenPicker` (ModularBlazor.Abstractions), usable inline too. **Accessibility**: native radio
+buttons in a `fieldset` with a legend (arrow keys move the choice, Tab leaves the group, screen readers read
+"Accent, accent, 6 of 9"); swatches and samples are `aria-hidden`; each color shows its swatch in this theme and in dark
+mode with a letter in its contrast color; the preview of the choice is a polite live region; every option is a
+focus-visible box with logical properties, so it mirrors in RTL; all texts are in Arabic.
 
 ## The contract
 

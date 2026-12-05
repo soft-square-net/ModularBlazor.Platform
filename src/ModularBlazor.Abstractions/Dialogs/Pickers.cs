@@ -29,10 +29,24 @@ public static class PickerCapabilities
     /// the user may see it.
     /// </summary>
     public const string User = "picker:user";
+
+    /// <summary>
+    /// A theme color token (<see cref="ThemeTokens.Colors"/>: primary, muted, accent, brand-1, ...), never a raw color, so
+    /// it follows the theme and dark mode. The host provides <c>platform/pick-color</c>; a module may provide a richer one
+    /// (a brand palette), which callers then get instead. <see cref="PickerParameters.Values"/> limits the tokens offered;
+    /// ids are tokens.
+    /// </summary>
+    public const string Color = "picker:color";
+
+    /// <summary>
+    /// A theme font token (<see cref="ThemeTokens.Fonts"/>: body, heading, serif, sans, mono). The host provides
+    /// <c>platform/pick-font</c>. <see cref="PickerParameters.Values"/> limits the tokens offered; ids are tokens.
+    /// </summary>
+    public const string Font = "picker:font";
 }
 
 /// <summary>
-/// What a picker dialog is opened with (web JSON: <c>{ multiple, selected, accept?, publicOnly?, unitId? }</c>).
+/// What a picker dialog is opened with (web JSON: <c>{ multiple, selected, accept?, publicOnly?, unitId?, values? }</c>).
 /// A picker ignores what does not apply to it.
 /// </summary>
 /// <param name="Multiple">True: the user may pick several items.</param>
@@ -40,12 +54,17 @@ public static class PickerCapabilities
 /// <param name="Accept">Assets: what may be picked, like an HTML accept attribute ("image/*", ".pdf,.docx").</param>
 /// <param name="PublicOnly">Assets: only files with a public URL (for content that is published).</param>
 /// <param name="UnitId">Users: the organization unit to start in (a picker that knows units; others ignore it).</param>
+/// <param name="Values">
+/// Colors and fonts: the tokens that may be picked, in order (a field's style offers only part of its set); null: all of
+/// them. Tokens the picker doesn't know are left out.
+/// </param>
 public sealed record PickerParameters(
     bool Multiple = false,
     IReadOnlyList<string>? Selected = null,
     string? Accept = null,
     bool? PublicOnly = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? UnitId = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? UnitId = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<string>? Values = null);
 
 /// <summary>
 /// What a picker dialog closes with (web JSON: <c>{ ids, items: [{ id, text, thumbnailUrl?, url?, detail? }] }</c>): the ids in
