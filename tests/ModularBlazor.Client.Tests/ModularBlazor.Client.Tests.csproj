@@ -25,6 +25,7 @@
     <ProjectReference Include="..\..\modules\client\Layouts.Default\Layouts.Default.csproj" />
     <Compile Include="..\..\src\apps\blazor\ModularBlazor.BlzWebClient\Services\Live\LiveChannel.cs" Link="Linked\LiveChannel.cs" />
     <Compile Include="..\..\src\apps\blazor\ModularBlazor.BlzWebClient\Services\MyWorkView.cs" Link="Linked\MyWorkView.cs" />
+    <Compile Include="..\..\src\apps\blazor\ModularBlazor.BlzWebClient\Services\UserPreferenceService.cs" Link="Linked\UserPreferenceService.cs" />
     <Compile Include="..\..\src\apps\blazor\ModularBlazor.BlzWebClient\Services\Decisions\DecisionForm.cs" Link="Linked\DecisionForm.cs" />
     <Compile Include="..\..\src\apps\blazor\ModularBlazor.BlzWebClient\Services\Decisions\DecisionNoticeList.cs" Link="Linked\DecisionNoticeList.cs" />
     <Compile Include="..\..\src\WebApi\WebApi.Contracts\Decisions\DecisionSchema.cs" Link="Linked\DecisionSchema.cs" />

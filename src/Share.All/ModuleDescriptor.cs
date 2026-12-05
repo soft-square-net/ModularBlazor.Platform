@@ -87,6 +87,12 @@ public sealed class ModuleDescriptor
     public ModuleDialogInfo[] Dialogs { get; set; } = [];
 
     /// <summary>
+    /// The module's file handlers ([assembly: FileHandler]): "Open with" entries a File Browser lists before the module is
+    /// downloaded. Empty from a server older than this list.
+    /// </summary>
+    public FileHandlerInfo[] FileHandlers { get; set; } = [];
+
+    /// <summary>
     /// Where the server serves the module's static files (relative to the WebApi base address; a path under the
     /// module's wwwroot is appended). Null: the files are taken from the module's own package and handed to the
     /// browser from memory (an older server, or the cached manifest while the WebApi cannot be reached).

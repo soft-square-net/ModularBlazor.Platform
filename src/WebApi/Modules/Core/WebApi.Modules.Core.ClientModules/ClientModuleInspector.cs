@@ -36,6 +36,9 @@ internal sealed record InspectedPackage(
     /// <summary>The dialogs the module provides ([ClientDialog] on its components), with their capabilities.</summary>
     public IReadOnlyList<ClientModuleDialog> Dialogs { get; init; } = [];
 
+    /// <summary>The module's file handlers ([assembly: FileHandler]): "Open with" entries for some file types.</summary>
+    public IReadOnlyList<ClientModuleFileHandler> FileHandlers { get; init; } = [];
+
     /// <summary>What each of the module's layouts offers ([LayoutInfo] next to [LayoutKey]).</summary>
     public IReadOnlyList<ClientModuleLayout> LayoutDetails { get; init; } = [];
 
@@ -94,6 +97,7 @@ internal static partial class ClientModuleInspector
     private const string MenuGroupAttribute = "soft.square.net.ModularBlazor.Abstractions.MenuGroupAttribute";
     private const string ShellNamespace = "soft.square.net.ModularBlazor.Abstractions.Shell.";
     private const string LayoutInfoAttribute = ShellNamespace + "LayoutInfoAttribute";
+    private const string FileHandlerAttribute = "soft.square.net.ModularBlazor.Abstractions.Files.FileHandlerAttribute";
     private const string AbstractionsAssembly = "soft.square.net.ModularBlazor.Abstractions";
 
     /// <summary>The shell contribution attributes and the kind each declares (ShellContributionKinds).</summary>
@@ -250,6 +254,7 @@ internal static partial class ClientModuleInspector
         var menu = Menu(id, primary.Info.Menu, detected.RoutePrefixes, primary.Info.Texts, warnings);
         var contributions = Contributions(id, primary.Info.Contributions, primary.Info.Types, primary.Info.Texts, warnings);
         var dialogs = Dialogs(id, primary.Info.Dialogs, warnings);
+        var handlers = FileHandlers(id, primary.Info.FileHandlers, dialogs, primary.Info.Texts, warnings);
 
         var ordered = new List<PackageFile> { primary.File };
         ordered.AddRange(files.Where(f => f != primary.File).OrderBy(f => f.Name, StringComparer.OrdinalIgnoreCase));
@@ -259,6 +264,7 @@ internal static partial class ClientModuleInspector
         {
             Contributions = contributions,
             Dialogs = dialogs,
+            FileHandlers = handlers,
             LayoutDetails = primary.Info.LayoutDetails,
             PlatformVersion = primary.Info.PlatformVersion?.ToString(3),
             AssemblyName = primary.Info.Name
@@ -594,6 +600,70 @@ internal static partial class ClientModuleInspector
         return items;
     }
 
+    // ---------------------------------------------------------------- file handlers
+
+    /// <summary>
+    /// The module's file handlers, checked: a local id, a title, one of the module's own dialogs, a known verb, and at
+    /// least one MIME type ("type/subtype", "type/*") or extension (".png"). What does not fit is left out with a warning.
+    /// </summary>
+    private static List<ClientModuleFileHandler> FileHandlers(string moduleId, IReadOnlyList<ContributionDeclaration> declarations,
+        IReadOnlyList<ClientModuleDialog> dialogs, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> texts, List<string> warnings)
+    {
+        var items = new List<ClientModuleFileHandler>();
+        var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var d in declarations)
+        {
+            var local = d.Arguments.ElementAtOrDefault(0)?.Trim() ?? "";
+            var title = d.Arguments.ElementAtOrDefault(1)?.Trim() ?? "";
+            var dialog = d.Arguments.ElementAtOrDefault(2)?.Trim() ?? "";
+            if (!MenuIdPattern().IsMatch(local)) { warnings.Add($"FileHandler '{local}': the id must be 1-64 letters, digits, '-', '_' or '.'; left out."); continue; }
+            if (title.Length is 0 or > 100) { warnings.Add($"FileHandler '{local}': the title must be 1-100 characters; left out."); continue; }
+            if (!ids.Add(local)) { warnings.Add($"FileHandler '{local}': another file handler of the module has this id; left out."); continue; }
+            if (dialogs.FirstOrDefault(x => x.Id.Equals(dialog, StringComparison.OrdinalIgnoreCase)) is not { } target)
+            {
+                warnings.Add($"FileHandler '{local}': '{dialog}' is not one of the module's dialogs ([ClientDialog(\"{moduleId}/<name>\")]); left out.");
+                continue;
+            }
+
+            var verb = (d.Named.GetValueOrDefault("Verb") as string)?.Trim().ToLowerInvariant() ?? "view";
+            if (verb is not ("view" or "edit" or "describe")) { warnings.Add($"FileHandler '{local}': Verb '{verb}' is not view, edit or describe; left out."); continue; }
+
+            var mimes = new List<string>();
+            foreach (var m in Strings(d.Named, "MimeTypes").Select(m => m.Trim().ToLowerInvariant()))
+            {
+                if (MimePattern().IsMatch(m)) { if (!mimes.Contains(m)) mimes.Add(m); }
+                else warnings.Add($"FileHandler '{local}': '{m}' is not a MIME type like 'image/png' or 'image/*'; it is ignored.");
+            }
+            var extensions = new List<string>();
+            foreach (var e in Strings(d.Named, "Extensions").Select(e => e.Trim().ToLowerInvariant()))
+            {
+                var ext = e.StartsWith('.') ? e : "." + e;
+                if (ExtensionPattern().IsMatch(ext)) { if (!extensions.Contains(ext)) extensions.Add(ext); }
+                else warnings.Add($"FileHandler '{local}': '{e}' is not a file extension like '.png'; it is ignored.");
+            }
+            if (mimes.Count == 0 && extensions.Count == 0)
+            {
+                warnings.Add($"FileHandler '{local}': it names no MIME type and no extension, so it would take no file; left out.");
+                continue;
+            }
+
+            var priority = Math.Clamp(d.Named.GetValueOrDefault("Priority") as int? ?? 0, -1000, 1000);
+            var icon = d.Named.GetValueOrDefault("Icon") is string { Length: > 0 } i ? i.Trim() : null;
+            items.Add(new ClientModuleFileHandler($"{moduleId}:{local}", title, target.Id, verb,
+                mimes.Count == 0 ? null : mimes, extensions.Count == 0 ? null : extensions,
+                Permissions("FileHandler", local, d.Named, warnings), icon, priority, Translations(title, texts)));
+        }
+        return items;
+    }
+
+    /// <summary>"image/png", "image/*", "application/vnd.openxmlformats-officedocument.wordprocessingml.document".</summary>
+    [GeneratedRegex(@"^[a-z0-9][a-z0-9!#$&^_.+-]{0,62}/(\*|[a-z0-9][a-z0-9!#$&^_.+-]{0,126})$")]
+    private static partial Regex MimePattern();
+
+    /// <summary>".png", ".tar.gz" is not one (the last part is what is matched).</summary>
+    [GeneratedRegex(@"^\.[a-z0-9][a-z0-9_-]{0,15}$")]
+    private static partial Regex ExtensionPattern();
+
     /// <summary>"contentdesigner", "elsa.studio": lower case, 1-64 characters.</summary>
     [GeneratedRegex(@"^[a-z0-9][a-z0-9.-]{0,63}$")]
     private static partial Regex StudioKeyPattern();
@@ -664,6 +734,7 @@ internal static partial class ClientModuleInspector
     {
         public IReadOnlyList<ContributionDeclaration> Contributions { get; init; } = [];
         public IReadOnlyList<DialogDeclaration> Dialogs { get; init; } = [];
+        public IReadOnlyList<ContributionDeclaration> FileHandlers { get; init; } = [];
         public IReadOnlyList<ClientModuleLayout> LayoutDetails { get; init; } = [];
 
         /// <summary>Full names of the types the assembly defines ("Ns.Type", nested "Ns.Outer+Inner").</summary>
@@ -687,6 +758,7 @@ internal static partial class ClientModuleInspector
             string? informational = null;
             var menu = new List<MenuDeclaration>();
             var contributions = new List<ContributionDeclaration>();
+            var fileHandlers = new List<ContributionDeclaration>();
             foreach (var handle in assembly.GetCustomAttributes())
             {
                 var attribute = md.GetCustomAttribute(handle);
@@ -697,6 +769,7 @@ internal static partial class ClientModuleInspector
                     case MenuLinkAttribute: menu.Add(new MenuDeclaration("link", Arguments(attribute), Values(attribute))); break;
                     case MenuGroupAttribute: menu.Add(new MenuDeclaration("group", Arguments(attribute), Values(attribute))); break;
                     case "System.Reflection.AssemblyInformationalVersionAttribute": informational = FirstString(attribute); break;
+                    case FileHandlerAttribute: fileHandlers.Add(new ContributionDeclaration("file-handler", Arguments(attribute), Values(attribute))); break;
                     default:
                         if (ContributionAttributes.TryGetValue(name, out var kind))
                             contributions.Add(new ContributionDeclaration(kind, Arguments(attribute), Values(attribute)));
@@ -743,6 +816,7 @@ internal static partial class ClientModuleInspector
             {
                 Contributions = contributions,
                 Dialogs = dialogs,
+                FileHandlers = fileHandlers,
                 LayoutDetails = layoutDetails,
                 Types = types,
                 PlatformVersion = platform
