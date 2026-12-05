@@ -48,6 +48,7 @@ A handler is one of your module's dialogs (`[ClientDialog]`) plus an assembly at
 | `Permissions` | The user needs any one of them to be offered the handler. The server leaves it out of the user's catalog otherwise |
 | `Icon` | A Lucide icon name |
 | `Priority` | Higher first (-1000..1000, default 0): a specific editor above a generic viewer |
+| `Multiple` | The handler takes several files at once (keywords to add to all the selected photos). Default false: one file |
 
 The server checks each handler when the module is uploaded. A handler whose dialog is not one of the module's own,
 with an unknown verb, or with no valid MIME type and no extension is left out, and the upload shows a warning.
@@ -65,6 +66,7 @@ rights again:
 
     protected override void OnInitialized() => _p = Dialog.GetParameters<FileHandlerParameters>();
     // _p.File: Id, Name, MimeType, Size, Version, Source ("storage"); _p.Verb: "describe"
+    // A Multiple handler opened with several files: _p.Files holds them all (_p.File is the first); _p.All works for both
 
     void Saved(string? version) => Dialog.Close(new FileHandlerResult(Changed: true, Version: version));
 }
@@ -93,6 +95,9 @@ if (FileHandlers.Default(file) is { } view) _ = FileHandlers.OpenAsync(view, fil
 | `For(file, verb?)` | The handlers that take the file, best first: priority (higher first), then verb (View, Edit, Describe), module id, id. Handlers whose permissions the user holds none of are left out |
 | `Default(file, verb = View)` | The best handler of a verb, or null |
 | `OpenAsync(handler, file, options?)` | Opens the handler's dialog with the file through `IModuleDialogs`: a window that stays open on navigation, unless you pass options (`new DialogOptions { Window = WindowOptions.Modal }` for a modal dialog) |
+| `All(verb?)` | Every handler the user may use, whatever the file, in the same order. For a menu that is made once and then shown or hidden per file with `FileHandlerInfo.Matches` (MudTail's explorer works so) |
+| `For(files, verb?)` | The handlers that take several files at once: `Multiple` handlers that match every one of them |
+| `OpenAsync(handler, files, options?)` | Opens several files with a `Multiple` handler (its dialog gets `Files`); several files for a one-file handler throw `ArgumentException` |
 | `Changed` | The list may have changed (sign-in, modules, permissions) |
 
 Matching is in `FileHandlerInfo.Matches` and `FileHandlerInfo.For` (Share.All), so a server can use the same rules.
@@ -101,9 +106,11 @@ Matching is in `FileHandlerInfo.Matches` and `FileHandlerInfo.For` (Share.All), 
 
 | Phase | Module | Handler |
 |---|---|---|
-| S2 | Storage | MudTail's image editor (`Edit`, images), saving a new version |
-| MD1 | Media | `Describe` (images, video, documents) |
-| O1 | Office | ONLYOFFICE editor (`Edit`, documents, spreadsheets, presentations) |
+| S2 | Storage | MudTail's image editor (`Edit`, JPEG, PNG, WebP), saving a new version; the focal point of an image's renditions (`Describe`); the office editor, Collabora Online over WOPI (`Edit` and `View`, documents, spreadsheets, presentations) |
+| MD1 | Media | `Describe` (any file, `Multiple`) |
+
+The File Browser checks the file's own access list as well: a `View` handler needs the right to read the file, an
+`Edit` handler the right to write it, and neither is offered for a file that is not virus-checked yet.
 
 ## Testing
 
