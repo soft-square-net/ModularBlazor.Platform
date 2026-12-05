@@ -94,6 +94,25 @@ public sealed class ElsaHostSettingsTests : IDisposable
     public void A_complete_host_has_no_problems() =>
         ElsaHostSettings.Problems("workflow", new Dictionary<string, string?>(), CompleteHost()).ShouldBeEmpty();
 
+    [Theory]
+    [InlineData(true)] // the module setting in the catalog
+    [InlineData(false)] // the host's override of it
+    public void A_database_per_tenant_needs_no_database_of_the_modules_own(bool inCatalog)
+    {
+        const string Setting = "Elsa:PerTenantDatabases";
+        var catalog = new Dictionary<string, string?>();
+        var values = new List<(string, string?)> { (Secret, "s"), (Authority, "http://identity:5090/"), (Api, "http://gateway:5080") };
+        if (inCatalog) catalog[Setting] = "true";
+        else values.Add(("Modules:Settings:elsa:" + Setting, "true"));
+
+        ElsaHostSettings.Problems("workflow", catalog, Host([.. values])).ShouldBeEmpty();
+
+        // Off, which is the default, the database is still required; the host's override wins over the catalog.
+        values.Add(("Modules:Settings:elsa:" + Setting, "false"));
+        ElsaHostSettings.Problems("workflow", catalog, Host([.. values.Where(v => v.Item2 != "true")]))
+            .ShouldHaveSingleItem().Key.ShouldBe("ConnectionStrings:elsa");
+    }
+
     [Fact]
     public void Missing_and_invalid_host_values_are_named_with_their_environment_variables()
     {

@@ -125,7 +125,36 @@ public static class IdentitySeeder
         await SeedDataAsync(services, options.Seed, logger, ct);
     }
 
-    internal static async Task EnsureScopesAsync(IOpenIddictScopeManager scopes, CancellationToken ct)
+    /// <summary>
+    /// Elsa Studio signs the user in by itself, for the tenant it asks for: the same user, scope and tenant checks as the
+    /// Blazor client's. Less than that client gets: no refresh token and no revocation; a new access token comes from the
+    /// identity service's own sign-in cookie.
+    /// </summary>
+    private static async Task EnsureElsaStudioClientAsync(
+        IOpenIddictApplicationManager applications, BlazorClientOptions options, string displayName, ILogger logger,
+        CancellationToken ct)
+    {
+        if (options.RedirectUris.Count == 0) return;
+        var studio = new OpenIddictApplicationDescriptor
+        {
+            ClientId = options.ClientId,
+            ClientType = ClientTypes.Public,
+            ConsentType = ConsentTypes.Implicit,
+            DisplayName = displayName,
+            Permissions =
+            {
+                Permissions.Endpoints.Authorization, Permissions.Endpoints.Token, Permissions.Endpoints.EndSession,
+                Permissions.GrantTypes.AuthorizationCode, Permissions.ResponseTypes.Code,
+                Permissions.Scopes.Profile, Permissions.Scopes.Email, Permissions.Prefixes.Scope + IdentityClaims.ApiScope,
+            },
+            Requirements = { Requirements.Features.ProofKeyForCodeExchange },
+        };
+        foreach (var uri in options.RedirectUris) studio.RedirectUris.Add(new Uri(uri));
+        foreach (var uri in options.PostLogoutRedirectUris) studio.PostLogoutRedirectUris.Add(new Uri(uri));
+        await UpsertAsync(applications, studio, ct, logger);
+    }
+
+    private static async Task EnsureScopesAsync(IOpenIddictScopeManager scopes, CancellationToken ct)
     {
         var descriptor = new OpenIddictScopeDescriptor
         {
