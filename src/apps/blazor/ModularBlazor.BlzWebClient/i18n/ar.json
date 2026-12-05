@@ -1,6 +1,5 @@
 {
   "$comment": "The client host's own pages. Keys are the English text in the code; common words come from ModularBlazor.Abstractions/i18n.",
-
   "Loading module…": "جارٍ تحميل الوحدة…",
   "Not found": "غير موجود",
   "There is nothing at this address.": "لا يوجد شيء في هذا العنوان.",
@@ -17,7 +16,6 @@
   "Module failed to load": "تعذّر تحميل الوحدة",
   "The module <strong>{0}</strong> could not be loaded.": "تعذّر تحميل الوحدة <strong>{0}</strong>.",
   "Back to home": "العودة إلى الرئيسية",
-
   "Sign in with your platform account": "سجّل الدخول بحساب المنصة",
   "You are signed in as <strong>{0}</strong> (platform).": "أنت مسجّل الدخول باسم <strong>{0}</strong> (المنصة).",
   "You are signed in as <strong>{0}</strong> for tenant {1}.": "أنت مسجّل الدخول باسم <strong>{0}</strong> لدى المستأجر {1}.",
@@ -37,7 +35,6 @@
   "Sign-out failed": "فشل تسجيل الخروج",
   "You are signed out": "تم تسجيل خروجك",
   "Sign in again": "سجّل الدخول مرة أخرى",
-
   "Client modules": "وحدات الواجهة",
   "Host modules": "وحدات الخادم",
   "Signed in as <strong>{0}</strong>{1}.": "مسجّل الدخول باسم <strong>{0}</strong>{1}.",
@@ -71,7 +68,6 @@
   "{0} is a startup module and stays loaded for the session.": "الوحدة {0} من وحدات بدء التشغيل وتبقى محمّلة طوال الجلسة.",
   "{0} unloaded: its routes, styles and scripts are gone.": "أُلغي تحميل الوحدة {0}: أُزيلت مساراتها وأنماطها ونصوصها البرمجية.",
   "{0} is not loaded.": "الوحدة {0} غير محمّلة.",
-
   "The modules of this app, served by the WebApi. Each user receives the ones their roles and tenant allow: startup modules before the first page, lazy ones when a page needs them, preload ones in the background after sign-in.": "وحدات هذا التطبيق التي يقدّمها WebApi. يتلقى كل مستخدم ما تسمح به أدواره ومستأجره: وحدات بدء التشغيل قبل الصفحة الأولى، والوحدات الكسولة عندما تحتاجها صفحة، ووحدات التحميل المسبق في الخلفية بعد تسجيل الدخول.",
   "Managing client modules needs the <code>{0}</code> role.": "تتطلب إدارة وحدات الواجهة الدور <code>{0}</code>.",
   "Modules": "الوحدات",
@@ -144,7 +140,6 @@
   "403: your account may not manage client modules (platform.modules.manage).": "403: لا يحق لحسابك إدارة وحدات الواجهة (platform.modules.manage).",
   "404: the WebApi has no client-modules module (restart the lab after building it), or the item is gone.": "404: لا يحتوي WebApi على وحدة client-modules (أعد تشغيل المختبر بعد بنائها)، أو أن العنصر لم يعد موجودًا.",
   "The gateway is not reachable ({0}). Is the Aspire lab running, and does WebApi allow this origin (CORS)?": "تعذّر الوصول إلى البوابة ({0}). هل مختبر Aspire يعمل، وهل يسمح WebApi بهذا الأصل (CORS)؟",
-
   "Runtime modules of the WebApi pools behind the gateway. The catalog is shared by every pool, and each lifecycle change is broadcast to every replica.": "وحدات وقت التشغيل لمجمّعات WebApi خلف البوابة. الفهرس مشترك بين كل المجمّعات، ويُبث كل تغيير في دورة الحياة إلى كل نسخة.",
   "Pool": "المجمّع",
   "Gateway (core pool)": "البوابة (المجمّع الأساسي)",
@@ -185,7 +180,6 @@
   "{0} uninstalled.": "أُلغي تثبيت الوحدة {0}.",
   "{0} uninstalled; it finishes unloading in the background.": "أُلغي تثبيت الوحدة {0}؛ ويكتمل إلغاء تحميلها في الخلفية.",
   "403: your account may not manage host modules (platform.modules.manage).": "403: لا يحق لحسابك إدارة وحدات الخادم (platform.modules.manage).",
-
   "Menus": "القوائم",
   "The modules bring their own menu entries. Here you hide, rename, move and reorder them, and add links and groups of your own, for the whole platform or for one tenant.": "تضيف الوحدات عناصر قوائمها بنفسها. هنا تُخفيها وتُعيد تسميتها وتنقلها وتُرتّبها، وتضيف روابط ومجموعات خاصة بك، للمنصة كلها أو لمستأجر واحد.",
   "Tenant (empty: the platform's menus, for every tenant)": "المستأجر (فارغ: قوائم المنصة لكل المستأجرين)",
@@ -222,7 +216,6 @@
   "The menus are saved.": "حُفظت القوائم.",
   "403: your account may not change these menus (menus.manage in the tenant, or platform.modules.manage).": "403: لا يحق لحسابك تعديل هذه القوائم (menus.manage في المستأجر، أو platform.modules.manage).",
   "404: the WebApi has no menus module.": "404: لا توجد وحدة القوائم في WebApi.",
-
   "My work": "أعمالي",
   "Items assigned to you, to a shift you are checked in to, or to a unit you belong to.": "العناصر المسندة إليك، أو إلى وردية سجّلت حضورك فيها، أو إلى وحدة تنتمي إليها.",
   "Include closed": "تضمين المغلقة",
@@ -255,7 +248,6 @@
   "Killed": "ملغى",
   "Content": "محتوى",
   "Post project": "مشروع منشور",
-
   "A decision": "قرار",
   "A decision is waiting for you": "هناك قرار بانتظارك",
   "Choose one of the list.": "اختر قيمة من القائمة.",
@@ -299,9 +291,26 @@
   "Acting ended: the session's time ran out. You are yourself again.": "انتهى العمل باسم العضو: انتهى وقت الجلسة. عدت إلى حسابك.",
   "Acting ended: the session was ended. You are yourself again.": "انتهى العمل باسم العضو: أُنهيت الجلسة. عدت إلى حسابك.",
   "Close": "إغلاق",
-
   "Choose a person": "اختر شخصًا",
   "Choose people": "اختر أشخاصًا",
   "Choose": "اختيار",
-  "Choose ({0})": "اختيار ({0})"
+  "Choose ({0})": "اختيار ({0})",
+  "Primary": "أساسي",
+  "Secondary": "ثانوي",
+  "Surface": "السطح",
+  "Text": "النص",
+  "Muted": "خافت",
+  "Accent": "مميّز",
+  "Inverse": "معكوس",
+  "Brand 1": "العلامة 1",
+  "Brand 2": "العلامة 2",
+  "Body": "المتن",
+  "Heading": "العنوان",
+  "Serif": "مذيّل",
+  "Sans-serif": "غير مذيّل",
+  "Monospace": "ثابت العرض",
+  "Choose a color": "اختيار لون",
+  "Choose a font": "اختيار خط",
+  "Theme colors": "ألوان السمة",
+  "Theme fonts": "خطوط السمة"
 }

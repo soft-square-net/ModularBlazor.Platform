@@ -89,7 +89,6 @@
   "between": "بين",
   "in": "ضمن",
   "is empty": "فارغ",
-
   "Remove {0}": "إزالة {0}",
   "Search by name or email…": "ابحث بالاسم أو البريد الإلكتروني…",
   "Search by name…": "ابحث بالاسم…",
@@ -105,5 +104,23 @@
   "Change": "تغيير",
   "Choose a person": "اختر شخصًا",
   "Choose people": "اختر أشخاصًا",
-  "The user picker is not available.": "أداة اختيار المستخدمين غير متاحة."
+  "The user picker is not available.": "أداة اختيار المستخدمين غير متاحة.",
+  "Primary": "أساسي",
+  "Secondary": "ثانوي",
+  "Surface": "السطح",
+  "Text": "النص",
+  "Muted": "خافت",
+  "Accent": "مميّز",
+  "Inverse": "معكوس",
+  "Brand 1": "العلامة 1",
+  "Brand 2": "العلامة 2",
+  "Body": "المتن",
+  "Heading": "العنوان",
+  "Serif": "مذيّل",
+  "Sans-serif": "غير مذيّل",
+  "Monospace": "ثابت العرض",
+  "None (the default)": "بلا (الافتراضي)",
+  "This theme": "هذه السمة",
+  "Dark mode": "الوضع الداكن",
+  "Sample text: The quick brown fox · نص للتجربة": "نص للتجربة: The quick brown fox · نص للتجربة"
 }

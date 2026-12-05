@@ -1,0 +1,86 @@
+@namespace soft.square.net.ModularBlazor.Abstractions
+@using Microsoft.Extensions.Localization
+@using Microsoft.AspNetCore.Components.Web
+@inject IStringLocalizer<ThemeTokenPicker> L
+
+@*
+  The body of the platform's color and font pickers (platform/pick-color, platform/pick-font), usable inline too: one
+  native radio button per theme token, in a fieldset, so arrow keys move the choice, Tab leaves the group, and screen
+  readers read each option's name and token ("Accent (accent)") and its position. A color shows its swatch in this theme
+  and in dark mode with a letter in its contrast color; a font shows "Aa" in that font. A preview below shows the choice
+  on the page's surface. Only theme tokens, never raw values.
+*@
+
+<div class="mb-theme-picker" dir="auto">
+  <fieldset class="mb-theme-picker__options">
+    <legend class="mud-typography mud-typography-subtitle2">@Legend</legend>
+    @if (AllowNone)
+    {
+      <label class="mb-theme-picker__option">
+        <input type="radio" name="@_name" value="" checked="@(Selected is null)" @onchange="() => Choose(null)" />
+        <span class="mb-theme-picker__text"><span>@L["None (the default)"]</span></span>
+      </label>
+    }
+    @foreach (var token in _offered)
+    {
+      var t = token;
+      <label class="mb-theme-picker__option" data-token="@t">
+        <input type="radio" name="@_name" value="@t" checked="@(Selected == t)" @onchange="() => Choose(t)" />
+        @if (Kind == ThemeTokenKind.Color)
+        {
+          <span class="mb-theme-picker__swatches" aria-hidden="true">
+            <span class="mb-theme-picker__swatch" style="background:@ThemeTokens.ColorCss(t);color:@ThemeTokens.ContrastCss(t)" title="@L["This theme"]">A</span>
+            <span class="mb-theme-picker__swatch" data-theme="dark" style="background:@ThemeTokens.ColorCss(t);color:@ThemeTokens.ContrastCss(t)" title="@L["Dark mode"]">A</span>
+          </span>
+        }
+        else
+        {
+          <span class="mb-theme-picker__sample" aria-hidden="true" style="font-family:@ThemeTokens.FontCss(t)">Aa</span>
+        }
+        <span class="mb-theme-picker__text">
+          <span>@(ThemeTokens.NameOf(t) is { } name ? L[name] : t)</span>
+          <span class="mb-theme-picker__token" dir="ltr">@t</span>
+        </span>
+      </label>
+    }
+  </fieldset>
+  @if (Selected is { } chosen)
+  {
+    <div class="mb-theme-picker__preview" role="status" aria-live="polite"
+         style="@(Kind == ThemeTokenKind.Color ? $"color:{ThemeTokens.ColorCss(chosen)}" : $"font-family:{ThemeTokens.FontCss(chosen)}")">
+      @L["Sample text: The quick brown fox · نص للتجربة"]
+    </div>
+  }
+</div>
+
+@code {
+  private static int _count;
+  private readonly string _name = $"mb-theme-picker-{Interlocked.Increment(ref _count)}";
+  private IReadOnlyList<string> _offered = [];
+
+  /// <summary>Colors or fonts.</summary>
+  [Parameter] public ThemeTokenKind Kind { get; set; }
+
+  /// <summary>The tokens to offer, in order; null: all of the kind (<see cref="ThemeTokens.Offered"/>).</summary>
+  [Parameter] public IReadOnlyList<string>? Values { get; set; }
+
+  /// <summary>The token chosen, or null.</summary>
+  [Parameter] public string? Selected { get; set; }
+
+  [Parameter] public EventCallback<string?> SelectedChanged { get; set; }
+
+  /// <summary>The group's name, read first by screen readers (e.g. the style's label).</summary>
+  [Parameter] public string Legend { get; set; } = "";
+
+  /// <summary>Whether "None" is offered (clearing the value).</summary>
+  [Parameter] public bool AllowNone { get; set; }
+
+  protected override void OnParametersSet() =>
+      _offered = ThemeTokens.Offered(Kind == ThemeTokenKind.Color ? ThemeTokens.Colors : ThemeTokens.Fonts, Values);
+
+  private async Task Choose(string? token)
+  {
+    Selected = token;
+    await SelectedChanged.InvokeAsync(token);
+  }
+}

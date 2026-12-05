@@ -1,0 +1,86 @@
+@use "sass:list";
+@use "sass:map";
+
+// Theme tokens for typed style values (DynamicFields v2 P2): the colors and fonts a field's style, a display node or a
+// Content Designer override may name. Never a raw color: each token is a palette variable, so it follows the theme and
+// its dark mode ([data-theme="dark"] redefines the palette), and a site's theme can override any --mb-color-* /
+// --mb-font-* on :root or its page. Defined on :root (not only inside [data-mb-page]) so pickers and editors can show
+// the same swatches. Each color has a -contrast partner: the text color that stays readable on it as a background.
+
+$mb-theme-colors: (
+  primary: (var(--mud-palette-primary), var(--mud-palette-primary-contrast)),
+  secondary: (var(--mud-palette-secondary), var(--mud-palette-secondary-contrast)),
+  surface: (var(--mud-palette-surface), var(--mud-palette-text-primary)),
+  text: (var(--mud-palette-text-primary), var(--mud-palette-surface)),
+  muted: (var(--mud-palette-text-secondary), var(--mud-palette-surface)),
+  accent: (var(--mud-palette-info), #ffffff),
+  inverse: (var(--mud-palette-text-primary), var(--mud-palette-surface)),
+  brand-1: (var(--mb-brand-1, var(--mud-palette-primary)), var(--mb-brand-1-contrast, var(--mud-palette-primary-contrast))),
+  brand-2: (var(--mb-brand-2, var(--mud-palette-secondary)), var(--mb-brand-2-contrast, var(--mud-palette-secondary-contrast)))
+);
+
+$mb-theme-fonts: (
+  body: "var(--mud-typography-default-family, system-ui, 'Segoe UI', Tahoma, Arial, sans-serif)",
+  heading: "var(--mud-typography-h1-family, var(--mb-font-body))",
+  serif: "Georgia, 'Times New Roman', 'Noto Naskh Arabic', serif",
+  sans: "system-ui, 'Segoe UI', Tahoma, Arial, sans-serif",
+  mono: "ui-monospace, 'Cascadia Code', Consolas, 'Courier New', monospace"
+);
+
+// The type scale (fontSize: xs..4xl).
+$mb-font-scale: (xs: 0.75rem, sm: 0.875rem, md: 1rem, lg: 1.125rem, xl: 1.25rem, "2xl": 1.5rem, "3xl": 1.875rem, "4xl": 2.25rem);
+
+// Also on every [data-theme] element: a custom property that names another is resolved where it is declared, so an
+// element that switches the palette (a dark preview swatch) declares the tokens again to get its own colors.
+:root,
+[data-theme] {
+  @each $name, $pair in $mb-theme-colors {
+    --mb-color-#{$name}: #{list.nth($pair, 1)};
+    --mb-color-#{$name}-contrast: #{list.nth($pair, 2)};
+  }
+  @each $name, $stack in $mb-theme-fonts {
+    --mb-font-#{$name}: #{$stack};
+  }
+  @each $name, $size in $mb-font-scale {
+    --mb-font-size-#{$name}: #{$size};
+  }
+}
+
+// The platform's color and font pickers (platform/pick-color, platform/pick-font): native radio buttons, so arrow keys
+// move the choice and screen readers read "Accent (accent), 6 of 9".
+.mb-theme-picker { display: grid; gap: 12px; }
+.mb-theme-picker__options {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+.mb-theme-picker__options > legend { padding: 0; margin-block-end: 8px; }
+.mb-theme-picker__option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid var(--mud-palette-lines-default);
+  border-radius: var(--mud-default-borderradius);
+  cursor: pointer;
+  color: var(--mud-palette-text-primary);
+}
+.mb-theme-picker__option:has(input:checked) { border-color: var(--mud-palette-primary); box-shadow: inset 0 0 0 1px var(--mud-palette-primary); }
+.mb-theme-picker__option:has(input:focus-visible) { outline: 2px solid var(--mud-palette-primary); outline-offset: 2px; }
+.mb-theme-picker__option input { margin: 0; accent-color: var(--mud-palette-primary); }
+.mb-theme-picker__text { display: grid; min-inline-size: 0; line-height: 1.25; }
+.mb-theme-picker__token { font-size: 0.75rem; color: var(--mud-palette-text-secondary); font-family: var(--mb-font-mono); }
+.mb-theme-picker__swatches { display: inline-flex; flex: none; border-radius: 4px; overflow: hidden; border: 1px solid var(--mud-palette-lines-inputs); }
+.mb-theme-picker__swatch { inline-size: 20px; block-size: 24px; display: grid; place-items: center; font-size: 0.6875rem; font-weight: 700; }
+.mb-theme-picker__sample { flex: none; inline-size: 2.25em; font-size: 1.25rem; text-align: center; }
+.mb-theme-picker__preview {
+  padding: 12px;
+  border-radius: var(--mud-default-borderradius);
+  border: 1px solid var(--mud-palette-lines-default);
+  background: var(--mud-palette-surface);
+  color: var(--mud-palette-text-primary);
+}

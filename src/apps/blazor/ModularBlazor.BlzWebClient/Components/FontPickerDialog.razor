@@ -1,0 +1,41 @@
+@inject IStringLocalizer<App> L
+
+@*
+  The host's dialog "platform/pick-font": the platform's provider of picker:font (theme font tokens only). A module
+  that provides picker:font is offered first. Opened with PickerParameters (selected: the current token; values: the
+  tokens offered, null for all); closes with a PickerResult of the token picked. Keyboard: arrow keys choose, Enter
+  on "Choose" closes, Escape cancels.
+*@
+
+<div class="mud-dialog-content">
+  <ThemeTokenPicker Kind="ThemeTokenKind.Font" Values="_values" @bind-Selected="_selected" Legend="@_legend" />
+</div>
+<div class="mud-dialog-actions">
+  <button type="button" class="mud-button-root mud-button-text mud-button-medium" @onclick="() => Dialog.Cancel()">@L["Cancel"]</button>
+  <button type="button" class="mud-button-root mud-button-filled mud-button-primary mud-button-medium" disabled="@(_selected is null)" @onclick="Choose">@L["Choose"]</button>
+</div>
+
+@code {
+  public const string DialogId = "platform/pick-font";
+
+  [CascadingParameter] private IDialogReference Dialog { get; set; } = default!;
+
+  private IReadOnlyList<string>? _values;
+  private string? _selected;
+  private string _legend = "";
+
+  protected override void OnInitialized()
+  {
+    var parameters = Dialog.GetParameters<PickerParameters>() ?? new PickerParameters();
+    _values = parameters.Values;
+    var offered = ThemeTokens.Offered(ThemeTokens.Fonts, _values);
+    _selected = parameters.Selected?.FirstOrDefault(offered.Contains);
+    _legend = L["Theme fonts"];
+  }
+
+  private void Choose()
+  {
+    if (_selected is not { } token) return;
+    Dialog.Close(new PickerResult([token], [new PickedItem(token, ThemeTokens.NameOf(token) is { } name ? L[name] : token)]));
+  }
+}

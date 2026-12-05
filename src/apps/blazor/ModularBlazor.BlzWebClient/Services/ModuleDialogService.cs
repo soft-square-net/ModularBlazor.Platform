@@ -58,7 +58,12 @@ public sealed class ModuleDialogService : IModuleDialogs, IDisposable
                 new ClientDialogAttribute(DecisionRef.DialogId) { Title = "A decision", MaxWidth = "560px" }),
             // The fallback user picker: tenant members by name. A module that provides picker:user (Organization) wins.
             [UserPickerDialog.DialogId] = (typeof(UserPickerDialog),
-                new ClientDialogAttribute(UserPickerDialog.DialogId) { Title = "Choose a person", MaxWidth = "560px", Provides = [PickerCapabilities.User] })
+                new ClientDialogAttribute(UserPickerDialog.DialogId) { Title = "Choose a person", MaxWidth = "560px", Provides = [PickerCapabilities.User] }),
+            // Theme colors and fonts (typed style values): the platform's pickers; a module that provides the capability wins.
+            [ColorPickerDialog.DialogId] = (typeof(ColorPickerDialog),
+                new ClientDialogAttribute(ColorPickerDialog.DialogId) { Title = "Choose a color", MaxWidth = "640px", Provides = [PickerCapabilities.Color] }),
+            [FontPickerDialog.DialogId] = (typeof(FontPickerDialog),
+                new ClientDialogAttribute(FontPickerDialog.DialogId) { Title = "Choose a font", MaxWidth = "560px", Provides = [PickerCapabilities.Font] })
         };
 
     public bool IsAvailable(string dialogId)

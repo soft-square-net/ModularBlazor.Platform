@@ -1,8 +1,11 @@
 @use "sass:list";
 @use "sass:map";
+@use "theme-tokens" as theme;
 
 // Editorial style tokens: the CSS behind DynamicFields' style properties (StylePresets: width, align, spacing, tone,
-// size, level, aspect, columns, layout) and the designer's per-view placement (order, hidden, span).
+// size, level, aspect, columns, layout, and the typed ones since P2: foreground and background as data-mb-fg and
+// data-mb-bg (theme colors only, from _theme-tokens.scss), font, font-size and rows) and the designer's per-view
+// placement (order, hidden, span).
 //
 // A renderer never writes classes. It writes one attribute per token, and one more per breakpoint where a view
 // changes it:
@@ -68,7 +71,8 @@ $sizes: (sm, md, lg, xl);
 $levels: (h1, h2, h3, h4, h5, h6);
 $level-weights: (h1: 800, h2: 700, h3: 700, h4: 600, h5: 600, h6: 600);
 $aspects: ("1-1": "1 / 1", "4-3": "4 / 3", "3-2": "3 / 2", "16-9": "16 / 9", "21-9": "21 / 9", "3-4": "3 / 4", "9-16": "9 / 16");
-$columns: (1, 2, 3, 4, 5, 6, 12);
+$columns: (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12);
+$rows: (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12);
 $max-span: 12;
 $max-order: 24;
 
@@ -118,6 +122,27 @@ $max-order: 24;
   // columns: a grid of equal columns.
   @each $n in $columns {
     [data-mb-columns#{$s}="#{$n}"] { display: grid; grid-template-columns: repeat(#{$n}, minmax(0, 1fr)); gap: var(--mb-gap); }
+  }
+
+  // rows: a grid of rows (with columns: the cells fill row by row).
+  @each $n in $rows {
+    [data-mb-rows#{$s}="#{$n}"] { display: grid; grid-template-rows: repeat(#{$n}, auto); gap: var(--mb-gap); }
+  }
+
+  // fg / bg: theme colors only (foreground, background). A background without a foreground also sets the text to its
+  // contrast color, so text stays readable in light and dark mode.
+  @each $name, $pair in theme.$mb-theme-colors {
+    [data-mb-fg#{$s}="#{$name}"] { color: var(--mb-color-#{$name}); }
+    [data-mb-bg#{$s}="#{$name}"] { background-color: var(--mb-color-#{$name}); }
+    [data-mb-bg#{$s}="#{$name}"]:not([data-mb-fg], [data-mb-tone]) { color: var(--mb-color-#{$name}-contrast); }
+  }
+
+  // font: the theme's families; font-size: the type scale (fontSize).
+  @each $name, $stack in theme.$mb-theme-fonts {
+    [data-mb-font#{$s}="#{$name}"] { font-family: var(--mb-font-#{$name}); }
+  }
+  @each $name, $size in theme.$mb-font-scale {
+    [data-mb-font-size#{$s}="#{$name}"] { font-size: var(--mb-font-size-#{$name}); }
   }
 
   // layout: a region's measure.

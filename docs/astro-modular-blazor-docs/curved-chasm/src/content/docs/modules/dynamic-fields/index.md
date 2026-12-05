@@ -159,6 +159,17 @@ What P0 changed:
 - **Colours are theme tokens only** for now (no hex or inline CSS), because of the Studio's token rendering, AMP and the
   dark theme.
 
+## Typed style (P2)
+
+Each style property of a field has a **type**: `Token` (its own list), `Color` (theme colors only, never hex), `Font`
+(theme fonts), `Scale` (`xs`..`4xl`) or `Count` (`1`..`12`). The base set is foreground, background, align, font,
+fontSize, columns and rows, plus width, spacing, tone, level, aspect and layout. DynamicFields' catalog serves each type's
+tokens (`styleTypes`), so the Studio reads one list; MudTail styles them (`data-mb-fg`, `data-mb-bg`, `data-mb-font`,
+`data-mb-font-size`, `data-mb-rows`, columns 1..12). Colors and fonts open the first `picker:color` / `picker:font`
+dialog, the platform's `platform/pick-color` and `platform/pick-font` by default (see
+[Module dialogs](/guides/module-dialogs/#theme-colors-and-fonts)). Drafts made before types are typed when next saved;
+published versions never change. Details: the module's `docs/typed-style.md`.
+
 ## Dialect versions and indexed values (D1)
 
 D1 lands what P1c needs before the schema engine becomes the default, and reserves the keyword Search maps (PR #16):
