@@ -136,6 +136,8 @@ body.mud-dock-resizing-col, body.mud-dock-resizing-col * { cursor: row-resize !i
 
 .mud-dock-tab {
   display: flex;
+  flex: none; // a tab that doesn't fit goes to the "»" menu (MudDock._fitTabs) rather than being squeezed or cut
+  &[hidden] { display: none; }
   align-items: center;
   gap: 6px;
   max-inline-size: 190px;
@@ -170,6 +172,25 @@ body.mud-dock-resizing-col, body.mud-dock-resizing-col * { cursor: row-resize !i
   }
   &.is-dragging { opacity: 0.4; }
 }
+
+// The "»" button after the tab strip: how many tabs are hidden, and a menu of them.
+.mud-dock-overflow {
+  display: flex;
+  align-items: center;
+  flex: none;
+  padding-inline: 2px;
+  &[hidden] { display: none; }
+}
+.mud-dock-overflow__btn {
+  inline-size: auto;
+  min-inline-size: 24px;
+  padding-inline: 3px;
+  grid-auto-flow: column;
+  gap: 1px;
+  font-size: 11px;
+  line-height: 1;
+}
+[dir="rtl"] .mud-dock-overflow__chevron { transform: scaleX(-1); }
 
 .mud-dock-tab__icon {
   display: inline-grid;
