@@ -69,6 +69,9 @@ internal sealed class ProviderOptions
     /// <summary>How long one provider may take, a call over HTTP included.</summary>
     public TimeSpan Timeout { get; set; } = TimeSpan.FromSeconds(15);
 
+    /// <summary>How long one module may take for one operation of a configuration pack (an install saves a lot).</summary>
+    public TimeSpan PackTimeout { get; set; } = TimeSpan.FromMinutes(2);
+
     /// <summary>
     /// The internal address that reaches every pool (never the public gateway from outside), for providers of modules
     /// that are not loaded on this replica. Unset: <c>Lookups:RemoteBaseUrl</c>; unset too, those providers don't answer.
@@ -113,15 +116,30 @@ internal sealed class ModuleProviders(
         if (tenantContext.Tenant is not { } tenant)
             return [.. providers.Select(p => new ProviderAnswer<TResult>(p.ModuleId, p.Key) { Problem = "There is no tenant to ask for." })];
 
-        return await Task.WhenAll(providers.Select(p => AskAsync(contract, p, tenant, request, ct)));
+        return await Task.WhenAll(providers.Select(p => AskAsync(contract, p, tenant, request, options.Value.Timeout, ct)));
+    }
+
+    /// <summary>The providers of a contract that active modules declare.</summary>
+    public Task<IReadOnlyList<DeclaredProvider>> DeclaredAsync(string contract, CancellationToken ct) => directory.ListAsync(contract, ct);
+
+    /// <summary>Asks one declared provider (a step of an exchange that goes module by module).</summary>
+    public async Task<ProviderAnswer<TResult>> AskOneAsync<TProvider, TRequest, TResult>(
+        ProviderContract<TProvider, TRequest, TResult> contract, DeclaredProvider provider, TRequest request, TimeSpan timeout,
+        CancellationToken ct)
+        where TProvider : class where TRequest : class where TResult : class
+    {
+        if (!contract.IsValid(request)) throw new ArgumentException($"The {contract.Name} request is not valid.", nameof(request));
+        return tenantContext.Tenant is { } tenant
+            ? await AskAsync(contract, provider, tenant, request, timeout, ct)
+            : new ProviderAnswer<TResult>(provider.ModuleId, provider.Key) { Problem = "There is no tenant to ask for." };
     }
 
     private async Task<ProviderAnswer<TResult>> AskAsync<TProvider, TRequest, TResult>(
-        ProviderContract<TProvider, TRequest, TResult> contract, DeclaredProvider provider, TenantInfo tenant, TRequest request, CancellationToken ct)
+        ProviderContract<TProvider, TRequest, TResult> contract, DeclaredProvider provider, TenantInfo tenant, TRequest request,
+        TimeSpan timeout, CancellationToken ct)
         where TProvider : class where TRequest : class where TResult : class
     {
         var answer = new ProviderAnswer<TResult>(provider.ModuleId, provider.Key);
-        var timeout = options.Value.Timeout;
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct);
         limit.CancelAfter(timeout);
         try

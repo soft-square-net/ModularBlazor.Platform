@@ -29,7 +29,10 @@ public static partial class ProviderContracts
     /// <summary><see cref="Trends.ITrendSource"/>: rising topics, for topic research.</summary>
     public const string TrendSource = "trend-source";
 
-    public static IReadOnlyList<string> All { get; } = [PublishCheck, KeywordSuggester, TrendSource];
+    /// <summary><see cref="Packs.IConfigurationPackContributor"/>: a module's part of configuration packs.</summary>
+    public const string ConfigurationPack = "configuration-pack";
+
+    public static IReadOnlyList<string> All { get; } = [PublishCheck, KeywordSuggester, TrendSource, ConfigurationPack];
 
     public const int MaxKeyLength = 64;
 

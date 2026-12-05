@@ -1,4 +1,5 @@
 using soft.square.net.ModularBlazor.Abstractions.Menus;
+using soft.square.net.ModularBlazor.Abstractions.Shell;
 using soft.square.net.Share.All;
 
 namespace soft.square.net.ModularBlazor.BlzWebClient.Services;
@@ -25,6 +26,12 @@ public sealed class MenuService : IMenuService, IDisposable
   /// <summary>The menus admin page (Pages/Menus.razor).</summary>
   public const string AdminPage = "menus";
 
+  /// <summary>The configuration packs page (Pages/Packs.razor), for the tenant's admins.</summary>
+  public const string PacksPage = "packs";
+
+  /// <summary>The permission of the tenant's admins, which the packs page needs.</summary>
+  public const string TenantAdminPermission = "access.grants.manage";
+
   /// <summary>The "My work" page (Pages/MyWork.razor).</summary>
   public const string WorkPage = "my-work";
 
@@ -34,8 +41,12 @@ public sealed class MenuService : IMenuService, IDisposable
   private Dictionary<string, IReadOnlyList<MenuNode>>? _zones; // built on first use after a change
   private string? _culture;                                    // ...in this UI culture (the titles' order depends on it)
 
-  public MenuService(ModuleManager modules, MenuCustomizations customizations, MenuBadgeService badges)
+  private readonly IUserPermissions? _permissions;
+
+  public MenuService(ModuleManager modules, MenuCustomizations customizations, MenuBadgeService badges, IUserPermissions? permissions = null)
   {
+    _permissions = permissions;
+    if (permissions is not null) permissions.Changed += OnCatalogChanged;
     _modules = modules;
     _customizations = customizations;
     _badges = badges;
@@ -70,6 +81,7 @@ public sealed class MenuService : IMenuService, IDisposable
   {
     _modules.Changed -= OnCatalogChanged;
     _customizations.Changed -= OnCatalogChanged;
+    if (_permissions is not null) _permissions.Changed -= OnCatalogChanged;
   }
 
   /// <summary>Every entry the catalog brings, ids unique (the first one wins), then the administrators' changes.</summary>
@@ -96,6 +108,12 @@ public sealed class MenuService : IMenuService, IDisposable
     {
       var page = ModuleManager.HostNavItem("Menus", AdminPage, 912);
       items.Add(new MenuItem($"host:{AdminPage}", MenuItemKinds.Link, MenuZones.Secondary, page.Title, page.Href, Icon: "menu", Order: page.Order,
+          Titles: page.Titles));
+    }
+    if (_permissions?.Has(TenantAdminPermission) == true)
+    {
+      var page = ModuleManager.HostNavItem("Configuration packs", PacksPage, 913);
+      items.Add(new MenuItem($"host:{PacksPage}", MenuItemKinds.Link, MenuZones.Secondary, page.Title, page.Href, Icon: "package", Order: page.Order,
           Titles: page.Titles));
     }
     var unique = items.DistinctBy(i => i.Id, StringComparer.OrdinalIgnoreCase).ToList();

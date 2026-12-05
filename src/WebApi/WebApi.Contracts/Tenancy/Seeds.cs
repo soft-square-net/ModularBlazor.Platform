@@ -49,6 +49,13 @@ public sealed record TenantSeed(
     JsonElement Extra = default)
 {
     public TenantPlacement RequestedPlacement => new(DatabaseServer, DatabaseName);
+
+    /// <summary>
+    /// Configuration packs the tenant starts with, installed in this order after its modules initialized, as the platform
+    /// itself (no user). Installing is idempotent: items the tenant has are skipped, and its own differing ones are kept.
+    /// A pack that cannot be installed leaves nothing of itself and makes the seed <see cref="SeedStatus.Failed"/>.
+    /// </summary>
+    public IReadOnlyList<Packs.ConfigurationPack> Packs { get; init; } = [];
 }
 
 /// <summary>What the host reports back for a seed.</summary>

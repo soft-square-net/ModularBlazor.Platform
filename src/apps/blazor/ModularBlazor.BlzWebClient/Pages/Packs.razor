@@ -1,0 +1,345 @@
+@page "/packs"
+@using System.Text.Json
+@using Microsoft.AspNetCore.Components.Forms
+@using Microsoft.AspNetCore.Components.WebAssembly.Authentication
+@inject PacksApi Api
+@inject MudTailRuntime MudTail
+@inject IStringLocalizer<App> L
+
+@*
+  Configuration packs of the signed-in user's tenant, through the gateway: the WebApi host's /api/admin/packs (tenant
+  admins; each module checks its own rights too). Install: choose a file, read the report of what would happen (nothing
+  changes), choose which of this tenant's items the pack replaces, install. Export: choose items, name the pack, download.
+*@
+
+<PageTitle>@L["Configuration packs"]</PageTitle>
+
+<div class="mud-container blz-page">
+  <header class="blz-page-header">
+    <div>
+      <h1 class="mud-typography mud-typography-h4">@L["Configuration packs"]</h1>
+      <p class="mud-typography mud-typography-body1">
+        @L["A pack carries fields, displays and templates from one tenant to another as one file. Installing shows what will happen first."]
+      </p>
+    </div>
+  </header>
+
+  @if (_error is not null)
+  {
+    <p class="mud-typography mud-typography-body2 blz-error" role="alert">@_error</p>
+  }
+
+  <section class="mud-paper mud-elevation-1 blz-card" aria-labelledby="pack-install-title">
+    <h2 class="mud-typography mud-typography-h6" id="pack-install-title">@L["Install a pack"]</h2>
+    <div class="blz-install">
+      <label class="mud-input-label" for="pack-file">@L["Pack file (.json)"]</label>
+      <InputFile id="pack-file" accept=".json,application/json" OnChange="ReadFileAsync" disabled="@_busy" />
+    </div>
+
+    <p class="mud-typography mud-typography-body2" role="status" aria-live="polite">@_status</p>
+
+    @if (_report is { } report)
+    {
+      <div class="blz-facts">
+        <span class="blz-chip">@L["Pack"] <strong>@_packName</strong></span>
+        <span class="blz-chip">@L["Create"] <strong>@report.Items.Count(i => i.Action == "create")</strong></span>
+        <span class="blz-chip">@L["Update"] <strong>@report.Items.Count(i => i.Action == "update")</strong></span>
+        <span class="blz-chip">@L["Skip"] <strong>@report.Items.Count(i => i.Action == "skip")</strong></span>
+        <span class="blz-chip @(report.Items.Any(i => i.Action == "conflict") ? "blz-chip-warning" : null)">@L["Conflict"] <strong>@report.Items.Count(i => i.Action == "conflict")</strong></span>
+      </div>
+
+      <div class="blz-scroll" tabindex="0" role="region" aria-labelledby="pack-report-caption">
+        <table class="blz-versions">
+          <caption id="pack-report-caption" class="blz-muted">@L[report.Installed ? "What was done" : "What installing would do"]</caption>
+          <thead>
+            <tr>
+              <th scope="col">@L["Item"]</th><th scope="col">@L["Module"]</th><th scope="col">@L["Action"]</th>
+              <th scope="col">@L["Details"]</th><th scope="col">@L["Replace"]</th>
+            </tr>
+          </thead>
+          <tbody>
+            @foreach (var item in report.Items.OrderByDescending(i => i.Blocks))
+            {
+              <tr @key="item.Id">
+                <th scope="row">@TypeName(item.Type) <code dir="ltr">@item.Key</code></th>
+                <td><code>@item.Module</code></td>
+                <td>
+                  <span class="blz-chip @(item.Action == "conflict" ? "blz-chip-warning" : null)">@ActionName(item.Action)</span>
+                  @if (item.Blocks) { <strong class="blz-error">@L["Stops the install"]</strong> }
+                </td>
+                <td>@item.Detail</td>
+                <td>
+                  @if (item.Replaceable && !report.Installed)
+                  {
+                    <input type="checkbox" checked="@_replace.Contains(item.Id)" disabled="@_busy"
+                           aria-label="@L["Replace this tenant's {0} {1}", TypeName(item.Type), item.Key]"
+                           @onchange="e => ToggleReplaceAsync(item.Id, e.Value is true)" />
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      @if (!report.Installed)
+      {
+        <div class="blz-row-actions">
+          <button type="button" class="mud-button-root mud-button-filled mud-button-primary mud-button-medium"
+                  @onclick="InstallAsync" disabled="@(_busy || !report.CanInstall || !HasWork(report))">@L["Install"]</button>
+          <button type="button" class="mud-button-root mud-button-outlined mud-button-primary mud-button-medium"
+                  @onclick="PreviewAsync" disabled="@_busy">@L["Check again"]</button>
+        </div>
+      }
+    }
+  </section>
+
+  <section class="mud-paper mud-elevation-1 blz-card" aria-labelledby="pack-export-title">
+    <h2 class="mud-typography mud-typography-h6" id="pack-export-title">@L["Make a pack from this tenant"]</h2>
+
+    @if (_catalog is null)
+    {
+      <div class="blz-row-actions">
+        <button type="button" class="mud-button-root mud-button-outlined mud-button-primary mud-button-medium"
+                @onclick="LoadCatalogAsync" disabled="@_busy">@L["Choose items"]</button>
+      </div>
+    }
+    else
+    {
+      @foreach (var module in _catalog)
+      {
+        <fieldset class="blz-card" @key="module.Module">
+          <legend><code>@module.Module</code></legend>
+          @if (module.Problem is not null)
+          {
+            <p class="blz-error">@module.Problem</p>
+          }
+          else if (module.Items.Count == 0)
+          {
+            <p class="blz-muted">@L["Nothing to export."]</p>
+          }
+          @foreach (var item in module.Items)
+          {
+            var chosen = new PacksApi.Selection(item.Type, item.Key);
+            <label class="blz-install" @key="chosen">
+              <input type="checkbox" checked="@_selected.Contains(chosen)" @onchange="e => Select(chosen, e.Value is true)" />
+              <span>@TypeName(item.Type): @item.Title <code dir="ltr">@item.Key</code> <span class="blz-muted">@item.Detail</span></span>
+            </label>
+          }
+        </fieldset>
+      }
+
+      <form class="blz-grid" @onsubmit="ExportAsync" @onsubmit:preventDefault>
+        <div class="mud-input-control">
+          <label class="mud-input-label" for="pack-id">@L["Pack id"]</label>
+          <div class="mud-input-wrapper"><input id="pack-id" class="mud-input-slot" dir="ltr" required pattern="[a-z0-9]+([.\-][a-z0-9]+)*" @bind="_id" placeholder="news.article" /></div>
+        </div>
+        <div class="mud-input-control">
+          <label class="mud-input-label" for="pack-version">@L["Pack version"]</label>
+          <div class="mud-input-wrapper"><input id="pack-version" class="mud-input-slot" type="number" min="1" required @bind="_version" /></div>
+        </div>
+        <div class="mud-input-control">
+          <label class="mud-input-label" for="pack-name-ar">@L["Name (Arabic)"]</label>
+          <div class="mud-input-wrapper"><input id="pack-name-ar" class="mud-input-slot" dir="rtl" lang="ar" required @bind="_nameAr" /></div>
+        </div>
+        <div class="mud-input-control">
+          <label class="mud-input-label" for="pack-name-en">@L["Name (English)"]</label>
+          <div class="mud-input-wrapper"><input id="pack-name-en" class="mud-input-slot" dir="ltr" lang="en" required @bind="_nameEn" /></div>
+        </div>
+        <div class="mud-input-control blz-wide">
+          <label class="mud-input-label" for="pack-about-ar">@L["Description (Arabic)"]</label>
+          <div class="mud-input-wrapper"><input id="pack-about-ar" class="mud-input-slot" dir="rtl" lang="ar" @bind="_aboutAr" /></div>
+        </div>
+        <div class="mud-input-control blz-wide">
+          <label class="mud-input-label" for="pack-about-en">@L["Description (English)"]</label>
+          <div class="mud-input-wrapper"><input id="pack-about-en" class="mud-input-slot" dir="ltr" lang="en" @bind="_aboutEn" /></div>
+        </div>
+        <div class="blz-row-actions">
+          <button type="submit" class="mud-button-root mud-button-filled mud-button-primary mud-button-medium"
+                  disabled="@(_busy || _selected.Count == 0)">@L["Make the pack"]</button>
+        </div>
+      </form>
+
+      @if (_warnings.Count > 0)
+      {
+        <ul role="alert">
+          @foreach (var warning in _warnings)
+          {
+            <li>@warning</li>
+          }
+        </ul>
+      }
+      @if (_download is not null)
+      {
+        <p><a href="@_download" download="@_downloadName">@L["Download {0}", _downloadName]</a></p>
+      }
+    }
+  </section>
+</div>
+
+@code {
+  private bool _busy;
+  private string? _error;
+  private string _status = "";
+
+  private JsonElement? _pack;
+  private string _packName = "";
+  private PacksApi.Report? _report;
+  private readonly HashSet<string> _replace = new(StringComparer.Ordinal);
+
+  private List<PacksApi.ModuleCatalog>? _catalog;
+  private readonly HashSet<PacksApi.Selection> _selected = [];
+  private string _id = "";
+  private int _version = 1;
+  private string _nameAr = "";
+  private string _nameEn = "";
+  private string _aboutAr = "";
+  private string _aboutEn = "";
+  private List<string> _warnings = [];
+  private string? _download;
+  private string _downloadName = "";
+
+  private static bool HasWork(PacksApi.Report report) => report.Items.Any(i => i.Action is "create" or "update");
+
+  private string ActionName(string action) => action switch
+  {
+    "create" => L["Create"],
+    "update" => L["Update"],
+    "skip" => L["Skip"],
+    "conflict" => L["Conflict"],
+    _ => action
+  };
+
+  private string TypeName(string type) => type switch
+  {
+    "dynamicfields.field" => L["Field"],
+    "dynamicfields.display" => L["Display"],
+    "contentdesigner.template" => L["Document template"],
+    "contentdesigner.block-template" => L["Block template"],
+    _ when type.EndsWith(".part", StringComparison.Ordinal) => L["Module"],
+    _ => type
+  };
+
+  private async Task ReadFileAsync(InputFileChangeEventArgs args)
+  {
+    (_pack, _report, _status, _error) = (null, null, "", null);
+    _replace.Clear();
+    try
+    {
+      await using var stream = args.File.OpenReadStream(PacksApi.MaxFileSize);
+      using var document = await JsonDocument.ParseAsync(stream);
+      var pack = document.RootElement.Clone();
+      _pack = pack;
+      _packName = PackName(pack) ?? args.File.Name;
+    }
+    catch (Exception e) when (e is JsonException or IOException)
+    {
+      _error = e is IOException ? L["The file is larger than {0} MB.", PacksApi.MaxFileSize / (1024 * 1024)] : L["The file is not JSON."];
+      return;
+    }
+    await PreviewAsync();
+  }
+
+  /// <summary>The pack's name in the page's language, with its version.</summary>
+  private static string? PackName(JsonElement pack)
+  {
+    if (pack.ValueKind != JsonValueKind.Object || !pack.TryGetProperty("name", out var names) || names.ValueKind != JsonValueKind.Object)
+      return null;
+    var language = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    if (!names.TryGetProperty(language, out var name) && !names.TryGetProperty("en", out name)) return null;
+    var version = pack.TryGetProperty("version", out var v) && v.ValueKind == JsonValueKind.Number ? $" v{v}" : "";
+    return name.ValueKind == JsonValueKind.String ? name.GetString() + version : null;
+  }
+
+  private Task PreviewAsync() => RunAsync(async () =>
+  {
+    if (_pack is not { } pack) return;
+    _report = await Api.PreviewAsync(pack, _replace);
+    _status = Summary(_report);
+  });
+
+  private string Summary(PacksApi.Report report) =>
+      !report.CanInstall ? L["The pack cannot be installed; see the items that stop it."]
+      : !HasWork(report) ? L["There is nothing to install: this tenant has it already or keeps its own."]
+      : L["Ready to install. Nothing has changed yet."];
+
+  private async Task ToggleReplaceAsync(string id, bool replace)
+  {
+    if (replace) _replace.Add(id);
+    else _replace.Remove(id);
+    await PreviewAsync();
+  }
+
+  private Task InstallAsync() => RunAsync(async () =>
+  {
+    if (_pack is not { } pack || _report is not { } preview) return;
+    var report = await Api.InstallAsync(pack, _replace, preview.Stamp);
+    if (report.Stale)
+    {
+      _report = await Api.PreviewAsync(pack, _replace);
+      _status = L["Something changed since the preview. Read it again, then install."];
+      return;
+    }
+    _report = report;
+    _status = report.Installed ? L["The pack is installed."] : L["Nothing was installed; see the items that stop it."];
+    _catalog = null; // what can be exported changed
+    if (report.Installed) await MudTail.ToastAsync(_status, "success");
+  });
+
+  private Task LoadCatalogAsync() => RunAsync(async () =>
+  {
+    _catalog = await Api.CatalogAsync();
+    _selected.Clear();
+  });
+
+  private void Select(PacksApi.Selection item, bool chosen)
+  {
+    if (chosen) _selected.Add(item);
+    else _selected.Remove(item);
+    _download = null;
+  }
+
+  private Task ExportAsync() => RunAsync(async () =>
+  {
+    (_download, _warnings) = (null, []);
+    var about = new Dictionary<string, string>();
+    if (!string.IsNullOrWhiteSpace(_aboutAr)) about["ar"] = _aboutAr.Trim();
+    if (!string.IsNullOrWhiteSpace(_aboutEn)) about["en"] = _aboutEn.Trim();
+    var result = await Api.ExportAsync(new(_id.Trim(), _version,
+        new() { ["ar"] = _nameAr.Trim(), ["en"] = _nameEn.Trim() }, [.. _selected], about.Count == 0 ? null : about));
+    _warnings = result.Warnings;
+    if (result.Pack is { ValueKind: JsonValueKind.Object } made)
+    {
+      var text = JsonSerializer.Serialize(made, new JsonSerializerOptions { WriteIndented = true });
+      _download = "data:application/json;base64," + Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(text));
+      _downloadName = $"{_id.Trim()}-v{_version}.pack.json";
+    }
+    else if (_warnings.Count == 0) _warnings = [L["Nothing could be exported."]];
+  });
+
+  private async Task RunAsync(Func<Task> work)
+  {
+    if (_busy) return;
+    (_busy, _error) = (true, null);
+    try
+    {
+      await work();
+    }
+    catch (AccessTokenNotAvailableException ex)
+    {
+      ex.Redirect();
+    }
+    catch (PacksApiException ex) when (ex.Status is System.Net.HttpStatusCode.Forbidden or System.Net.HttpStatusCode.Unauthorized)
+    {
+      _error = L["Configuration packs are for the tenant's administrators."];
+    }
+    catch (Exception ex)
+    {
+      _error = ex.Message;
+    }
+    finally
+    {
+      _busy = false;
+    }
+  }
+}

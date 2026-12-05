@@ -10,6 +10,7 @@ using soft.square.net.WebApi.Providers;
 using soft.square.net.WebApi.Messaging;
 using soft.square.net.WebApi.Modularity;
 using soft.square.net.WebApi.OpenApi;
+using soft.square.net.WebApi.Packs;
 using soft.square.net.WebApi.Security;
 using soft.square.net.WebApi.Tenancy;
 using soft.square.net.WebApi.Workflows;
@@ -42,6 +43,9 @@ builder.Services.AddPlatformLookups();
 // Contracts modules provide to each other: publish checks, keyword suggesters, trend sources (IPublishChecks, ...: in
 // process, or over Providers:RemoteBaseUrl), CDN purgers (ICdnCache; no CDN by default) and Indexing:Indexable.
 builder.Services.AddPlatformProviders(builder.Configuration);
+// Configuration packs (/api/admin/packs and tenant seeds): each module's part is planned, installed and exported by the
+// module itself (IConfigurationPackContributor), through the provider calls above.
+builder.Services.AddConfigurationPacks();
 // Authentication (JWT from the identity service; dev tokens via dotnet user-jwts), a fallback policy that requires a
 // signed-in caller, and permissions evaluated against per-tenant grants (IAccessScopes / IGrantStore for modules).
 builder.AddPlatformSecurity("broker");

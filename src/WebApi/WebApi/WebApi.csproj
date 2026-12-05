@@ -7,6 +7,12 @@
     <UserSecretsId>c35f37b9-3b47-4520-b933-c3892c198519</UserSecretsId>
   </PropertyGroup>
 
+  <!-- The host's own texts (configuration pack reports): i18n/{culture}.json, read by IStringLocalizer<T>. -->
+  <ItemGroup>
+    <Content Remove="i18n/**" />
+    <EmbeddedResource Include="i18n/*.json" LogicalName="i18n/%(Filename)%(Extension)" />
+  </ItemGroup>
+
   <ItemGroup>
     <InternalsVisibleTo Include="$(SoftSquarePrefix).WebApi.Tests" />
     <InternalsVisibleTo Include="$(SoftSquarePrefix).WebApi.IntegrationTests" />

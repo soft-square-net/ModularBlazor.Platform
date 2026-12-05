@@ -1,8 +1,10 @@
 using System.Text.Json;
 using soft.square.net.WebApi.Contracts.Keywords;
+using soft.square.net.WebApi.Contracts.Packs;
 using soft.square.net.WebApi.Contracts.Providers;
 using soft.square.net.WebApi.Contracts.Publishing;
 using soft.square.net.WebApi.Contracts.Trends;
+using soft.square.net.WebApi.Packs;
 
 namespace soft.square.net.WebApi.Providers;
 
@@ -36,8 +38,16 @@ internal abstract class ProviderContract
         (p, r, ct) => p.TrendsAsync(r, ct),
         (result, request) => [.. result.Where(t => t is not null && t.IsValid()).Take(request.Take)]);
 
+    /// <summary>
+    /// A module's side of configuration packs: one envelope for its five operations. A call from outside is never the
+    /// platform's own (<see cref="PackOperation.FromOutside"/>), so a caller cannot skip the rights check.
+    /// </summary>
+    public static readonly ProviderContract<IConfigurationPackContributor, PackOperation, PackResponse> ConfigurationPack = new(
+        ProviderContracts.ConfigurationPack, p => p.Key, r => r.IsValid(), PackOperation.RunAsync,
+        (result, request) => result.Answers(request) ? result : null, request => request.FromOutside());
+
     public static IReadOnlyDictionary<string, ProviderContract> All { get; } =
-        new ProviderContract[] { PublishCheck, KeywordSuggester, TrendSource }.ToDictionary(c => c.Name, StringComparer.Ordinal);
+        new ProviderContract[] { PublishCheck, KeywordSuggester, TrendSource, ConfigurationPack }.ToDictionary(c => c.Name, StringComparer.Ordinal);
 }
 
 /// <param name="clean">The answer as the caller gets it; null when it is malformed.</param>
@@ -46,7 +56,8 @@ internal sealed class ProviderContract<TProvider, TRequest, TResult>(
     Func<TProvider, string> key,
     Func<TRequest, bool> isValid,
     Func<TProvider, TRequest, CancellationToken, Task<TResult>> ask,
-    Func<TResult, TRequest, TResult?> clean) : ProviderContract
+    Func<TResult, TRequest, TResult?> clean,
+    Func<TRequest, TRequest>? fromOutside = null) : ProviderContract
     where TProvider : class where TRequest : class where TResult : class
 {
     public override string Name => name;
@@ -74,6 +85,7 @@ internal sealed class ProviderContract<TProvider, TRequest, TResult>(
         }
         if (!IsValid(request))
             return Results.Problem("The request is not valid.", statusCode: StatusCodes.Status400BadRequest);
+        if (fromOutside is not null) request = fromOutside(request!);
 
         if (Find(http.RequestServices, providerKey) is not { } provider)
             return Results.Problem($"The {name} '{providerKey}' is declared but not registered.", statusCode: StatusCodes.Status404NotFound);

@@ -5,6 +5,7 @@ using soft.square.net.WebApi.Contracts.Messaging;
 using soft.square.net.WebApi.Contracts.Security;
 using soft.square.net.WebApi.Contracts.Tenancy;
 using soft.square.net.WebApi.Data;
+using soft.square.net.WebApi.Packs;
 using soft.square.net.WebApi.Messaging;
 using soft.square.net.WebApi.Security;
 
@@ -227,6 +228,15 @@ internal sealed partial class TenantSeedReconciler(
             {
                 throw new TimeoutException($"The modules did not initialize tenant '{tenant.Id}' within {options.Value.InitializationTimeout}.");
             }
+        }
+
+        if (tenant.IsActive && seed.Packs.Count > 0)
+        {
+            // Not marked as applied when a pack fails, so the seed is tried again (installing is idempotent).
+            await using var tenantScope = scope.ServiceProvider.CreateTenantScope(tenant);
+            var installer = tenantScope.ServiceProvider.GetService<ISeedPackInstaller>()
+                            ?? throw new InvalidOperationException("This host installs no configuration packs.");
+            await installer.InstallAsync(seed.Packs, ct);
         }
 
         var status = actual == seed.RequestedPlacement ? SeedStatus.Provisioned : SeedStatus.Adjusted;
