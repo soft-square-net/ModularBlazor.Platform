@@ -694,6 +694,21 @@
             "items": {
               "type": "string"
             }
+          },
+          "forStudio": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "area": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "document": {
+            "type": "boolean"
           }
         }
       },
@@ -849,6 +864,53 @@
             "items": {
               "type": "string"
             }
+          },
+          "dialogs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClientModuleDialog"
+            }
+          },
+          "fileHandlers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClientModuleFileHandler"
+            }
+          }
+        }
+      },
+      "ClientModuleDialog": {
+        "required": [
+          "id"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "provides": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "permissions": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
@@ -869,6 +931,80 @@
           "size": {
             "type": "integer",
             "format": "int64"
+          }
+        }
+      },
+      "ClientModuleFileHandler": {
+        "required": [
+          "id",
+          "title",
+          "dialog",
+          "verb"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "dialog": {
+            "type": "string"
+          },
+          "verb": {
+            "type": "string"
+          },
+          "mimeTypes": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "extensions": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "permissions": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "icon": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "priority": {
+            "type": "integer",
+            "format": "int32",
+            "default": 0
+          },
+          "titles": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "multiple": {
+            "type": "boolean",
+            "default": false
           }
         }
       },
@@ -1263,6 +1399,18 @@
               "$ref": "#/components/schemas/ClientModuleContribution"
             }
           },
+          "dialogs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClientModuleDialog"
+            }
+          },
+          "fileHandlers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClientModuleFileHandler"
+            }
+          },
           "layoutDetails": {
             "type": "array",
             "items": {
@@ -1352,6 +1500,18 @@
               "$ref": "#/components/schemas/ClientModuleContribution"
             }
           },
+          "dialogs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClientModuleDialog"
+            }
+          },
+          "fileHandlers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClientModuleFileHandler"
+            }
+          },
           "layoutDetails": {
             "type": "array",
             "items": {
@@ -1359,6 +1519,12 @@
             }
           },
           "platformVersion": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "assemblyName": {
             "type": [
               "null",
               "string"

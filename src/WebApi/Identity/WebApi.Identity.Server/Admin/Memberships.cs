@@ -30,12 +30,36 @@ public sealed record MemberDetails(
     bool TwoFactorEnabled,
     bool HasPassword);
 
-public sealed record MemberInvited(string UserId, string Status, bool NewAccount);
+/// <param name="SetPasswordLink">For a new account: the one-time link where its user sets a password (no email is sent yet).</param>
+public sealed record MemberInvited(string UserId, string Status, bool NewAccount, SetPasswordLink? SetPasswordLink = null);
 public sealed record MemberStatusChanged(string UserId, string Tenant, string Status, int RevokedAuthorizations);
 public sealed record MemberRemoved(string UserId, string Tenant, bool Removed, int RevokedAuthorizations);
 
 /// <summary>A member as the other members of the tenant see them.</summary>
 public sealed record MemberName(string UserId, string DisplayName);
+
+/// <summary>
+/// A search of a tenant's members for a user picker: by text (<see cref="Q"/>) a page at a time, or the members with
+/// these <see cref="Ids"/> (the saved values of a form).
+/// </summary>
+/// <param name="IncludeEmails">
+/// Return and match email addresses. Honoured on the service route only (the WebApi decides who may see them); the
+/// members' own route ignores it.
+/// </param>
+public sealed record MemberSearchInput(string? Q = null, int Skip = 0, int Take = 20, IReadOnlyList<string>? Ids = null,
+    bool IncludeEmails = false)
+{
+    public const int MaxTake = 50;
+    public const int MaxIds = 200;
+    public const int MaxQueryLength = 100;
+}
+
+/// <summary>One member found: their name as members see it, the email when it was asked for, and the membership status.</summary>
+/// <param name="Status">"Active", or "Suspended" for a member who joined and was suspended since.</param>
+public sealed record MemberSearchItem(string UserId, string DisplayName, string? Email, string Status);
+
+/// <param name="HasMore">More members after this page (read as take + 1 rows, no count).</param>
+public sealed record MemberSearchPage(IReadOnlyList<MemberSearchItem> Items, bool HasMore);
 
 /// <summary>A membership rule refused the change; <see cref="ToResult"/> is the HTTP answer.</summary>
 public sealed class MembershipException(int statusCode, string error, string message, string? userId = null) : Exception(message)
@@ -98,14 +122,67 @@ public sealed class Memberships(IdentityDb db, UserManager<ApplicationUser> user
         var names = new List<MemberName>();
         foreach (var row in rows)
         {
-            var name = new[] { row.Profile?.DisplayName, row.User.DisplayName }
-                .Select(Clean)
-                .FirstOrDefault(n => n is not null && !n.Contains('@')
-                    && !string.Equals(n, row.User.UserName, StringComparison.OrdinalIgnoreCase));
-            if (name is not null) names.Add(new MemberName(row.Membership.UserId, name));
+            if (NameOf(row) is { } name) names.Add(new MemberName(row.Membership.UserId, name));
         }
         return names;
     }
+
+    /// <summary>
+    /// Members of <paramref name="tenant"/> for a user picker: people who have joined (active, or suspended after joining,
+    /// marked so), never invitations. A name is found by the tenant profile's or the account's display name; with
+    /// <paramref name="includeEmails"/> also by email address, and the address is returned. Without it nothing in the
+    /// answer depends on an address, so a search can not tell whether one belongs to a member; a member without a
+    /// display name of their own is then left out, as in <see cref="NamesAsync"/>.
+    /// </summary>
+    /// <exception cref="ArgumentException">The input is outside the limits of <see cref="MemberSearchInput"/>.</exception>
+    public async Task<MemberSearchPage> SearchAsync(string tenant, MemberSearchInput input, bool includeEmails, CancellationToken ct)
+    {
+        if (input.Skip < 0) throw new ArgumentException("skip must not be negative.", nameof(input));
+        if (input.Take is < 1 or > MemberSearchInput.MaxTake) throw new ArgumentException($"take must be 1 to {MemberSearchInput.MaxTake}.", nameof(input));
+        var text = Clean(input.Q);
+        if (text is { Length: > MemberSearchInput.MaxQueryLength })
+            throw new ArgumentException($"The search text has more than {MemberSearchInput.MaxQueryLength} characters.", nameof(input));
+        var ids = (input.Ids ?? []).Where(id => !string.IsNullOrWhiteSpace(id)).Distinct(StringComparer.Ordinal).ToArray();
+        if (ids.Length > MemberSearchInput.MaxIds) throw new ArgumentException($"At most {MemberSearchInput.MaxIds} ids in one call.", nameof(input));
+
+        var query = Query(tenant).Where(x => x.Membership.Status == MembershipStatus.Active
+            || (x.Membership.Status == MembershipStatus.Suspended && x.Membership.JoinedAt != null));
+        if (input.Ids is not null) query = query.Where(x => ids.Contains(x.Membership.UserId));
+        if (text is not null)
+        {
+            var needle = text.ToLower();
+            query = includeEmails
+                ? query.Where(x => (x.Profile!.DisplayName ?? "").ToLower().Contains(needle)
+                    || (x.User.DisplayName ?? "").ToLower().Contains(needle)
+                    || (x.User.Email ?? "").ToLower().Contains(needle))
+                : query.Where(x => (x.Profile!.DisplayName ?? "").ToLower().Contains(needle)
+                    || (x.User.DisplayName ?? "").ToLower().Contains(needle));
+        }
+
+        var rows = await query
+            .OrderBy(x => x.Profile!.DisplayName ?? x.User.DisplayName ?? x.User.Email)
+            .ThenBy(x => x.Membership.UserId)
+            .Skip(input.Ids is null ? input.Skip : 0)
+            .Take(input.Ids is null ? input.Take + 1 : MemberSearchInput.MaxIds)
+            .ToListAsync(ct);
+        var hasMore = input.Ids is null && rows.Count > input.Take;
+        var items = new List<MemberSearchItem>();
+        foreach (var row in hasMore ? rows.Take(input.Take) : rows)
+        {
+            var email = includeEmails ? Clean(row.User.Email) : null;
+            var name = NameOf(row) ?? email;
+            if (name is null) continue;
+            items.Add(new MemberSearchItem(row.Membership.UserId, name, email, row.Membership.Status.ToString()));
+        }
+        return new MemberSearchPage(items, hasMore);
+    }
+
+    /// <summary>What members see as a member's name: the profile's, else the account's, never an address or sign-in name.</summary>
+    private static string? NameOf(Row row) =>
+        new[] { row.Profile?.DisplayName, row.User.DisplayName }
+            .Select(Clean)
+            .FirstOrDefault(n => n is not null && !n.Contains('@')
+                && !string.Equals(n, row.User.UserName, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>The caller's side of <see cref="NamesAsync"/>: only active members see the tenant's names.</summary>
     public Task<bool> IsActiveMemberAsync(string tenant, string userId, CancellationToken ct) =>
@@ -113,7 +190,8 @@ public sealed class Memberships(IdentityDb db, UserManager<ApplicationUser> user
 
     /// <summary>
     /// Invites an account into the tenant (status Invited until the user accepts on /Account/Invitations). An unknown
-    /// email gets a new account without a password. <paramref name="ensureTenant"/>: a tenant the identity service has
+    /// email gets a new account without a password; the endpoints answer with its set-password link
+    /// (<see cref="SetPasswordLinks"/>). <paramref name="ensureTenant"/>: a tenant the identity service has
     /// not heard of yet gets its row (the caller vouches for it: the WebApi resolved it); otherwise it is a 404.
     /// </summary>
     public async Task<MemberInvited> InviteAsync(string tenant, InviteMember input, string? invitedBy, bool ensureTenant, CancellationToken ct)

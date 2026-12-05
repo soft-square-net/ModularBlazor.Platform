@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using soft.square.net.WebApi.Contracts.Runs;
 using soft.square.net.WebApi.Contracts.Security;
 using soft.square.net.WebApi.Contracts.Units;
 using soft.square.net.WebApi.Contracts.WorkItems;
@@ -36,8 +37,9 @@ public static class SecurityHostExtensions
                 if (configuration["Auth:Authority"] is { Length: > 0 } authority)
                 {
                     options.Authority = authority;
-                    options.Audience = configuration["Auth:Audience"] ?? "modular-webapi";
                     options.RequireHttpsMetadata = !builder.Environment.IsDevelopment();
+                    // The host's own audience, and the ones accepted on some addresses only (the Elsa run viewer's).
+                    RestrictedAudiences.Apply(options, configuration["Auth:Audience"] ?? "modular-webapi");
                 }
             });
 
@@ -60,10 +62,34 @@ public static class SecurityHostExtensions
         services.AddHttpClient(IdentityServiceUserNames.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(10))
             .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false });
         services.AddScoped<IUserNames, IdentityServiceUserNames>();
+        // Members for user pickers: the caller's token (names), or the members client for callers allowed to see addresses.
+        services.AddSingleton<MembersClientTokens>();
+        services.AddScoped<IUserSearch, IdentityServiceUserSearch>();
+        // Whether the caller may see a process's run, asked of the module that owns the run's record, with their token.
+        services.AddHttpClient(RunRecordAccess.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(10))
+            .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false, UseCookies = false });
+        services.AddScoped<IRunRecordAccess, RunRecordAccess>();
         // Who belongs to an organization unit, from the loaded module that says (IUnitMembershipSource: Organization).
         services.AddSingleton<UnitMembershipSources>();
         services.AddSingleton<IModuleLifecycleObserver>(sp => sp.GetRequiredService<UnitMembershipSources>());
         services.AddScoped<IUnitMemberships, UnitMemberships>();
+        // Impersonation: the module that owns sessions (IActingSessionSource) and the permissions nobody holds while acting.
+        services.AddSingleton<ActingSessionSources>();
+        services.AddSingleton<IModuleLifecycleObserver>(sp => sp.GetRequiredService<ActingSessionSources>());
+        services.AddSingleton<ActingBlockedPermissions>();
+        // A module's own service client gets the rights its manifest declares, in each tenant, while the module is active.
+        services.AddSingleton<ServiceClientGrants>();
+
+        // Development only: Access:DevGrants, written at startup (people found through the members client) and, for
+        // anyone not found then, when they first call the API (UsePlatformSecurity).
+        if (builder.Environment.IsDevelopment())
+        {
+            services.AddSingleton<DevGrants>();
+            services.AddSingleton<IDevGrantAccounts, IdentityServiceDevGrantAccounts>();
+            services.AddSingleton<DevGrantStartup>();
+            services.AddHostedService(sp => sp.GetRequiredService<DevGrantStartup>());
+            services.AddSingleton<IModuleLifecycleObserver>(sp => sp.GetRequiredService<DevGrantStartup>());
+        }
 
         // Grants live in the tenant store when there is one (migrated with it), otherwise in memory (single local instance).
         if (!string.IsNullOrWhiteSpace(configuration.GetConnectionString(TenancyHostExtensions.StoreConnectionName)))
@@ -85,13 +111,15 @@ public static class SecurityHostExtensions
     }
 
     /// <summary>
-    /// Authentication, then tenant resolution (it reads the token's tenant claim), then authorization (grants are per
-    /// tenant). Call after <c>UseRouting</c>.
+    /// Authentication, then tenant resolution (it reads the token's tenant claim), then the impersonation check, then
+    /// authorization (grants are per tenant). Call after <c>UseRouting</c>.
     /// </summary>
     public static IApplicationBuilder UsePlatformSecurity(this IApplicationBuilder app)
     {
         app.UseAuthentication();
         app.UseTenancy();
+        // Impersonated tokens (claim "act"): an active session or nothing, and every write audited with the actor.
+        app.UseMiddleware<ActingMiddleware>();
         // Development only: Access:DevGrants (grants a dev setup needs, by email), before permissions are checked.
         if (app.ApplicationServices.GetRequiredService<IHostEnvironment>().IsDevelopment())
             app.UseMiddleware<DevGrantSeeder>();

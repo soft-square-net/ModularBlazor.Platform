@@ -18,6 +18,13 @@ NewsRoom is phase **P4** of the newsroom plan, built in waves 5 and 6 in the rep
 - **Not verified:** the boards in the light theme, and a whole run with Elsa and the boards together in a browser.
 :::
 
+:::caution[Next: content-type workflows]
+An approved design (2026-11-29, not shipped) moves the newsroom's process into Elsa. It adds workflows per post kind
+and press, chosen at approval, parallel section tasks, processing times and content locks. Step 1, the trial, is
+running; the rest awaits approval. See [Content-type workflows](/modules/newsroom/content-type-workflows/) and
+[Elsa Integrations](/backend/elsa-integrations/).
+:::
+
 The **NewsRoom** module owns the editorial *planning* of a story: the **proposal** a member sends, the **moderation**
 decision, and the **post project** that follows each approved post from production to publication. It does not own
 posts, contents, shifts or units. It drives them through the owning modules' contracts:

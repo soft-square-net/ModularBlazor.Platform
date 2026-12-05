@@ -1,0 +1,58 @@
+@using soft.square.net.ModularBlazor.Abstractions.Users
+@inject IUserSearchService Users
+@inject IStringLocalizer<App> L
+
+@*
+  The host's dialog "platform/pick-user": the fallback provider of picker:user (tenant members by name, and by email
+  address for users who may see addresses). A module that provides picker:user (Organization) is offered first.
+  Opened with PickerParameters (multiple, selected; unitId is not used here) and closes with a PickerResult whose items
+  carry the email address as detail when the user may see it.
+*@
+
+<div class="mud-dialog-content blz-user-picker">
+  @if (_ready)
+  {
+    <UserPicker Multiple="_multiple" @bind-Selected="_selected" />
+  }
+  else
+  {
+    <p class="blz-muted" role="status">@L["Loading…"]</p>
+  }
+</div>
+<div class="mud-dialog-actions">
+  <button type="button" class="mud-button-root mud-button-text mud-button-medium" @onclick="() => Dialog.Cancel()">@L["Cancel"]</button>
+  <button type="button" class="mud-button-root mud-button-filled mud-button-primary mud-button-medium" disabled="@(!_multiple && _selected.Count == 0)"
+          @onclick="Choose">
+    @(_multiple && _selected.Count > 0 ? L["Choose ({0})", _selected.Count] : L["Choose"])
+  </button>
+</div>
+
+@code {
+  public const string DialogId = "platform/pick-user";
+
+  [CascadingParameter] private IDialogReference Dialog { get; set; } = default!;
+
+  private IReadOnlyList<UserItem> _selected = [];
+  private bool _multiple;
+  private bool _ready;
+
+  protected override async Task OnInitializedAsync()
+  {
+    var parameters = Dialog.GetParameters<PickerParameters>() ?? new PickerParameters();
+    _multiple = parameters.Multiple;
+    var ids = (parameters.Selected ?? []).Where(id => !string.IsNullOrWhiteSpace(id)).Distinct(StringComparer.Ordinal).ToList();
+    if (ids.Count > 0)
+    {
+      var known = await Users.ResolveAsync(ids);
+      // Ids that are not members (any more) are dropped here: choosing again keeps only people who can be picked.
+      _selected = ids.Where(known.ContainsKey).Select(id => known[id]).ToList();
+      if (!_multiple) _selected = _selected.Take(1).ToList();
+    }
+    _ready = true;
+  }
+
+  private void Choose() =>
+    Dialog.Close(new PickerResult(
+      _selected.Select(p => p.UserId).ToList(),
+      _selected.Select(p => new PickedItem(p.UserId, p.DisplayName, Detail: p.Email)).ToList()));
+}

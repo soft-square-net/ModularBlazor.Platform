@@ -1,0 +1,171 @@
+@namespace soft.square.net.ModularBlazor.Abstractions.Users
+@using Microsoft.Extensions.Localization
+@using Microsoft.AspNetCore.Components.Web
+@implements IDisposable
+@inject IUserSearchService Users
+@inject IStringLocalizer<UserPicker> L
+
+@*
+  Browse the tenant's members and pick one or several. The body of the host's user picker dialog; a richer picker (the
+  Organization module's "All members" tab) can show it as it is.
+    <UserPicker Multiple @bind-Selected="_picked" />
+  Search by name (and by email address for users who may see addresses), a page at a time, "Load more", radio buttons
+  or checkboxes, the selected people as chips kept across searches. Suspended members are marked.
+*@
+
+<div class="mud-lookup-picker mud-user-picker">
+  @if (Selected.Count > 0)
+  {
+    <div class="mud-lookup-picker__chips" aria-label="@L["Selected"]">
+      @foreach (var person in Selected)
+      {
+        <span class="mud-lookup-chip mud-lookup-chip--selected" @key="person.UserId" title="@person.Email">
+          <bdi>@person.DisplayName</bdi>
+          <button type="button" aria-label="@L["Remove {0}", person.DisplayName]" @onclick="() => RemoveAsync(person)">✕</button>
+        </span>
+      }
+    </div>
+  }
+  <div class="mud-lookup-picker__search">
+    <div class="mud-input-wrapper">
+      <input @ref="_search" class="mud-input-slot" type="search" dir="auto" autocomplete="off" maxlength="100"
+             aria-label="@SearchHint" placeholder="@SearchHint" value="@_q" @oninput="QueryChanged" />
+    </div>
+  </div>
+  @if (_error)
+  {
+    <p class="mud-typography mud-typography-body2 mud-user-picker__error" role="alert">
+      @L["Could not load the members."]
+      <button type="button" class="mud-button-root mud-button-text mud-button-primary mud-button-small" @onclick="() => LoadAsync(reset: true)">@L["Try again"]</button>
+    </p>
+  }
+  <div class="mud-lookup-picker__results" role="listbox" aria-multiselectable="@(Multiple ? "true" : "false")" aria-busy="@(_loading ? "true" : "false")"
+       aria-label="@L["Members"]">
+    @foreach (var person in _items)
+    {
+      var chosen = Selected.Any(s => s.UserId == person.UserId);
+      <label class="mud-lookup-picker__row @(chosen ? "selected" : "")" @key="person.UserId">
+        <input type="@(Multiple ? "checkbox" : "radio")" name="@_group" checked="@chosen" @onchange="() => ToggleAsync(person)" />
+        <span class="mud-lookup-picker__text"><bdi>@person.DisplayName</bdi></span>
+        @if (person.Email is { } email)
+        {
+          <span class="mud-lookup-picker__cell mud-user-picker__email" dir="ltr">@email</span>
+        }
+        @if (person.IsSuspended)
+        {
+          <span class="mud-lookup-chip mud-user-picker__suspended">@L["Suspended"]</span>
+        }
+      </label>
+    }
+    @if (_loading)
+    {
+      <p class="mud-typography mud-typography-body2 mud-user-picker__status" role="status">@L["Loading…"]</p>
+    }
+    else if (!_error && _items.Count == 0)
+    {
+      <p class="mud-typography mud-typography-body2 mud-user-picker__status" role="status">@L["No members found."]</p>
+    }
+  </div>
+  @if (_hasMore && !_loading)
+  {
+    <button type="button" class="mud-button-root mud-button-text mud-button-primary mud-button-small" @onclick="() => LoadAsync(reset: false)">@L["Load more"]</button>
+  }
+</div>
+
+@code {
+  private const int PageSize = 20;
+
+  /// <summary>Several people (checkboxes) or one (radio buttons).</summary>
+  [Parameter] public bool Multiple { get; set; }
+
+  /// <summary>The people picked so far, in the order picked.</summary>
+  [Parameter] public IReadOnlyList<UserItem> Selected { get; set; } = [];
+  [Parameter] public EventCallback<IReadOnlyList<UserItem>> SelectedChanged { get; set; }
+
+  /// <summary>Puts the cursor in the search box when it opens.</summary>
+  [Parameter] public bool AutoFocus { get; set; } = true;
+
+  private readonly string _group = $"user-picker-{Guid.NewGuid():n}";
+  private readonly List<UserItem> _items = [];
+  private CancellationTokenSource? _searchCts;
+  private ElementReference _search;
+  private string _q = "";
+  private bool _loading;
+  private bool _error;
+  private bool _hasMore;
+  private bool _emails;
+
+  private string SearchHint => _emails ? L["Search by name or email…"] : L["Search by name…"];
+
+  protected override Task OnInitializedAsync() => LoadAsync(reset: true);
+
+  protected override async Task OnAfterRenderAsync(bool firstRender)
+  {
+    if (!firstRender || !AutoFocus) return;
+    try { await _search.FocusAsync(); }
+    catch (Exception e) when (e is InvalidOperationException or Microsoft.JSInterop.JSException) { }
+  }
+
+  private async Task QueryChanged(ChangeEventArgs e)
+  {
+    _q = e.Value as string ?? "";
+    // Wait for a pause in typing; a newer keystroke cancels this search.
+    var cts = Restart();
+    try { await Task.Delay(250, cts.Token); }
+    catch (TaskCanceledException) { return; }
+    await LoadAsync(reset: true, cts);
+  }
+
+  private CancellationTokenSource Restart()
+  {
+    _searchCts?.Cancel();
+    _searchCts?.Dispose();
+    return _searchCts = new CancellationTokenSource();
+  }
+
+  private async Task LoadAsync(bool reset, CancellationTokenSource? cts = null)
+  {
+    cts ??= Restart();
+    if (reset) { _items.Clear(); _hasMore = false; }
+    _loading = true;
+    _error = false;
+    StateHasChanged();
+    try
+    {
+      var page = await Users.SearchAsync(_q, _items.Count, PageSize, cts.Token);
+      if (cts.IsCancellationRequested) return;
+      _items.AddRange(page.Items.Where(p => _items.All(i => i.UserId != p.UserId)));
+      _hasMore = page.HasMore;
+      _emails = page.EmailsIncluded;
+    }
+    catch (OperationCanceledException) { return; }
+    catch (UserSearchException) { _error = true; }
+    finally
+    {
+      if (!cts.IsCancellationRequested) _loading = false;
+    }
+    StateHasChanged();
+  }
+
+  private Task ToggleAsync(UserItem person)
+  {
+    var list = Multiple ? Selected.ToList() : [];
+    if (Selected.Any(s => s.UserId == person.UserId)) list.RemoveAll(s => s.UserId == person.UserId);
+    else list.Add(person);
+    return ChangeAsync(list);
+  }
+
+  private Task RemoveAsync(UserItem person) => ChangeAsync(Selected.Where(s => s.UserId != person.UserId).ToList());
+
+  private async Task ChangeAsync(IReadOnlyList<UserItem> list)
+  {
+    Selected = list;
+    await SelectedChanged.InvokeAsync(list);
+  }
+
+  public void Dispose()
+  {
+    _searchCts?.Cancel();
+    _searchCts?.Dispose();
+  }
+}

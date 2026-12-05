@@ -26,9 +26,15 @@ An item is yours when its current assignee is:
 - **a unit you are a member of now** (`WorkItemAssignee.Unit(unitId)`): see [Unit items](#unit-items). Only the
   assignee counts; an item's `unitId` alone puts it in nobody's list.
 
+- **a decision you may take as a record's approver**: see
+  [A record's approvers](/backend/decision-tasks/#a-records-approvers). One that someone else is told to take first has
+  `alsoCanDecide: true` and is shown under **I can also decide**.
+
 Not listed:
 
-- Items assigned to a **role**. The host cannot tell safely who holds it.
+- Items assigned to a **role**. The host cannot tell safely who holds it. The one exception is a
+  [decision task](/backend/decision-tasks/#who-may-answer) (type `decision`) whose item names its unit: it is listed for
+  whoever holds the role's permission on a running shift of that unit now.
 - A shift's items for a member whose shift role gives no permission, or on a shift without scopes: Shifts writes no
   grant for them.
 - Items whose events were published before `mywork` was running. There is no backfill: an item appears with its next
@@ -188,6 +194,11 @@ After a change is committed, the module sends `my-work.changed` on the [live top
 to whoever had or now has the item. For a shift item, these are the people with an active grant of that shift; for a unit
 item, the unit's current members. Check-in and check-out send it to the person, and so does Organization's
 `org.membership-changed.v1`.
+
+The web client also uses this message for its "A decision is waiting for you" notice. When the item of a notice on
+screen changes (or the payload is `{}`, or after a reconnect), it reads the question from the owning module again and
+closes the notice when the question is no longer open or the person can no longer answer it. If the module cannot be
+read, the notice stays. An end by the clock sends no message, so such a notice stays until it is opened or dismissed.
 
 The payload is `{"item":"module:type:id"}`, or `{}` after a check-in, a check-out or a membership change. Treat it as
 "read the list again".

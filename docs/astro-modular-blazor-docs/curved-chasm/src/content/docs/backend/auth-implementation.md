@@ -33,7 +33,7 @@ request ─► UseRouting ─► UseAuthentication (JwtBearer) ─► UseTenancy
 | `RequirePermission(...)`, `PermissionRequirement`, `PlatformClaims`, `PlatformRoles`, `PlatformPermissions`, `AccessScope`, `GrantSources`, `IAccessScopes`, `IGrantStore`, `IPermissionCatalog`, `ModuleManifest.Permissions` | `WebApi.Contracts/Security` | Everything a module sees. Host types only, so nothing in the authorization pipeline can pin a module |
 | JwtBearer, fallback policy, permission handler, grant cache and store, broker invalidation | `WebApi/Security` | `builder.AddPlatformSecurity("broker")`; `app.UseRouting(); app.UsePlatformSecurity();` |
 | Activation checks | `Modularity/ModuleAuthorization.cs` | Activation fails (400) on an undeclared permission, a requirement type defined by the module, or a named policy |
-| Grant admin, permission catalog, `/me` with permissions | `identity` core module 1.1.0 | `GET`/`POST /api/identity/grants`, `DELETE /grants/{id}` (`access.grants.manage`), `GET /permissions` |
+| Grant admin, permission catalog, `/me` with permissions | `identity` core module 1.1.0 | `GET`/`POST /api/identity/grants`, `DELETE /grants/{id}` (`access.grants.manage`), `GET /permissions`. A grant names one exact permission: `POST` answers 400 for a name that neither the platform nor an installed module declares, and the grant store refuses any name with `*`, whoever writes it. Only `Access:DevGrants` takes `x.*`, and expands it before it writes |
 
 ### Tokens
 
@@ -141,6 +141,7 @@ and rotate on every use. Resource servers validate with `JwtBearer`, `MapInbound
 | --- | --- | --- |
 | `blazor-client` | public | Authorization Code + PKCE (required), refresh token; scopes `openid profile email offline_access api` |
 | `elsa-workflows` | confidential | client credentials; scope `api` |
+| each entry of `Identity:ServiceClients` | confidential | client credentials; scope `api` ([Service clients](#service-clients)) |
 
 | Claim | Meaning |
 | --- | --- |
@@ -152,11 +153,101 @@ and rotate on every use. Resource servers validate with `JwtBearer`, `MapInbound
 
 Tokens never carry permissions, presses, categories or shifts.
 
+### Service clients
+
+Each connector or service that calls the WebApi signs in as **its own client**, with its own secret. `elsa-workflows`
+belongs to the workflow engine alone: Content accepts workflow commands only from it
+(`Content:Workflow:ServiceSubject`), so another service holding its secret could act as the engine. The ids below are
+the ones the NewsRoom demo uses; any id works, because each connector reads its client id from its own settings.
+
+| Client | Settings that name it | What to give it |
+| --- | --- | --- |
+| `elsa-workflows` | `Identity:ElsaClient:ClientId`, `…:ClientSecret` | In each tenant, tenant-wide: [Elsa's six grants](/modules/elsa/#before-deploying) |
+| `organization-connector` | `Organization:ClientId`, `…:ClientSecret` | No grant. List it in the **central** deployment's `Organization:ServiceClients` |
+| `shifts-organization` | `Shifts:Organization:ClientId`, `…:ClientSecret` | Nothing: listing a tenant's units asks only for a signed-in caller |
+| `contentdesigner-service` | `ContentDesigner:ServiceClientId`, `…:ServiceClientSecret` | In each tenant, tenant-wide: `dynamicfields.read` (JSON-LD on public pages) and, with NewsRoom, `newsroom.projects` (the publish gate) |
+| `workflow-{domain}`, one per business domain | `Workflows:Domains:{domain}:ClientId`, `…:ClientSecret` | In each tenant that uses the domain: the [command permission](/backend/workflow-providers/#identities-per-domain) of the domain's modules |
+| `workflow-catalog` | `Workflows:CatalogReader:ClientId`, `…:ClientSecret`, and `Workflows:CatalogClients:N` | No grant. Listing it lets it read the [provider catalog](/backend/workflow-providers/#the-catalog-reader) |
+
+- **Register** a client in the identity service's `Identity:ServiceClients` list
+  (`Identity__ServiceClients__0__ClientId`, `…__ClientSecret`, optionally `…__DisplayName`), or create it in the admin
+  UI ([Identity admin](/modules/identity-admin/): client credentials, scope `api`). Registering grants nothing.
+- **Grant** per tenant: `POST /api/identity/grants` with `userId` set to the client id, or let the module declare
+  it (below).
+- **Keep each secret in the host's configuration**, for example
+  `Modules:Settings:shifts:Shifts:Organization:ClientSecret`. A host value wins over one saved in the module settings.
+- A client with no grant is not shut out of everything: like any signed-in service, it can call, in any tenant it
+  names, the routes that ask only for a signed-in caller. `elsa-workflows` could do that too. In a run on 2026-11-30
+  (Platform with Organization, Shifts, DynamicFields, Content, NewsRoom, Storage, ContentDesigner, Site and Elsa; some
+  module builds older than their latest), such a client could read, among other things:
+  - `/api/tenancy/current` for the named tenant;
+  - the Organization unit tree of the named tenant (names and categories, not members);
+  - Content's presses, categories, pipeline and public list;
+  - lookups, menus, branding and the client-module manifest.
+
+  Drafts, storage, field definitions, the Elsa API, uploads and the provider catalog refused it, and none of the writes
+  it tried succeeded. Not every route or module was tried. So give a client's secret only to a service you would trust
+  with these reads in all your tenants.
+- That run also read the full tenant list and `/api/pool`. Since `tenancy` 2.3.0, `/api/tenancy/tenants` and
+  `/tenants/{id}` need `platform.tenants.manage`, `/api/pool` needs `platform.modules.manage`, and
+  `/api/tenancy/current` leaves the database server and name empty without `platform.tenants.manage`. This applies to
+  people as well as to clients.
+- Without `dynamicfields.read`, ContentDesigner's public pages still render, but silently without JSON-LD.
+
+#### A module's own client, granted on activation
+
+A module that calls other modules with a client of its own can declare the rights that client needs, instead of
+asking an admin to grant them in every tenant:
+
+```csharp
+Manifest = new ModuleManifest("content", "Content", "1.2.0", "content")
+{
+    ServiceClient = new ServiceClientRights("Content:Render:ServiceClientId", ["dynamicfields.read"]),
+};
+```
+
+- While the module is **active**, the host grants each permission to the client named by the setting, tenant-wide (or
+  in `Scope`), in every active tenant and in tenants added later. It does this when it initializes the module for the
+  tenant, so a restart, a new version or a settings change brings the grants back in line.
+- The grants are ordinary ones with the source `module:{id}`: listed by `GET /api/identity/grants`. The host keeps
+  exactly the declared set under that source. A different client id or permission list replaces the old grants;
+  grants an admin made by hand, under another source, are left alone.
+- **Deactivating**, unloading or uninstalling the module revokes them in every tenant.
+- An empty client-id setting grants nothing (and removes earlier grants): the deployment has no client for the module.
+- Platform permissions are refused at install. Permissions of modules that are not installed yet are granted anyway,
+  and work once those modules are.
+- Registering the client in the identity service and keeping its secret are unchanged.
+
+#### Moving off a shared `elsa-workflows`
+
+Some setups lent `elsa-workflows` to the Organization connector, Shifts and ContentDesigner. Upgrading changes nothing
+by itself: they keep working until you switch them.
+
+1. Create the new clients. `Identity:ServiceClients` needs a Platform that has it; the admin UI also works without it.
+2. In each tenant, give ContentDesigner's client its grants.
+3. On the central deployment, add `organization-connector` to `Organization:ServiceClients`. Keep `elsa-workflows` in
+   the list until the connector of **every** deployment has switched.
+4. Change each connector's client id and secret, and restart its host. Remove a ContentDesigner secret saved in the
+   module settings.
+5. Check: new organization changes arrive, Shifts lists its units (`POST /api/shifts/units/resync`), ContentDesigner
+   publishes, and a public design page has its JSON-LD.
+6. Only then remove what the engine no longer needs:
+   - `elsa-workflows` from `Organization:ServiceClients`;
+   - in each tenant, its `newsroom.projects` grant if ContentDesigner was the reason for it
+     (`DELETE /api/identity/grants/{id}`). The engine reads projects through `newsroom.workflow`;
+   - rotate its secret, because other services have held it.
+
+   Keep `Content:Workflow:ServiceSubject` and the engine's six grants.
+
 ### Flows
 
 - **Sign in for a tenant:** the authorize request names the tenant (`tenant=acme`, or `login_hint=tenant:acme`). A
   single active membership picks itself; several go to a tenant picker; none gives a token only to a platform-role
   user (a *platform token* without `tenant`).
+- **Platform admins choose.** A user with a platform role and any membership always gets the tenant picker, which
+  also offers **Platform** (a token without a tenant), so joining a tenant never locks them out of the platform pages.
+  `tenant=~platform` asks for the platform token directly. Silent requests (`prompt=none`) never show the picker: one
+  membership picks itself, several give `interaction_required`.
 - **Issuing checks** the account (not locked out), an **Active** membership, and the tenant's security policy. A
   failure is an OAuth error such as `access_denied` with a description.
 - **Refresh** checks everything again.

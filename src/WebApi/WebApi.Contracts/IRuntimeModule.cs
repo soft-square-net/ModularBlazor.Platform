@@ -70,4 +70,26 @@ public sealed record ModuleManifest(string Id, string Name, string Version, stri
     /// <see cref="WorkItems.WorkItemTypeDefinition"/>.
     /// </summary>
     public IReadOnlyList<WorkItems.WorkItemTypeDefinition> WorkItemTypes { get; init; } = [];
+
+    /// <summary>
+    /// What the module offers to the workflows of a business domain: record types, actions and default workflows
+    /// (<see cref="Workflows.ModuleWorkflows"/>). Data the host checks and reads at install. Null (the default): the
+    /// module offers nothing, and nothing changes for it.
+    /// </summary>
+    public Workflows.ModuleWorkflows? Workflows { get; init; }
+
+    /// <summary>
+    /// The providers the module offers for contracts that many modules may provide: publish checks, keyword suggesters,
+    /// trend sources (<see cref="Providers.ProviderContracts"/>). Data the host checks and records at install, so every
+    /// pool can ask them (in process, or over HTTP at <c>/api/{prefix}/providers/{contract}/{key}</c>, which the host
+    /// maps). Register each implementation in the module's services too.
+    /// </summary>
+    public IReadOnlyList<Providers.ModuleProvider> Providers { get; init; } = [];
+
+    /// <summary>
+    /// The rights the module's own service client needs in each tenant, e.g. Content's render client needs
+    /// <c>dynamicfields.read</c> (<see cref="Security.ServiceClientRights"/>). The host grants them on activation, in every
+    /// active tenant and in tenants added later, and revokes them on deactivation. Null (the default): nothing is granted.
+    /// </summary>
+    public Security.ServiceClientRights? ServiceClient { get; init; }
 }

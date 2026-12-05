@@ -1,0 +1,179 @@
+{
+  // Settings for tools/ClassDocs ("App Classes Structure" in the Astro docs). Paths are relative to the Platform repo root.
+  "docsRoot": "docs/astro-modular-blazor-docs/curved-chasm",
+  "contentDir": "src/content/docs/classes",
+  "sidebarFile": "src/class-docs-sidebar.json",
+  "indexDir": "tools/ClassDocs/index",
+  "urlBase": "classes",
+  "repos": [
+    {
+      "name": "Platform",
+      "slug": "platform",
+      "root": ".",
+      "github": "https://github.com/soft-square-net/ModularBlazor.Platform",
+      "branch": "main",
+      // Every project except the throwaway ones under scratchpad/.
+      "include": [
+        "src/**/*.csproj",
+        "modules/**/*.csproj",
+        "tests/**/*.csproj"
+      ],
+      "exclude": []
+    },
+    {
+      "name": "Module.Organization",
+      "slug": "module-organization",
+      // The main checkout next to Platform; pass -Root 'Module.Organization=<path>' to use another one.
+      "root": "../Module.Organization",
+      "github": "https://github.com/soft-square-net/ModularBlazor.Module.Organization",
+      "branch": "main",
+      "include": [
+        "src/**/*.csproj",
+        "tests/**/*.csproj",
+        "playground/*.csproj"
+      ],
+      "exclude": []
+    },
+    {
+      "name": "Module.Content",
+      "slug": "module-content",
+      "root": "../Module.Content",
+      "github": "https://github.com/soft-square-net/ModularBlazor.Module.Content",
+      "branch": "main",
+      "include": [
+        "src/**/*.csproj",
+        "tests/**/*.csproj",
+        "playground/*.csproj"
+      ],
+      "exclude": []
+    },
+    {
+      "name": "Module.Ai",
+      "slug": "module-ai",
+      "root": "../Module.Ai",
+      "github": "https://github.com/soft-square-net/ModularBlazor.Module.Ai",
+      "branch": "main",
+      "include": ["**/*.csproj"],
+      "exclude": []
+    },
+    {
+      "name": "Module.ContentDesigner",
+      "slug": "module-contentdesigner",
+      "root": "../Module.ContentDesigner",
+      "github": "https://github.com/soft-square-net/ModularBlazor.Module.ContentDesigner",
+      "branch": "main",
+      "include": ["**/*.csproj"],
+      "exclude": []
+    },
+    {
+      "name": "Module.DynamicFields",
+      "slug": "module-dynamicfields",
+      "root": "../Module.DynamicFields",
+      "github": "https://github.com/soft-square-net/ModularBlazor.Module.DynamicFields",
+      "branch": "master",
+      "include": ["**/*.csproj"],
+      "exclude": []
+    },
+    {
+      "name": "Module.Elsa",
+      "slug": "module-elsa",
+      "root": "../Module.Elsa",
+      "github": "https://github.com/soft-square-net/ModularBlazor.Module.Elsa",
+      "branch": "main",
+      "include": ["**/*.csproj"],
+      "exclude": []
+    },
+    {
+      "name": "Module.Keywords",
+      "slug": "module-keywords",
+      "root": "../Module.Keywords",
+      "github": "https://github.com/soft-square-net/ModularBlazor.Module.Keywords",
+      "branch": "master",
+      "include": ["**/*.csproj"],
+      "exclude": []
+    },
+    {
+      "name": "Module.NewsRoom",
+      "slug": "module-newsroom",
+      "root": "../Module.NewsRoom",
+      "github": "https://github.com/soft-square-net/ModularBlazor.Module.NewsRoom",
+      "branch": "main",
+      "include": ["**/*.csproj"],
+      "exclude": []
+    },
+    {
+      "name": "Module.Readers",
+      "slug": "module-readers",
+      "root": "../Module.Readers",
+      "github": "https://github.com/soft-square-net/ModularBlazor.Module.Readers",
+      "branch": "main",
+      "include": ["**/*.csproj"],
+      "exclude": []
+    },
+    {
+      "name": "Module.Shifts",
+      "slug": "module-shifts",
+      "root": "../Module.Shifts",
+      "github": "https://github.com/soft-square-net/ModularBlazor.Module.Shifts",
+      "branch": "main",
+      "include": ["**/*.csproj"],
+      "exclude": []
+    },
+    {
+      "name": "Module.Site",
+      "slug": "module-site",
+      "root": "../Module.Site",
+      "github": "https://github.com/soft-square-net/ModularBlazor.Module.Site",
+      "branch": "main",
+      "include": ["**/*.csproj"],
+      "exclude": []
+    },
+    {
+      "name": "Module.Storage",
+      "slug": "module-storage",
+      "root": "../Module.Storage",
+      "github": "https://github.com/soft-square-net/ModularBlazor.Module.Storage",
+      "branch": "main",
+      "include": ["**/*.csproj"],
+      "exclude": []
+    },
+    {
+      "name": "Module.Taxonomies",
+      "slug": "module-taxonomies",
+      "root": "../Module.Taxonomies",
+      "github": "https://github.com/soft-square-net/ModularBlazor.Module.Taxonomies",
+      "branch": "master",
+      "include": ["**/*.csproj"],
+      "exclude": []
+    },
+    {
+      "name": "ModuleTemplate",
+      "slug": "moduletemplate",
+      "root": "../ModuleTemplate",
+      "github": "https://github.com/soft-square-net/ModularBlazor.ModuleTemplate",
+      "branch": "main",
+      "include": ["**/*.csproj"],
+      "exclude": [],
+      // The template's playground builds against a Platform checkout.
+      "properties": { "PlatformRoot": "{platform}/" }
+    },
+    {
+      "name": "Samples",
+      "slug": "samples",
+      "root": "../Samples",
+      "github": "https://github.com/soft-square-net/ModularBlazor.Samples",
+      "branch": "main",
+      "include": ["**/*.csproj"],
+      "exclude": []
+    },
+    {
+      "name": "Readers",
+      "slug": "readers",
+      "root": "../Readers",
+      "github": "https://github.com/soft-square-net/ModularBlazor.Readers",
+      "branch": "main",
+      "include": ["**/*.csproj"],
+      "exclude": []
+    }
+  ]
+}

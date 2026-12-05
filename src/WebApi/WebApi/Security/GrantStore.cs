@@ -18,6 +18,11 @@ internal sealed class GrantStore(ITenantContext tenant, IGrantRepository reposit
     public Task<IReadOnlyList<AccessGrant>> ListAsync(string? userId = null, string? source = null, CancellationToken ct = default) =>
         repository.ListAsync(TenantId, userId, source, ct);
 
+    public async Task<IReadOnlyList<AccessGrant>> ListHoldersAsync(string permission, IReadOnlyCollection<string> scopes,
+        CancellationToken ct = default) =>
+        [.. (await repository.ListByPermissionAsync(TenantId, permission, ct))
+            .Where(grant => scopes.Contains(grant.Scope, StringComparer.OrdinalIgnoreCase))];
+
     public async Task<AccessGrant> AddAsync(NewGrant grant, string source = GrantSources.Standing, CancellationToken ct = default)
     {
         var created = Create(grant, source);
@@ -52,6 +57,9 @@ internal sealed class GrantStore(ITenantContext tenant, IGrantRepository reposit
             throw new ArgumentException("A grant needs a user, a permission and a scope.");
         if (grant.ValidFrom is { } from && grant.ValidTo is { } to && to <= from)
             throw new ArgumentException("A grant's end must be after its start.");
+        // Permission checks compare names exactly, so a stored pattern ("news.*") would grant nothing.
+        if (grant.Permission.Contains('*'))
+            throw new ArgumentException($"'{grant.Permission}' is a pattern; grant each permission by name (see /api/identity/permissions).");
         if (PlatformPermissions.IsPlatform(grant.Permission) && grant.Permission != PlatformPermissions.GrantsManage)
             throw new ArgumentException($"'{grant.Permission}' is a platform permission; it comes from platform roles, not tenant grants.");
         return new AccessGrant(Guid.NewGuid(), TenantId, grant.UserId, grant.Permission, grant.Scope, grant.ValidFrom, grant.ValidTo,

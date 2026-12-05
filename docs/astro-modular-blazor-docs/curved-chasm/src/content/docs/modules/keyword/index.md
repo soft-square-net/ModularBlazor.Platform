@@ -53,6 +53,17 @@ It searches in any language and lets a `keywords.manage` user add a missing name
 first. Keep
 the id and the name: the name is a snapshot for display, the id is the link.
 
+- **Picker capabilities:** `pick-concepts` provides `picker:keyword` and `picker:concept`, so DynamicFields' editor
+  finds it by capability. A `concepts` [lookup](/backend/lookups/) serves names by id.
+- **Name language filter:** the list and the dialog filter concepts by the language of their names (All, العربية,
+  English).
+- **Create from a suggested name** (SEO wave 7c, `keywords.manage`): `GET /concepts/new?name=&language=&type=` answers
+  the concepts to reuse (the same name in any language, or one already linking to a candidate's Wikidata item) and the
+  `sameAs` candidates looked up on Wikidata (labels, descriptions, Wikipedia articles, a type guess).
+  `POST /concepts/from-name` creates it once confirmed; a same-name or same-link concept is a 409 unless
+  `allowDuplicate`. The lookup runs on the server only, with a generic User-Agent, a time limit and a cache.
+- The concept editor links **Find it on Wikidata** and **Find it on Wikipedia**.
+
 ## Strategy
 
 The **Keyword** module manages canonical terms for things and ideas described across the platform: companies and establishments, people, products, places, events, animals, and topics. A keyword is a stable concept with language-specific names, synonyms, relationships, and optional typed facts. Contents, Shifts, and other optional modules can use its concepts as tags.

@@ -20,6 +20,16 @@ and renders the published post as HTML and as an AMP page.
 The module's id, route prefix and database schema are `contentdesigner`. Its permissions are `contentdesigner.read`,
 `contentdesigner.arrange`, `contentdesigner.templates` and `contentdesigner.publish`.
 
+:::note[Since the SEO rollout (waves 4b–7a) and the Personalized Formatter (F1)]
+- DynamicFields [displays](/modules/dynamic-fields/displays/) replaced block templates; canvas blocks render through
+  their display, and the items part became the post's body.
+- The studio has a canvas toolbar, overrides per view, **Save to display draft** and an **edit display** mode, text
+  formatting, Focus and Full screen, and an inner dock with Properties (a property grid) and the Toolbox.
+- It hosts Module.Seo's **SEO panel** and catches up at once when the panel saves the post's SEO values.
+- A **Formats** panel suggests, previews and applies a post's page format: see
+  [Page formats](/modules/content-designer/formats/).
+:::
+
 ## The model
 
 - A **post design** belongs to one Content post. It has a draft and, once published, a published state; both hold the
@@ -74,8 +84,11 @@ gated by the project.
 - Of several projects for one post, an InProduction or ReadyForDesk one opens publishing; a Published one does so only
   when it is the newest.
 - NewsRoom lists only the projects the asker may see, so the module asks as its **service client** first. With NewsRoom
-  installed, set `ServiceAuthority`, `ServiceClientId` and `ServiceClientSecret` and grant that client
-  `newsroom.projects` tenant-wide in each tenant.
+  installed, set `ServiceAuthority`, `ServiceClientId` and `ServiceClientSecret` to a
+  [client of ContentDesigner's own](/backend/auth-implementation/#service-clients), and grant it `newsroom.projects`
+  tenant-wide in each tenant.
+- The same client renders public pages for visitors who are not signed in. Grant it `dynamicfields.read` tenant-wide
+  too, with or without NewsRoom: without it those pages render without JSON-LD.
 - Publishing a design again changes only the design (a new published version pinning the contents as they are now),
   not the post or its project.
 - The studio shows the project and its state under the toolbar with a link to it, disables **Publish** and says why,
@@ -114,6 +127,14 @@ The studio (`/contentdesigner/studio/{postId}`) is built on MudDock from UI.MudT
 - **Languages**: the studio, the Designs page, dialogs and messages are in English and Arabic (right to left). Messages
   from the server follow `Accept-Language`; without one, the platform's default culture, Arabic. Upload the client
   module again after an update: the platform reads the menu and pane titles at upload.
+
+## Content locks in the studio
+
+While Content's workflow switch is on and a live run uses a content (see
+[Content-type workflows](/modules/newsroom/content-type-workflows/#content-lock)), the studio shows who holds its lock and
+until when. It is read-only while someone else holds it, takes the lock when you start editing and refreshes your lock
+while you edit. Typing does not take back a lock you lost; Content enforces the lock in any case. The run's progress is
+in the [Workflow panel](/backend/workflow-changes/) (step 4c).
 
 ## API
 

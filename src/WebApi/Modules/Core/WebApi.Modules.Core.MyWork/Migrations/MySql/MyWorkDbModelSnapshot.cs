@@ -83,6 +83,87 @@ namespace soft.square.net.WebApi.Modules.Core.MyWork.Migrations.MySql
                     b.ToTable("mywork_integration_outbox", (string)null);
                 });
 
+            modelBuilder.Entity("soft.square.net.WebApi.Modules.Core.MyWork.WorkItemAlert", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("ItemId")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<string>("Module")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("varchar(64)");
+
+                    b.Property<string>("TenantId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("varchar(64)");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("varchar(64)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("TenantId", "Module", "Type", "ItemId");
+
+                    b.ToTable("mywork_work_item_alerts", (string)null);
+                });
+
+            modelBuilder.Entity("soft.square.net.WebApi.Modules.Core.MyWork.WorkItemApproverScope", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("ItemId")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<int>("Level")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Module")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("varchar(64)");
+
+                    b.Property<string>("Scope")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<string>("TenantId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("varchar(64)");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("varchar(64)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("TenantId", "Module", "Type", "ItemId");
+
+                    b.ToTable("mywork_work_item_approver_scopes", (string)null);
+                });
+
             modelBuilder.Entity("soft.square.net.WebApi.Modules.Core.MyWork.WorkItemEntry", b =>
                 {
                     b.Property<string>("TenantId")
@@ -98,6 +179,14 @@ namespace soft.square.net.WebApi.Modules.Core.MyWork.Migrations.MySql
                         .HasColumnType("varchar(64)");
 
                     b.Property<string>("ItemId")
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<string>("ApproverExcluded")
+                        .HasMaxLength(2000)
+                        .HasColumnType("varchar(2000)");
+
+                    b.Property<string>("ApproverNamed")
                         .HasMaxLength(200)
                         .HasColumnType("varchar(200)");
 
@@ -134,6 +223,10 @@ namespace soft.square.net.WebApi.Modules.Core.MyWork.Migrations.MySql
                         .IsRequired()
                         .HasMaxLength(500)
                         .HasColumnType("varchar(500)");
+
+                    b.Property<string>("Titles")
+                        .HasMaxLength(2000)
+                        .HasColumnType("varchar(2000)");
 
                     b.Property<string>("UnitId")
                         .HasMaxLength(100)

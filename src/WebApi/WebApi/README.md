@@ -92,7 +92,7 @@ unloadable and upgradeable.
 |---|---|---|
 | `identity` | `WebApi.Modules.Core.Identity` | `GET /api/identity/me`; `POST /users/names` ([User names](#user-names)); [grants and the permission catalog](#authentication-and-authorization) |
 | `mywork` | `WebApi.Modules.Core.MyWork` | `GET /api/my-work` ([My work](#my-work-modulescorewebapimodulescoremywork)) |
-| `tenancy` | `WebApi.Modules.Core.Tenancy` | `GET /api/tenancy/tenants`, `/tenants/{id}`, `/current`; `POST /tenants` (provisions the tenant's database), `PATCH /tenants/{id}` (rename, hosts, suspend). See [Multi-tenancy](#multi-tenancy). |
+| `tenancy` | `WebApi.Modules.Core.Tenancy` | `GET /api/tenancy/tenants`, `/tenants/{id}`, `/current`; `POST /tenants` (provisions the tenant's database), `PATCH /tenants/{id}` (rename, hosts, suspend). Everything but `/current` needs `platform.tenants.manage`; `/current` leaves the database server and name empty without it. See [Multi-tenancy](#multi-tenancy). |
 
 - **Packaging:** `WebApi.csproj` builds every `Modules/Core/*/*.csproj` (a `ProjectReference` without the assembly)
   and copies each one's output to `CoreModules/<AssemblyName>/` in the build output, and on publish to the publish
@@ -447,7 +447,7 @@ request ─► UseRouting ─► UseAuthentication (JwtBearer) ─► UseTenancy
 | `RequirePermission(...)`, `PermissionRequirement`, `PlatformClaims`, `PlatformRoles`, `PlatformPermissions`, `AccessScope`, `GrantSources`, `IAccessScopes`, `IGrantStore`, `IPermissionCatalog`, `ModuleManifest.Permissions` | `WebApi.Contracts/Security`, `IRuntimeModule.cs` | Everything a module sees. Host types only: nothing in the authorization pipeline can pin a module. |
 | JwtBearer, fallback policy, permission handler, grant cache and store, broker invalidation | `WebApi/Security` | `builder.AddPlatformSecurity("broker")`, `app.UseRouting(); app.UsePlatformSecurity();` |
 | Activation checks | `Modularity/ModuleAuthorization.cs` | Fails activation (400) on an undeclared permission, a requirement type defined by the module, or a named policy. |
-| Grant admin, permission catalog, `/me` with permissions | `identity` core module 1.1.0 | `GET/POST /api/identity/grants`, `DELETE /grants/{id}` (`access.grants.manage`), `GET /permissions`. |
+| Grant admin, permission catalog, `/me` with permissions | `identity` core module 1.1.0 | `GET/POST /api/identity/grants`, `DELETE /grants/{id}` (`access.grants.manage`), `GET /permissions`. POST takes one permission by name from the catalog: a pattern (`news.*`) or an unknown name gets 400. |
 
 - **Tokens:**
   - `Auth:Authority` points at the identity service (OIDC discovery and JWKS); `Auth:Audience` defaults to `modular-webapi`.

@@ -32,7 +32,7 @@ request ─► UseRouting ─► UseAuthentication (JwtBearer) ─► UseTenancy
 | `RequirePermission(...)` و`PermissionRequirement` و`PlatformClaims` و`PlatformRoles` و`PlatformPermissions` و`AccessScope` و`GrantSources` و`IAccessScopes` و`IGrantStore` و`IPermissionCatalog` و`ModuleManifest.Permissions` | `WebApi.Contracts/Security` | كل ما تراه الوحدة. أنواع المضيف فقط، فلا شيء في خط التفويض يمسك الوحدة |
 | JwtBearer، والسياسة الاحتياطية، ومعالج الصلاحيات، وذاكرة المنح ومخزنها، والإبطال عبر الوسيط | `WebApi/Security` | `builder.AddPlatformSecurity("broker")`؛ و`app.UseRouting(); app.UsePlatformSecurity();` |
 | فحوص التفعيل | `Modularity/ModuleAuthorization.cs` | يفشل التفعيل (400) عند صلاحية غير مصرح بها، أو نوع متطلب معرف في الوحدة، أو سياسة مسماة |
-| إدارة المنح، وفهرس الصلاحيات، و`/me` مع الصلاحيات | الوحدة الأساسية `identity` 1.1.0 | `GET`/`POST /api/identity/grants`، و`DELETE /grants/{id}` (`access.grants.manage`)، و`GET /permissions` |
+| إدارة المنح، وفهرس الصلاحيات، و`/me` مع الصلاحيات | الوحدة الأساسية `identity` 1.1.0 | `GET`/`POST /api/identity/grants`، و`DELETE /grants/{id}` (`access.grants.manage`)، و`GET /permissions`. المنحة تسمي صلاحية واحدة بعينها: يجيب `POST` بـ 400 عن اسم لا تصرح به المنصة ولا وحدة مثبتة، ويرفض مخزن المنح أي اسم فيه `*` أيا كان كاتبه. ولا يقبل `x.*` إلا `Access:DevGrants`، ويوسعه قبل الكتابة |
 
 ### الرموز
 
@@ -133,6 +133,7 @@ OpenIddict (خادم التفويض) مع ASP.NET Core Identity (الحسابا�
 | --- | --- | --- |
 | `blazor-client` | عام | Authorization Code مع PKCE (إلزامي)، ورمز التجديد؛ النطاقات `openid profile email offline_access api` |
 | `elsa-workflows` | سري | client credentials؛ النطاق `api` |
+| كل عنصر في `Identity:ServiceClients` | سري | client credentials؛ النطاق `api` ([عملاء الخدمة](#عملاء-الخدمة)) |
 
 | المطالبة | المعنى |
 | --- | --- |
@@ -144,11 +145,75 @@ OpenIddict (خادم التفويض) مع ASP.NET Core Identity (الحسابا�
 
 لا تحمل الرموز أبدا صلاحيات ولا صحفا ولا فئات ولا مناوبات.
 
+### عملاء الخدمة
+
+يسجل كل موصل أو خدمة تستدعي WebApi الدخول **بعميل خاص به** وبسر خاص به. أما `elsa-workflows` فلمحرك سير العمل وحده:
+لا يقبل المحتوى أوامر سير العمل إلا منه (`Content:Workflow:ServiceSubject`)، فأي خدمة أخرى تحمل سره تستطيع التصرف باسم
+المحرك. المعرفات التالية هي المستعملة في العرض التوضيحي لغرفة الأخبار؛ ويصلح أي معرف، لأن كل موصل يقرأ معرف عميله من
+إعداداته.
+
+| العميل | الإعدادات التي تسميه | ما يمنح له |
+| --- | --- | --- |
+| `elsa-workflows` | `Identity:ElsaClient:ClientId` و`…:ClientSecret` | في كل مستأجر، على مستوى المستأجر: [منح Elsa الست](/ar/modules/elsa/) |
+| `organization-connector` | `Organization:ClientId` و`…:ClientSecret` | لا منحة. أدرجه في `Organization:ServiceClients` في النشر **المركزي** |
+| `shifts-organization` | `Shifts:Organization:ClientId` و`…:ClientSecret` | لا شيء: سرد وحدات المستأجر يحتاج إلى مستدع مسجل الدخول فقط |
+| `contentdesigner-service` | `ContentDesigner:ServiceClientId` و`…:ServiceClientSecret` | في كل مستأجر، على مستوى المستأجر: `dynamicfields.read` (لـ JSON-LD في الصفحات العامة)، ومع غرفة الأخبار `newsroom.projects` (بوابة النشر) |
+| `workflow-{domain}`، عميل لكل مجال عمل | `Workflows:Domains:{domain}:ClientId` و`…:ClientSecret` | في كل مستأجر يستخدم المجال: [صلاحية الأوامر](/ar/backend/workflow-providers/#هويات-المجالات) لوحدات المجال |
+| `workflow-catalog` | `Workflows:CatalogReader:ClientId` و`…:ClientSecret` و`Workflows:CatalogClients:N` | لا منحة. إدراجه يتيح له قراءة [فهرس المزوّدين](/ar/backend/workflow-providers/#قارئ-الفهرس) |
+
+- **سجل** العميل في قائمة `Identity:ServiceClients` في خدمة الهوية (`Identity__ServiceClients__0__ClientId`
+  و`…__ClientSecret`، و`…__DisplayName` اختياريا)، أو أنشئه في واجهة الإدارة (client credentials، النطاق `api`).
+  والتسجيل لا يمنح شيئا.
+- **امنح** لكل مستأجر: `POST /api/identity/grants` مع وضع معرف العميل في `userId`، أو دع الوحدة تصرح بها في
+  `ModuleManifest.ServiceClient`: ما دامت مفعلة يمنح المضيف تلك الصلاحيات لعميلها في كل مستأجر نشط (المصدر
+  `module:{id}`)، ويسحبها عند إلغاء تفعيلها. التفاصيل في النسخة الإنجليزية من هذه الصفحة.
+- **احفظ كل سر في إعدادات المضيف**، مثل `Modules:Settings:shifts:Shifts:Organization:ClientSecret`. وقيمة المضيف تغلب
+  القيمة المحفوظة في إعدادات الوحدة.
+- العميل الذي لا منح له ليس ممنوعا من كل شيء: كأي خدمة مسجلة الدخول، يستطيع في أي مستأجر يسميه استدعاء المسارات التي
+  تطلب مستدعيا مسجل الدخول فقط. وكان `elsa-workflows` يستطيع ذلك أيضا. وفي تشغيل بتاريخ 2026-11-30 (المنصة مع
+  Organization وShifts وDynamicFields وContent وNewsRoom وStorage وContentDesigner وSite وElsa، وبعض نسخ الوحدات أقدم من
+  أحدثها) استطاع عميل كهذا أن يقرأ، ضمن أشياء أخرى:
+  - `/api/tenancy/current` للمستأجر المسمّى؛
+  - شجرة وحدات Organization للمستأجر المسمّى (الأسماء والفئات دون الأعضاء)؛
+  - المطبوعات والفئات ومسار الإنتاج والقائمة العامة في Content؛
+  - قوائم البحث (lookups) والقوائم والهوية البصرية وبيان وحدات العميل.
+
+  ورفضته المسودات والتخزين وتعريفات الحقول وواجهة Elsa وعمليات الرفع وفهرس المزوّدين، ولم تنجح أي عملية كتابة جرّبها.
+  ولم تُجرَّب كل المسارات ولا كل الوحدات. فلا تعط سر عميل إلا لخدمة تأتمنها على هذه القراءات في كل مستأجريك.
+- وقرأ ذلك التشغيل أيضا قائمة المستأجرين كاملة و`/api/pool`. منذ `tenancy` 2.3.0 يتطلب `/api/tenancy/tenants`
+  و`/tenants/{id}` الصلاحية `platform.tenants.manage`، ويتطلب `/api/pool` الصلاحية `platform.modules.manage`،
+  ويترك `/api/tenancy/current` خادم قاعدة البيانات واسمها فارغين لمن لا يملك `platform.tenants.manage`. وينطبق هذا
+  على الأشخاص كما ينطبق على العملاء.
+- من دون `dynamicfields.read` تظهر صفحات ContentDesigner العامة، لكن من دون JSON-LD ودون أي تنبيه.
+
+#### الانتقال من `elsa-workflows` المشترك
+
+أعارت بعض الإعدادات `elsa-workflows` لموصل Organization وللمناوبات ولـ ContentDesigner. الترقية وحدها لا تغير شيئا:
+تبقى تعمل حتى تنقلها أنت.
+
+1. أنشئ العملاء الجدد. تحتاج `Identity:ServiceClients` إلى منصة تحتويها؛ وواجهة الإدارة تعمل من دونها أيضا.
+2. امنح عميل ContentDesigner منحه في كل مستأجر.
+3. في النشر المركزي أضف `organization-connector` إلى `Organization:ServiceClients`. وأبق `elsa-workflows` في القائمة حتى
+   ينتقل الموصل في **كل** نشر.
+4. غير معرف العميل والسر لكل موصل، وأعد تشغيل مضيفه. واحذف أي سر لـ ContentDesigner محفوظ في إعدادات الوحدة.
+5. تحقق: تصل تغييرات المؤسسة الجديدة، وتسرد المناوبات وحداتها (`POST /api/shifts/units/resync`)، وينشر ContentDesigner،
+   وتحمل صفحة تصميم عامة JSON-LD.
+6. بعد ذلك فقط أزل ما لم يعد المحرك يحتاجه:
+   - `elsa-workflows` من `Organization:ServiceClients`؛
+   - في كل مستأجر، منحته `newsroom.projects` إن كان سببها ContentDesigner (`DELETE /api/identity/grants/{id}`). فالمحرك
+     يقرأ المشاريع بصلاحية `newsroom.workflow`؛
+   - دوّر سره، لأن خدمات أخرى حملته.
+
+   وأبق `Content:Workflow:ServiceSubject` ومنح المحرك الست.
+
 ### التدفقات
 
 - **الدخول لمستأجر:** يسمي طلب التفويض المستأجر (`tenant=acme`، أو `login_hint=tenant:acme`). والعضوية النشطة الوحيدة تختار
   نفسها؛ والعضويات المتعددة تذهب إلى منتقي المستأجر؛ وانعدامها لا يعطي رمزا إلا لمستخدم له دور منصة (*رمز منصة* دون
   `tenant`).
+- **مسؤول المنصة يختار.** المستخدم الذي له دور منصة وأي عضوية يرى منتقي المستأجر دائما، وفيه أيضا **المنصة** (رمز دون
+  مستأجر)، فلا يحرمه الانضمام إلى مستأجر من صفحات المنصة. ويطلب `tenant=~platform` رمز المنصة مباشرة. أما الطلبات الصامتة
+  (`prompt=none`) فلا تعرض المنتقي أبدا: العضوية الوحيدة تختار نفسها، والعضويات المتعددة تعطي `interaction_required`.
 - **يفحص الإصدار** الحساب (غير مقفل)، وعضوية **نشطة**، وسياسة أمان المستأجر. والفشل خطأ OAuth مثل `access_denied` مع وصف.
 - **التجديد** يفحص كل شيء من جديد.
 - **تبديل المستأجر:** طلب التفويض من جديد بالمستأجر الآخر و`prompt=none`؛ دون كلمة مرور، وزوج رموز جديد مرتبط بذلك المستأجر.

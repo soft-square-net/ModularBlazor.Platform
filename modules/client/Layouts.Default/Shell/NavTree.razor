@@ -105,7 +105,9 @@
       @if (node.HasChildren)
       {
         <div class="shell-nav-row">
-          @if (!string.IsNullOrEmpty(item.Href))
+          @* In mini mode a top-level group is a flyout toggle even when it has its own page: the rail has no room for the
+             chevron, so the page becomes the flyout's title link instead. *@
+          @if (!string.IsNullOrEmpty(item.Href) && !(Mini && depth == 0))
           {
             @Link(item, depth, badge)
             <button type="button" class="shell-nav-chevron" aria-expanded="@(open ? "true" : "false")" aria-controls="@listId"
@@ -115,7 +117,7 @@
           }
           else
           {
-            <button type="button" class="shell-nav-link shell-nav-group" aria-expanded="@(open ? "true" : "false")" aria-controls="@listId"
+            <button type="button" class="shell-nav-link shell-nav-group @(Mini && depth == 0 && (IsCurrent(item) || HoldsCurrent(node)) ? "active" : null)" aria-expanded="@(open ? "true" : "false")" aria-controls="@listId"
                     data-tip="@item.LocalTitle" @onclick="() => ToggleAsync(node, depth)">
               @if (depth == 0) { <ShellIcon Name="@item.Icon" Fallback="@item.LocalTitle" /> }
               <span class="shell-nav-title">@item.LocalTitle</span>
@@ -125,7 +127,20 @@
           }
         </div>
         <ul id="@listId" class="shell-nav-list shell-nav-children" hidden="@(!open)" aria-label="@item.LocalTitle">
-          @if (Mini && depth == 0) { <li class="shell-flyout-title" aria-hidden="true">@item.LocalTitle</li> }
+          @if (Mini && depth == 0)
+          {
+            if (string.IsNullOrEmpty(item.Href))
+            {
+              <li class="shell-flyout-title" aria-hidden="true">@item.LocalTitle</li>
+            }
+            else
+            {
+              <li class="shell-flyout-title">
+                <a href="@item.Href" target="@(item.External ? "_blank" : null)" rel="@(item.External ? "noopener noreferrer" : null)"
+                   aria-current="@(IsCurrent(item) ? "page" : null)">@item.LocalTitle</a>
+              </li>
+            }
+          }
           @foreach (var child in node.Children)
           {
             @Entry(child, depth + 1)

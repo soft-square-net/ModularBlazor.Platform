@@ -1,14 +1,18 @@
 @page "/admin/members"
 @using System.Text.Json
+@using Microsoft.JSInterop
 @inject IHttpClientFactory HttpClients
 @inject ICurrentUserService Users
 @inject MudTailRuntime MudTail
 @inject IStringLocalizer<Members> L
+@inject IJSRuntime JS
 
 @*
   Members of one tenant, on the identity service (HttpClientNames.Identity, the OIDC authority, with the access token):
     GET    api/admin/tenants/{tenant}/members                  list
-    POST   api/admin/tenants/{tenant}/members                  invite { email, role, displayName }
+    POST   api/admin/tenants/{tenant}/members                  invite { email, role, displayName }; a new account comes
+                                                               with setPasswordLink { url, expiresAt } (no email is sent yet)
+    POST   api/admin/tenants/{tenant}/members/{userId}/set-password-link  a fresh link (account without a password only)
     POST   api/admin/tenants/{tenant}/members/{userId}/suspend  (also ends the member's sessions in that tenant)
     POST   api/admin/tenants/{tenant}/members/{userId}/activate (not for a pending invitation)
     DELETE api/admin/tenants/{tenant}/members/{userId}          (also ends the member's sessions in that tenant)
@@ -59,6 +63,23 @@
     <p class="mud-typography mud-typography-body2 adm-error" role="alert">@_error</p>
   }
 
+  @if (_link is not null)
+  {
+    <section class="mud-paper mud-elevation-2 adm-card-section" aria-live="polite">
+      <h2 class="mud-typography mud-typography-h6">@L["Set-password link for {0}", _link.Who]</h2>
+      <p class="mud-typography mud-typography-body2 adm-muted">
+        @L["No email is sent yet: give this link to the person yourself. It works once, until {0}; a new link replaces it.", _link.Link.ExpiresAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")]
+      </p>
+      <div class="adm-row-actions">
+        <div class="mud-input-wrapper adm-grow">
+          <input class="mud-input-slot" dir="ltr" readonly value="@_link.Link.Url" aria-label="@L["Set-password link"]" onfocus="this.select()" />
+        </div>
+        <button type="button" class="mud-button-root mud-button-filled mud-button-primary mud-button-medium" @onclick="CopyLinkAsync">@L["Copy"]</button>
+        <button type="button" class="mud-button-root mud-button-text mud-button-surface mud-button-medium" @onclick="() => _link = null">@L["Close"]</button>
+      </div>
+    </section>
+  }
+
   @if (_invite is not null)
   {
     <section class="mud-paper mud-elevation-2 adm-card-section">
@@ -70,7 +91,7 @@
             <div class="mud-input-wrapper">
               <input id="adm-email" type="email" class="mud-input-slot" @bind="_invite.Email" required placeholder="someone@example.com" />
             </div>
-            <div class="mud-input-helper-text">@L["An unknown address gets a new account without a password."]</div>
+            <div class="mud-input-helper-text">@L["An unknown address gets a new account; you get a link where they set its password."]</div>
           </div>
           <div class="mud-input-control">
             <label class="mud-input-label" for="adm-name">@L["Display name in this tenant"]</label>
@@ -105,7 +126,14 @@
 @code {
   /// <summary>The identity service's MemberView.</summary>
   private sealed record Member(string UserId, string? Email, string? DisplayName, string Status, string Role,
-      string? InvitedBy, DateTimeOffset InvitedAt, DateTimeOffset? JoinedAt);
+      string? InvitedBy, DateTimeOffset InvitedAt, DateTimeOffset? JoinedAt, bool HasPassword = true);
+
+  /// <summary>The identity service's SetPasswordLink, and MemberInvited (which carries one for a new account).</summary>
+  private sealed record SetPasswordLink(string Url, DateTimeOffset ExpiresAt);
+  private sealed record Invited(string UserId, bool NewAccount, SetPasswordLink? SetPasswordLink);
+
+  /// <summary>The link on show, and whose it is.</summary>
+  private sealed record ShownLink(string Who, SetPasswordLink Link);
 
   /// <summary>What this page needs of the Tenancy module's TenantInfo.</summary>
   private sealed record Tenant(string Id, string Name);
@@ -125,6 +153,7 @@
     new { key = "name", title = L["Display name"].Value },
     new { key = "role", title = L["Role"].Value, type = "enum", options = new[] { L["member"].Value, L["tenant-admin"].Value } },
     new { key = "status", title = L["Status"].Value, type = "enum", options = new[] { L["Active"].Value, L["Invited"].Value, L["Suspended"].Value } },
+    new { key = "password", title = L["Password"].Value, type = "enum", options = new[] { L["Set"].Value, L["Not set"].Value } },
     new { key = "invited", title = L["Invited"].Value },
     new { key = "joined", title = L["Joined"].Value },
   ];
@@ -132,6 +161,7 @@
   // Not "edit"/"delete": MudTail reserves those ids for its own edit dialog.
   private IReadOnlyList<object> RowActions =>
   [
+    new { id = "link", label = L["New set-password link"].Value },
     new { id = "suspend", label = L["Suspend"].Value },
     new { id = "activate", label = L["Activate"].Value },
     new { id = "remove", label = L["Remove"].Value, color = "error" },
@@ -142,6 +172,7 @@
   private List<Member> _members = [];
   private string? _tenant;
   private InviteForm? _invite;
+  private ShownLink? _link;
   private bool _busy;
   private string? _error;
 
@@ -165,6 +196,7 @@
   {
     _tenant = e.Value?.ToString();
     _invite = null;
+    _link = null;
     await LoadMembersAsync();
   }
 
@@ -188,6 +220,7 @@
     name = m.DisplayName ?? "-",
     role = L[m.Role].Value,
     status = L[m.Status].Value,
+    password = m.HasPassword ? L["Set"].Value : L["Not set"].Value,
     invited = m.InvitedAt.ToLocalTime().ToString("yyyy-MM-dd"),
     joined = m.JoinedAt?.ToLocalTime().ToString("yyyy-MM-dd") ?? "-",
   };
@@ -201,8 +234,10 @@
       using var response = await Identity.PostAsJsonAsync(MembersUrl,
           new { email = invite.Email.Trim(), role = invite.Role, displayName = string.IsNullOrWhiteSpace(invite.DisplayName) ? null : invite.DisplayName.Trim() }, Json);
       await EnsureSuccessAsync(response);
+      var invited = await response.Content.ReadFromJsonAsync<Invited>(Json);
       await MudTail.ToastAsync(L["{0} is invited to {1}. They join when they accept the invitation.", invite.Email, _tenant], "success");
       _invite = null;
+      _link = invited?.SetPasswordLink is { } link ? new ShownLink(invite.Email.Trim(), link) : null;
     });
     if (ok) await LoadMembersAsync();
   }
@@ -214,8 +249,22 @@
     var who = member.Email ?? member.UserId;
     var url = $"{MembersUrl}/{Uri.EscapeDataString(member.UserId)}";
 
+    if (e.Action == "link" && member.HasPassword)
+    {
+      await MudTail.ToastAsync(L["{0} has a password already; a set-password link is only for an account that never set one.", who], "info");
+      return;
+    }
+
     var ok = e.Action switch
     {
+      "link" => await RunAsync(async () =>
+      {
+        using var response = await Identity.PostAsync($"{url}/set-password-link", null);
+        await EnsureSuccessAsync(response);
+        var link = await response.Content.ReadFromJsonAsync<SetPasswordLink>(Json);
+        _link = link is null ? null : new ShownLink(who, link);
+        await MudTail.ToastAsync(L["A new set-password link for {0}; earlier links no longer work.", who], "success");
+      }),
       "suspend" => await RunAsync(async () =>
       {
         using var response = await Identity.PostAsync($"{url}/suspend", null);
@@ -237,6 +286,20 @@
       _ => false
     };
     if (ok) await LoadMembersAsync();
+  }
+
+  private async Task CopyLinkAsync()
+  {
+    if (_link is null) return;
+    try
+    {
+      await JS.InvokeVoidAsync("navigator.clipboard.writeText", _link.Link.Url);
+      await MudTail.ToastAsync(L["Link copied."], "success");
+    }
+    catch (JSException)
+    {
+      await MudTail.ToastAsync(L["Could not copy; select the link and copy it."], "warning");
+    }
   }
 
   /// <summary>Runs one call: busy flag, error message and toast. True when it succeeded.</summary>
@@ -275,7 +338,7 @@
   {
     if (response.IsSuccessStatusCode) return;
     var status = (int)response.StatusCode;
-    string? detail = null;
+    string? detail = null, code = null;
     try
     {
       using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
@@ -284,7 +347,8 @@
       var errors = root.ValueKind == JsonValueKind.Object && root.TryGetProperty("errors", out var e) && e.ValueKind == JsonValueKind.Object
           ? string.Join(" ", e.EnumerateObject().SelectMany(p => p.Value.EnumerateArray()).Select(x => x.GetString()))
           : null;
-      detail = Text("detail") ?? Text("message") ?? Text("error") ?? Text("title");
+      code = Text("error");
+      detail = Text("detail") ?? Text("message") ?? code ?? Text("title");
       if (!string.IsNullOrWhiteSpace(errors)) detail = $"{detail} {errors}".Trim();
     }
     catch (JsonException) { /* not JSON */ }
@@ -293,7 +357,8 @@
     {
       401 => L["401: the identity service did not accept the access token. Sign in again."].Value,
       403 => $"403: {detail ?? L["requires the platform-admin role or a tenant-admin membership in this tenant."]}",
-      409 when detail == "already_member" => L["409: that account is already a member of this tenant."].Value,
+      409 when code == "already_member" => L["409: that account is already a member of this tenant."].Value,
+      409 when code is "other_tenants" or "platform_role" => L["409: the account belongs to other tenants as well (or holds a platform role); a platform admin can issue its link."].Value,
       _ => $"{status}: {detail ?? response.ReasonPhrase}"
     }, null, response.StatusCode);
   }

@@ -19,8 +19,13 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\WebApi\WebApi\WebApi.csproj" />
+    <ProjectReference Include="..\..\src\WebApi\WebApi.Workflows.Testing\WebApi.Workflows.Testing.csproj" />
     <!-- The "identity" core module, for the routes it maps (Security/IdentityModuleRoutesTests). -->
     <ProjectReference Include="..\..\src\WebApi\Modules\Core\WebApi.Modules.Core.Identity\WebApi.Modules.Core.Identity.csproj" />
+    <!-- The "tenancy" core module, for who may read its routes (Tenancy/PlatformReadTests). -->
+    <ProjectReference Include="..\..\src\WebApi\Modules\Core\WebApi.Modules.Core.Tenancy\WebApi.Modules.Core.Tenancy.csproj" />
+    <!-- The "preferences" core module, for its store and limits (Preferences/PreferenceStoreTests). -->
+    <ProjectReference Include="..\..\src\WebApi\Modules\Core\WebApi.Modules.Core.Preferences\WebApi.Modules.Core.Preferences.csproj" />
     <!-- The identity service, for its membership rules (Security/MemberNamesTests); aliased: both apps have a global Program. -->
     <ProjectReference Include="..\..\src\WebApi\Identity\WebApi.Identity.Server\WebApi.Identity.Server.csproj" Aliases="identity" />
     <!-- The Blazor client's live channel and its SignalR transport, against real replicas (Live/LiveEndToEndTests). The
@@ -31,6 +36,23 @@
     <!-- The client's user-name cache, linked the same way (Security/UserNameServiceTests). -->
     <Compile Include="..\..\src\apps\blazor\ModularBlazor.BlzWebClient\Services\UserNameService.cs" Link="Security\Client\UserNameService.cs" />
   </ItemGroup>
+
+  <!-- A workflow provider module: built, not referenced (the tests install it like an upload), copied to WorkflowModules/. -->
+  <ItemGroup>
+    <WorkflowFixtureProject Include="..\WorkflowsFixture.Provider\WorkflowsFixture.Provider.csproj" />
+    <ProjectReference Include="@(WorkflowFixtureProject)" ReferenceOutputAssembly="false" Private="false" />
+  </ItemGroup>
+
+  <Target Name="CopyWorkflowFixtureModule" AfterTargets="Build">
+    <MSBuild Projects="@(WorkflowFixtureProject)" Targets="GetTargetPath" Properties="Configuration=$(Configuration)">
+      <Output TaskParameter="TargetOutputs" ItemName="_WorkflowFixtureTarget" />
+    </MSBuild>
+    <ItemGroup>
+      <_WorkflowFixtureFile Include="%(_WorkflowFixtureTarget.RootDir)%(_WorkflowFixtureTarget.Directory)**\*" />
+    </ItemGroup>
+    <RemoveDir Directories="$(OutDir)WorkflowModules" />
+    <Copy SourceFiles="@(_WorkflowFixtureFile)" DestinationFiles="@(_WorkflowFixtureFile->'$(OutDir)WorkflowModules\%(RecursiveDir)%(Filename)%(Extension)')" />
+  </Target>
 
   <ItemGroup>
     <Using Include="Shouldly" />

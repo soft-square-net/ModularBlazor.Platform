@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Core module "preferences": each user's own settings (JSON by module and key), kept per tenant so they follow the user
+    to every device. It stores data, so it uses the shared data layer; the rest of the setup is in ../Directory.Build.props.
+    New migration, all four engines: ../../../scripts/Add-Migration.ps1 -Project <this folder> -Name <Name>.
+  -->
+
+  <Import Project="..\..\..\WebApi.Data\SharedData.props" />
+
+  <ItemGroup>
+    <!-- The contracts follow the same rule as the data layer: copied next to the module only for dotnet-ef. -->
+    <ProjectReference Remove="@(ProjectReference->WithMetadataValue('Filename', 'WebApi.Contracts'))" />
+    <ProjectReference Include="..\..\..\WebApi.Contracts\WebApi.Contracts.csproj" Private="$(HostSharedPrivate)" />
+    <PackageReference Update="Carter" ExcludeAssets="$(HostSharedExclude)" />
+    <!-- Design time only (dotnet ef migrations add, with EfDesignAssets=all). -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.14" PrivateAssets="all" ExcludeAssets="$(HostSharedExclude)" />
+  </ItemGroup>
+
+</Project>

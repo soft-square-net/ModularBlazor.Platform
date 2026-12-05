@@ -1,0 +1,125 @@
+@using soft.square.net.ModularBlazor.Abstractions.Auth
+@using soft.square.net.ModularBlazor.BlzWebClient.Auth.Acting
+@implements IAsyncDisposable
+@inject IdentitySwitch Switch
+@inject IJSRuntime JS
+@inject IStringLocalizer<App> L
+
+@*
+  While acting as another member: on every page, whatever the layout, a strip that cannot be closed says who the app is
+  working as, when the session ends, and offers "Return to me". Owned by the host, not by the impersonation module, so it
+  stays while that module is unloaded. Rendered once, in App.razor.
+*@
+
+@if (Switch.Current is { } acting)
+{
+  <div @ref="_banner" class="blz-acting" role="status" aria-live="polite">
+    <span class="blz-acting-icon" aria-hidden="true">⚠</span>
+    <p class="blz-acting-text">
+      <strong>@L["You are acting as"]</strong>
+      <span dir="auto">@(acting.Name ?? acting.UserId)</span>
+      @if (!string.IsNullOrEmpty(acting.Email))
+      {
+        <span class="blz-acting-email" dir="ltr">@acting.Email</span>
+      }
+      <span class="blz-acting-time">@Remaining(acting)</span>
+    </p>
+    <button type="button" class="mud-button-root mud-button-filled mud-button-small blz-acting-return" disabled="@_returning" @onclick="ReturnAsync">
+      @L["Return to me"]
+    </button>
+  </div>
+}
+else if (_ended is { } why)
+{
+  @* Acting stopped without the person choosing it: say why, until they close it (or a minute passes). *@
+  <div class="blz-acting-ended" role="status" aria-live="polite">
+    <p>@(why == ActingEndReason.Expired ? L["Acting ended: the session's time ran out. You are yourself again."] : L["Acting ended: the session was ended. You are yourself again."])</p>
+    <button type="button" class="mud-button-root mud-button-text mud-button-small" @onclick="CloseEnded">@L["Close"]</button>
+  </div>
+}
+
+@code {
+  private Timer? _timer;
+  private bool _returning;
+  private ActingEndReason? _ended;
+  private DateTimeOffset _endedAt;
+  private ElementReference _banner;
+  private IJSObjectReference? _module;
+  private IJSObjectReference? _inset; // js/acting-inset.js: keeps --blz-acting-inset equal to the banner's height
+
+  protected override void OnInitialized()
+  {
+    Switch.Changed += OnChanged;
+    // The countdown, and the end of a session whose time ran out even when no request asks for a token.
+    _timer = new Timer(_ => _ = InvokeAsync(TickAsync), null, TimeSpan.FromSeconds(15), TimeSpan.FromSeconds(15));
+    _ = Switch.EnsureResumedAsync();
+  }
+
+  private string Remaining(ActingIdentity acting)
+  {
+    var minutes = (int)Math.Ceiling((acting.SessionExpiresAt - DateTimeOffset.UtcNow).TotalMinutes);
+    return minutes <= 1 ? L["Ends in less than a minute"] : L["Ends in {0} min", minutes];
+  }
+
+  private async Task ReturnAsync()
+  {
+    _returning = true;
+    try { await Switch.ReturnAsync(); }
+    finally { _returning = false; }
+  }
+
+  private async Task TickAsync()
+  {
+    if (Switch.Current is { } acting && acting.SessionExpiresAt <= DateTimeOffset.UtcNow)
+      await Switch.TokenAsync(); // stops acting (raising Changed) when the session is over
+    if (_ended is not null && DateTimeOffset.UtcNow - _endedAt > TimeSpan.FromMinutes(1)) _ended = null;
+    StateHasChanged();
+  }
+
+  private void OnChanged() => _ = InvokeAsync(() =>
+  {
+    _ended = Switch.Current is null && Switch.LastEnd is ActingEndReason.Expired or ActingEndReason.Ended ? Switch.LastEnd : null;
+    _endedAt = DateTimeOffset.UtcNow;
+    StateHasChanged();
+  });
+
+  private void CloseEnded() => _ended = null;
+
+  protected override async Task OnAfterRenderAsync(bool firstRender)
+  {
+    try
+    {
+      if (Switch.Current is not null && _inset is null)
+      {
+        _module ??= await JS.InvokeAsync<IJSObjectReference>("import", "./js/acting-inset.js");
+        _inset = await _module.InvokeAsync<IJSObjectReference>("track", _banner);
+      }
+      else if (Switch.Current is null && _inset is not null)
+      {
+        await StopInsetAsync();
+      }
+    }
+    catch (JSException) { /* the CSS fallbacks in css/app.css stay */ }
+  }
+
+  private async Task StopInsetAsync()
+  {
+    if (_inset is null) return;
+    var inset = _inset;
+    _inset = null;
+    await inset.InvokeVoidAsync("dispose");
+    await inset.DisposeAsync();
+  }
+
+  public async ValueTask DisposeAsync()
+  {
+    Switch.Changed -= OnChanged;
+    _timer?.Dispose();
+    try
+    {
+      await StopInsetAsync();
+      if (_module is not null) await _module.DisposeAsync();
+    }
+    catch (JSDisconnectedException) { }
+  }
+}

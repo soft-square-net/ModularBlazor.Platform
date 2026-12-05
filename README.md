@@ -70,11 +70,16 @@ example.
   (submenus) in them with assembly attributes, read from its metadata on upload like `[ClientModule]`:
 
   ```csharp
-  [assembly: MenuGroup("admin", "Administration", Href = "admin", Zone = "secondary", Order = 90)]
+  [assembly: MenuGroup("admin", "Administration", Href = "admin", Zone = "secondary", Order = 90, Icon = "shield")]
   [assembly: MenuLink("members", "Members", "admin/members", Parent = "admin")]
   // another module joins that group by its full id, "{moduleId}:{id}":
   [assembly: MenuLink("tenants", "Tenants", "tenants", Zone = "secondary", Parent = "Module.Admin:admin")]
   ```
+
+  `Icon` is a [Lucide](https://lucide.dev/icons) name (`users`, `calendar-clock`) that UI.MudTail's sprite carries
+  (`modules/client/UI.MudTail/node-app/src/js/icons.ts`); Material Icons names (`supervisor_account`) are not. The Default
+  layout draws icons for top-level entries only, so they are what the collapsed rail shows; a missing or unknown name
+  draws a neutral dashed circle. A module that needs another icon adds it to the sprite with UI.MudTail's `addIcons`.
 
   The links are in the menu before the module is downloaded and leave it when the module leaves the user's catalog
   (deactivated, deleted, no longer for their roles or tenant). A link goes to one of the module's own pages (under its

@@ -63,7 +63,7 @@ namespace soft.square.net.WebApi.Modules.Core.Tenancy.Client
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <summary>
-        /// The tenant of this request, as the host resolved it (header, host name, then token claim).
+        /// The tenant of this request, as the host resolved it (header, host name, then token claim). The database server and name are empty without platform.tenants.manage.
         /// </summary>
         /// <returns>OK</returns>
         /// <exception cref="TenancyApiException">A server side error occurred.</exception>
@@ -544,7 +544,7 @@ namespace soft.square.net.WebApi.Modules.Core.Tenancy.Client
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <summary>
-        /// The tenant of this request, as the host resolved it (header, host name, then token claim).
+        /// The tenant of this request, as the host resolved it (header, host name, then token claim). The database server and name are empty without platform.tenants.manage.
         /// </summary>
         /// <returns>OK</returns>
         /// <exception cref="TenancyApiException">A server side error occurred.</exception>

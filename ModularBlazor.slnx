@@ -39,6 +39,7 @@
     <Project Path="src/WebApi/WebApi.Contracts/WebApi.Contracts.csproj" />
     <Project Path="src/WebApi/WebApi.Data/WebApi.Data.csproj" />
     <Project Path="src/WebApi/WebApi.SharedKernel/WebApi.SharedKernel.csproj" />
+    <Project Path="src/WebApi/WebApi.Workflows.Testing/WebApi.Workflows.Testing.csproj" />
     <Project Path="src/WebApi/WebApi/WebApi.csproj" />
   </Folder>
   <Folder Name="/src/WebApi/Identity/">
@@ -54,6 +55,7 @@
     <Project Path="src/WebApi/Modules/Core/WebApi.Modules.Core.Branding/WebApi.Modules.Core.Branding.csproj" />
     <Project Path="src/WebApi/Modules/Core/WebApi.Modules.Core.Menus/WebApi.Modules.Core.Menus.csproj" />
     <Project Path="src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/WebApi.Modules.Core.MyWork.csproj" />
+    <Project Path="src/WebApi/Modules/Core/WebApi.Modules.Core.Preferences/WebApi.Modules.Core.Preferences.csproj" />
     <Project Path="src/WebApi/Modules/Core/WebApi.Modules.Core.Tenancy/WebApi.Modules.Core.Tenancy.csproj" />
   </Folder>
   <Folder Name="/tests/">
@@ -64,5 +66,6 @@
     <Project Path="tests/WebApi.IntegrationTests/WebApi.IntegrationTests.csproj" />
     <Project Path="tests/ModularBlazor.Client.Tests/ModularBlazor.Client.Tests.csproj" />
     <Project Path="tests/WebApi.Tests/WebApi.Tests.csproj" />
+    <Project Path="tests/WorkflowsFixture.Provider/WorkflowsFixture.Provider.csproj" />
   </Folder>
 </Solution>

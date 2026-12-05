@@ -7,6 +7,12 @@ Dynamic Fields is an optional **backend schema and validation module**. It lets 
 
 It has **no representation layer**: it does not render HTML, Blazor components, controls, CSS, or form pages. It returns a stable schema plus display metadata. A frontend or consuming module decides how to render that schema. Server-side validation remains authoritative regardless of client.
 
+:::note[Since the SEO rollout]
+The module now also owns **displays**: templates that show a field's content, rendered by the shared
+`DynamicFields.Rendering` library in the modules that host a page (Content, ContentDesigner, the site). See
+[Displays](/modules/dynamic-fields/displays/) and [Page formats](/modules/content-designer/formats/).
+:::
+
 ## Recommendation
 
 Use [JSON Schema Draft 2020-12](https://json-schema.org/specification) as the data-validation language, wrapped in a platform-owned versioned JSON package that carries form identity and display metadata. Reuse components through pinned, tenant-local versions and compile them into a self-contained schema at publish/export time. Avoid a proprietary tree-only validator and avoid arbitrary remote `$ref` resolution. JSON Schema supports modular schemas through `$defs` and `$ref`; the platform should constrain those features for safe, reproducible forms. [JSON Schema composition](https://json-schema.org/understanding-json-schema/structuring)
@@ -55,7 +61,7 @@ The module's id, route prefix and database schema are `dynamicfields`; its permi
 **A field** is one kind of content (a news post, a paragraph, an image, an album) as one schema.org type, with:
 
 - its **values**: key, label, kind (Text, RichText, Integer, Decimal, Boolean, Date, DateTime, Url, Choice, Asset,
-  Keyword, Term), required, list or single, limits, and the schema.org property it is published as;
+  Keyword, Term, Lookup, User), required, list or single, limits, and the schema.org property it is published as;
 - its **style** choices: theme tokens, optionally per breakpoint (`{ "base": "full", "md": "half" }`), never free CSS
   (this settles the open question in the note above);
 - the fields it may contain as **children**, with counts. Fields are reusable;
@@ -104,6 +110,25 @@ and two dialogs other modules open through [module dialogs](/guides/module-dialo
 `Module.DynamicFields/translate-content`. Asset, Keyword and Term values get a Pick button when
 `Module.Keywords/pick-concepts` or `Module.Taxonomies/pick-terms` is installed.
 
+### User values
+
+A **User** value (module 1.x on Platform `1.0.0-preview.15`) holds members of the tenant: the user id (the token's
+`sub`) as a JSON string, or an array when the value is multiple. Names and email addresses are never stored.
+
+- The JSON Schema marks it `"x-reference": "user"`; the dialect schema `"refKind": "user"`. An optional `unitId` is the
+  organization unit the Organization module's people picker opens in.
+- The editor shows it with the platform's [`UserField`](/backend/user-names/#pick-people-in-a-form): names, email
+  addresses only for users who hold `users.email.read`, a "Suspended" mark; **Browse…** opens the `picker:user` dialog.
+- Validation checks the shape, then asks `IUserNames` once per request. An id that is not a member is an issue; so is
+  every User value when the identity service cannot answer (content is never accepted unchecked, as with lookups).
+- Search may index it as `keyword` (the id) or `exists`. JSON-LD always leaves it out, even when it names a schema.org
+  property: user ids never reach JSON-LD.
+
+Every starter post has **`staffAuthors`** ("Staff authors"): a User value, multiple and optional, beside the `author`
+byline, which stays text. It is not a schema.org property. Starters installed earlier do not get it (installing skips
+existing keys): add it in the builder, or reinstall an unused starter. A public site will show staff authors' names
+through a narrow public names endpoint, which is not built yet.
+
 The field builder (`/dynamicfields/build`) uses MudTail's theme tokens only (colours, radius, shadows), so it follows
 the classic and earth styles, dark mode and RTL (PR #13). It has a sticky header with Save, Publish and Try; a section
 bar (What it is · Values · Style · What it can contain · Advanced) with a count per section, ✓ when done and ! when
@@ -134,6 +159,17 @@ What P0 changed:
 - **Colours are theme tokens only** for now (no hex or inline CSS), because of the Studio's token rendering, AMP and the
   dark theme.
 
+## Typed style (P2)
+
+Each style property of a field has a **type**: `Token` (its own list), `Color` (theme colors only, never hex), `Font`
+(theme fonts), `Scale` (`xs`..`4xl`) or `Count` (`1`..`12`). The base set is foreground, background, align, font,
+fontSize, columns and rows, plus width, spacing, tone, level, aspect and layout. DynamicFields' catalog serves each type's
+tokens (`styleTypes`), so the Studio reads one list; MudTail styles them (`data-mb-fg`, `data-mb-bg`, `data-mb-font`,
+`data-mb-font-size`, `data-mb-rows`, columns 1..12). Colors and fonts open the first `picker:color` / `picker:font`
+dialog, the platform's `platform/pick-color` and `platform/pick-font` by default (see
+[Module dialogs](/guides/module-dialogs/#theme-colors-and-fonts)). Drafts made before types are typed when next saved;
+published versions never change. Details: the module's `docs/typed-style.md`.
+
 ## Dialect versions and indexed values (D1)
 
 D1 lands what P1c needs before the schema engine becomes the default, and reserves the keyword Search maps (PR #16):
@@ -153,6 +189,6 @@ D1 lands what P1c needs before the schema engine becomes the default, and reserv
 
   `as` is `keyword`, `text`, `number`, `date` or `exists`; `name` defaults to `{fieldKey}.{valueKey}` and is shared across
   fields (one `author` facet over articles, news and reviews). Text takes keyword, text or exists; rich text only text;
-  numbers number; dates date; Choice, Term, Keyword and Lookup keyword; Asset only exists (all but rich text also
+  numbers number; dates date; Choice, Term, Keyword, Lookup and User keyword; Asset only exists (all but rich text also
   exists). A field indexes at most 20 values; a tenant at most `DynamicFields:MaxIndexedNames` names (default 200), and a
   shared name keeps one type. Search maps each name as `idx.{name}`. The builder's "Find and filter" step comes with P3.

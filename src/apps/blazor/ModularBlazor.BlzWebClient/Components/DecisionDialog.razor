@@ -1,0 +1,378 @@
+@using System.Globalization
+@using System.Net
+@using System.Net.Http.Json
+@using System.Text.Json
+@using Microsoft.AspNetCore.Components.WebAssembly.Authentication
+@using soft.square.net.ModularBlazor.Abstractions.Users
+@using soft.square.net.ModularBlazor.BlzWebClient.Services.Decisions
+@using soft.square.net.WebApi.Contracts.Decisions
+@implements IDisposable
+@inject IHttpClientFactory HttpClients
+@inject IUserNameService UserNames
+@inject IStringLocalizer<App> L
+
+@*
+  The host's dialog "platform/decision": one decision task of any module (WebApi.Contracts Decisions/DecisionTasks.cs),
+  shown in ModuleDialogHost's frame. The module decides who may read and answer it; the fields are checked here so that
+  the person hears early, and by the module again. It closes with { choice } once the answer is recorded.
+*@
+
+<div class="mud-dialog-content blz-decision" aria-busy="@(_busy ? "true" : "false")">
+  @if (_notice is not null)
+  {
+    <p class="mud-typography mud-typography-body2 blz-error" role="alert">@_notice</p>
+  }
+
+  @if (_task is { } task)
+  {
+    <h2 class="mud-typography mud-typography-h6" dir="auto">@Text(task.Titles, L["A decision"])</h2>
+    @if (Text(task.Messages, "") is { Length: > 0 } message)
+    {
+      <p class="mud-typography mud-typography-body1 blz-decision-message" dir="auto">@message</p>
+    }
+    @if (task.DueAt is { } due)
+    {
+      <p class="mud-typography mud-typography-body2 blz-muted blz-decision-due">
+        @L["Due {0}", When(due)]
+        @if (task.State == DecisionTaskDto.Open && due < DateTimeOffset.Now)
+        {
+          <span class="blz-chip blz-chip-warning">@L["Overdue"]</span>
+        }
+      </p>
+    }
+
+    @if (task.State == DecisionTaskDto.Answered && task.Answer is { } answer)
+    {
+      <p class="mud-typography mud-typography-body1" role="status">
+        @L["{0} answered “{1}” on {2}.", _answeredBy ?? L["Someone"], ChoiceTitle(task, answer.Choice), When(answer.At)]
+      </p>
+    }
+    else if (task.State == DecisionTaskDto.Cancelled)
+    {
+      <p class="mud-typography mud-typography-body1" role="status">@L["This question was withdrawn. It can no longer be answered."]</p>
+    }
+    else if (task.State != DecisionTaskDto.Open || !task.CanAnswer)
+    {
+      <p class="mud-typography mud-typography-body1" role="status">@L["You cannot answer this question now."]</p>
+    }
+    else if (_form is null)
+    {
+      <p class="mud-typography mud-typography-body1" role="alert">
+        @L["This question asks for something this page cannot show. Reload the page and try again."]
+      </p>
+    }
+    else
+    {
+      @foreach (var field in _form.Fields)
+      {
+        var id = $"{_ids}-{field.Key}";
+        var error = _errors.FirstOrDefault(e => e.Field == field.Key);
+        var help = Text(field.Descriptions, "");
+        var described = string.Join(' ', new[] { help.Length > 0 ? $"{id}-help" : null, error is not null ? $"{id}-error" : null }.OfType<string>());
+
+        <div class="mud-input-control" @key="field.Key">
+          @if (field.Kind == DecisionFieldKind.Boolean)
+          {
+            <label class="mud-checkbox">
+              <input id="@id" type="checkbox" @ref="_inputs[field.Key]" checked="@_form.Flag(field.Key)" disabled="@_busy"
+                     aria-invalid="@Invalid(error)" aria-describedby="@Described(described)"
+                     @onchange="e => _form.SetFlag(field.Key, e.Value is true)" />
+              <span dir="auto">@Label(field)</span>
+            </label>
+          }
+          else
+          {
+            <label class="mud-input-label" for="@id">
+              <span dir="auto">@Label(field)</span>
+              @if (field.Required)
+              {
+                <span class="mud-required" aria-hidden="true">*</span>
+              }
+            </label>
+            <div class="mud-input-wrapper @(field.Kind == DecisionFieldKind.Choice ? "mud-input-wrapper--select" : "") @(error is null ? "" : "mud-input-error")">
+              @switch (field.Kind)
+              {
+                case DecisionFieldKind.Choice:
+                  <select id="@id" class="mud-input-slot" @ref="_inputs[field.Key]" disabled="@_busy" aria-required="@Required(field)"
+                          aria-invalid="@Invalid(error)" aria-describedby="@Described(described)"
+                          @onchange="e => _form.SetText(field.Key, e.Value as string)">
+                    <option value="" selected="@(_form.Text(field.Key).Length == 0)">@L["Choose…"]</option>
+                    @foreach (var option in field.Options)
+                    {
+                      <option value="@option" selected="@(_form.Text(field.Key) == option)">@OptionTitle(field, option)</option>
+                    }
+                  </select>
+                  break;
+                case DecisionFieldKind.Multiline:
+                  <textarea id="@id" class="mud-input-slot" rows="3" dir="auto" @ref="_inputs[field.Key]" disabled="@_busy"
+                            aria-required="@Required(field)" aria-invalid="@Invalid(error)" aria-describedby="@Described(described)"
+                            value="@_form.Text(field.Key)" @oninput="e => _form.SetText(field.Key, e.Value as string)"></textarea>
+                  break;
+                default:
+                  <input id="@id" class="mud-input-slot" type="@InputType(field.Kind)" inputmode="@InputMode(field.Kind)"
+                         dir="@(field.Kind == DecisionFieldKind.Text ? "auto" : "ltr")" @ref="_inputs[field.Key]" disabled="@_busy"
+                         aria-required="@Required(field)" aria-invalid="@Invalid(error)" aria-describedby="@Described(described)"
+                         value="@_form.Text(field.Key)" @oninput="e => _form.SetText(field.Key, e.Value as string)" />
+                  break;
+              }
+            </div>
+          }
+          @if (help.Length > 0)
+          {
+            <span class="mud-input-helper-text" id="@($"{id}-help")" dir="auto">@help</span>
+          }
+          @if (error is not null)
+          {
+            <span class="mud-input-helper-text blz-error" id="@($"{id}-error")" role="alert">@Explain(field, error.Code)</span>
+          }
+        </div>
+      }
+    }
+  }
+  else if (_busy)
+  {
+    <p class="blz-muted" role="status">@L["Loading…"]</p>
+  }
+</div>
+<div class="mud-dialog-actions blz-decision-actions">
+  @if (_task is null && !_busy && _canRetry)
+  {
+    <button type="button" class="mud-button-root mud-button-outlined mud-button-primary mud-button-medium" @onclick="LoadAsync">@L["Try again"]</button>
+  }
+  <button type="button" class="mud-button-root mud-button-text mud-button-medium" @onclick="() => Dialog.Cancel()">
+    @(Answerable ? L["Later"] : L["Close"])
+  </button>
+  @if (Answerable)
+  {
+    @foreach (var choice in _task!.Choices!)
+    {
+      <button type="button" @key="choice.Key" class="mud-button-root mud-button-medium @ButtonClass(choice)" data-choice="@choice.Key"
+              disabled="@_busy" @onclick="() => AnswerAsync(choice)">
+        <span dir="auto">@Text(choice.Titles, choice.Key)</span>
+      </button>
+    }
+  }
+</div>
+
+@code {
+  private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+
+  [CascadingParameter] private IDialogReference Dialog { get; set; } = default!;
+
+  private readonly CancellationTokenSource _gone = new();
+  private readonly string _ids = $"decision-{Guid.NewGuid():n}";
+  private readonly Dictionary<string, ElementReference> _inputs = new(StringComparer.Ordinal);
+  private DecisionRef? _ref;
+  private DecisionTaskDto? _task;
+  private DecisionForm? _form;
+  private IReadOnlyList<DecisionFieldError> _errors = [];
+  private string? _notice;
+  private string? _answeredBy;
+  private string? _focusField;
+  private bool _busy;
+  private bool _canRetry;
+
+  private static string Language => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+
+  private bool Answerable => _task is { State: DecisionTaskDto.Open, CanAnswer: true, Choices.Count: > 0 } && _form is not null;
+
+  protected override async Task OnInitializedAsync()
+  {
+    _ref = Dialog.GetParameters<DecisionRef>();
+    if (_ref is not { IsSafe: true })
+    {
+      _notice = L["This question is not waiting for you."];
+      return;
+    }
+    await LoadAsync();
+  }
+
+  protected override async Task OnAfterRenderAsync(bool firstRender)
+  {
+    if (_focusField is not { } key) return;
+    _focusField = null;
+    if (!_inputs.TryGetValue(key, out var input)) return;
+    try { await input.FocusAsync(); }
+    catch (Exception e) when (e is InvalidOperationException or JSException) { }
+  }
+
+  private async Task LoadAsync()
+  {
+    _busy = true;
+    _canRetry = false;
+    StateHasChanged();
+    try
+    {
+      using var response = await HttpClients.CreateClient(HttpClientNames.WebApi).GetAsync(_ref!.Address, _gone.Token);
+      if (response.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.Forbidden)
+      {
+        // A task that is not the caller's reads like one that does not exist.
+        Forget(L["This question is not waiting for you."]);
+        return;
+      }
+      if (!response.IsSuccessStatusCode)
+      {
+        Forget(L["The question could not be loaded ({0}).", (int)response.StatusCode]);
+        _canRetry = true;
+        return;
+      }
+
+      var task = await response.Content.ReadFromJsonAsync<DecisionTaskDto>(Json, _gone.Token)
+          ?? throw new JsonException("No task.");
+      _form ??= DecisionForm.TryCreate(task.Schema);
+      if (task.Answer is { } answer)
+        _answeredBy = (await UserNames.ResolveAsync([answer.UserId], _gone.Token)).GetValueOrDefault(answer.UserId);
+      _task = task;
+    }
+    catch (AccessTokenNotAvailableException e)
+    {
+      e.Redirect();
+    }
+    catch (OperationCanceledException) when (_gone.IsCancellationRequested) { }
+    catch (Exception e) when (e is HttpRequestException or JsonException or OperationCanceledException)
+    {
+      Forget(L["The question could not be loaded. Check the connection and try again."]);
+      _canRetry = true;
+    }
+    finally
+    {
+      _busy = false;
+    }
+  }
+
+  private void Forget(string notice)
+  {
+    _task = null;
+    _notice = notice;
+  }
+
+  private async Task AnswerAsync(DecisionChoiceDto choice)
+  {
+    if (_busy || _form is null || _ref is null) return;
+    _notice = null;
+    var (fields, errors) = _form.Build();
+    _errors = errors;
+    if (errors.Count > 0)
+    {
+      _focusField = errors[0].Field;
+      return;
+    }
+
+    _busy = true;
+    StateHasChanged();
+    var reload = false;
+    try
+    {
+      using var response = await HttpClients.CreateClient(HttpClientNames.WebApi)
+          .PostAsJsonAsync($"{_ref.Address}/answer", new { choice = choice.Key, fields }, Json, _gone.Token);
+      if (response.IsSuccessStatusCode)
+      {
+        Dialog.Close(new { choice = choice.Key });
+        return;
+      }
+
+      switch (response.StatusCode)
+      {
+        case HttpStatusCode.Conflict:
+          var closed = await ProblemAsync(response);
+          _notice = closed?.State == DecisionTaskDto.Cancelled
+              ? L["Your answer was not recorded: the question was withdrawn."]
+              : L["Your answer was not recorded: the question was already answered."];
+          reload = true;
+          break;
+        case HttpStatusCode.BadRequest when await ProblemAsync(response) is { Errors.Count: > 0 } invalid:
+          _errors = invalid.Errors;
+          var field = _errors.FirstOrDefault(e => _form.Fields.Any(f => f.Key == e.Field));
+          _focusField = field?.Field;
+          if (field is null) _notice = L["The server did not accept this answer. Close the question and open it again."];
+          break;
+        case HttpStatusCode.NotFound or HttpStatusCode.Forbidden:
+          // The shift ended, or the question was given to someone else.
+          Forget(L["Your answer was not recorded: the question is no longer yours."]);
+          break;
+        default:
+          _notice = L["Your answer could not be sent ({0}). Try again.", (int)response.StatusCode];
+          break;
+      }
+    }
+    catch (AccessTokenNotAvailableException e)
+    {
+      e.Redirect();
+    }
+    catch (OperationCanceledException) when (_gone.IsCancellationRequested) { }
+    catch (Exception e) when (e is HttpRequestException or JsonException or OperationCanceledException)
+    {
+      // It may have arrived: trying again then says it was answered, and by whom.
+      _notice = L["Your answer may not have been sent. Check the connection and try again."];
+    }
+    finally
+    {
+      _busy = false;
+    }
+    if (reload) await LoadAsync();
+  }
+
+  private async Task<DecisionProblemDto?> ProblemAsync(HttpResponseMessage response)
+  {
+    try { return await response.Content.ReadFromJsonAsync<DecisionProblemDto>(Json, _gone.Token); }
+    catch (Exception e) when (e is JsonException or NotSupportedException) { return null; }
+  }
+
+  private static string Text(IReadOnlyDictionary<string, string>? texts, string fallback) => DecisionForm.Localized(texts, Language, fallback);
+
+  private static string Label(DecisionField field) => Text(field.Titles, MyWorkView.Readable(field.Key));
+
+  private static string OptionTitle(DecisionField field, string option) =>
+      Text(field.OptionTitles.GetValueOrDefault(option), option);
+
+  private static string ChoiceTitle(DecisionTaskDto task, string key) =>
+      Text(task.Choices?.FirstOrDefault(c => c.Key == key)?.Titles, key);
+
+  private string ButtonClass(DecisionChoiceDto choice) => choice.Destructive
+      ? "mud-button-outlined mud-button-error"
+      : ReferenceEquals(choice, _task!.Choices!.FirstOrDefault(c => !c.Destructive))
+          ? "mud-button-filled mud-button-primary"
+          : "mud-button-outlined mud-button-primary";
+
+  private static string InputType(DecisionFieldKind kind) => kind switch
+  {
+    DecisionFieldKind.Date => "date",
+    DecisionFieldKind.DateTime => "datetime-local",
+    DecisionFieldKind.Url => "url",
+    // A number control gives nothing at all for what it cannot read, so a typo would read as "not answered".
+    _ => "text"
+  };
+
+  private static string? InputMode(DecisionFieldKind kind) => kind switch
+  {
+    DecisionFieldKind.Integer => "numeric",
+    DecisionFieldKind.Number => "decimal",
+    _ => null
+  };
+
+  private static string? Invalid(DecisionFieldError? error) => error is null ? null : "true";
+
+  private static string? Required(DecisionField field) => field.Required ? "true" : null;
+
+  private static string? Described(string ids) => ids.Length > 0 ? ids : null;
+
+  private string Explain(DecisionField field, string code) => code switch
+  {
+    "required" => L["This field is needed."],
+    "wrong-type" => field.Kind == DecisionFieldKind.Integer ? L["Enter a whole number."]
+        : field.Kind == DecisionFieldKind.Number ? L["Enter a number."]
+        : L["This value is not accepted."],
+    "too-short" => L["Too short: at least {0} characters.", field.MinLength ?? 0],
+    "too-long" => L["Too long: at most {0} characters.", field.MaxLength ?? DecisionSchema.MaxText],
+    "too-small" => L["Too small: at least {0}.", field.Minimum?.ToString(CultureInfo.CurrentCulture) ?? ""],
+    "too-large" => L["Too large: at most {0}.", field.Maximum?.ToString(CultureInfo.CurrentCulture) ?? ""],
+    "not-a-date" => L["Enter a valid date."],
+    "not-a-url" => L["Enter an address that starts with http:// or https://."],
+    "not-an-option" => L["Choose one of the list."],
+    _ => L["This value is not accepted."]
+  };
+
+  private static string When(DateTimeOffset at) => at.ToLocalTime().ToString("g", CultureInfo.CurrentCulture);
+
+  public void Dispose() => _gone.Cancel();
+}

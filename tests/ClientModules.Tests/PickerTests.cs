@@ -74,4 +74,100 @@ public sealed class PickerTests
         (await dialogs.PickAsync(PickerCapabilities.Asset)).ShouldBeNull();
         await Should.ThrowAsync<ModuleDialogException>(() => dialogs.PickAsync(PickerCapabilities.Concept));
     }
+
+    private sealed class Permissions(bool loaded, params string[] held) : soft.square.net.ModularBlazor.Abstractions.Shell.IUserPermissions
+    {
+        public bool IsLoaded => loaded;
+        public event Action? Changed { add { } remove { } }
+        public bool Has(string permission) => held.Contains(permission);
+        public bool HasAny(IEnumerable<string> permissions) => permissions.Any(Has);
+    }
+
+    private static readonly ModuleDialogInfo HostPicker = new("platform/pick-user", "Choose a person", [PickerCapabilities.User]);
+
+    [Fact]
+    public void A_modules_provider_comes_before_the_hosts_own()
+    {
+        var order = DialogProviders.Order(PickerCapabilities.User,
+            [new ModuleDialogInfo("Module.Organization/pick-user", null, [PickerCapabilities.User]),
+             new ModuleDialogInfo("Module.Storage/pick-asset", null, [PickerCapabilities.Asset])],
+            [HostPicker], new Permissions(loaded: true));
+
+        order.Select(d => d.Id).ShouldBe(["Module.Organization/pick-user", "platform/pick-user"]);
+    }
+
+    [Fact]
+    public void The_hosts_provider_is_the_fallback_when_no_module_provides_the_capability()
+    {
+        DialogProviders.Order(PickerCapabilities.User, [], [HostPicker], null).ShouldHaveSingleItem().Id.ShouldBe("platform/pick-user");
+        DialogProviders.Order(PickerCapabilities.Asset, [], [HostPicker], null).ShouldBeEmpty();
+        DialogProviders.Order(" ", [], [HostPicker], null).ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void A_provider_with_permissions_is_offered_only_to_users_who_hold_one()
+    {
+        ModuleDialogInfo[] modules = [new("Module.Organization/pick-user", null, [PickerCapabilities.User], ["org.read", "org.manage"])];
+
+        DialogProviders.Order(PickerCapabilities.User, modules, [HostPicker], new Permissions(loaded: true, "org.manage"))
+            .First().Id.ShouldBe("Module.Organization/pick-user");
+        DialogProviders.Order(PickerCapabilities.User, modules, [HostPicker], new Permissions(loaded: true, "content.read"))
+            .ShouldHaveSingleItem().Id.ShouldBe("platform/pick-user");
+        // Not loaded yet, or no permission service: the next provider, never one the user may not use.
+        DialogProviders.Order(PickerCapabilities.User, modules, [HostPicker], new Permissions(loaded: false, "org.read"))
+            .ShouldHaveSingleItem().Id.ShouldBe("platform/pick-user");
+        DialogProviders.Order(PickerCapabilities.User, modules, [HostPicker], null)
+            .ShouldHaveSingleItem().Id.ShouldBe("platform/pick-user");
+    }
+
+    [Fact]
+    public void A_user_picker_takes_a_unit_and_returns_the_email_as_detail()
+    {
+        DialogResult.ToJson(new PickerParameters(Multiple: false, Selected: ["u1"], UnitId: "unit-7"))!.Value.GetProperty("unitId").GetString()
+            .ShouldBe("unit-7");
+
+        var result = DialogResult.Ok(new { ids = new[] { "u1" }, items = new[] { new { id = "u1", text = "Mona Ali", detail = "mona@acme.test" } } })
+            .As<PickerResult>()!;
+        result.Items.ShouldHaveSingleItem().ShouldBe(new PickedItem("u1", "Mona Ali", Detail: "mona@acme.test"));
+    }
+    [Fact]
+    public void A_color_or_font_picker_takes_the_tokens_offered_and_answers_a_token()
+    {
+        PickerCapabilities.Color.ShouldBe("picker:color");
+        PickerCapabilities.Font.ShouldBe("picker:font");
+        DialogResult.ToJson(new PickerParameters(Selected: ["accent"], Values: ["primary", "accent"]))!.Value.GetRawText()
+            .ShouldBe("""{"multiple":false,"selected":["accent"],"accept":null,"publicOnly":null,"values":["primary","accent"]}""");
+        // Without values (every token): not written, so older pickers read the same JSON as before.
+        DialogResult.ToJson(new PickerParameters())!.Value.TryGetProperty("values", out _).ShouldBeFalse();
+
+        // DynamicFields sends its own JSON (it does not need this package's newer types): the picker reads it.
+        var sent = DialogResult.ToJson(new { multiple = false, selected = new[] { "serif" }, values = new[] { "serif", "mono" }, label = "Font" })!.Value;
+        var read = System.Text.Json.JsonSerializer.Deserialize<PickerParameters>(sent, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web))!;
+        read.Values.ShouldBe(["serif", "mono"]);
+        read.Selected.ShouldBe(["serif"]);
+    }
+
+    [Fact]
+    public void The_hosts_color_and_font_pickers_are_fallbacks_a_module_replaces()
+    {
+        ModuleDialogInfo[] host =
+        [
+            new("platform/pick-color", "Choose a color", [PickerCapabilities.Color]),
+            new("platform/pick-font", "Choose a font", [PickerCapabilities.Font])
+        ];
+        DialogProviders.Order(PickerCapabilities.Color, [], host, null).ShouldHaveSingleItem().Id.ShouldBe("platform/pick-color");
+        DialogProviders.Order(PickerCapabilities.Font, [], host, null).ShouldHaveSingleItem().Id.ShouldBe("platform/pick-font");
+        DialogProviders.Order(PickerCapabilities.Color, [new ModuleDialogInfo("Module.Brand/pick-color", null, [PickerCapabilities.Color])], host, null)
+            .Select(d => d.Id).ShouldBe(["Module.Brand/pick-color", "platform/pick-color"]);
+    }
+
+    [Fact]
+    public void A_picker_offers_only_known_tokens_in_the_callers_order()
+    {
+        ThemeTokens.Offered(ThemeTokens.Colors, ["accent", "#ff0000", "primary", "accent"]).ShouldBe(["accent", "primary"]);
+        ThemeTokens.Offered(ThemeTokens.Colors, null).ShouldBe(ThemeTokens.Colors);
+        ThemeTokens.Offered(ThemeTokens.Fonts, ["comic-sans"]).ShouldBe(ThemeTokens.Fonts);
+        ThemeTokens.ColorCss("brand-1").ShouldBe("var(--mb-color-brand-1)");
+        ThemeTokens.NameOf("mono").ShouldBe("Monospace");
+    }
 }

@@ -110,9 +110,12 @@ public sealed class TenantStoreDbContext(DbContextOptions<TenantStoreDbContext> 
             // PostgreSQL stores host names as text[]; elsewhere one column of newline-separated names.
             if (provider != DatabaseProvider.PostgreSql)
             {
+                // Oracle stores "" as NULL, which the column refuses: there, no host names are stored as one newline,
+                // which reads back as none.
+                var noHosts = provider == DatabaseProvider.Oracle ? "\n" : "";
                 tenant.Property(t => t.Hosts)
                     .HasConversion(
-                        hosts => string.Join('\n', hosts),
+                        hosts => hosts.Count == 0 ? noHosts : string.Join('\n', hosts),
                         value => value.Split('\n', StringSplitOptions.RemoveEmptyEntries).ToList(),
                         new Microsoft.EntityFrameworkCore.ChangeTracking.ValueComparer<List<string>>(
                             (a, b) => a!.SequenceEqual(b!), list => list.Aggregate(0, (h, s) => HashCode.Combine(h, s)), list => list.ToList()))

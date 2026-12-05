@@ -190,6 +190,7 @@ sequenceDiagram
 | --- | --- |
 | `GET /api/client-modules/manifest` | يسمح بالمجهول؛ وحدات الطالب، مع `ETag` / `If-None-Match` |
 | `GET /api/client-modules/files/{id}/{version}/{file}` | يسمح بالمجهول للوحدات العامة؛ وتحتاج الأخرى مستخدما تخصه الوحدة |
+| `GET`/`HEAD /_content/{packageId}/{**path}` | دون تسجيل دخول؛ ملف من الإصدار النشط لوحدة عامة، باسم تجميعتها أو معرفها (به تربط الصفحات المعروضة خارج العميل أوراق أنماطها؛ انظر [الاستضافة](/ar/guides/hosting/#أوراق-أنماط-الموقع-العام)) |
 | `GET /api/client-modules/modules` و`GET …/modules/{id}` | الكتالوج |
 | `POST /api/client-modules/uploads` (حقل النموذج `package`) | رفع وفحص؛ ويعيد رمزا |
 | `GET` / `DELETE /api/client-modules/uploads/{token}` | الرفع، أو التخلص منه |

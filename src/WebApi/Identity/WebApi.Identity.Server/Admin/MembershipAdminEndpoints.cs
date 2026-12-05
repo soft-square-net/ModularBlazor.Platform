@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 using Microsoft.EntityFrameworkCore;
 using OpenIddict.Abstractions;
@@ -8,8 +9,9 @@ using static OpenIddict.Abstractions.OpenIddictConstants;
 
 namespace soft.square.net.WebApi.Identity.Server.Admin;
 
+/// <param name="HasPassword">False for an invited account that never set one (it can get a set-password link).</param>
 public sealed record MemberView(string UserId, string? Email, string? DisplayName, string Status, string Role,
-    string? InvitedBy, DateTimeOffset InvitedAt, DateTimeOffset? JoinedAt);
+    string? InvitedBy, DateTimeOffset InvitedAt, DateTimeOffset? JoinedAt, bool HasPassword);
 public sealed record TenantSettingsInput(string? DisplayName, bool RequireMfa);
 
 public sealed record MemberNamesInput(IReadOnlyList<string>? Ids)
@@ -27,6 +29,9 @@ public static class MembershipAdminEndpoints
 {
     public const string Policy = "identity-admin";
 
+    /// <summary>Member names: any signed-in token, also one acting as a member (that member may read the names).</summary>
+    public const string NamesPolicy = "identity-member-names";
+
     public static void MapMembershipAdmin(this IEndpointRouteBuilder app)
     {
         var tenants = app.MapGroup("/api/admin/tenants/{tenant}")
@@ -40,6 +45,7 @@ public static class MembershipAdminEndpoints
         tenants.MapPost("/members/{userId}/activate", (string tenant, string userId, ClaimsPrincipal caller, IdentityDb db, Memberships members,
             CancellationToken ct) => SetStatusAsync(tenant, userId, MembershipStatus.Active, caller, db, members, ct));
         tenants.MapDelete("/members/{userId}", RemoveAsync);
+        tenants.MapPost("/members/{userId}/set-password-link", SetPasswordLinkAsync);
         // Tenant security policy: platform role only.
         tenants.MapPut("/", PutTenantAsync);
     }
@@ -47,11 +53,11 @@ public static class MembershipAdminEndpoints
     /// <summary>
     /// <c>POST /api/tenants/{tenant}/user-names</c>: display names of the tenant's members, for any of its active members
     /// (token for the same tenant) or a platform admin. The WebApi calls it with its caller's own token. Not an admin
-    /// API: it shares the policy only because that one accepts users' tokens.
+    /// API, so a token acting as a member (Act as) may call it too: the membership checked is that member's.
     /// </summary>
     public static void MapMemberNames(this IEndpointRouteBuilder app) =>
         app.MapPost("/api/tenants/{tenant}/user-names", NamesAsync)
-            .RequireAuthorization(Policy)
+            .RequireAuthorization(NamesPolicy)
             .WithTags("Member names");
 
     private static async Task<IResult> NamesAsync(string tenant, MemberNamesInput input, ClaimsPrincipal caller, Memberships members,
@@ -65,7 +71,8 @@ public static class MembershipAdminEndpoints
         return ids.Length == 0 ? Results.Ok(Array.Empty<MemberName>()) : Results.Ok(await members.NamesAsync(tenant, ids, ct));
     }
 
-    private static async Task<bool> CanSeeNamesAsync(ClaimsPrincipal caller, string tenant, Memberships members, CancellationToken ct)
+    /// <summary>Whether the caller may see the tenant's member names: an active member with a token for it, or a platform admin.</summary>
+    internal static async Task<bool> CanSeeNamesAsync(ClaimsPrincipal caller, string tenant, Memberships members, CancellationToken ct)
     {
         if (IsPlatformAdmin(caller)) return true;
         return caller.GetClaim(Claims.Subject) is { } sub
@@ -78,7 +85,12 @@ public static class MembershipAdminEndpoints
         services.AddScoped<Memberships>();
         services.AddAuthorizationBuilder().AddPolicy(Policy, p => p
             .AddAuthenticationSchemes(OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme)
-            .RequireAuthenticatedUser());
+            .RequireAuthenticatedUser()
+            // Never while acting as another member: an impersonated token manages no members.
+            .RequireAssertion(context => context.User.FindFirst(soft.square.net.WebApi.Identity.Server.Auth.ImpersonationNames.ActorClaim) is null))
+            .AddPolicy(NamesPolicy, p => p
+                .AddAuthenticationSchemes(OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme)
+                .RequireAuthenticatedUser());
     }
 
     private static IResult Denied => Results.Problem("Requires the platform-admin role or an active tenant-admin membership in this tenant (token for the same tenant).", statusCode: StatusCodes.Status403Forbidden);
@@ -98,22 +110,39 @@ public static class MembershipAdminEndpoints
     {
         if (!await CanAdministerAsync(caller, tenant, db, ct)) return Denied;
         return Results.Ok((await members.ListAsync(tenant, null, ct)).Select(m => new MemberView(m.UserId, m.Email, m.DisplayName,
-            m.Status, m.Role, m.InvitedBy, m.InvitedAt, m.JoinedAt)));
+            m.Status, m.Role, m.InvitedBy, m.InvitedAt, m.JoinedAt, m.HasPassword)));
     }
 
     /// <summary>
     /// Invites an account into the tenant (status Invited until the user accepts on /Account/Invitations). An unknown
-    /// email gets a new account without a password. TODO: send the invitation email and a set-password link.
+    /// email gets a new account without a password, and the answer carries its one-time set-password link for the admin
+    /// to pass on. TODO: send the invitation email with that link.
+    /// A platform admin vouches for the tenant, as for its policy (PUT): a tenant created on a WebApi after this service
+    /// started (the Tenants page, an Organization tenant seed) gets its row with its first member. A tenant admin only
+    /// ever administers a tenant this service knows.
     /// </summary>
     private static async Task<IResult> InviteAsync(string tenant, InviteMember input, ClaimsPrincipal caller, IdentityDb db,
-        Memberships members, CancellationToken ct)
+        Memberships members, [FromServices] SetPasswordLinks links, HttpRequest request, CancellationToken ct)
     {
         if (!await CanAdministerAsync(caller, tenant, db, ct)) return Denied;
         try
         {
-            var invited = await members.InviteAsync(tenant, input, caller.GetClaim(Claims.Subject), ensureTenant: false, ct);
+            var invited = await members.InviteAsync(tenant, input, caller.GetClaim(Claims.Subject), ensureTenant: IsPlatformAdmin(caller), ct);
+            if (invited.NewAccount) invited = invited with { SetPasswordLink = await links.ForNewAccountAsync(invited.UserId, request) };
             return Results.Created($"/api/admin/tenants/{tenant}/members/{invited.UserId}", invited);
         }
+        catch (MembershipException e) { return e.ToResult(); }
+    }
+
+    /// <summary>
+    /// A fresh set-password link for a member whose account has no password yet; earlier links stop working. A tenant
+    /// admin gets one only for an account that belongs to no other tenant (see <see cref="SetPasswordLinks"/>).
+    /// </summary>
+    private static async Task<IResult> SetPasswordLinkAsync(string tenant, string userId, ClaimsPrincipal caller, IdentityDb db,
+        [FromServices] SetPasswordLinks links, HttpRequest request, CancellationToken ct)
+    {
+        if (!await CanAdministerAsync(caller, tenant, db, ct)) return Denied;
+        try { return Results.Ok(await links.ForMemberAsync(tenant, userId, IsPlatformAdmin(caller), request, ct)); }
         catch (MembershipException e) { return e.ToResult(); }
     }
 

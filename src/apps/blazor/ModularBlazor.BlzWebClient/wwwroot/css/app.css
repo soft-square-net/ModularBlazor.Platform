@@ -179,6 +179,75 @@ small { color: var(--muted); }
 .module-dialog-close:hover, .module-dialog-close:focus-visible { background: var(--mud-palette-action-default-hover, rgba(0, 0, 0, .06)); }
 .module-dialog .mud-dialog:focus { outline: none; }
 
+/* The decision dialog (Components/DecisionDialog.razor): its body scrolls and its buttons wrap, on a phone too. */
+.module-dialog[data-dialog-id="platform/decision"] .mud-dialog { max-height: calc(100dvh - 32px); }
+.blz-decision { min-height: 0; overflow-wrap: anywhere; }
+.blz-decision-message { white-space: pre-line; }
+.blz-decision textarea { resize: vertical; }
+.blz-decision input[type="url"] { text-align: left; }
+.blz-decision .mud-checkbox input { flex: none; }
+.blz-decision-actions { flex-wrap: wrap; }
+.blz-decision .blz-decision-due { margin-block-end: 12px; }
+@media (max-width: 480px) {
+  /* Two to a row, each as wide as its half: easy to hit, and the fields keep most of the height. */
+  .blz-decision-actions.mud-dialog-actions { align-items: stretch; }
+  .blz-decision-actions .mud-button-root { flex: 1 1 calc(50% - 10px); justify-content: center; margin: 0; min-height: 44px; }
+  /* 1rem: a phone does not zoom the page when a field takes the focus. */
+  .blz-decision input.mud-input-slot, .blz-decision select.mud-input-slot, .blz-decision textarea.mud-input-slot { font-size: 1rem; }
+}
+
+/* "A decision is waiting for you" (Components/DecisionNotices.razor): below dialogs, never over the whole page. */
+.blz-notices {
+  position: fixed; inset-block-end: 16px; inset-inline-end: 16px; z-index: 1250;
+  display: flex; flex-direction: column; gap: 8px; width: min(360px, calc(100vw - 32px));
+}
+.blz-notices:empty { pointer-events: none; }
+.blz-notice {
+  padding: 12px 16px; border-radius: var(--mud-default-borderradius, 8px);
+  border: 1px solid var(--mud-palette-lines-default, var(--border));
+  background: var(--mud-palette-surface, var(--surface)); color: var(--mud-palette-text-primary, var(--text));
+}
+.blz-notice p { margin: 0 0 8px; overflow-wrap: anywhere; }
+.blz-notice p strong, .blz-notice p span { display: block; }
+.blz-notice-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+
+/* ---------- acting as another member (Components/ActingBanner) ----------
+   A strip along the bottom of every page that cannot be closed; it never covers a layout's app bar. The notices and the
+   page's end move up so nothing hides behind it. */
+.blz-acting {
+  position: fixed; inset-inline: 0; inset-block-end: 0; z-index: 1300;
+  display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 16px;
+  background: #b54708; color: #ffffff; box-shadow: 0 -2px 8px rgba(0, 0, 0, .25);
+}
+.blz-acting-icon { font-size: 1.25rem; }
+.blz-acting-text { flex: 1 1 auto; margin: 0; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; overflow-wrap: anywhere; }
+.blz-acting-email, .blz-acting-time { opacity: .9; font-size: .875rem; }
+.blz-acting-return { flex: 0 0 auto; min-height: 44px; background: #ffffff !important; color: #7a2e0e !important; }
+.blz-acting-return:focus-visible { outline: 3px solid #ffffff; outline-offset: 2px; }
+/* Layouts that fill the window (100dvh, fixed drawers) take --blz-acting-inset off their height; the others get the
+   body's padding. js/acting-inset.js sets it to the banner's real height (it grows when the text wraps); these values
+   are the fallback until then. */
+:root:has(.blz-acting) { --blz-acting-inset: 64px; }
+body:has(.blz-acting) { padding-block-end: var(--blz-acting-inset); }
+body:has(.blz-acting) .blz-notices { inset-block-end: calc(var(--blz-acting-inset) + 12px); }
+/* MudTail's toasts ("saved") sit at bottom: 24px in an inline style, above every layer: lift them over the banner. */
+body:has(.blz-acting) #mud-toast-container { bottom: calc(var(--blz-acting-inset) + 12px) !important; }
+/* Why acting stopped, when the person did not choose it (expiry, ended elsewhere): opposite corner to the notices. */
+.blz-acting-ended {
+  position: fixed; inset-block-end: 16px; inset-inline-start: 16px; z-index: 1300;
+  display: flex; align-items: center; gap: 8px; width: min(420px, calc(100vw - 32px)); padding: 8px 8px 8px 16px;
+  border-radius: var(--mud-default-borderradius, 8px); border-inline-start: 4px solid #b54708;
+  background: var(--mud-palette-surface, var(--surface, #ffffff)); color: var(--mud-palette-text-primary, var(--text, #1d2939));
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .2);
+}
+.blz-acting-ended p { flex: 1 1 auto; margin: 0; overflow-wrap: anywhere; }
+.blz-acting-ended .mud-button-root { flex: 0 0 auto; min-height: 44px; }
+@media (max-width: 599px) {
+  .blz-acting { gap: 8px; padding: 8px 12px; }
+  .blz-acting-icon { display: none; }
+  :root:has(.blz-acting) { --blz-acting-inset: 96px; }
+}
+
 /* ---------- right-to-left ----------
    Arabic is the default language (<html dir="rtl">): the rules above use logical properties (inline-start/end), so
    they mirror themselves. Arabic letters join, so letter-spacing would break the words apart. */

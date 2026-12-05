@@ -48,7 +48,35 @@ Modules__Path        App_Data/modules-catalog   one catalog for every pool
 ConnectionStrings    broker, redis, TenantStore  injected by Aspire
 ```
 
-يبين `GET /api/pool` (أو `GET /pools/{pool}/api/pool` عبر البوابة) أي مجموعة ودور ونسخة أجابت، وبأي اتصالات ربطت.
+يبين `GET /api/pool` (أو `GET /pools/{pool}/api/pool` عبر البوابة) أي مجموعة ودور ونسخة أجابت، وبأي اتصالات ربطت. ويتطلب رمزا يملك `platform.modules.manage` (الدور `platform-admin`).
+
+## الذكاء الاصطناعي المحلي (اختياري)
+
+يستطيع المختبر إضافة خادم استدلال محلي: **Ollama** مع نموذج صغير مضغوط واحد، **Qwen3.5 4B بدقة Q4_K_M**
+(`qwen3.5:4b-q4_K_M`، نحو 3.4 GB)، اختير ليتسع في بطاقة رسوميات حاسوب محمول بذاكرة 4–8 GB مع عربية وإنجليزية جيدتين. وهو
+**معطل افتراضيا**، لأن أول تشغيل ينزل نحو 7 GB (الصورة والنموذج):
+
+```bash
+dotnet run --project src/Aspire/Hybird --launch-profile http -- --Ai:Enabled=true --Ai:Gpu=nvidia
+```
+
+- **الموارد:** `ollama` (الصورة `ollama/ollama:0.40.19`، والأوزان في المجلد `hybird-ollama-models` فتنزل مرة واحدة) و`qwen`،
+  النموذج. لا ينتظر شيء التنزيل؛ والوحدات التي تحتاجه تأخذ `ConnectionStrings:qwen`.
+- **عبر البوابة:** يحذف `/ai/ollama/**` البادئة (`/ai/ollama/api/chat`، أو `/ai/ollama/v1/chat/completions` المتوافق مع
+  OpenAI). يسمح المسار **باتصال واحد** بـ Ollama، فتخدم الطلبات واحدا بعد واحد بالترتيب؛ وتتدفق الإجابات دون تخزين، مع مهلة
+  نشاط 10 دقائق.
+- **إعدادات آمنة للحاسوب المحمول:** نموذج محمل واحد، وطلب متواز واحد، وطابور 16، وسياق 8k، وflash attention مع ذاكرة KV
+  بدقة `q8_0`، وتفريغ النموذج الخامل بعد 10 دقائق.
+
+| الإعداد | الافتراضي | |
+| --- | --- | --- |
+| `Ai:Enabled` | `false` | `true` يضيف Ollama إلى المختبر (وضع التشغيل فقط) |
+| `Ai:Model` | `qwen3.5:4b-q4_K_M` | أي وسم Ollama: `qwen3.5:9b-q4_K_M` مع 8 GB فأكثر، و`qwen3.5:2b` للمعالج وحده |
+| `Ai:Gpu` | لا شيء (المعالج) | `nvidia` أو `amd`. يحتاج NVIDIA Container Toolkit، أو Docker Desktop مع WSL 2 على Windows |
+| `Ai:ContextLength`، `Ai:KvCacheType`، `Ai:KeepAlive`، `Ai:MaxQueue` | `8192`، `q8_0`، `10m`، `16` | ضبط الذاكرة والطابور |
+| `Ai:RequestTimeoutMinutes`، `Ai:ImageTag` | `10`، `0.40.19` | مهلة نشاط البوابة؛ صورة Ollama |
+
+توجه [وحدة الذكاء الاصطناعي والبحث](/ar/modules/ai-and-search/) الإعداد `Ai:Ollama:Endpoint` إليه.
 
 ## جرب دورة حياة الوحدة عبر المجموعات
 

@@ -9,6 +9,8 @@ namespace soft.square.net.WebApi.Security;
 internal interface IGrantRepository
 {
     Task<IReadOnlyList<AccessGrant>> ListAsync(string tenantId, string? userId, string? source, CancellationToken ct);
+    /// <summary>Every grant of one permission in the tenant.</summary>
+    Task<IReadOnlyList<AccessGrant>> ListByPermissionAsync(string tenantId, string permission, CancellationToken ct);
     Task AddAsync(AccessGrant grant, CancellationToken ct);
     /// <summary>The removed grant's user, or null when there was none.</summary>
     Task<string?> RemoveAsync(string tenantId, Guid id, CancellationToken ct);
@@ -27,6 +29,12 @@ internal sealed class EfGrantRepository(TenantStoreDbContext db) : IGrantReposit
         if (source is not null) query = query.Where(g => g.Source == source);
         return (await query.ToListAsync(ct)).Select(ToGrant).OrderBy(g => g.UserId).ThenBy(g => g.Permission).ToArray();
     }
+
+    public async Task<IReadOnlyList<AccessGrant>> ListByPermissionAsync(string tenantId, string permission, CancellationToken ct) =>
+        (await db.AccessGrants.AsNoTracking().Where(g => g.TenantId == tenantId && g.Permission == permission).ToListAsync(ct))
+            // Again here, so a database that compares text without case cannot widen the answer.
+            .Where(g => string.Equals(g.Permission, permission, StringComparison.Ordinal))
+            .Select(ToGrant).ToArray();
 
     public async Task AddAsync(AccessGrant grant, CancellationToken ct)
     {
@@ -101,6 +109,10 @@ internal sealed class InMemoryGrantRepository : IGrantRepository
         Task.FromResult<IReadOnlyList<AccessGrant>>(_grants.Values
             .Where(g => g.TenantId == tenantId && (userId is null || g.UserId == userId) && (source is null || g.Source == source))
             .OrderBy(g => g.UserId).ThenBy(g => g.Permission).ToArray());
+
+    public Task<IReadOnlyList<AccessGrant>> ListByPermissionAsync(string tenantId, string permission, CancellationToken ct) =>
+        Task.FromResult<IReadOnlyList<AccessGrant>>(_grants.Values
+            .Where(g => g.TenantId == tenantId && g.Permission == permission).ToArray());
 
     public Task AddAsync(AccessGrant grant, CancellationToken ct)
     {

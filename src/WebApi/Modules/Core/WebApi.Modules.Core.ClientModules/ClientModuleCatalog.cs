@@ -119,7 +119,7 @@ internal sealed class ClientModuleCatalog
     }
 
     /// <summary>
-    /// Leaves out the menu entries and contributions whose permissions the caller holds none of, and every menu entry
+    /// Leaves out the menu entries, contributions and file handlers whose permissions the caller holds none of, and every menu entry
     /// inside a left-out group (of any module), so a hidden group's links do not surface at the top of the menu.
     /// </summary>
     internal static List<ClientModuleDescriptor> FilterByPermissions(List<ClientModuleDescriptor> modules, IReadOnlySet<string> permissions)
@@ -139,9 +139,10 @@ internal sealed class ClientModuleCatalog
         {
             var menu = m.Menu.Where(i => !hidden.Contains(i.Id)).ToList();
             var contributions = m.Contributions.Where(c => Allowed(c.Permissions)).ToList();
-            return menu.Count == m.Menu.Count && contributions.Count == m.Contributions.Count
+            var handlers = m.FileHandlers.Where(h => Allowed(h.Permissions)).ToList();
+            return menu.Count == m.Menu.Count && contributions.Count == m.Contributions.Count && handlers.Count == m.FileHandlers.Count
                 ? m
-                : m with { Menu = menu, Contributions = contributions };
+                : m with { Menu = menu, Contributions = contributions, FileHandlers = handlers };
         }).ToList();
     }
 
@@ -163,7 +164,8 @@ internal sealed class ClientModuleCatalog
             served ? AssetHashes(v.Assets!, s) : null,
             v.Layouts.Count > 0 ? v.Layouts : null)
         {
-            Dialogs = v.Dialogs
+            Dialogs = v.Dialogs,
+            FileHandlers = v.FileHandlers
         };
     }
 
@@ -206,6 +208,44 @@ internal sealed class ClientModuleCatalog
         if (asset is null) return null;
         var file = Path.Combine(_files, record.Id, version, ClientModuleAssets.Folder, asset.Path);
         return File.Exists(file) ? (file, asset, !record.Settings.RequiresAuth && record.Settings.AvailableToTenants.Count == 0) : null;
+    }
+
+    /// <summary>The prefix of the platform's assembly names: module "UI.MudTail" is assembly soft.square.net.UI.MudTail.</summary>
+    private const string AssemblyPrefix = "soft.square.net.";
+
+    /// <summary>
+    /// A file of a public module's active version, by the address Razor class libraries use
+    /// (<c>_content/{packageId}/{path}</c>), or null (404). <paramref name="packageId"/> is the module's assembly name
+    /// (<c>soft.square.net.UI.MudTail</c>; for versions installed before it was recorded, the id with that prefix) or
+    /// its id. Only enabled modules that need no
+    /// sign-in and no particular tenant: the ones an anonymous caller already gets in the manifest. The path is
+    /// looked up in the version's recorded files, never used to probe the disk.
+    /// </summary>
+    public (string Path, ClientModuleAsset Asset)? ResolveContent(string packageId, string path)
+    {
+        if (ClientModuleAssets.Normalize(path) is not { } normalized) return null;
+        var record = List()
+            .Where(r => r.Enabled && r.Active is not null && !r.Settings.RequiresAuth && r.Settings.AvailableToTenants.Count == 0)
+            .Select(r => (Record: r, Rank: PackageRank(r, packageId)))
+            .Where(m => m.Rank > 0)
+            .OrderBy(m => m.Rank)
+            .Select(m => m.Record)
+            .FirstOrDefault();
+        var version = record?.Active;
+        var asset = version?.Assets?.FirstOrDefault(a => a.Path.Equals(normalized, StringComparison.OrdinalIgnoreCase));
+        if (record is null || version is null || asset is null) return null;
+
+        var folder = Path.GetFullPath(Path.Combine(_files, record.Id, version.Version, ClientModuleAssets.Folder)) + Path.DirectorySeparatorChar;
+        var file = Path.GetFullPath(Path.Combine(folder, asset.Path));
+        return file.StartsWith(folder, StringComparison.OrdinalIgnoreCase) && File.Exists(file) ? (file, asset) : null;
+    }
+
+    /// <summary>1: the assembly name, 2: the id; 0: not this module. An assembly name wins over another module's id.</summary>
+    private static int PackageRank(ClientModuleRecord record, string packageId)
+    {
+        var assembly = record.Active!.AssemblyName ?? AssemblyPrefix + record.Id;
+        if (packageId.Equals(assembly, StringComparison.OrdinalIgnoreCase)) return 1;
+        return packageId.Equals(record.Id, StringComparison.OrdinalIgnoreCase) ? 2 : 0;
     }
 
     /// <summary>The catalog's secret for asset URLs: one random key in the catalog folder, shared by every replica.</summary>
@@ -311,7 +351,7 @@ internal sealed class ClientModuleCatalog
         Directory.CreateDirectory(folder);
         foreach (var file in package.Files) await File.WriteAllBytesAsync(Path.Combine(folder, file.Name), file.Content, ct);
 
-        var staged = new StagedUpload(Describe(package, token, Path.GetFileName(fileName)), package.PackageHash);
+        var staged = new StagedUpload(Describe(package, token, Path.GetFileName(fileName)), package.PackageHash, package.AssemblyName);
         await File.WriteAllTextAsync(Path.Combine(folder, "upload.json"), JsonSerializer.Serialize(staged, Json), ct);
         return Refresh(staged);
     }
@@ -335,8 +375,10 @@ internal sealed class ClientModuleCatalog
         {
             Contributions = u.Contributions,
             Dialogs = u.Dialogs,
+            FileHandlers = u.FileHandlers,
             LayoutDetails = u.LayoutDetails,
-            PlatformVersion = u.PlatformVersion
+            PlatformVersion = u.PlatformVersion,
+            AssemblyName = staged.AssemblyName
         };
         if (package.PackageHash != staged.PackageHash) throw new ClientModuleException("The upload's files changed; upload the package again.", 409);
 
@@ -370,6 +412,7 @@ internal sealed class ClientModuleCatalog
             Menu = package.Menu,
             Contributions = package.Contributions,
             Dialogs = package.Dialogs,
+            FileHandlers = package.FileHandlers,
             LayoutDetails = package.LayoutDetails,
             PlatformVersion = package.PlatformVersion,
             Warnings = package.Warnings,
@@ -416,7 +459,8 @@ internal sealed class ClientModuleCatalog
             catch (IOException) { /* another replica is cleaning it */ }
     }
 
-    private sealed record StagedUpload(ClientModuleUpload Upload, string PackageHash);
+    /// <summary>An upload on disk; AssemblyName stays out of the API's upload description.</summary>
+    private sealed record StagedUpload(ClientModuleUpload Upload, string PackageHash, string? AssemblyName = null);
 
     // ================================================================ admin changes
 
@@ -686,8 +730,10 @@ internal sealed class ClientModuleCatalog
             Menu = package.Menu,
             Contributions = package.Contributions,
             Dialogs = package.Dialogs,
+            FileHandlers = package.FileHandlers,
             LayoutDetails = package.LayoutDetails,
             PlatformVersion = package.PlatformVersion,
+            AssemblyName = package.AssemblyName,
             Assets = assets,
             AssetsHash = assetsHash
         };

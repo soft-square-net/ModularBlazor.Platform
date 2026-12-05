@@ -57,7 +57,36 @@ ConnectionStrings    broker, redis, TenantStore  injected by Aspire
 ```
 
 `GET /api/pool` (or `GET /pools/{pool}/api/pool` through the gateway) shows which pool, role and replica answered,
-and which connections it was wired to.
+and which connections it was wired to. It needs a token with `platform.modules.manage` (the `platform-admin` role).
+
+## Local AI (opt-in)
+
+The lab can add a local inference server: **Ollama** with one small quantized model, **Qwen3.5 4B at Q4_K_M**
+(`qwen3.5:4b-q4_K_M`, about 3.4 GB), chosen to fit a laptop GPU with 4–8 GB of VRAM with good Arabic and English. It is
+**off by default**, because the first start downloads about 7 GB (image and model):
+
+```bash
+dotnet run --project src/Aspire/Hybird --launch-profile http -- --Ai:Enabled=true --Ai:Gpu=nvidia
+```
+
+- **Resources:** `ollama` (image `ollama/ollama:0.40.19`, weights in the volume `hybird-ollama-models`, so they
+  download once) and `qwen`, the model. Nothing waits for the download; modules that need it take
+  `ConnectionStrings:qwen`.
+- **Through the gateway:** `/ai/ollama/**` strips the prefix (`/ai/ollama/api/chat`, or the OpenAI-compatible
+  `/ai/ollama/v1/chat/completions`). The route allows **one connection** to Ollama, so requests are served one at a
+  time, in order; answers stream unbuffered, with a 10-minute activity timeout.
+- **Laptop-safe container settings:** one loaded model, one parallel request, a queue of 16, an 8k context, flash
+  attention with a `q8_0` KV cache, and an idle model unloaded after 10 minutes.
+
+| Setting | Default | |
+| --- | --- | --- |
+| `Ai:Enabled` | `false` | `true` adds Ollama to the lab (run mode only) |
+| `Ai:Model` | `qwen3.5:4b-q4_K_M` | Any Ollama tag: `qwen3.5:9b-q4_K_M` on 8 GB+ of VRAM, `qwen3.5:2b` for CPU only |
+| `Ai:Gpu` | none (CPU) | `nvidia` or `amd`. Needs the NVIDIA Container Toolkit, or Docker Desktop with WSL 2 on Windows |
+| `Ai:ContextLength`, `Ai:KvCacheType`, `Ai:KeepAlive`, `Ai:MaxQueue` | `8192`, `q8_0`, `10m`, `16` | VRAM and queue tuning |
+| `Ai:RequestTimeoutMinutes`, `Ai:ImageTag` | `10`, `0.40.19` | The gateway's activity timeout; the Ollama image |
+
+The [AI and search module](/modules/ai-and-search/) points `Ai:Ollama:Endpoint` at it.
 
 ## Try the module lifecycle across pools
 

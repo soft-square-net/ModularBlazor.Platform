@@ -170,9 +170,9 @@ if (picked is not null) Use(picked.Items);                 // null: ألغى ا�
 
 ```json
 // المعاملات
-{ "multiple": false, "selected": ["12"], "accept": "image/*", "publicOnly": true }
+{ "multiple": false, "selected": ["12"], "accept": "image/*", "publicOnly": true, "unitId": "…", "values": ["…"] }
 // النتيجة
-{ "ids": ["12"], "items": [{ "id": "12", "text": "logo.png", "thumbnailUrl": "…", "url": "…" }] }
+{ "ids": ["12"], "items": [{ "id": "12", "text": "logo.png", "thumbnailUrl": "…", "url": "…", "detail": "…" }] }
 ```
 
 | الحقل | معناه |
@@ -181,11 +181,49 @@ if (picked is not null) Use(picked.Items);                 // null: ألغى ا�
 | `selected` | المعرفات المختارة سلفا، تعرض مختارة |
 | `accept` | للأصول فقط: ما يجوز اختياره، كخاصية `accept` في HTML (`"image/*"`، `".pdf,.docx"`) |
 | `publicOnly` | للأصول فقط: الملفات ذات الرابط العام (للمحتوى المنشور) |
+| `unitId` | للمستخدمين فقط: الوحدة التنظيمية التي تبدأ منها أداة الاختيار |
+| `values` | للألوان والخطوط فقط: رموز السمة التي يجوز اختيارها، بترتيبها (null: كلها) |
 | `ids` | المعرفات المختارة، نصا، بترتيب اختيارها |
-| `items` | ما يكفي لعرض كل عنصر دون سؤال وحدته: `text`، و`thumbnailUrl` / `url` إن وجدا |
+| `items` | ما يكفي لعرض كل عنصر دون سؤال وحدته: `text`، و`thumbnailUrl` / `url` / `detail` (سطر ثان، كعنوان بريد المستخدم) إن وجدت |
 
 تتجاهل أداة الاختيار ما لا يخصها من الحقول. القدرات القياسية هي `picker:asset` (التخزين) و`picker:keyword` و`picker:term`
-و`picker:concept` (‏`PickerCapabilities`). وأي قدرة أخرى تتبع الشكل نفسه `"{kind}:{name}"`، وتوثق الوحدة التي تعرّفها أشكالها.
+و`picker:concept` و`picker:user` (‏`PickerCapabilities`). ومعرفات `picker:user` معرفات مستخدمين، ويوفر المضيف النافذة
+`platform/pick-user` (انظر [أسماء المستخدمين](/ar/backend/user-names/)).
+
+### ألوان السمة وخطوطها
+
+تختار `picker:color` و`picker:font` **رمزا من السمة**، لا قيمة خاما: المعرفات رموز من `ThemeTokens.Colors`
+(`primary` و`secondary` و`surface` و`text` و`muted` و`accent` و`inverse` و`brand-1` و`brand-2`) أو من `ThemeTokens.Fonts`
+(`body` و`heading` و`serif` و`sans` و`mono`). وتستخدمها قيم النمط ذات الأنواع في DynamicFields (لون النص والخلفية والخط).
+يوفر المضيف `platform/pick-color` و`platform/pick-font`، وتعرض قبلهما نافذة أي وحدة توفر القدرة (لوحة ألوان العلامة).
+وتحد `values` مما يعرض، وتسقط الرموز التي لا تعرفها أداة الاختيار.
+
+```csharp
+var picked = await Dialogs.PickAsync(PickerCapabilities.Color, new PickerParameters(Selected: ["accent"], Values: ["primary", "accent"]));
+// picked?.Ids[0] == "primary"
+```
+
+يربط MudTail كل رمز بمتغير من لوحة الألوان (`--mb-color-{token}`، ومعه `--mb-color-{token}-contrast` للنص فوقه،
+و`--mb-font-{token}`)، معرفة على `:root` وعلى كل عنصر `[data-theme]`، فيتبع الرمز السمة ووضعها الداكن، ولسمة الموقع أن
+تغيرها (`--mb-brand-1` و`--mb-brand-2`). وتكتبها حزمة editorial على هيئة `data-mb-fg` و`data-mb-bg` و`data-mb-font`
+و`data-mb-font-size` (مع `-sm`..`-xl` لكل نقطة توقف).
+
+جسم أداتي الاختيار هو `ThemeTokenPicker` (في ModularBlazor.Abstractions)، ويمكن استعماله مضمنا أيضا. **إمكانية الوصول**:
+أزرار راديو أصلية في `fieldset` مع `legend` (تنقل الأسهم الاختيار، ويخرج Tab من المجموعة، وتقرأ قارئات الشاشة
+"مميّز، accent، 6 من 9")؛ عينات الألوان والخطوط مخفية عن قارئات الشاشة (`aria-hidden`)؛ يعرض كل لون عينته في هذه السمة
+وفي الوضع الداكن مع حرف بلون التباين الخاص به؛ معاينة الاختيار منطقة حية مهذبة (polite)؛ كل خيار مربع يظهر تركيزه،
+بخصائص منطقية فينعكس من اليمين إلى اليسار؛ وكل النصوص مترجمة إلى العربية.
+
+ومع `Permissions` لا تعرض النافذة إلا لمن يملك واحدة على الأقل من الصلاحيات المذكورة:
+
+```razor
+@attribute [ClientDialog("Module.Organization/pick-person", Provides = new[] { PickerCapabilities.User },
+    Permissions = new[] { "org.read" })]
+```
+
+تعيد `FindProviders` نوافذ الوحدات التي يجوز للمستخدم استخدامها أولا (بترتيب معرف الوحدة)، ثم نوافذ المضيف نفسه، فتكون
+نافذة المضيف هي البديل. وتتخطى النافذة ذات `Permissions` ما دامت صلاحيات المستخدم لم تحمل بعد. وهذا يختار النافذة التي تفتح
+فقط؛ أما ما تقرؤه النافذة فتتحقق منه واجهة برمجة وحدتها. وأي قدرة أخرى تتبع الشكل نفسه `"{kind}:{name}"`، وتوثق الوحدة التي تعرّفها أشكالها.
 
 ## العقد
 

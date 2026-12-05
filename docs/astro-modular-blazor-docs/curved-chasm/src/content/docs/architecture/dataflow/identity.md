@@ -56,7 +56,7 @@ flowchart LR
 | Flow | Route or channel | Payload |
 |---|---|---|
 | F1 | authorization code + PKCE, refresh | → access token (JWT: sub, tenant, roles), id token, refresh token |
-| F2 | `client_credentials` (`elsa-workflows`, connector, identity-admin clients) | → service access token |
+| F2 | `client_credentials` (`elsa-workflows`, and one client each for the connector, Shifts, ContentDesigner and identity admin) | → service access token |
 | F3 | `GET /api/identity/me` (anonymous allowed) | → `CurrentPrincipal(IsAuthenticated, UserId, Name, TenantId, AuthType, Permissions, ClaimItem[])` |
 | F4 | `GET /api/identity/permissions`; `POST /api/identity/users/names` | → the permission catalog; `UserNamesRequest` (ids) → `UserDisplayName[]` (id, display name) |
 | F5 | `GET/POST /api/identity/grants`, `DELETE grants/{id}` (`access.grants.manage`) | `NewGrant` → `AccessGrant` |

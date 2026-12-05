@@ -44,7 +44,9 @@ public sealed class PageContextService : IPageContext
 /// <summary>
 /// The header actions, docks and context panels of the catalog's modules (IShellContributions). The catalog is the
 /// user's manifest, already filtered by the server, so this only orders the entries and, for context panels, picks
-/// those that apply to the current page. Components are resolved from the owning module, loading it when needed.
+/// those that apply to the current page. Components are resolved from the owning module, loading it when needed, and
+/// that module's styles and scripts are kept on the page from then on (a context panel or dock shows on another
+/// module's page, which would otherwise leave them out).
 /// </summary>
 public sealed class ShellContributionService : IShellContributions, IDisposable
 {
@@ -52,10 +54,14 @@ public sealed class ShellContributionService : IShellContributions, IDisposable
   private readonly NavigationManager _navigation;
   private readonly PageContextService _page;
   private readonly MenuBadgeService _badges;
+  private readonly ActiveModuleService _active;
+  private readonly HashSet<string> _held = new(StringComparer.OrdinalIgnoreCase);
 
-  public ShellContributionService(ModuleManager modules, NavigationManager navigation, PageContextService page, MenuBadgeService badges)
+  public ShellContributionService(ModuleManager modules, NavigationManager navigation, PageContextService page, MenuBadgeService badges,
+    ActiveModuleService active)
   {
     _modules = modules;
+    _active = active;
     _navigation = navigation;
     _page = page;
     _badges = badges;
@@ -99,6 +105,9 @@ public sealed class ShellContributionService : IShellContributions, IDisposable
       Console.Error.WriteLine($"[shell] {contribution.Id}: '{contribution.Component}' is not a component of module '{moduleId}'.");
       return null;
     }
+
+    // Its module's styles and scripts, once per module: they stay while the module is loaded (as a layout's do).
+    if (_held.Add(moduleId)) await _active.HoldAsync(moduleId);
     return type;
   }
 

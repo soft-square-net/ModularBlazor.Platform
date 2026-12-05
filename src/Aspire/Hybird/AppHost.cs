@@ -6,6 +6,7 @@
 //                                  ├─► Redis                   cache, locks, data-protection keys, rate-limit counters
 //                                  └─► tenant data (Postgres)  tenant store + per-tenant databases
 //
+//   Local AI (Ai.cs):          gateway /ai/ollama/** ─► Ollama (one small Qwen model, one request at a time)
 //   Observability: every replica exports OpenTelemetry (traces, metrics, logs) to the Aspire dashboard.
 //   Published (aspire publish), the same model becomes Docker Compose files or a Helm chart: see Deploy.cs.
 //   Not modelled locally: the CDN (static Blazor _framework files) and edge TLS; see README.md.
@@ -21,6 +22,20 @@ var elsaClientSecret = builder.ExecutionContext.IsPublishMode
     || !string.IsNullOrEmpty(builder.Configuration["Parameters:elsa-client-secret"])
     ? builder.AddParameter("elsa-client-secret", secret: true)
     : builder.AddParameter("elsa-client-secret", "dev-elsa-workflows-secret", secret: true);
+// The workflow engine's client for the provider catalog: it gets no grant and belongs to no domain. Its secret follows
+// the same rule; the identity service and the workflow pool get it.
+const string CatalogClient = "workflow-catalog";
+var catalogClientSecret = builder.ExecutionContext.IsPublishMode
+    || !string.IsNullOrEmpty(builder.Configuration["Parameters:workflow-catalog-client-secret"])
+    ? builder.AddParameter("workflow-catalog-client-secret", secret: true)
+    : builder.AddParameter("workflow-catalog-client-secret", "dev-workflow-catalog-secret", secret: true);
+
+// The WebApi host's members client: member search with email addresses, for callers holding users.email.read. Same
+// rule; the identity service and every pool get it (without it, pickers show names only).
+var membersClientSecret = builder.ExecutionContext.IsPublishMode
+    || !string.IsNullOrEmpty(builder.Configuration["Parameters:members-client-secret"])
+    ? builder.AddParameter("members-client-secret", secret: true)
+    : builder.AddParameter("members-client-secret", "dev-webapi-members-secret", secret: true);
 
 // ---------------------------------------------------------------- shared infrastructure
 
@@ -88,15 +103,40 @@ var deploy = new Deployment(builder, IdentityPort, GatewayPort, BlzWebClientPort
 // Optional logs stack (Logs.cs): OpenTelemetry Collector -> OpenSearch + Dashboards. On by default; Logs:Enabled=false
 // turns it off. The services added below send their telemetry to it through deploy.ConfigureService.
 deploy.Logs = LogsStack.AddIfEnabled(builder, deploy);
+// Optional local AI (Ai.cs): Ollama with one small quantized Qwen model, routed by the gateway at /ai/ollama/. Off by
+// default (it downloads about 7 GB on first start); Ai:Enabled=true turns it on. Not published.
+var ai = AiStack.AddIfEnabled(builder, deploy);
 // Resource "identity-db" (names are unique across resources), database "identity", passed as ConnectionStrings:identity.
 var identityDb = tenantData.AddDatabase("identity-db", databaseName: "identity");
 var identity = builder.AddProject<Projects.WebApi_Identity_Server>("identity", launchProfileName: null)
     .WithHttpEndpoint(port: IdentityPort)
     .WithExternalHttpEndpoints()
     .WithEnvironment("Identity__ElsaClient__ClientSecret", elsaClientSecret)
+    .WithEnvironment("Identity__MembersClient__ClientSecret", membersClientSecret)
+    .WithEnvironment("Identity__ServiceClients__0__ClientId", CatalogClient)
+    .WithEnvironment("Identity__ServiceClients__0__ClientSecret", catalogClientSecret)
+    .WithEnvironment("Identity__ServiceClients__0__DisplayName", "Workflow provider catalog")
     .WithReference(identityDb, connectionName: "identity").WaitFor(identityDb)
     .WithHttpHealthCheck("/health");
 deploy.ConfigureIdentity(identity);
+
+// ---------------------------------------------------------------- Elsa Studio (optional)
+
+// Elsa Studio is a static Blazor app the Elsa module repository builds (studio/ElsaStudio.Host). It is hosted only when
+// Studio:Elsa:Address says where the gateway reaches it (the gateway is a container, so for a server on this machine:
+// --Studio:Elsa:Address=http://host.docker.internal:5095): the identity service
+// then registers its two clients (elsa-studio, and elsa-viewer for looking at a run) for the gateway's /studio/elsa/
+// address, and the gateway serves it there, framed by the Blazor client only.
+var studioAddress = builder.Configuration["Studio:Elsa:Address"];
+if (!string.IsNullOrWhiteSpace(studioAddress))
+{
+    foreach (var client in (string[])["ElsaStudioClient", "ElsaViewerClient"])
+        identity
+            .WithEnvironment($"Identity__{client}__RedirectUris__0",
+                ReferenceExpression.Create($"{deploy.GatewayUrl}/studio/elsa/authentication/login-callback"))
+            .WithEnvironment($"Identity__{client}__PostLogoutRedirectUris__0",
+                ReferenceExpression.Create($"{deploy.GatewayUrl}/studio/elsa/authentication/logout-callback"));
+}
 
 // ---------------------------------------------------------------- module pools (same image, different config)
 
@@ -121,6 +161,10 @@ foreach (var replica in workflow)
     replica.WithReference(elsaDatabase, connectionName: "elsa").WaitFor(elsaDatabase)
         .WithEnvironment("Identity__ElsaClient__ClientId", "elsa-workflows")
         .WithEnvironment("Identity__ElsaClient__ClientSecret", elsaClientSecret)
+        // Host-only, handed to module elsa alone. A business domain adds Workflows__Domains__{domain}__ClientSecret
+        // here, beside the ClientId every pool gets (the lab has no such domain yet).
+        .WithEnvironment("Workflows__CatalogReader__ClientId", CatalogClient)
+        .WithEnvironment("Workflows__CatalogReader__ClientSecret", catalogClientSecret)
         .WithEnvironment("Elsa__Schema", "elsa")
         .WithEnvironment("Elsa__IdentityAuthority", deploy.IdentityIssuer)
         .WithEnvironment("Elsa__PlatformApiBaseUrl", deploy.GatewayUrl);
@@ -140,16 +184,31 @@ var gateway = builder.AddYarp("gateway")
         var workflowCluster = Cluster(yarp, "workflow", workflow);
 
         // Extracted modules go to their own pool; everything else to the core pool.
-        yarp.AddRoute("/api/sales/{**catch-all}", salesCluster);
-        yarp.AddRoute("/api/greeting/{**catch-all}", salesCluster);
-        yarp.AddRoute("/api/shifts/{**catch-all}", salesCluster);
-        yarp.AddRoute("/api/content/{**catch-all}", salesCluster);
-        yarp.AddRoute("/api/elsa/{**catch-all}", workflowCluster);
+        NotIndexed(yarp.AddRoute("/api/sales/{**catch-all}", salesCluster));
+        NotIndexed(yarp.AddRoute("/api/greeting/{**catch-all}", salesCluster));
+        NotIndexed(yarp.AddRoute("/api/shifts/{**catch-all}", salesCluster));
+        NotIndexed(yarp.AddRoute("/api/content/{**catch-all}", salesCluster));
+        NotIndexed(yarp.AddRoute("/api/elsa/{**catch-all}", workflowCluster));
+        if (!string.IsNullOrWhiteSpace(studioAddress))
+        {
+            // Same origin as /api/elsa/, so Studio calls the API directly. Only the gateway itself (the sign-in's hidden
+            // frame) and the Blazor client may frame it. Published, the client's origin is not known here as text:
+            // Studio:Elsa:FrameAncestor names it, and without it no other site may frame Studio.
+            var framedBy = builder.Configuration["Studio:Elsa:FrameAncestor"]
+                ?? (deploy.Publishing ? "" : $"http://localhost:{BlzWebClientPort}");
+            NotIndexed(yarp.AddRoute("/studio/elsa/{**catch-all}", yarp.AddCluster("elsa-studio", [studioAddress])))
+                .WithTransformPathRemovePrefix("/studio/elsa")
+                .WithTransformResponseHeader("Content-Security-Policy", $"frame-ancestors 'self' {framedBy}".TrimEnd(),
+                    append: false);
+        }
         // The live hub (WebSockets; YARP upgrades and proxies them as they come). Any core replica serves any client:
         // the client skips negotiation, so one connection is one request and needs no sticky session, and every
         // replica receives every live message over the broker fanout "live", from whichever pool published it.
-        yarp.AddRoute("/hubs/live", coreCluster);
-        yarp.AddRoute("/{**catch-all}", coreCluster);
+        NotIndexed(yarp.AddRoute("/hubs/live", coreCluster));
+        // Local AI: one generation at a time, long timeout, streamed (see Ai.cs).
+        if (ai is not null) NotIndexed(ai.Route(yarp));
+        // Also /robots.txt: the WebApi answers "Disallow: /" (WebApi/Indexing/NonSiteRobots.cs).
+        NotIndexed(yarp.AddRoute("/{**catch-all}", coreCluster));
 
         // Lab only: reach one pool directly (its admin API, /api/pool, /openapi, /scalar) through the gateway.
         // X-Forwarded-Prefix tells the pool which path it was reached through, so its Scalar and OpenAPI URLs keep it.
@@ -163,16 +222,24 @@ var gateway = builder.AddYarp("gateway")
         }
 
         void PoolRoute(string pool, YarpCluster cluster) =>
-            yarp.AddRoute($"/pools/{pool}/{{**catch-all}}", cluster)
+            NotIndexed(yarp.AddRoute($"/pools/{pool}/{{**catch-all}}", cluster))
                 .WithTransformPathRemovePrefix($"/pools/{pool}")
                 // The default X-Forwarded transforms would overwrite the prefix with the (empty) PathBase.
                 .WithTransformXForwarded(xPrefix: ForwardedTransformActions.Off)
                 .WithTransformRequestHeader("X-Forwarded-Prefix", $"/pools/{pool}", append: false);
+
+        // Only a tenant's site hosts may be indexed (Module.Seo, "Environments and leaks"). Every route above serves the
+        // platform itself (API, Studio, live hub, local AI), so every answer on it, errors included, says noindex.
+        // Site routes (host-matched, see Module.Site's README) must not use this: Site decides per page and per
+        // environment (Indexing:Indexable), and answers their /robots.txt itself.
+        static YarpRoute NotIndexed(YarpRoute route) =>
+            route.WithTransformResponseHeader("X-Robots-Tag", "noindex, nofollow", append: false, ResponseCondition.Always);
     });
 // The clusters name each replica by service-discovery name (http://core-1, ...); referencing the replicas gives
 // the gateway the matching discovery entries.
 foreach (var replica in core.Concat(sales).Concat(worker).Concat(workflow))
     gateway.WithReference(replica).WaitFor(replica);
+ai?.Reference(gateway);
 deploy.ConfigureGateway(gateway);
 
 // soft.square.net.ModularBlazor.BlzWebClient: the Blazor WebAssembly client of the WebApi platform, served by the
@@ -215,6 +282,13 @@ IResourceBuilder<ProjectResource>[] AddPool(string name, string role, int replic
             // Tokens from the identity service: JwtBearer reads its discovery document and JWKS (http in the lab).
             .WithEnvironment("Auth__Authority", deploy.IdentityIssuer)
             .WithEnvironment("Auth__Audience", "modular-webapi")
+            // The members client (user pickers: email addresses for callers holding users.email.read).
+            .WithEnvironment("Auth__Members__ClientSecret", membersClientSecret)
+            // Where a pool asks another module whether the caller may see a run's record (IRunRecordAccess).
+            .WithEnvironment("Runs__RecordCheckBaseUrl", deploy.GatewayUrl)
+            // Who may read the workflow provider catalog, which any pool may answer. A business domain's command
+            // client goes here too, on every pool: Workflows__Domains__{domain}__ClientId.
+            .WithEnvironment("Workflows__CatalogClients__0", CatalogClient)
             // The Blazor WebAssembly client calls the gateway from its own origin; YARP passes the preflight through.
             .WithEnvironment("Cors__AllowedOrigins__0", deploy.ClientOrigin)
             .WaitFor(identity)

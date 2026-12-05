@@ -1,9 +1,22 @@
 @page
 @model SelectTenantModel
 @{ ViewData["Title"] = L["Choose a tenant"].Value; }
-<p class="mud-typography mud-typography-body2 id-muted">@L["Your account belongs to several organisations. A sign-in is for one of them; you can switch later without signing in again."]</p>
+@if (Model.CanChoosePlatform)
+{
+    <p class="mud-typography mud-typography-body2 id-muted">@L["Sign in to one of your tenants, or to the platform to manage tenants and organizations."]</p>
+}
+else
+{
+    <p class="mud-typography mud-typography-body2 id-muted">@L["Your account belongs to several organisations. A sign-in is for one of them; you can switch later without signing in again."]</p>
+}
 <form method="post" class="id-stack">
     <input type="hidden" asp-for="ReturnUrl" />
+    @if (Model.CanChoosePlatform)
+    {
+        <button type="submit" name="tenant" value="@soft.square.net.WebApi.Identity.Server.Auth.ConnectEndpoints.PlatformTenant" class="mud-button-root mud-button-filled mud-button-primary mud-button-large id-block id-tenant">
+            <span>@L["Platform"]</span> <span class="id-muted">@L["no tenant"]</span>
+        </button>
+    }
     @foreach (var tenant in Model.Tenants)
     {
         <button type="submit" name="tenant" value="@tenant.Id" class="mud-button-root mud-button-outlined mud-button-primary mud-button-large id-block id-tenant">

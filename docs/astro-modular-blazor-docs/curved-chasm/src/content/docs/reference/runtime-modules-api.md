@@ -58,7 +58,7 @@ held it after 20 passes, and the copy is then listed under `/unloading` and re-c
 
 | Path | Does |
 | --- | --- |
-| `GET /api/pool` | Pool, role, enabled modules and instance of the replica that answered, plus the names (never the values) of its connection strings |
+| `GET /api/pool` | Pool, role, enabled modules and instance of the replica that answered, plus the names (never the values) of its connection strings. Needs `platform.modules.manage` |
 | `GET /health` | Health check used by the gateway and the orchestrator (anonymous) |
 | `GET /openapi/webapi.json` | OpenAPI document of the host's built-in endpoints (admin, `/api/pool`, `/health`) |
 | `GET /openapi/modules/{id}.json` | OpenAPI document of one module; `404` unless it is routed on this replica |
@@ -83,7 +83,8 @@ The OpenAPI and Scalar endpoints are anonymous and exist in Development, or when
 | `identity` | `GET /api/identity/me` (anonymous; with the caller's permissions when signed in) | none |
 | `identity` | `POST /api/identity/users/names` (display names of the tenant's members; see [User names](/backend/user-names/)) | signed in, active member of the tenant |
 | `identity` | `GET /api/identity/permissions` (catalog), `GET`/`POST /api/identity/grants`, `DELETE /api/identity/grants/{id}` | `access.grants.manage` |
-| `tenancy` | `GET /api/tenancy/tenants`, `/tenants/{id}`, `/current` | signed in |
+| `tenancy` | `GET /api/tenancy/tenants`, `/tenants/{id}` | `platform.tenants.manage` |
+| `tenancy` | `GET /api/tenancy/current` (the database server and name are empty without `platform.tenants.manage`) | signed in |
 | `tenancy` | `POST /api/tenancy/tenants`, `PATCH /api/tenancy/tenants/{id}`, `POST /api/tenancy/tenants/{id}/activate`, `/suspend`, `/provision` | `platform.tenants.manage` |
 | `tenancy` | `GET /api/tenancy/subscriptions` (report), `GET`/`POST /api/tenancy/tenants/{id}/subscriptions`, `POST …/subscriptions/{subscriptionId}/extend`, `/cancel` | `platform.tenants.manage` |
 
@@ -116,7 +117,7 @@ Tenant rules (headers, status codes) are in [Tenancy and tenant data](/backend/t
 | `OpenApi:Enabled` | `false` (on in Development) | Serves the OpenAPI documents and Scalar outside Development |
 | `Modules:CorePath` | `CoreModules` | Folder of the core-module packages shipped with the release |
 | `Modules:Settings:{id}:{key}` | none | The host's override of a module setting, e.g. `Modules__Settings__client-modules__ClientModules__Path=/data/client-modules`. Wins over the catalog's settings (manifest defaults and the admin's values) on this instance; never written to `modules.json` |
-| `Access:DevGrants:N` | none | Development only: `{Tenant, Email, Permissions[], Scope}` (scope default `tenant`; `module.*` for every permission a module declares). When that account calls the API in that tenant, the grants it lacks are written with source `dev`. Used by the module playgrounds, because seeded accounts get random user ids |
+| `Access:DevGrants:N` | none | Development only: `{Tenant, Email, Permissions[], Scope}` (scope default `tenant`; `module.*` for every permission a module declares). Written with source `dev` **when the WebApi starts** (each email looked up in its tenant through the members client, `Auth:Members:ClientSecret`; retried for 10 minutes while the identity service starts, and again when a module loads), and when that account calls the API in that tenant. So "Act as" and user pickers find the accounts before they ever sign in. Used by the module playgrounds and the lab, because seeded accounts get random user ids |
 | `Modules:Local:{id}` | none | Development only: a module's build output folder, installed like an upload on startup when its files changed (first time Active). Used by the module repos' playgrounds; ignored, with a warning, in other environments |
 | `Auth:Authority` | none | Identity service (OIDC discovery, JWKS). Without it, `Authentication:Schemes:Bearer` applies (`dotnet user-jwts`) |
 | `Auth:Audience` | `modular-webapi` | Expected token audience |
@@ -141,6 +142,12 @@ public sealed record ModuleManifest(string Id, string Name, string Version, stri
     public IReadOnlyDictionary<string, string?> DefaultSettings { get; init; }
     public IReadOnlyList<PermissionDefinition> Permissions { get; init; } = [];
     public bool HotUnload { get; init; } = true;
+    public ServiceClientRights? ServiceClient { get; init; }   // the module's own service client, granted per tenant
+}
+
+public sealed record ServiceClientRights(string ClientIdSetting, IReadOnlyList<string> Permissions)
+{
+    public string Scope { get; init; } = "tenant";
 }
 
 // Optional, on the same class: a private ASP.NET Core pipeline behind /api/{RoutePrefix}/{**path}.
@@ -159,6 +166,7 @@ public interface IModulePipeline
 | `DefaultSettings` | Flat configuration keys (`Section:Key`); copied into the catalog on install. Never secrets |
 | `Permissions` | Every permission its endpoints use with `RequirePermission`; activation fails on an undeclared one |
 | `HotUnload` | `false` for a module whose libraries pin their assemblies: unload and uninstall need `?deferred=true`, upgrades and settings apply at the next restart |
+| `ServiceClient` | Optional. The rights the module's **own service client** needs in each tenant. `ClientIdSetting` names the module setting that holds the client id; `Permissions` are any modules' permissions, never platform ones (refused at install). While the module is active, the host grants them to that client in every active tenant (grant source `module:{id}`), and revokes them when the module is deactivated, unloaded or uninstalled. An empty client-id setting grants nothing. See [Service clients](/backend/auth-implementation/#service-clients) |
 
 A package contains **exactly one** public, non-abstract `IRuntimeModule` with a parameterless constructor.
 Endpoints come from its `ICarterModule` classes, and from its private pipeline if it implements `IModulePipeline`.

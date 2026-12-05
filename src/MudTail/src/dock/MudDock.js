@@ -33,6 +33,7 @@ const ICON = {
   addBelow: svg('<rect x="1.5" y="2.5" width="13" height="11" rx="1.5" /><path d="M1.5 8h13" />', STROKE),
   more: svg('<circle cx="3.5" cy="8" r="1.2" /><circle cx="8" cy="8" r="1.2" /><circle cx="12.5" cy="8" r="1.2" />', 'fill="currentColor"'),
   close: svg('<path d="M4 4l8 8M12 4l-8 8" />', 'fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"'),
+  overflow: svg('<path d="M3.5 4.5L7 8l-3.5 3.5M8.5 4.5L12 8l-3.5 3.5" />', 'fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" class="mud-dock-overflow__chevron"'),
 };
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -75,6 +76,11 @@ export class MudDock {
     this._wrappers = new Map();
     this._splitters = new Map();
     this._groups = new Map();
+    // Re-fits a block's tab strip when its width changes (tabs that don't fit go to the "»" overflow menu).
+    this._fit = typeof ResizeObserver === 'function'
+      ? new ResizeObserver((entries) => { for (const e of entries) { const v = this._fitViews.get(e.target); if (v) this._fitTabs(v); } })
+      : null;
+    this._fitViews = new WeakMap();
     this._panels = new Map();
     this._flyouts = new Map();
     this._folded = new Map(); // groupId -> Set of folded menu sections
@@ -192,15 +198,19 @@ export class MudDock {
       const toolbar = div('mud-dock-group__toolbar');
       const header = div('mud-dock-group__header');
       const tabs = div('mud-dock-tabs', { role: 'tablist' });
+      const overflow = div('mud-dock-overflow');
+      overflow.hidden = true;
       const grip = () => div('mud-dock-grip', { draggable: 'true', 'data-drag-type': 'group', 'data-drag-id': g.id, title: t('dock.dragBlock', {}, 'Drag to move this whole block') });
       const actionsTop = div('mud-dock-actions');
       const actionsHeader = div('mud-dock-actions');
       toolbar.append(grip(), actionsTop);
-      header.append(tabs, grip(), actionsHeader);
+      header.append(tabs, overflow, grip(), actionsHeader);
       const body = div('mud-dock-group__body');
       el.append(toolbar, header, body);
-      view = { el, tabs, actionsTop, actionsHeader, body, signature: '' };
+      view = { el, header, tabs, overflow, actionsTop, actionsHeader, body, signature: '', groupId: g.id };
       this._groups.set(g.id, view);
+      this._fitViews.set(header, view);
+      this._fit?.observe(header);
     }
 
     const isMax = m.maximizedId === g.id;
@@ -224,10 +234,83 @@ export class MudDock {
       const actions = this._actionsHtml(g);
       view.actionsTop.innerHTML = actions;
       view.actionsHeader.innerHTML = actions;
+      this._fitTabs(view);
     }
 
     syncChildren(view.body, g.panels.map((p) => this._panelHost(p, p.id === active?.id)));
     return view.el;
+  }
+
+  /**
+   * Shows the tabs that fit in the strip and hides the rest, listed by the "»" button after the strip. The active tab
+   * always stays visible: the others keep their order and fill the room left beside it.
+   */
+  _fitTabs(view) {
+    const tabs = [...view.tabs.children];
+    for (const tab of tabs) tab.hidden = false;
+    view.overflow.hidden = true;
+    if (!view.el.isConnected || view.tabs.scrollWidth <= view.tabs.clientWidth + 1) return;
+
+    view.overflow.hidden = false; // the button takes its room first, then the strip is measured
+    const room = view.tabs.clientWidth;
+    const widths = tabs.map((tab) => tab.getBoundingClientRect().width);
+    const active = tabs.findIndex((tab) => tab.classList.contains('is-active'));
+    let used = active >= 0 ? widths[active] : 0;
+    const hidden = [];
+    tabs.forEach((tab, i) => {
+      if (i === active) return;
+      if (used + widths[i] <= room + 0.5) used += widths[i];
+      else hidden.push(tab);
+    });
+    for (const tab of hidden) tab.hidden = true;
+    if (hidden.length === 0) { view.overflow.hidden = true; return; }
+
+    const label = t('dock.moreTabs', { count: hidden.length }, { one: '{count} more tab', other: '{count} more tabs' });
+    view.overflow.innerHTML = `<button type="button" class="mud-dock-btn mud-dock-overflow__btn" data-dock-action="tabs" title="${esc(label)}" aria-label="${esc(label)}" aria-haspopup="menu">${ICON.overflow}<span class="mud-dock-overflow__count">${hidden.length}</span></button>`;
+  }
+
+  /** The "»" menu: the tabs hidden from a block's strip. Picking one makes it the active (and so a visible) tab. */
+  _openTabsMenu(groupId, button) {
+    const m = this.model;
+    const g = m.findGroup(groupId);
+    const view = this._groups.get(groupId);
+    if (!g || !view) return;
+    this._closeMenu();
+    const hiddenIds = new Set([...view.tabs.children].filter((tab) => tab.hidden).map((tab) => tab.dataset.panelId));
+    const items = g.panels.filter((p) => hiddenIds.has(p.id)).map((p) => {
+      const def = m.getDefinition(p.key);
+      return `<button type="button" role="menuitem" class="mud-dock-menu__item" data-menu-tab="${esc(p.id)}"><span class="mud-dock-menu__icon" aria-hidden="true">${def?.icon ?? ''}</span>${esc(p.title)}</button>`;
+    });
+    if (items.length === 0) return;
+
+    const backdrop = div('mud-dock-menu-backdrop');
+    const menu = div('mud-dock-menu', { role: 'menu' });
+    menu.innerHTML = items.join('');
+    document.body.append(backdrop, menu);
+    const r = button.getBoundingClientRect();
+    const mr = menu.getBoundingClientRect();
+    const left = isRtl(this.el) ? r.left : r.right - mr.width;
+    menu.style.left = `${Math.max(8, Math.min(left, window.innerWidth - mr.width - 8))}px`;
+    menu.style.top = `${Math.max(8, Math.min(r.bottom + 4, window.innerHeight - mr.height - 8))}px`;
+
+    menu.addEventListener('click', (e) => {
+      const item = e.target.closest('[data-menu-tab]');
+      if (!item) return;
+      this._closeMenu();
+      m.activate(groupId, item.dataset.menuTab);
+      this._groups.get(groupId)?.tabs.querySelector(`[data-panel-id="${CSS.escape(item.dataset.menuTab)}"]`)?.focus();
+    });
+    menu.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+      e.preventDefault();
+      const all = [...menu.querySelectorAll('button')];
+      const i = all.indexOf(document.activeElement);
+      all[(i + (e.key === 'ArrowDown' ? 1 : -1) + all.length) % all.length]?.focus();
+    });
+    backdrop.addEventListener('click', () => this._closeMenu(true));
+    backdrop.addEventListener('contextmenu', (e) => { e.preventDefault(); this._closeMenu(true); });
+    this._menu = { menu, backdrop, returnFocus: button };
+    menu.querySelector('button')?.focus({ preventScroll: true });
   }
 
   _panelHost(panel, visible) {
@@ -358,7 +441,7 @@ export class MudDock {
     for (const [id] of this._splits) if (!nodeIds.has(id)) this._splits.delete(id);
     for (const [id] of this._wrappers) if (!nodeIds.has(id)) this._wrappers.delete(id);
     for (const [id] of this._splitters) if (!nodeIds.has(id)) this._splitters.delete(id);
-    for (const [id] of this._groups) if (!nodeIds.has(id)) this._groups.delete(id);
+    for (const [id, view] of this._groups) if (!nodeIds.has(id)) { this._fit?.unobserve(view.header); this._groups.delete(id); }
     for (const [id] of this._flyouts) if (!m.bar('left').concat(m.bar('right')).some((g) => g.id === id)) this._flyouts.delete(id);
     for (const [id] of this._folded) if (!groupIds.has(id)) this._folded.delete(id);
     for (const [id, view] of this._panels) {
@@ -383,6 +466,7 @@ export class MudDock {
     this._unbind?.();
     this._closeMenu();
     this._cancelClose();
+    this._fit?.disconnect();
     clearTimeout(this._saveTimer);
     if (this.storageKey) { try { localStorage.setItem(this.storageKey, this.model.serialize()); } catch { /* ignore */ } }
     this._overlay?.remove();
@@ -447,6 +531,7 @@ export class MudDock {
         case 'add-below': m.addBlock(groupId, DropZone.Bottom); break;
         case 'pin': this._flyout = { groupId: null, panelId: null }; m.pin(groupId, action.dataset.panelId); break;
         case 'reset': m.resetLayout(); break;
+        case 'tabs': this._openTabsMenu(groupId, action); break;
         case 'menu': {
           const r = action.getBoundingClientRect();
           this._openMenu(groupId, r.right, r.bottom + 4, action);
@@ -485,7 +570,7 @@ export class MudDock {
     const tab = e.target.closest?.('.mud-dock-tab');
     if (!tab) return;
     const groupId = tab.closest('[data-group-id]').dataset.groupId;
-    const tabs = [...tab.parentElement.children];
+    const tabs = [...tab.parentElement.children].filter((el) => !el.hidden);
     const i = tabs.indexOf(tab);
     const rtl = isRtl(this.el);
     let next = -1;
@@ -748,9 +833,10 @@ export class MudDock {
     if (y >= hr.top && y <= hr.bottom) {
       const tabs = [...header.querySelectorAll('.mud-dock-tab')];
       let index = tabs.length;
-      const last = tabs[tabs.length - 1]?.getBoundingClientRect();
+      const last = tabs.filter((el) => !el.hidden).at(-1)?.getBoundingClientRect();
       let barX = last ? (rtl ? last.left : last.right) : (rtl ? hr.right - 4 : hr.left + 4);
       for (let i = 0; i < tabs.length; i++) {
+        if (tabs[i].hidden) continue;
         const tr = tabs[i].getBoundingClientRect();
         const beforeThis = rtl ? x > tr.right - tr.width / 2 : x < tr.left + tr.width / 2;
         if (beforeThis) { index = i; barX = rtl ? tr.right : tr.left; break; }

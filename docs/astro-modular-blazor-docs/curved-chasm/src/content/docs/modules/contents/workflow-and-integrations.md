@@ -50,11 +50,26 @@ flowchart LR
 
 The owner edit window is 24 hours by default. Acceptance or assignment can lock the owner earlier. The assigned Editor may edit only while assigned and while their active shift grant covers the Post. Returning the Post reopens the author path. A Desk user who wrote or reviewed the Post may publish only when they also have the standing Editor permission in that company category.
 
+### Posts of workflow runs
+
+Since step 3, a post can carry a workflow **run ID**. With the tenant's `commandsOnly` switch on (off by default) and the
+run **live**:
+
+- the post changes state only through the run's commands (`POST /api/content/posts/{id}/workflow/commands`, from the
+  engine's client only); manual submit, accept, assign, approve, return, transfer, schedule, publish and unit changes get
+  409. Taking a published post down stays manual for those who may do it;
+- a command that follows a person's decision is checked against **that person's** rights;
+- its contents are **locked** while someone works on them;
+- there is a **Processed** state, and **processing times** on presses and sections.
+
+When the run is over, the manual rules apply again. Posts without a run keep every rule on this page. The command table
+is in the module's `docs/workflow-runs.md`. See [Content-type workflows](/modules/newsroom/content-type-workflows/).
+
 ## Shift integration
 
 [Shifts](/modules/shifts/) owns the shifts of each Organization unit, their rota, role definitions (data, not an enum) and the grants generated from the rota. A member's grants run from **check-in** to check-out, on the unit's scopes (`unit:{id}` of the unit and its ancestors) plus the categories the unit serves. A Department grant therefore covers its Sections.
 
-At shift end, Shifts' own clock checks out the members still in at end + grace (15 minutes by default) and ends the shift, so access ends even if nobody checks out. Elsa then reads `GET /api/shifts/shifts/ended` and hands unfinished review Posts back to the Contents queue for reassignment. A manual handover is a manager action; it must end the outgoing shift's grants and transfer only the Posts selected under the agreed Shifts API contract. Contents records the transfer and preserves Post history.
+At shift end, Shifts' own clock checks out the members still in at end + grace (15 minutes by default) and ends the shift, so access ends even if nobody checks out. Content then hands an unfinished review back to the queue once its reviewer can no longer review (after `Content:Newsroom:ReviewHandoverGrace`, 10 minutes by default), and the workflow assigns it again. Elsa no longer reads ended shifts (Elsa E3). A manual handover is a manager action; it must end the outgoing shift's grants and transfer only the Posts selected under the agreed Shifts API contract. Contents records the transfer and preserves Post history.
 
 ```mermaid
 sequenceDiagram

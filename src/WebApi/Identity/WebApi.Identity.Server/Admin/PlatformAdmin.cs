@@ -315,6 +315,7 @@ public sealed partial class PlatformAdmin(
         var scopes = (input.Scopes ?? []).Select(s => s.Trim()).Where(s => s.Length > 0).Distinct().ToList();
         if (scopes.FirstOrDefault(s => !known.Contains(s)) is { } unknownScope) throw Invalid("scopes", $"There is no scope '{unknownScope}'.");
         if (scopes.Contains(IdentityClaims.AdminScope)) throw Invalid("scopes", "The identity.admin scope belongs to the identity-admin module's client only.");
+        if (scopes.Contains(IdentityClaims.MembersScope)) throw Invalid("scopes", "The identity.members scope belongs to the WebApi's members client only.");
         if (scopes.Contains(Scopes.OfflineAccess) && !grants.Contains(GrantTypes.RefreshToken))
             throw Invalid("scopes", "offline_access needs the refresh token grant.");
 
@@ -422,5 +423,5 @@ public sealed partial class PlatformAdmin(
     private static MembershipException Invalid(string field, string message) => new(StatusCodes.Status400BadRequest, field, message);
 
     [GeneratedRegex("^[a-z0-9][a-z0-9._-]{2,63}$")]
-    private static partial Regex ClientIdPattern();
+    internal static partial Regex ClientIdPattern();
 }

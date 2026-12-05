@@ -125,7 +125,7 @@ definitions are in `Contracts.cs` and `PlatformContracts.cs`. The OpenAPI docume
 | `GET /capabilities` | signed in | → `AdminCapabilities {userId, tenant, canRead, canManage, canGrant, problem}`. `problem` is a configuration problem, or null |
 | `GET /members?search=` | Readers | → `Member[]`. The search matches the email or a name |
 | `GET /members/{userId}` | Readers | → `Member` |
-| `POST /members` | Managers | `{email, role?, displayName?, jobTitle?}` → 201 `MemberInvited {userId, status, newAccount}`. The role is `member` (default) or `tenant-admin`. An unknown address gets a new account without a password |
+| `POST /members` | Managers | `{email, role?, displayName?, jobTitle?}` → 201 `MemberInvited {userId, status, newAccount, setPasswordLink?}`. The role is `member` (default) or `tenant-admin`. An unknown address gets a new account without a password; `setPasswordLink {url, expiresAt}` is where its user sets one (identity service `/api/service/tenants/{tenant}/members/{userId}/set-password-link` issues a fresh one). A tenant created after the identity service started (the Tenants page, an Organization seed) is unknown to it: a platform admin's first invitation adds its row, as `PUT .../policy` does; a tenant admin only administers a tenant the service already knows |
 | `PUT /members/{userId}` | Managers | `{role?, displayName?, jobTitle?}` → `Member`. Null leaves a value unchanged; `""` clears a profile field |
 | `POST /members/{userId}/suspend` | Managers | → `MemberStatusChanged {userId, tenant, status, revokedAuthorizations}`. The member's sessions in the tenant end at once |
 | `POST /members/{userId}/activate` | Managers | → `MemberStatusChanged`. An invited member has to accept the invitation instead |
@@ -173,7 +173,9 @@ tokens that were already issued stay valid until they expire, at most 10 minutes
 | `GET /platform/scopes` | → `ScopeInfo[] {name, displayName, description, resources, builtIn}` |
 
 **Built-in clients** (`blazor-client`, `elsa-workflows`, `webapi-identity-admin`, `scalar-client`) come from the
-identity service's configuration and are read-only here. Their secret is rotated with an **overlap window**:
+identity service's configuration and are read-only here, as are the
+[service clients](/backend/auth-implementation/#service-clients) listed in `Identity:ServiceClients`. Their secret is
+rotated with an **overlap window**:
 
 1. **Rotate secret** starts the rotation and shows the new secret once. The old and the new secret both work.
 2. Put the new secret where the client reads it, then restart that client. The repository README lists the

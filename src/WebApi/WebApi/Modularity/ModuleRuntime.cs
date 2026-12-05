@@ -123,6 +123,43 @@ internal sealed partial class ModuleRuntime
         finally { _gate.Release(); }
     }
 
+    /// <summary>
+    /// The workflow declarations of the modules whose desired state is Active, with their default workflow files, read
+    /// under the store lock so an upgrade cannot change a package while it is read.
+    /// </summary>
+    /// <exception cref="ModuleException">503: a declared file cannot be read, so there is no complete answer.</exception>
+    public async Task<IReadOnlyList<Contracts.Workflows.WorkflowProvider>> WorkflowProvidersAsync(CancellationToken ct)
+    {
+        await _gate.WaitAsync(ct);
+        try
+        {
+            using (await _store.LockAsync(ct))
+            {
+                ReloadRecords();
+                var providers = new List<Contracts.Workflows.WorkflowProvider>();
+                foreach (var record in _records.Values.OrderBy(r => r.Id, StringComparer.Ordinal))
+                {
+                    if (record.DesiredState != ModuleState.Active || record.Workflows is not { } workflows) continue;
+                    var package = Path.Combine(_root, record.Id, record.Version);
+                    var definitions = new List<Contracts.Workflows.WorkflowDefinitionFile>();
+                    foreach (var path in workflows.DefaultWorkflows)
+                    {
+                        if (!Workflows.ModuleWorkflowRules.TryReadDefinition(package, path, out var definition, out var problem))
+                        {
+                            _log.LogError("Module {Id}: {Problem} The workflow provider catalog cannot be answered", record.Id, problem);
+                            throw new ModuleException($"The workflow provider catalog cannot be read: module '{record.Id}' has a bad package.",
+                                StatusCodes.Status503ServiceUnavailable);
+                        }
+                        definitions.Add(new(path, definition));
+                    }
+                    providers.Add(new(record.Id, record.Version, workflows, definitions));
+                }
+                return providers;
+            }
+        }
+        finally { _gate.Release(); }
+    }
+
     public async Task<ModuleRecord> InstallAsync(Stream content, string fileName, CancellationToken ct)
     {
         var staging = Path.Combine(_root, ".staging", Guid.NewGuid().ToString("n"));
@@ -133,6 +170,7 @@ internal sealed partial class ModuleRuntime
             await ExtractAsync(content, fileName, staging, ct);
             var (entry, manifest, lookups) = Inspect(staging);
             Validate(manifest);
+            var workflows = Workflows.ModuleWorkflowRules.Accept(manifest, staging);
 
             await _gate.WaitAsync(ct);
             try
@@ -174,8 +212,10 @@ internal sealed partial class ModuleRuntime
                         Permissions = manifest.Permissions.ToList(),
                         LiveTopics = manifest.LiveTopics.ToList(),
                         WorkItemTypes = manifest.WorkItemTypes.ToList(),
+                        Providers = manifest.Providers.ToList(),
                         Lookups = lookups,
                         Subscriptions = manifest.Subscriptions.ToList(),
+                        Workflows = workflows,
                         InstalledAt = DateTimeOffset.UtcNow
                     };
                     _records[record.Id] = record;
@@ -206,6 +246,7 @@ internal sealed partial class ModuleRuntime
     {
         var record = await SetDesiredStateAsync(id, ModuleState.Inactive, ct);
         await ApplyAndPublishAsync(record.Id, "deactivated", ct);
+        await RevokeServiceClientAsync(record.Id, ct);
         return await StatusAsync(record.Id, ct);
     }
 
@@ -215,10 +256,18 @@ internal sealed partial class ModuleRuntime
     {
         var record = await SetDesiredStateAsync(id, ModuleState.Installed, ct, deferred);
         var result = await ApplyAndPublishAsync(record.Id, "unloaded", ct);
+        await RevokeServiceClientAsync(record.Id, ct);
         return result.Unloaded.TryGetValue(record.Id, out var unload)
             ? unload
             : new UnloadResult(record.Id, Unloaded: true, GcPasses: 0, Note: "The module was not loaded on this replica.");
     }
+
+    /// <summary>
+    /// The module stopped everywhere (deactivated, unloaded or uninstalled by an admin): its service client loses the
+    /// rights it was granted in every tenant. Done once, by the replica that took the admin's call.
+    /// </summary>
+    private Task RevokeServiceClientAsync(string moduleId, CancellationToken ct) =>
+        _hostRoot.GetService<Security.ServiceClientGrants>()?.RemoveAsync(moduleId, ct) ?? Task.CompletedTask;
 
     /// <summary>Load contexts that were unloaded but not yet collected; runs GCs and drops the collected ones.</summary>
     public Task<IReadOnlyList<string>> PendingUnloadsAsync(CancellationToken ct)
@@ -248,6 +297,7 @@ internal sealed partial class ModuleRuntime
         finally { _gate.Release(); }
 
         var result = await ApplyAndPublishAsync(moduleId, "uninstalled", ct);
+        await RevokeServiceClientAsync(moduleId, ct);
         var folder = Path.Combine(_root, moduleId);
         if (Directory.Exists(folder)) Directory.Delete(folder, recursive: true); // every replica loaded it from bytes
         return result.Unloaded.TryGetValue(moduleId, out var unload)
@@ -358,10 +408,12 @@ internal sealed partial class ModuleRuntime
         string entry;
         ModuleManifest manifest;
         List<LookupDescriptor> lookups;
+        Contracts.Workflows.ModuleWorkflows? workflows;
         try
         {
             (entry, manifest, lookups) = Inspect(folder);
             Validate(manifest);
+            workflows = Workflows.ModuleWorkflowRules.Accept(manifest, folder);
         }
         catch (Exception e) when (e is ModuleException or IOException or BadImageFormatException or TypeLoadException)
         {
@@ -427,7 +479,9 @@ internal sealed partial class ModuleRuntime
                     Lookups = lookups,
                     Subscriptions = manifest.Subscriptions.ToList(),
                     LiveTopics = manifest.LiveTopics.ToList(),
-                    WorkItemTypes = manifest.WorkItemTypes.ToList()
+                    WorkItemTypes = manifest.WorkItemTypes.ToList(),
+                    Providers = manifest.Providers.ToList(),
+                    Workflows = workflows
                 };
                 _store.Save(_records.Values);
                 _log.LogInformation("Installed {Kind} module {Id} {Version} ({Mode})", kind.ToLowerInvariant(), manifest.Id, manifest.Version,
@@ -825,6 +879,7 @@ internal sealed partial class ModuleRuntime
             // configuration into this module's private configuration and never copied into modules.json.
             if (ElsaHostSettings.Applies(record.Id)) ElsaHostSettings.Inject(moduleSettings, hostConfiguration);
             var settings = new ConfigurationBuilder().AddInMemoryCollection(moduleSettings).Build();
+            ValidateServiceClient(module.Manifest.ServiceClient);
             module.ConfigureServices(services, settings);
             if (module is IModulePipeline) ModulePipelines.AddPipelineServices(services, _hostRoot, _log);
 
@@ -849,12 +904,16 @@ internal sealed partial class ModuleRuntime
             {
                 // Plain strings only: nothing of the module instance is kept.
                 DeclaredPermissions = module.Manifest.Permissions.Select(p => p.Name).ToHashSet(StringComparer.Ordinal),
+                Workflows = record.Workflows, // the checked copy: host types only
                 HotUnload = module.Manifest.HotUnload,
                 Pipeline = module as IModulePipeline,
                 HostedServices = new ModuleHostedServices(record.Id, container, _log)
             };
             // Integration event subscriptions as the manifest declares them now (strings only).
             _hostRoot.GetService<Messaging.ModuleSubscriptions>()?.Set(record.Id, module.Manifest.Subscriptions);
+            // The service client's rights (strings only), granted per tenant when the tenants are initialized below.
+            _hostRoot.GetService<Security.ServiceClientGrants>()?.Loaded(
+                Security.ModuleServiceClient.From(record.Id, module.Manifest.ServiceClient, key => settings[key]), record.Id);
             // Tenancy (per-tenant initialization) and other host observers; they let go in ReleaseAsync.
             foreach (var observer in _hostRoot.GetServices<IModuleLifecycleObserver>()) observer.Loaded(record.Id, container.Root);
             return loaded;
@@ -877,11 +936,14 @@ internal sealed partial class ModuleRuntime
             ((ICarterModule)ActivatorUtilities.CreateInstance(module.Container.Root, type)).AddRoutes(group);
         if (module.Container.Root.GetService(typeof(LookupSet)) is LookupSet lookups) // /api/{prefix}/lookups/{name}
             LookupEndpoints.Map(group, lookups);
+        if (record.Providers.Count > 0) // /api/{prefix}/providers/{contract}/{key}
+            Providers.ProviderEndpoints.Map(group, record.Providers);
         if (module.Pipeline is { } pipeline) // catch-all /api/{prefix}/{**path}, validated like any module endpoint
             ModulePipelines.Map(group, pipeline, module.Container.Root, $"{_routeBase}/{record.RoutePrefix}", record.Id);
 
         var endpoints = builder.DataSources.SelectMany(source => source.Endpoints).OfType<RouteEndpoint>().ToArray();
         ModuleAuthorization.Validate(record.Id, module.DeclaredPermissions, endpoints, module.Context);
+        Workflows.ModuleWorkflowRules.ValidateRoutes(record.Id, $"{_routeBase}/{record.RoutePrefix}", module.Workflows, endpoints);
         return endpoints.Select(endpoint => WithModuleServices(endpoint, module.Container)).ToArray();
     }
 
@@ -995,6 +1057,30 @@ internal sealed partial class ModuleRuntime
                 throw new ModuleException($"Invalid integration event subscription '{pattern}': lowercase words separated by dots, '*' inside a word, '#' as a whole word.");
         ValidateLiveTopics(manifest.LiveTopics);
         ValidateWorkItemTypes(manifest.WorkItemTypes);
+        ValidateProviders(manifest.Providers);
+        ValidateServiceClient(manifest.ServiceClient);
+    }
+
+    /// <summary>The module's service client: a setting that names it and grantable, non-platform permissions.</summary>
+    internal static void ValidateServiceClient(Contracts.Security.ServiceClientRights? rights)
+    {
+        try { Security.ModuleServiceClient.Validate(rights); }
+        catch (ArgumentException e) { throw new ModuleException(e.Message); }
+    }
+
+    /// <summary>Providers: a known contract, a valid key, each declared once.</summary>
+    internal static void ValidateProviders(IReadOnlyList<Contracts.Providers.ModuleProvider> providers)
+    {
+        foreach (var provider in providers)
+        {
+            if (provider is null || !Contracts.Providers.ProviderContracts.IsKnown(provider.Contract))
+                throw new ModuleException($"Unknown provider contract '{provider?.Contract}': one of {string.Join(", ", Contracts.Providers.ProviderContracts.All)}.");
+            if (!Contracts.Providers.ProviderContracts.IsValidKey(provider.Key))
+                throw new ModuleException($"Invalid {provider.Contract} key '{provider.Key}': lowercase words of a-z and 0-9 joined by '.' or '-', "
+                    + $"at most {Contracts.Providers.ProviderContracts.MaxKeyLength} characters.");
+        }
+        if (providers.GroupBy(p => (p.Contract, p.Key)).FirstOrDefault(g => g.Count() > 1) is { } duplicate)
+            throw new ModuleException($"The {duplicate.Key.Contract} '{duplicate.Key.Key}' is declared more than once.");
     }
 
     /// <summary>
@@ -1125,6 +1211,7 @@ internal sealed partial class ModuleRuntime
         public IReadOnlyList<Endpoint>? Endpoints { get; set; }
         public bool Routed { get; set; }
         public IReadOnlySet<string> DeclaredPermissions { get; init; } = new HashSet<string>();
+        public Contracts.Workflows.ModuleWorkflows? Workflows { get; init; }
         public bool HotUnload { get; init; } = true;
         public bool RestartLogged { get; set; }
         /// <summary>The module instance, when it has a private pipeline; dropped with the copy.</summary>

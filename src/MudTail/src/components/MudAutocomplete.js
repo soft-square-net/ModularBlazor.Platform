@@ -194,6 +194,9 @@ export function createRemoteAutocomplete(options = {}) {
   const close = () => { popover.classList.remove('open'); input.setAttribute('aria-expanded', 'false'); highlighted = -1; };
   const status = (text) => `<div class="mud-autocomplete-status">${escapeHtml(text)}</div>`;
 
+  /** A remote item's second line (item.detail, or a lookup item's extra.detail), e.g. a person's email address. */
+  const detailOf = (item) => item.detail ?? item.extra?.detail ?? null;
+
   function mark(text, query) {
     const safe = escapeHtml(text);
     if (!query) return safe;
@@ -214,7 +217,7 @@ export function createRemoteAutocomplete(options = {}) {
     if (items.length === 0) { popover.innerHTML = status(t('autocomplete.noMatches', {}, 'No matches found')); open(); return; }
     const chosen = new Set(multiple ? selection.map((s) => s.key) : selected ? [selected.key] : []);
     popover.innerHTML = items.map((item, i) =>
-      `<div class="mud-autocomplete-item ${i === highlighted ? 'highlighted' : ''} ${chosen.has(item.key) ? 'selected' : ''}" role="option" aria-selected="${chosen.has(item.key)}" data-index="${i}">${mark(item.text, q)}</div>`
+      `<div class="mud-autocomplete-item ${i === highlighted ? 'highlighted' : ''} ${chosen.has(item.key) ? 'selected' : ''}" role="option" aria-selected="${chosen.has(item.key)}" data-index="${i}"><span class="mud-autocomplete-item__text">${mark(item.text, q)}</span>${detailOf(item) ? `<span class="mud-autocomplete-item__detail" dir="auto">${mark(detailOf(item), q)}</span>` : ''}</div>`
     ).join('') + (hasMore ? `<div class="mud-autocomplete-more" data-mud-more>${escapeHtml(loading ? t('autocomplete.loading', {}, 'Loading...') : t('autocomplete.more', {}, 'Load more'))}</div>` : '');
     open();
   }

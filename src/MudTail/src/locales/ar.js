@@ -131,6 +131,7 @@ export default {
   'dock.addRight': 'إضافة كتلة إلى اليمين',
   'dock.addBelow': 'إضافة كتلة في الأسفل',
   'dock.more': 'إجراءات أخرى',
+  'dock.moreTabs': { zero: 'لا تبويبات أخرى', one: 'تبويب آخر', two: 'تبويبان آخران', few: '{count} تبويبات أخرى', many: '{count} تبويبًا آخر', other: '{count} تبويب آخر' },
   'dock.dragBlock': 'اسحب لنقل الكتلة كاملة',
   'dock.closeTab': 'إغلاق {title}',
   'dock.renderError': 'تعذّر عرض هذه اللوحة: {message}',

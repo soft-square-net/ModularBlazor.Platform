@@ -9,7 +9,7 @@ public sealed record MyWorkListDto(List<MyWorkItemDto> Items, int Total, List<st
 
 public sealed record MyWorkRefDto(string Module, string Type, string Id);
 
-/// <param name="Kind"><c>user</c> (the caller), <c>shift</c> or <c>unit</c>.</param>
+/// <param name="Kind"><c>user</c> (the caller), <c>shift</c>, <c>unit</c>, <c>role</c> or <c>approvers</c>.</param>
 public sealed record MyWorkAssigneeDto(string Kind, string Id);
 
 public sealed record MyWorkUnitDto(string UnitId, Dictionary<string, string>? Titles);
@@ -25,10 +25,13 @@ public sealed record MyWorkItemDto(
     string? Page,
     DateTimeOffset ChangedAt,
     Dictionary<string, string>? TypeTitles = null,
-    Dictionary<string, string>? StateTitles = null);
+    Dictionary<string, string>? StateTitles = null,
+    Dictionary<string, string>? Titles = null,
+    bool AlsoCanDecide = false);
 
 /// <summary>The items of one state, as the page shows them.</summary>
-public sealed record MyWorkGroup(string Label, bool Closed, IReadOnlyList<MyWorkItemDto> Items);
+/// <param name="Also">Decisions someone else is expected to take first, which the caller may take too.</param>
+public sealed record MyWorkGroup(string Label, bool Closed, IReadOnlyList<MyWorkItemDto> Items, bool Also = false);
 
 public static class MyWorkView
 {
@@ -71,6 +74,18 @@ public static class MyWorkView
         static bool IsAcronym(string text) => text.Length > 1 && text.All(c => !char.IsLower(c)) && text.Any(char.IsUpper);
     }
 
+    /// <summary>
+    /// An item's title in a language: its module's title in that language (<c>ar-eg</c>, else <c>ar</c>), else the one
+    /// title every item has.
+    /// </summary>
+    public static string ItemTitle(MyWorkItemDto item, string language) => ItemTitle(item.Titles, item.Title, language);
+
+    /// <summary>The same choice for anything else that carries an item's titles, like the "a decision is waiting" notice.</summary>
+    public static string ItemTitle(IReadOnlyDictionary<string, string>? titles, string title, string language) =>
+        Title(titles, language)
+        ?? (language.IndexOf('-') is > 0 and var dash ? Title(titles, language[..dash]) : null)
+        ?? title;
+
     /// <summary>The text of <paramref name="titles"/> in a language (<c>ar</c>), or null.</summary>
     public static string? Title(IReadOnlyDictionary<string, string>? titles, string language) =>
         titles?.FirstOrDefault(t => string.Equals(t.Key, language, StringComparison.OrdinalIgnoreCase)).Value is { Length: > 0 } title
@@ -86,13 +101,21 @@ public static class MyWorkView
 
     /// <summary>
     /// The items grouped by the state's shown name (two modules' "in-progress" and "InProgress" are one group), in the
-    /// order the groups first appear in the list (newest change first), closed ones after the open ones.
+    /// order the groups first appear in the list (newest change first), closed ones after the open ones. Open items the
+    /// caller may only "also" decide (<see cref="MyWorkItemDto.AlsoCanDecide"/>) form one group of their own, named
+    /// <paramref name="alsoLabel"/>, after the other open ones.
     /// </summary>
-    public static IReadOnlyList<MyWorkGroup> Group(IEnumerable<MyWorkItemDto> items, Func<MyWorkItemDto, string> stateLabel) =>
-        items.GroupBy(i => (Label: stateLabel(i), i.Closed))
-            .Select(g => new MyWorkGroup(g.Key.Label, g.Key.Closed, g.ToList()))
+    public static IReadOnlyList<MyWorkGroup> Group(IEnumerable<MyWorkItemDto> items, Func<MyWorkItemDto, string> stateLabel,
+        string alsoLabel = "I can also decide") =>
+        items.GroupBy(i => IsAlso(i)
+                ? (Label: alsoLabel, Closed: false, Also: true)
+                : (Label: stateLabel(i), i.Closed, Also: false))
+            .Select(g => new MyWorkGroup(g.Key.Label, g.Key.Closed, g.ToList(), g.Key.Also))
             .OrderBy(g => g.Closed)
+            .ThenBy(g => g.Also)
             .ToList();
+
+    private static bool IsAlso(MyWorkItemDto item) => item.AlsoCanDecide && !item.Closed;
 
     /// <summary>
     /// The address to link an item to, or null for none. The server accepts only pages of the app when a module declares

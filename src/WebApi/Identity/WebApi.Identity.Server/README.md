@@ -27,9 +27,10 @@ tokens last 10 minutes (`Identity:AccessTokenLifetime`). Refresh tokens last 14 
 
 | Client | Type | Flows | Scopes |
 | --- | --- | --- | --- |
-| `blazor-client` | public | Authorization Code + **PKCE (required)**, refresh token | `openid profile email offline_access api` |
+| `blazor-client` | public | Authorization Code + **PKCE (required)**, refresh token, token exchange ([impersonation](#impersonation)) | `openid profile email offline_access api` |
 | `elsa-workflows` | confidential | client credentials | `api` |
 | `webapi-identity-admin` | confidential | client credentials | `identity.admin` (alone) |
+| `webapi-impersonation` | confidential | client credentials | `identity.impersonate` (alone; tickets only) |
 
 The seeder registers the clients (create or update) at every start. The `blazor-client` redirect URIs are in
 `appsettings.json` (`Identity:BlazorClient`), for the Blazor client on `https://localhost:5001`. The
@@ -42,6 +43,29 @@ accepts it and this service accepts it only on the service admin API (below). Th
 `appsettings.Development.json` (`Identity:AdminClient`); elsewhere a secret store, and the client is not registered
 while it is missing.
 
+### Further service clients (`Identity:ServiceClients`)
+
+Each connector or service that calls the WebApi gets a client of its own, so that none signs in as `elsa-workflows`
+and holds its rights. List them here; each is confidential, client credentials, scope `api`:
+
+| Key (environment variable) | What it is |
+| --- | --- |
+| `Identity:ServiceClients:0:ClientId` (`Identity__ServiceClients__0__ClientId`) | The client id: 3 to 64 lower-case letters, digits, `.`, `_`, `-` |
+| `…:0:ClientSecret` | From a secret store. Without one the entry is not registered |
+| `…:0:DisplayName` | Optional |
+
+- Registering a client grants it **nothing**. Its rights are the grants a tenant gives it (`userId` = the client id)
+  and what a module's settings trust it with (for example `Organization:ServiceClients`). Like any signed-in service,
+  it can still call, in any tenant it names, the routes that ask only for a signed-in caller.
+- The service doesn't start when an entry names a built-in client, repeats an id, or has an id that isn't a client id.
+- An entry with the id of a client made in the admin UI is left alone (an error in the log).
+- Removing an entry doesn't delete the client, and the admin UI can't delete a configured one. To retire it, first
+  take away its grants and trust: that removes its rights. Then give the entry a new random secret that nothing else
+  holds. After a rotation in the admin UI the configured value no longer replaces the secret
+  ([below](#secret-rotation-of-the-built-in-clients)): rotate it there instead.
+- Without this list, a deployment can create the same kind of client in the admin UI
+  ([Platform admin API](#platform-admin-api): `client_credentials`, scope `api`).
+
 These are the **built-in** clients (property `managed_by` = `config`). Extra clients can be created in the admin UI
 (`managed_by` = `ui`, see [Platform admin API](#platform-admin-api)); the seeder never touches those.
 
@@ -52,7 +76,8 @@ a second, **next** secret (stored hashed in the application's properties) during
 
 1. The admin UI starts a rotation: a new secret is made and shown once. Both secrets are accepted.
 2. The admin puts the new secret in the secret store (for `elsa-workflows`: `Identity:ElsaClient:ClientSecret` of this
-   service and of the WebApi) and restarts the client. The first token issued with the new secret records
+   service and of the WebApi; for a listed service client: its `Identity:ServiceClients:{n}:ClientSecret` here and the
+   connector's own secret setting) and restarts the client. The first token issued with the new secret records
    `next_secret_used`.
 3. The admin completes the rotation (allowed only once the new secret was used): it becomes the secret and the old
    one stops working. Cancelling drops the new one instead.
@@ -74,11 +99,12 @@ User tokens carry only these claims:
 | `name` | The tenant profile's display name if there is one, else the account's |
 | `email` | The account email |
 | `amr` | How the user signed in, always a JSON array (`["pwd"]`, or with `"mfa"`) |
+| `act`, `imp_sid` | Only in an impersonated token: the person really acting (`{"sub","name"}`) and the session ([Impersonation](#impersonation)) |
 
 They never carry permissions, presses, categories or shifts. OpenIddict adds its own technical claims (`client_id`,
 `scope`, `jti`, `oi_*`); ignore them.
 
-Client-credentials tokens have `sub` = `client_id` = `elsa-workflows`, a `name`, and no `tenant`. The service
+Client-credentials tokens have `sub` = `client_id` (such as `elsa-workflows`), a `name`, and no `tenant`. The service
 sends `X-Tenant` on every call and the host checks it.
 
 ## Flows
@@ -95,6 +121,11 @@ GET /connect/authorize?client_id=blazor-client&response_type=code&redirect_uri=�
    - If neither is given, a single active membership picks itself.
    - With several, the user goes to the **tenant picker** `/Account/SelectTenant`.
    - With none, only a user with a platform role gets a token, a *platform token* without `tenant`.
+   - A user with a platform role and any membership always goes to the picker, which also offers **Platform** (a
+     platform token). Otherwise a platform admin who joined one tenant could never get back to the platform pages.
+   - `tenant=~platform` asks for a platform token directly (refused without a platform role).
+   - Silent requests (`prompt=none`) never show the picker: one membership picks itself, several get
+     `interaction_required`.
 3. Issuing checks:
    - The account may sign in and isn't locked out.
    - The membership exists and is **Active**.
@@ -143,7 +174,8 @@ A tenant admin sees only that tenant's members, never the user's other tenants.
 | Method and path | What it does |
 | --- | --- |
 | `GET /api/admin/tenants/{tenant}/members` | Lists the members (status, role, invited by, dates) |
-| `POST /api/admin/tenants/{tenant}/members` `{"email","role?","displayName?"}` | Invites a member (status `Invited`). An unknown email gets a new account without a password. The user accepts on `/Account/Invitations` |
+| `POST /api/admin/tenants/{tenant}/members` `{"email","role?","displayName?"}` | Invites a member (status `Invited`). An unknown email gets a new account without a password, and the answer carries its `setPasswordLink` `{"url","expiresAt"}`. The user accepts on `/Account/Invitations` |
+| `POST …/members/{userId}/set-password-link` | A fresh set-password link for a member whose account has no password; earlier links stop working. A tenant admin gets one only for an account of this tenant alone (see below) |
 | `POST …/members/{userId}/suspend` | Sets `Suspended` and **revokes that tenant's refresh tokens and codes** |
 | `POST …/members/{userId}/activate` | Sets a suspended member back to `Active` (an invited user has to accept) |
 | `DELETE …/members/{userId}` | Removes the membership and the tenant profile, and **revokes that tenant's refresh tokens and codes** |
@@ -153,7 +185,25 @@ Revocation works through the tenant-bound authorizations: OpenIddict refuses eve
 authorization. Access tokens already issued stay valid until they expire (at most 10 minutes). The WebApi host's
 per-request membership check closes that gap.
 
-TODO: an invitation email with a set-password link for new accounts.
+### Set-password links
+
+An invited account that is new has no password, so its user could not sign in. The invitation's answer carries a
+one-time link to **`/Account/SetPassword`** (`Admin/SetPasswordLinks.cs`, `Pages/Account/SetPassword.cshtml`). The
+admin passes it on: Administration → Members shows it with a copy button after **Invite**, and its row action **New
+set-password link** issues another. On the page the user chooses a password (English or Arabic, RTL), is signed in and
+lands on `/Account/Invitations`.
+
+- The token is ASP.NET Identity's password-reset token from its own provider (`SetPassword`), valid for
+  `Identity:SetPasswordLinkLifetime` (default 3 days). It holds the account's security stamp, so it works once:
+  setting the password changes the stamp, and so does issuing a newer link.
+- A link is only for an account that **never set a password** (409 `has_password`), and the page never replaces one.
+- Whoever sets the password owns the account and every invitation on it. So a **tenant admin** gets a link only for an
+  account that belongs to no other tenant and holds no platform role (409 `other_tenants` / `platform_role`); a
+  platform admin gets one for any account without a password.
+- The link starts with `Identity:Issuer` (the service's public URL), else the request's own URL.
+- The page sends `Referrer-Policy: no-referrer` and `Cache-Control: no-store`, since the token is in its URL.
+
+TODO: send the invitation email with this link; until then the admin hands it over.
 
 ## Service admin API
 
@@ -167,10 +217,12 @@ Errors are `{"error","message"}` problems with the usual status codes (404 not a
 | --- | --- |
 | `GET /api/service/tenants/{tenant}/members?search=` | Members with their account facts (email confirmed, locked out, two-factor, password set) |
 | `GET …/members/{userId}` | One member |
-| `POST …/members` `{"email","role","displayName?","jobTitle?"}` | Invites; creates the account if needed, and the tenant's settings row if the tenant has none yet |
+| `POST …/members` `{"email","role","displayName?","jobTitle?"}` | Invites; creates the account if needed (the answer then carries its `setPasswordLink`), and the tenant's settings row if the tenant has none yet |
+| `POST …/members/{userId}/set-password-link?platformAdmin=` | A fresh set-password link by the tenant rules above; `platformAdmin=true` when the module's caller is a platform admin |
 | `PUT …/members/{userId}` `{"role?","displayName?","jobTitle?"}` | Changes the role and the tenant profile |
 | `POST …/members/{userId}/suspend` / `activate` | As above; suspending revokes the tenant's authorizations |
 | `DELETE …/members/{userId}` | Removes the membership and profile, revokes the tenant's authorizations |
+| `POST /api/service/platform/accounts/{userId}/set-password-link` | A fresh set-password link for any account without a password (platform admins) |
 
 Both APIs share one implementation (`Admin/Memberships.cs`).
 
@@ -222,6 +274,54 @@ What only platform admins manage; the module checks `platform.tenants.manage` fi
 A UI-managed client may use `authorization_code` (PKCE always required, at least one absolute redirect URI),
 `refresh_token` (with the code grant) and `client_credentials` (confidential only). Its scopes must exist;
 `identity.admin` is never allowed. `openid` needs no permission, so it is listed for every code-flow client.
+
+## Impersonation
+
+An admin can act as another member for a limited time. The WebApi's impersonation module decides who may act as whom,
+from grants and the "never higher" rule, and keeps the session and the audit. This service checks the account rules and
+issues the token. See the platform docs, `backend/impersonation.md`.
+
+1. **Ticket.** The module calls `POST /api/service/impersonation/tickets` with a client-credentials token of
+   `webapi-impersonation` (scope `identity.impersonate`, audience `modular-identity`; policy `identity-impersonation`).
+   - Body: `{"tenant","actorUserId","targetUserId","sessionId","sessionExpiresAt"}`.
+   - Answer: `{"ticket","expiresAt","sessionExpiresAt"}`.
+   - The ticket lasts 60 s and is used once. It is stored hashed in `AspNetUserTokens` of the actor (provider
+     `impersonation-tickets`), so there is no migration.
+   - **Refusals** are problems with an `error` code:
+
+     | Code | When |
+     | --- | --- |
+     | `same_user` | The actor is the target |
+     | `invalid_session_end` | The session ends in the past or more than `Identity:Impersonation:MaxSession` (60 min) away |
+     | `actor_not_found` / `target_not_found` | 404 |
+     | `actor_locked` / `target_locked` | 409 |
+     | `actor_not_member` | The actor is neither a platform admin nor an Active member of the tenant |
+     | `target_not_member` | The target is not an Active member |
+     | `target_platform_role` | A platform admin is never impersonated |
+
+2. **Exchange.** The app (client `blazor-client` only) calls `connect/token` with these form fields:
+   - `grant_type=urn:ietf:params:oauth:grant-type:token-exchange`;
+   - `subject_token` = the person's own access token (`subject_token_type=urn:ietf:params:oauth:token-type:access_token`);
+   - `impersonation_ticket` = the ticket;
+   - `scope=api`.
+
+   OpenIddict validates the subject token. This service then:
+   - refuses a subject token that already has `act` (no chaining);
+   - checks that the token is for the WebApi;
+   - uses the ticket once;
+   - checks that the subject token's tenant is the ticket's (or that it is a platform admin's platform token);
+   - checks that the actor may still sign in;
+   - applies the tenant's `RequireMfa` to the **actor's** sign-in;
+   - checks the target's rules again.
+
+   The answer is an access token for the target: `sub`, `tenant`, `name`, `email` and `amr`, plus `act` and `imp_sid`,
+   scope `api` only. It lasts `Identity:Impersonation:AccessTokenLifetime` (5 min), capped at the session's end, and
+   has **no refresh token**. The app asks again with a new ticket.
+3. **Refused while acting.** The membership admin API refuses any token that has `act`. The service APIs only ever
+   take client tokens.
+
+The client isn't registered without `Identity:ImpersonationClient:ClientSecret`: no secret, no impersonation. The
+Development value is in `appsettings.Development.json`; elsewhere it comes from a secret store.
 
 ## Data
 

@@ -75,7 +75,7 @@ public sealed class InspectorShellTests
     [Fact]
     public void Reads_dialogs_and_their_capabilities()
     {
-        Fixture.Dialogs.Select(d => d.Id).ShouldBe(["Module.Fixture/pick-file", "Module.Fixture/confirm"], ignoreOrder: true);
+        Fixture.Dialogs.Select(d => d.Id).ShouldBe(["Module.Fixture/pick-file", "Module.Fixture/pick-person", "Module.Fixture/confirm"], ignoreOrder: true);
 
         var pick = Fixture.Dialogs.Single(d => d.Id == "Module.Fixture/pick-file");
         pick.Title.ShouldBe("Pick a file");
@@ -84,6 +84,17 @@ public sealed class InspectorShellTests
 
         Fixture.Dialogs.Single(d => d.Id == "Module.Fixture/confirm").Provides.ShouldBeNull();
         Fixture.Warnings.ShouldContain(w => w.StartsWith("ClientDialog 'Module.Other/steal'"));
+    }
+
+    [Fact]
+    public void Reads_the_permissions_a_dialog_is_offered_with()
+    {
+        var person = Fixture.Dialogs.Single(d => d.Id == "Module.Fixture/pick-person");
+        person.Provides.ShouldBe(["picker:user"]);
+        person.Permissions.ShouldBe(["org.read"]);
+        Fixture.Warnings.ShouldContain(w => w.StartsWith("ClientDialog 'Module.Fixture/pick-person'") && w.Contains("'not a permission!'"));
+
+        Fixture.Dialogs.Single(d => d.Id == "Module.Fixture/pick-file").Permissions.ShouldBeNull();
     }
 
     [Fact]

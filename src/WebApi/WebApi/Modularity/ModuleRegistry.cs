@@ -54,8 +54,17 @@ public sealed class ModuleRecord
     /// <summary>The module's lookups (metadata only), read when it was installed: the lookup catalog.</summary>
     public List<Contracts.Lookups.LookupDescriptor> Lookups { get; init; } = [];
 
+    /// <summary>The providers the manifest declares (publish checks, keyword suggesters, trend sources): who to ask.</summary>
+    public List<Contracts.Providers.ModuleProvider> Providers { get; init; } = [];
+
     /// <summary>Integration event patterns the manifest subscribes to; the pool's queue is bound to them.</summary>
     public List<string> Subscriptions { get; init; } = [];
+
+    /// <summary>
+    /// The manifest's workflow declaration, checked at install; a copy made of host types only. Null: the module offers
+    /// nothing to workflows (also for a module installed before the catalog kept this, until it is installed again).
+    /// </summary>
+    public Contracts.Workflows.ModuleWorkflows? Workflows { get; init; }
 
     /// <summary>
     /// What the pools that run the module found wrong with their configuration of it (module <c>elsa</c>: its host-only

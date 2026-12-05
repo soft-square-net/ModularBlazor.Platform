@@ -79,20 +79,26 @@ internal sealed class ScopeUser
 /// holds nothing: no grants and no platform-role permissions, since its token was issued for another deployment.
 /// </summary>
 internal sealed class AccessScopes(IHttpContextAccessor http, ITenantContext tenant, GrantCache cache, PlatformRolePermissions roles,
-    TimeProvider clock, ScopeUser scopeUser) : IAccessScopes
+    TimeProvider clock, ScopeUser scopeUser, ActingBlockedPermissions blocked) : IAccessScopes
 {
     private ClaimsPrincipal? User => (scopeUser.Principal ?? http.HttpContext?.User) is { Identity.IsAuthenticated: true } user ? user : null;
 
     public string? UserId => User?.FindFirst(PlatformClaims.Subject)?.Value;
 
+    // An actor claim that cannot be read still counts as acting (its id is ""), so nothing blocked slips through.
+    public string? ActorId => ActingClaims.ActorOf(User)?.UserId;
+
     public async Task<bool> HasPermissionAsync(string permission, CancellationToken ct = default) =>
-        HasPlatform(permission) || (await ActiveAsync(UserId, ct)).Any(g => g.Permission == permission);
+        !await BlockedAsync(permission, ct)
+        && (HasPlatform(permission) || (await ActiveAsync(UserId, ct)).Any(g => g.Permission == permission));
 
     public async Task<bool> HasPermissionAsync(string permission, IReadOnlyCollection<string> resourceScopes, CancellationToken ct = default) =>
-        HasPlatform(permission) || (await ActiveAsync(UserId, ct)).Any(g => g.Permission == permission && g.Covers(resourceScopes));
+        !await BlockedAsync(permission, ct)
+        && (HasPlatform(permission) || (await ActiveAsync(UserId, ct)).Any(g => g.Permission == permission && g.Covers(resourceScopes)));
 
     public async Task<IReadOnlyList<string>> ScopesAsync(string permission, CancellationToken ct = default)
     {
+        if (await BlockedAsync(permission, ct)) return [];
         if (HasPlatform(permission)) return [AccessScope.Tenant];
         var scopes = (await ActiveAsync(UserId, ct)).Where(g => g.Permission == permission).Select(g => g.Scope).Distinct().ToList();
         return scopes.Contains(AccessScope.Tenant) ? [AccessScope.Tenant] : scopes;
@@ -101,13 +107,22 @@ internal sealed class AccessScopes(IHttpContextAccessor http, ITenantContext ten
     public async Task<IReadOnlyCollection<string>> PermissionsAsync(CancellationToken ct = default)
     {
         var platform = User is { } user && !tenant.IsForeign ? roles.For(user) : [];
-        return platform.Concat((await ActiveAsync(UserId, ct)).Select(g => g.Permission)).Distinct().Order().ToArray();
+        var all = platform.Concat((await ActiveAsync(UserId, ct)).Select(g => g.Permission)).Distinct().Order().ToArray();
+        if (ActorId is null) return all;
+        var allowed = new List<string>(all.Length);
+        foreach (var permission in all)
+            if (!await blocked.IsBlockedAsync(permission, ct)) allowed.Add(permission);
+        return allowed;
     }
 
     public async Task<bool> UserHasPermissionAsync(string userId, string permission, IReadOnlyCollection<string> resourceScopes, CancellationToken ct = default) =>
         (await ActiveAsync(userId, ct)).Any(g => g.Permission == permission && g.Covers(resourceScopes));
 
     private bool HasPlatform(string permission) => User is { } user && !tenant.IsForeign && roles.For(user).Contains(permission);
+
+    /// <summary>While acting, blocked permissions are never held (see <see cref="ActingBlockedPermissions"/>).</summary>
+    private async ValueTask<bool> BlockedAsync(string permission, CancellationToken ct) =>
+        ActorId is not null && await blocked.IsBlockedAsync(permission, ct);
 
     private async Task<IEnumerable<AccessGrant>> ActiveAsync(string? userId, CancellationToken ct)
     {

@@ -17,6 +17,12 @@ public static class ConnectEndpoints
 {
     public const string AuthorizePath = "/connect/authorize";
 
+    /// <summary>
+    /// The <c>tenant</c> value that asks for a platform sign-in (a token without a tenant), for a platform role. Not a
+    /// tenant id: those are slugs (lower case letters, digits and dashes).
+    /// </summary>
+    public const string PlatformTenant = "~platform";
+
     public static void MapConnectEndpoints(this IEndpointRouteBuilder app)
     {
         app.MapMethods(AuthorizePath, [HttpMethods.Get, HttpMethods.Post], (Delegate)AuthorizeAsync).ExcludeFromDescription();
@@ -69,22 +75,30 @@ public static class ConnectEndpoints
             return Results.Challenge(new AuthenticationProperties { RedirectUri = context.Request.PathBase + context.Request.Path + context.Request.QueryString },
                 [IdentityConstants.ApplicationScheme]);
 
-        // One token = one tenant. Ask for it, or take the only active membership, or let the user pick.
-        var tenantId = RequestedTenant(request);
-        if (tenantId is null)
+        // One token = one tenant (or none, for a platform role). Ask for it, or take the only active membership, or let
+        // the user pick.
+        string? tenantId;
+        var requested = RequestedTenant(request);
+        if (requested is not null && requested != PlatformTenant) tenantId = requested;
+        else
         {
             var active = await db.TenantMemberships.AsNoTracking()
                 .Where(m => m.UserId == user.Id && m.Status == MembershipStatus.Active)
                 .Select(m => m.TenantId).ToListAsync(ct);
-            if (active.Count == 1) tenantId = active[0];
-            else if (active.Count > 1)
+            var platformRole = (await users.GetRolesAsync(user)).Any(r => IdentityClaims.PlatformRoles.Contains(r));
+            var choice = ChooseTenant(requested == PlatformTenant, active, platformRole, request.HasPromptValue(PromptValues.None));
+            switch (choice.Kind)
             {
-                if (request.HasPromptValue(PromptValues.None))
+                case TenantChoiceKind.Ask:
+                    var returnUrl = context.Request.PathBase + context.Request.Path + QueryString.Create(ParametersOf(context.Request));
+                    return Results.Redirect("/Account/SelectTenant?returnUrl=" + Uri.EscapeDataString(returnUrl));
+                case TenantChoiceKind.InteractionRequired:
                     return Forbid(Errors.InteractionRequired, "Several tenants are available: pass the 'tenant' parameter.");
-                var returnUrl = context.Request.PathBase + context.Request.Path + QueryString.Create(ParametersOf(context.Request));
-                return Results.Redirect("/Account/SelectTenant?returnUrl=" + Uri.EscapeDataString(returnUrl));
+                default:
+                    // Tenant: the only active membership. Platform: no tenant; CheckAsync refuses it without a platform role.
+                    tenantId = choice.TenantId;
+                    break;
             }
-            // No membership: only a platform role gets a token (without a tenant); CheckAsync decides.
         }
 
         // An admin ended this browser's sign-in for the tenant (Sessions): it signs in again before it gets anything here.
@@ -97,7 +111,9 @@ public static class ConnectEndpoints
         if (await issuer.CheckAsync(user, tenantId, amr, ct) is { } refusal)
             return Forbid(refusal.Error, refusal.Description);
 
-        var identity = await issuer.CreateIdentityAsync(user, tenantId, amr, request.GetScopes(), ct);
+        if (request.GetScopes().Contains(IdentityClaims.ElsaViewScope) && request.GetScopes().Contains(IdentityClaims.ApiScope))
+            return Forbid(Errors.InvalidScope, $"'{IdentityClaims.ElsaViewScope}' and '{IdentityClaims.ApiScope}' are never in one token.");
+        var identity = await issuer.CreateIdentityAsync(user, tenantId, amr, request.GetScopes(), ct, IsViewer(context, request));
         var application = await applications.FindByClientIdAsync(request.ClientId!, ct)
             ?? throw new InvalidOperationException("The client application cannot be found.");
         var authorizationId = await tenantAuthorizations.CreateAsync(identity, (await applications.GetIdAsync(application, ct))!, user.Id, tenantId, ct, loginAt);
@@ -106,7 +122,7 @@ public static class ConnectEndpoints
         return Results.SignIn(new ClaimsPrincipal(identity), authenticationScheme: OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
     }
 
-    private static async Task<IResult> TokenAsync(HttpContext context, UserManager<ApplicationUser> users, TokenIssuer issuer,
+    internal static async Task<IResult> TokenAsync(HttpContext context, UserManager<ApplicationUser> users, TokenIssuer issuer,
         IOpenIddictApplicationManager applications)
     {
         var request = context.GetOpenIddictServerRequest()
@@ -124,13 +140,31 @@ public static class ConnectEndpoints
             var scopes = request.GetScopes();
             // The service admin scope gets a token for this service only: never mixed with the WebApi's scopes, so one
             // token is never good for both.
-            var admin = scopes.Contains(IdentityClaims.AdminScope);
+            // The run viewer is a person's: no service gets its scope.
+            if (scopes.Contains(IdentityClaims.ElsaViewScope))
+                return Forbid(Errors.InvalidScope, $"'{IdentityClaims.ElsaViewScope}' is for signed-in users only.");
+            // The ticket scope of the impersonation module, the same way: alone, for this service only.
+            // The members scope of the WebApi host's members client, the same way.
+            var admin = scopes.Contains(IdentityClaims.AdminScope) || scopes.Contains(ImpersonationNames.Scope) || scopes.Contains(IdentityClaims.MembersScope);
             if (admin && scopes.Length > 1)
-                return Forbid(Errors.InvalidScope, $"Ask for '{IdentityClaims.AdminScope}' alone.");
+                return Forbid(Errors.InvalidScope,
+                    $"Ask for '{scopes.First(s => s is IdentityClaims.AdminScope or ImpersonationNames.Scope or IdentityClaims.MembersScope)}' alone.");
             identity.SetScopes(scopes);
             identity.SetResources(admin ? IdentityClaims.IdentityAudience : IdentityClaims.Audience);
             identity.SetDestinations(_ => [Destinations.AccessToken]);
             return Results.SignIn(new ClaimsPrincipal(identity), authenticationScheme: OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
+        }
+
+        if (request.IsTokenExchangeGrantType())
+        {
+            // OpenIddict has validated the subject token (signature, expiry, not revoked); the rest is ours.
+            var subject = (await context.AuthenticateAsync(OpenIddictServerAspNetCoreDefaults.AuthenticationScheme)).Principal;
+            if (subject is null) return Forbid(Errors.InvalidGrant, "The subject token is not valid.");
+            var (principal, error, description) = await ImpersonationExchange.CreateAsync(subject,
+                (string?)request[ImpersonationNames.TicketParameter], request.ClientId, context.RequestServices, ct);
+            return principal is null
+                ? Forbid(error!, description!)
+                : Results.SignIn(principal, authenticationScheme: OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
         }
 
         if (request.IsAuthorizationCodeGrantType() || request.IsRefreshTokenGrantType())
@@ -149,13 +183,18 @@ public static class ConnectEndpoints
             if (await issuer.CheckAsync(user, tenantId, amr, ct) is { } refusal)
                 return Forbid(Errors.InvalidGrant, refusal.Description);
 
-            var identity = await issuer.CreateIdentityAsync(user, tenantId, amr, principal.GetScopes(), ct);
+            var identity = await issuer.CreateIdentityAsync(user, tenantId, amr, principal.GetScopes(), ct, IsViewer(context, request));
             identity.SetAuthorizationId(principal.GetAuthorizationId());
             return Results.SignIn(new ClaimsPrincipal(identity), authenticationScheme: OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
         }
 
         return Forbid(Errors.UnsupportedGrantType, "The grant type is not supported.");
     }
+
+    private static bool IsViewer(HttpContext context, OpenIddictRequest request) =>
+        string.Equals(request.ClientId,
+            context.RequestServices.GetRequiredService<Microsoft.Extensions.Options.IOptions<IdentityServerOptions>>().Value.ElsaViewerClient.ClientId,
+            StringComparison.Ordinal);
 
     private static async Task<IResult> UserInfoAsync(HttpContext context, UserManager<ApplicationUser> users)
     {
@@ -186,6 +225,26 @@ public static class ConnectEndpoints
             [OpenIddictServerAspNetCoreConstants.Properties.ErrorDescription] = description,
         }),
         [OpenIddictServerAspNetCoreDefaults.AuthenticationScheme]);
+
+    public enum TenantChoiceKind { Tenant, Platform, Ask, InteractionRequired }
+
+    public readonly record struct TenantChoice(TenantChoiceKind Kind, string? TenantId = null);
+
+    /// <summary>
+    /// The tenant of a sign-in that names none (or asks for the platform). A member of one tenant gets it, of several
+    /// picks one (Account/SelectTenant). A platform role (platform-admin) with any membership always picks, since its
+    /// platform sign-in (no tenant) is a choice of its own: taking its only tenant would leave it no way back to the
+    /// platform pages (creating orgs, tenants). Silent requests (prompt=none) cannot ask: they keep the only tenant, or
+    /// get interaction_required for several; an explicit platform request is always answered.
+    /// </summary>
+    public static TenantChoice ChooseTenant(bool platformRequested, IReadOnlyList<string> activeTenants, bool platformRole, bool silent)
+    {
+        if (platformRequested || activeTenants.Count == 0) return new(TenantChoiceKind.Platform);
+        if (silent)
+            return activeTenants.Count == 1 ? new(TenantChoiceKind.Tenant, activeTenants[0]) : new(TenantChoiceKind.InteractionRequired);
+        if (activeTenants.Count == 1 && !platformRole) return new(TenantChoiceKind.Tenant, activeTenants[0]);
+        return new(TenantChoiceKind.Ask);
+    }
 
     private static List<KeyValuePair<string, StringValues>> ParametersOf(HttpRequest request) =>
         request.HasFormContentType ? [.. request.Form] : [.. request.Query];

@@ -1,9 +1,13 @@
 using Carter;
+using soft.square.net.WebApi.Contracts.Security;
 using Microsoft.Extensions.Options;
 
 namespace soft.square.net.WebApi.Modularity;
 
-/// <summary>Which pool and instance answered: shows gateway routing and replica load balancing.</summary>
+/// <summary>
+/// Which pool and instance answered: shows gateway routing and replica load balancing. It describes the deployment, so it
+/// needs <see cref="PlatformPermissions.ModulesManage"/>, like the module admin API.
+/// </summary>
 public sealed class PoolEndpoints : ICarterModule
 {
     public void AddRoutes(IEndpointRouteBuilder app)
@@ -16,6 +20,7 @@ public sealed class PoolEndpoints : ICarterModule
                 ModuleInstance.Id,
                 // Names only, never the values: which infrastructure this instance was wired to.
                 configuration.GetSection("ConnectionStrings").GetChildren().Select(c => c.Key).Order().ToArray()))
+            .RequirePermission(PlatformPermissions.ModulesManage)
             .WithTags("Pool")
             .WithName("Pool_Get"); // operation id: PoolClient.GetAsync in the generated host client
     }

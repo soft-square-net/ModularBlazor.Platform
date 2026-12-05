@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using OpenIddict.Abstractions;
 using OpenIddict.Validation.AspNetCore;
@@ -58,11 +59,18 @@ public static class ServiceAdminEndpoints
         members.MapGet("/{userId}", async (string tenant, string userId, Memberships m, CancellationToken ct) =>
             await m.GetAsync(tenant, userId, ct) is { } member ? Results.Ok(member) : Results.NotFound());
 
-        members.MapPost("/", async (string tenant, InviteMember input, HttpContext http, Memberships m, CancellationToken ct) =>
+        // A new account comes with its set-password link (no email is sent yet).
+        members.MapPost("/", async (string tenant, InviteMember input, HttpContext http, Memberships m, [FromServices] SetPasswordLinks links, CancellationToken ct) =>
         {
             var invited = await m.InviteAsync(tenant, input, ActingUser(http), ensureTenant: true, ct);
+            if (invited.NewAccount) invited = invited with { SetPasswordLink = await links.ForNewAccountAsync(invited.UserId, http.Request) };
             return Results.Created($"/api/service/tenants/{tenant}/members/{invited.UserId}", invited);
         });
+
+        // A fresh link for a member without a password, by the tenant's rules (an account of this tenant only); the
+        // module passes platformAdmin=true when its caller is a platform admin.
+        members.MapPost("/{userId}/set-password-link", (string tenant, string userId, bool? platformAdmin, HttpContext http, [FromServices] SetPasswordLinks links,
+            CancellationToken ct) => links.ForMemberAsync(tenant, userId, platformAdmin ?? false, http.Request, ct));
 
         members.MapPut("/{userId}", (string tenant, string userId, UpdateMember input, Memberships m, CancellationToken ct) =>
             m.UpdateAsync(tenant, userId, input, ct));
@@ -100,6 +108,8 @@ public static class ServiceAdminEndpoints
         platform.MapPost("/accounts/{userId}/lock", (string userId, PlatformAdmin p, CancellationToken ct) => p.LockAsync(userId, ct));
         platform.MapPost("/accounts/{userId}/unlock", (string userId, PlatformAdmin p, CancellationToken ct) => p.UnlockAsync(userId, ct));
         platform.MapPost("/accounts/{userId}/sign-out", (string userId, PlatformAdmin p, CancellationToken ct) => p.SignOutEverywhereAsync(userId, ct));
+        platform.MapPost("/accounts/{userId}/set-password-link", (string userId, HttpContext http, [FromServices] SetPasswordLinks links) =>
+            links.ForAccountAsync(userId, http.Request));
         platform.MapPut("/accounts/{userId}/roles", (string userId, AccountRolesInput input, PlatformAdmin p, CancellationToken ct) => p.SetRolesAsync(userId, input, ct));
 
         platform.MapGet("/applications", (PlatformAdmin p, CancellationToken ct) => p.ListApplicationsAsync(ct));

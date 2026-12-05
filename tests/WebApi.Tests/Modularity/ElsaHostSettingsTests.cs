@@ -137,6 +137,140 @@ public sealed class ElsaHostSettingsTests : IDisposable
         problem.Message.ShouldNotContain("elsewhere");
     }
 
+    // The other domains' identities and the provider catalog's reader.
+
+    private const string HrId = "Workflows:Domains:hr:ClientId";
+    private const string HrSecret = "Workflows:Domains:hr:ClientSecret";
+    private const string FinanceId = "Workflows:Domains:finance:ClientId";
+    private const string FinanceSecret = "Workflows:Domains:finance:ClientSecret";
+    private const string ReaderId = "Workflows:CatalogReader:ClientId";
+    private const string ReaderSecret = "Workflows:CatalogReader:ClientSecret";
+
+    private static IConfiguration DomainHost(params (string Key, string? Value)[] values) => Host(
+        [("ConnectionStrings:elsa", "Host=db;Database=elsa"), (Secret, "host-secret"),
+         (Authority, "http://identity:5090/"), (Api, "http://gateway:5080"), .. values]);
+
+    /// <summary>What module elsa is given under the two host-only sections.</summary>
+    private static Dictionary<string, string?> Identities(IConfiguration host, params (string Key, string Value)[] saved)
+    {
+        var module = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
+        foreach (var (key, value) in saved) module[key] = value;
+        ElsaHostSettings.Inject(module, host);
+        return module.Where(p => p.Key.StartsWith("Workflows", StringComparison.OrdinalIgnoreCase))
+            .ToDictionary(p => p.Key, p => p.Value);
+    }
+
+    [Fact]
+    public void The_module_gets_each_domains_own_pair_and_the_catalog_readers()
+    {
+        var host = DomainHost((HrId, " workflow-hr "), (HrSecret, "hr-secret"), (FinanceId, "workflow-finance"),
+            (FinanceSecret, "finance-secret"), (ReaderId, "workflow-catalog"), (ReaderSecret, "catalog-secret"),
+            ("Workflows:CatalogClients:0", "workflow-catalog"), ("Workflows:Domains:hr:Note", "not for the module"));
+
+        Identities(host).ShouldBe(new Dictionary<string, string?>
+        {
+            [HrId] = "workflow-hr", [HrSecret] = "hr-secret",
+            [FinanceId] = "workflow-finance", [FinanceSecret] = "finance-secret",
+            [ReaderId] = "workflow-catalog", [ReaderSecret] = "catalog-secret"
+        }, ignoreOrder: true);
+        ElsaHostSettings.Problems("workflow", new Dictionary<string, string?>(), host).ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Nothing_saved_or_overridden_adds_or_replaces_an_identity()
+    {
+        var given = Identities(DomainHost((HrId, "workflow-hr"), (HrSecret, "hr-secret")),
+            ("workflows:domains:HR:clientsecret", "saved"), (FinanceId, "saved"), (FinanceSecret, "saved"),
+            (ReaderId, "saved"), (ReaderSecret, "saved"), ("Workflows:Domains:hr:Other", "saved"), ("Workflows:Domains", "saved"));
+
+        given.Count.ShouldBe(2);
+        given[HrId].ShouldBe("workflow-hr");
+        given[HrSecret].ShouldBe("hr-secret");
+    }
+
+    [Theory]
+    [InlineData("elsa-workflows")] // the newsroom's client
+    [InlineData("ELSA-WORKFLOWS")]
+    [InlineData("workflow-finance")] // finance's too: neither gets it
+    public void A_client_a_domain_may_not_use_never_reaches_the_module(string client)
+    {
+        var host = DomainHost((HrId, client), (HrSecret, "hr-secret"), (FinanceId, "workflow-finance"), (FinanceSecret, "finance-secret"));
+
+        var given = Identities(host);
+
+        given.Keys.ShouldNotContain(HrId);
+        given.Keys.ShouldNotContain(HrSecret);
+        given.Values.ShouldNotContain("hr-secret");
+        var problem = ElsaHostSettings.Problems("workflow", new Dictionary<string, string?>(), host).First(p => p.Key == HrId);
+        problem.Code.ShouldBe(ModuleSetupProblem.Invalid);
+        problem.Message.ShouldContain("Workflows__Domains__hr__ClientId");
+        problem.Message.ShouldNotContain("hr-secret");
+    }
+
+    [Fact]
+    public void The_engines_client_under_another_id_is_the_newsrooms_too()
+    {
+        var host = DomainHost(("Identity:ElsaClient:ClientId", "engine-2"), (HrId, "engine-2"), (HrSecret, "hr-secret"));
+
+        Identities(host).ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void The_newsroom_keeps_the_engines_client_and_gets_no_domain_identity()
+    {
+        var host = DomainHost(("Workflows:Domains:newsroom:ClientId", "elsa-workflows"),
+            ("Workflows:Domains:newsroom:ClientSecret", "another-secret"));
+
+        Identities(host).ShouldBeEmpty();
+        ElsaHostSettings.Problems("workflow", new Dictionary<string, string?>(), host).ShouldBeEmpty();
+    }
+
+    [Theory]
+    [InlineData(HrId, "workflow-hr", HrSecret)]
+    [InlineData(HrSecret, "hr-secret", HrId)]
+    [InlineData(ReaderId, "workflow-catalog", ReaderSecret)]
+    [InlineData(ReaderSecret, "catalog-secret", ReaderId)]
+    public void Half_a_pair_is_reported_and_not_handed_over(string set, string value, string missing)
+    {
+        var host = DomainHost((set, value));
+
+        Identities(host).ShouldBeEmpty();
+        var problem = ElsaHostSettings.Problems("workflow", new Dictionary<string, string?>(), host).ShouldHaveSingleItem();
+        problem.Key.ShouldBe(missing);
+        problem.Code.ShouldBe(ModuleSetupProblem.Missing);
+        problem.Message.ShouldContain(missing.Replace(":", "__"));
+        problem.Message.ShouldNotContain(value);
+    }
+
+    [Theory]
+    [InlineData(HrSecret)]
+    [InlineData(HrId)]
+    [InlineData(" Workflows__Domains__hr__ClientSecret ")]
+    [InlineData("workflows:domains:finance:anything")]
+    [InlineData(ReaderSecret)]
+    [InlineData(ReaderId)]
+    public void An_identity_cannot_be_saved_as_a_module_setting(string name)
+    {
+        // The host's own value is refused like any other: the answer must not confirm a guess.
+        var host = DomainHost((HrId, "workflow-hr"), (HrSecret, "hr-secret"));
+        foreach (var value in (string[])["hr-secret", "workflow-hr", "typed-by-an-admin"])
+        {
+            var refused = Should.Throw<ModuleException>(() =>
+                ElsaHostSettings.Accept(new Dictionary<string, string?> { [name] = value }, host));
+            refused.StatusCode.ShouldBe(400);
+            refused.Message.ShouldContain(name.Trim().Replace("__", ":"), Case.Insensitive);
+            refused.Message.ShouldNotContain("typed-by-an-admin");
+            refused.Message.ShouldNotContain("hr-secret");
+        }
+
+        ElsaHostSettings.Accept(new Dictionary<string, string?> { [name] = " " }, host).ShouldBeEmpty();
+
+        var problem = ElsaHostSettings.Problems("workflow", new Dictionary<string, string?> { [name] = "typed-by-an-admin" }, host)
+            .ShouldHaveSingleItem();
+        problem.Code.ShouldBe(ModuleSetupProblem.IgnoredSetting);
+        problem.Message.ShouldNotContain("typed-by-an-admin");
+    }
+
     // The runtime: what reaches modules.json. The package files are absent on purpose, so nothing is loaded; the setup
     // report does not depend on the module loading.
 

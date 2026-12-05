@@ -1,8 +1,11 @@
 @use "sass:list";
 @use "sass:map";
+@use "theme-tokens" as theme;
 
 // Editorial style tokens: the CSS behind DynamicFields' style properties (StylePresets: width, align, spacing, tone,
-// size, level, aspect, columns, layout) and the designer's per-view placement (order, hidden, span).
+// size, level, aspect, columns, layout, and the typed ones since P2: foreground and background as data-mb-fg and
+// data-mb-bg (theme colors only, from _theme-tokens.scss), font, font-size and rows) and the designer's per-view
+// placement (order, hidden, span).
 //
 // A renderer never writes classes. It writes one attribute per token, and one more per breakpoint where a view
 // changes it:
@@ -68,7 +71,8 @@ $sizes: (sm, md, lg, xl);
 $levels: (h1, h2, h3, h4, h5, h6);
 $level-weights: (h1: 800, h2: 700, h3: 700, h4: 600, h5: 600, h6: 600);
 $aspects: ("1-1": "1 / 1", "4-3": "4 / 3", "3-2": "3 / 2", "16-9": "16 / 9", "21-9": "21 / 9", "3-4": "3 / 4", "9-16": "9 / 16");
-$columns: (1, 2, 3, 4, 5, 6, 12);
+$columns: (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12);
+$rows: (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12);
 $max-span: 12;
 $max-order: 24;
 
@@ -76,8 +80,9 @@ $max-order: 24;
 // breakpoint, so a later (wider) breakpoint wins.
 @mixin tokens($s) {
   // width: how much of the line a block takes. Width before align, so align's margins win.
-  [data-mb-width#{$s}="content"] { inline-size: auto; max-inline-size: var(--mb-measure-content); margin-inline: auto; }
-  [data-mb-width#{$s}="wide"] { inline-size: auto; max-inline-size: var(--mb-measure-wide); margin-inline: auto; }
+  // 100% rather than auto: the same in a block's flow, and it still fills the line in an ordered (flex) region below.
+  [data-mb-width#{$s}="content"] { inline-size: 100%; max-inline-size: var(--mb-measure-content); margin-inline: auto; }
+  [data-mb-width#{$s}="wide"] { inline-size: 100%; max-inline-size: var(--mb-measure-wide); margin-inline: auto; }
   [data-mb-width#{$s}="full"] { inline-size: auto; max-inline-size: none; margin-inline: 0; }
   [data-mb-width#{$s}="half"] { inline-size: calc(50% - var(--mb-gap) / 2); max-inline-size: none; }
   [data-mb-width#{$s}="third"] { inline-size: calc(100% / 3 - var(--mb-gap) * 2 / 3); max-inline-size: none; }
@@ -119,9 +124,30 @@ $max-order: 24;
     [data-mb-columns#{$s}="#{$n}"] { display: grid; grid-template-columns: repeat(#{$n}, minmax(0, 1fr)); gap: var(--mb-gap); }
   }
 
+  // rows: a grid of rows (with columns: the cells fill row by row).
+  @each $n in $rows {
+    [data-mb-rows#{$s}="#{$n}"] { display: grid; grid-template-rows: repeat(#{$n}, auto); gap: var(--mb-gap); }
+  }
+
+  // fg / bg: theme colors only (foreground, background). A background without a foreground also sets the text to its
+  // contrast color, so text stays readable in light and dark mode.
+  @each $name, $pair in theme.$mb-theme-colors {
+    [data-mb-fg#{$s}="#{$name}"] { color: var(--mb-color-#{$name}); }
+    [data-mb-bg#{$s}="#{$name}"] { background-color: var(--mb-color-#{$name}); }
+    [data-mb-bg#{$s}="#{$name}"]:not([data-mb-fg], [data-mb-tone]) { color: var(--mb-color-#{$name}-contrast); }
+  }
+
+  // font: the theme's families; font-size: the type scale (fontSize).
+  @each $name, $stack in theme.$mb-theme-fonts {
+    [data-mb-font#{$s}="#{$name}"] { font-family: var(--mb-font-#{$name}); }
+  }
+  @each $name, $size in theme.$mb-font-scale {
+    [data-mb-font-size#{$s}="#{$name}"] { font-size: var(--mb-font-size-#{$name}); }
+  }
+
   // layout: a region's measure.
-  [data-mb-layout#{$s}="standard"] { max-inline-size: var(--mb-layout-standard); margin-inline: auto; padding-inline: var(--mb-gutter); }
-  [data-mb-layout#{$s}="wide"] { max-inline-size: var(--mb-layout-wide); margin-inline: auto; padding-inline: var(--mb-gutter); }
+  [data-mb-layout#{$s}="standard"] { inline-size: 100%; max-inline-size: var(--mb-layout-standard); margin-inline: auto; padding-inline: var(--mb-gutter); }
+  [data-mb-layout#{$s}="wide"] { inline-size: 100%; max-inline-size: var(--mb-layout-wide); margin-inline: auto; padding-inline: var(--mb-gutter); }
   [data-mb-layout#{$s}="full"] { max-inline-size: none; margin-inline: 0; padding-inline: 0; }
 
   // span: columns a block takes in its parent's grid.
@@ -130,7 +156,10 @@ $max-order: 24;
   }
   [data-mb-span#{$s}="full"] { grid-column: 1 / -1; }
 
-  // order: the visual order in this view (the reading order stays the post's).
+  // order: the visual order in this view (the reading order stays the post's). `order` only moves flex and grid
+  // items, so a parent laid out as plain blocks (the page, a section, a column) becomes a flex column from the
+  // breakpoint its children are ordered at. Zero specificity: a grid from `columns` and `hidden` still win.
+  :where([data-mb-page]:has(> [data-mb-order#{$s}]), [data-mb-page] :has(> [data-mb-order#{$s}])) { display: flex; flex-direction: column; }
   [data-mb-order#{$s}="first"] { order: -1; }
   [data-mb-order#{$s}="last"] { order: #{$max-order + 1}; }
   @for $n from -1 through $max-order {

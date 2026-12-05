@@ -150,7 +150,7 @@ Tenant (company boundary; resolved by host)
 | `ScheduledFor`, `PublishedAt` | Scheduled publication and live publication timestamps. |
 | `PublishedTitle`, `PublishedBody`, `PublishedDocumentJson` | The snapshot served by the public permalink while a later revision is reviewed. |
 | Addresses (`post_addresses`) | Every address the live version has (`/{urlPrefix}/{slug}` per slug) and every earlier one, for redirects and "gone". |
-| `History` | Actor, time, action, state, reason/detail, and related shift/assignment references. |
+| `History` | Actor, time, action, state, reason/detail, and related shift/assignment references. A change made while [acting as another member](/backend/impersonation/) also stores the real person (`ActedBy`, Content #25); the post page and the content item page show it as "mona (by ahmed)". |
 
 ### Form-defined document content
 

@@ -202,6 +202,7 @@ other users get the change on their next check.
 | --- | --- |
 | `GET /api/client-modules/manifest` | Anonymous allowed; the modules for the caller, `ETag` / `If-None-Match` |
 | `GET /api/client-modules/files/{id}/{version}/{file}` | Anonymous allowed for public modules; the others need a user the module is for |
+| `GET`/`HEAD /_content/{packageId}/{**path}` | Anonymous; a file of a public module's active version, by its assembly name or id (pages rendered outside the client link stylesheets so; see [Hosting](/guides/hosting/#public-site-stylesheets)) |
 | `GET /api/client-modules/modules`, `GET …/modules/{id}` | The catalog |
 | `POST /api/client-modules/uploads` (form field `package`) | Upload and inspect; returns a token |
 | `GET` / `DELETE /api/client-modules/uploads/{token}` | The upload, or discard it |
@@ -279,7 +280,8 @@ who cancelled it and why. A new period starts by default on the day after the la
 | Action | Identity service call | Notes |
 | --- | --- | --- |
 | List | `GET /api/admin/tenants/{tenant}/members` | Email, display name in the tenant, role, status, invited and joined dates |
-| Invite | `POST /api/admin/tenants/{tenant}/members` `{ email, role, displayName }` | Role `member` or `tenant-admin`. An unknown email gets an account without a password; the member is `Invited` until they accept on the identity service's Invitations page. Already a member: 409 |
+| Invite | `POST /api/admin/tenants/{tenant}/members` `{ email, role, displayName }` | Role `member` or `tenant-admin`. An unknown email gets an account without a password, and the answer carries its one-time `setPasswordLink { url, expiresAt }` (no email is sent yet); the member is `Invited` until they accept on the identity service's Invitations page. Already a member: 409 |
+| New set-password link | `POST /api/admin/tenants/{tenant}/members/{userId}/set-password-link` | Only for an account that has no password; earlier links stop working. A tenant admin gets one only for an account of that tenant alone (409 `other_tenants`) |
 | Suspend | `POST …/members/{userId}/suspend` | Also revokes the member's sessions in that tenant |
 | Activate | `POST …/members/{userId}/activate` | Not for a pending invitation (409) |
 | Remove | `DELETE …/members/{userId}` | Ends the membership and its sessions; the account stays |
