@@ -132,4 +132,45 @@ public sealed class StudioHandleTests
         studio.View = StudioViews.Amp;
         changes.ShouldBe(3);
     }
+
+    [Fact]
+    public void A_commit_carries_the_item_view_culture_revision_and_user()
+    {
+        var studio = new StudioHandleDouble("contentdesigner", "content.post", "42") { Culture = "en", View = StudioViews.Mobile, UserId = "u-7" };
+        IStudioHandle handle = studio;
+        var seen = new List<StudioCommit>();
+        ((IStudioCommits)handle).Committed += seen.Add;
+        var at = new DateTimeOffset(2026, 12, 7, 10, 0, 0, TimeSpan.Zero);
+
+        studio.Commit(StudioCommitKinds.Published, version: 5, republished: true, at: at);
+
+        var commit = seen.ShouldHaveSingleItem();
+        commit.ShouldBe(new StudioCommit(StudioCommitKinds.Published, StudioCommitTargets.Design, "contentdesigner", "content.post", "42",
+            "u-7", 5, studio.Revision, StudioViews.Mobile, "en", at, Republished: true));
+        studio.Commits.ShouldBe(seen);
+    }
+
+    [Fact]
+    public void A_subscriber_that_unsubscribes_leaves_no_handler_behind()
+    {
+        var studio = new StudioHandleDouble("contentdesigner", "content.post", "42");
+        var count = 0;
+        void OnCommitted(StudioCommit _) => count++;
+
+        studio.Committed += OnCommitted;
+        studio.Commit(StudioCommitKinds.Saved, StudioCommitTargets.Values, partId: "content:c1");
+        studio.Committed -= OnCommitted;
+        studio.Commit(StudioCommitKinds.Unpublished);
+
+        count.ShouldBe(1);
+        studio.HasCommitListeners.ShouldBeFalse();
+        studio.Commits.Select(c => c.Kind).ShouldBe([StudioCommitKinds.Saved, StudioCommitKinds.Unpublished]);
+    }
+
+    [Fact]
+    public void The_kinds_and_targets_are_closed_lists()
+    {
+        StudioCommitKinds.All.ShouldBe(["saved", "published", "unpublished"]);
+        StudioCommitTargets.All.ShouldBe(["design", "values", "display"]);
+    }
 }

@@ -10,9 +10,10 @@ namespace soft.square.net.ModularBlazor.Abstractions.Shell.Testing;
 /// // ... the panel applies its suggestion ...
 /// studio.Applied.Single().Ops.ShouldContain(StudioLayoutOp.Hide("p1"));
 /// studio.Undo();
+/// studio.Commit(StudioCommitKinds.Saved);   // as if the user saved: IStudioCommits.Committed is raised
 /// </code>
 /// </summary>
-public sealed class StudioHandleDouble(string studio, string contextKey, string contextValue) : IStudioHandle
+public sealed class StudioHandleDouble(string studio, string contextKey, string contextValue) : IStudioHandle, IStudioCommits
 {
     private readonly List<StudioProblem> _problems = [];
     private readonly Stack<AppliedLayout> _undo = new();
@@ -68,6 +69,31 @@ public sealed class StudioHandleDouble(string studio, string contextKey, string 
     public IReadOnlyList<StudioProblem>? NextCheck { get; set; }
 
     public event Action? Changed;
+
+    /// <inheritdoc />
+    public event Action<StudioCommit>? Committed;
+
+    /// <summary>The user id <see cref="Commit"/> puts on its commits.</summary>
+    public string? UserId { get; set; } = "user-1";
+
+    /// <summary>The commits raised, oldest first.</summary>
+    public List<StudioCommit> Commits { get; } = [];
+
+    /// <summary>Whether anything still listens to <see cref="Committed"/> (a panel that forgot to unsubscribe keeps its module loaded).</summary>
+    public bool HasCommitListeners => Committed is not null;
+
+    /// <summary>
+    /// Raises <see cref="Committed"/> as the studio would after the server accepted a save, publish or unpublish
+    /// (<see cref="StudioCommitKinds"/>), and returns the commit.
+    /// </summary>
+    public StudioCommit Commit(string kind, string target = StudioCommitTargets.Design, long? version = null, bool republished = false,
+        string? partId = null, DateTimeOffset? at = null)
+    {
+        var commit = StudioCommit.Of(this, kind, target, UserId, version, at ?? DateTimeOffset.UtcNow, republished, partId);
+        Commits.Add(commit);
+        Committed?.Invoke(commit);
+        return commit;
+    }
 
     public IReadOnlyList<StudioProblem> Problems(string? selection = null) =>
         selection is null ? _problems.ToList() : _problems.Where(p => p.PartId == selection).ToList();

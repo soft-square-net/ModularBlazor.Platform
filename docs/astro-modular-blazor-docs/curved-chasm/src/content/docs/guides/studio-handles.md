@@ -68,6 +68,39 @@ A refused call changes nothing and returns `StudioLayoutResult.Refused(code, rea
 **Values are not on the handle.** Text, SEO and dates are saved through the content's own API, with its rights and
 version (as the Studio's in-place editing does), never through the design's Undo.
 
+## Saved, published, unpublished
+
+A handle may also implement `IStudioCommits`: its `Committed` event tells a panel when the item was saved, published or
+unpublished from this session. It is raised in the browser tab that made the change, only after the server accepted it.
+
+```csharp
+if (handle is IStudioCommits commits) commits.Committed += OnCommitted;   // when the panel binds to the handle
+...
+if (handle is IStudioCommits commits) commits.Committed -= OnCommitted;   // in Dispose, and when the handle goes away
+
+void OnCommitted(StudioCommit commit)
+{
+    if (commit.Kind == StudioCommitKinds.Published && !commit.Republished) { /* first publish */ }
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `Kind` | `saved`, `published`, `unpublished` (`StudioCommitKinds`) |
+| `Target` | `design` (the views; publish and unpublish are always this), `values` (a text or a Properties value), `display` (a display override) |
+| `Studio`, `ContextKey`, `ContextValue` | The studio and the item, as on the handle |
+| `UserId` | The signed-in user who made it |
+| `Version` | The stored version after the commit, when known |
+| `Revision`, `View`, `Culture` | The session's, at the time |
+| `At` | When the server accepted it (UTC) |
+| `Republished` | Published: a design was already published |
+| `PartId` | The part it was about, when it was about one |
+
+**Unsubscribe.** A handler left on a handle keeps its module loaded (the module's assembly cannot unload). Remove it in
+`Dispose` and when `IStudioHandles.Changed` shows the handle is gone; a studio also drops every handler when the item
+closes. There is no host-level event, so the host never holds a module's handler. Server-side code does not see these
+events: it reads the content's own events.
+
 ## For a studio
 
 A studio registers a handle for each item it opens and disposes the registration when the item closes:
