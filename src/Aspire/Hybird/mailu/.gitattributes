@@ -1,0 +1,2 @@
+# Mounted into Linux containers (postfix reads these files): keep LF on every checkout.
+* text eol=lf

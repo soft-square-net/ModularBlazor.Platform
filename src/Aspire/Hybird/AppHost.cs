@@ -6,7 +6,7 @@
 //                                  ├─► Redis                   cache, locks, data-protection keys, rate-limit counters
 //                                  └─► tenant data (Postgres)  tenant store + per-tenant databases
 //
-//   Mail (Mail.cs):            identity, pools ─SMTP─► Mailpit (catches every message; inbox UI on :5025)
+//   Mail (Mail.cs):            identity, pools ─SMTP─► Mailpit (inbox UI on :5025), or Mailu with Mail:Server=mailu (:5030)
 //   Local AI (Ai.cs):          gateway /ai/ollama/** ─► Ollama (one small Qwen model, one request at a time)
 //   Observability: every replica exports OpenTelemetry (traces, metrics, logs) to the Aspire dashboard.
 //   Published (aspire publish), the same model becomes Docker Compose files or a Helm chart: see Deploy.cs.
@@ -107,8 +107,9 @@ deploy.Logs = LogsStack.AddIfEnabled(builder, deploy);
 // Optional local AI (Ai.cs): Ollama with one small quantized Qwen model, routed by the gateway at /ai/ollama/. Off by
 // default (it downloads about 7 GB on first start); Ai:Enabled=true turns it on. Not published.
 var ai = AiStack.AddIfEnabled(builder, deploy);
-// Outgoing mail (Mail.cs): a Mailpit inbox that catches every message (invitations, password links). On by default;
-// Mail:Enabled=false turns it off. Not published: a deployment configures its own SMTP server.
+// Outgoing mail (Mail.cs): a Mailpit inbox that catches every message (invitations, password links), or with
+// Mail:Server=mailu a Mailu server and its webmail. On by default; Mail:Enabled=false turns it off. Published: the
+// deployment's own SMTP server from the mail-* parameters.
 var mail = MailStack.AddIfEnabled(builder, deploy);
 // Resource "identity-db" (names are unique across resources), database "identity", passed as ConnectionStrings:identity.
 var identityDb = tenantData.AddDatabase("identity-db", databaseName: "identity");
@@ -301,7 +302,7 @@ IResourceBuilder<ProjectResource>[] AddPool(string name, string role, int replic
 
         deploy.ConfigurePoolReplica(replica); // environment; publish mode: the shared module catalog volume
         foreach (var server in databaseServers) server(replica); // tenant-data plus the Lab:Engines servers
-        mail?.Configure(replica); // the "mail" core module's workers send through Mailpit too
+        mail?.Configure(replica); // the "mail" core module's workers send through the same server
         for (var i = 0; i < enabled.Length; i++)
             replica.WithEnvironment($"Modules__Enabled__{i}", enabled[i]);
         for (var i = 0; i < (excluded?.Length ?? 0); i++)
