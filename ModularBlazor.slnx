@@ -38,6 +38,7 @@
     <Project Path="src/WebApi/Modules/Core.Clients/WebApi.Modules.Core.Tenancy.Client/WebApi.Modules.Core.Tenancy.Client.csproj" />
     <Project Path="src/WebApi/WebApi.Contracts/WebApi.Contracts.csproj" />
     <Project Path="src/WebApi/WebApi.Data/WebApi.Data.csproj" />
+    <Project Path="src/WebApi/WebApi.Mail/WebApi.Mail.csproj" />
     <Project Path="src/WebApi/WebApi.SharedKernel/WebApi.SharedKernel.csproj" />
     <Project Path="src/WebApi/WebApi.Workflows.Testing/WebApi.Workflows.Testing.csproj" />
     <Project Path="src/WebApi/WebApi/WebApi.csproj" />

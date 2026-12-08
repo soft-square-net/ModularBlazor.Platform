@@ -11,7 +11,8 @@
   Members of one tenant, on the identity service (HttpClientNames.Identity, the OIDC authority, with the access token):
     GET    api/admin/tenants/{tenant}/members                  list
     POST   api/admin/tenants/{tenant}/members                  invite { email, role, displayName }; a new account comes
-                                                               with setPasswordLink { url, expiresAt } (no email is sent yet)
+                                                               with setPasswordLink { url, expiresAt }; emailQueued: the
+                                                               service emailed the invitation (it has a mail server)
     POST   api/admin/tenants/{tenant}/members/{userId}/set-password-link  a fresh link (account without a password only)
     POST   api/admin/tenants/{tenant}/members/{userId}/suspend  (also ends the member's sessions in that tenant)
     POST   api/admin/tenants/{tenant}/members/{userId}/activate (not for a pending invitation)
@@ -68,7 +69,9 @@
     <section class="mud-paper mud-elevation-2 adm-card-section" aria-live="polite">
       <h2 class="mud-typography mud-typography-h6">@L["Set-password link for {0}", _link.Who]</h2>
       <p class="mud-typography mud-typography-body2 adm-muted">
-        @L["No email is sent yet: give this link to the person yourself. It works once, until {0}; a new link replaces it.", _link.Link.ExpiresAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")]
+        @(_link.Link.EmailQueued
+          ? L["The link was emailed to {0}. You can also give it to them yourself. It works once, until {1}; a new link replaces it.", _link.Who, _link.Link.ExpiresAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")]
+          : L["The identity service sends no email (no mail server is set up): give this link to the person yourself. It works once, until {0}; a new link replaces it.", _link.Link.ExpiresAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")])
       </p>
       <div class="adm-row-actions">
         <div class="mud-input-wrapper adm-grow">
@@ -129,8 +132,8 @@
       string? InvitedBy, DateTimeOffset InvitedAt, DateTimeOffset? JoinedAt, bool HasPassword = true);
 
   /// <summary>The identity service's SetPasswordLink, and MemberInvited (which carries one for a new account).</summary>
-  private sealed record SetPasswordLink(string Url, DateTimeOffset ExpiresAt);
-  private sealed record Invited(string UserId, bool NewAccount, SetPasswordLink? SetPasswordLink);
+  private sealed record SetPasswordLink(string Url, DateTimeOffset ExpiresAt, bool EmailQueued = false);
+  private sealed record Invited(string UserId, bool NewAccount, SetPasswordLink? SetPasswordLink, bool EmailQueued = false);
 
   /// <summary>The link on show, and whose it is.</summary>
   private sealed record ShownLink(string Who, SetPasswordLink Link);
@@ -235,9 +238,11 @@
           new { email = invite.Email.Trim(), role = invite.Role, displayName = string.IsNullOrWhiteSpace(invite.DisplayName) ? null : invite.DisplayName.Trim() }, Json);
       await EnsureSuccessAsync(response);
       var invited = await response.Content.ReadFromJsonAsync<Invited>(Json);
-      await MudTail.ToastAsync(L["{0} is invited to {1}. They join when they accept the invitation.", invite.Email, _tenant], "success");
+      await MudTail.ToastAsync(invited?.EmailQueued == true
+        ? L["{0} is invited to {1} and gets an email. They join when they accept the invitation.", invite.Email, _tenant]
+        : L["{0} is invited to {1}. They join when they accept the invitation.", invite.Email, _tenant], "success");
       _invite = null;
-      _link = invited?.SetPasswordLink is { } link ? new ShownLink(invite.Email.Trim(), link) : null;
+      _link = invited?.SetPasswordLink is { } link ? new ShownLink(invite.Email.Trim(), link with { EmailQueued = invited.EmailQueued }) : null;
     });
     if (ok) await LoadMembersAsync();
   }

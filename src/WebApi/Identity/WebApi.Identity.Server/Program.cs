@@ -10,6 +10,7 @@ using OpenTelemetry.Trace;
 using soft.square.net.WebApi.Identity.Server.Admin;
 using soft.square.net.WebApi.Identity.Server.Auth;
 using soft.square.net.WebApi.Identity.Server.Data;
+using soft.square.net.WebApi.Identity.Server.Mail;
 using static OpenIddict.Abstractions.OpenIddictConstants;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -133,6 +134,8 @@ builder.Services.AddMemberSearch();
 builder.Services.AddImpersonation(builder.Configuration);
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddIdentityLocalization(builder.Configuration);
+// Email (Mail/): invitations, set-password and forgot-password links, through the outbox; off without a mail server.
+builder.Services.AddIdentityMail(builder.Configuration);
 builder.Services.AddRazorPages();
 builder.Services.AddHealthChecks();
 

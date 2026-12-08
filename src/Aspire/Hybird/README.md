@@ -97,6 +97,23 @@ public: Compose binds it to `127.0.0.1:5601` on the host (use an SSH tunnel), an
 `kubectl -n modularblazor port-forward svc/opensearch-dashboards-service 5601`. Turn on the OpenSearch security plugin
 before exposing it any further. Publish with `Logs__Enabled=false` to leave the stack out and keep the Aspire dashboard.
 
+## Mail (Mailpit)
+
+**On by default** (`Mail.cs`, run mode only): a **Mailpit** container (`mail`) accepts every message over SMTP and shows
+it in its inbox at **http://localhost:5025** (linked from the dashboard). Nothing leaves the machine, so invitation and
+password emails to any address can be read there. The identity service gets `ConnectionStrings:mail`
+(`smtp://localhost:5026`) and `Mail:FromAddress`/`Mail:FromName`; see the identity service's README, "Email".
+
+| Setting | Default | |
+| --- | --- | --- |
+| `Mail:Enabled` | `true` | `false` leaves Mailpit out (the identity service then sends nothing and shows the links to pass on). |
+| `Mail:FromAddress` | `no-reply@modular.local` | The sender of the service's emails. |
+| `Mail:FromName` | `ModularBlazor` | |
+| `Mail:ImageTag` | `v1.34` | Mailpit image tag. |
+
+Published, there is no container: a deployment points `ConnectionStrings:mail` (or `Mail:Host`, `Mail:Port`,
+`Mail:UserName`, `Mail:Password`) at its own server, such as Mailu or a relay service. Mailpit (MIT) is free to use.
+
 ## Local AI (Ollama + Qwen3.5)
 
 An optional local inference server, **off by default** (`Ai.cs`, not published; the first start downloads about 7 GB). **Ollama** serves one small

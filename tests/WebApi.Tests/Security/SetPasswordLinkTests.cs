@@ -38,19 +38,19 @@ namespace soft.square.net.WebApi.Tests.Security;
 /// The host runs the service's own admin routes and Razor pages; tokens for the admins come from a password grant this
 /// test host adds (the real service has none).
 /// </summary>
-public sealed class SetPasswordLinkTests : IAsyncLifetime
+public class SetPasswordLinkTests : IAsyncLifetime
 {
     private const string MembersSecret = "members-test-secret";
     private const string ImpersonationSecret = "impersonation-test-secret";
     private const string AdminSecret = "admin-test-secret";
-    private const string Password = "Pa55word!";
-    private const string NewPassword = "N3w-Passw0rd!";
+    protected const string Password = "Pa55word!";
+    protected const string NewPassword = "N3w-Passw0rd!";
 
     private readonly SqliteConnection _connection = new("Data Source=:memory:");
-    private WebApplication _app = null!;
-    private HttpClient _http = null!;
+    protected WebApplication _app = null!;
+    protected HttpClient _http = null!;
 
-    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+    protected static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     public async ValueTask InitializeAsync()
     {
@@ -111,6 +111,7 @@ public sealed class SetPasswordLinkTests : IAsyncLifetime
         builder.Services.AddSingleton(TimeProvider.System);
         builder.Services.AddIdentityLocalization(builder.Configuration);
         builder.Services.AddRazorPages().AddApplicationPart(typeof(SetPasswordModel).Assembly);
+        ConfigureHost(builder);
 
         _app = builder.Build();
         _app.UseIdentityLocalization();
@@ -127,6 +128,9 @@ public sealed class SetPasswordLinkTests : IAsyncLifetime
         var address = _app.Services.GetRequiredService<IServer>().Features.GetRequiredFeature<IServerAddressesFeature>().Addresses.First();
         _http = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false }) { BaseAddress = new Uri(address) };
     }
+
+    /// <summary>More services for a derived test (mail).</summary>
+    protected virtual void ConfigureHost(WebApplicationBuilder builder) { }
 
     public async ValueTask DisposeAsync()
     {
@@ -180,12 +184,12 @@ public sealed class SetPasswordLinkTests : IAsyncLifetime
 
     // ------------------------------------------------------------------------------------------------ helpers
 
-    private sealed record Link(string Url, DateTimeOffset ExpiresAt);
-    private sealed record Invited(string UserId, string Status, bool NewAccount, Link? SetPasswordLink);
+    protected sealed record Link(string Url, DateTimeOffset ExpiresAt, bool EmailQueued = false);
+    protected sealed record Invited(string UserId, string Status, bool NewAccount, Link? SetPasswordLink, bool EmailQueued = false);
 
-    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+    protected static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
-    private async Task<string> OwnTokenAsync(string user, string? tenant, string password = Password)
+    protected async Task<string> OwnTokenAsync(string user, string? tenant, string password = Password)
     {
         var form = new Dictionary<string, string>
         {
@@ -211,7 +215,7 @@ public sealed class SetPasswordLinkTests : IAsyncLifetime
         return JsonDocument.Parse(text).RootElement.GetProperty("access_token").GetString()!;
     }
 
-    private async Task<(HttpStatusCode Status, T? Body, string Text)> PostAsync<T>(string token, string url, object? body = null)
+    protected async Task<(HttpStatusCode Status, T? Body, string Text)> PostAsync<T>(string token, string url, object? body = null)
     {
         using var request = new HttpRequestMessage(HttpMethod.Post, url) { Content = body is null ? null : JsonContent.Create(body) };
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
@@ -220,19 +224,20 @@ public sealed class SetPasswordLinkTests : IAsyncLifetime
         return (response.StatusCode, response.IsSuccessStatusCode ? JsonSerializer.Deserialize<T>(text, Json) : default, text);
     }
 
-    private Task<(HttpStatusCode Status, Invited? Body, string Text)> InviteAsync(string token, string tenant, string email) =>
+    protected Task<(HttpStatusCode Status, Invited? Body, string Text)> InviteAsync(string token, string tenant, string email) =>
         PostAsync<Invited>(token, $"api/admin/tenants/{tenant}/members", new { email, role = MembershipRoles.Member, displayName = "New Member" });
 
-    private async Task<string> UserIdAsync(string email)
+    protected async Task<string> UserIdAsync(string email)
     {
         await using var scope = _app.Services.CreateAsyncScope();
         return (await scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>().FindByEmailAsync(email))!.Id;
     }
 
     /// <summary>The page at a link (path and query; the host in the link is the issuer or this host).</summary>
-    private static string PageOf(Link link) => new Uri(link.Url).PathAndQuery;
+    protected static string PageOf(Link link) => PageOf(link.Url);
+    protected static string PageOf(string url) => new Uri(url).PathAndQuery;
 
-    private async Task<string> GetPageAsync(string pathAndQuery)
+    protected async Task<string> GetPageAsync(string pathAndQuery)
     {
         using var response = await _http.GetAsync(pathAndQuery, Ct);
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
@@ -242,23 +247,25 @@ public sealed class SetPasswordLinkTests : IAsyncLifetime
     }
 
     /// <summary>Posts the page's form (its antiforgery token, the link's user and token) with these passwords; the handler keeps the cookies.</summary>
-    private async Task<HttpResponseMessage> SubmitAsync(Link link, string password, string confirm)
+    protected Task<HttpResponseMessage> SubmitAsync(Link link, string password, string confirm) => SubmitAsync(link.Url, password, confirm);
+
+    protected async Task<HttpResponseMessage> SubmitAsync(string url, string password, string confirm)
     {
-        using var get = await _http.GetAsync(PageOf(link), Ct);
+        var page = PageOf(url);
+        using var get = await _http.GetAsync(page, Ct);
         var html = await get.Content.ReadAsStringAsync(Ct);
         string Field(string name) => WebUtility.HtmlDecode(
             Regex.Match(html, $"name=\"{name}\"[^>]*value=\"([^\"]*)\"|value=\"([^\"]*)\"[^>]*name=\"{name}\"") is { Success: true } m
                 ? (m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value)
                 : throw new ShouldAssertException($"No {name} field in:\n{html}"));
-        var request = new HttpRequestMessage(HttpMethod.Post, PageOf(link))
+        var form = new Dictionary<string, string>
         {
-            Content = new FormUrlEncodedContent(new Dictionary<string, string>
-            {
-                ["__RequestVerificationToken"] = Field("__RequestVerificationToken"),
-                ["UserId"] = Field("UserId"), ["Token"] = Field("Token"),
-                ["Password"] = password, ["ConfirmPassword"] = confirm,
-            }),
+            ["__RequestVerificationToken"] = Field("__RequestVerificationToken"),
+            ["UserId"] = Field("UserId"), ["Token"] = Field("Token"),
+            ["Password"] = password, ["ConfirmPassword"] = confirm,
         };
+        if (html.Contains("name=\"Reset\"")) form["Reset"] = Field("Reset");
+        var request = new HttpRequestMessage(HttpMethod.Post, page) { Content = new FormUrlEncodedContent(form) };
         return await _http.SendAsync(request, Ct);
     }
 

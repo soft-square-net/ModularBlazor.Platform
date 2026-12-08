@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Outgoing mail over SMTP (MailKit), shared by the identity service and the WebApi host. Settings: the "Mail" section,
+    or ConnectionStrings:mail (smtp://host:port, as the Aspire lab passes its Mailpit or Mailu server). See README.md.
+  -->
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="MailKit" Version="4.16.0" />
+  </ItemGroup>
+
+</Project>

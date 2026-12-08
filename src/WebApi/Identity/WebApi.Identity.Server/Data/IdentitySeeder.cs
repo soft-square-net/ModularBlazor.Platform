@@ -20,6 +20,11 @@ public sealed class IdentityServerOptions
     /// <summary>How long a set-password link works (Identity:SetPasswordLinkLifetime, e.g. "3.00:00:00").</summary>
     public TimeSpan SetPasswordLinkLifetime { get; set; } = DefaultSetPasswordLinkLifetime;
 
+    public static readonly TimeSpan DefaultForgotPasswordLinkLifetime = TimeSpan.FromHours(1);
+
+    /// <summary>How long an emailed forgot-password link works (Identity:ForgotPasswordLinkLifetime).</summary>
+    public TimeSpan ForgotPasswordLinkLifetime { get; set; } = DefaultForgotPasswordLinkLifetime;
+
     public BlazorClientOptions BlazorClient { get; set; } = new();
     /// <summary>
     /// Elsa Studio's own sign-in (a public client). Registered only when it has redirect URIs: a deployment that hosts

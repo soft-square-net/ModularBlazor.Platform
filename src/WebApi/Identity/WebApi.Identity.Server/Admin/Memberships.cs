@@ -30,8 +30,12 @@ public sealed record MemberDetails(
     bool TwoFactorEnabled,
     bool HasPassword);
 
-/// <param name="SetPasswordLink">For a new account: the one-time link where its user sets a password (no email is sent yet).</param>
-public sealed record MemberInvited(string UserId, string Status, bool NewAccount, SetPasswordLink? SetPasswordLink = null);
+/// <param name="SetPasswordLink">For a new account: the one-time link where its user sets a password.</param>
+/// <param name="EmailQueued">
+/// The invitation was emailed (mail is configured): a new account gets its set-password link, an existing one a note to
+/// sign in and accept. Without mail, the admin passes the link on.
+/// </param>
+public sealed record MemberInvited(string UserId, string Status, bool NewAccount, SetPasswordLink? SetPasswordLink = null, bool EmailQueued = false);
 public sealed record MemberStatusChanged(string UserId, string Tenant, string Status, int RevokedAuthorizations);
 public sealed record MemberRemoved(string UserId, string Tenant, bool Removed, int RevokedAuthorizations);
 
