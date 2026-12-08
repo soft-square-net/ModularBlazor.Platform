@@ -1,0 +1,107 @@
+@using Microsoft.AspNetCore.Components.WebAssembly.Authentication
+@inject MailApi Api
+@inject IStringLocalizer<App> L
+
+@*
+  The tenant's suppression list (/api/mail/suppressions): addresses it no longer sends to, because they bounced for good,
+  their owner marked mail as spam, or an admin added them. Read with mail.log.read; changed with mail.settings.manage.
+*@
+
+<section class="mud-paper mud-elevation-1 blz-card" aria-labelledby="mail-suppressions-title">
+  <h2 class="mud-typography mud-typography-h6" id="mail-suppressions-title">@L["Suppressed addresses"]</h2>
+  <p class="mud-typography mud-typography-body2 blz-muted">@L["Nothing is sent to these addresses. A relay that reports deliveries adds those that bounce for good or complain."]</p>
+
+  @if (_error is not null)
+  {
+    <p class="mud-typography mud-typography-body2 blz-error" role="alert">@_error</p>
+  }
+
+  <div class="blz-facts">
+    <div class="mud-input-wrapper blz-inline-control">
+      <input class="mud-input-slot" type="search" dir="ltr" placeholder="@L["Search address"]" @bind="_q" @bind:event="onchange" @bind:after="LoadAsync" />
+    </div>
+  </div>
+
+  @if (_items is { Count: > 0 } items)
+  {
+    <div class="blz-scroll">
+      <table class="blz-versions">
+        <thead><tr><th>@L["Address"]</th><th>@L["Why"]</th><th>@L["Since"]</th><th></th></tr></thead>
+        <tbody>
+          @foreach (var s in items)
+          {
+            <tr @key="s.Address">
+              <td dir="ltr">@s.Address</td>
+              <td>@ReasonName(s.Reason) <span class="blz-muted"><bdi>@s.Detail</bdi></span></td>
+              <td dir="ltr">@s.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+              <td>
+                @if (CanManage)
+                {
+                  <button type="button" class="mud-button-root mud-button-text mud-button-primary mud-button-small" disabled="@_busy" @onclick="() => RemoveAsync(s.Address)">@L["Send again"]</button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+  else if (_items is not null)
+  {
+    <p class="mud-typography mud-typography-body2 blz-muted">@L["No suppressed addresses."]</p>
+  }
+
+  @if (CanManage)
+  {
+    <form class="blz-row-actions" @onsubmit="AddAsync" @onsubmit:preventDefault>
+      <div class="mud-input-wrapper blz-inline-control">
+        <input class="mud-input-slot" type="email" dir="ltr" required aria-label="@L["Address"]" placeholder="name@example.com" @bind="_address" />
+      </div>
+      <button type="submit" class="mud-button-root mud-button-outlined mud-button-primary mud-button-small" disabled="@(_busy || string.IsNullOrWhiteSpace(_address))">@L["Stop sending"]</button>
+    </form>
+  }
+</section>
+
+@code {
+  /// <summary>The caller may change the list (mail.settings.manage).</summary>
+  [Parameter] public bool CanManage { get; set; }
+
+  private List<MailApi.Suppression>? _items;
+  private string? _q, _address, _error;
+  private bool _busy;
+
+  protected override Task OnInitializedAsync() => LoadAsync();
+
+  private Task LoadAsync() => RunAsync(async () => _items = await Api.SuppressionsAsync(_q));
+
+  private Task AddAsync() => RunAsync(async () =>
+  {
+    await Api.AddSuppressionAsync(_address!.Trim(), null);
+    _address = null;
+    _items = await Api.SuppressionsAsync(_q);
+  });
+
+  private Task RemoveAsync(string address) => RunAsync(async () =>
+  {
+    await Api.RemoveSuppressionAsync(address);
+    _items = await Api.SuppressionsAsync(_q);
+  });
+
+  private string ReasonName(string reason) => reason switch
+  {
+    "bounce" => L["Bounced"],
+    "complaint" => L["Marked as spam"],
+    "manual" => L["Added by hand"],
+    _ => reason,
+  };
+
+  private async Task RunAsync(Func<Task> work)
+  {
+    if (_busy) return;
+    (_busy, _error) = (true, null);
+    try { await work(); }
+    catch (AccessTokenNotAvailableException ex) { ex.Redirect(); }
+    catch (Exception ex) { _error = ex.Message; }
+    finally { _busy = false; }
+  }
+}

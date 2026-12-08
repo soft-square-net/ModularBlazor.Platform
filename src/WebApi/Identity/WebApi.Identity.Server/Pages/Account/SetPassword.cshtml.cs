@@ -11,13 +11,16 @@ namespace soft.square.net.WebApi.Identity.Server.Pages.Account;
 /// <summary>
 /// The page behind a set-password link (<see cref="SetPasswordLinks"/>): an invited account without a password gets
 /// one here, then is signed in and sent to its invitations. The token is Identity's password-reset token; it works once
-/// and until it expires, and never for an account that has a password already.
+/// and until it expires, and never for an account that has a password already. With <c>reset=true</c> it is an emailed
+/// forgot-password link (<see cref="ForgotPasswordTokenProvider"/>), which may replace a password.
 /// </summary>
 public sealed class SetPasswordModel(UserManager<ApplicationUser> users, SignInManager<ApplicationUser> signIn, IdentityDb db,
     IStringLocalizer<Program> texts) : PageModel
 {
     [BindProperty(SupportsGet = true)] public string? UserId { get; set; }
     [BindProperty(SupportsGet = true)] public string? Token { get; set; }
+    /// <summary>A forgot-password link (emailed to the account): it may replace a password the account already has.</summary>
+    [BindProperty(SupportsGet = true)] public bool Reset { get; set; }
     [BindProperty] public string Password { get; set; } = "";
     [BindProperty] public string ConfirmPassword { get; set; } = "";
 
@@ -53,12 +56,21 @@ public sealed class SetPasswordModel(UserManager<ApplicationUser> users, SignInM
         else if (Password != ConfirmPassword) Errors.Add(texts["The two passwords are not the same."]);
         if (Errors.Count > 0) return Page();
 
-        var result = await users.ResetPasswordAsync(user, SetPasswordLinks.DecodeToken(Token)!, Password);
+        // A forgot-password token was checked against its own provider above; the reset itself takes Identity's reset token.
+        var resetToken = Reset ? await users.GeneratePasswordResetTokenAsync(user) : SetPasswordLinks.DecodeToken(Token)!;
+        var result = await users.ResetPasswordAsync(user, resetToken, Password);
         if (!result.Succeeded)
         {
             if (result.Errors.Any(e => e.Code == nameof(IdentityErrorDescriber.InvalidToken))) Invalid = texts[ExpiredText];
             else Errors.AddRange(result.Errors.Select(Describe));
             return Page();
+        }
+
+        // The link came to the account's address: that address works.
+        if (Reset && !user.EmailConfirmed)
+        {
+            user.EmailConfirmed = true;
+            await users.UpdateAsync(user);
         }
 
         // The link is spent (the password changed the security stamp). Sign in, unless an admin locked the account.
@@ -68,6 +80,7 @@ public sealed class SetPasswordModel(UserManager<ApplicationUser> users, SignInM
         return pending ? RedirectToPage("/Account/Invitations") : LocalRedirect("/");
     }
 
+    private const string ResetExpiredText = "This link has expired or was used already. Ask for a new one with \"Forgot your password?\" on the sign-in page.";
     private const string ExpiredText = "This link has expired, was used already, or a newer link replaced it. Ask your administrator for a new one.";
 
     /// <summary>The account, when the link can still set its password; otherwise null with <see cref="Invalid"/> set.</summary>
@@ -78,6 +91,13 @@ public sealed class SetPasswordModel(UserManager<ApplicationUser> users, SignInM
         if (user is null)
         {
             Invalid = texts["This link is not complete. Copy the whole link you were given."];
+            return null;
+        }
+        if (Reset)
+        {
+            if (await users.VerifyUserTokenAsync(user, ForgotPasswordTokenProvider.ProviderName, ForgotPasswordTokenProvider.Purpose, token!))
+                return user;
+            Invalid = texts[ResetExpiredText];
             return null;
         }
         if (user.PasswordHash is not null)

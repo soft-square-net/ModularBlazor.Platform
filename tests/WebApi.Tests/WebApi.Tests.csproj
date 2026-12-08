@@ -28,6 +28,8 @@
     <ProjectReference Include="..\..\src\WebApi\Modules\Core\WebApi.Modules.Core.Preferences\WebApi.Modules.Core.Preferences.csproj" />
     <!-- The "branding" core module, for the platform's languages lookup (Lookups/LanguageLookupsTests). -->
     <ProjectReference Include="..\..\src\WebApi\Modules\Core\WebApi.Modules.Core.Branding\WebApi.Modules.Core.Branding.csproj" />
+    <!-- The "mail" core module: its queue, workers and settings rules (Mail/MailModuleTests). -->
+    <ProjectReference Include="..\..\src\WebApi\Modules\Core\WebApi.Modules.Core.Mail\WebApi.Modules.Core.Mail.csproj" />
     <!-- The identity service, for its membership rules (Security/MemberNamesTests); aliased: both apps have a global Program. -->
     <ProjectReference Include="..\..\src\WebApi\Identity\WebApi.Identity.Server\WebApi.Identity.Server.csproj" Aliases="identity" />
     <!-- The Blazor client's live channel and its SignalR transport, against real replicas (Live/LiveEndToEndTests). The

@@ -34,7 +34,6 @@
   "requires the platform-admin role or a tenant-admin membership in this tenant.": "يتطلب دور مسؤول المنصة أو عضوية مسؤول المستأجر في هذا المستأجر.",
   "409: that account is already a member of this tenant.": "409: هذا الحساب عضو بالفعل في هذا المستأجر.",
   "Set-password link for {0}": "رابط تعيين كلمة المرور لـ {0}",
-  "No email is sent yet: give this link to the person yourself. It works once, until {0}; a new link replaces it.": "لا يُرسَل بريد إلكتروني بعد: أعطِ هذا الرابط للشخص بنفسك. يعمل مرة واحدة حتى {0}، والرابط الجديد يحلّ محلّه.",
   "Set-password link": "رابط تعيين كلمة المرور",
   "Copy": "نسخ",
   "Close": "إغلاق",
@@ -47,5 +46,8 @@
   "A new set-password link for {0}; earlier links no longer work.": "رابط جديد لتعيين كلمة المرور لـ {0}؛ الروابط السابقة لم تعد تعمل.",
   "Link copied.": "تم نسخ الرابط.",
   "Could not copy; select the link and copy it.": "تعذّر النسخ؛ حدّد الرابط وانسخه.",
-  "409: the account belongs to other tenants as well (or holds a platform role); a platform admin can issue its link.": "409: الحساب ينتمي إلى مستأجرين آخرين أيضًا (أو يحمل دورًا على مستوى المنصة)؛ يمكن لمسؤول المنصة إصدار رابطه."
+  "409: the account belongs to other tenants as well (or holds a platform role); a platform admin can issue its link.": "409: الحساب ينتمي إلى مستأجرين آخرين أيضًا (أو يحمل دورًا على مستوى المنصة)؛ يمكن لمسؤول المنصة إصدار رابطه.",
+  "The link was emailed to {0}. You can also give it to them yourself. It works once, until {1}; a new link replaces it.": "أُرسل الرابط بالبريد إلى {0}. يمكنك أيضًا إعطاؤه له بنفسك. يعمل مرة واحدة حتى {1}، ويحل محله أي رابط أحدث.",
+  "The identity service sends no email (no mail server is set up): give this link to the person yourself. It works once, until {0}; a new link replaces it.": "لا ترسل خدمة الهوية بريدًا (لم يُضبط خادم بريد): أعطِ هذا الرابط للشخص بنفسك. يعمل مرة واحدة حتى {0}، ويحل محله أي رابط أحدث.",
+  "{0} is invited to {1} and gets an email. They join when they accept the invitation.": "تمت دعوة {0} إلى {1} وسيصله بريد بذلك. ينضم عند قبول الدعوة."
 }

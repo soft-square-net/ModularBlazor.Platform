@@ -1,0 +1,71 @@
+{
+  "$comment": [
+    "The platform's style tokens: the one source (the theme.json of MudTail). scripts/design-tokens.mjs generates from it:",
+    "  - src/styles/_design-tokens.scss: the SCSS maps _style-tokens.scss and _theme-tokens.scss style from;",
+    "  - ../DesignTokens/DesignTokens.g.cs: the soft.square.net.DesignTokens package (C# constants, AMP palette, fonts, scale);",
+    "  - the docs page guides/design-tokens.md (English and Arabic).",
+    "Edit this file, then run `npm run tokens` (or `node scripts/design-tokens.mjs`); CI runs it with --check.",
+    "Colors are theme tokens only: every color names a palette variable, so it follows the theme and its dark mode.",
+    "'static' values are the default light palette and font stacks, for outputs without the stylesheet (AMP)."
+  ],
+  "version": 1,
+  "sets": {
+    "color": ["primary", "secondary", "surface", "text", "muted", "accent", "inverse", "brand-1", "brand-2"],
+    "font": ["body", "heading", "serif", "sans", "mono"],
+    "scale": ["xs", "sm", "md", "lg", "xl", "2xl", "3xl", "4xl"],
+    "count": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"]
+  },
+  "tokens": {
+    "width": { "values": ["content", "wide", "full", "half", "third"] },
+    "align": { "values": ["start", "center", "end"] },
+    "spacing": { "values": ["none", "sm", "md", "lg", "xl"] },
+    "tone": { "values": ["default", "muted", "accent", "inverse"] },
+    "size": { "values": ["sm", "md", "lg", "xl"] },
+    "level": { "values": ["h1", "h2", "h3", "h4", "h5", "h6"] },
+    "aspect": { "values": ["auto", "1-1", "4-3", "3-2", "16-9", "21-9", "3-4", "9-16"] },
+    "columns": { "type": "count" },
+    "layout": { "values": ["standard", "wide", "full"] },
+    "foreground": { "type": "color", "attribute": "fg" },
+    "background": { "type": "color", "attribute": "bg" },
+    "font": { "type": "font" },
+    "fontSize": { "type": "scale" },
+    "rows": { "type": "count" }
+  },
+  "colors": {
+    "primary": { "css": "var(--mud-palette-primary)", "contrast": "var(--mud-palette-primary-contrast)", "palette": "--mud-palette-primary", "static": "#594ae2", "staticContrast": "#ffffff" },
+    "secondary": { "css": "var(--mud-palette-secondary)", "contrast": "var(--mud-palette-secondary-contrast)", "palette": "--mud-palette-secondary", "static": "#ff4081", "staticContrast": "#ffffff" },
+    "surface": { "css": "var(--mud-palette-surface)", "contrast": "var(--mud-palette-text-primary)", "palette": "--mud-palette-surface", "static": "#ffffff", "staticContrast": "#1e293b" },
+    "text": { "css": "var(--mud-palette-text-primary)", "contrast": "var(--mud-palette-surface)", "palette": "--mud-palette-text-primary", "static": "#1e293b", "staticContrast": "#ffffff" },
+    "muted": { "css": "var(--mud-palette-text-secondary)", "contrast": "var(--mud-palette-surface)", "palette": "--mud-palette-text-secondary", "static": "#64748b", "staticContrast": "#ffffff" },
+    "accent": { "css": "var(--mud-palette-info)", "contrast": "#ffffff", "palette": "--mud-palette-info", "static": "#2196f3", "staticContrast": "#ffffff" },
+    "inverse": { "css": "var(--mud-palette-text-primary)", "contrast": "var(--mud-palette-surface)", "palette": "--mud-palette-text-primary", "static": "#1e293b", "staticContrast": "#ffffff" },
+    "brand-1": { "css": "var(--mb-brand-1, var(--mud-palette-primary))", "contrast": "var(--mb-brand-1-contrast, var(--mud-palette-primary-contrast))", "palette": "--mud-palette-primary", "static": "#594ae2", "staticContrast": "#ffffff" },
+    "brand-2": { "css": "var(--mb-brand-2, var(--mud-palette-secondary))", "contrast": "var(--mb-brand-2-contrast, var(--mud-palette-secondary-contrast))", "palette": "--mud-palette-secondary", "static": "#ff4081", "staticContrast": "#ffffff" }
+  },
+  "fonts": {
+    "body": { "css": "var(--mud-typography-default-family, system-ui, 'Segoe UI', Tahoma, Arial, sans-serif)", "static": "system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans Arabic',sans-serif" },
+    "heading": { "css": "var(--mud-typography-h1-family, var(--mb-font-body))", "static": "system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans Arabic',sans-serif" },
+    "serif": { "css": "Georgia, 'Times New Roman', 'Noto Naskh Arabic', serif", "static": "Georgia,'Times New Roman','Noto Naskh Arabic',serif" },
+    "sans": { "css": "system-ui, 'Segoe UI', Tahoma, Arial, sans-serif", "static": "system-ui,'Segoe UI',Tahoma,Arial,sans-serif" },
+    "mono": { "css": "ui-monospace, 'Cascadia Code', Consolas, 'Courier New', monospace", "static": "ui-monospace,Consolas,'Courier New',monospace" }
+  },
+  "fontScale": { "xs": "0.75rem", "sm": "0.875rem", "md": "1rem", "lg": "1.125rem", "xl": "1.25rem", "2xl": "1.5rem", "3xl": "1.875rem", "4xl": "2.25rem" },
+  "space": { "none": "0", "sm": "0.5rem", "md": "1rem", "lg": "2rem", "xl": "3rem" },
+  "textSize": { "sm": "0.875rem", "md": "1rem", "lg": "1.25rem", "xl": "1.5rem" },
+  "headings": {
+    "h1": { "size": "2.5rem", "weight": 800 },
+    "h2": { "size": "2rem", "weight": 700 },
+    "h3": { "size": "1.5rem", "weight": 700 },
+    "h4": { "size": "1.25rem", "weight": 600 },
+    "h5": { "size": "1.125rem", "weight": 600 },
+    "h6": { "size": "1rem", "weight": 600 }
+  },
+  "aspects": { "1-1": "1 / 1", "4-3": "4 / 3", "3-2": "3 / 2", "16-9": "16 / 9", "21-9": "21 / 9", "3-4": "3 / 4", "9-16": "9 / 16" },
+  "measures": { "content": "42rem", "wide": "64rem" },
+  "layouts": { "standard": "72rem", "wide": "90rem" },
+  "tones": {
+    "muted": { "bg": "color-mix(in srgb, var(--mud-palette-surface) 94%, var(--mud-palette-text-primary))", "fg": "var(--mud-palette-text-secondary)", "staticBg": "#f1f1f4", "staticFg": "#5f6368" },
+    "accent": { "bg": "var(--mud-palette-primary)", "fg": "var(--mud-palette-primary-contrast)", "staticBg": "#594ae2", "staticFg": "#ffffff" },
+    "inverse": { "bg": "var(--mud-palette-text-primary)", "fg": "var(--mud-palette-surface)", "staticBg": "#1f1f24", "staticFg": "#ffffff" }
+  }
+}

@@ -9,6 +9,7 @@
   </Folder>
   <Folder Name="/src/">
     <Project Path="src/ModularBlazor.Abstractions/ModularBlazor.Abstractions.csproj" />
+    <Project Path="src/DesignTokens/DesignTokens.csproj" />
     <Project Path="src/MudTail/MudTail.esproj">
       <Build />
       <Deploy />
@@ -38,6 +39,7 @@
     <Project Path="src/WebApi/Modules/Core.Clients/WebApi.Modules.Core.Tenancy.Client/WebApi.Modules.Core.Tenancy.Client.csproj" />
     <Project Path="src/WebApi/WebApi.Contracts/WebApi.Contracts.csproj" />
     <Project Path="src/WebApi/WebApi.Data/WebApi.Data.csproj" />
+    <Project Path="src/WebApi/WebApi.Mail/WebApi.Mail.csproj" />
     <Project Path="src/WebApi/WebApi.SharedKernel/WebApi.SharedKernel.csproj" />
     <Project Path="src/WebApi/WebApi.Workflows.Testing/WebApi.Workflows.Testing.csproj" />
     <Project Path="src/WebApi/WebApi/WebApi.csproj" />
@@ -55,6 +57,7 @@
     <Project Path="src/WebApi/Modules/Core/WebApi.Modules.Core.Branding/WebApi.Modules.Core.Branding.csproj" />
     <Project Path="src/WebApi/Modules/Core/WebApi.Modules.Core.Menus/WebApi.Modules.Core.Menus.csproj" />
     <Project Path="src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/WebApi.Modules.Core.MyWork.csproj" />
+    <Project Path="src/WebApi/Modules/Core/WebApi.Modules.Core.Mail/WebApi.Modules.Core.Mail.csproj" />
     <Project Path="src/WebApi/Modules/Core/WebApi.Modules.Core.Preferences/WebApi.Modules.Core.Preferences.csproj" />
     <Project Path="src/WebApi/Modules/Core/WebApi.Modules.Core.Tenancy/WebApi.Modules.Core.Tenancy.csproj" />
   </Folder>

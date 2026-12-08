@@ -1,0 +1,119 @@
+@page "/mail/preferences"
+@using Microsoft.AspNetCore.Components.WebAssembly.Authentication
+@inject MailApi Api
+@inject MudTailRuntime MudTail
+@inject IStringLocalizer<App> L
+
+@*
+  The signed-in member's own mail choices in their tenant (/api/mail/preferences, no permission): each kind of message
+  that is not essential can be turned off, or all of them. Essential mail (security notices, test messages) always comes.
+  While acting as another member the choices show but can't be saved (403).
+*@
+
+<PageTitle>@L["Mail choices"]</PageTitle>
+
+<div class="mud-container blz-page">
+  <header class="blz-page-header">
+    <div>
+      <h1 class="mud-typography mud-typography-h4">@L["Mail choices"]</h1>
+      <p class="mud-typography mud-typography-body1">@L["Choose which messages you get by email. Essential messages, such as security notices, always come."]</p>
+    </div>
+  </header>
+
+  @if (_error is not null)
+  {
+    <p class="mud-typography mud-typography-body2 blz-error" role="alert">@_error</p>
+  }
+
+  @if (_form is not null)
+  {
+    <section class="mud-paper mud-elevation-1 blz-card">
+      <form @onsubmit="SaveAsync" @onsubmit:preventDefault>
+        <label class="blz-check">
+          <input type="checkbox" @bind="_form.AllOff" />
+          <span>@L["Turn off all optional mail"]</span>
+        </label>
+        <fieldset disabled="@_form.AllOff" style="border:0;padding:0;margin:12px 0">
+          <legend class="mud-typography mud-typography-subtitle2">@L["Get these messages"]</legend>
+          @foreach (var kind in _form.Kinds)
+          {
+            <label class="blz-check" @key="kind.Kind">
+              <input type="checkbox" checked="@(!kind.Off)" @onchange="e => kind.Off = !(e.Value is true)" />
+              <span>@KindName(kind.Kind) <code class="blz-muted" dir="ltr">@kind.Kind</code></span>
+            </label>
+          }
+        </fieldset>
+        <div class="blz-row-actions">
+          <button type="submit" class="mud-button-root mud-button-filled mud-button-primary mud-button-medium" disabled="@_busy">@L["Save"]</button>
+        </div>
+      </form>
+    </section>
+  }
+</div>
+
+@code {
+  private Form? _form;
+  private string? _error;
+  private bool _busy;
+
+  private sealed class Form
+  {
+    public bool AllOff { get; set; }
+    public List<Choice> Kinds { get; set; } = [];
+  }
+
+  private sealed class Choice
+  {
+    public string Kind { get; set; } = "";
+    public bool Off { get; set; }
+  }
+
+  protected override Task OnInitializedAsync() => RunAsync(async () => Show(await Api.PreferencesAsync()));
+
+  private void Show(MailApi.Preferences p) =>
+      _form = new() { AllOff = p.AllOff, Kinds = p.Kinds.Select(k => new Choice { Kind = k.Kind, Off = k.Off }).ToList() };
+
+  /// <summary>The kind's name from i18n (<c>mail.kind.{kind}</c>), else the kind itself.</summary>
+  private string KindName(string kind)
+  {
+    var name = L["mail.kind." + kind];
+    return name.ResourceNotFound ? kind : name.Value;
+  }
+
+  private Task SaveAsync() => RunAsync(async () =>
+  {
+    if (_form is null) return;
+    Show(await Api.SavePreferencesAsync(new(_form.AllOff, _form.Kinds.Select(k => new MailApi.KindChoice(k.Kind, k.Off)).ToList())));
+    await MudTail.ToastAsync(L["Mail choices saved."], "success");
+  });
+
+  private async Task RunAsync(Func<Task> work)
+  {
+    if (_busy) return;
+    (_busy, _error) = (true, null);
+    try
+    {
+      await work();
+    }
+    catch (AccessTokenNotAvailableException ex)
+    {
+      ex.Redirect();
+    }
+    catch (MailApiException ex) when (ex.Status == System.Net.HttpStatusCode.Forbidden)
+    {
+      _error = L["While acting as another member, their mail choices can't be changed."];
+    }
+    catch (MailApiException ex) when (ex.Status == System.Net.HttpStatusCode.NotFound)
+    {
+      _error = L["Mail is not available on this server."];
+    }
+    catch (Exception ex)
+    {
+      _error = ex.Message;
+    }
+    finally
+    {
+      _busy = false;
+    }
+  }
+}

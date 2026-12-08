@@ -16,11 +16,13 @@
     "./packs/*": "./dist/packs/*",
     "./tailwind.css": "./dist/tailwind.css",
     "./scss/*": "./src/styles/*",
+    "./design-tokens.json": "./design-tokens.json",
     "./package.json": "./package.json"
   },
   "files": [
     "dist",
     "src/styles",
+    "design-tokens.json",
     "src/core/plugin-tokens.js",
     "scripts"
   ],
@@ -42,6 +44,8 @@
     "preview": "vite preview",
     "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
     "test": "node --import tsx --test \"src/**/*.test.*\"",
+    "tokens": "node scripts/design-tokens.mjs",
+    "tokens:check": "node scripts/design-tokens.mjs --check",
     "lint": "tsc --noEmit"
   },
   "dependencies": {

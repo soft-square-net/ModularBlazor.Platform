@@ -1,5 +1,6 @@
 @page
 @model LoginModel
+@inject soft.square.net.WebApi.Identity.Server.Mail.IdentityMail Mail
 @{ ViewData["Title"] = L["Sign in"].Value; }
 <form method="post" class="id-form">
     <input type="hidden" asp-for="ReturnUrl" />
@@ -28,6 +29,10 @@
     </div>
 
     <button type="submit" class="mud-button-root mud-button-filled mud-button-primary mud-button-large id-block">@L["Sign in"]</button>
+    @if (Mail.IsEnabled)
+    {
+        <div class="id-stack"><a class="mud-button-root mud-button-text mud-button-primary mud-button-medium id-block" asp-page="/Account/ForgotPassword">@L["Forgot your password?"]</a></div>
+    }
 </form>
 <script>
     // Password reveal (MudTail's password-toggle behaviour, without loading its script bundle here).

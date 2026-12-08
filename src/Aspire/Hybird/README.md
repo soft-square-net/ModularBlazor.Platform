@@ -97,6 +97,60 @@ public: Compose binds it to `127.0.0.1:5601` on the host (use an SSH tunnel), an
 `kubectl -n modularblazor port-forward svc/opensearch-dashboards-service 5601`. Turn on the OpenSearch security plugin
 before exposing it any further. Publish with `Logs__Enabled=false` to leave the stack out and keep the Aspire dashboard.
 
+## Mail (Mailpit, or Mailu)
+
+**On by default** (`Mail.cs`, run mode): the identity service and every WebApi pool replica get `ConnectionStrings:mail`
+and `Mail:*`. The identity service sends its invitations and password links, and the pools' `mail` core module sends
+what modules ask for (see the identity service's README, "Email", and the WebApi README, "Mail"). A tenant's mail page
+is **Mail** in the Blazor client. `Mail:Server` picks the server:
+
+| `Mail:Server` | What runs | Read the mail at |
+| --- | --- | --- |
+| `mailpit` (default) | One **Mailpit** container (`mail`), SMTP on `localhost:5026`. Starts in seconds. | **http://localhost:5025** |
+| `mailu` | A real mail server, **Mailu** 2024.06: `docker compose up` with [`mailu/docker-compose.yml`](mailu/docker-compose.yml), shown as one resource `mail` whose log is every container's. About 8 containers and 1 GB of images on the first start. | Webmail **http://localhost:5030/webmail**, admin **http://localhost:5030/admin**, as `admin@modular.internal` |
+
+```bash
+aspire run --apphost src/Aspire/Hybird/Hybird.csproj -- --Mail:Server=mailu
+```
+
+Either way nothing leaves the machine. With Mailu:
+
+- The services send to Mailu's port 25 (`localhost:5031`) without a login: port 25 trusts the project's own networks,
+  which a connection from this machine comes from (a network's gateway). The sender is `Mail:FromAddress`, which must
+  not be in `modular.internal`: Mailu refuses its own accounts as an unauthenticated sender.
+- `mailu/overrides/postfix` rewrites every recipient to the catch-all mailbox `admin@modular.internal`, so mail to any
+  address (`someone@akhbar-news.localhost`) lands in one inbox; the To header keeps the real address.
+- The lab domain is `modular.internal` (reserved for private use, so never a public domain; Mailu's sign-in refuses
+  `.test` addresses). No antivirus, no webdav, no fetchmail; Roundcube webmail.
+- `TLS_FLAVOR=mail`: TLS on the mail ports only, with a self-signed certificate the front makes on its first start;
+  the web is plain HTTP. (`notls` would leave the webmail without IMAP: it connects through the front's TLS proxy.)
+- Mailu needs a DNSSEC-validating resolver, so the project has its own networks (`192.168.203.0/24`, and
+  `192.168.204.0/24` for the webmail) with Mailu's unbound resolver at `192.168.203.254`; one Mailu runs at a time on a
+  machine (the lab's or the demo's). Only `127.0.0.1` ports are published: 5030 (web) and 5031 (SMTP).
+- The parameters `mailu-admin-password` (`dev-mailu-admin`) and `mailu-secret-key` are lab values like the other
+  dev secrets.
+- Mailu keeps its data in the volumes of the Compose project `modularblazor-mailu`. Stopping the lab ends
+  `docker compose up`; containers left running are reused by the next start. To remove everything:
+  `docker compose -p modularblazor-mailu down -v`.
+
+| Setting | Default | |
+| --- | --- | --- |
+| `Mail:Enabled` | `true` | `false` leaves mail out (the identity service then sends nothing and shows the links to pass on). |
+| `Mail:Server` | `mailpit` | `mailpit` or `mailu`. |
+| `Mail:FromAddress` | `no-reply@modular.local` | The sender of every email (tenants send under their own name). Not in `modular.internal` with Mailu. |
+| `Mail:FromName` | `ModularBlazor` | |
+| `Mail:ImageTag` | `v1.34` (Mailpit), `2024.06` (Mailu) | Image tag of the chosen server. |
+
+**Published** (`aspire publish`), there is no mail container: the services get the deployment's own server from the
+parameters `mail-server` (`smtp://host:587`, STARTTLS when the server offers it, or `smtps://host:465`; empty leaves mail
+off), `mail-username`, `mail-password` and `mail-from-address`, plus `mail-webhook-secret` for a relay's delivery
+reports (empty: none). For your own Mailu, install it with Mailu's setup
+(https://setup.mailu.io, Compose or its Helm chart) on a host with ports 25/465/587/993 and the DNS records it lists (MX,
+SPF, DKIM, DMARC, reverse DNS), create a sending account, and pass it here. A relay service (Amazon SES, Postmark, a
+Microsoft 365 or Google Workspace SMTP relay) is set the same way through its SMTP endpoint. Postmark can also be used
+through its API, which reports deliveries, bounces and complaints: `mail-server` `postmark://api.postmarkapp.com`,
+`mail-password` its server token, and a Postmark webhook to `https://any:{mail-webhook-secret}@{gateway}/api/mail/webhooks/postmark`
+(see the WebApi README, Mail). Mailpit and Mailu are MIT-licensed.
 ## Local AI (Ollama + Qwen3.5)
 
 An optional local inference server, **off by default** (`Ai.cs`, not published; the first start downloads about 7 GB). **Ollama** serves one small
@@ -179,6 +233,7 @@ starts them.
 | Module catalog | `App_Data/modules-catalog` in the project folder | a volume every pool replica mounts at `/app/App_Data/modules-catalog` (Compose: named volume; Kubernetes: a `ReadWriteMany` PVC whose storage class is the `modules-storage-class` parameter) |
 | Client | WebAssembly dev server | nginx image (`src/apps/blazor/ModularBlazor.BlzWebClient/Dockerfile`); `OIDC_AUTHORITY` and `WEBAPI_BASE_URL` are written into `appsettings.json` when it starts |
 | Gateway | host port 5080, `/pools/*` routes | public endpoint, no `/pools/*` routes |
+| Mail | Mailpit, or Mailu (`Mail:Server`) | the deployment's SMTP server or Postmark: `mail-server`, `mail-username`, `mail-password`, `mail-from-address`, `mail-webhook-secret` |
 | Kubernetes only | | one ingress per public host (class `nginx`, TLS Secret `<name>-ingress-tls`) |
 
 Parameters (passwords, host names) become entries in `.env` (Compose) or `values.yaml` (Helm). TLS ends in front of

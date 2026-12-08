@@ -91,6 +91,7 @@ unloadable and upgradeable.
 | Module | Project (`src/WebApi/Modules/Core/`) | Routes |
 |---|---|---|
 | `identity` | `WebApi.Modules.Core.Identity` | `GET /api/identity/me`; `POST /users/names` ([User names](#user-names)); [grants and the permission catalog](#authentication-and-authorization) |
+| `mail` | `WebApi.Modules.Core.Mail` | `GET /api/mail/status`, `GET`/`PUT /settings`, `/templates`, `POST /test`, `POST /send`, `GET /messages`, `/suppressions`, `/preferences`, `POST /webhooks/postmark` ([Mail](#mail-modulescorewebapimodulescoremail)) |
 | `mywork` | `WebApi.Modules.Core.MyWork` | `GET /api/my-work` ([My work](#my-work-modulescorewebapimodulescoremywork)) |
 | `tenancy` | `WebApi.Modules.Core.Tenancy` | `GET /api/tenancy/tenants`, `/tenants/{id}`, `/current`; `POST /tenants` (provisions the tenant's database), `PATCH /tenants/{id}` (rename, hosts, suspend). Everything but `/current` needs `platform.tenants.manage`; `/current` leaves the database server and name empty without it. See [Multi-tenancy](#multi-tenancy). |
 
@@ -598,6 +599,75 @@ browser ─WebSocket /hubs/live?access_token=… (gateway, no negotiation, no st
 (`POST /api/tenants/{tenant}/user-names`), which allows active members and returns names only; it holds no credential of
 its own. `Auth:UserNames:BaseUrl` overrides `Auth:Authority` as the address. Docs: `backend/user-names.md`.
 
+## Mail (`Modules/Core/WebApi.Modules.Core.Mail`)
+
+The tenant's outgoing mail. Modules never handle addresses or SMTP: they ask the `mail` core module to email members
+**by user id**, and it does the rest.
+
+- **Asking for mail:** publish a `MailRequest` with `IIntegrationEvents.RequestMail(request, subject)`
+  (`WebApi.Contracts.Mail`). It is the integration event `mail.requested.v1`, so it goes out only when the module's own
+  changes commit. A request names 1 to 200 members, a kind (`{module}.{what}`, e.g. `content.task-assigned`, for the
+  log) and the text by language as plain text (subject, paragraphs, at most one button with an absolute http(s) URL,
+  small print). `MailRequest.Problem()` says what is wrong with one before it is published. `Essential: true` is only
+  for what members must get (security notices): such mail ignores their choices.
+- **Queueing:** the module's handler looks the members up on the identity service with the host's members client
+  (`IMemberAddresses`: `POST /api/service/tenants/{tenant}/member-search` with ids, addresses included; it needs
+  `Auth:Members:ClientSecret`), picks the text in the tenant's mail language (else Arabic, else English), lays it out
+  with the tenant's name, accent colour and footer (`WebApi.Mail.MailLayout`: inline styles, right to left for Arabic, a
+  plain-text copy) and the tenant's wording of the kind, if it has one, and adds one row per member to its `messages`
+  table. Unknown members, members without an address, suspended ones, members who turned the kind off (`opted-out`),
+  addresses on the suppression list (`suppressed`), and everything while the tenant's mail is off or the deployment has
+  no server, are logged as `Skipped` with the reason.
+  When the identity service can't be asked, the handler fails and the event is retried.
+- **Sending:** `MailSender`, a hosted service of the module, runs on every replica that loads it: every 5 s it takes
+  each active tenant's due messages, claims each one (`LockedUntil`, guarded by a concurrency stamp, so replicas share
+  the work and a message goes out once) and sends it with the host's `IMailTransport` (`Mail` settings or
+  `ConnectionStrings:mail`; see `WebApi.Mail`). A failure is retried 30 s later, doubling up to an hour, 10 attempts in
+  all, then `Failed` (at once when a relay says retrying can't help). The server's answer is kept with the message. Bodies are dropped once a message is sent or given up; the log rows stay 90 days. Timing:
+  module settings `Worker:Interval`, `Worker:BatchSize`, `Worker:MaxAttempts`, `Worker:Lock`, `Worker:Retention`.
+- **Sender:** the deployment's `Mail:FromAddress`, under the tenant's name (or its own sender name). A tenant may send
+  from its own address only in one of `Mail:AllowedFromDomains` (domains the deployment's server may send for: SPF,
+  DKIM); otherwise its choice is refused. It can also set a reply-to address and turn its mail off.
+- **Transports** (`WebApi.Mail`, chosen at startup): SMTP (Mailpit, Mailu, any relay's SMTP endpoint such as Amazon SES;
+  `smtp://` or `smtps://` in `ConnectionStrings:mail`), or **Postmark**'s HTTP API (`postmark://api.postmarkapp.com`,
+  the server token in `Mail:Password` or `Mail:Postmark:ServerToken`, `Mail:Postmark:MessageStream` = `outbound`). Each
+  message carries its kind (a Postmark tag, an `X-Mail-Kind` header) and the tenant and message id (Postmark metadata,
+  `X-Mail-Tenant`/`X-Mail-Message` headers); never personal data.
+- **Delivery reports:** with Postmark and `Mail:WebhookSecret` set, add a webhook in Postmark to
+  `https://any:{secret}@{gateway}/api/mail/webhooks/postmark` with the Delivery, Bounce and Spam Complaint events. The
+  endpoint needs no tenant or token (basic authentication with the secret; 404 without one): it finds the tenant and
+  the message from the metadata and checks the relay's message id. The log then shows `Delivered`, `Bounced` (with the
+  reason) or `Complained`. A hard bounce, an address Postmark deactivated, or a complaint puts the address on the
+  tenant's **suppression list**, and nothing more is sent to it (also messages already queued) until it is removed. In
+  a deployment of several pools, point the webhook at a pool that holds every tenant that sends, or reports for the
+  others are ignored. SMTP servers report nothing: their messages stay `Sent`.
+- **Wording and look:** the settings hold an accent colour (`#rrggbb`) and a footer (plain text, up to 500 characters).
+  A template (`templates`, per kind and language) replaces the subject and/or puts an intro paragraph before the
+  module's text, with the placeholders `{subject}` (the module's subject), `{name}` (the member) and `{tenant}`; the
+  module's own text always follows, so nothing a module needs to say is lost.
+- **Members' choices** (`/api/mail/preferences`, any signed-in member, never changed while acting): each kind of mail
+  that is not essential can be turned off, or all of them. The list shows the kinds the member got, plus `mail.message`
+  (messages from the mail page). Test messages and essential mail are always sent.
+- **API and permissions** (`/api/mail`, tenant grants):
+
+  | Route | Permission |
+  |---|---|
+  | `GET status`: whether the deployment has a server, its sender, the allowed domains | any of the three |
+  | `GET`/`PUT settings`: on/off, sender name and address, reply-to, language, accent colour, footer | `mail.settings.manage` |
+  | `GET templates`, `PUT templates` `{ kind, language, subject?, intro? }` (both empty removes it), `DELETE templates/{kind}/{language}`, `POST templates/preview` | `mail.settings.manage` |
+  | `GET suppressions?q=` | `mail.log.read` |
+  | `POST suppressions` `{ address, detail? }`, `DELETE suppressions/{address}` | `mail.settings.manage` |
+  | `GET`/`PUT preferences` `{ allOff, kinds: [{ kind, off }] }`: the caller's own choices | signed in |
+  | `POST webhooks/postmark`: Postmark's delivery reports | basic auth, `Mail:WebhookSecret` |
+  | `POST test`: a test message to the caller | `mail.settings.manage` |
+  | `POST send` `{ userIds, subject, body, buttonText?, buttonUrl? }`: plain text, an empty line starts a paragraph | `mail.send` |
+  | `GET messages?status=&q=&skip=&take=`: the log, newest first, with counts by status (`Queued`, `Sent`, `Delivered`, `Bounced`, `Complained`, `Failed`, `Skipped`); never bodies | `mail.log.read` |
+
+  `mail.send` and `mail.settings.manage` are never held while acting as another member. The Blazor client's **Mail**
+  page (`/mail`, in the secondary menu for holders of any of them) shows the parts the user may use; every member's
+  **Mail choices** page (`/mail/preferences`, in the user menu) holds their choices.
+- **Not here:** the identity service sends its own messages (invitations, password links) from its own outbox, since
+  it is not a WebApi pool.
 ## My work (`Modules/Core/WebApi.Modules.Core.MyWork`)
 
 A read model per tenant of every module's work-item events (schema `mywork`, all four engines).

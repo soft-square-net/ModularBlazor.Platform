@@ -64,6 +64,7 @@ public sealed class IdentityDb(DbContextOptions<IdentityDb> options) : IdentityD
     public DbSet<TenantMembership> TenantMemberships => Set<TenantMembership>();
     public DbSet<TenantProfile> TenantProfiles => Set<TenantProfile>();
     public DbSet<TenantSettings> Tenants => Set<TenantSettings>();
+    public DbSet<MailOutboxMessage> MailOutbox => Set<MailOutboxMessage>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -97,6 +98,20 @@ public sealed class IdentityDb(DbContextOptions<IdentityDb> options) : IdentityD
             e.HasKey(t => t.TenantId);
             e.Property(t => t.TenantId).HasMaxLength(64);
             e.Property(t => t.DisplayName).HasMaxLength(200);
+        });
+
+        builder.Entity<MailOutboxMessage>(e =>
+        {
+            e.ToTable("MailOutbox");
+            e.HasKey(m => m.Id);
+            e.Property(m => m.Kind).HasMaxLength(32);
+            e.Property(m => m.UserId).HasMaxLength(450);
+            e.Property(m => m.To).HasMaxLength(256);
+            e.Property(m => m.ToName).HasMaxLength(256);
+            e.Property(m => m.Subject).HasMaxLength(300);
+            e.Property(m => m.LastError).HasMaxLength(1000);
+            e.HasIndex(m => new { m.SentAt, m.FailedAt, m.NextAttemptAt });
+            e.HasIndex(m => new { m.To, m.Kind, m.CreatedAt });
         });
     }
 }

@@ -1,0 +1,144 @@
+# Mailu for the lab (Mail:Server=mailu; Mail.cs runs "docker compose up" with this file). Mailu's own Compose layout
+# (setup.mailu.io, version 2024.06, flavor compose), cut down for a machine with no public DNS:
+#   - TLS_FLAVOR=mail (TLS on the mail ports only, with a self-signed certificate; the web is plain HTTP), lab domain
+#     modular.internal, no antivirus, no webdav, no fetchmail; Roundcube webmail on.
+#   - Its own network with a fixed subnet and the unbound resolver: Mailu needs a DNSSEC-validating resolver.
+#   - Only the web front (admin, webmail) and SMTP (port 25) are published, on 127.0.0.1. Port 25 takes mail without
+#     a login from the project's networks (SUBNET, and RELAYNETS for the webmail network), and a connection from this
+#     machine comes from one of their gateways. So the services send without a login, from an address outside
+#     modular.internal (Mailu refuses an unauthenticated sender that is one of its own accounts).
+#   - postfix.cf rewrites every recipient to the catch-all mailbox (overrides/postfix), so mail to any address
+#     (identity invitations, a tenant's members) lands in one inbox, read in the webmail. Nothing leaves the machine.
+# Values from Mail.cs: MAILU_SECRET_KEY, MAILU_ADMIN_PASSWORD, MAILU_HTTP_PORT, MAILU_SMTP_PORT, MAILU_VERSION.
+# Data is kept in volumes (docker compose -p modularblazor-mailu down -v removes it).
+
+x-mailu-env: &mailu-env
+  SECRET_KEY: ${MAILU_SECRET_KEY:?set by Mail.cs}
+
+x-dns: &dns
+  - 192.168.203.254
+
+services:
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    volumes:
+      - redis:/data
+    depends_on: [resolver]
+    dns: *dns
+
+  resolver:
+    image: ghcr.io/mailu/unbound:${MAILU_VERSION:-2024.06}
+    env_file: mailu.env
+    environment: *mailu-env
+    restart: unless-stopped
+    networks:
+      default:
+        ipv4_address: 192.168.203.254
+
+  front:
+    image: ghcr.io/mailu/nginx:${MAILU_VERSION:-2024.06}
+    env_file: mailu.env
+    environment: *mailu-env
+    restart: unless-stopped
+    # TLS_FLAVOR=mail needs a certificate for the mail ports (the webmail reaches IMAP over TLS inside the project):
+    # a self-signed one, made once and kept in the certs volume. The web stays plain HTTP.
+    command:
+      - /bin/sh
+      - -c
+      - >-
+        [ -f /certs/cert.pem ] || openssl req -x509 -newkey rsa:2048 -nodes -days 3650
+        -subj /CN=mail.modular.internal -keyout /certs/key.pem -out /certs/cert.pem;
+        exec /start.py
+    ports:
+      - "127.0.0.1:${MAILU_HTTP_PORT:-5030}:80"
+      - "127.0.0.1:${MAILU_SMTP_PORT:-5031}:25"
+    networks: [default, webmail]
+    volumes:
+      - certs:/certs
+    depends_on: [resolver]
+    dns: *dns
+
+  admin:
+    image: ghcr.io/mailu/admin:${MAILU_VERSION:-2024.06}
+    env_file: mailu.env
+    environment:
+      <<: *mailu-env
+      INITIAL_ADMIN_ACCOUNT: admin
+      INITIAL_ADMIN_DOMAIN: modular.internal
+      INITIAL_ADMIN_PW: ${MAILU_ADMIN_PASSWORD:?set by Mail.cs}
+      INITIAL_ADMIN_MODE: update
+    restart: unless-stopped
+    volumes:
+      - data:/data
+      - dkim:/dkim
+    depends_on: [redis, resolver]
+    dns: *dns
+
+  imap:
+    image: ghcr.io/mailu/dovecot:${MAILU_VERSION:-2024.06}
+    env_file: mailu.env
+    environment: *mailu-env
+    restart: unless-stopped
+    volumes:
+      - mail:/mail
+    depends_on: [front, resolver]
+    dns: *dns
+
+  smtp:
+    image: ghcr.io/mailu/postfix:${MAILU_VERSION:-2024.06}
+    env_file: mailu.env
+    environment: *mailu-env
+    restart: unless-stopped
+    volumes:
+      - queue:/queue
+      - ./overrides/postfix:/overrides:ro
+    depends_on: [front, resolver]
+    dns: *dns
+
+  antispam:
+    image: ghcr.io/mailu/rspamd:${MAILU_VERSION:-2024.06}
+    hostname: antispam
+    env_file: mailu.env
+    environment: *mailu-env
+    restart: unless-stopped
+    volumes:
+      - filter:/var/lib/rspamd
+    depends_on: [front, redis, resolver]
+    dns: *dns
+
+  webmail:
+    image: ghcr.io/mailu/webmail:${MAILU_VERSION:-2024.06}
+    env_file: mailu.env
+    environment: *mailu-env
+    restart: unless-stopped
+    networks: [webmail]
+    volumes:
+      - webmail:/data
+    depends_on: [front]
+
+networks:
+  default:
+    driver: bridge
+    ipam:
+      driver: default
+      config:
+        - subnet: 192.168.203.0/24
+  # Fixed too, and in RELAYNETS: Docker may route a published port through either of front's networks, so a
+  # connection from this machine comes from one gateway or the other.
+  webmail:
+    driver: bridge
+    ipam:
+      driver: default
+      config:
+        - subnet: 192.168.204.0/24
+
+volumes:
+  redis:
+  certs:
+  data:
+  dkim:
+  mail:
+  queue:
+  filter:
+  webmail:

@@ -188,9 +188,10 @@ per-request membership check closes that gap.
 ### Set-password links
 
 An invited account that is new has no password, so its user could not sign in. The invitation's answer carries a
-one-time link to **`/Account/SetPassword`** (`Admin/SetPasswordLinks.cs`, `Pages/Account/SetPassword.cshtml`). The
-admin passes it on: Administration → Members shows it with a copy button after **Invite**, and its row action **New
-set-password link** issues another. On the page the user chooses a password (English or Arabic, RTL), is signed in and
+one-time link to **`/Account/SetPassword`** (`Admin/SetPasswordLinks.cs`, `Pages/Account/SetPassword.cshtml`). With a
+mail server (see **Email** below) the link is also emailed (`emailQueued: true`); without one the admin passes it on.
+Administration → Members shows it with a copy button after **Invite**, and its row action **New set-password link**
+issues (and emails) another. On the page the user chooses a password (English or Arabic, RTL), is signed in and
 lands on `/Account/Invitations`.
 
 - The token is ASP.NET Identity's password-reset token from its own provider (`SetPassword`), valid for
@@ -203,7 +204,30 @@ lands on `/Account/Invitations`.
 - The link starts with `Identity:Issuer` (the service's public URL), else the request's own URL.
 - The page sends `Referrer-Policy: no-referrer` and `Cache-Control: no-store`, since the token is in its URL.
 
-TODO: send the invitation email with this link; until then the admin hands it over.
+### Email
+
+The service emails invitations and password links when a mail server is configured (`Mail/`, the SMTP sender in
+`src/WebApi/WebApi.Mail`): `ConnectionStrings:mail` (`smtp://host:port`, which the Aspire lab sets to its Mailpit inbox)
+or `Mail:Host`/`Mail:Port`, plus `Mail:FromAddress` (required), `Mail:FromName`, `Mail:UserName`/`Mail:Password` (a
+secret) and `Mail:Security` (`Auto`, `None`, `StartTls`, `SslOnConnect`). Without a host and a from-address mail is off:
+nothing is queued, `emailQueued` is false and the sign-in page shows no "Forgot your password?" link.
+
+| Email | When |
+| --- | --- |
+| Set-password link | An invitation that creates an account, and every fresh link an admin issues |
+| Invitation | An existing account invited into one more tenant: sign in and accept on `/Account/Invitations` |
+| Reset password | "Forgot your password?" on the sign-in page (`/Account/ForgotPassword`) |
+
+- Messages are written to the **outbox** (`identity."MailOutbox"`) in the same save as the change, and
+  `MailOutboxSender` sends them every few seconds with retries (30 s doubling to an hour, given up after 10 attempts).
+  Replicas share the outbox (`FOR UPDATE SKIP LOCKED`). The bodies hold one-time links, so they are cleared once a
+  message is sent or given up; the short record (to, subject, kind, when, last error) is deleted after 30 days.
+- The language is the request's (Arabic by default, right to left), the look is inline-styled HTML with a plain-text copy.
+- **Forgot password**: the answer is the same whether or not the address has an account, and one message per address
+  goes out every two minutes at most. The link (`/Account/SetPassword?reset=true`) carries a token of its own provider
+  (`ForgotPassword`, `Identity:ForgotPasswordLinkLifetime`, default 1 hour) and may replace a password, since it only
+  ever goes to the account's own address. Asking for one signs no one out; setting the password ends it (and every
+  earlier one) and marks the address confirmed.
 
 ## Service admin API
 
