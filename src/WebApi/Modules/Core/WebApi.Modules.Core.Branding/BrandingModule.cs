@@ -20,9 +20,9 @@ namespace soft.square.net.WebApi.Modules.Core.Branding;
 /// </summary>
 public sealed class BrandingModule : IRuntimeModule
 {
-    public ModuleManifest Manifest { get; } = new("branding", "Branding", "1.0.0", "branding")
+    public ModuleManifest Manifest { get; } = new("branding", "Branding", "1.1.0", "branding")
     {
-        Description = "Core module: the brand the client shows (name, logos, favicon, colours, font, colour modes), per platform and per tenant.",
+        Description = "Core module: the brand the client shows (name, logos, favicon, colours, font, colour modes), per platform and per tenant, and the platform's languages lookup (branding.languages).",
         Permissions = [new PermissionDefinition(BrandingPermissions.Manage, "Change the tenant's brand: name, logos, colours, font and colour modes.")],
         DefaultSettings = new Dictionary<string, string?>
         {
