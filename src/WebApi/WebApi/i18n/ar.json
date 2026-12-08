@@ -4,5 +4,18 @@
   "It could not be undone: check what the pack created here.": "تعذّر التراجع: راجع ما أنشأته الحزمة هنا.",
   "The module cannot take part: {0}": "لا تستطيع الوحدة المشاركة: {0}",
   "{0} could not export: {1}": "تعذّر على {0} التصدير: {1}",
-  "Choose what goes into the pack.": "اختر ما يدخل في الحزمة."
+  "Choose what goes into the pack.": "اختر ما يدخل في الحزمة.",
+  "The request is not valid.": "الطلب غير صالح.",
+  "The request body is required.": "يلزم إرسال محتوى الطلب.",
+  "The required query parameter '{0}' is missing.": "المعامل المطلوب '{0}' غير موجود في عنوان الطلب.",
+  "The required route value '{0}' is missing.": "القيمة المطلوبة '{0}' غير موجودة في مسار الطلب.",
+  "The required header '{0}' is missing.": "الترويسة المطلوبة '{0}' غير موجودة.",
+  "The required form field '{0}' is missing.": "حقل النموذج المطلوب '{0}' غير موجود.",
+  "The required parameter '{0}' is missing.": "المعامل المطلوب '{0}' غير موجود.",
+  "The value '{0}' is not valid for the parameter '{1}'.": "القيمة '{0}' غير صالحة للمعامل '{1}'.",
+  "The request body is not valid JSON at '{0}'.": "محتوى الطلب ليس JSON صالحًا عند '{0}'.",
+  "The request body is not valid JSON.": "محتوى الطلب ليس JSON صالحًا.",
+  "The request body is not a valid form.": "محتوى الطلب ليس نموذجًا صالحًا.",
+  "Send the request body as JSON (Content-Type: application/json).": "أرسل محتوى الطلب بصيغة JSON (Content-Type: application/json).",
+  "Send the request body as a form.": "أرسل محتوى الطلب نموذجًا."
 }
