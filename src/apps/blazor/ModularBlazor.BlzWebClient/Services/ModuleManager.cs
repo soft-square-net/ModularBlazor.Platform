@@ -511,6 +511,24 @@ public sealed class ModuleManager : IModuleNavigation
   public Task EnsureLoadedAsync(string id, CancellationToken cancellationToken = default)
       => EnsureLoadedAsync(id, [], cancellationToken);
 
+  /// <inheritdoc />
+  public async Task<bool> EnsureModuleLoadedAsync(string moduleId, CancellationToken cancellationToken = default)
+  {
+    if (string.IsNullOrWhiteSpace(moduleId)) return false;
+    if (_loaded.ContainsKey(moduleId)) return true;
+    if (!_catalog.ContainsKey(moduleId)) return false;
+    try
+    {
+      await EnsureLoadedAsync(moduleId, cancellationToken);
+      return _loaded.ContainsKey(moduleId);
+    }
+    catch (Exception ex) when (ex is not OperationCanceledException)
+    {
+      Console.Error.WriteLine($"Client modules: '{moduleId}' could not be loaded on request ({ex.Message}).");
+      return false;
+    }
+  }
+
   private Task EnsureLoadedAsync(string id, string[] chain, CancellationToken cancellationToken)
   {
     if (_loaded.ContainsKey(id)) return Task.CompletedTask;
