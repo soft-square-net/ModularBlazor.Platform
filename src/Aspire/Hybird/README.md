@@ -107,7 +107,7 @@ is **Mail** in the Blazor client. `Mail:Server` picks the server:
 | `Mail:Server` | What runs | Read the mail at |
 | --- | --- | --- |
 | `mailpit` (default) | One **Mailpit** container (`mail`), SMTP on `localhost:5026`. Starts in seconds. | **http://localhost:5025** |
-| `mailu` | A real mail server, **Mailu** 2024.06: `docker compose up` with [`mailu/docker-compose.yml`](mailu/docker-compose.yml), shown as one resource `mail` whose log is every container's. About 8 containers and 1 GB of images on the first start. | Webmail **http://localhost:5030/webmail**, admin **http://localhost:5030/admin**, as `admin@modular.test` |
+| `mailu` | A real mail server, **Mailu** 2024.06: `docker compose up` with [`mailu/docker-compose.yml`](mailu/docker-compose.yml), shown as one resource `mail` whose log is every container's. About 8 containers and 1 GB of images on the first start. | Webmail **http://localhost:5030/webmail**, admin **http://localhost:5030/admin**, as `admin@modular.internal` |
 
 ```bash
 aspire run --apphost src/Aspire/Hybird/Hybird.csproj -- --Mail:Server=mailu
@@ -117,11 +117,12 @@ Either way nothing leaves the machine. With Mailu:
 
 - The services send to Mailu's port 25 (`localhost:5031`) without a login: with `notls` Mailu has no submission port,
   and port 25 trusts its own networks, which a connection from this machine comes from (a network's gateway). The
-  sender is `Mail:FromAddress`, which must not be in `modular.test`: Mailu refuses its own accounts as an
+  sender is `Mail:FromAddress`, which must not be in `modular.internal`: Mailu refuses its own accounts as an
   unauthenticated sender.
-- `mailu/overrides/postfix` rewrites every recipient to the catch-all mailbox `admin@modular.test`, so mail to any
+- `mailu/overrides/postfix` rewrites every recipient to the catch-all mailbox `admin@modular.internal`, so mail to any
   address (`someone@akhbar-news.localhost`) lands in one inbox; the To header keeps the real address.
-- The test domain is `modular.test`, `TLS_FLAVOR=notls`, no antivirus, no webdav, no fetchmail, Roundcube webmail.
+- The lab domain is `modular.internal` (reserved for private use, so never a public domain; Mailu's sign-in refuses
+  `.test` addresses), `TLS_FLAVOR=notls`, no antivirus, no webdav, no fetchmail, Roundcube webmail.
   Mailu needs a DNSSEC-validating resolver, so the project has its own networks (`192.168.203.0/24`, and
   `192.168.204.0/24` for the webmail) and Mailu's unbound resolver at `192.168.203.254`, so one Mailu runs at a time on a machine (the lab's or the demo's). Only `127.0.0.1`
   ports are published: 5030 (web) and 5031 (SMTP).
@@ -135,7 +136,7 @@ Either way nothing leaves the machine. With Mailu:
 | --- | --- | --- |
 | `Mail:Enabled` | `true` | `false` leaves mail out (the identity service then sends nothing and shows the links to pass on). |
 | `Mail:Server` | `mailpit` | `mailpit` or `mailu`. |
-| `Mail:FromAddress` | `no-reply@modular.local` | The sender of every email (tenants send under their own name). Not in `modular.test` with Mailu. |
+| `Mail:FromAddress` | `no-reply@modular.local` | The sender of every email (tenants send under their own name). Not in `modular.internal` with Mailu. |
 | `Mail:FromName` | `ModularBlazor` | |
 | `Mail:ImageTag` | `v1.34` (Mailpit), `2024.06` (Mailu) | Image tag of the chosen server. |
 

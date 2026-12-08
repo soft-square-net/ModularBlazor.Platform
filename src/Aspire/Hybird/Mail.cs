@@ -5,7 +5,7 @@
 //   mailu              a real mail server, Mailu (mailu/docker-compose.yml, run with "docker compose up"): admin UI
 //                      (http://localhost:5030/admin) and Roundcube webmail (http://localhost:5030/webmail). The services
 //                      send to its port 25 without a login (trusted: from its own network); every recipient is rewritten
-//                      to the catch-all mailbox admin@modular.test, read in the webmail. About 8 containers, 1 GB of images.
+//                      to the catch-all mailbox admin@modular.internal, read in the webmail. About 8 containers, 1 GB of images.
 //
 //   identity service, pool replicas ──SMTP──► mailpit | mailu ──► inbox UI / webmail. Nothing leaves the machine.
 //
@@ -99,10 +99,10 @@ internal sealed class MailStack
             .WithEnvironment("MAILU_HTTP_PORT", MailuHttpPort.ToString())
             .WithEnvironment("MAILU_SMTP_PORT", MailuSmtpPort.ToString())
             .WithHttpEndpoint(port: MailuHttpPort, name: "http", isProxied: false)
-            .WithUrlForEndpoint("http", url => { url.Url = "/webmail"; url.DisplayText = "Webmail (admin@modular.test)"; })
+            .WithUrlForEndpoint("http", url => { url.Url = "/webmail"; url.DisplayText = "Webmail (admin@modular.internal)"; })
             .WithUrl("http://localhost:" + MailuHttpPort + "/admin", "Mailu admin")
             .WithHttpHealthCheck("/health", statusCode: 204, endpointName: "http"); // Mailu's front answers 204
-        // Not an address in modular.test: Mailu refuses one of its own accounts as the sender without a login.
+        // Not an address in modular.internal: Mailu refuses one of its own accounts as the sender without a login.
         var fromAddress = config["FromAddress"] ?? "no-reply@modular.local";
         return new MailStack(mailu, service => service
             .WithEnvironment("ConnectionStrings__mail", "smtp://localhost:" + MailuSmtpPort)

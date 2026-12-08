@@ -1,4 +1,4 @@
-# Lab only: every message, to any address, is delivered to the catch-all mailbox admin@modular.test (the envelope
+# Lab only: every message, to any address, is delivered to the catch-all mailbox admin@modular.internal (the envelope
 # recipient is rewritten; the To header keeps the real address). Nothing is relayed out.
 recipient_canonical_maps = regexp:/overrides/lab-catchall.regexp
 recipient_canonical_classes = envelope_recipient
