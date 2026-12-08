@@ -108,6 +108,12 @@ await using var subscription = await Live.SubscribeAsync(
 - The channel connects while the user is signed in, reconnects with a backoff and subscribes again.
 - It drops duplicate sequences, and raises a resync after a reconnect or on a gap.
 - `State` is `Connected`, `Reconnecting` or `Offline`. Layouts.Default shows it in the toolbar.
+- `Connected` means every subscription is joined on this connection: a join that fails ends the round and the channel
+  connects again. A switch of identity (Act as, or returning) stops and restarts the channel; the old connection's late
+  close is ignored, and every subscription is joined again with a `Reconnected` resync.
+- To know when a subscription is joined, pass `LiveSubscribeOptions.OnJoined` (called on every join, before its resync,
+  and also for a first join without `fromSequence`), or cast the result to `ILiveSubscription` and read `IsJoined` or
+  await `WhenJoinedAsync()` (it faults with `LiveSubscriptionException` when the topic is refused or revoked).
 
 ## Deployment
 

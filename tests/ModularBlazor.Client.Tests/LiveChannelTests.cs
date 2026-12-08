@@ -164,6 +164,7 @@ public sealed class LiveChannelTests
         public Func<LiveMessage, Task>? Received { get; set; }
         public Func<string, Task>? Revoked { get; set; }
 
+        public bool IsConnected { get; private set; }
         public int Starts { get; private set; }
         public int Stops { get; private set; }
         public int FailStarts { get; set; }
@@ -175,12 +176,14 @@ public sealed class LiveChannelTests
         {
             Starts++;
             if (FailStarts-- > 0) throw new HttpRequestException("the hub is down");
+            IsConnected = true;
             return Task.CompletedTask;
         }
 
         public Task StopAsync(CancellationToken ct)
         {
             Stops++;
+            IsConnected = false;
             return Task.CompletedTask;
         }
 
@@ -201,7 +204,11 @@ public sealed class LiveChannelTests
 
         public Task RevokeAsync(string topic) => Revoked!(topic);
 
-        public Task DropAsync() => Closed!(new IOException("connection lost"));
+        public Task DropAsync()
+        {
+            IsConnected = false;
+            return Closed!(new IOException("connection lost"));
+        }
 
         public ValueTask DisposeAsync() => ValueTask.CompletedTask;
     }

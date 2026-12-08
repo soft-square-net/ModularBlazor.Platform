@@ -47,8 +47,10 @@ public sealed class InventoryLookups : ILookupModule
             .FilterOn(nameof(StockItem.Name))
             .FilterOn(nameof(StockItem.Kind))
             .FilterOn(nameof(StockItem.Quantity))
-            .FilterOn(nameof(StockItem.Received))
-            .Columns(nameof(StockItem.Sku), nameof(StockItem.Quantity));
+            .FilterOn(nameof(StockItem.Received), "Received on")
+            .FieldLabel(nameof(StockItem.Received), "ar", "تاريخ الاستلام")
+            .Columns(nameof(StockItem.Sku), nameof(StockItem.Quantity), nameof(StockItem.Received))
+            .ColumnDisplay(nameof(StockItem.Sku), LookupColumnDisplay.Id);
 
         l.For<Category>("categories").Key(c => c.Id).TextField(nameof(Category.Name)).Hierarchy(nameof(Category.ParentId));
     }
@@ -194,6 +196,46 @@ public sealed class LookupDefinitionTests : IAsyncLifetime
     }
 
     [Fact]
+    public void The_catalog_describes_the_columns_and_the_labels_per_culture()
+    {
+        var items = _set.Get("stock-items").Describe("inventory", "inventory");
+
+        items.Columns.ShouldBe(["Sku", "Quantity", "Received"]);
+        items.ColumnFields!.Select(c => (c.Name, c.Label, c.Type, c.Display)).ShouldBe([
+            ("Sku", "Sku", "text", (string?)"id"),
+            ("Quantity", "Quantity", "number", null), // a filter without a label: the property name
+            ("Received", "Received on", "date", null)]); // the filter's label
+        items.ColumnFields!.Single(c => c.Name == "Received").Labels!["ar"].ShouldBe("تاريخ الاستلام");
+        items.FilterFields.Single(f => f.Name == "Received").Labels!["AR"].ShouldBe("تاريخ الاستلام"); // any case
+        items.FilterFields.Single(f => f.Name == "Kind").Labels.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task Excluded_keys_are_left_out_of_searches_and_queries_but_resolve()
+    {
+        (await Search("stock-items", new LookupQuery { Exclude = ["1", "not-a-number"] })).Items.Select(i => i.Key).ShouldBe(["3", "2"]);
+        var page = await Search("stock-items", new LookupQuery
+        {
+            IncludeTotal = true,
+            Exclude = ["2"],
+            Filters = [new LookupFilter("Kind", "in", Values: ["Hardware", "Tools"])]
+        });
+        page.Items.Select(i => i.Key).ShouldBe(["3", "1"]);
+        page.Total.ShouldBe(2);
+        (await Resolve("stock-items", ["1"])).Select(i => i.Key).ShouldBe(["1"]);
+        await Should.ThrowAsync<ArgumentException>(() => Search("stock-items", new LookupQuery { Exclude = [.. Enumerable.Range(0, 201).Select(i => i.ToString())] }));
+    }
+
+    [Fact]
+    public void A_column_display_needs_a_column_and_a_known_display()
+    {
+        Should.Throw<ModuleException>(() => LookupSet.Discover(typeof(DisplayLookups).Assembly, "display", "display", null, typeof(DisplayLookups)))
+            .Message.ShouldContain("'Name' has a display but is not a column");
+        Should.Throw<ModuleException>(() => LookupSet.Discover(typeof(UnknownDisplayLookups).Assembly, "display", "display", null, typeof(UnknownDisplayLookups)))
+            .Message.ShouldContain("'id' or 'hidden'");
+    }
+
+    [Fact]
     public void Invalid_definitions_fail_with_the_reason()
     {
         var error = Should.Throw<ModuleException>(() => LookupSet.Discover(typeof(BrokenLookups).Assembly, "broken", "broken", null, typeof(BrokenLookups)));
@@ -216,4 +258,16 @@ public sealed class BrokenLookups : ILookupModule
 public sealed class GuardedLookups : ILookupModule
 {
     public void Register(ILookupBuilder l) => l.For<StockItem>("guarded").Key(i => i.Id).TextField("Name").Permission("inventory.read");
+}
+
+public sealed class DisplayLookups : ILookupModule
+{
+    public void Register(ILookupBuilder l) =>
+        l.For<StockItem>("shown").Key(i => i.Id).TextField("Name").Columns("Sku").ColumnDisplay("Name", LookupColumnDisplay.Hidden);
+}
+
+public sealed class UnknownDisplayLookups : ILookupModule
+{
+    public void Register(ILookupBuilder l) =>
+        l.For<StockItem>("shown").Key(i => i.Id).TextField("Name").Columns("Sku").ColumnDisplay("Sku", "bold");
 }

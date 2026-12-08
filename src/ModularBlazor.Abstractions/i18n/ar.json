@@ -75,6 +75,8 @@
   "{0} results": "{0} نتيجة",
   "No matches found": "لا توجد نتائج",
   "Load more": "تحميل المزيد",
+  "Kind": "النوع",
+  "Category": "الفئة",
   "Selected": "المحدد",
   "Values, separated by commas": "قيم مفصولة بفواصل",
   "This list is not available.": "هذه القائمة غير متاحة.",

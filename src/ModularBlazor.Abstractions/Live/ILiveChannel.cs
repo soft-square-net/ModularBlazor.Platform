@@ -11,7 +11,10 @@ public enum LiveState
     /// <summary>Connecting, or the connection dropped and the channel is trying again. Messages may be missed meanwhile.</summary>
     Reconnecting,
 
-    /// <summary>Connected; every subscription is joined.</summary>
+    /// <summary>
+    /// Connected; every subscription is joined. The channel says so only after each topic's join went through on this
+    /// connection (a join that fails ends the round and the channel connects again).
+    /// </summary>
     Connected
 }
 
@@ -61,6 +64,31 @@ public sealed class LiveSubscribeOptions
 
     /// <summary>Called when the server refused or dropped the topic (the user lost the right), with the reason.</summary>
     public Func<string, Task>? OnRevoked { get; init; }
+
+    /// <summary>
+    /// Called each time the topic is joined on a connection: the first join, and every join again after a reconnect or a
+    /// restart for a new identity (acting as another member, or returning). It comes before that join's resync, and it
+    /// comes even when no resync does (a first join without <c>fromSequence</c>).
+    /// </summary>
+    public Func<Task>? OnJoined { get; init; }
+}
+
+/// <summary>
+/// What <see cref="ILiveChannel.SubscribeAsync"/> returns (the platform's channel; cast the result to it). Dispose it to
+/// leave the topic.
+/// </summary>
+public interface ILiveSubscription : IAsyncDisposable
+{
+    string Topic { get; }
+
+    /// <summary>
+    /// Joined on the server on the current connection: messages arrive. False while offline or reconnecting, and after the
+    /// topic was refused or revoked.
+    /// </summary>
+    bool IsJoined { get; }
+
+    /// <summary>Completes when the subscription is joined (at once if it is); faults when the topic is refused or revoked.</summary>
+    Task WhenJoinedAsync(CancellationToken ct = default);
 }
 
 /// <summary>The server refused a subscription: <c>forbidden</c>, <c>unknown-topic</c>, <c>invalid-topic</c>, <c>too-many-topics</c>.</summary>

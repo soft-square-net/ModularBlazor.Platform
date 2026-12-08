@@ -78,6 +78,8 @@ public sealed class InventoryLookups : ILookupModule
 | `ParentField(name)` | The column that `?parent=` filters: same lookup (tree) or another one (dependent). | |
 | `LeafField(name)` | A column that says an item has no children. | `EXISTS` subquery |
 | `FilterOn(name, valueLookup?)` | A field the picker may filter on. Operators come from its type. | |
+| `FieldLabel(name, culture, label)` | The label of a filter field or column in one culture (`"ar"`); the picker shows the user's. | the `FilterOn` label, else the name |
+| `ColumnDisplay(name, "id" \| "hidden")` | How the picker shows a column: a long id shortened (whole value in the tooltip), or not at all. | by its type |
 | `Permission(name)` | Required to search or resolve. Must be declared in the manifest like any permission. | authenticated user |
 
 Activation fails when a field name does not exist on the entity, the same way an undeclared permission fails it, so a
@@ -247,6 +249,11 @@ POST /api/inventory/lookups/stock-items/query
 - Filter chips (outlined, funnel icon) and selected items (filled chips) look different. The selection is a separate
   set that keeps each item's text, so it survives filter changes.
 - On phones the dialog is full screen and the result table becomes a list of cards.
+- Result columns are shown by type (the catalog's `ColumnFields`): dates in the user's culture, booleans as ✓/✗ with the
+  column's label, long ids (a GUID, 16+ hex digits, or `ColumnDisplay(..., "id")`) shortened with the whole value in the
+  tooltip. A catalog from an older host has no column types; the picker then guesses from each value's invariant form.
+- `ExcludeKeys` (the query's `exclude`) leaves keys out of the results, e.g. the post being edited, so a post cannot
+  reference itself. Resolving keys ignores it.
 
 ## MudTail and the Blazor client
 

@@ -6,7 +6,11 @@ namespace soft.square.net.ModularBlazor.BlzWebClient.Services.Live;
 /// <summary>The wire to the live hub (SignalR in the app, a fake in tests).</summary>
 public interface ILiveTransport : IAsyncDisposable
 {
-    /// <summary>The connection dropped (not raised by a failed start).</summary>
+    /// <summary>
+    /// The current connection dropped. Not raised by a failed start, nor by <see cref="StopAsync"/>, nor for a connection
+    /// that is no longer the current one (a transport may still do so late; the channel ignores a close while it is not
+    /// connected, and checks <see cref="IsConnected"/> itself before it says it is).
+    /// </summary>
     Func<Exception?, Task>? Closed { get; set; }
 
     Func<LiveMessage, Task>? Received { get; set; }
@@ -14,6 +18,10 @@ public interface ILiveTransport : IAsyncDisposable
     /// <summary>The server dropped a topic: the user lost the right.</summary>
     Func<string, Task>? Revoked { get; set; }
 
+    /// <summary>The current connection is up: hub methods can be invoked on it.</summary>
+    bool IsConnected { get; }
+
+    /// <summary>Opens a new connection, whatever state an earlier one is in (it is dropped).</summary>
     Task StartAsync(CancellationToken ct);
 
     Task StopAsync(CancellationToken ct);
@@ -38,6 +46,11 @@ public sealed class LiveChannelOptions
 /// server whenever the transport connects; the connection is retried (<see cref="LiveChannelOptions.RetryDelays"/>)
 /// for as long as the channel is started (the user is signed in). Sequences are tracked per subscription: duplicates
 /// are dropped, a gap or a reconnect raises a resync.
+/// <para>A connection round says <see cref="LiveState.Connected"/> only when every topic's join went through and the
+/// transport is still connected; a join that throws ends the round (the connection is dropped and tried again). Each round
+/// has a generation: a round that a newer one (or a stop) replaced changes nothing. A close while the channel is not
+/// connected is ignored: it belongs to a connection the channel already left (a restart for a new identity stops the old
+/// connection, and SignalR reports that close late), or to a round that checks the connection itself.</para>
 /// </summary>
 public sealed class LiveChannel : ILiveChannel, IAsyncDisposable
 {
@@ -46,11 +59,13 @@ public sealed class LiveChannel : ILiveChannel, IAsyncDisposable
     private readonly LiveChannelOptions _options;
     private readonly Dictionary<string, TopicState> _topics = new(StringComparer.Ordinal);
     private readonly SemaphoreSlim _gate = new(1, 1); // joins, leaves and (re)connects, one at a time
+    private readonly object _rounds = new(); // _started, _generation, _run, _loop, State
     private CancellationTokenSource? _run;
     private Task _loop = Task.CompletedTask;
+    private int _generation;
     private bool _started;
-    private bool _connected;
-    private bool _everConnected;
+    private bool _connected; // under _gate
+    private bool _everConnected; // under _gate
 
     public LiveChannel(ILiveTransport transport, ILogger<LiveChannel> log, LiveChannelOptions? options = null)
     {
@@ -69,34 +84,52 @@ public sealed class LiveChannel : ILiveChannel, IAsyncDisposable
     public event Func<LiveResync, Task>? Resync;
 
     /// <summary>The current connection loop (tests wait on it).</summary>
-    internal Task Connecting => _loop;
+    internal Task Connecting
+    {
+        get { lock (_rounds) return _loop; }
+    }
 
     /// <summary>Connects (and keeps reconnecting) until <see cref="StopAsync"/>. Call when the user signs in.</summary>
     public Task StartAsync()
     {
-        if (_started) return Task.CompletedTask;
-        _started = true;
-        Connect();
+        lock (_rounds)
+        {
+            if (_started) return Task.CompletedTask;
+            _started = true;
+            NewRound();
+        }
         return Task.CompletedTask;
     }
 
     /// <summary>Disconnects and stays offline (the user signed out). Subscriptions are kept for the next start.</summary>
     public async Task StopAsync()
     {
-        if (!_started) return;
-        _started = false;
-        _run?.Cancel();
-        try { await _loop; } catch (OperationCanceledException) { }
+        CancellationTokenSource? run;
+        Task loop;
+        int generation;
+        lock (_rounds)
+        {
+            if (!_started) return;
+            _started = false;
+            generation = ++_generation; // whatever round is running is no longer current
+            run = _run;
+            _run = null;
+            loop = _loop;
+        }
+        run?.Cancel();
+        try { await loop; }
+        catch (OperationCanceledException) { }
+        catch (Exception e) { _log.LogDebug(e, "The live connection loop failed while stopping"); }
+
         await _gate.WaitAsync();
         try
         {
-            _connected = false;
-            foreach (var topic in _topics.Values) topic.Joined = false;
+            MarkDisconnected();
             try { await _transport.StopAsync(CancellationToken.None); }
             catch (Exception e) { _log.LogDebug(e, "Stopping the live connection failed"); }
         }
         finally { _gate.Release(); }
-        SetState(LiveState.Offline);
+        SetState(LiveState.Offline, generation);
     }
 
     public async Task<IAsyncDisposable> SubscribeAsync(string topic, Func<LiveMessage, Task> handler, long? fromSequence = null,
@@ -106,7 +139,8 @@ public sealed class LiveChannel : ILiveChannel, IAsyncDisposable
         ArgumentNullException.ThrowIfNull(handler);
         var subscription = new Subscription(this, topic, handler, options ?? new LiveSubscribeOptions()) { Last = fromSequence };
 
-        bool resync;
+        var joined = false;
+        var reconnect = false;
         await _gate.WaitAsync(ct);
         try
         {
@@ -119,48 +153,80 @@ public sealed class LiveChannel : ILiveChannel, IAsyncDisposable
 
             if (_connected && !state.Joined)
             {
-                LiveJoinResult result;
+                LiveJoinResult? result = null;
                 try { result = await _transport.SubscribeAsync(topic, ct); }
                 catch (Exception e) when (e is not OperationCanceledException)
                 {
-                    // The connection dropped meanwhile: the reconnect joins it.
-                    _log.LogDebug(e, "Joining live topic {Topic} failed; it joins on reconnect", topic);
-                    return subscription;
+                    // The connection is not what the channel thought (it dropped, or a start was abandoned behind it, and no
+                    // close came): connect again; the new round joins this topic with the others.
+                    _log.LogInformation("Joining live topic {Topic} failed ({Error}); connecting again", topic, e.Message);
+                    MarkDisconnected();
+                    try { await _transport.StopAsync(CancellationToken.None); }
+                    catch (Exception stop) { _log.LogDebug(stop, "Stopping the live connection failed"); }
+                    reconnect = true;
                 }
-                if (!result.Ok)
+                if (result is { Ok: false })
                 {
                     _topics.Remove(topic);
+                    subscription.Fail(result.Error ?? "refused");
                     throw new LiveSubscriptionException(topic, result.Error ?? "refused");
                 }
-                state.Joined = true;
+                if (result is { Ok: true }) state.Joined = true;
             }
 
-            subscription.Joined = state.Joined;
-            resync = state.Joined && fromSequence is not null;
+            if (_connected && state.Joined)
+            {
+                subscription.EverJoined = true;
+                subscription.SetJoined(true);
+                joined = true;
+            }
         }
         finally { _gate.Release(); }
 
-        if (resync) await RaiseResyncAsync(subscription, LiveResyncReason.Subscribed);
+        if (reconnect) Reconnect();
+        if (joined) await RaiseJoinedAsync(subscription, fromSequence is not null ? LiveResyncReason.Subscribed : null);
         return subscription;
     }
 
-    private void Connect()
+    /// <summary>Starts a new connection round, replacing (cancelling) the current one. Called under <see cref="_rounds"/>.</summary>
+    private void NewRound()
     {
         _run?.Cancel();
         _run = new CancellationTokenSource();
         var token = _run.Token;
-        _loop = Task.Run(() => ConnectLoopAsync(token), CancellationToken.None);
+        var generation = ++_generation;
+        _loop = Task.Run(() => ConnectLoopAsync(generation, token), CancellationToken.None);
     }
 
-    private async Task ConnectLoopAsync(CancellationToken ct)
+    private void Reconnect()
     {
-        for (var attempt = 0; _started && !ct.IsCancellationRequested; attempt++)
+        int generation;
+        lock (_rounds)
         {
-            SetState(LiveState.Reconnecting);
+            if (!_started) return;
+            NewRound();
+            generation = _generation;
+        }
+        SetState(LiveState.Reconnecting, generation);
+    }
+
+    private bool IsCurrent(int generation)
+    {
+        lock (_rounds) return _started && generation == _generation;
+    }
+
+    private async Task ConnectLoopAsync(int generation, CancellationToken ct)
+    {
+        for (var attempt = 0; ; attempt++)
+        {
+            if (ct.IsCancellationRequested || !IsCurrent(generation)) return;
+            SetState(LiveState.Reconnecting, generation);
             var delay = _options.RetryDelays.Count == 0 ? TimeSpan.Zero : _options.RetryDelays[Math.Min(attempt, _options.RetryDelays.Count - 1)];
             try
             {
                 if (delay > TimeSpan.Zero) await Task.Delay(delay, ct);
+                // A reconnect over a connection that still looks up (a close that was not this connection's): a fresh one.
+                if (_transport.IsConnected) await _transport.StopAsync(ct);
                 await _transport.StartAsync(ct);
             }
             catch (OperationCanceledException) when (ct.IsCancellationRequested) { return; }
@@ -170,70 +236,115 @@ public sealed class LiveChannel : ILiveChannel, IAsyncDisposable
                 continue;
             }
 
-            var resyncs = new List<(Subscription, LiveResyncReason)>();
-            await _gate.WaitAsync(ct);
+            var joined = new List<(Subscription Subscription, LiveResyncReason? Reason)>();
+            try { await _gate.WaitAsync(ct); }
+            catch (OperationCanceledException) { return; }
+            bool ok;
             try
             {
-                _connected = true;
-                var reconnected = _everConnected;
-                _everConnected = true;
-                foreach (var (topic, state) in _topics.ToArray())
-                {
-                    if (!await JoinAsync(topic, state, ct)) continue;
-                    foreach (var subscription in state.Subscriptions)
-                    {
-                        // Joined before: anything may have been missed while away. New: catch up from the page's sequence.
-                        if (subscription.Joined || reconnected) resyncs.Add((subscription, LiveResyncReason.Reconnected));
-                        else if (subscription.Last is not null) resyncs.Add((subscription, LiveResyncReason.Subscribed));
-                        subscription.Joined = true;
-                    }
-                }
+                if (ct.IsCancellationRequested || !IsCurrent(generation)) return; // a newer round (or a stop) took over
+                ok = await JoinAllAsync(joined, ct);
             }
             finally { _gate.Release(); }
 
-            // Closed meanwhile: OnClosed started the next round (and cancelled this one).
-            if (!_connected || ct.IsCancellationRequested) return;
-            SetState(LiveState.Connected);
-            foreach (var (subscription, reason) in resyncs) await RaiseResyncAsync(subscription, reason);
+            if (!ok) continue; // the connection is not usable: drop it and try again after the next delay
+            if (!SetState(LiveState.Connected, generation)) return;
+            foreach (var (subscription, reason) in joined) await RaiseJoinedAsync(subscription, reason);
             return;
         }
     }
 
-    /// <summary>Joins one topic on a fresh connection; false when the server refused it (dropped and reported).</summary>
-    private async Task<bool> JoinAsync(string topic, TopicState state, CancellationToken ct)
+    /// <summary>
+    /// Joins every topic on the connection just opened. False (and disconnected again) when a join threw or the connection
+    /// is gone by the end: the round failed. Called under <see cref="_gate"/>.
+    /// </summary>
+    private async Task<bool> JoinAllAsync(List<(Subscription, LiveResyncReason?)> joined, CancellationToken ct)
     {
-        LiveJoinResult result;
-        try { result = await _transport.SubscribeAsync(topic, ct); }
-        catch (Exception e) when (e is not OperationCanceledException)
+        _connected = true;
+        var reconnected = _everConnected;
+        var failed = false;
+        foreach (var (topic, state) in _topics.ToArray())
         {
-            // Dropped while joining (OnClosed starts the next round) or a server error: it stays unjoined until then.
-            _log.LogInformation("Joining live topic {Topic} failed: {Error}", topic, e.Message);
-            return false;
-        }
-        if (result.Ok)
-        {
+            LiveJoinResult result;
+            try { result = await _transport.SubscribeAsync(topic, ct); }
+            catch (Exception e)
+            {
+                if (e is not OperationCanceledException)
+                    _log.LogInformation("Joining live topic {Topic} failed ({Error}); connecting again", topic, e.Message);
+                failed = true;
+                break;
+            }
+            if (!result.Ok)
+            {
+                _topics.Remove(topic);
+                _ = ReportRevokedAsync(state, result.Error ?? "refused");
+                continue;
+            }
             state.Joined = true;
-            return true;
         }
 
-        _topics.Remove(topic);
-        _ = ReportRevokedAsync(state, result.Error ?? "refused");
-        return false;
+        if (!failed && !_transport.IsConnected)
+        {
+            _log.LogInformation("The live connection closed while its topics were joined; connecting again");
+            failed = true;
+        }
+        if (failed)
+        {
+            MarkDisconnected();
+            try { await _transport.StopAsync(CancellationToken.None); }
+            catch (Exception e) { _log.LogDebug(e, "Stopping the live connection failed"); }
+            return false;
+        }
+
+        _everConnected = true;
+        foreach (var state in _topics.Values)
+        {
+            if (!state.Joined) continue;
+            foreach (var subscription in state.Subscriptions)
+            {
+                // Joined before: anything may have been missed while away. New: catch up from the page's sequence.
+                LiveResyncReason? reason = subscription.EverJoined || reconnected ? LiveResyncReason.Reconnected
+                    : subscription.Last is not null ? LiveResyncReason.Subscribed
+                    : null;
+                subscription.EverJoined = true;
+                subscription.SetJoined(true);
+                joined.Add((subscription, reason));
+            }
+        }
+        return true;
+    }
+
+    /// <summary>Nothing is joined any more. Called under <see cref="_gate"/>.</summary>
+    private void MarkDisconnected()
+    {
+        _connected = false;
+        foreach (var state in _topics.Values)
+        {
+            state.Joined = false;
+            foreach (var subscription in state.Subscriptions) subscription.SetJoined(false);
+        }
     }
 
     private async Task OnClosedAsync(Exception? error)
     {
+        bool wasConnected;
         await _gate.WaitAsync();
         try
         {
-            _connected = false;
-            foreach (var topic in _topics.Values) topic.Joined = false;
+            wasConnected = _connected;
+            if (wasConnected) MarkDisconnected();
         }
         finally { _gate.Release(); }
 
-        if (!_started) return;
+        if (!wasConnected)
+        {
+            // An earlier connection's close (the channel already left it), or one during a round, which checks the
+            // connection itself before it says Connected. Starting another round here would abandon the one connecting.
+            _log.LogDebug("Ignored a live connection close while not connected ({Error})", error?.Message ?? "no error");
+            return;
+        }
         _log.LogInformation("Live connection closed ({Error}); reconnecting", error?.Message ?? "no error");
-        Connect();
+        Reconnect();
     }
 
     private async Task OnReceivedAsync(LiveMessage message)
@@ -276,10 +387,22 @@ public sealed class LiveChannel : ILiveChannel, IAsyncDisposable
         foreach (var subscription in state.Subscriptions.ToArray())
         {
             subscription.Disposed = true;
+            subscription.Fail(error);
             if (subscription.Options.OnRevoked is not { } revoked) continue;
             try { await revoked(error); }
             catch (Exception e) { _log.LogWarning(e, "A live revocation handler of {Topic} failed", subscription.Topic); }
         }
+    }
+
+    /// <summary>Tells a subscription it was joined (<see cref="LiveSubscribeOptions.OnJoined"/>), then raises its resync, if any.</summary>
+    private async Task RaiseJoinedAsync(Subscription subscription, LiveResyncReason? reason)
+    {
+        if (subscription.Options.OnJoined is { } onJoined)
+        {
+            try { await onJoined(); }
+            catch (Exception e) { _log.LogWarning(e, "A live join handler of {Topic} failed", subscription.Topic); }
+        }
+        if (reason is { } why) await RaiseResyncAsync(subscription, why);
     }
 
     private async Task RaiseResyncAsync(Subscription subscription, LiveResyncReason reason, long? from = null)
@@ -310,12 +433,18 @@ public sealed class LiveChannel : ILiveChannel, IAsyncDisposable
         finally { _gate.Release(); }
     }
 
-    private void SetState(LiveState state)
+    /// <summary>Sets the state when <paramref name="generation"/> is still the current round's; false when it is not.</summary>
+    private bool SetState(LiveState state, int generation)
     {
-        if (State == state) return;
-        State = state;
+        lock (_rounds)
+        {
+            if (generation != _generation) return false;
+            if (State == state) return true;
+            State = state;
+        }
         try { StateChanged?.Invoke(state); }
         catch (Exception e) { _log.LogWarning(e, "A live state handler failed"); }
+        return true;
     }
 
     public async ValueTask DisposeAsync()
@@ -327,25 +456,72 @@ public sealed class LiveChannel : ILiveChannel, IAsyncDisposable
     private sealed class TopicState
     {
         public List<Subscription> Subscriptions { get; } = [];
+
+        /// <summary>Joined on the current connection.</summary>
         public bool Joined { get; set; }
     }
 
-    private sealed class Subscription(LiveChannel channel, string topic, Func<LiveMessage, Task> handler, LiveSubscribeOptions options) : IAsyncDisposable
+    private sealed class Subscription(LiveChannel channel, string topic, Func<LiveMessage, Task> handler, LiveSubscribeOptions options)
+        : ILiveSubscription
     {
+        private readonly object _sync = new();
+        private TaskCompletionSource _whenJoined = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        private bool _joined;
+
         public string Topic { get; } = topic;
         public Func<LiveMessage, Task> Handler { get; } = handler;
         public LiveSubscribeOptions Options { get; } = options;
         public long? Last { get; set; }
 
         /// <summary>Joined on the server at least once (a later join is a reconnect).</summary>
-        public bool Joined { get; set; }
+        public bool EverJoined { get; set; }
 
         public bool Disposed { get; set; }
+
+        public bool IsJoined
+        {
+            get { lock (_sync) return _joined; }
+        }
+
+        public Task WhenJoinedAsync(CancellationToken ct = default)
+        {
+            Task joined;
+            lock (_sync) joined = _whenJoined.Task;
+            return joined.WaitAsync(ct);
+        }
+
+        public void SetJoined(bool joined)
+        {
+            lock (_sync)
+            {
+                if (_joined == joined || (joined && Disposed)) return;
+                _joined = joined;
+                if (joined) _whenJoined.TrySetResult();
+                else if (_whenJoined.Task.IsCompleted) _whenJoined = new(TaskCreationOptions.RunContinuationsAsynchronously);
+            }
+        }
+
+        /// <summary>Refused or revoked: never joined again.</summary>
+        public void Fail(string error)
+        {
+            lock (_sync)
+            {
+                _joined = false;
+                if (_whenJoined.Task.IsCompleted) _whenJoined = new(TaskCreationOptions.RunContinuationsAsynchronously);
+                _whenJoined.TrySetException(new LiveSubscriptionException(Topic, error));
+                _ = _whenJoined.Task.Exception; // observed: nobody may be waiting
+            }
+        }
 
         public async ValueTask DisposeAsync()
         {
             if (Disposed) return;
             Disposed = true;
+            lock (_sync)
+            {
+                _joined = false;
+                _whenJoined.TrySetCanceled();
+            }
             await channel.LeaveAsync(this);
         }
     }
