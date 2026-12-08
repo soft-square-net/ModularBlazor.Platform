@@ -1,0 +1,11 @@
+Runtime: .NET 10.0.15, 4 cores, Ubuntu 24.04.5 LTS
+Iterations per measurement: 20
+QuestPDF  cold start (font registration + first document): 215 ms
+QuestPDF  short (  6 lines): 7.5 ms/doc, 66 KB
+QuestPDF  long  ( 90 lines): 47.9 ms/doc, 149 KB
+Chromium  cold start (Playwright driver + browser launch + first document): 837 ms
+Chromium  short (  6 lines): 157.0 ms/doc (Razor 1.3 + print 155.7), 79 KB
+Chromium  long  ( 90 lines): 248.1 ms/doc (Razor 1.9 + print 246.2), 354 KB
+Throughput, short invoice, 1 in parallel: QuestPDF 153.2 docs/s, Chromium 6.4 docs/s
+Throughput, short invoice, 4 in parallel: QuestPDF 448.6 docs/s, Chromium 11.4 docs/s
+Memory: .NET process 251 MB (both engines loaded); Chromium processes 576 MB
