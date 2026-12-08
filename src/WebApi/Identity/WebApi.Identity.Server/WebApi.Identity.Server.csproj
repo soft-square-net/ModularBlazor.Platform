@@ -30,6 +30,8 @@
   <ItemGroup>
     <!-- Translations of the sign-in pages: i18n/{culture}.json, read by IStringLocalizer<T> (Share.All). -->
     <ProjectReference Include="../../../Share.All/Share.All.csproj" />
+    <!-- Outgoing mail (SMTP): invitations and password links. -->
+    <ProjectReference Include="../../WebApi.Mail/WebApi.Mail.csproj" />
     <Content Remove="i18n/**" />
     <EmbeddedResource Include="i18n/*.json" LogicalName="i18n/%(Filename)%(Extension)" />
   </ItemGroup>

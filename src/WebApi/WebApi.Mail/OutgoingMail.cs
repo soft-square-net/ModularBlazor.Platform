@@ -1,0 +1,13 @@
+namespace soft.square.net.WebApi.Mail;
+
+/// <summary>One message: one recipient, a subject, and an HTML body with its plain-text alternative.</summary>
+public sealed record OutgoingMail(string To, string Subject, string HtmlBody, string TextBody, string? ToName = null);
+
+/// <summary>Sends one message now. Callers that must not lose mail queue it first and send from a worker.</summary>
+public interface IMailTransport
+{
+    /// <summary>Whether a server and a sender are configured; when false, <see cref="SendAsync"/> throws.</summary>
+    bool IsConfigured { get; }
+
+    Task SendAsync(OutgoingMail mail, CancellationToken ct = default);
+}

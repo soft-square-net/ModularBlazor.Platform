@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 using Microsoft.EntityFrameworkCore;
@@ -5,6 +6,7 @@ using OpenIddict.Abstractions;
 using OpenIddict.Validation.AspNetCore;
 using soft.square.net.WebApi.Identity.Server.Auth;
 using soft.square.net.WebApi.Identity.Server.Data;
+using soft.square.net.WebApi.Identity.Server.Mail;
 using static OpenIddict.Abstractions.OpenIddictConstants;
 
 namespace soft.square.net.WebApi.Identity.Server.Admin;
@@ -83,6 +85,8 @@ public static class MembershipAdminEndpoints
     public static void AddMembershipAdmin(this IServiceCollection services)
     {
         services.AddScoped<Memberships>();
+        // The invitation emails (none are queued while no mail server is configured: see AddIdentityMail).
+        services.TryAddScoped<soft.square.net.WebApi.Identity.Server.Mail.IdentityMail>();
         services.AddAuthorizationBuilder().AddPolicy(Policy, p => p
             .AddAuthenticationSchemes(OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme)
             .RequireAuthenticatedUser()
@@ -116,19 +120,20 @@ public static class MembershipAdminEndpoints
     /// <summary>
     /// Invites an account into the tenant (status Invited until the user accepts on /Account/Invitations). An unknown
     /// email gets a new account without a password, and the answer carries its one-time set-password link for the admin
-    /// to pass on. TODO: send the invitation email with that link.
+    /// to pass on; with a mail server it is also emailed (an existing account gets a note to sign in and accept).
     /// A platform admin vouches for the tenant, as for its policy (PUT): a tenant created on a WebApi after this service
     /// started (the Tenants page, an Organization tenant seed) gets its row with its first member. A tenant admin only
     /// ever administers a tenant this service knows.
     /// </summary>
     private static async Task<IResult> InviteAsync(string tenant, InviteMember input, ClaimsPrincipal caller, IdentityDb db,
-        Memberships members, [FromServices] SetPasswordLinks links, HttpRequest request, CancellationToken ct)
+        Memberships members, [FromServices] SetPasswordLinks links, [FromServices] IdentityMail mail, HttpRequest request, CancellationToken ct)
     {
         if (!await CanAdministerAsync(caller, tenant, db, ct)) return Denied;
         try
         {
             var invited = await members.InviteAsync(tenant, input, caller.GetClaim(Claims.Subject), ensureTenant: IsPlatformAdmin(caller), ct);
             if (invited.NewAccount) invited = invited with { SetPasswordLink = await links.ForNewAccountAsync(invited.UserId, request) };
+            invited = invited with { EmailQueued = await mail.InvitedAsync(tenant, invited, request, ct) };
             return Results.Created($"/api/admin/tenants/{tenant}/members/{invited.UserId}", invited);
         }
         catch (MembershipException e) { return e.ToResult(); }
@@ -139,10 +144,14 @@ public static class MembershipAdminEndpoints
     /// admin gets one only for an account that belongs to no other tenant (see <see cref="SetPasswordLinks"/>).
     /// </summary>
     private static async Task<IResult> SetPasswordLinkAsync(string tenant, string userId, ClaimsPrincipal caller, IdentityDb db,
-        [FromServices] SetPasswordLinks links, HttpRequest request, CancellationToken ct)
+        [FromServices] SetPasswordLinks links, [FromServices] IdentityMail mail, HttpRequest request, CancellationToken ct)
     {
         if (!await CanAdministerAsync(caller, tenant, db, ct)) return Denied;
-        try { return Results.Ok(await links.ForMemberAsync(tenant, userId, IsPlatformAdmin(caller), request, ct)); }
+        try
+        {
+            var link = await links.ForMemberAsync(tenant, userId, IsPlatformAdmin(caller), request, ct);
+            return Results.Ok(link with { EmailQueued = await mail.SetPasswordAsync(userId, link, tenant, ct) });
+        }
         catch (MembershipException e) { return e.ToResult(); }
     }
 
