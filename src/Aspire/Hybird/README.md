@@ -116,14 +116,14 @@ aspire run --apphost src/Aspire/Hybird/Hybird.csproj -- --Mail:Server=mailu
 Either way nothing leaves the machine. With Mailu:
 
 - The services send to Mailu's port 25 (`localhost:5031`) without a login: with `notls` Mailu has no submission port,
-  and port 25 trusts its own network, which a connection from this machine comes from (the network's gateway). The
+  and port 25 trusts its own networks, which a connection from this machine comes from (a network's gateway). The
   sender is `Mail:FromAddress`, which must not be in `modular.test`: Mailu refuses its own accounts as an
   unauthenticated sender.
 - `mailu/overrides/postfix` rewrites every recipient to the catch-all mailbox `admin@modular.test`, so mail to any
   address (`someone@akhbar-news.localhost`) lands in one inbox; the To header keeps the real address.
 - The test domain is `modular.test`, `TLS_FLAVOR=notls`, no antivirus, no webdav, no fetchmail, Roundcube webmail.
-  Mailu needs a DNSSEC-validating resolver, so the project has its own network (`192.168.203.0/24`) and Mailu's
-  unbound resolver at `.254`, so one Mailu runs at a time on a machine (the lab's or the demo's). Only `127.0.0.1`
+  Mailu needs a DNSSEC-validating resolver, so the project has its own networks (`192.168.203.0/24`, and
+  `192.168.204.0/24` for the webmail) and Mailu's unbound resolver at `192.168.203.254`, so one Mailu runs at a time on a machine (the lab's or the demo's). Only `127.0.0.1`
   ports are published: 5030 (web) and 5031 (SMTP).
 - The parameters `mailu-admin-password` (`dev-mailu-admin`) and `mailu-secret-key` are lab values like the other
   dev secrets.
