@@ -101,7 +101,7 @@ internal sealed class MailStack
             .WithHttpEndpoint(port: MailuHttpPort, name: "http", isProxied: false)
             .WithUrlForEndpoint("http", url => { url.Url = "/webmail"; url.DisplayText = "Webmail (admin@modular.test)"; })
             .WithUrl("http://localhost:" + MailuHttpPort + "/admin", "Mailu admin")
-            .WithHttpHealthCheck("/health", endpointName: "http");
+            .WithHttpHealthCheck("/health", statusCode: 204, endpointName: "http"); // Mailu's front answers 204
         // Not an address in modular.test: Mailu refuses one of its own accounts as the sender without a login.
         var fromAddress = config["FromAddress"] ?? "no-reply@modular.local";
         return new MailStack(mailu, service => service
