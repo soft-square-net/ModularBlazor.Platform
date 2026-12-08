@@ -17,19 +17,25 @@ namespace soft.square.net.WebApi.Modules.Core.Mail;
 /// <param name="AddressesAvailable">The host can look up members' addresses (its members client is configured).</param>
 /// <param name="FromAddress">The deployment's sender address.</param>
 /// <param name="AllowedFromDomains">Domains the tenant may choose its own sender address in.</param>
-public sealed record MailServerStatus(bool Configured, bool AddressesAvailable, string? FromAddress, string? FromName, IReadOnlyList<string> AllowedFromDomains);
+/// <param name="Transport">How mail leaves: <c>smtp</c> or <c>postmark</c>.</param>
+/// <param name="ReportsDelivery">The relay reports deliveries, bounces and complaints, and its webhook is set up.</param>
+public sealed record MailServerStatus(bool Configured, bool AddressesAvailable, string? FromAddress, string? FromName, IReadOnlyList<string> AllowedFromDomains,
+    string Transport = "smtp", bool ReportsDelivery = false);
 
 /// <param name="FromName">null: the tenant's name.</param>
 /// <param name="FromAddress">null: the deployment's address.</param>
+/// <param name="AccentColor">The colour of the brand line and the button, <c>#rrggbb</c>; null: the platform's.</param>
+/// <param name="Footer">Plain text at the foot of every message; null: none.</param>
 public sealed record MailSettingsDto(bool Enabled, string? FromName, string? FromAddress, string? ReplyTo, string Language,
-    DateTimeOffset? UpdatedAt = null, string? UpdatedBy = null);
+    DateTimeOffset? UpdatedAt = null, string? UpdatedBy = null, string? AccentColor = null, string? Footer = null);
 
 /// <summary>The body of <c>POST /api/mail/send</c>: plain text; paragraphs are separated by an empty line.</summary>
 public sealed record SendMailInput(IReadOnlyList<string> UserIds, string Subject, string Body, string? ButtonText = null, string? ButtonUrl = null);
 
 /// <summary>One message in the log: never its body.</summary>
 public sealed record MailLogItem(Guid Id, string Kind, string Source, string UserId, string? ToAddress, string? ToName, string Subject,
-    string Status, string? Error, int Attempts, DateTimeOffset CreatedAt, DateTimeOffset? SentAt, DateTimeOffset? NextAttemptAt, string? RequestedBy);
+    string Status, string? Error, int Attempts, DateTimeOffset CreatedAt, DateTimeOffset? SentAt, DateTimeOffset? NextAttemptAt, string? RequestedBy,
+    bool Essential = false, string? ServerResponse = null, DateTimeOffset? ReportedAt = null);
 
 public sealed record MailLogPage(IReadOnlyList<MailLogItem> Items, int Total, IReadOnlyDictionary<string, int> Counts);
 
@@ -44,7 +50,8 @@ public sealed partial class MailEndpoints : ICarterModule
         app.MapGet("status", (IMailTransport transport, IMemberAddresses addresses, IOptionsMonitor<MailOptions> options) =>
             {
                 var o = options.CurrentValue;
-                return new MailServerStatus(transport.IsConfigured, addresses.IsAvailable, o.FromAddress, o.FromName, o.AllowedFromDomains);
+                return new MailServerStatus(transport.IsConfigured, addresses.IsAvailable, o.FromAddress, o.FromName, o.AllowedFromDomains,
+                    transport.Name, transport.ReportsDelivery && !string.IsNullOrEmpty(o.WebhookSecret));
             })
             .RequirePermission(MailPermissions.SettingsManage, MailPermissions.LogRead, MailPermissions.Send)
             .WithName("Mail_Status")
@@ -67,6 +74,8 @@ public sealed partial class MailEndpoints : ICarterModule
                 row.FromAddress = Clean(input.FromAddress);
                 row.ReplyTo = Clean(input.ReplyTo);
                 row.Language = input.Language.Trim();
+                row.AccentColor = Clean(input.AccentColor)?.ToLowerInvariant();
+                row.Footer = Clean(input.Footer);
                 row.UpdatedAt = time.GetUtcNow();
                 row.UpdatedBy = access.UserId;
                 await db.SaveChangesAsync(ct);
@@ -84,7 +93,7 @@ public sealed partial class MailEndpoints : ICarterModule
                 {
                     ["ar"] = new("رسالة تجريبية", ["هذه رسالة تجريبية من إعدادات البريد. إذا وصلتك، فإن إرسال البريد يعمل."]),
                     ["en"] = new("Test message", ["This is a test message from the mail settings. If it reached you, sending mail works."]),
-                }, me);
+                }, me, Essential: true);
                 return await QueueAsync(queue, db, request, ct);
             })
             .RequirePermission(MailPermissions.SettingsManage)
@@ -139,7 +148,7 @@ public sealed partial class MailEndpoints : ICarterModule
             })
             .RequirePermission(MailPermissions.LogRead)
             .WithName("Mail_Log")
-            .WithSummary("The tenant's mail log, newest first (status: Queued, Sent, Failed, Skipped; q: subject, address, name or kind).");
+            .WithSummary("The tenant's mail log, newest first (status: Queued, Sent, Delivered, Bounced, Complained, Failed, Skipped; q: subject, address, name or kind).");
     }
 
     private static async Task<IResult> QueueAsync(MailQueue queue, MailDb db, MailRequest request, CancellationToken ct)
@@ -169,6 +178,8 @@ public sealed partial class MailEndpoints : ICarterModule
                 : $"The sender's address must be in one of: {string.Join(", ", options.AllowedFromDomains)}.";
         if (Clean(input.ReplyTo) is { } replyTo && !IsAddress(replyTo)) return "The reply-to address is not an email address.";
         if (input.Language is null || !LanguagePattern().IsMatch(input.Language.Trim())) return "The language is a tag such as 'ar' or 'en'.";
+        if (Clean(input.AccentColor) is { } color && !MailLayout.IsColor(color)) return "The accent colour is #rrggbb, e.g. #594ae2.";
+        if (Clean(input.Footer) is { Length: > MailTenantSettings.MaxFooter }) return $"The footer has at most {MailTenantSettings.MaxFooter} characters.";
         return null;
     }
 
@@ -178,10 +189,11 @@ public sealed partial class MailEndpoints : ICarterModule
     private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
     private static MailSettingsDto ToDto(MailTenantSettings s) => new(s.Enabled, s.FromName, s.FromAddress, s.ReplyTo, s.Language,
-        s.UpdatedAt == default ? null : s.UpdatedAt, s.UpdatedBy);
+        s.UpdatedAt == default ? null : s.UpdatedAt, s.UpdatedBy, s.AccentColor, s.Footer);
 
     private static MailLogItem ToItem(MailMessage m) => new(m.Id, m.Kind, m.Source, m.UserId, m.ToAddress, m.ToName, m.Subject,
-        m.Status.ToString(), m.LastError, m.Attempts, m.CreatedAt, m.SentAt, m.Status == MailStatus.Queued ? m.NextAttemptAt : null, m.RequestedBy);
+        m.Status.ToString(), m.LastError, m.Attempts, m.CreatedAt, m.SentAt, m.Status == MailStatus.Queued ? m.NextAttemptAt : null, m.RequestedBy,
+        m.Essential, m.ServerResponse, m.ReportedAt);
 
     [GeneratedRegex(@"\r?\n\s*\r?\n")]
     private static partial Regex Paragraphs();

@@ -41,6 +41,8 @@ public sealed class MailModuleTests : IAsyncLifetime
         services.AddScoped<ITenantScopeInitializer>(sp => sp.GetRequiredService<TestTenant>());
         services.AddScoped(sp => new MailDb(new DbContextOptionsBuilder<MailDb>().UseSqlite(_connection).Options, sp.GetRequiredService<ITenantContext>()));
         services.AddScoped<MailQueue>();
+        services.AddScoped<MailPreferences>();
+        services.AddSingleton(sp => new MailDeliveryReports(sp, sp.GetRequiredService<ITenantDirectory>(), _clock, NullLogger<MailDeliveryReports>.Instance));
         services.AddSingleton<IMailTransport>(_transport);
         services.AddSingleton<IMemberAddresses>(_addresses);
         services.AddSingleton<TimeProvider>(_clock);
@@ -257,6 +259,264 @@ public sealed class MailModuleTests : IAsyncLifetime
         MailSender.Backoff(20).ShouldBe(TimeSpan.FromHours(1));
     }
 
+    [Fact]
+    public async Task Members_who_turned_a_kind_off_are_skipped_unless_the_mail_is_essential()
+    {
+        await using (var scope = _services.CreateTenantScope(Acme))
+        {
+            var preferences = scope.ServiceProvider.GetRequiredService<MailPreferences>();
+            (await preferences.SetAsync("mona", new MailPreferencesDto(false, [new MailKindChoice("content.task-assigned", true)]), Ct)).ShouldBeNull();
+        }
+
+        (await EnqueueAsync(Acme, Request(["mona"]))).Skips.Single().Reason.ShouldBe(MailSkipReasons.OptedOut);
+        (await EnqueueAsync(Acme, Request(["mona"]) with { Kind = "content.other" })).Queued.ShouldBe(1);
+        (await EnqueueAsync(Acme, Request(["mona"]) with { Essential = true })).Queued.ShouldBe(1);
+
+        await using (var scope = _services.CreateTenantScope(Acme))
+        {
+            var preferences = scope.ServiceProvider.GetRequiredService<MailPreferences>();
+            (await preferences.SetAsync("mona", new MailPreferencesDto(true, []), Ct)).ShouldBeNull();
+            var mine = await preferences.GetAsync("mona", Ct);
+            mine.AllOff.ShouldBeTrue();
+            mine.Kinds.Select(k => k.Kind).ShouldBe(["content.other", "content.task-assigned", "mail.message"]); // never essential ones
+            mine.Kinds.ShouldAllBe(k => !k.Off);
+            (await preferences.SetAsync("mona", new MailPreferencesDto(false, [new MailKindChoice("Not A Kind", true)]), Ct)).ShouldNotBeNull();
+        }
+        (await EnqueueAsync(Acme, Request(["mona"]) with { Kind = "content.other" })).Skips.Single().Reason.ShouldBe(MailSkipReasons.OptedOut);
+        (await EnqueueAsync(Acme, Request(["mona"]) with { Essential = true })).Queued.ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task Suppressed_addresses_get_nothing_even_when_already_queued()
+    {
+        await EnqueueAsync(Acme, Request(["mona"]));
+        await using (var scope = _services.CreateTenantScope(Acme))
+        {
+            var db = scope.ServiceProvider.GetRequiredService<MailDb>();
+            db.Suppressions.Add(new MailSuppression { TenantId = "acme", Address = "mona@acme.test", CreatedAt = _clock.GetUtcNow() });
+            await db.SaveChangesAsync(Ct);
+        }
+
+        (await _services.GetRequiredService<MailSender>().SendDueAsync(Acme, Ct)).ShouldBe(0);
+        _transport.Attempts.ShouldBe(0);
+        var row = (await MessagesAsync(Acme)).Single();
+        row.Status.ShouldBe(MailStatus.Skipped);
+        row.LastError.ShouldBe(MailSkipReasons.Suppressed);
+        row.HtmlBody.ShouldBeNull();
+
+        (await EnqueueAsync(Acme, Request(["mona"]))).Skips.Single().Reason.ShouldBe(MailSkipReasons.Suppressed);
+    }
+
+    [Fact]
+    public async Task The_tenants_wording_and_look_dress_the_modules_text()
+    {
+        await SaveSettingsAsync(Acme, new MailTenantSettings { TenantId = "acme", Language = "en", AccentColor = "#0a7f3f", Footer = "Acme News, 1 Main St." });
+        await using (var scope = _services.CreateTenantScope(Acme))
+        {
+            var db = scope.ServiceProvider.GetRequiredService<MailDb>();
+            db.Templates.Add(new MailTemplate
+            {
+                TenantId = "acme", Kind = "content.task-assigned", Language = "en", Subject = "{tenant}: {subject}", Intro = "Hello {name},",
+            });
+            await db.SaveChangesAsync(Ct);
+        }
+        _addresses.Add("acme", new MemberAddress("omar", "omar@acme.test", "Omar", Active: true));
+
+        await EnqueueAsync(Acme, Request(["mona", "omar"]));
+
+        var rows = await MessagesAsync(Acme);
+        var omar = rows.Single(m => m.UserId == "omar");
+        omar.Subject.ShouldBe("Acme News: New task");
+        omar.HtmlBody!.ShouldContain("Hello Omar,");
+        omar.HtmlBody.ShouldContain("You have a new task.");
+        omar.HtmlBody.ShouldContain("#0a7f3f");
+        omar.HtmlBody.ShouldNotContain(MailLayout.DefaultAccent);
+        omar.HtmlBody.ShouldContain("Acme News, 1 Main St.");
+        omar.TextBody!.ShouldContain("Acme News, 1 Main St.");
+        rows.Single(m => m.UserId == "mona").HtmlBody!.ShouldContain("Hello منى,");
+    }
+
+    [Fact]
+    public async Task Relay_reports_mark_delivery_bounces_and_complaints_and_suppress_dead_addresses()
+    {
+        _addresses.Add("acme", new MemberAddress("omar", "Omar@Acme.test", "Omar", Active: true));
+        await EnqueueAsync(Acme, Request(["mona", "omar"]));
+        await _services.GetRequiredService<MailSender>().SendDueAsync(Acme, Ct);
+        var rows = await MessagesAsync(Acme);
+        var mona = rows.Single(m => m.UserId == "mona");
+        var omar = rows.Single(m => m.UserId == "omar");
+        mona.ProviderId.ShouldNotBeNull();
+        mona.ServerResponse.ShouldBe("250 Ok");
+        var sent = _transport.Sent.Single(m => m.To == "mona@acme.test");
+        sent.Kind.ShouldBe("content.task-assigned");
+        sent.Metadata!["tenant"].ShouldBe("acme");
+        sent.Metadata["message"].ShouldBe(mona.Id.ToString());
+        var reports = _services.GetRequiredService<MailDeliveryReports>();
+
+        var delivery = MailDeliveryReports.FromPostmark(Json($$"""
+            {"RecordType":"Delivery","MessageID":"{{mona.ProviderId}}","Recipient":"mona@acme.test","DeliveredAt":"2026-12-08T09:01:00Z",
+             "Metadata":{"tenant":"acme","message":"{{mona.Id}}" } }
+            """)).ShouldNotBeNull();
+        (await reports.ApplyAsync(delivery, Ct)).ShouldBeTrue();
+        (await reports.ApplyAsync(delivery with { ProviderId = "someone-else" }, Ct)).ShouldBeFalse();
+        (await reports.ApplyAsync(delivery with { TenantId = "globex" }, Ct)).ShouldBeFalse();
+
+        var bounce = MailDeliveryReports.FromPostmark(Json($$"""
+            {"RecordType":"Bounce","Type":"HardBounce","Description":"The server was unable to deliver your message","Inactive":true,
+             "MessageID":"{{omar.ProviderId}}","Email":"omar@acme.test","BouncedAt":"2026-12-08T09:02:00Z","Metadata":{"tenant":"acme","message":"{{omar.Id}}" } }
+            """)).ShouldNotBeNull();
+        bounce.Suppress.ShouldBeTrue();
+        (await reports.ApplyAsync(bounce, Ct)).ShouldBeTrue();
+
+        rows = await MessagesAsync(Acme);
+        rows.Single(m => m.UserId == "mona").Status.ShouldBe(MailStatus.Delivered);
+        var bounced = rows.Single(m => m.UserId == "omar");
+        bounced.Status.ShouldBe(MailStatus.Bounced);
+        bounced.LastError!.ShouldStartWith("HardBounce");
+        bounced.ReportedAt.ShouldBe(new DateTimeOffset(2026, 12, 8, 9, 2, 0, TimeSpan.Zero));
+        await using (var scope = _services.CreateTenantScope(Acme))
+        {
+            var suppression = await scope.ServiceProvider.GetRequiredService<MailDb>().Suppressions.SingleAsync(Ct);
+            suppression.Address.ShouldBe("omar@acme.test");
+            suppression.Reason.ShouldBe(MailSuppressionReasons.Bounce);
+            suppression.MessageId.ShouldBe(omar.Id);
+        }
+
+        // A complaint after the delivery report wins; a late delivery report never hides it.
+        var complaint = MailDeliveryReports.FromPostmark(Json($$"""
+            {"RecordType":"SpamComplaint","MessageID":"{{mona.ProviderId}}","Email":"mona@acme.test","Metadata":{"tenant":"acme","message":"{{mona.Id}}" } }
+            """)).ShouldNotBeNull();
+        await reports.ApplyAsync(complaint, Ct);
+        await reports.ApplyAsync(delivery, Ct);
+        (await MessagesAsync(Acme)).Single(m => m.UserId == "mona").Status.ShouldBe(MailStatus.Complained);
+
+        MailDeliveryReports.FromPostmark(Json("""{"RecordType":"Open","MessageID":"x","Metadata":{"tenant":"acme","message":"00000000-0000-0000-0000-000000000001"}}""")).ShouldBeNull();
+        MailDeliveryReports.FromPostmark(Json("""{"RecordType":"Delivery","MessageID":"x"}""")).ShouldBeNull(); // not ours (identity's own mail)
+        MailDeliveryReports.FromPostmark(Json("""{"RecordType":"Bounce","Type":"SoftBounce","MessageID":"x","Metadata":{"tenant":"acme","message":"00000000-0000-0000-0000-000000000001"}}"""))!
+            .Suppress.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task A_relay_that_refuses_for_good_fails_the_message_at_once()
+    {
+        await EnqueueAsync(Acme, Request(["mona"]));
+        _transport.Refuse = true;
+
+        await _services.GetRequiredService<MailSender>().SendDueAsync(Acme, Ct);
+
+        var row = (await MessagesAsync(Acme)).Single();
+        row.Status.ShouldBe(MailStatus.Failed);
+        row.Attempts.ShouldBe(1);
+    }
+
+    [Fact]
+    public void Settings_and_templates_check_the_look_and_the_wording()
+    {
+        MailEndpoints.Check(new MailSettingsDto(true, null, null, null, "ar", AccentColor: "#0A7F3F", Footer: "x"), _mail).ShouldBeNull();
+        MailEndpoints.Check(new MailSettingsDto(true, null, null, null, "ar", AccentColor: "red"), _mail).ShouldNotBeNull();
+        MailEndpoints.Check(new MailSettingsDto(true, null, null, null, "ar", AccentColor: "#fff\" onload=\""), _mail).ShouldNotBeNull();
+        MailEndpoints.Check(new MailSettingsDto(true, null, null, null, "ar", Footer: new string('x', 501)), _mail).ShouldNotBeNull();
+
+        MailTemplateEndpoints.Check(new MailTemplateDto("content.task-assigned", "ar", "{subject}", null)).ShouldBeNull();
+        MailTemplateEndpoints.Check(new MailTemplateDto("Content", "ar", null, null)).ShouldNotBeNull();
+        MailTemplateEndpoints.Check(new MailTemplateDto("content.x", "arabic", null, null)).ShouldNotBeNull();
+        MailTemplateEndpoints.Check(new MailTemplateDto("content.x", "en", "a\r\nBcc: x@y.test", null)).ShouldNotBeNull();
+    }
+
+    [Fact]
+    public void The_webhook_takes_basic_authentication_with_the_secret()
+    {
+        static Microsoft.AspNetCore.Http.HttpRequest With(string? header)
+        {
+            var http = new Microsoft.AspNetCore.Http.DefaultHttpContext();
+            if (header is not null) http.Request.Headers.Authorization = header;
+            return http.Request;
+        }
+        static string Basic(string value) => "Basic " + Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(value));
+
+        MailDeliveryEndpoints.Authorized(With(Basic("postmark:s3cret-value")), "s3cret-value").ShouldBeTrue();
+        MailDeliveryEndpoints.Authorized(With(Basic("postmark:wrong")), "s3cret-value").ShouldBeFalse();
+        MailDeliveryEndpoints.Authorized(With(Basic("no-colon")), "s3cret-value").ShouldBeFalse();
+        MailDeliveryEndpoints.Authorized(With("Basic !!!"), "s3cret-value").ShouldBeFalse();
+        MailDeliveryEndpoints.Authorized(With(null), "s3cret-value").ShouldBeFalse();
+    }
+
+    [Fact]
+    public void A_postmark_connection_string_chooses_postmark()
+    {
+        var o = new MailOptions { FromAddress = "no-reply@platform.test", Password = "token-1" };
+        o.ApplyConnectionString("postmark://api.postmarkapp.com");
+        o.Transport.ShouldBe(MailTransportKind.Postmark);
+        o.Postmark.BaseUrl.ShouldBe("https://api.postmarkapp.com");
+        o.PostmarkToken.ShouldBe("token-1");
+        o.IsConfigured.ShouldBeTrue();
+        new MailOptions { Transport = MailTransportKind.Postmark, Host = "smtp.test", FromAddress = "a@b.test" }.IsConfigured.ShouldBeFalse(); // no token
+    }
+
+    [Fact]
+    public async Task The_postmark_transport_posts_the_message_with_its_tag_and_metadata()
+    {
+        var handler = new RecordingHandler("""{"ErrorCode":0,"Message":"OK","MessageID":"b7bc2f4a-e38e-4336-af7d-e6c392c2f817"}""");
+        var transport = Postmark(handler);
+
+        var result = await transport.SendAsync(new OutgoingMail("mona@acme.test", "مهمة جديدة", "<p>x</p>", "x", "منى")
+        {
+            FromName = "Acme News", Kind = "content.task-assigned",
+            Metadata = new Dictionary<string, string> { ["tenant"] = "acme", ["message"] = "m-1" },
+        }, Ct);
+
+        result.ProviderMessageId.ShouldBe("b7bc2f4a-e38e-4336-af7d-e6c392c2f817");
+        handler.Uri!.ToString().ShouldBe("https://relay.test/email");
+        handler.Token.ShouldBe("token-1");
+        using var body = System.Text.Json.JsonDocument.Parse(handler.Body!);
+        body.RootElement.GetProperty("Tag").GetString().ShouldBe("content.task-assigned");
+        body.RootElement.GetProperty("Metadata").GetProperty("tenant").GetString().ShouldBe("acme");
+        body.RootElement.GetProperty("MessageStream").GetString().ShouldBe("outbound");
+        body.RootElement.GetProperty("From").GetString()!.ShouldContain("no-reply@platform.test");
+        body.RootElement.GetProperty("TrackOpens").GetBoolean().ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task The_postmark_transport_says_when_retrying_cant_help()
+    {
+        var inactive = Postmark(new RecordingHandler("""{"ErrorCode":406,"Message":"You tried to send to a recipient that has been marked as inactive."}""",
+            System.Net.HttpStatusCode.UnprocessableEntity));
+        var refused = await Should.ThrowAsync<MailRelayException>(() => inactive.SendAsync(new OutgoingMail("a@b.test", "s", "h", "t"), Ct));
+        refused.Permanent.ShouldBeTrue();
+
+        var down = Postmark(new RecordingHandler("""{"ErrorCode":0,"Message":"busy"}""", System.Net.HttpStatusCode.ServiceUnavailable));
+        (await Should.ThrowAsync<MailRelayException>(() => down.SendAsync(new OutgoingMail("a@b.test", "s", "h", "t"), Ct))).Permanent.ShouldBeFalse();
+    }
+
+    private static PostmarkMailTransport Postmark(RecordingHandler handler) =>
+        new(new HandlerFactory(handler), new FixedOptions(new MailOptions
+        {
+            Transport = MailTransportKind.Postmark, FromAddress = "no-reply@platform.test", Password = "token-1",
+            Postmark = new PostmarkOptions { BaseUrl = "https://relay.test" },
+        }), NullLogger<PostmarkMailTransport>.Instance);
+
+    private static System.Text.Json.JsonElement Json(string json) => System.Text.Json.JsonDocument.Parse(json).RootElement.Clone();
+
+    private sealed class RecordingHandler(string answer, System.Net.HttpStatusCode status = System.Net.HttpStatusCode.OK) : HttpMessageHandler
+    {
+        public Uri? Uri { get; private set; }
+        public string? Token { get; private set; }
+        public string? Body { get; private set; }
+
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+        {
+            Uri = request.RequestUri;
+            Token = request.Headers.GetValues("X-Postmark-Server-Token").Single();
+            Body = await request.Content!.ReadAsStringAsync(ct);
+            return new HttpResponseMessage(status) { Content = new StringContent(answer, System.Text.Encoding.UTF8, "application/json") };
+        }
+    }
+
+    private sealed class HandlerFactory(HttpMessageHandler handler) : IHttpClientFactory
+    {
+        public HttpClient CreateClient(string name) => new(handler, disposeHandler: false);
+    }
+
     private static MailRequest Request(string[] userIds) => new(userIds, "content.task-assigned", new Dictionary<string, MailContent>
     {
         ["en"] = new("New task", ["You have a new task."], "Open", "https://news.acme.test/posts/42"),
@@ -310,12 +570,15 @@ public sealed class MailModuleTests : IAsyncLifetime
         public List<OutgoingMail> Sent { get; } = [];
         public bool IsConfigured => Configured;
 
-        public Task SendAsync(OutgoingMail mail, CancellationToken ct = default)
+        public bool Refuse { get; set; }
+
+        public Task<MailSendResult> SendAsync(OutgoingMail mail, CancellationToken ct = default)
         {
             Attempts++;
             if (Fail) throw new IOException("connection refused");
+            if (Refuse) throw new MailRelayException("inactive recipient", 406, permanent: true);
             Sent.Add(mail);
-            return Task.CompletedTask;
+            return Task.FromResult(new MailSendResult($"pm-{Sent.Count}", "250 Ok"));
         }
     }
 

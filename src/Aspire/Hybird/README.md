@@ -143,10 +143,14 @@ Either way nothing leaves the machine. With Mailu:
 
 **Published** (`aspire publish`), there is no mail container: the services get the deployment's own server from the
 parameters `mail-server` (`smtp://host:587`, STARTTLS when the server offers it, or `smtps://host:465`; empty leaves mail
-off), `mail-username`, `mail-password` and `mail-from-address`. For your own Mailu, install it with Mailu's setup
+off), `mail-username`, `mail-password` and `mail-from-address`, plus `mail-webhook-secret` for a relay's delivery
+reports (empty: none). For your own Mailu, install it with Mailu's setup
 (https://setup.mailu.io, Compose or its Helm chart) on a host with ports 25/465/587/993 and the DNS records it lists (MX,
 SPF, DKIM, DMARC, reverse DNS), create a sending account, and pass it here. A relay service (Amazon SES, Postmark, a
-Microsoft 365 or Google Workspace SMTP relay) is set the same way. Mailpit and Mailu are MIT-licensed.
+Microsoft 365 or Google Workspace SMTP relay) is set the same way through its SMTP endpoint. Postmark can also be used
+through its API, which reports deliveries, bounces and complaints: `mail-server` `postmark://api.postmarkapp.com`,
+`mail-password` its server token, and a Postmark webhook to `https://any:{mail-webhook-secret}@{gateway}/api/mail/webhooks/postmark`
+(see the WebApi README, Mail). Mailpit and Mailu are MIT-licensed.
 ## Local AI (Ollama + Qwen3.5)
 
 An optional local inference server, **off by default** (`Ai.cs`, not published; the first start downloads about 7 GB). **Ollama** serves one small
@@ -229,7 +233,7 @@ starts them.
 | Module catalog | `App_Data/modules-catalog` in the project folder | a volume every pool replica mounts at `/app/App_Data/modules-catalog` (Compose: named volume; Kubernetes: a `ReadWriteMany` PVC whose storage class is the `modules-storage-class` parameter) |
 | Client | WebAssembly dev server | nginx image (`src/apps/blazor/ModularBlazor.BlzWebClient/Dockerfile`); `OIDC_AUTHORITY` and `WEBAPI_BASE_URL` are written into `appsettings.json` when it starts |
 | Gateway | host port 5080, `/pools/*` routes | public endpoint, no `/pools/*` routes |
-| Mail | Mailpit, or Mailu (`Mail:Server`) | the deployment's SMTP server: `mail-server`, `mail-username`, `mail-password`, `mail-from-address` |
+| Mail | Mailpit, or Mailu (`Mail:Server`) | the deployment's SMTP server or Postmark: `mail-server`, `mail-username`, `mail-password`, `mail-from-address`, `mail-webhook-secret` |
 | Kubernetes only | | one ingress per public host (class `nginx`, TLS Secret `<name>-ingress-tls`) |
 
 Parameters (passwords, host names) become entries in `.env` (Compose) or `values.yaml` (Helm). TLS ends in front of

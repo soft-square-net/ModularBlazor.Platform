@@ -1,0 +1,138 @@
+@using Microsoft.AspNetCore.Components.WebAssembly.Authentication
+@inject MailApi Api
+@inject MudTailRuntime MudTail
+@inject IStringLocalizer<App> L
+
+@*
+  The tenant's wording of each kind of message, per language (/api/mail/templates, mail.settings.manage): a subject and
+  an intro paragraph over what the module that asks for the mail says, with {subject}, {name} and {tenant}. The preview
+  is laid out by the server with the tenant's look, and shown in a sandboxed frame (no scripts).
+*@
+
+<section class="mud-paper mud-elevation-1 blz-card" aria-labelledby="mail-templates-title">
+  <h2 class="mud-typography mud-typography-h6" id="mail-templates-title">@L["Wording of messages"]</h2>
+  <p class="mud-typography mud-typography-body2 blz-muted">
+    @L["Change the subject of a kind of message, or put a paragraph before its text. Placeholders: {subject} (the module's subject), {name} (the member), {tenant}."]
+  </p>
+
+  @if (_error is not null)
+  {
+    <p class="mud-typography mud-typography-body2 blz-error" role="alert">@_error</p>
+  }
+
+  @if (_list is { Templates.Count: > 0 } list)
+  {
+    <div class="blz-scroll">
+      <table class="blz-versions">
+        <thead><tr><th>@L["Kind"]</th><th>@L["Language"]</th><th>@L["Subject"]</th><th>@L["Intro"]</th><th></th></tr></thead>
+        <tbody>
+          @foreach (var t in list.Templates)
+          {
+            <tr @key="(t.Kind, t.Language)">
+              <td dir="ltr"><code>@t.Kind</code></td>
+              <td dir="ltr">@t.Language</td>
+              <td><bdi>@(t.Subject ?? "-")</bdi></td>
+              <td><bdi>@Short(t.Intro)</bdi></td>
+              <td class="blz-row-actions">
+                <button type="button" class="mud-button-root mud-button-text mud-button-primary mud-button-small" disabled="@_busy" @onclick="() => Edit(t)">@L["Edit"]</button>
+                <button type="button" class="mud-button-root mud-button-text mud-button-error mud-button-small" disabled="@_busy" @onclick="() => RemoveAsync(t)">@L["Remove"]</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+  else if (_list is not null)
+  {
+    <p class="mud-typography mud-typography-body2 blz-muted">@L["Every message is worded by the module that asks for it."]</p>
+  }
+
+  <form @onsubmit="SaveAsync" @onsubmit:preventDefault>
+    <div class="blz-grid">
+      <div class="mud-input-control">
+        <label class="mud-input-label" for="mail-template-kind">@L["Kind"]</label>
+        <div class="mud-input-wrapper">
+          <input id="mail-template-kind" class="mud-input-slot" dir="ltr" list="mail-template-kinds" maxlength="64" required @bind="_kind" placeholder="content.post-assigned" />
+          <datalist id="mail-template-kinds">
+            @foreach (var k in _list?.Kinds ?? [])
+            {
+              <option value="@k"></option>
+            }
+          </datalist>
+        </div>
+      </div>
+      <div class="mud-input-control">
+        <label class="mud-input-label" for="mail-template-language">@L["Language"]</label>
+        <div class="mud-input-wrapper mud-input-wrapper--select">
+          <select id="mail-template-language" class="mud-input-slot" @bind="_language">
+            <option value="ar">العربية</option>
+            <option value="en">English</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="mud-input-control">
+      <label class="mud-input-label" for="mail-template-subject">@L["Subject"]</label>
+      <div class="mud-input-wrapper"><input id="mail-template-subject" class="mud-input-slot" dir="auto" maxlength="200" @bind="_subject" placeholder="{subject}" /></div>
+    </div>
+    <div class="mud-input-control">
+      <label class="mud-input-label" for="mail-template-intro">@L["Intro"]</label>
+      <div class="mud-input-wrapper"><textarea id="mail-template-intro" class="mud-input-slot" dir="auto" rows="3" maxlength="2000" @bind="_intro"></textarea></div>
+      <div class="mud-input-helper-text">@L["Both empty: the module's own wording."]</div>
+    </div>
+    <div class="blz-row-actions">
+      <button type="submit" class="mud-button-root mud-button-filled mud-button-primary mud-button-medium" disabled="@(_busy || string.IsNullOrWhiteSpace(_kind))">@L["Save"]</button>
+      <button type="button" class="mud-button-root mud-button-outlined mud-button-primary mud-button-medium" disabled="@(_busy || string.IsNullOrWhiteSpace(_kind))" @onclick="PreviewAsync">@L["Preview"]</button>
+    </div>
+  </form>
+
+  @if (_preview is not null)
+  {
+    <p class="mud-typography mud-typography-body2"><strong>@L["Subject"]:</strong> <bdi>@_preview.Subject</bdi></p>
+    <iframe class="blz-mail-preview" sandbox="" title="@L["Preview"]" srcdoc="@_preview.Html" style="width:100%;min-height:420px;border:1px solid var(--mud-palette-lines-default);border-radius:8px"></iframe>
+  }
+</section>
+
+@code {
+  private MailApi.TemplateList? _list;
+  private MailApi.Preview? _preview;
+  private string _kind = "", _language = "ar";
+  private string? _subject, _intro, _error;
+  private bool _busy;
+
+  protected override Task OnInitializedAsync() => RunAsync(async () => _list = await Api.TemplatesAsync());
+
+  private void Edit(MailApi.Template t) => (_kind, _language, _subject, _intro, _preview) = (t.Kind, t.Language, t.Subject, t.Intro, null);
+
+  private MailApi.Template Current() => new(_kind.Trim(), _language, Blank(_subject), Blank(_intro));
+
+  private Task SaveAsync() => RunAsync(async () =>
+  {
+    var saved = await Api.SaveTemplateAsync(Current());
+    _list = await Api.TemplatesAsync();
+    await MudTail.ToastAsync(saved is null ? L["The module's own wording is used again."] : L["Wording saved."], "success");
+  });
+
+  private Task PreviewAsync() => RunAsync(async () => _preview = await Api.PreviewTemplateAsync(Current()));
+
+  private Task RemoveAsync(MailApi.Template t) => RunAsync(async () =>
+  {
+    await Api.RemoveTemplateAsync(t.Kind, t.Language);
+    _list = await Api.TemplatesAsync();
+  });
+
+  private static string Short(string? text) => text is null ? "-" : text.Length <= 60 ? text : text[..60] + "…";
+
+  private static string? Blank(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+
+  private async Task RunAsync(Func<Task> work)
+  {
+    if (_busy) return;
+    (_busy, _error) = (true, null);
+    try { await work(); }
+    catch (AccessTokenNotAvailableException ex) { ex.Redirect(); }
+    catch (Exception ex) { _error = ex.Message; }
+    finally { _busy = false; }
+  }
+}

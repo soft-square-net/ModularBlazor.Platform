@@ -87,40 +87,56 @@ public sealed class MailSender(IServiceProvider services, ITenantDirectory direc
         var fromName = string.IsNullOrWhiteSpace(settings.FromName) ? tenant.Name : settings.FromName;
         var fromAddress = o.MaySendFrom(settings.FromAddress) ? settings.FromAddress : null;
 
+        // An address suppressed since the message was queued (a bounce, a complaint) gets nothing.
+        var suppressed = await MailQueue.SuppressedAsync(db, due.Select(m => m.ToAddress), ct);
+
         var sent = 0;
         foreach (var message in due)
         {
             if (!await ClaimAsync(db, message, now, ct)) continue;
-            try
+            if (message.ToAddress is { } to && suppressed.Contains(to.ToLowerInvariant()))
             {
-                await transport.SendAsync(new OutgoingMail(message.ToAddress!, message.Subject, message.HtmlBody ?? "", message.TextBody ?? "", message.ToName)
-                {
-                    FromName = fromName,
-                    FromAddress = fromAddress,
-                    ReplyTo = string.IsNullOrWhiteSpace(settings.ReplyTo) ? null : settings.ReplyTo,
-                }, ct);
-                message.Status = MailStatus.Sent;
-                message.SentAt = time.GetUtcNow();
-                message.LastError = null;
+                message.Status = MailStatus.Skipped;
+                message.LastError = MailSkipReasons.Suppressed;
                 Clear(message);
-                sent++;
             }
-            catch (Exception e) when (e is not OperationCanceledException || !ct.IsCancellationRequested)
+            else
             {
-                message.Attempts++;
-                message.LastError = Cut($"{e.GetType().Name}: {e.Message}");
-                if (message.Attempts >= Options.MaxAttempts)
+                try
                 {
-                    message.Status = MailStatus.Failed;
+                    var result = await transport.SendAsync(new OutgoingMail(message.ToAddress!, message.Subject, message.HtmlBody ?? "", message.TextBody ?? "", message.ToName)
+                    {
+                        FromName = fromName,
+                        FromAddress = fromAddress,
+                        ReplyTo = string.IsNullOrWhiteSpace(settings.ReplyTo) ? null : settings.ReplyTo,
+                        Kind = message.Kind,
+                        Metadata = new Dictionary<string, string> { [MailMetadata.Tenant] = tenant.Id, [MailMetadata.Message] = message.Id.ToString() },
+                    }, ct);
+                    message.Status = MailStatus.Sent;
+                    message.SentAt = time.GetUtcNow();
+                    message.LastError = null;
+                    message.ProviderId = result.ProviderMessageId is { } id ? Cut(id, MailMessage.MaxProviderId) : null;
+                    message.ServerResponse = result.Response is { } response ? Cut(response.Trim(), MailMessage.MaxResponse) : null;
                     Clear(message);
-                    log.LogWarning("Mail {Id} to {To} for tenant {Tenant} failed {Attempts} times and is given up: {Error}",
-                        message.Id, message.ToAddress, tenant.Id, message.Attempts, e.Message);
+                    sent++;
                 }
-                else
+                catch (Exception e) when (e is not OperationCanceledException || !ct.IsCancellationRequested)
                 {
-                    message.NextAttemptAt = time.GetUtcNow() + Backoff(message.Attempts);
-                    log.LogInformation("Mail {Id} for tenant {Tenant} failed (attempt {Attempts}); retried later: {Error}",
-                        message.Id, tenant.Id, message.Attempts, e.Message);
+                    message.Attempts++;
+                    message.LastError = Cut($"{e.GetType().Name}: {e.Message}", MailMessage.MaxError);
+                    if (message.Attempts >= Options.MaxAttempts || e is MailRelayException { Permanent: true })
+                    {
+                        message.Status = MailStatus.Failed;
+                        Clear(message);
+                        log.LogWarning("Mail {Id} to {To} for tenant {Tenant} failed {Attempts} times and is given up: {Error}",
+                            message.Id, message.ToAddress, tenant.Id, message.Attempts, e.Message);
+                    }
+                    else
+                    {
+                        message.NextAttemptAt = time.GetUtcNow() + Backoff(message.Attempts);
+                        log.LogInformation("Mail {Id} for tenant {Tenant} failed (attempt {Attempts}); retried later: {Error}",
+                            message.Id, tenant.Id, message.Attempts, e.Message);
+                    }
                 }
             }
             message.LockedUntil = null;
@@ -169,5 +185,5 @@ public sealed class MailSender(IServiceProvider services, ITenantDirectory direc
         message.TextBody = null;
     }
 
-    private static string Cut(string value) => value.Length <= MailMessage.MaxError ? value : value[..MailMessage.MaxError];
+    private static string Cut(string value, int max) => value.Length <= max ? value : value[..max];
 }
