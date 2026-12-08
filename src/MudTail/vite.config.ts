@@ -133,6 +133,7 @@ export default defineConfig(({ mode }) => {
           site: path.resolve(root, 'demo/site.html'), // public-site showcase
           news: path.resolve(root, 'demo/news.html'), // news home page (MudTail components, Arabic RTL)
           animator: path.resolve(root, 'demo/animator.html'), // GSAP Animator Studio (full screen)
+          maps: path.resolve(root, 'demo/maps.html'), // OpenStreetMap map plugin prototype
         },
       },
     },
