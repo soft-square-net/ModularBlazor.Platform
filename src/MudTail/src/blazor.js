@@ -772,6 +772,28 @@ const factories = {
   },
 
   /**
+   * A rich text editor (ProseMirror), loaded on first use with the 'richtext' pack. It edits HTML limited to Content's
+   * tag set: options.level 'basic' (bold, italic, underline, line breaks), 'full' (also links, h2-h4, lists, quotes)
+   * or 'none' (read only). options: { value?, level?, readOnly?, ariaLabel?, placeholder?, dir?, minHeight?,
+   * maxHeight?, debounce? }
+   * Events: OnMudEvent("change", html) after typing stops and on leaving the text; OnMudEvent("ready", true).
+   */
+  async richText(host, options, emit) {
+    const { MudRichText } = await load('richtext');
+    const editor = new MudRichText({ ...options, onChange: (html) => emit('change', html) });
+    mountInto(host, editor.getElement());
+    emit('ready', true);
+    return {
+      getValue: () => editor.getValue(),
+      setValue: (html) => editor.setValue(html ?? ''),
+      setLevel: (level) => editor.setLevel(level),
+      setReadOnly: (readOnly) => editor.setReadOnly(!!readOnly),
+      focus: () => editor.focus(),
+      dispose: () => editor.dispose(),
+    };
+  },
+
+  /**
    * A diff editor: Monaco's, side by side or inline, loaded on first use (a plain unified diff until then, and for
    * good when Monaco fails). options: { original, modified, language?, inline?, readOnly? (default true),
    * originalLabel?, modifiedLabel?, toolbar?, ignoreTrimWhitespace?, wordWrap?, ariaLabel?, debounce? }
@@ -879,7 +901,7 @@ export function pageLoading(state = true) {
 
 /**
  * Creates a component and returns its handle.
- * @param {'button'|'autocomplete'|'tabs'|'accordion'|'drawer'|'dialog'|'dock'|'datatable'|'progress'|'progressCircular'|'spinner'|'loading'|'tree'|'statCard'|'imageEditor'|'explorer'|'canvas'|'monaco'|'monacoDiff'|'window'} name
+ * @param {'button'|'autocomplete'|'tabs'|'accordion'|'drawer'|'dialog'|'dock'|'datatable'|'progress'|'progressCircular'|'spinner'|'loading'|'tree'|'statCard'|'imageEditor'|'explorer'|'canvas'|'monaco'|'monacoDiff'|'richText'|'window'} name
  * @param {Element|null} host   Blazor ElementReference to render into (ignored for drawer/dialog)
  * @param {object} options      The component's options (see the component's constructor)
  * @param {object|null} dotNetRef DotNetObjectReference that receives OnMudEvent(name, payload)
@@ -915,6 +937,7 @@ const AREAS = {
   explorer: () => import('./areas/explorer.js'),
   designer: () => import('./areas/designer.js'),
   monaco: () => import('./areas/monaco.js').then((mod) => { mod.setMonacoWorkerBase(monacoBase); return mod; }),
+  richtext: () => import('./areas/richtext.js'),
 };
 
 // The stylesheet packs each area needs (the explorer uses the tree view; the canvas shows pages styled by the
@@ -926,6 +949,7 @@ const AREA_PACKS = {
   explorer: ['tree', 'explorer'],
   designer: ['designer', 'editorial'],
   monaco: ['monaco'],
+  richtext: ['richtext'],
 };
 
 let monacoBase = null;
@@ -971,7 +995,7 @@ export function removePacks() {
 }
 
 /**
- * Loads a large component's code (and its styles): 'dock' | 'tree' | 'image-editor' | 'explorer' | 'designer' | 'monaco'. Resolves to its
+ * Loads a large component's code (and its styles): 'dock' | 'tree' | 'image-editor' | 'explorer' | 'designer' | 'monaco' | 'richtext'. Resolves to its
  * exports (MudDock, MudTreeView, MudImageEditor, MudExplorer, …), for module scripts that use the classes directly.
  */
 export async function load(area) {

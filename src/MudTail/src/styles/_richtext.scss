@@ -1,0 +1,147 @@
+// MudRichText: the rich text editor's chrome and text. Theme tokens only (light and dark follow the palette), logical
+// properties only (right to left mirrors). ProseMirror's own few required rules are here too (the 'richtext' pack).
+
+.mud-richtext {
+  --mud-richtext-min-height: 8em;
+  --mud-richtext-max-height: none;
+  display: flex;
+  flex-direction: column;
+  background: var(--mud-palette-surface);
+  color: var(--mud-palette-text-primary);
+  border: 1px solid var(--mud-palette-lines-inputs, var(--mud-palette-lines-default));
+  border-radius: var(--mud-default-borderradius, 4px);
+  overflow: hidden;
+
+  &:focus-within { border-color: var(--mud-palette-primary); box-shadow: 0 0 0 1px var(--mud-palette-primary); }
+}
+
+.mud-richtext--readonly { background: var(--mud-palette-background-gray, var(--mud-palette-surface)); }
+.mud-richtext--readonly:focus-within { border-color: var(--mud-palette-lines-default); box-shadow: none; }
+
+.mud-richtext__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding-block: 4px;
+  padding-inline: 4px;
+  border-block-end: 1px solid var(--mud-palette-lines-default);
+  &[hidden] { display: none; }
+}
+
+.mud-richtext__group {
+  display: inline-flex;
+  gap: 2px;
+  & + & { padding-inline-start: 4px; border-inline-start: 1px solid var(--mud-palette-lines-default); }
+}
+
+.mud-richtext__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 30px;
+  block-size: 30px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--mud-default-borderradius, 4px);
+  background: transparent;
+  color: var(--mud-palette-text-secondary);
+  cursor: pointer;
+
+  &:hover { background: var(--mud-palette-action-default-hover); color: var(--mud-palette-text-primary); }
+  &:focus-visible { outline: 2px solid var(--mud-palette-primary); outline-offset: 1px; }
+  &[aria-pressed="true"] { background: rgba(var(--mud-palette-primary-rgb), 0.14); color: var(--mud-palette-primary); }
+  &[aria-disabled="true"] { opacity: 0.4; cursor: default; }
+  &[hidden] { display: none; }
+  // The list and quote icons read left to right; mirror them in right-to-left text.
+  [dir="rtl"] &[data-command="bullets"] svg,
+  [dir="rtl"] &[data-command="numbers"] svg,
+  [dir="rtl"] &[data-command="quote"] svg,
+  [dir="rtl"] &[data-command="undo"] svg,
+  [dir="rtl"] &[data-command="redo"] svg { transform: scaleX(-1); }
+}
+
+.mud-richtext__linkform {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-block-end: 1px solid var(--mud-palette-lines-default);
+  &[hidden] { display: none; }
+}
+
+.mud-richtext__linkinput {
+  flex: 1;
+  min-inline-size: 0;
+  font: inherit;
+  color: var(--mud-palette-text-primary);
+  background: var(--mud-palette-surface);
+  border: 1px solid var(--mud-palette-lines-inputs, var(--mud-palette-lines-default));
+  border-radius: var(--mud-default-borderradius, 4px);
+  padding-block: 4px;
+  padding-inline: 8px;
+  &:focus-visible { outline: 2px solid var(--mud-palette-primary); outline-offset: 0; }
+}
+
+.mud-richtext__body {
+  min-block-size: var(--mud-richtext-min-height);
+  max-block-size: var(--mud-richtext-max-height);
+  overflow: auto;
+}
+
+.mud-richtext__content {
+  position: relative;
+  min-block-size: var(--mud-richtext-min-height);
+  padding-block: 8px;
+  padding-inline: 12px;
+  outline: none;
+  line-height: 1.6;
+  word-wrap: break-word;
+  white-space: pre-wrap;
+  white-space: break-spaces;
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0;
+
+  > :first-child { margin-block-start: 0; }
+  > :last-child { margin-block-end: 0; }
+  p { margin-block: 0 0.6em; }
+  h2 { font-size: 1.4em; font-weight: 600; margin-block: 0.8em 0.4em; }
+  h3 { font-size: 1.2em; font-weight: 600; margin-block: 0.8em 0.4em; }
+  h4 { font-size: 1.05em; font-weight: 600; margin-block: 0.8em 0.4em; }
+  ul, ol { padding-inline-start: 1.6em; margin-block: 0 0.6em; }
+  ul { list-style: disc; }
+  ol { list-style: decimal; }
+  li { position: relative; }
+  li > p { margin-block: 0; }
+  blockquote {
+    margin-block: 0 0.6em;
+    margin-inline: 0;
+    padding-inline-start: 12px;
+    border-inline-start: 3px solid var(--mud-palette-primary);
+    color: var(--mud-palette-text-secondary);
+  }
+  a { color: var(--mud-palette-primary); text-decoration: underline; cursor: text; }
+
+  &.is-empty::before {
+    content: attr(data-placeholder);
+    position: absolute;
+    inset-inline-start: 12px;
+    color: var(--mud-palette-text-disabled, var(--mud-palette-text-secondary));
+    pointer-events: none;
+  }
+}
+
+// ProseMirror's own required rules (prosemirror-view/style/prosemirror.css), with the theme's colours.
+.ProseMirror-hideselection *::selection { background: transparent; }
+.ProseMirror-hideselection { caret-color: transparent; }
+.ProseMirror [draggable][contenteditable="false"] { user-select: text; }
+.ProseMirror-selectednode { outline: 2px solid var(--mud-palette-primary); }
+img.ProseMirror-separator { display: inline !important; border: none !important; margin: 0 !important; }
+
+.mud-richtext__status {
+  font-size: 12px;
+  color: var(--mud-palette-warning-darken, var(--mud-palette-warning));
+  padding-inline: 12px;
+  &:empty { display: none; }
+  &:not(:empty) { padding-block: 4px; border-block-start: 1px solid var(--mud-palette-lines-default); }
+}
