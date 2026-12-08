@@ -42,6 +42,10 @@ jobs:
       - name: MudTail DF block styles
         run: node --test src/MudTail/src/styles/df-blocks.test.js
 
+      # The lookup picker's results grid (_lookups.scss): a style per cell kind, tokens and logical properties only.
+      - name: MudTail lookup picker styles
+        run: node --test src/MudTail/src/styles/lookups.test.js
+
       - name: Pack
         shell: pwsh
         run: |

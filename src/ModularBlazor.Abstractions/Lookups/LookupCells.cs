@@ -7,7 +7,11 @@ namespace soft.square.net.ModularBlazor.Abstractions.Lookups;
 /// <param name="Text">What the row shows.</param>
 /// <param name="Title">The tooltip: the column's label and the whole value.</param>
 /// <param name="Kind">date, bool, id, number or text (a CSS hook: <c>mud-lookup-picker__cell--{kind}</c>).</param>
-public sealed record LookupCell(string Text, string Title, string Kind);
+public sealed record LookupCell(string Text, string Title, string Kind)
+{
+    /// <summary>A boolean cell's value (its mark is styled apart from its label); null for other kinds.</summary>
+    public bool? Flag { get; init; }
+}
 
 /// <summary>
 /// Formats a lookup's result columns for the user. The server sends <see cref="LookupItem.Extra"/> with the invariant
@@ -50,7 +54,7 @@ public static partial class LookupCells
         switch (type)
         {
             case "bool" when bool.TryParse(raw, out var flag):
-                return new LookupCell(flag ? $"✓ {label}" : $"✗ {label}", $"{label}: {(flag ? yes : no)}", "bool");
+                return new LookupCell(flag ? $"✓ {label}" : $"✗ {label}", $"{label}: {(flag ? yes : no)}", "bool") { Flag = flag };
 
             case "date" when DateTimeOffset.TryParse(raw, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var at)
                              && raw.Contains('T'):
@@ -70,6 +74,18 @@ public static partial class LookupCells
             default:
                 return new LookupCell(raw, $"{label}: {raw}", "text");
         }
+    }
+
+    /// <summary>
+    /// The kind of a column's cells (its header is aligned like them): from its display and type, else guessed from
+    /// <paramref name="sample"/>, the first value the results give for it.
+    /// </summary>
+    public static string KindOf(LookupColumn column, string? sample = null)
+    {
+        if (column.Display == LookupColumnDisplay.Id) return "id";
+        var type = !string.IsNullOrEmpty(column.Type) ? column.Type : string.IsNullOrWhiteSpace(sample) ? "text" : Guess(sample);
+        if (type is "text" or "key" && sample is not null && LooksLikeId(sample)) return "id";
+        return type is "date" or "bool" or "number" ? type : "text";
     }
 
     private static LookupCell Id(string raw, string label) =>
