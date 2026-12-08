@@ -92,6 +92,10 @@ The host's engine is generic and works on an `IQueryable<T>` from the module's o
 against the current tenant's database. It is not tied to Ardalis; a module that has a base specification can plug it
 in. The engine keeps no static caches keyed by type, and builds parameterized expressions so EF reuses query plans.
 
+A list that is not in a table can still be a lookup: `Source` returns it with `AsQueryable()` and the engine runs the
+same search, filters and paging in memory. Platform core's `branding.languages` does this: the host's
+`Localization:Cultures`, the default language (Arabic) first, named in Arabic and English, with no permission.
+
 ### A lookup is not the search use case
 
 The template's `SearchNotesQuery` returns full DTOs and a total for a list screen. Reusing it for an autocomplete
