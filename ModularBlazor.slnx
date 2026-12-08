@@ -9,6 +9,7 @@
   </Folder>
   <Folder Name="/src/">
     <Project Path="src/ModularBlazor.Abstractions/ModularBlazor.Abstractions.csproj" />
+    <Project Path="src/DesignTokens/DesignTokens.csproj" />
     <Project Path="src/MudTail/MudTail.esproj">
       <Build />
       <Deploy />

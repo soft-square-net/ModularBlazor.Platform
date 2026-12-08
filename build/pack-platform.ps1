@@ -21,6 +21,7 @@ $root = Split-Path $PSScriptRoot -Parent
 $projects = @(
   'src/Share.All/Share.All.csproj',
   'src/ModularBlazor.Abstractions/ModularBlazor.Abstractions.csproj',
+  'src/DesignTokens/DesignTokens.csproj',
   'src/WebApi/WebApi.Contracts/WebApi.Contracts.csproj',
   'src/WebApi/WebApi.SharedKernel/WebApi.SharedKernel.csproj',
   'src/WebApi/WebApi.Data/WebApi.Data.csproj',

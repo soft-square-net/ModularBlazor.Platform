@@ -1,5 +1,6 @@
 @use "sass:list";
 @use "sass:map";
+@use "design-tokens" as dt;
 
 // Theme tokens for typed style values (DynamicFields v2 P2): the colors and fonts a field's style, a display node or a
 // Content Designer override may name. Never a raw color: each token is a palette variable, so it follows the theme and
@@ -7,28 +8,12 @@
 // --mb-font-* on :root or its page. Defined on :root (not only inside [data-mb-page]) so pickers and editors can show
 // the same swatches. Each color has a -contrast partner: the text color that stays readable on it as a background.
 
-$mb-theme-colors: (
-  primary: (var(--mud-palette-primary), var(--mud-palette-primary-contrast)),
-  secondary: (var(--mud-palette-secondary), var(--mud-palette-secondary-contrast)),
-  surface: (var(--mud-palette-surface), var(--mud-palette-text-primary)),
-  text: (var(--mud-palette-text-primary), var(--mud-palette-surface)),
-  muted: (var(--mud-palette-text-secondary), var(--mud-palette-surface)),
-  accent: (var(--mud-palette-info), #ffffff),
-  inverse: (var(--mud-palette-text-primary), var(--mud-palette-surface)),
-  brand-1: (var(--mb-brand-1, var(--mud-palette-primary)), var(--mb-brand-1-contrast, var(--mud-palette-primary-contrast))),
-  brand-2: (var(--mb-brand-2, var(--mud-palette-secondary)), var(--mb-brand-2-contrast, var(--mud-palette-secondary-contrast)))
-);
-
-$mb-theme-fonts: (
-  body: "var(--mud-typography-default-family, system-ui, 'Segoe UI', Tahoma, Arial, sans-serif)",
-  heading: "var(--mud-typography-h1-family, var(--mb-font-body))",
-  serif: "Georgia, 'Times New Roman', 'Noto Naskh Arabic', serif",
-  sans: "system-ui, 'Segoe UI', Tahoma, Arial, sans-serif",
-  mono: "ui-monospace, 'Cascadia Code', Consolas, 'Courier New', monospace"
-);
+// The maps come from design-tokens.json (the generated _design-tokens.scss): change them there.
+$mb-theme-colors: dt.$mb-theme-colors;
+$mb-theme-fonts: dt.$mb-theme-fonts;
 
 // The type scale (fontSize: xs..4xl).
-$mb-font-scale: (xs: 0.75rem, sm: 0.875rem, md: 1rem, lg: 1.125rem, xl: 1.25rem, "2xl": 1.5rem, "3xl": 1.875rem, "4xl": 2.25rem);
+$mb-font-scale: dt.$mb-font-scale;
 
 // Also on every [data-theme] element: a custom property that names another is resolved where it is declared, so an
 // element that switches the palette (a dark preview swatch) declares the tokens again to get its own colors.

@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    soft.square.net.DesignTokens: the platform's style vocabulary for .NET, generated from MudTail's design-tokens.json
+    (src/MudTail/scripts/design-tokens.mjs writes DesignTokens.g.cs; never edit it by hand). DynamicFields and the
+    Content Designer read the token table, the theme's palette variables, and the AMP palette, fonts and scale from it
+    instead of keeping their own copies.
+
+    A source-only package: DesignTokens.g.cs goes into each consumer as internal classes (contentFiles), so no assembly
+    is shipped, nothing needs loading at run time, and two modules built on different versions never clash in the host
+    or in the browser. Packed with the platform's packages, in their version (build/pack-platform.ps1).
+
+    This project also compiles the file, so a generator change that breaks C# fails the platform build.
+  -->
+  <Import Project="../../build/Platform.Packaging.props" />
+
+  <PropertyGroup>
+    <PackageId>soft.square.net.DesignTokens</PackageId>
+    <Description>ModularBlazor: the platform's style tokens (DynamicFields' and the Content Designer's style vocabulary, the theme colors and fonts, and the AMP palette and scale), generated from MudTail's design-tokens.json. A source-only package: internal classes in the soft.square.net.DesignTokens namespace.</Description>
+    <PackageTags>$(PackageTags);design-tokens;theme</PackageTags>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <IncludeSymbols>false</IncludeSymbols>
+    <DevelopmentDependency>true</DevelopmentDependency>
+    <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+    <!-- NU5128: no lib/ folder, on purpose (the package carries source only). -->
+    <NoWarn>$(NoWarn);NU5128</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Content Include="DesignTokens.g.cs" Pack="true" PackagePath="contentFiles/cs/any/DesignTokens/DesignTokens.g.cs" BuildAction="Compile" />
+    <Content Include="../MudTail/design-tokens.json" Pack="true" PackagePath="contentFiles/any/any/DesignTokens/design-tokens.json" BuildAction="None" CopyToOutput="false" Visible="false" />
+  </ItemGroup>
+
+</Project>

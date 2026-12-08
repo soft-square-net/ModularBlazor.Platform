@@ -1,6 +1,7 @@
 @use "sass:list";
 @use "sass:map";
 @use "theme-tokens" as theme;
+@use "design-tokens" as dt;
 
 // Editorial style tokens: the CSS behind DynamicFields' style properties (StylePresets: width, align, spacing, tone,
 // size, level, aspect, columns, layout, and the typed ones since P2: foreground and background as data-mb-fg and
@@ -19,6 +20,9 @@
 // page out in the designer's device frame (375 / 768 / 1280 px wide inside a wider window) and on the live site.
 // Mobile is the base, Tablet is md, Desktop is lg. Every property is logical (inline / block, start / end), so the
 // page mirrors in RTL; colours come from the MudTail palette, so brand colours follow the theme.
+//
+// The values (every token's list, the scales, the palette) come from design-tokens.json, the one source DynamicFields,
+// the Content Designer and AMP share, through the generated _design-tokens.scss: change them there.
 
 $mb-breakpoints: (sm: 640px, md: 768px, lg: 1024px, xl: 1280px);
 
@@ -27,37 +31,31 @@ $mb-breakpoints: (sm: 640px, md: 768px, lg: 1024px, xl: 1280px);
 [data-mb-page] {
   container: mb-page / inline-size;
 
-  --mb-space-none: 0;
-  --mb-space-sm: 0.5rem;
-  --mb-space-md: 1rem;
-  --mb-space-lg: 2rem;
-  --mb-space-xl: 3rem;
+  @each $k, $v in dt.$mb-space {
+    --mb-space-#{$k}: #{$v};
+  }
   --mb-gap: var(--mb-space-md);
 
-  --mb-measure-content: 42rem;
-  --mb-measure-wide: 64rem;
-  --mb-layout-standard: 72rem;
-  --mb-layout-wide: 90rem;
+  @each $k, $v in dt.$mb-measures {
+    --mb-measure-#{$k}: #{$v};
+  }
+  @each $k, $v in dt.$mb-layouts {
+    --mb-layout-#{$k}: #{$v};
+  }
   --mb-gutter: 1rem;
 
-  --mb-text-sm: 0.875rem;
-  --mb-text-md: 1rem;
-  --mb-text-lg: 1.25rem;
-  --mb-text-xl: 1.5rem;
+  @each $k, $v in dt.$mb-text {
+    --mb-text-#{$k}: #{$v};
+  }
 
-  --mb-h1: 2.5rem;
-  --mb-h2: 2rem;
-  --mb-h3: 1.5rem;
-  --mb-h4: 1.25rem;
-  --mb-h5: 1.125rem;
-  --mb-h6: 1rem;
+  @each $k, $v in dt.$mb-heading-sizes {
+    --mb-#{$k}: #{$v};
+  }
 
-  --mb-tone-muted-bg: color-mix(in srgb, var(--mud-palette-surface) 94%, var(--mud-palette-text-primary));
-  --mb-tone-muted-fg: var(--mud-palette-text-secondary);
-  --mb-tone-accent-bg: var(--mud-palette-primary);
-  --mb-tone-accent-fg: var(--mud-palette-primary-contrast);
-  --mb-tone-inverse-bg: var(--mud-palette-text-primary);
-  --mb-tone-inverse-fg: var(--mud-palette-surface);
+  @each $k, $tone in dt.$mb-tones {
+    --mb-tone-#{$k}-bg: #{map.get($tone, bg)};
+    --mb-tone-#{$k}-fg: #{map.get($tone, fg)};
+  }
 }
 
 // Media never outgrows its line, so a 640px image fits a 375px phone; its height follows the width (the width and
@@ -66,13 +64,13 @@ $mb-breakpoints: (sm: 640px, md: 768px, lg: 1024px, xl: 1280px);
 :where([data-mb-page] :is(img, video, audio, iframe)) { max-inline-size: 100%; }
 :where([data-mb-page] :is(img, video)) { block-size: auto; }
 
-$spacing: (none, sm, md, lg, xl);
-$sizes: (sm, md, lg, xl);
-$levels: (h1, h2, h3, h4, h5, h6);
-$level-weights: (h1: 800, h2: 700, h3: 700, h4: 600, h5: 600, h6: 600);
-$aspects: ("1-1": "1 / 1", "4-3": "4 / 3", "3-2": "3 / 2", "16-9": "16 / 9", "21-9": "21 / 9", "3-4": "3 / 4", "9-16": "9 / 16");
-$columns: (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12);
-$rows: (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12);
+$spacing: dt.$mb-spacing;
+$sizes: dt.$mb-sizes;
+$levels: dt.$mb-levels;
+$level-weights: dt.$mb-level-weights;
+$aspects: dt.$mb-aspects;
+$columns: dt.$mb-columns;
+$rows: dt.$mb-rows;
 $max-span: 12;
 $max-order: 24;
 
@@ -99,7 +97,7 @@ $max-order: 24;
 
   // tone: brand colours from the palette.
   [data-mb-tone#{$s}="default"] { background-color: transparent; color: inherit; }
-  @each $v in (muted, accent, inverse) {
+  @each $v, $tone in dt.$mb-tones {
     [data-mb-tone#{$s}="#{$v}"] { background-color: var(--mb-tone-#{$v}-bg); color: var(--mb-tone-#{$v}-fg); }
   }
 

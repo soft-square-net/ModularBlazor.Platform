@@ -56,6 +56,23 @@ dist/                 build output (git-ignored)
 
 All colours are CSS variables on `:root` (`--mud-palette-primary`, `--mud-palette-surface`, `--mud-palette-text-primary`, …). Dark mode is `data-theme="dark"` on `<html>`. Change the theme at runtime with `updateTheme({ primary, secondary, borderRadius, isDark, numerals })` (`numerals`: the digits, see Languages), which persists to `localStorage` and raises a `mud-theme-changed` window event.
 
+## Design tokens (`design-tokens.json`)
+
+The editorial style tokens (`data-mb-*`: width, align, spacing, tone, size, level, aspect, columns, layout, foreground,
+background, font, fontSize, rows), their values, the theme colors and fonts, and the scales behind them have **one
+source**: [`design-tokens.json`](design-tokens.json), MudTail's `theme.json`. `npm run tokens`
+(`scripts/design-tokens.mjs`) generates every copy:
+
+- `src/styles/_design-tokens.scss`, the maps `_style-tokens.scss` and `_theme-tokens.scss` write their CSS from;
+- `../DesignTokens/DesignTokens.g.cs`, the **`soft.square.net.DesignTokens`** NuGet package (source only: internal
+  `StyleTable`, `ThemeColors`, `ThemeFonts`, `ThemeScale`, `ThemeTones`), which DynamicFields and the Content Designer use
+  for their checks, their pickers and the AMP stylesheet instead of their own copies;
+- the docs page `guides/design-tokens.md` (English and Arabic).
+
+The generated files are committed. `npm run tokens:check` (CI, `npm test` too) fails when one is out of date. Colors are
+theme tokens only: a color names a palette variable; its `static` value is the default light palette, for outputs
+without the stylesheet (AMP).
+
 ## Using it with Tailwind
 
 ```css
