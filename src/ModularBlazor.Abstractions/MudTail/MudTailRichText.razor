@@ -1,0 +1,163 @@
+@namespace soft.square.net.ModularBlazor.Abstractions.MudTail
+@using System.Text.Json
+@using Microsoft.AspNetCore.Components.Web
+@using Microsoft.JSInterop
+@implements IAsyncDisposable
+@inject MudTailRuntime MudTail
+
+@*
+  The platform's one rich text editor: MudTail's MudRichText (ProseMirror), loaded on first use with its own chunk and
+  stylesheet pack. It edits the sanitized HTML rich text values are stored as, limited to Content's tag set:
+
+    Level "basic"  bold, italic, underline and line breaks; headings, lists, quotes and links in the value stay as they are
+    Level "full"   also links, headings h2-h4, bulleted and numbered lists, quotes
+    Level "none"   read only
+
+  <MudTailRichText @bind-Value="post.Body" Level="@rights.RichText" AriaLabel="Body" Placeholder="Write…" />
+
+  Level is the caller's E1b right (Content's content.richtext.basic / .full, as the API reports it): the editor offers
+  and writes only that, but the server's sanitizer stays the security boundary. Arabic and English, right to left
+  (each paragraph takes its own direction), light and dark, keyboard: Alt+F10 reaches the toolbar.
+*@
+
+@if (_unavailable)
+{
+  @* Without MudTail's runtime: the HTML as text, so the value can still be read and changed. *@
+  <textarea class="mud-richtext-fallback" dir="auto" rows="6" aria-label="@AriaLabel" placeholder="@Placeholder"
+            readonly="@(ReadOnly || NormalizedLevel == "none")" value="@Value" @onchange="OnFallbackChange"></textarea>
+}
+else
+{
+  <div @ref="_host" class="mud-tail-richtext" @attributes="AdditionalAttributes"></div>
+}
+
+@code {
+  /// <summary>The value's HTML.</summary>
+  [Parameter] public string? Value { get; set; }
+
+  /// <summary>Raised with the new HTML after typing stops and when the text is left.</summary>
+  [Parameter] public EventCallback<string> ValueChanged { get; set; }
+
+  /// <summary>"basic", "full" or "none" (the caller's rich text right); anything else is "none". Default "full".</summary>
+  [Parameter] public string? Level { get; set; } = "full";
+
+  /// <summary>Read only, whatever the level.</summary>
+  [Parameter] public bool ReadOnly { get; set; }
+
+  /// <summary>The text's accessible name (a visible label's words). Default "Rich text" (localised by MudTail).</summary>
+  [Parameter] public string? AriaLabel { get; set; }
+
+  /// <summary>Shown while the text is empty.</summary>
+  [Parameter] public string? Placeholder { get; set; }
+
+  /// <summary>"ltr", "rtl" or "auto" (default: each paragraph takes its own direction).</summary>
+  [Parameter] public string? Dir { get; set; }
+
+  /// <summary>The text area's least height, a CSS length. Default "8em".</summary>
+  [Parameter] public string? MinHeight { get; set; }
+
+  /// <summary>The text area's greatest height, a CSS length; longer text scrolls. Default: none.</summary>
+  [Parameter] public string? MaxHeight { get; set; }
+
+  /// <summary>Other attributes for the host element (class, id, data-*).</summary>
+  [Parameter(CaptureUnmatchedValues = true)] public IDictionary<string, object>? AdditionalAttributes { get; set; }
+
+  private ElementReference _host;
+  private IJSObjectReference? _editor;
+  private DotNetObjectReference<MudTailRichText>? _self;
+  private bool _unavailable;
+  private (string Value, string Level, bool ReadOnly) _sent;
+
+  /// <summary>The level as the editor takes it: "basic", "full" or "none".</summary>
+  public string NormalizedLevel => (Level ?? "").Trim().ToLowerInvariant() is "basic" or "full" ? Level!.Trim().ToLowerInvariant() : "none";
+
+  /// <summary>The text as it is now (before the change event when typing has not stopped yet).</summary>
+  public async Task<string> GetValueAsync() => _editor is not null ? await _editor.InvokeAsync<string>("getValue") : Value ?? "";
+
+  /// <summary>Puts the caret in the text.</summary>
+  public async Task FocusAsync() { if (_editor is not null) await _editor.InvokeVoidAsync("focus"); }
+
+  protected override async Task OnAfterRenderAsync(bool firstRender)
+  {
+    if (firstRender)
+    {
+      var runtime = await MudTail.GetAsync();
+      if (runtime is null)
+      {
+        _unavailable = true;
+        StateHasChanged();
+        return;
+      }
+
+      _self = DotNetObjectReference.Create(this);
+      _sent = Current();
+      var options = new Dictionary<string, object?>
+      {
+        ["value"] = _sent.Value,
+        ["level"] = _sent.Level,
+        ["readOnly"] = _sent.ReadOnly,
+      };
+      if (AriaLabel is not null) options["ariaLabel"] = AriaLabel;
+      if (Placeholder is not null) options["placeholder"] = Placeholder;
+      if (Dir is not null) options["dir"] = Dir;
+      if (MinHeight is not null) options["minHeight"] = MinHeight;
+      if (MaxHeight is not null) options["maxHeight"] = MaxHeight;
+      _editor = await runtime.InvokeAsync<IJSObjectReference>("create", "richText", _host, options, _self);
+    }
+
+    await PushChangesAsync();
+  }
+
+  private (string, string, bool) Current() => (Value ?? "", NormalizedLevel, ReadOnly);
+
+  /// <summary>What the parent changed since the last render goes to the editor (only what changed).</summary>
+  private async Task PushChangesAsync()
+  {
+    if (_editor is null) return;
+    var now = Current();
+    var sent = _sent;
+    if (now == sent) return;
+    _sent = now;
+    try
+    {
+      if (now.Item1 != sent.Value) await _editor.InvokeVoidAsync("setValue", now.Item1);
+      if (now.Item2 != sent.Level) await _editor.InvokeVoidAsync("setLevel", now.Item2);
+      if (now.Item3 != sent.ReadOnly) await _editor.InvokeVoidAsync("setReadOnly", now.Item3);
+    }
+    catch (JSDisconnectedException) { }
+  }
+
+  [JSInvokable]
+  public async Task OnMudEvent(string name, JsonElement payload)
+  {
+    if (name == "change" && payload.ValueKind == JsonValueKind.String)
+    {
+      var html = payload.GetString() ?? "";
+      // The editor has it already: the next render must not send it back.
+      _sent = (html, _sent.Level, _sent.ReadOnly);
+      Value = html;
+      await ValueChanged.InvokeAsync(html);
+    }
+  }
+
+  private Task OnFallbackChange(ChangeEventArgs e)
+  {
+    Value = e.Value as string ?? "";
+    return ValueChanged.InvokeAsync(Value);
+  }
+
+  public async ValueTask DisposeAsync()
+  {
+    try
+    {
+      if (_editor is not null)
+      {
+        await _editor.InvokeVoidAsync("dispose");
+        await _editor.DisposeAsync();
+      }
+    }
+    catch (JSDisconnectedException) { }
+    catch (JSException) { /* the runtime may already have disposed every handle */ }
+    _self?.Dispose();
+  }
+}
