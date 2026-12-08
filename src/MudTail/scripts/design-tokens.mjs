@@ -329,7 +329,7 @@ export function docs(t, lang) {
   ].map(([k, v]) => [code(k), v]));
   return `---
 title: ${d.title}
-description: ${d.description}
+description: ${JSON.stringify(d.description)}
 ---
 
 <!-- ${HEADER} -->
