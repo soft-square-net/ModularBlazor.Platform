@@ -28,8 +28,8 @@ public sealed class LookupCellsTests
     public void A_boolean_is_a_mark_with_the_columns_label()
     {
         var column = new LookupColumn("Live", "Live", "bool");
-        LookupCells.Format(column, "true", "منشور", Arabic, "نعم", "لا").ShouldBe(new LookupCell("✓ منشور", "منشور: نعم", "bool"));
-        LookupCells.Format(column, "false", "منشور", Arabic, "نعم", "لا").ShouldBe(new LookupCell("✗ منشور", "منشور: لا", "bool"));
+        LookupCells.Format(column, "true", "منشور", Arabic, "نعم", "لا").ShouldBe(new LookupCell("✓ منشور", "منشور: نعم", "bool") { Flag = true });
+        LookupCells.Format(column, "false", "منشور", Arabic, "نعم", "لا").ShouldBe(new LookupCell("✗ منشور", "منشور: لا", "bool") { Flag = false });
     }
 
     [Fact]

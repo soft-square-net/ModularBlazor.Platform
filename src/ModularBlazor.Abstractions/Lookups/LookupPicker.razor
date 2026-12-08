@@ -15,6 +15,8 @@
   - Selected items (filled chips) are kept when the filters change.
   - Result columns are shown by type (LookupCells): dates in the user's culture, booleans as a mark with the column's
     label, long ids shortened (the whole value in the tooltip). Labels come from the lookup in the user's language.
+  - A header row names the shown columns (role grid: screen readers read the column name with each cell); none when
+    the lookup has no columns. Cells carry mud-lookup-picker__cell--{kind} (id, date, bool, number, text) for MudTail.
   - ExcludeKeys: keys never listed (e.g. the post being edited, so it cannot reference itself).
 *@
 
@@ -109,25 +111,56 @@
       <span class="mud-typography mud-typography-body2 mn-muted">@(_total is { } total ? L["{0} results", total] : "")</span>
     </div>
 
-    <div class="mud-lookup-picker__results" role="listbox" aria-multiselectable="@Multiple">
-      @foreach (var item in _items)
-      {
-        var chosen = Selected.Any(s => s.Key == item.Key);
-        <label class="mud-lookup-picker__row @(chosen ? "selected" : "")" @key="item.Key">
-          <input type="@(Multiple ? "checkbox" : "radio")" name="@_group" checked="@chosen" disabled="@(!chosen && Full)" @onchange="() => ToggleAsync(item)" />
-          <span class="mud-lookup-picker__text">@item.Text</span>
-          @if (item.Extra is { } extra)
-          {
-            @foreach (var column in _columns)
+    <div class="mud-lookup-picker__results">
+      @* A grid: a header row names the columns (screen readers announce them with each cell); rows are selectable. *@
+      <div class="mud-lookup-picker__grid @(_visible.Count > 0 ? "mud-lookup-picker__grid--columns" : "")" role="grid"
+           aria-label="@_descriptor.Label" aria-multiselectable="@(Multiple ? "true" : "false")"
+           style="@(_visible.Count > 0 ? $"--lookup-columns: {_visible.Count}" : null)">
+        @if (_visible.Count > 0)
+        {
+          <div class="mud-lookup-picker__head" role="row">
+            <span class="mud-lookup-picker__th mud-lookup-picker__th--select" role="columnheader"><span class="mud-sr-only">@L["Selected"]</span></span>
+            <span class="mud-lookup-picker__th mud-lookup-picker__th--text" role="columnheader">@L["Name"]</span>
+            @foreach (var column in _visible)
             {
-              @if (LookupCells.Format(column, extra.GetValueOrDefault(column.Name), LabelOf(column), CultureInfo.CurrentCulture, L["Yes"], L["No"]) is { } cell)
+              <span class="mud-lookup-picker__th mud-lookup-picker__th--@HeaderKind(column)" role="columnheader">@LabelOf(column)</span>
+            }
+          </div>
+        }
+        @foreach (var item in _items)
+        {
+          var chosen = Selected.Any(s => s.Key == item.Key);
+          <label class="mud-lookup-picker__row @(chosen ? "selected" : "")" role="row" aria-selected="@(chosen ? "true" : "false")" @key="item.Key">
+            <span class="mud-lookup-picker__select" role="gridcell">
+              <input type="@(Multiple ? "checkbox" : "radio")" name="@_group" checked="@chosen" disabled="@(!chosen && Full)" @onchange="() => ToggleAsync(item)" />
+            </span>
+            <span class="mud-lookup-picker__text" role="gridcell">@item.Text</span>
+            @foreach (var column in _visible)
+            {
+              @if (LookupCells.Format(column, item.Extra?.GetValueOrDefault(column.Name), LabelOf(column), CultureInfo.CurrentCulture, L["Yes"], L["No"]) is { } cell)
               {
-                <span class="mud-lookup-picker__cell mud-lookup-picker__cell--@cell.Kind" title="@cell.Title">@cell.Text</span>
+                <span class="mud-lookup-picker__cell mud-lookup-picker__cell--@cell.Kind @(cell.Flag == false ? "mud-lookup-picker__cell--no" : "")" role="gridcell" title="@cell.Title">
+                  @if (cell.Flag is { } flag)
+                  {
+                    <span class="mud-lookup-picker__mark" aria-hidden="true">@(flag ? "✓" : "✗")</span>
+                    <span class="mud-lookup-picker__flag mud-sr-only">@(flag ? L["Yes"] : L["No"])</span>
+                    <span class="mud-lookup-picker__flag-label">@LabelOf(column)</span>
+                  }
+                  else
+                  {
+                    @cell.Text
+                  }
+                </span>
+              }
+              else
+              {
+                @* An empty cell keeps the row's cells under their headers. *@
+                <span class="mud-lookup-picker__cell mud-lookup-picker__cell--empty" role="gridcell"></span>
               }
             }
-          }
-        </label>
-      }
+          </label>
+        }
+      </div>
       @if (_loading)
       {
         <div class="mud-autocomplete-status">@L["Loading…"]</div>
@@ -176,6 +209,7 @@
   private readonly string _group = "lookup-" + Guid.NewGuid().ToString("n");
   private LookupDescriptor? _descriptor;
   private IReadOnlyList<LookupColumn> _columns = [];
+  private IReadOnlyList<LookupColumn> _visible = []; // the columns shown: a header each, a cell in every row
   private readonly List<LookupFilter> _filters = [];
   private List<LookupItem> _items = [];
   private bool _hasMore;
@@ -204,6 +238,7 @@
     _descriptor = await Lookups.FindAsync(Lookup);
     if (_descriptor is null) { _error = L["This list is not available."]; return; }
     _columns = LookupCells.ColumnsOf(_descriptor);
+    _visible = [.. _columns.Where(c => c.Display != LookupColumnDisplay.Hidden)];
     var first = _descriptor.FilterFields.FirstOrDefault();
     if (first is not null) (_field, _op) = (first.Name, first.Ops[0]);
     await LoadAsync(reset: true);
@@ -336,6 +371,12 @@
   private string LabelOf(LookupFilterField field) => LookupCells.LabelIn(field.Labels, CultureInfo.CurrentUICulture) ?? L[field.Label];
 
   private string LabelOf(LookupColumn column) => LookupCells.LabelIn(column.Labels, CultureInfo.CurrentUICulture) ?? L[column.Label];
+
+  // Aligned like its cells: by its type, else by the first value the results give for it (an older host's catalog).
+  private string HeaderKind(LookupColumn column) =>
+    LookupCells.KindOf(column, string.IsNullOrEmpty(column.Type)
+      ? _items.Select(i => i.Extra?.GetValueOrDefault(column.Name)).FirstOrDefault(v => !string.IsNullOrWhiteSpace(v))
+      : null);
 
   private static string InputType(string type) => type switch { "number" => "number", "date" => "date", _ => "text" };
 
