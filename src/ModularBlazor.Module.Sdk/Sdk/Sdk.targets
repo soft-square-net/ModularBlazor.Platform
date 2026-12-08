@@ -6,6 +6,8 @@
   -->
 
   <PropertyGroup>
+    <!-- A module repo's playground (an Aspire app host): watch reload only, see ModulePlayground.targets. -->
+    <ModuleLayer Condition="'$(ModuleLayer)' == '' And '$(IsAspireHost)' == 'true'">Playground</ModuleLayer>
     <ModuleLayer Condition="'$(ModuleLayer)' == '' And '$(UsingMicrosoftNETSdkRazor)' == 'true'">Client</ModuleLayer>
     <ModuleLayer Condition="'$(ModuleLayer)' == '' And $(MSBuildProjectName.EndsWith('.Domain'))">Domain</ModuleLayer>
     <ModuleLayer Condition="'$(ModuleLayer)' == '' And $(MSBuildProjectName.EndsWith('.Application'))">Application</ModuleLayer>
@@ -53,7 +55,8 @@
 
   <Import Project="$(MSBuildThisFileDirectory)ModuleAssets.targets" Condition="'$(ModuleLayer)' == 'Client'" />
   <!-- Every layer: i18n/{culture}.json translations (texts of pages, messages of use cases). -->
-  <Import Project="$(MSBuildThisFileDirectory)ModuleTranslations.targets" />
+  <Import Project="$(MSBuildThisFileDirectory)ModuleTranslations.targets" Condition="'$(ModuleLayer)' != 'Playground'" />
+  <Import Project="$(MSBuildThisFileDirectory)ModulePlayground.targets" Condition="'$(ModuleLayer)' == 'Playground'" />
 
   <!--
     Dev reload: a Debug build of an entry assembly (server) or a client module ends by touching an empty

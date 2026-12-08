@@ -1,0 +1,45 @@
+<Project>
+
+  <!--
+    Playground (ModuleLayer=Playground, the default for an Aspire app host): a module repo's playground/ AppHost.
+    It gets no package references from this SDK, only the dev loop's watch reload:
+
+      <Project Sdk="Aspire.AppHost.Sdk/...">
+        <Sdk Name="soft.square.net.ModularBlazor.Module.Sdk" />
+        <ItemGroup>
+          <ModuleWatch Include="..\src\WebApi.Modules.X.Web\WebApi.Modules.X.Web.csproj" Name="watch-server" />
+          <ModuleWatch Include="..\src\Module.X\Module.X.csproj" Name="watch-client" />
+        </ItemGroup>
+
+    and in AppHost.cs, in the dev loop (the WebApi loads the module from its build output, Modules:Local and
+    ClientModules:Local):
+
+      builder.AddModuleWatch(webApi);
+
+    Each ModuleWatch item becomes a "dotnet watch build" resource (Name, default watch-{project file name}) that
+    rebuilds the project on save, in the app host's configuration. The build ends with .module-built (Sdk.targets),
+    the WebApi swaps the new server build in without a restart and the open page reloads the client module in place.
+    Watch the entry project (server) and the UI project (client): two projects that share no project, so the two
+    builds never write the same files (a shared project is built by both at once: it works, but a lost race for a
+    file fails one build until the next save). Playground:Watch=false (configuration or Playground__Watch) adds none and leaves
+    building to the IDE; ModuleWatchHelper=false leaves the helper out (write your own).
+  -->
+
+  <ItemGroup Condition="'$(ModuleWatchHelper)' != 'false'">
+    <Compile Include="$(MSBuildThisFileDirectory)Playground/ModuleWatch.cs" Link="ModuleWatch.cs" Visible="false" />
+  </ItemGroup>
+
+  <!-- The projects to watch, as assembly metadata AppHost.cs reads at run time: ModuleWatch:{name} = full path. -->
+  <Target Name="AddModuleWatchMetadata" BeforeTargets="GetAssemblyAttributes">
+    <ItemGroup>
+      <_ModuleWatch Include="@(ModuleWatch->'%(FullPath)')" />
+      <_ModuleWatch Condition="'%(_ModuleWatch.Name)' == ''">
+        <Name>watch-$([System.String]::Copy('%(Filename)').ToLowerInvariant())</Name>
+      </_ModuleWatch>
+      <AssemblyMetadata Include="@(_ModuleWatch->'ModuleWatch:%(Name)')" Value="%(_ModuleWatch.Identity)" />
+      <AssemblyMetadata Include="ModuleWatchConfiguration" Value="$(Configuration)" />
+    </ItemGroup>
+    <Error Condition="!Exists('%(_ModuleWatch.Identity)')" Text="ModuleWatch: no project at '%(_ModuleWatch.Identity)'." />
+  </Target>
+
+</Project>

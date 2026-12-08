@@ -264,8 +264,41 @@ These were measured on the Keywords playground on a developer laptop, with warm 
 
 ## Adding it to a module's playground
 
-A playground made from the ModuleTemplate after this change already has it. For an older playground, add three
-things.
+The Module SDK (the release **after** `1.0.0-preview.25`) has the watch resources: a playground lists the projects
+to watch and makes one call. It needs a **Platform checkout** with the dev reload (see the note at the top) too.
+
+```xml title="playground/X.Playground.csproj"
+<Project Sdk="Aspire.AppHost.Sdk/13.6.4">
+  <!-- The Module SDK in its Playground kind (the default for an Aspire app host): watch reload only, no references.
+       Its version comes from global.json, like the module's other projects. -->
+  <Sdk Name="soft.square.net.ModularBlazor.Module.Sdk" />
+
+  <ItemGroup>
+    <!-- Dev loop: "dotnet watch build" on save. The entry project (server) and the UI project (client). -->
+    <ModuleWatch Include="..\src\WebApi.Modules.X.Web\WebApi.Modules.X.Web.csproj" Name="watch-server" />
+    <ModuleWatch Include="..\src\Module.X\Module.X.csproj" Name="watch-client" />
+  </ItemGroup>
+  ...
+</Project>
+```
+
+```csharp title="playground/AppHost.cs (inside if (mode == &quot;dev&quot;), after the Modules__Local lines)"
+// Rebuild on save: the WebApi swaps the server part in; the open browser reloads the client parts.
+// Playground:Watch=false adds no watch resources.
+builder.AddModuleWatch(webApi);
+```
+
+Each `ModuleWatch` item becomes a `dotnet watch build` resource, named by its `Name` (default
+`watch-{project file name}`), built in the app host's configuration and started once the WebApi runs. Watch two
+projects that share no project, such as the entry project and the UI project (which builds the API client), so the
+two builds never write the same files. When they do share one (ContentDesigner's `ContentDesigner.Rendering`), a
+save there builds it in both watchers at once; that works, and if one build loses the race for a file, save again.
+`ModuleWatchHelper=false` leaves the `AddModuleWatch` helper out, for a
+playground that writes its own.
+
+### With an older Module SDK
+
+Before that release, copy the resources into the playground instead, as Keywords does:
 
 ```xml title="playground/X.Playground.csproj (in the AssemblyMetadata ItemGroup)"
 <!-- Dev loop: the projects "dotnet watch build" rebuilds on save, and the configuration it builds. -->
@@ -285,9 +318,6 @@ if (!string.Equals(builder.Configuration["Playground:Watch"], "false", StringCom
             .WaitFor(webApi);
 }
 ```
-
-The third thing is a **Platform checkout** with the dev reload (see the note at the top). The two watch resources
-build disjoint project sets (server layers, and API client plus UI), so they never write the same files.
 
 ## Limits and good to know
 
@@ -329,6 +359,7 @@ build disjoint project sets (server layers, and API client plus UI), so they nev
 | `Modules:Settings:client-modules:ClientModules:Local:{id}` | WebApi (host override) | A client module's DLL, .nupkg, .zip or folder. Installed on start, reinstalled on every rebuild |
 | `Playground:Watch` | Playground AppHost | `false` turns off the `watch-server` and `watch-client` resources |
 | `ModuleBuildStamp` | MSBuild property | `false` stops a Debug build from writing `.module-built` |
+| `ModuleWatch` | MSBuild item (playground) | A project to rebuild on save; `Name` is the resource's name. Read by `builder.AddModuleWatch(webApi)` |
 | `GET /api/client-modules/dev/events` | client-modules module | SSE: `hello`, then `changed` (comma-separated ids). Development with local client modules only |
 
 The code behind it is in the Platform repo:
@@ -340,6 +371,7 @@ The code behind it is in the Platform repo:
 - `src/apps/blazor/ModularBlazor.BlzWebClient/Services/DevModuleReloader.cs`
 - `src/apps/blazor/ModularBlazor.BlzWebClient/Services/ModuleManager.cs` (`ReloadWithDependentsAsync`, `AutoReloadUpdates`)
 - `src/ModularBlazor.Module.Sdk/Sdk/Sdk.targets` (`WriteModuleBuildStamp`)
+- `src/ModularBlazor.Module.Sdk/Sdk/ModulePlayground.targets` and `Sdk/Playground/ModuleWatch.cs` (`ModuleWatch`, `AddModuleWatch`)
 
 Related pages: [Create a module, A to Z](/backend/create-a-module/) (step 8, the playground),
 [Runtime modules](/backend/runtime-modules/) (install, swap, unload) and

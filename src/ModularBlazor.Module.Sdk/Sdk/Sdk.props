@@ -26,6 +26,8 @@
                         Infrastructure layer's EF Core and WebApi.Data stay compile-only); set ModuleUsesData=false
                         for a module without data
       Client            a Razor project: ModularBlazor.Abstractions, browser platform, wwwroot embedded in the assembly
+      Playground        an Aspire app host (the module repo's playground/): no references, only watch reload, i.e.
+                        ModuleWatch items and builder.AddModuleWatch(webApi) (see ModulePlayground.targets)
     A ModuleLayer, EnableDynamicLoading or ModuleUsesData set in the project file wins over the name.
     All of these are provided by the host at runtime: they are compiled against and never copied into the module's
     output, so the module's build output (or package) holds only its own assemblies and its private dependencies.
