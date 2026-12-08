@@ -11,9 +11,12 @@
 @*
   The tenant's mail, through the gateway: the "mail" core module's /api/mail for the tenant of the signed-in user's token.
   Each part shows for those who hold its permission (the API checks each call itself):
-    mail.settings.manage  the settings (sender name and address, reply-to, language, on/off) and a test message to oneself;
+    mail.settings.manage  the settings (sender name and address, reply-to, language, on/off, accent colour, footer), the
+                          wordings of each kind of message (MailTemplatesCard), and a test message to oneself;
     mail.send             a message to members;
-    mail.log.read         the log: who was sent what, when, and what failed.
+    mail.log.read         the log (who was sent what, when, and what failed or bounced) and the suppression list
+                          (MailSuppressionsCard; changed with mail.settings.manage).
+  Members' own choices are on /mail/preferences (MailPreferences.razor).
 *@
 
 <PageTitle>@L["Mail"]</PageTitle>
@@ -40,6 +43,8 @@
         @L["Mail server"] <strong>@(_status.Configured ? L["Configured"] : L["Not configured"])</strong>
       </span>
       <span class="blz-chip">@L["Sends as"] <strong dir="ltr">@(_status.FromAddress ?? "-")</strong></span>
+      <span class="blz-chip">@L["Transport"] <strong dir="ltr">@_status.Transport</strong></span>
+      <span class="blz-chip">@L["Delivery reports"] <strong>@(_status.ReportsDelivery ? L["On"] : L["Off"])</strong></span>
       @if (!_status.AddressesAvailable)
       {
         <span class="blz-chip blz-chip-warning">@L["Members' addresses can't be looked up (the members client has no secret)."]</span>
@@ -86,6 +91,20 @@
               </select>
             </div>
           </div>
+          <div class="mud-input-control">
+            <label class="mud-input-label" for="mail-accent">@L["Accent colour"]</label>
+            <div class="mud-input-wrapper blz-inline-control">
+              <input id="mail-accent-picker" type="color" aria-label="@L["Accent colour"]" value="@(_settings.AccentColor ?? DefaultAccent)"
+                     @onchange="e => _settings.AccentColor = e.Value?.ToString()" />
+              <input id="mail-accent" class="mud-input-slot" dir="ltr" maxlength="7" placeholder="@DefaultAccent" @bind="_settings.AccentColor" />
+            </div>
+            <div class="mud-input-helper-text">@L["The brand line and the button. Empty: the platform's."]</div>
+          </div>
+        </div>
+        <div class="mud-input-control">
+          <label class="mud-input-label" for="mail-footer">@L["Footer"]</label>
+          <div class="mud-input-wrapper"><textarea id="mail-footer" class="mud-input-slot" dir="auto" rows="2" maxlength="500" @bind="_settings.Footer"></textarea></div>
+          <div class="mud-input-helper-text">@L["Plain text at the foot of every message: an address, why members get mail."]</div>
         </div>
         <div class="blz-row-actions">
           <button type="submit" class="mud-button-root mud-button-filled mud-button-primary mud-button-medium" disabled="@_busy">@L["Save"]</button>
@@ -93,6 +112,7 @@
         </div>
       </form>
     </section>
+    <MailTemplatesCard />
   }
 
   @if (_canSend)
@@ -161,7 +181,7 @@
                   <td><bdi>@m.Subject</bdi></td>
                   <td dir="ltr"><code>@m.Kind</code></td>
                   <td>
-                    <span class="blz-chip @(m.Status is "Failed" or "Skipped" ? "blz-chip-warning" : "")">@StatusName(m.Status)</span>
+                    <span class="blz-chip @(m.Status is "Failed" or "Skipped" or "Bounced" or "Complained" ? "blz-chip-warning" : "")" title="@m.ServerResponse">@StatusName(m.Status)</span>
                     @if (m.Error is not null)
                     {
                       <div class="blz-muted">@ErrorText(m)</div>
@@ -183,6 +203,7 @@
         <p class="mud-typography mud-typography-body2 blz-muted">@L["No messages."]</p>
       }
     </section>
+    <MailSuppressionsCard CanManage="@(Permissions.Has(MailApi.SettingsPermission))" />
   }
 
   @if (_loaded && _settings is null && !_canSend && !_canReadLog && _error is null)
@@ -193,7 +214,8 @@
 
 @code {
   private const int PageSize = 50;
-  private static readonly string[] Statuses = ["Queued", "Sent", "Failed", "Skipped"];
+  private const string DefaultAccent = "#594ae2";
+  private static readonly string[] Statuses = ["Queued", "Sent", "Delivered", "Bounced", "Complained", "Failed", "Skipped"];
 
   private MailApi.Status? _status;
   private SettingsForm? _settings;
@@ -213,6 +235,8 @@
     public string? FromAddress { get; set; }
     public string? ReplyTo { get; set; }
     public string Language { get; set; } = "ar";
+    public string? AccentColor { get; set; }
+    public string? Footer { get; set; }
   }
 
   protected override async Task OnInitializedAsync()
@@ -240,7 +264,11 @@
       if (Permissions.Has(MailApi.SettingsPermission))
       {
         var s = await Api.SettingsAsync();
-        _settings = new() { Enabled = s.Enabled, FromName = s.FromName, FromAddress = s.FromAddress, ReplyTo = s.ReplyTo, Language = s.Language };
+        _settings = new()
+        {
+          Enabled = s.Enabled, FromName = s.FromName, FromAddress = s.FromAddress, ReplyTo = s.ReplyTo, Language = s.Language,
+          AccentColor = s.AccentColor, Footer = s.Footer,
+        };
       }
       if (_canReadLog) _log = await Api.LogAsync(_filter, _q, 0, PageSize);
     });
@@ -253,13 +281,19 @@
   {
     "Queued" => L["Queued"],
     "Sent" => L["Sent"],
+    "Delivered" => L["Delivered"],
+    "Bounced" => L["Bounced"],
+    "Complained" => L["Marked as spam"],
     "Failed" => L["Failed"],
     "Skipped" => L["Skipped"],
     _ => status,
   };
 
-  private string ErrorText(MailApi.LogItem m) => m.Status != "Skipped" ? $"{m.Error} ({L["attempts: {0}", m.Attempts]})" : m.Error switch
+  private string ErrorText(MailApi.LogItem m) => m.Status is "Bounced" or "Complained" ? m.Error ?? ""
+    : m.Status != "Skipped" ? $"{m.Error} ({L["attempts: {0}", m.Attempts]})" : m.Error switch
   {
+    "opted-out" => L["The member turned this kind of mail off"],
+    "suppressed" => L["The address is on the suppression list"],
     "no-server" => L["No mail server"],
     "disabled" => L["Mail is off for this tenant"],
     "no-address" => L["Not a member, or no address"],
@@ -282,7 +316,10 @@
   private Task SaveAsync() => RunAsync(async () =>
   {
     if (_settings is null) return;
-    var saved = await Api.SaveSettingsAsync(new(_settings.Enabled, Blank(_settings.FromName), Blank(_settings.FromAddress), Blank(_settings.ReplyTo), _settings.Language));
+    var saved = await Api.SaveSettingsAsync(new(_settings.Enabled, Blank(_settings.FromName), Blank(_settings.FromAddress), Blank(_settings.ReplyTo),
+        _settings.Language, AccentColor: Blank(_settings.AccentColor), Footer: Blank(_settings.Footer)));
+    _settings.AccentColor = saved.AccentColor;
+    _settings.Footer = saved.Footer;
     _settings.FromName = saved.FromName;
     _settings.FromAddress = saved.FromAddress;
     _settings.ReplyTo = saved.ReplyTo;

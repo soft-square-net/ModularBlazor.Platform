@@ -35,6 +35,9 @@ public sealed class MenuService : IMenuService, IDisposable
   /// <summary>The tenant's mail page (Pages/Mail.razor), for those who hold one of the mail permissions.</summary>
   public const string MailPage = "mail";
 
+  /// <summary>Each member's mail choices (Pages/MailPreferences.razor), in the user menu once the user's permissions are known.</summary>
+  public const string MailPreferencesPage = "mail/preferences";
+
   /// <summary>The "My work" page (Pages/MyWork.razor).</summary>
   public const string WorkPage = "my-work";
 
@@ -123,6 +126,12 @@ public sealed class MenuService : IMenuService, IDisposable
     {
       var page = ModuleManager.HostNavItem("Mail", MailPage, 914);
       items.Add(new MenuItem($"host:{MailPage}", MenuItemKinds.Link, MenuZones.Secondary, page.Title, page.Href, Icon: "mail", Order: page.Order,
+          Titles: page.Titles));
+    }
+    if (_permissions?.IsLoaded == true)
+    {
+      var page = ModuleManager.HostNavItem("Mail choices", MailPreferencesPage, 50);
+      items.Add(new MenuItem("host:mail-preferences", MenuItemKinds.Link, MenuZones.User, page.Title, page.Href, Icon: "mail", Order: page.Order,
           Titles: page.Titles));
     }
     var unique = items.DistinctBy(i => i.Id, StringComparer.OrdinalIgnoreCase).ToList();

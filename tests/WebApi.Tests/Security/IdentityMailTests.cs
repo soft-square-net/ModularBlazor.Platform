@@ -161,11 +161,11 @@ public sealed class IdentityMailTests : SetPasswordLinkTests
         public bool Fail { get; set; }
         public bool IsConfigured => true;
 
-        public Task SendAsync(OutgoingMail mail, CancellationToken ct = default)
+        public Task<MailSendResult> SendAsync(OutgoingMail mail, CancellationToken ct = default)
         {
             if (Fail) throw new InvalidOperationException("smtp down");
             lock (Sent) Sent.Add(mail);
-            return Task.CompletedTask;
+            return Task.FromResult(new MailSendResult(null, "250 Ok"));
         }
     }
 }

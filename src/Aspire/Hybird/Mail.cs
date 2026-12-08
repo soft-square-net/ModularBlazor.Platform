@@ -13,7 +13,10 @@
 // (src/WebApi/WebApi.Mail).
 // Published: no mail container. The services get the deployment's own server from parameters (mail-server,
 // mail-username, mail-password, mail-from-address), such as a Mailu installed with Mailu's own Compose files or Helm
-// chart, or a relay service. An empty mail-server leaves mail off. Mailpit (MIT) and Mailu (MIT) are free to use.
+// chart, or a relay service: any relay's SMTP endpoint (smtp://email-smtp.eu-west-1.amazonaws.com:587 for Amazon SES),
+// or Postmark's API (mail-server postmark://api.postmarkapp.com, mail-password its server token), which reports
+// deliveries, bounces and complaints to /api/mail/webhooks/postmark with the password mail-webhook-secret.
+// An empty mail-server leaves mail off. Mailpit (MIT) and Mailu (MIT) are free to use.
 
 using Microsoft.Extensions.Configuration;
 
@@ -113,17 +116,21 @@ internal sealed class MailStack
 
     private static MailStack Published(IDistributedApplicationBuilder builder, string fromName)
     {
-        // smtp://host:587 (STARTTLS when offered) or smtps://host:465; empty: no mail.
+        // smtp://host:587 (STARTTLS when offered), smtps://host:465 or postmark://api.postmarkapp.com; empty: no mail.
         var server = builder.AddParameter("mail-server");
         var userName = builder.AddParameter("mail-username");
+        // The SMTP password, or Postmark's server token.
         var password = builder.AddParameter("mail-password", secret: true);
         var fromAddress = builder.AddParameter("mail-from-address");
+        // The password of the relay's delivery webhook; empty: no webhook (the log stops at Sent).
+        var webhookSecret = builder.AddParameter("mail-webhook-secret", secret: true);
         return new MailStack(null, service => service
             .WithEnvironment("ConnectionStrings__mail", server)
             .WithEnvironment("Mail__UserName", userName)
             .WithEnvironment("Mail__Password", password)
             .WithEnvironment("Mail__FromAddress", fromAddress)
-            .WithEnvironment("Mail__FromName", fromName));
+            .WithEnvironment("Mail__FromName", fromName)
+            .WithEnvironment("Mail__WebhookSecret", webhookSecret));
     }
 
     /// <summary>The mail server and the sender for a service that sends mail.</summary>

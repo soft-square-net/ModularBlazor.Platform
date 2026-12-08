@@ -98,6 +98,9 @@ namespace soft.square.net.WebApi.Modules.Core.Mail.Migrations.Oracle
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("TIMESTAMP(7) WITH TIME ZONE");
 
+                    b.Property<bool>("Essential")
+                        .HasColumnType("BOOLEAN");
+
                     b.Property<string>("HtmlBody")
                         .HasColumnType("NCLOB");
 
@@ -121,12 +124,23 @@ namespace soft.square.net.WebApi.Modules.Core.Mail.Migrations.Oracle
                     b.Property<DateTimeOffset>("NextAttemptAt")
                         .HasColumnType("TIMESTAMP(7) WITH TIME ZONE");
 
+                    b.Property<string>("ProviderId")
+                        .HasMaxLength(100)
+                        .HasColumnType("NVARCHAR2(100)");
+
+                    b.Property<DateTimeOffset?>("ReportedAt")
+                        .HasColumnType("TIMESTAMP(7) WITH TIME ZONE");
+
                     b.Property<string>("RequestedBy")
                         .HasMaxLength(200)
                         .HasColumnType("NVARCHAR2(200)");
 
                     b.Property<DateTimeOffset?>("SentAt")
                         .HasColumnType("TIMESTAMP(7) WITH TIME ZONE");
+
+                    b.Property<string>("ServerResponse")
+                        .HasMaxLength(200)
+                        .HasColumnType("NVARCHAR2(200)");
 
                     b.Property<string>("Source")
                         .IsRequired()
@@ -176,7 +190,105 @@ namespace soft.square.net.WebApi.Modules.Core.Mail.Migrations.Oracle
 
                     b.HasIndex("TenantId", "Status", "NextAttemptAt");
 
+                    b.HasIndex("TenantId", "UserId", "Kind");
+
                     b.ToTable("mail_messages", (string)null);
+                });
+
+            modelBuilder.Entity("soft.square.net.WebApi.Modules.Core.Mail.MailOptOut", b =>
+                {
+                    b.Property<string>("TenantId")
+                        .HasMaxLength(64)
+                        .HasColumnType("NVARCHAR2(64)");
+
+                    b.Property<string>("UserId")
+                        .HasMaxLength(200)
+                        .HasColumnType("NVARCHAR2(200)");
+
+                    b.Property<string>("Kind")
+                        .HasMaxLength(64)
+                        .HasColumnType("NVARCHAR2(64)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("TIMESTAMP(7) WITH TIME ZONE");
+
+                    b.HasKey("TenantId", "UserId", "Kind");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("mail_opt_outs", (string)null);
+                });
+
+            modelBuilder.Entity("soft.square.net.WebApi.Modules.Core.Mail.MailSuppression", b =>
+                {
+                    b.Property<string>("TenantId")
+                        .HasMaxLength(64)
+                        .HasColumnType("NVARCHAR2(64)");
+
+                    b.Property<string>("Address")
+                        .HasMaxLength(320)
+                        .HasColumnType("NVARCHAR2(320)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("TIMESTAMP(7) WITH TIME ZONE");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(200)
+                        .HasColumnType("NVARCHAR2(200)");
+
+                    b.Property<string>("Detail")
+                        .HasMaxLength(500)
+                        .HasColumnType("NVARCHAR2(500)");
+
+                    b.Property<Guid?>("MessageId")
+                        .HasColumnType("RAW(16)");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("NVARCHAR2(16)");
+
+                    b.HasKey("TenantId", "Address");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("mail_suppressions", (string)null);
+                });
+
+            modelBuilder.Entity("soft.square.net.WebApi.Modules.Core.Mail.MailTemplate", b =>
+                {
+                    b.Property<string>("TenantId")
+                        .HasMaxLength(64)
+                        .HasColumnType("NVARCHAR2(64)");
+
+                    b.Property<string>("Kind")
+                        .HasMaxLength(64)
+                        .HasColumnType("NVARCHAR2(64)");
+
+                    b.Property<string>("Language")
+                        .HasMaxLength(10)
+                        .HasColumnType("NVARCHAR2(10)");
+
+                    b.Property<string>("Intro")
+                        .HasMaxLength(2000)
+                        .HasColumnType("NVARCHAR2(2000)");
+
+                    b.Property<string>("Subject")
+                        .HasMaxLength(200)
+                        .HasColumnType("NVARCHAR2(200)");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("TIMESTAMP(7) WITH TIME ZONE");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasMaxLength(200)
+                        .HasColumnType("NVARCHAR2(200)");
+
+                    b.HasKey("TenantId", "Kind", "Language");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("mail_templates", (string)null);
                 });
 
             modelBuilder.Entity("soft.square.net.WebApi.Modules.Core.Mail.MailTenantSettings", b =>
@@ -185,8 +297,16 @@ namespace soft.square.net.WebApi.Modules.Core.Mail.Migrations.Oracle
                         .HasMaxLength(64)
                         .HasColumnType("NVARCHAR2(64)");
 
+                    b.Property<string>("AccentColor")
+                        .HasMaxLength(7)
+                        .HasColumnType("NVARCHAR2(7)");
+
                     b.Property<bool>("Enabled")
                         .HasColumnType("BOOLEAN");
+
+                    b.Property<string>("Footer")
+                        .HasMaxLength(500)
+                        .HasColumnType("NVARCHAR2(500)");
 
                     b.Property<string>("FromAddress")
                         .HasMaxLength(320)

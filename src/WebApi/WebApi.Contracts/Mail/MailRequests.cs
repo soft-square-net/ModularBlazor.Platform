@@ -35,11 +35,16 @@ public sealed record MailContent(string Subject, IReadOnlyList<string> Paragraph
 /// members of the tenant, or have no address, are skipped (and logged).
 /// </summary>
 /// <param name="UserIds">Who: token subjects of members of the tenant (1 to <see cref="MaxRecipients"/>).</param>
-/// <param name="Kind">What sort of message, for the log and later for people's choices: <c>{module}.{what}</c>, e.g. <c>content.post-assigned</c>.</param>
+/// <param name="Kind">What sort of message, for the log and for members' choices: <c>{module}.{what}</c>, e.g. <c>content.post-assigned</c>.</param>
 /// <param name="Content">The text by language (<c>ar</c>, <c>en</c>); the tenant's mail language is used, else Arabic, else any one.</param>
 /// <param name="RequestedBy">The user who caused it, when one did (shown in the log).</param>
+/// <param name="Essential">
+/// Sent even to members who turned mail of this kind (or all optional mail) off: only for what they must get, such as
+/// security notices. Ordinary notifications leave it false, so each member can choose (<c>/api/mail/preferences</c>).
+/// Addresses on the tenant's suppression list (bounced, complained) get nothing either way.
+/// </param>
 public sealed partial record MailRequest(IReadOnlyList<string> UserIds, string Kind, IReadOnlyDictionary<string, MailContent> Content,
-    string? RequestedBy = null)
+    string? RequestedBy = null, bool Essential = false)
 {
     public const int MaxRecipients = 200;
     public const int MaxSubject = 200;
