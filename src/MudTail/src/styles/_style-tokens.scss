@@ -111,6 +111,11 @@ $max-order: 24;
     [data-mb-level#{$s}="#{$v}"] { font-size: var(--mb-#{$v}); font-weight: map.get($level-weights, $v); line-height: 1.25; }
   }
 
+  // weight: a block's font weight (after level, so it wins over a heading's own weight).
+  @each $k, $v in dt.$mb-weights {
+    [data-mb-weight#{$s}="#{$k}"] { font-weight: #{$v}; }
+  }
+
   // aspect: media boxes; the image or video inside fills it.
   [data-mb-aspect#{$s}="auto"] { aspect-ratio: auto; }
   @each $k, $v in $aspects {

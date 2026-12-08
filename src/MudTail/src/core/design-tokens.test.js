@@ -19,7 +19,7 @@ test('the generated C# carries the whole table and the AMP palette', () => {
 
 test('the generated SCSS has every scale the stylesheet reads', () => {
   const scss = readFileSync(new URL('../styles/_design-tokens.scss', import.meta.url), 'utf8');
-  for (const name of ['$mb-spacing', '$mb-space', '$mb-sizes', '$mb-text', '$mb-levels', '$mb-heading-sizes', '$mb-level-weights',
+  for (const name of ['$mb-spacing', '$mb-space', '$mb-sizes', '$mb-text', '$mb-levels', '$mb-heading-sizes', '$mb-level-weights', '$mb-weights',
     '$mb-aspects', '$mb-columns', '$mb-rows', '$mb-measures', '$mb-layouts', '$mb-tones', '$mb-theme-colors', '$mb-theme-fonts', '$mb-font-scale'])
     assert.ok(scss.includes(`${name}: `), name);
 });
