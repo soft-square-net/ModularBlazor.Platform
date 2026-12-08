@@ -29,7 +29,8 @@
     "background": { "type": "color", "attribute": "bg" },
     "font": { "type": "font" },
     "fontSize": { "type": "scale" },
-    "rows": { "type": "count" }
+    "rows": { "type": "count" },
+    "weight": { "values": ["normal", "bold"] }
   },
   "colors": {
     "primary": { "css": "var(--mud-palette-primary)", "contrast": "var(--mud-palette-primary-contrast)", "palette": "--mud-palette-primary", "static": "#594ae2", "staticContrast": "#ffffff" },
@@ -60,6 +61,7 @@
     "h5": { "size": "1.125rem", "weight": 600 },
     "h6": { "size": "1rem", "weight": 600 }
   },
+  "weights": { "normal": 400, "bold": 700 },
   "aspects": { "1-1": "1 / 1", "4-3": "4 / 3", "3-2": "3 / 2", "16-9": "16 / 9", "21-9": "21 / 9", "3-4": "3 / 4", "9-16": "9 / 16" },
   "measures": { "content": "42rem", "wide": "64rem" },
   "layouts": { "standard": "72rem", "wide": "90rem" },

@@ -27,6 +27,7 @@ description: رموز التنسيق المشتركة بين كل الوحدات
 | `font` | `data-mb-font` | font | `body` `heading` `serif` `sans` `mono` |
 | `fontSize` | `data-mb-font-size` | scale | `xs` `sm` `md` `lg` `xl` `2xl` `3xl` `4xl` |
 | `rows` | `data-mb-rows` | count | `1` `2` `3` `4` `5` `6` `7` `8` `9` `10` `11` `12` |
+| `weight` | `data-mb-weight` | token | `normal` `bold` |
 
 ## ألوان السمة
 
@@ -60,6 +61,7 @@ description: رموز التنسيق المشتركة بين كل الوحدات
 | `spacing` | none `0`, sm `0.5rem`, md `1rem`, lg `2rem`, xl `3rem` |
 | `size` | sm `0.875rem`, md `1rem`, lg `1.25rem`, xl `1.5rem` |
 | `level` | h1 `2.5rem` (800), h2 `2rem` (700), h3 `1.5rem` (700), h4 `1.25rem` (600), h5 `1.125rem` (600), h6 `1rem` (600) |
+| `weight` | normal `400`, bold `700` |
 | `aspect` | 1-1 `1 / 1`, 4-3 `4 / 3`, 3-2 `3 / 2`, 16-9 `16 / 9`, 21-9 `21 / 9`, 3-4 `3 / 4`, 9-16 `9 / 16` |
 | `width` | content `42rem`, wide `64rem` |
 | `layout` | standard `72rem`, wide `90rem` |

@@ -31,7 +31,7 @@ internal static class StyleTable
     public static IReadOnlyList<string> Counts { get; } = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"];
 
     /// <summary>Every token, in the table's order.</summary>
-    public static IReadOnlyList<string> Tokens { get; } = ["width", "align", "spacing", "tone", "size", "level", "aspect", "columns", "layout", "foreground", "background", "font", "fontSize", "rows"];
+    public static IReadOnlyList<string> Tokens { get; } = ["width", "align", "spacing", "tone", "size", "level", "aspect", "columns", "layout", "foreground", "background", "font", "fontSize", "rows", "weight"];
 
     /// <summary>Every token's values, in the table's order; a typed token has its type's whole set.</summary>
     public static IReadOnlyDictionary<string, IReadOnlyList<string>> Values { get; } = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal)
@@ -49,7 +49,8 @@ internal static class StyleTable
         ["background"] = Colors,
         ["font"] = Fonts,
         ["fontSize"] = Scale,
-        ["rows"] = Counts
+        ["rows"] = Counts,
+        ["weight"] = ["normal", "bold"]
     };
 
     /// <summary>The type of each typed token (<c>color</c>, <c>font</c>, <c>scale</c>, <c>count</c>); the rest are <c>token</c>.</summary>
@@ -91,7 +92,7 @@ internal static class StyleTable
     };
 
     /// <summary>The whole table on one line (<c>token=v1,v2;…</c>): a consumer's test compares its own view with it.</summary>
-    public const string Signature = "width=content,wide,full,half,third;align=start,center,end;spacing=none,sm,md,lg,xl;tone=default,muted,accent,inverse;size=sm,md,lg,xl;level=h1,h2,h3,h4,h5,h6;aspect=auto,1-1,4-3,3-2,16-9,21-9,3-4,9-16;columns=1,2,3,4,5,6,7,8,9,10,11,12;layout=standard,wide,full;foreground=primary,secondary,surface,text,muted,accent,inverse,brand-1,brand-2;background=primary,secondary,surface,text,muted,accent,inverse,brand-1,brand-2;font=body,heading,serif,sans,mono;fontSize=xs,sm,md,lg,xl,2xl,3xl,4xl;rows=1,2,3,4,5,6,7,8,9,10,11,12";
+    public const string Signature = "width=content,wide,full,half,third;align=start,center,end;spacing=none,sm,md,lg,xl;tone=default,muted,accent,inverse;size=sm,md,lg,xl;level=h1,h2,h3,h4,h5,h6;aspect=auto,1-1,4-3,3-2,16-9,21-9,3-4,9-16;columns=1,2,3,4,5,6,7,8,9,10,11,12;layout=standard,wide,full;foreground=primary,secondary,surface,text,muted,accent,inverse,brand-1,brand-2;background=primary,secondary,surface,text,muted,accent,inverse,brand-1,brand-2;font=body,heading,serif,sans,mono;fontSize=xs,sm,md,lg,xl,2xl,3xl,4xl;rows=1,2,3,4,5,6,7,8,9,10,11,12;weight=normal,bold";
 }
 
 /// <summary>The theme colors: the palette variables the stylesheet uses, and the default light palette for static outputs.</summary>
@@ -221,6 +222,13 @@ internal static class ThemeScale
         ["h4"] = 600,
         ["h5"] = 600,
         ["h6"] = 600
+    };
+
+    /// <summary><c>weight</c>: a block's font weight.</summary>
+    public static IReadOnlyDictionary<string, int> Weight { get; } = new Dictionary<string, int>(StringComparer.Ordinal)
+    {
+        ["normal"] = 400,
+        ["bold"] = 700
     };
 
     /// <summary><c>aspect</c>: the ratio of each box (not <c>auto</c>).</summary>
