@@ -1,0 +1,344 @@
+@page "/mail"
+@using Microsoft.AspNetCore.Components.WebAssembly.Authentication
+@using soft.square.net.ModularBlazor.Abstractions.Users
+@using soft.square.net.ModularBlazor.Abstractions.Shell
+@inject MailApi Api
+@inject IUserPermissions Permissions
+@inject MudTailRuntime MudTail
+@inject IStringLocalizer<App> L
+@implements IDisposable
+
+@*
+  The tenant's mail, through the gateway: the "mail" core module's /api/mail for the tenant of the signed-in user's token.
+  Each part shows for those who hold its permission (the API checks each call itself):
+    mail.settings.manage  the settings (sender name and address, reply-to, language, on/off) and a test message to oneself;
+    mail.send             a message to members;
+    mail.log.read         the log: who was sent what, when, and what failed.
+*@
+
+<PageTitle>@L["Mail"]</PageTitle>
+
+<div class="mud-container blz-page">
+  <header class="blz-page-header">
+    <div>
+      <h1 class="mud-typography mud-typography-h4">@L["Mail"]</h1>
+      <p class="mud-typography mud-typography-body1">
+        @L["The tenant's outgoing mail: modules ask for it (a task assigned, a decision to take), and it is sent here with retries. Addresses come from the identity service."]
+      </p>
+    </div>
+  </header>
+
+  @if (_error is not null)
+  {
+    <p class="mud-typography mud-typography-body2 blz-error" role="alert">@_error</p>
+  }
+
+  @if (_status is not null)
+  {
+    <div class="blz-facts">
+      <span class="blz-chip @(_status.Configured ? "" : "blz-chip-warning")">
+        @L["Mail server"] <strong>@(_status.Configured ? L["Configured"] : L["Not configured"])</strong>
+      </span>
+      <span class="blz-chip">@L["Sends as"] <strong dir="ltr">@(_status.FromAddress ?? "-")</strong></span>
+      @if (!_status.AddressesAvailable)
+      {
+        <span class="blz-chip blz-chip-warning">@L["Members' addresses can't be looked up (the members client has no secret)."]</span>
+      }
+    </div>
+    @if (!_status.Configured)
+    {
+      <p class="mud-typography mud-typography-body2 blz-muted">@L["This deployment has no mail server: nothing is sent, and requests are logged as skipped."]</p>
+    }
+  }
+
+  @if (_settings is not null)
+  {
+    <section class="mud-paper mud-elevation-1 blz-card" aria-labelledby="mail-settings-title">
+      <h2 class="mud-typography mud-typography-h6" id="mail-settings-title">@L["Settings"]</h2>
+      <form @onsubmit="SaveAsync" @onsubmit:preventDefault>
+        <label class="blz-check">
+          <input type="checkbox" @bind="_settings.Enabled" />
+          <span>@L["Send mail for this tenant"]</span>
+        </label>
+        <div class="blz-grid">
+          <div class="mud-input-control">
+            <label class="mud-input-label" for="mail-from-name">@L["Sender's name"]</label>
+            <div class="mud-input-wrapper"><input id="mail-from-name" class="mud-input-slot" maxlength="100" @bind="_settings.FromName" placeholder="@L["The tenant's name"]" /></div>
+          </div>
+          @if (_status?.AllowedFromDomains.Count > 0)
+          {
+            <div class="mud-input-control">
+              <label class="mud-input-label" for="mail-from">@L["Sender's address"]</label>
+              <div class="mud-input-wrapper"><input id="mail-from" type="email" dir="ltr" class="mud-input-slot" @bind="_settings.FromAddress" placeholder="@_status.FromAddress" /></div>
+              <div class="mud-input-helper-text">@L["In one of: {0}. Empty: the deployment's address.", string.Join(", ", _status.AllowedFromDomains)]</div>
+            </div>
+          }
+          <div class="mud-input-control">
+            <label class="mud-input-label" for="mail-reply">@L["Reply-to address"]</label>
+            <div class="mud-input-wrapper"><input id="mail-reply" type="email" dir="ltr" class="mud-input-slot" @bind="_settings.ReplyTo" /></div>
+          </div>
+          <div class="mud-input-control">
+            <label class="mud-input-label" for="mail-language">@L["Language of the mail"]</label>
+            <div class="mud-input-wrapper mud-input-wrapper--select">
+              <select id="mail-language" class="mud-input-slot" @bind="_settings.Language">
+                <option value="ar">العربية</option>
+                <option value="en">English</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="blz-row-actions">
+          <button type="submit" class="mud-button-root mud-button-filled mud-button-primary mud-button-medium" disabled="@_busy">@L["Save"]</button>
+          <button type="button" class="mud-button-root mud-button-outlined mud-button-primary mud-button-medium" disabled="@(_busy || _status?.Configured != true)" @onclick="TestAsync">@L["Send me a test message"]</button>
+        </div>
+      </form>
+    </section>
+  }
+
+  @if (_canSend)
+  {
+    <section class="mud-paper mud-elevation-1 blz-card" aria-labelledby="mail-send-title">
+      <h2 class="mud-typography mud-typography-h6" id="mail-send-title">@L["Email members"]</h2>
+      <form @onsubmit="SendAsync" @onsubmit:preventDefault>
+        <UserPicker Multiple @bind-Selected="_recipients" />
+        <div class="mud-input-control">
+          <label class="mud-input-label" for="mail-subject">@L["Subject"]</label>
+          <div class="mud-input-wrapper"><input id="mail-subject" class="mud-input-slot" dir="auto" maxlength="200" required @bind="_subject" /></div>
+        </div>
+        <div class="mud-input-control">
+          <label class="mud-input-label" for="mail-body">@L["Message"]</label>
+          <div class="mud-input-wrapper"><textarea id="mail-body" class="mud-input-slot" dir="auto" rows="6" required @bind="_body"></textarea></div>
+          <div class="mud-input-helper-text">@L["Plain text; an empty line starts a new paragraph."]</div>
+        </div>
+        <div class="blz-grid">
+          <div class="mud-input-control">
+            <label class="mud-input-label" for="mail-button">@L["Button text (optional)"]</label>
+            <div class="mud-input-wrapper"><input id="mail-button" class="mud-input-slot" dir="auto" @bind="_buttonText" /></div>
+          </div>
+          <div class="mud-input-control">
+            <label class="mud-input-label" for="mail-url">@L["Button link (optional)"]</label>
+            <div class="mud-input-wrapper"><input id="mail-url" type="url" dir="ltr" class="mud-input-slot" @bind="_buttonUrl" placeholder="https://" /></div>
+          </div>
+        </div>
+        <div class="blz-row-actions">
+          <button type="submit" class="mud-button-root mud-button-filled mud-button-primary mud-button-medium"
+                  disabled="@(_busy || _recipients.Count == 0 || _status?.Configured != true)">@L["Send to {0} members", _recipients.Count]</button>
+        </div>
+      </form>
+    </section>
+  }
+
+  @if (_canReadLog)
+  {
+    <section class="mud-paper mud-elevation-1 blz-card" aria-labelledby="mail-log-title">
+      <h2 class="mud-typography mud-typography-h6" id="mail-log-title">@L["Mail log"]</h2>
+      <div class="blz-facts">
+        @foreach (var s in Statuses)
+        {
+          <button type="button" class="blz-chip @(s == "Failed" && Count(s) > 0 ? "blz-chip-warning" : "")" aria-pressed="@(_filter == s)"
+                  @onclick="() => FilterAsync(_filter == s ? null : s)">
+            @StatusName(s) <strong>@Count(s)</strong>
+          </button>
+        }
+        <div class="mud-input-wrapper blz-inline-control">
+          <input class="mud-input-slot" type="search" dir="auto" placeholder="@L["Search subject, address or name"]" @bind="_q" @bind:event="onchange" @bind:after="() => LoadLogAsync(0)" />
+        </div>
+        <button type="button" class="mud-button-root mud-button-text mud-button-primary mud-button-small" @onclick="() => LoadLogAsync(_skip)" disabled="@_busy">@L["Refresh"]</button>
+      </div>
+      @if (_log is { Items.Count: > 0 } log)
+      {
+        <div class="blz-scroll">
+          <table class="blz-versions">
+            <thead>
+              <tr><th>@L["Time"]</th><th>@L["To"]</th><th>@L["Subject"]</th><th>@L["Kind"]</th><th>@L["Status"]</th></tr>
+            </thead>
+            <tbody>
+              @foreach (var m in log.Items)
+              {
+                <tr @key="m.Id">
+                  <td dir="ltr">@m.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+                  <td><bdi>@(m.ToName ?? m.UserId)</bdi> <span class="blz-muted" dir="ltr">@m.ToAddress</span></td>
+                  <td><bdi>@m.Subject</bdi></td>
+                  <td dir="ltr"><code>@m.Kind</code></td>
+                  <td>
+                    <span class="blz-chip @(m.Status is "Failed" or "Skipped" ? "blz-chip-warning" : "")">@StatusName(m.Status)</span>
+                    @if (m.Error is not null)
+                    {
+                      <div class="blz-muted">@ErrorText(m)</div>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <div class="blz-row-actions">
+          <button type="button" class="mud-button-root mud-button-text mud-button-primary mud-button-small" disabled="@(_busy || _skip == 0)" @onclick="() => LoadLogAsync(Math.Max(0, _skip - PageSize))">@L["Newer"]</button>
+          <span class="blz-muted">@L["{0}–{1} of {2}", _skip + 1, _skip + log.Items.Count, log.Total]</span>
+          <button type="button" class="mud-button-root mud-button-text mud-button-primary mud-button-small" disabled="@(_busy || _skip + log.Items.Count >= log.Total)" @onclick="() => LoadLogAsync(_skip + PageSize)">@L["Older"]</button>
+        </div>
+      }
+      else
+      {
+        <p class="mud-typography mud-typography-body2 blz-muted">@L["No messages."]</p>
+      }
+    </section>
+  }
+
+  @if (_loaded && _settings is null && !_canSend && !_canReadLog && _error is null)
+  {
+    <p class="mud-typography mud-typography-body2 blz-muted">@L["Mail is for those who may send, read the log or change the settings."]</p>
+  }
+</div>
+
+@code {
+  private const int PageSize = 50;
+  private static readonly string[] Statuses = ["Queued", "Sent", "Failed", "Skipped"];
+
+  private MailApi.Status? _status;
+  private SettingsForm? _settings;
+  private MailApi.LogPage? _log;
+  private bool _canSend, _canReadLog, _busy, _loaded;
+  private string? _error, _filter, _q;
+  private int _skip;
+
+  private IReadOnlyList<UserItem> _recipients = [];
+  private string _subject = "", _body = "";
+  private string? _buttonText, _buttonUrl;
+
+  private sealed class SettingsForm
+  {
+    public bool Enabled { get; set; }
+    public string? FromName { get; set; }
+    public string? FromAddress { get; set; }
+    public string? ReplyTo { get; set; }
+    public string Language { get; set; } = "ar";
+  }
+
+  protected override async Task OnInitializedAsync()
+  {
+    Permissions.Changed += OnPermissionsChanged;
+    if (Permissions.IsLoaded) await LoadAsync();
+  }
+
+  public void Dispose() => Permissions.Changed -= OnPermissionsChanged;
+
+  private void OnPermissionsChanged() => _ = InvokeAsync(async () =>
+  {
+    await LoadAsync();
+    StateHasChanged();
+  });
+
+  private async Task LoadAsync()
+  {
+    _canSend = Permissions.Has(MailApi.SendPermission);
+    _canReadLog = Permissions.Has(MailApi.LogReadPermission);
+    await RunAsync(async () =>
+    {
+      if (!Permissions.HasAny(MailApi.AnyPermission)) return;
+      _status = await Api.StatusAsync();
+      if (Permissions.Has(MailApi.SettingsPermission))
+      {
+        var s = await Api.SettingsAsync();
+        _settings = new() { Enabled = s.Enabled, FromName = s.FromName, FromAddress = s.FromAddress, ReplyTo = s.ReplyTo, Language = s.Language };
+      }
+      if (_canReadLog) _log = await Api.LogAsync(_filter, _q, 0, PageSize);
+    });
+    _loaded = true;
+  }
+
+  private int Count(string status) => _log?.Counts.GetValueOrDefault(status) ?? 0;
+
+  private string StatusName(string status) => status switch
+  {
+    "Queued" => L["Queued"],
+    "Sent" => L["Sent"],
+    "Failed" => L["Failed"],
+    "Skipped" => L["Skipped"],
+    _ => status,
+  };
+
+  private string ErrorText(MailApi.LogItem m) => m.Status != "Skipped" ? $"{m.Error} ({L["attempts: {0}", m.Attempts]})" : m.Error switch
+  {
+    "no-server" => L["No mail server"],
+    "disabled" => L["Mail is off for this tenant"],
+    "no-address" => L["Not a member, or no address"],
+    "suspended" => L["Suspended member"],
+    _ => m.Error ?? "",
+  };
+
+  private Task FilterAsync(string? status)
+  {
+    _filter = status;
+    return LoadLogAsync(0);
+  }
+
+  private Task LoadLogAsync(int skip) => RunAsync(async () =>
+  {
+    _log = await Api.LogAsync(_filter, _q, skip, PageSize);
+    _skip = skip;
+  });
+
+  private Task SaveAsync() => RunAsync(async () =>
+  {
+    if (_settings is null) return;
+    var saved = await Api.SaveSettingsAsync(new(_settings.Enabled, Blank(_settings.FromName), Blank(_settings.FromAddress), Blank(_settings.ReplyTo), _settings.Language));
+    _settings.FromName = saved.FromName;
+    _settings.FromAddress = saved.FromAddress;
+    _settings.ReplyTo = saved.ReplyTo;
+    await MudTail.ToastAsync(L["Mail settings saved."], "success");
+  });
+
+  private Task TestAsync() => RunAsync(async () =>
+  {
+    var queued = await Api.TestAsync();
+    await Report(queued, L["A test message is on its way to you."]);
+    if (_canReadLog) _log = await Api.LogAsync(_filter, _q, 0, PageSize);
+  });
+
+  private Task SendAsync() => RunAsync(async () =>
+  {
+    var queued = await Api.SendMailAsync(_recipients.Select(r => r.UserId).ToList(), _subject, _body, Blank(_buttonText), Blank(_buttonUrl));
+    await Report(queued, L["{0} messages are on their way.", queued.Queued]);
+    if (queued.Queued > 0) (_recipients, _subject, _body, _buttonText, _buttonUrl) = ([], "", "", null, null);
+    if (_canReadLog) _log = await Api.LogAsync(_filter, _q, 0, PageSize);
+  });
+
+  private async Task Report(MailApi.QueueResult queued, string done)
+  {
+    if (queued.Queued > 0) await MudTail.ToastAsync(queued.Skipped == 0 ? done : $"{done} {L["{0} skipped; see the log.", queued.Skipped]}", "success");
+    else await MudTail.ToastAsync(L["Nothing was sent; see the log for why."], "warning");
+  }
+
+  private static string? Blank(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+
+  private async Task RunAsync(Func<Task> work)
+  {
+    if (_busy) return;
+    (_busy, _error) = (true, null);
+    try
+    {
+      await work();
+    }
+    catch (AccessTokenNotAvailableException ex)
+    {
+      ex.Redirect();
+    }
+    catch (MailApiException ex) when (ex.Status is System.Net.HttpStatusCode.Forbidden or System.Net.HttpStatusCode.Unauthorized)
+    {
+      _error = L["Mail is for those who may send, read the log or change the settings."];
+    }
+    catch (MailApiException ex) when (ex.Status == System.Net.HttpStatusCode.NotFound)
+    {
+      _error = L["Mail is not available on this server."];
+    }
+    catch (Exception ex)
+    {
+      _error = ex.Message;
+    }
+    finally
+    {
+      _busy = false;
+    }
+  }
+}

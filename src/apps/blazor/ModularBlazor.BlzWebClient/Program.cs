@@ -36,6 +36,7 @@ if (string.IsNullOrWhiteSpace(gateway)) gateway = "http://localhost:5080/";
 builder.Services.AddWebApiClient(gateway);
 builder.Services.AddScoped<HostModulesApi>();
 builder.Services.AddScoped<PacksApi>();
+builder.Services.AddScoped<MailApi>();
 // Live: ILiveChannel on the gateway's live hub (hubs/live), connected while the user is signed in.
 builder.Services.AddLiveChannel(gateway);
 
