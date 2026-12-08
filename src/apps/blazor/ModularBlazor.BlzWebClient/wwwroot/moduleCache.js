@@ -31,5 +31,16 @@ window.moduleCache = (() => {
           if (toKey(request.url).startsWith(prefix)) await cache.delete(request);
       } catch { }
     },
+    // SHA-256 of the bytes as lowercase hex, in native code (the managed one runs interpreted in WebAssembly: seconds
+    // for a large module on every page load). null when SubtleCrypto is not available: .NET then hashes itself.
+    sha256: async bytes => {
+      try {
+        if (!globalThis.crypto?.subtle) return null;
+        const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+        let hex = '';
+        for (const b of digest) hex += b.toString(16).padStart(2, '0');
+        return hex;
+      } catch { return null; }
+    },
   };
 })();
