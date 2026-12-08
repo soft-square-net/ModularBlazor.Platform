@@ -2,6 +2,7 @@ using Carter;
 using OpenTelemetry;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Trace;
+using soft.square.net.WebApi.BadRequests;
 using soft.square.net.WebApi.Indexing;
 using soft.square.net.WebApi.Live;
 using soft.square.net.WebApi.Localization;
@@ -24,6 +25,9 @@ builder.Services.AddHealthChecks();
 // Languages: each request runs in the caller's culture (Accept-Language; Arabic by default), texts from the embedded
 // i18n/{culture}.json of each assembly, runtime modules included.
 builder.Services.AddPlatformLocalization(builder.Configuration);
+// Requests the endpoints cannot read (a required value missing, a wrong type, a body that is not JSON): a ProblemDetails
+// in the request's language that names the parameter, never a stack trace (BadRequestProblems).
+builder.Services.AddPlatformBadRequests();
 // Tenancy on every replica: tenant directory (TenantStore, refreshed over the broker), ITenantContext per request,
 // tenant databases and per-tenant module initialization. Before the runtime modules, so tenants load first.
 builder.AddPlatformTenancy("broker");
@@ -78,6 +82,7 @@ if (!string.IsNullOrWhiteSpace(builder.Configuration["OTEL_EXPORTER_OTLP_ENDPOIN
 var app = builder.Build();
 
 app.UsePlatformLocalization(); // first: everything after it (errors included) runs in the request's culture
+app.UsePlatformBadRequests();  // BadHttpRequestException -> 400 ProblemDetails, in that culture
 
 // After routing (endpoint metadata): CORS (preflight requests are answered here, before authentication), then
 // authenticate, resolve the tenant (header, host, token claim), then authorize (grants are per tenant).

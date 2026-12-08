@@ -55,6 +55,24 @@ A re-install or a settings change swaps to a fresh copy without a 404 window. Se
 
 A module's endpoints are served under `/api/{RoutePrefix}` and get their own OpenAPI document while the module is routed.
 
+## Bad requests (`BadRequests/`)
+
+A request the endpoints cannot read answers a ProblemDetails (`application/problem+json`) in the request's language,
+on every environment, for the host's, Carter's and runtime modules' endpoints, and never a stack trace:
+
+| Request | Status | `detail` (en) | Extensions |
+|---|---|---|---|
+| required query/route/header/form value missing (`DELETE /posts/36/design` without `?version=`) | 400 | The required query parameter 'version' is missing. | `parameter`, `source` |
+| value of the wrong type (`/items/abc` for `int id`) | 400 | The value 'abc' is not valid for the parameter 'id'. | `parameter` |
+| JSON body that does not parse or bind | 400 | The request body is not valid JSON at '$.count'. | `parameter`, `source`, `path` |
+| body missing | 400 | The request body is required. | `parameter`, `source` |
+| body of a content type the endpoint does not accept | 415 | Send the request body as JSON (Content-Type: application/json). | |
+| Kestrel's own (body too large, ...) | its own | the framework's text | |
+
+`AddPlatformBadRequests()` turns `RouteHandlerOptions.ThrowOnBadRequest` on everywhere (it was on only in Development,
+where the developer exception page printed the `BadHttpRequestException`; elsewhere the answer was an empty 400), and
+`UsePlatformBadRequests()`, right after localization, turns the exception into the ProblemDetails.
+
 ## OpenAPI and Scalar
 
 On in Development, or anywhere with `OpenApi:Enabled=true` (`OpenApi/ModularOpenApi.cs`).
