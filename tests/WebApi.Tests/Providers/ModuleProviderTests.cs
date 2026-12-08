@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Text.Json;
 using Microsoft.AspNetCore.Http;
@@ -197,6 +198,116 @@ public sealed class ModuleProviderTests
     }
 
     [Fact]
+    public async Task A_provider_that_says_why_it_cannot_answer_is_shown_and_other_exceptions_are_not()
+    {
+        _directory.Add(ProviderContracts.PublishCheck, "seo", "seo");
+        _directory.Add(ProviderContracts.PublishCheck, "ai", "ai.readability");
+        Load("seo", s => s.AddScoped<IPublishCheck>(_ => new FakeCheck("seo")
+        {
+            Throw = new ProviderProblemException("DynamicFields could not be reached to render the post.", new HttpRequestException("10.0.0.7:5001"))
+        }));
+        Load("ai", s => s.AddScoped<IPublishCheck>(_ => new FakeCheck("ai.readability")
+        {
+            Throw = new InvalidOperationException("Server=db;Password=secret")
+        }));
+
+        var outcome = await Checks().CheckAsync(Post);
+
+        outcome.Missing.Select(a => (a.Key, a.Problem)).ShouldBe([
+            ("ai.readability", "It failed."),
+            ("seo", "DynamicFields could not be reached to render the post.")]);
+    }
+
+    [Fact]
+    public async Task A_problem_message_is_required_trimmed_and_cut()
+    {
+        Should.Throw<ArgumentException>(() => new ProviderProblemException(" "));
+        Should.Throw<ArgumentNullException>(() => new ProviderProblemException(null!));
+        new ProviderProblemException("  Why.  ").Message.ShouldBe("Why.");
+        var cut = new ProviderProblemException(new string('x', 2000)).Message;
+        cut.Length.ShouldBe(ProviderProblemException.MaxMessageLength);
+        cut.ShouldEndWith("…");
+        await Task.CompletedTask;
+    }
+
+    [Fact]
+    public async Task Over_http_the_other_pools_problem_is_shown_in_the_callers_language()
+    {
+        _options.RemoteBaseUrl = "http://pools.internal/";
+        _directory.Add(ProviderContracts.PublishCheck, "seo", "seo");
+        // The module in the other pool, behind the host endpoint: its ProviderProblemException becomes a 503 ProblemDetails.
+        var remote = Load("seo", s => s.AddScoped<IPublishCheck>(_ => new FakeCheck("seo")
+        {
+            Throw = new ProviderProblemException("DynamicFields could not be reached to render the post.")
+        }));
+        _endpoints.Remove("seo");
+        _http.Serve = request => ServeAsync(remote, ProviderContract.PublishCheck, "seo", request);
+
+        var before = CultureInfo.CurrentUICulture;
+        CultureInfo.CurrentUICulture = new CultureInfo("ar");
+        try
+        {
+            var outcome = await Checks().CheckAsync(Post);
+
+            outcome.Missing.ShouldHaveSingleItem().Problem.ShouldBe("DynamicFields could not be reached to render the post.");
+            _http.Sent.ShouldHaveSingleItem().Headers.AcceptLanguage.Select(l => l.Value).ShouldBe(["ar"]);
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = before;
+        }
+    }
+
+    [Fact]
+    public async Task Over_http_a_failure_says_the_problem_details_detail_else_its_title_else_the_status()
+    {
+        _options.RemoteBaseUrl = "http://pools.internal/";
+        _directory.Add(ProviderContracts.PublishCheck, "seo", "seo");
+
+        _http.Serve = _ => Problem(HttpStatusCode.ServiceUnavailable, """{"title":"Service Unavailable","status":503,"detail":"The index is rebuilding."}""");
+        (await Checks().CheckAsync(Post)).Missing.Single().Problem.ShouldBe("The index is rebuilding.");
+
+        _http.Serve = _ => Problem(HttpStatusCode.BadGateway, """{"title":"Seo is starting.","status":502}""");
+        (await Checks().CheckAsync(Post)).Missing.Single().Problem.ShouldBe("Seo is starting.");
+
+        _http.Serve = _ => Problem(HttpStatusCode.InternalServerError, """{"status":500,"detail":"  "}""");
+        (await Checks().CheckAsync(Post)).Missing.Single().Problem.ShouldBe("It answered HTTP 500.");
+
+        // Not a ProblemDetails (an empty 500, a developer page, a proxy's HTML): only the status.
+        _http.Serve = _ => Task.FromResult(new HttpResponseMessage(HttpStatusCode.InternalServerError));
+        (await Checks().CheckAsync(Post)).Missing.Single().Problem.ShouldBe("It answered HTTP 500.");
+        _http.Serve = _ => Task.FromResult(new HttpResponseMessage(HttpStatusCode.BadGateway)
+        {
+            Content = new StringContent("<html>System.Exception: boom</html>", System.Text.Encoding.UTF8, "text/html")
+        });
+        (await Checks().CheckAsync(Post)).Missing.Single().Problem.ShouldBe("It answered HTTP 502.");
+        _http.Serve = _ => Problem(HttpStatusCode.ServiceUnavailable, "{ not json");
+        (await Checks().CheckAsync(Post)).Missing.Single().Problem.ShouldBe("It answered HTTP 503.");
+
+        // A long detail is cut.
+        _http.Serve = _ => Problem(HttpStatusCode.ServiceUnavailable, JsonSerializer.Serialize(new { detail = new string('x', 2000) }));
+        (await Checks().CheckAsync(Post)).Missing.Single().Problem!.Length.ShouldBe(ProviderProblemException.MaxMessageLength);
+    }
+
+    [Fact]
+    public async Task The_endpoint_answers_a_providers_problem_as_a_503_with_its_message_and_hides_other_exceptions()
+    {
+        var module = Load("seo", s => s.AddScoped<IPublishCheck>(_ => new FakeCheck("seo")
+        {
+            Throw = new ProviderProblemException("DynamicFields could not be reached to render the post.")
+        }));
+
+        var response = await ServeAsync(module, ProviderContract.PublishCheck, "seo", Body(Post));
+
+        response.StatusCode.ShouldBe(HttpStatusCode.ServiceUnavailable);
+        using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        json.RootElement.GetProperty("detail").GetString().ShouldBe("DynamicFields could not be reached to render the post.");
+
+        var failing = Load("ai", s => s.AddScoped<IPublishCheck>(_ => new FakeCheck("ai") { Throw = new InvalidOperationException("secret") }));
+        await Should.ThrowAsync<InvalidOperationException>(() => ServeAsync(failing, ProviderContract.PublishCheck, "ai", Body(Post)));
+    }
+
+    [Fact]
     public async Task The_endpoint_refuses_bad_bodies_and_undeclared_keys()
     {
         var module = Load("seo", s => s.AddScoped<IPublishCheck>(_ => new FakeCheck("seo")));
@@ -257,6 +368,12 @@ public sealed class ModuleProviderTests
 
     // --- helpers ---
 
+    private static Task<HttpResponseMessage> Problem(HttpStatusCode status, string json) =>
+        Task.FromResult(new HttpResponseMessage(status)
+        {
+            Content = new StringContent(json, System.Text.Encoding.UTF8, "application/problem+json")
+        });
+
     private static Stream Body(object body) => new MemoryStream(JsonSerializer.SerializeToUtf8Bytes(body, ProviderContract.Json));
 
     private static async Task<HttpResponseMessage> ServeAsync(IServiceProvider module, ProviderContract contract, string key, HttpRequestMessage request)
@@ -282,7 +399,9 @@ public sealed class ModuleProviderTests
         http.Response.Body = output;
         var result = await contract.ServeAsync(http, key, CancellationToken.None);
         await result.ExecuteAsync(http);
-        return new HttpResponseMessage((HttpStatusCode)http.Response.StatusCode) { Content = new ByteArrayContent(output.ToArray()) };
+        var content = new ByteArrayContent(output.ToArray());
+        if (http.Response.ContentType is { } type) content.Headers.ContentType = System.Net.Http.Headers.MediaTypeHeaderValue.Parse(type);
+        return new HttpResponseMessage((HttpStatusCode)http.Response.StatusCode) { Content = content };
     }
 
     private sealed class FakeDirectory : IProviderDirectory

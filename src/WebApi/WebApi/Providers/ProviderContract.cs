@@ -93,6 +93,11 @@ internal sealed class ProviderContract<TProvider, TRequest, TResult>(
         {
             return Results.Json(Clean(await ask(provider, request!, ct), request!), Json);
         }
+        catch (ProviderProblemException e)
+        {
+            // Said on purpose, for people: the asking pool shows the detail as the answer's problem.
+            return Results.Problem(e.Message, statusCode: StatusCodes.Status503ServiceUnavailable);
+        }
         catch (UnauthorizedAccessException e)
         {
             return Results.Problem(e.Message, statusCode: StatusCodes.Status403Forbidden);
