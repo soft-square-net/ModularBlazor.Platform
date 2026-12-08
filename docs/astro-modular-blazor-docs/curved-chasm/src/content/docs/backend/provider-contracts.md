@@ -64,6 +64,28 @@ Each provider's answer comes back on its own, as a `ProviderAnswer<T>` (module, 
 words). A provider that is not reachable, fails, refuses the caller (`UnauthorizedAccessException`, 401/403) or takes
 longer than `Providers:Timeout` (15 seconds by default) **did not answer**. Only the caller's own cancellation throws.
 
+### Saying why a provider could not answer
+
+The problem is shown to people (the desk sees it on the publish gate), so a provider says why on purpose:
+
+```csharp
+catch (HttpRequestException e)
+{
+    // In the caller's language: the provider runs in the caller's culture.
+    throw new ProviderProblemException(texts["DynamicFields could not be reached to render the post."], e);
+}
+```
+
+- **In process**, the message of a `ProviderProblemException` (`WebApi.Contracts.Providers`) becomes the answer's
+  problem as it is (trimmed, at most 500 characters). The inner exception is only logged.
+- **Over HTTP**, the provider endpoint answers it as a **503 ProblemDetails** whose `detail` is the message. The asking
+  host sends the caller's culture as `Accept-Language`, and shows the `detail` (else the `title`) of any ProblemDetails a
+  non-success answer carries. A body that is not a ProblemDetails gives only `It answered HTTP 503.`
+- **Any other exception** is never shown: it is logged, and the problem is only `It failed.` Keep internals (hosts,
+  connection strings, exception dumps) out of a `ProviderProblemException`.
+- The host's own fixed problems (`It failed.`, `It refused the caller.`, `It did not answer within 15 seconds.`, ...)
+  stay in English; callers translate them (Content's `PublishCheckErrors.Reason` does).
+
 :::caution[Background callers]
 Over HTTP the host asks **as the caller**. Code without a request (a background job) can still ask providers loaded on
 its own replica, but a provider in another pool does not answer it.

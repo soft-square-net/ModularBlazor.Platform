@@ -1,5 +1,7 @@
 using System.Collections.Concurrent;
+using System.Globalization;
 using System.Net;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.Extensions.Options;
@@ -87,7 +89,10 @@ internal sealed class ProviderOptions
 /// <item>Otherwise over HTTP to <see cref="ProviderOptions.RemoteBaseUrl"/>, as the caller (their Authorization header)
 /// and with the tenant header. Without a caller (background work) such a provider cannot be asked and doesn't answer.</item>
 /// </list>
-/// Every failure is an answer with a problem; only the caller's own cancellation throws.
+/// Every failure is an answer with a problem; only the caller's own cancellation throws. The problem says why in words
+/// for people: the message of a <see cref="ProviderProblemException"/> the provider threw (in process), or the
+/// <c>detail</c> (else <c>title</c>) of the ProblemDetails its pool answered (over HTTP); any other exception is logged
+/// and only "It failed." is told, so internals never reach the desk.
 /// </summary>
 internal sealed class ModuleProviders(
     IProviderDirectory directory,
@@ -157,6 +162,13 @@ internal sealed class ModuleProviders(
         {
             return answer with { Problem = $"It did not answer within {timeout.TotalSeconds:0} seconds." };
         }
+        catch (ProviderProblemException e)
+        {
+            // Said on purpose, for people: shown as it is (it is already in the caller's language).
+            log.LogInformation(e, "The {Contract} {Key} of module {Module} could not answer: {Problem}", contract.Name, provider.Key,
+                provider.ModuleId, e.Message);
+            return answer with { Problem = e.Message };
+        }
         catch (Exception e) when (e is not OperationCanceledException)
         {
             log.LogWarning(e, "The {Contract} {Key} of module {Module} failed", contract.Name, provider.Key, provider.ModuleId);
@@ -223,6 +235,9 @@ internal sealed class ModuleProviders(
         };
         message.Headers.TryAddWithoutValidation("Authorization", authorization);
         message.Headers.TryAddWithoutValidation(TenancyNames.Header, tenant.Id);
+        // The other pool answers in the caller's language: its problems (a ProviderProblemException's message) are shown.
+        if (CultureInfo.CurrentUICulture.Name is { Length: > 0 } culture)
+            message.Headers.AcceptLanguage.Add(new StringWithQualityHeaderValue(culture));
 
         HttpResponseMessage response;
         try
@@ -240,7 +255,8 @@ internal sealed class ModuleProviders(
                 case HttpStatusCode.NotFound: return (null, "No pool serves it.");
                 case HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden: return (null, "It refused the caller.");
             }
-            if (!response.IsSuccessStatusCode) return (null, $"It answered HTTP {(int)response.StatusCode}.");
+            if (!response.IsSuccessStatusCode)
+                return (null, await ProblemTextAsync(response, ct) ?? $"It answered HTTP {(int)response.StatusCode}.");
             try
             {
                 return (await response.Content.ReadFromJsonAsync<TResult>(ProviderContract.Json, ct), null);
@@ -249,6 +265,41 @@ internal sealed class ModuleProviders(
             {
                 return (null, "It gave an answer that cannot be read.");
             }
+        }
+    }
+
+    /// <summary>The longest ProblemDetails body read from another pool.</summary>
+    private const int MaxProblemBytes = 64 * 1024;
+
+    /// <summary>
+    /// The <c>detail</c> of the ProblemDetails a pool answered (else its <c>title</c>), e.g. the message of a
+    /// <see cref="ProviderProblemException"/>; null when the body is not a ProblemDetails or says nothing.
+    /// </summary>
+    internal static async Task<string?> ProblemTextAsync(HttpResponseMessage response, CancellationToken ct)
+    {
+        if (response.Content.Headers.ContentType?.MediaType is not ("application/problem+json" or "application/json")) return null;
+        if (response.Content.Headers.ContentLength > MaxProblemBytes) return null;
+        try
+        {
+            await using var body = await response.Content.ReadAsStreamAsync(ct);
+            var buffer = new byte[MaxProblemBytes];
+            var length = 0;
+            int read;
+            while (length < buffer.Length && (read = await body.ReadAsync(buffer.AsMemory(length), ct)) > 0) length += read;
+            if (length == buffer.Length && await body.ReadAsync(new byte[1], ct) > 0) return null; // too long to be a problem
+            using var json = JsonDocument.Parse(buffer.AsMemory(0, length));
+            if (json.RootElement.ValueKind != JsonValueKind.Object) return null;
+            foreach (var name in (ReadOnlySpan<string>)["detail", "title"])
+            {
+                if (json.RootElement.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String
+                    && value.GetString() is { } text && !string.IsNullOrWhiteSpace(text))
+                    return ProviderProblemException.Shown(text);
+            }
+            return null;
+        }
+        catch (JsonException)
+        {
+            return null;
         }
     }
 }
