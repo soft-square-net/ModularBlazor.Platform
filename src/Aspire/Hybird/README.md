@@ -115,17 +115,18 @@ aspire run --apphost src/Aspire/Hybird/Hybird.csproj -- --Mail:Server=mailu
 
 Either way nothing leaves the machine. With Mailu:
 
-- The services send to Mailu's port 25 (`localhost:5031`) without a login: with `notls` Mailu has no submission port,
-  and port 25 trusts its own networks, which a connection from this machine comes from (a network's gateway). The
-  sender is `Mail:FromAddress`, which must not be in `modular.internal`: Mailu refuses its own accounts as an
-  unauthenticated sender.
+- The services send to Mailu's port 25 (`localhost:5031`) without a login: port 25 trusts the project's own networks,
+  which a connection from this machine comes from (a network's gateway). The sender is `Mail:FromAddress`, which must
+  not be in `modular.internal`: Mailu refuses its own accounts as an unauthenticated sender.
 - `mailu/overrides/postfix` rewrites every recipient to the catch-all mailbox `admin@modular.internal`, so mail to any
   address (`someone@akhbar-news.localhost`) lands in one inbox; the To header keeps the real address.
 - The lab domain is `modular.internal` (reserved for private use, so never a public domain; Mailu's sign-in refuses
-  `.test` addresses), `TLS_FLAVOR=notls`, no antivirus, no webdav, no fetchmail, Roundcube webmail.
-  Mailu needs a DNSSEC-validating resolver, so the project has its own networks (`192.168.203.0/24`, and
-  `192.168.204.0/24` for the webmail) and Mailu's unbound resolver at `192.168.203.254`, so one Mailu runs at a time on a machine (the lab's or the demo's). Only `127.0.0.1`
-  ports are published: 5030 (web) and 5031 (SMTP).
+  `.test` addresses). No antivirus, no webdav, no fetchmail; Roundcube webmail.
+- `TLS_FLAVOR=mail`: TLS on the mail ports only, with a self-signed certificate the front makes on its first start;
+  the web is plain HTTP. (`notls` would leave the webmail without IMAP: it connects through the front's TLS proxy.)
+- Mailu needs a DNSSEC-validating resolver, so the project has its own networks (`192.168.203.0/24`, and
+  `192.168.204.0/24` for the webmail) with Mailu's unbound resolver at `192.168.203.254`; one Mailu runs at a time on a
+  machine (the lab's or the demo's). Only `127.0.0.1` ports are published: 5030 (web) and 5031 (SMTP).
 - The parameters `mailu-admin-password` (`dev-mailu-admin`) and `mailu-secret-key` are lab values like the other
   dev secrets.
 - Mailu keeps its data in the volumes of the Compose project `modularblazor-mailu`. Stopping the lab ends

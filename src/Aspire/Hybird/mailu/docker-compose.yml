@@ -1,11 +1,12 @@
 # Mailu for the lab (Mail:Server=mailu; Mail.cs runs "docker compose up" with this file). Mailu's own Compose layout
 # (setup.mailu.io, version 2024.06, flavor compose), cut down for a machine with no public DNS:
-#   - TLS_FLAVOR=notls, test domain modular.internal, no antivirus, no webdav, no fetchmail; Roundcube webmail on.
+#   - TLS_FLAVOR=mail (TLS on the mail ports only, with a self-signed certificate; the web is plain HTTP), lab domain
+#     modular.internal, no antivirus, no webdav, no fetchmail; Roundcube webmail on.
 #   - Its own network with a fixed subnet and the unbound resolver: Mailu needs a DNSSEC-validating resolver.
-#   - Only the web front (admin, webmail) and SMTP (port 25) are published, on 127.0.0.1. With notls Mailu has no
-#     submission port; port 25 takes mail without a login from its networks (SUBNET, and RELAYNETS for the webmail
-#     network), and a connection from this machine comes from one of their gateways. So the services send without a login, from an address
-#     outside modular.internal (Mailu refuses an unauthenticated sender that is one of its own accounts).
+#   - Only the web front (admin, webmail) and SMTP (port 25) are published, on 127.0.0.1. Port 25 takes mail without
+#     a login from the project's networks (SUBNET, and RELAYNETS for the webmail network), and a connection from this
+#     machine comes from one of their gateways. So the services send without a login, from an address outside
+#     modular.internal (Mailu refuses an unauthenticated sender that is one of its own accounts).
 #   - postfix.cf rewrites every recipient to the catch-all mailbox (overrides/postfix), so mail to any address
 #     (identity invitations, a tenant's members) lands in one inbox, read in the webmail. Nothing leaves the machine.
 # Values from Mail.cs: MAILU_SECRET_KEY, MAILU_ADMIN_PASSWORD, MAILU_HTTP_PORT, MAILU_SMTP_PORT, MAILU_VERSION.
@@ -40,6 +41,15 @@ services:
     env_file: mailu.env
     environment: *mailu-env
     restart: unless-stopped
+    # TLS_FLAVOR=mail needs a certificate for the mail ports (the webmail reaches IMAP over TLS inside the project):
+    # a self-signed one, made once and kept in the certs volume. The web stays plain HTTP.
+    command:
+      - /bin/sh
+      - -c
+      - >-
+        [ -f /certs/cert.pem ] || openssl req -x509 -newkey rsa:2048 -nodes -days 3650
+        -subj /CN=mail.modular.internal -keyout /certs/key.pem -out /certs/cert.pem;
+        exec /start.py
     ports:
       - "127.0.0.1:${MAILU_HTTP_PORT:-5030}:80"
       - "127.0.0.1:${MAILU_SMTP_PORT:-5031}:25"
