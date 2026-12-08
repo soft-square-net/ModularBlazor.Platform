@@ -38,6 +38,10 @@ jobs:
       - name: Design tokens are up to date
         run: node src/MudTail/scripts/design-tokens.mjs --check
 
+      # MudTail's DynamicFields block rules (_df-blocks.scss): theme tokens only, logical properties only. Plain Node.
+      - name: MudTail DF block styles
+        run: node --test src/MudTail/src/styles/df-blocks.test.js
+
       - name: Pack
         shell: pwsh
         run: |
