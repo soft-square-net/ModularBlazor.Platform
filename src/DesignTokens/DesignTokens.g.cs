@@ -272,7 +272,7 @@ internal static class ThemeTones
     /// <summary>The theme's CSS of each tone (palette variables), so a static output can tell which tone follows a brand color.</summary>
     public static IReadOnlyDictionary<string, (string Bg, string Fg)> Css { get; } = new Dictionary<string, (string Bg, string Fg)>(StringComparer.Ordinal)
     {
-        ["default"] = ("undefined", "undefined"),
+        ["default"] = ("transparent", "inherit"),
         ["muted"] = ("color-mix(in srgb, var(--mud-palette-surface) 94%, var(--mud-palette-text-primary))", "var(--mud-palette-text-secondary)"),
         ["accent"] = ("var(--mud-palette-primary)", "var(--mud-palette-primary-contrast)"),
         ["inverse"] = ("var(--mud-palette-text-primary)", "var(--mud-palette-surface)")
