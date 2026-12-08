@@ -1,3 +1,5 @@
+@use "design-tokens" as dt;
+
 // DynamicFields block markup (data-df-*) as MudTail-hosted screens show it: DynamicFields' edit and preview dialogs,
 // Content's preview, any module page that renders a DF display. In the core stylesheet, because those screens load
 // no pack for it.
@@ -8,6 +10,8 @@
 //   block.correction  aside[role=note][data-df-box=note][data-df-note=correction|update|clarification]:
 //                     [data-df-note-head] ([data-df-note-label], time), then the text
 //   previews          [data-df-preview-card] on either box
+//   layout nodes      div[data-df-node=stack|row|grid|media], hr[data-df-node=divider], with data-mb-spacing and
+//                     data-mb-align (DisplayView: every display's layout, the starter displays' rows included)
 //
 // The same look as the Content Designer's (NewsBoxes.Web, EmbedStyles.Web and the Studio canvas in
 // contentdesigner.css): a correction's edge is the secondary colour, an update's the accent (info), a
@@ -20,6 +24,74 @@
 
 $df-muted-bg: color-mix(in srgb, var(--mud-palette-surface) 94%, var(--mud-palette-text-primary));
 $df-radius: var(--mud-default-borderradius, 4px);
+
+// ---- layout nodes -------------------------------------------------------------------------------------------------
+
+// The spacing scale (design-tokens.json, the same values as the editorial pack's [data-mb-page]) on the root too, so
+// a DF display outside a designer page still gets its gaps: Content's rendered page and DF's dialogs have no
+// [data-mb-page], and there the pack's `gap: var(--mb-gap)` was invalid (computed `normal`). A page element still
+// overrides any of these for its subtree.
+:where(:root) {
+  @each $k, $v in dt.$mb-space {
+    --mb-space-#{$k}: #{$v};
+  }
+}
+
+// The gap between a layout node's children: its spacing token, else the default (md), never the parent's. The
+// editorial pack's [data-mb-spacing] and per-breakpoint rules set --mb-gap with more specificity, so they still win.
+:where([data-df-node]) { --mb-gap: var(--mb-space-md); }
+
+@each $v in dt.$mb-spacing {
+  :where([data-df-node][data-mb-spacing="#{$v}"]) { --mb-gap: var(--mb-space-#{$v}); }
+}
+
+// stack: one under another. A grid, so data-mb-align (justify-items) places the children.
+:where([data-df-node="stack"]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--mb-gap);
+}
+
+// row: side by side, wrapping on narrow screens, text on one baseline ("Correction" and its date, "Source:" and its
+// value). data-mb-align moves the run along the line; flex-start and flex-end follow the direction, so RTL mirrors.
+:where([data-df-node="row"]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--mb-gap);
+}
+
+:where([data-df-node="row"][data-mb-align="start"]) { justify-content: flex-start; }
+:where([data-df-node="row"][data-mb-align="center"]) { justify-content: center; }
+:where([data-df-node="row"][data-mb-align="end"]) { justify-content: flex-end; }
+
+// grid: one column unless data-mb-columns (editorial pack, more specific) says how many.
+:where([data-df-node="grid"]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--mb-gap);
+}
+
+// media: a media child beside a text child, in the children's order (media at the start or the end); the text takes
+// the room left, and both wrap under each other when the line is too narrow.
+:where([data-df-node="media"]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--mb-gap);
+}
+
+:where([data-df-node="media"] > *) { flex: 1 1 14rem; min-inline-size: 0; }
+:where([data-df-node="media"] > :is(figure, picture, img, video, amp-img, amp-video)) { flex: 0 1 18rem; }
+
+// divider: a hairline between parts, in the parent's gap.
+:where([data-df-node="divider"]) {
+  block-size: 0;
+  margin-block: var(--mb-gap);
+  margin-inline: 0;
+  border: 0;
+  border-block-start: 1px solid var(--mud-palette-lines-default);
+}
 
 // ---- block.embed -------------------------------------------------------------------------------------------------
 
