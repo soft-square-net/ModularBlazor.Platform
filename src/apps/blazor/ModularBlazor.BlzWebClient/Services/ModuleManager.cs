@@ -14,7 +14,6 @@ using System.Reflection;
 using System.Reflection.Metadata;
 using System.Reflection.PortableExecutable;
 using System.Security.Claims;
-using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -704,7 +703,9 @@ public sealed class ModuleManager : IModuleNavigation
   /// answers a missing or mis-served file with its index.html (or a compressed body) would otherwise surface much
   /// later as an unreadable "UnknownFileFormat" with no hint of which file it was.
   /// </summary>
-  private async Task<byte[]> DownloadAsync(string url, string magic)
+  /// <param name="expectedSha256">The hash the catalog gives the file, checked besides the one in the url.</param>
+  /// <param name="expectedModule">The module whose file it is (for the error message).</param>
+  private async Task<byte[]> DownloadAsync(string url, string magic, string? expectedSha256 = null, string? expectedModule = null)
   {
     using var response = await (await ClientForAsync(url)).GetAsync(url);
     response.EnsureSuccessStatusCode();
@@ -719,10 +720,18 @@ public sealed class ModuleManager : IModuleNavigation
     }
 
     // Manifest URLs carry the file's hash (...?sha256=...): extra assemblies are checked too, not only the primary file.
+    // The file is hashed once (by the browser, see ModuleCache.Sha256Async) and checked against both hashes it should have.
     var query = url.IndexOf('?') is var q and >= 0 ? url[(q + 1)..] : "";
-    var expected = query.Split('&').Select(p => p.Split('=', 2)).FirstOrDefault(p => p.Length == 2 && p[0] == "sha256")?[1];
-    if (expected is not null && !Convert.ToHexString(SHA256.HashData(bytes)).Equals(expected, StringComparison.OrdinalIgnoreCase))
-      throw new InvalidOperationException($"'{url}' failed its integrity check.");
+    var fromUrl = query.Split('&').Select(p => p.Split('=', 2)).FirstOrDefault(p => p.Length == 2 && p[0] == "sha256")?[1];
+    string[] wanted = [.. new[] { fromUrl, expectedSha256 }.Where(h => !string.IsNullOrWhiteSpace(h)).Select(h => h!.Trim())];
+    if (wanted.Length > 0)
+    {
+      var actual = await _cache.Sha256Async(bytes);
+      if (!wanted.All(h => h.Equals(actual, StringComparison.OrdinalIgnoreCase)))
+        throw new InvalidOperationException(expectedModule is null
+            ? $"'{url}' failed its integrity check."
+            : $"Module '{expectedModule}' failed its integrity check.");
+    }
 
     return bytes;
   }
@@ -748,11 +757,12 @@ public sealed class ModuleManager : IModuleNavigation
   {
     var key = _options.CacheModules && !string.IsNullOrWhiteSpace(d.Sha256) ? $"module/{d.Id}/{d.Sha256!.Trim().ToLowerInvariant()}" : null;
 
-    if (key is not null && await _cache.GetAsync(key) is { } cached && Sha256Matches(d, cached))
+    // The cached copy is checked again (the key only says what it should be), by the browser: a managed SHA-256 of the
+    // 7 MB MudTail assembly took about 5 s of every page load.
+    if (key is not null && await _cache.GetAsync(key) is { } cached && await _cache.Sha256MatchesAsync(cached, d.Sha256!))
       return cached;
 
-    var bytes = await DownloadAsync(d.Url, d.Kind == ModuleKind.NuPkg ? "PK" : "MZ");
-    VerifyHash(d, bytes);
+    var bytes = await DownloadAsync(d.Url, d.Kind == ModuleKind.NuPkg ? "PK" : "MZ", d.Sha256, d.Id);
 
     if (key is not null)
     {
@@ -761,18 +771,6 @@ public sealed class ModuleManager : IModuleNavigation
     }
 
     return bytes;
-  }
-
-  private static bool Sha256Matches(ModuleDescriptor d, byte[] bytes)
-      => Convert.ToHexString(SHA256.HashData(bytes)).Equals(d.Sha256!.Trim(), StringComparison.OrdinalIgnoreCase);
-
-  private static void VerifyHash(ModuleDescriptor d, byte[] bytes)
-  {
-    if (string.IsNullOrWhiteSpace(d.Sha256)) return;
-
-    var actual = Convert.ToHexString(SHA256.HashData(bytes));
-    if (!actual.Equals(d.Sha256.Trim(), StringComparison.OrdinalIgnoreCase))
-      throw new InvalidOperationException($"Module '{d.Id}' failed its integrity check.");
   }
 
   private static string GetAssemblyName(byte[] image)
