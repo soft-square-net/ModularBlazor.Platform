@@ -267,6 +267,10 @@ internal static class ThemeTones
 {
     public static IReadOnlyDictionary<string, (string Bg, string Fg)> Static { get; } = ${csDict('(string Bg, string Fg)',
       tones.map(([k, v]) => [k, `(${cs(v.staticBg)}, ${cs(v.staticFg)})`]))};
+
+    /// <summary>The theme's CSS of each tone (palette variables), so a static output can tell which tone follows a brand color.</summary>
+    public static IReadOnlyDictionary<string, (string Bg, string Fg)> Css { get; } = ${csDict('(string Bg, string Fg)',
+      tones.map(([k, v]) => [k, `(${cs(v.bg)}, ${cs(v.fg)})`]))};
 }
 `;
 }
