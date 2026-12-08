@@ -32,6 +32,9 @@ public sealed class MenuService : IMenuService, IDisposable
   /// <summary>The permission of the tenant's admins, which the packs page needs.</summary>
   public const string TenantAdminPermission = "access.grants.manage";
 
+  /// <summary>The tenant's mail page (Pages/Mail.razor), for those who hold one of the mail permissions.</summary>
+  public const string MailPage = "mail";
+
   /// <summary>The "My work" page (Pages/MyWork.razor).</summary>
   public const string WorkPage = "my-work";
 
@@ -114,6 +117,12 @@ public sealed class MenuService : IMenuService, IDisposable
     {
       var page = ModuleManager.HostNavItem("Configuration packs", PacksPage, 913);
       items.Add(new MenuItem($"host:{PacksPage}", MenuItemKinds.Link, MenuZones.Secondary, page.Title, page.Href, Icon: "package", Order: page.Order,
+          Titles: page.Titles));
+    }
+    if (_permissions?.HasAny(MailApi.AnyPermission) == true)
+    {
+      var page = ModuleManager.HostNavItem("Mail", MailPage, 914);
+      items.Add(new MenuItem($"host:{MailPage}", MenuItemKinds.Link, MenuZones.Secondary, page.Title, page.Href, Icon: "mail", Order: page.Order,
           Titles: page.Titles));
     }
     var unique = items.DistinctBy(i => i.Id, StringComparer.OrdinalIgnoreCase).ToList();

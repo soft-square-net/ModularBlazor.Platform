@@ -8,6 +8,8 @@
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="MailKit" Version="4.16.0" />
+    <!-- MailKit asks for 10.0.0, which has known vulnerabilities: the patched one. -->
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.15" />
   </ItemGroup>
 
 </Project>

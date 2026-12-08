@@ -56,6 +56,7 @@
     <Project Path="src/WebApi/Modules/Core/WebApi.Modules.Core.Branding/WebApi.Modules.Core.Branding.csproj" />
     <Project Path="src/WebApi/Modules/Core/WebApi.Modules.Core.Menus/WebApi.Modules.Core.Menus.csproj" />
     <Project Path="src/WebApi/Modules/Core/WebApi.Modules.Core.MyWork/WebApi.Modules.Core.MyWork.csproj" />
+    <Project Path="src/WebApi/Modules/Core/WebApi.Modules.Core.Mail/WebApi.Modules.Core.Mail.csproj" />
     <Project Path="src/WebApi/Modules/Core/WebApi.Modules.Core.Preferences/WebApi.Modules.Core.Preferences.csproj" />
     <Project Path="src/WebApi/Modules/Core/WebApi.Modules.Core.Tenancy/WebApi.Modules.Core.Tenancy.csproj" />
   </Folder>

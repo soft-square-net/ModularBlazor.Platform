@@ -101,13 +101,15 @@ before exposing it any further. Publish with `Logs__Enabled=false` to leave the 
 
 **On by default** (`Mail.cs`, run mode only): a **Mailpit** container (`mail`) accepts every message over SMTP and shows
 it in its inbox at **http://localhost:5025** (linked from the dashboard). Nothing leaves the machine, so invitation and
-password emails to any address can be read there. The identity service gets `ConnectionStrings:mail`
-(`smtp://localhost:5026`) and `Mail:FromAddress`/`Mail:FromName`; see the identity service's README, "Email".
+password emails to any address can be read there. The identity service and every WebApi pool replica get
+`ConnectionStrings:mail` (`smtp://localhost:5026`) and `Mail:FromAddress`/`Mail:FromName`: the identity service sends
+its invitations and password links, and the pools' `mail` core module sends what modules ask for (see the identity
+service's README, "Email", and the WebApi README, "Mail"). A tenant's mail page is **Mail** in the Blazor client.
 
 | Setting | Default | |
 | --- | --- | --- |
 | `Mail:Enabled` | `true` | `false` leaves Mailpit out (the identity service then sends nothing and shows the links to pass on). |
-| `Mail:FromAddress` | `no-reply@modular.local` | The sender of the service's emails. |
+| `Mail:FromAddress` | `no-reply@modular.local` | The sender of every email (tenants send under their own name). |
 | `Mail:FromName` | `ModularBlazor` | |
 | `Mail:ImageTag` | `v1.34` | Mailpit image tag. |
 

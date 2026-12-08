@@ -1,4 +1,4 @@
-// Hybrid architecture lab: the research target architecture as a runnable Aspire model.
+﻿// Hybrid architecture lab: the research target architecture as a runnable Aspire model.
 //
 //   Client ─► YARP gateway ─► module pools (one WebApi image; EnabledModules + Role per pool; replicas)
 //                                  │
@@ -6,7 +6,7 @@
 //                                  ├─► Redis                   cache, locks, data-protection keys, rate-limit counters
 //                                  └─► tenant data (Postgres)  tenant store + per-tenant databases
 //
-//   Mail (Mail.cs):            identity ─SMTP─► Mailpit (catches every message; inbox UI on :5025)
+//   Mail (Mail.cs):            identity, pools ─SMTP─► Mailpit (catches every message; inbox UI on :5025)
 //   Local AI (Ai.cs):          gateway /ai/ollama/** ─► Ollama (one small Qwen model, one request at a time)
 //   Observability: every replica exports OpenTelemetry (traces, metrics, logs) to the Aspire dashboard.
 //   Published (aspire publish), the same model becomes Docker Compose files or a Helm chart: see Deploy.cs.
@@ -301,6 +301,7 @@ IResourceBuilder<ProjectResource>[] AddPool(string name, string role, int replic
 
         deploy.ConfigurePoolReplica(replica); // environment; publish mode: the shared module catalog volume
         foreach (var server in databaseServers) server(replica); // tenant-data plus the Lab:Engines servers
+        mail?.Configure(replica); // the "mail" core module's workers send through Mailpit too
         for (var i = 0; i < enabled.Length; i++)
             replica.WithEnvironment($"Modules__Enabled__{i}", enabled[i]);
         for (var i = 0; i < (excluded?.Length ?? 0); i++)

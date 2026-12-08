@@ -23,7 +23,23 @@ public sealed class MailOptions
     /// <summary>How long one send may take.</summary>
     public TimeSpan Timeout { get; set; } = TimeSpan.FromSeconds(30);
 
+    /// <summary>
+    /// Domains a tenant may choose its own sender address in (e.g. <c>news.example</c>): those the deployment's server
+    /// may send for (SPF, DKIM). Empty: every tenant sends as <see cref="FromAddress"/> under its own name.
+    /// </summary>
+    public List<string> AllowedFromDomains { get; set; } = [];
+
     public bool IsConfigured => !string.IsNullOrWhiteSpace(Host) && !string.IsNullOrWhiteSpace(FromAddress);
+
+    /// <summary>Whether <paramref name="address"/> is in one of <see cref="AllowedFromDomains"/> (case ignored, sub-domains not).</summary>
+    public bool MaySendFrom(string? address)
+    {
+        if (string.IsNullOrWhiteSpace(address)) return false;
+        var at = address.LastIndexOf('@');
+        if (at < 1 || at == address.Length - 1) return false;
+        var domain = address[(at + 1)..].Trim();
+        return AllowedFromDomains.Any(d => string.Equals(d.Trim(), domain, StringComparison.OrdinalIgnoreCase));
+    }
 
     /// <summary>Host and port from a connection string: <c>smtp://host:port</c>, <c>smtps://host:port</c>, or <c>Endpoint=...</c>.</summary>
     public void ApplyConnectionString(string? connectionString)

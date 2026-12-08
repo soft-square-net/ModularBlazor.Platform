@@ -46,6 +46,9 @@ builder.Services.AddPlatformProviders(builder.Configuration);
 // Configuration packs (/api/admin/packs and tenant seeds): each module's part is planned, installed and exported by the
 // module itself (IConfigurationPackContributor), through the provider calls above.
 builder.Services.AddConfigurationPacks();
+// Outgoing mail (WebApi.Mail): the SMTP server and sender of section Mail or ConnectionStrings:mail, used by the "mail"
+// core module's workers (IMailTransport). Without a server, mail is off and the module skips what it is asked to send.
+soft.square.net.WebApi.Mail.MailServiceCollectionExtensions.AddPlatformMail(builder.Services, builder.Configuration);
 // Authentication (JWT from the identity service; dev tokens via dotnet user-jwts), a fallback policy that requires a
 // signed-in caller, and permissions evaluated against per-tenant grants (IAccessScopes / IGrantStore for modules).
 builder.AddPlatformSecurity("broker");
