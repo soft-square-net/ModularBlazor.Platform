@@ -26,13 +26,42 @@ public sealed record LookupQuery
     public IReadOnlyList<string>? Fields { get; init; }
     public string? Parent { get; init; }
     public IReadOnlyList<LookupFilter>? Filters { get; init; }
+
+    /// <summary>Keys left out of the results, e.g. the item being edited (a host that predates it ignores it).</summary>
+    public IReadOnlyList<string>? Exclude { get; init; }
+
     public int Skip { get; init; }
     public int Take { get; init; } = 20;
     public bool IncludeTotal { get; init; }
 }
 
 /// <param name="Type">text, number, date, bool or key.</param>
-public sealed record LookupFilterField(string Name, string Label, string Type, IReadOnlyList<string> Ops, string? ValueLookup = null);
+public sealed record LookupFilterField(string Name, string Label, string Type, IReadOnlyList<string> Ops, string? ValueLookup = null)
+{
+    /// <summary>The label per culture ("ar"); null when the lookup gives none.</summary>
+    public IReadOnlyDictionary<string, string>? Labels { get; init; }
+}
+
+/// <summary>A result column: one key of each item's <see cref="LookupItem.Extra"/>.</summary>
+/// <param name="Type">text, number, date, bool or key.</param>
+public sealed record LookupColumn(string Name, string Label, string Type)
+{
+    /// <summary>The label per culture ("ar"); null when the lookup gives none.</summary>
+    public IReadOnlyDictionary<string, string>? Labels { get; init; }
+
+    /// <summary><c>id</c> (a long identifier: shortened), <c>hidden</c> (not shown), or null (by its type).</summary>
+    public string? Display { get; init; }
+}
+
+/// <summary>Values of <see cref="LookupColumn.Display"/>.</summary>
+public static class LookupColumnDisplay
+{
+    /// <summary>A long identifier: shortened, the whole value in its tooltip.</summary>
+    public const string Id = "id";
+
+    /// <summary>Sent with the item, not shown.</summary>
+    public const string Hidden = "hidden";
+}
 
 /// <param name="Key">"{prefix}.{name}".</param>
 /// <param name="ParentKind">null, "dependent" or "tree".</param>
@@ -49,7 +78,11 @@ public sealed record LookupDescriptor(
     IReadOnlyList<string> Columns,
     string? ParentField,
     string? ParentKind,
-    string Url);
+    string Url)
+{
+    /// <summary>The <see cref="Columns"/> described (type, labels, display); null from a host that predates it.</summary>
+    public IReadOnlyList<LookupColumn>? ColumnFields { get; init; }
+}
 
 /// <summary>
 /// The lookups of every module, for the browser (the host provides it; modules inject it). Requests go through the

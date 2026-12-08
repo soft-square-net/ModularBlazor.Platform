@@ -41,7 +41,7 @@ internal sealed class LookupService(IHttpClientFactory clients) : ILookupService
     {
         var url = await UrlAsync(key, ct);
         var firstPage = string.IsNullOrWhiteSpace(query.Q) && query.Skip == 0 && query.Filters is not { Count: > 0 } && !query.IncludeTotal;
-        var cacheKey = $"{key}|{query.Parent}|{query.Take}|{string.Join(',', query.Fields ?? [])}";
+        var cacheKey = $"{key}|{query.Parent}|{query.Take}|{string.Join(',', query.Fields ?? [])}|{string.Join(',', query.Exclude ?? [])}";
         if (firstPage && _firstPages.TryGetValue(cacheKey, out var cached) && DateTimeOffset.UtcNow - cached.At < FirstPageLifetime)
             return cached.Page;
 
@@ -56,6 +56,7 @@ internal sealed class LookupService(IHttpClientFactory clients) : ILookupService
             if (!string.IsNullOrWhiteSpace(query.Q)) parts.Add("q=" + Uri.EscapeDataString(query.Q));
             if (query.Parent is not null) parts.Add("parent=" + Uri.EscapeDataString(query.Parent));
             if (query.Fields is { Count: > 0 } fields) parts.Add("fields=" + Uri.EscapeDataString(string.Join(',', fields)));
+            if (query.Exclude is { Count: > 0 } exclude) parts.Add("exclude=" + Uri.EscapeDataString(string.Join(',', exclude)));
             response = await Http.GetAsync($"{url}?{string.Join('&', parts)}", ct);
         }
         var page = await ReadAsync<LookupPage>(response, key, ct);

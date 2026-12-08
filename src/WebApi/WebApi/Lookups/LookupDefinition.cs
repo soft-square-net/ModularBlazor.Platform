@@ -52,6 +52,8 @@ internal sealed partial class LookupDefinition<T>(string name) : ILookupDefiniti
     private PropertyInfo? _leaf;
     private readonly List<(PropertyInfo Property, string Label, string? ValueLookup)> _filters = [];
     private PropertyInfo[] _columns = [];
+    private readonly Dictionary<string, Dictionary<string, string>> _fieldLabels = new(StringComparer.Ordinal); // property → culture → label
+    private readonly Dictionary<string, string> _displays = new(StringComparer.Ordinal); // property → display
     private string? _label;
     private string? _description;
     private Func<IServiceProvider, IQueryable<T>>? _source;
@@ -138,6 +140,26 @@ internal sealed partial class LookupDefinition<T>(string name) : ILookupDefiniti
         return this;
     }
 
+    public ILookupDefinitionBuilder<T> FieldLabel(string property, string culture, string label)
+    {
+        var p = Property(property);
+        if (string.IsNullOrWhiteSpace(culture)) throw Invalid("a field label needs a culture");
+        if (string.IsNullOrWhiteSpace(label)) throw Invalid($"the '{culture}' label of '{p.Name}' is empty");
+        if (!_fieldLabels.TryGetValue(p.Name, out var labels))
+            _fieldLabels[p.Name] = labels = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        labels[culture] = label;
+        return this;
+    }
+
+    public ILookupDefinitionBuilder<T> ColumnDisplay(string property, string display)
+    {
+        var p = Property(property);
+        if (!LookupColumnDisplay.IsKnown(display))
+            throw Invalid($"the display of '{p.Name}' is '{LookupColumnDisplay.Id}' or '{LookupColumnDisplay.Hidden}'");
+        _displays[p.Name] = display;
+        return this;
+    }
+
     public ILookupDefinitionBuilder<T> Permission(string permission) { RequiredPermission = permission; return this; }
 
     public ILookupDefinitionBuilder<T> Label(string label, string? description = null)
@@ -155,6 +177,8 @@ internal sealed partial class LookupDefinition<T>(string name) : ILookupDefiniti
         if (!NameText().IsMatch(Name)) throw Invalid("the name is lowercase a-z, 0-9 and '-'");
         if (_key is null) throw Invalid("call Key(...)");
         if (_text is null) throw Invalid("call Text(...) or TextField(...)");
+        foreach (var property in _displays.Keys)
+            if (!_columns.Any(c => c.Name == property)) throw Invalid($"'{property}' has a display but is not a column");
         if (_parentKind == "tree" && _leaf is null && _parent!.PropertyType != KeyType
             && Nullable.GetUnderlyingType(_parent.PropertyType) != (Nullable.GetUnderlyingType(KeyType) ?? KeyType))
             throw Invalid($"the parent property '{_parent.Name}' must have the key's type");
@@ -167,10 +191,21 @@ internal sealed partial class LookupDefinition<T>(string name) : ILookupDefiniti
     public LookupDescriptor Describe(string modulePrefix, string moduleId) => new(
         $"{modulePrefix}.{Name}", moduleId, Name, _label ?? Name, _description, RequiredPermission,
         _searchOn.Length > 0 ? _searchOn : ["text"],
-        [.. _filters.Select(f => new LookupFilterField(f.Property.Name, f.Label, Kind(f.Property.PropertyType), Ops(f.Property.PropertyType), f.ValueLookup))],
+        [.. _filters.Select(f => new LookupFilterField(f.Property.Name, f.Label, Kind(f.Property.PropertyType), Ops(f.Property.PropertyType), f.ValueLookup)
+            { Labels = LabelsOf(f.Property) })],
         [.. _columns.Select(c => c.Name)],
         _parent?.Name,
-        _parentKind);
+        _parentKind)
+    {
+        ColumnFields = [.. _columns.Select(c => new LookupColumn(c.Name, _filters.FirstOrDefault(f => f.Property == c).Label ?? c.Name, Kind(c.PropertyType))
+        {
+            Labels = LabelsOf(c),
+            Display = _displays.GetValueOrDefault(c.Name)
+        })]
+    };
+
+    private IReadOnlyDictionary<string, string>? LabelsOf(PropertyInfo property) =>
+        _fieldLabels.TryGetValue(property.Name, out var labels) ? new Dictionary<string, string>(labels, StringComparer.OrdinalIgnoreCase) : null;
 
     // ───────────── search ─────────────
 
@@ -185,6 +220,7 @@ internal sealed partial class LookupDefinition<T>(string name) : ILookupDefiniti
         var text = Bind(PickText(), x);
         var source = Source(services);
         var filtered = Filtered(source, x, query.Filters);
+        if (query.Exclude is { Count: > 0 } exclude) filtered = Excluding(filtered, x, exclude);
 
         if (_parent is not null && (query.Parent is not null || _parentKind == "tree"))
             filtered = filtered.Where(Lambda(ParentEquals(x, query.Parent), x));
@@ -220,6 +256,17 @@ internal sealed partial class LookupDefinition<T>(string name) : ILookupDefiniti
     }
 
     // ───────────── query building ─────────────
+
+    /// <summary>Leaves out these keys (<see cref="LookupQuery.Exclude"/>); an unparsable key matches nothing anyway.</summary>
+    private IQueryable<T> Excluding(IQueryable<T> query, ParameterExpression x, IReadOnlyList<string> keys)
+    {
+        if (keys.Count > LookupLimits.MaxKeys) throw new ArgumentException($"At most {LookupLimits.MaxKeys} keys to exclude.");
+        var keyBody = Bind(_key!, x);
+        var parsed = new List<object?>();
+        foreach (var key in keys.Distinct())
+            if (TryParse(key, keyBody.Type, out var value)) parsed.Add(value);
+        return parsed.Count == 0 ? query : query.Where(Lambda(Expression.Not(In(keyBody, parsed)), x));
+    }
 
     private IQueryable<T> Source(IServiceProvider services) =>
         _source?.Invoke(services) ?? services.GetRequiredService<DbContext>().Set<T>().AsNoTracking();

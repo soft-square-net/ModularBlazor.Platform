@@ -85,8 +85,24 @@ public interface ILookupDefinitionBuilder<T> where T : class
     /// </summary>
     ILookupDefinitionBuilder<T> FilterOn(string property, string? label = null, string? valueLookup = null);
 
-    /// <summary>Extra properties sent with each item (<c>extra</c>), e.g. for the picker's result columns.</summary>
+    /// <summary>
+    /// Extra properties sent with each item (<c>extra</c>), e.g. for the picker's result columns. The catalog describes
+    /// each one (<see cref="LookupDescriptor.ColumnFields"/>): its type comes from the property, its label from
+    /// <see cref="FilterOn"/> when the property is also a filter (else the property name) and <see cref="FieldLabel"/>.
+    /// </summary>
     ILookupDefinitionBuilder<T> Columns(params string[] properties);
+
+    /// <summary>
+    /// The label of a filter field or a column in one culture (<c>"ar"</c>). The catalog sends every culture's label, and
+    /// the picker shows the user's (falling back to the label given to <see cref="FilterOn"/>).
+    /// </summary>
+    ILookupDefinitionBuilder<T> FieldLabel(string property, string culture, string label);
+
+    /// <summary>
+    /// How the picker shows a column (<see cref="LookupColumnDisplay"/>): <c>id</c> for a long identifier (shortened, the
+    /// whole value in its tooltip), <c>hidden</c> for a value sent with the item but not shown. Default: by its type.
+    /// </summary>
+    ILookupDefinitionBuilder<T> ColumnDisplay(string property, string display);
 
     /// <summary>The permission needed to search and resolve; declare it in the manifest like any permission.</summary>
     ILookupDefinitionBuilder<T> Permission(string permission);
@@ -103,7 +119,8 @@ public interface ILookupDefinitionBuilder<T> where T : class
 /// <param name="Key">The stored value, as a string.</param>
 /// <param name="ParentKey">For a lookup with a parent or hierarchy field: the item's parent key.</param>
 /// <param name="HasChildren">For a hierarchy: whether a cascade shows a next level under this item.</param>
-/// <param name="Extra">The lookup's columns, formatted with the invariant culture.</param>
+/// <param name="Extra">The lookup's columns, formatted with the invariant culture (dates as ISO 8601 round-trip, bools as
+/// <c>true</c>/<c>false</c>); the picker formats them for the user by <see cref="LookupColumn.Type"/>.</param>
 public sealed record LookupItem(string Key, string Text)
 {
     public string? ParentKey { get; init; }
@@ -134,6 +151,12 @@ public sealed record LookupQuery
 
     public IReadOnlyList<LookupFilter>? Filters { get; init; }
 
+    /// <summary>
+    /// Keys left out of the results (up to 200), e.g. the item being edited, so a post cannot reference itself. Search and
+    /// queries only; resolving keys ignores it. A host that predates it ignores it too.
+    /// </summary>
+    public IReadOnlyList<string>? Exclude { get; init; }
+
     public int Skip { get; init; }
 
     public int Take { get; init; } = 20;
@@ -143,7 +166,36 @@ public sealed record LookupQuery
 
 /// <summary>A field the picker may filter on, with the operators its type allows.</summary>
 /// <param name="Type">text, number, date, bool or key (anything else compared by equality).</param>
-public sealed record LookupFilterField(string Name, string Label, string Type, IReadOnlyList<string> Ops, string? ValueLookup = null);
+public sealed record LookupFilterField(string Name, string Label, string Type, IReadOnlyList<string> Ops, string? ValueLookup = null)
+{
+    /// <summary>The label per culture (<c>"ar"</c> → <c>"النوع"</c>), from <c>FieldLabel</c>; null when none was given.</summary>
+    public IReadOnlyDictionary<string, string>? Labels { get; init; }
+}
+
+/// <summary>A result column of a lookup: one key of each item's <see cref="LookupItem.Extra"/>.</summary>
+/// <param name="Name">The property, the key in <c>extra</c>.</param>
+/// <param name="Label">The default label: the filter's label for the property, or its name.</param>
+/// <param name="Type">text, number, date, bool or key, like <see cref="LookupFilterField.Type"/>.</param>
+public sealed record LookupColumn(string Name, string Label, string Type)
+{
+    /// <summary>The label per culture, from <c>FieldLabel</c>; null when none was given.</summary>
+    public IReadOnlyDictionary<string, string>? Labels { get; init; }
+
+    /// <summary>How the picker shows it (<see cref="LookupColumnDisplay"/>); null: by its type.</summary>
+    public string? Display { get; init; }
+}
+
+/// <summary>Values of <see cref="LookupColumn.Display"/>.</summary>
+public static class LookupColumnDisplay
+{
+    /// <summary>A long identifier: shortened, the whole value in its tooltip.</summary>
+    public const string Id = "id";
+
+    /// <summary>Sent with the item, not shown.</summary>
+    public const string Hidden = "hidden";
+
+    public static bool IsKnown(string display) => display is Id or Hidden;
+}
 
 /// <summary>A lookup as the catalog lists it: metadata only, recorded when the module is installed.</summary>
 /// <param name="Key">"{prefix}.{name}", e.g. "inventory.stock-items".</param>
@@ -163,6 +215,12 @@ public sealed record LookupDescriptor(
 {
     /// <summary>Where to send the requests, relative to the API root: <c>/api/{prefix}/lookups/{name}</c>.</summary>
     public string Url { get; init; } = "";
+
+    /// <summary>
+    /// The <see cref="Columns"/> described (type, labels, display), in the same order. Null in a catalog recorded by a host
+    /// that predates it (the module installed before): the picker then guesses each value's type.
+    /// </summary>
+    public IReadOnlyList<LookupColumn>? ColumnFields { get; init; }
 }
 
 /// <summary>The owner of a lookup could not answer: it is not active anywhere this host can reach.</summary>

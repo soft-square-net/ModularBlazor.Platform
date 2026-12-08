@@ -1,6 +1,7 @@
 @namespace soft.square.net.ModularBlazor.Abstractions.Lookups
 @using Microsoft.Extensions.Localization
 @using Microsoft.AspNetCore.Components.Web
+@using System.Globalization
 @implements IDisposable
 @inject ILookupService Lookups
 @inject IStringLocalizer<LookupPicker> L
@@ -12,6 +13,9 @@
   - Filter chips (outlined, funnel) combine with AND; preset chips are locked. "in" takes several values.
   - Results: a page at a time with the total, checkboxes (multiple) or radio buttons (single).
   - Selected items (filled chips) are kept when the filters change.
+  - Result columns are shown by type (LookupCells): dates in the user's culture, booleans as a mark with the column's
+    label, long ids shortened (the whole value in the tooltip). Labels come from the lookup in the user's language.
+  - ExcludeKeys: keys never listed (e.g. the post being edited, so it cannot reference itself).
 *@
 
 <div class="mud-lookup-picker">
@@ -28,7 +32,7 @@
           <select class="mud-input-slot" aria-label="@L["Field"]" value="@_field" @onchange="FieldChanged">
             @foreach (var f in _descriptor.FilterFields)
             {
-              <option value="@f.Name">@f.Label</option>
+              <option value="@f.Name">@LabelOf(f)</option>
             }
           </select>
         </div>
@@ -114,9 +118,12 @@
           <span class="mud-lookup-picker__text">@item.Text</span>
           @if (item.Extra is { } extra)
           {
-            @foreach (var column in _descriptor.Columns)
+            @foreach (var column in _columns)
             {
-              <span class="mud-lookup-picker__cell">@extra.GetValueOrDefault(column)</span>
+              @if (LookupCells.Format(column, extra.GetValueOrDefault(column.Name), LabelOf(column), CultureInfo.CurrentCulture, L["Yes"], L["No"]) is { } cell)
+              {
+                <span class="mud-lookup-picker__cell mud-lookup-picker__cell--@cell.Kind" title="@cell.Title">@cell.Text</span>
+              }
             }
           }
         </label>
@@ -158,6 +165,9 @@
   [Parameter] public IReadOnlyList<LookupFilter> PresetFilters { get; set; } = [];
 
   [Parameter] public bool AllowUserFilters { get; set; } = true;
+
+  /// <summary>Keys never listed, e.g. the item being edited (a host that predates it lists them anyway).</summary>
+  [Parameter] public IReadOnlyCollection<string>? ExcludeKeys { get; set; }
   [Parameter] public int PageSize { get; set; } = 25;
 
   [Parameter] public IReadOnlyList<LookupItem> Selected { get; set; } = [];
@@ -165,6 +175,7 @@
 
   private readonly string _group = "lookup-" + Guid.NewGuid().ToString("n");
   private LookupDescriptor? _descriptor;
+  private IReadOnlyList<LookupColumn> _columns = [];
   private readonly List<LookupFilter> _filters = [];
   private List<LookupItem> _items = [];
   private bool _hasMore;
@@ -192,6 +203,7 @@
     _loadedLookup = Lookup;
     _descriptor = await Lookups.FindAsync(Lookup);
     if (_descriptor is null) { _error = L["This list is not available."]; return; }
+    _columns = LookupCells.ColumnsOf(_descriptor);
     var first = _descriptor.FilterFields.FirstOrDefault();
     if (first is not null) (_field, _op) = (first.Name, first.Ops[0]);
     await LoadAsync(reset: true);
@@ -285,6 +297,7 @@
       {
         Q = string.IsNullOrWhiteSpace(_q) ? null : _q.Trim(),
         Filters = [.. PresetFilters, .. _filters],
+        Exclude = ExcludeKeys is { Count: > 0 } exclude ? [.. exclude] : null,
         Skip = reset ? 0 : _items.Count,
         Take = PageSize,
         IncludeTotal = reset
@@ -312,12 +325,17 @@
 
   private string ChipText(LookupFilter f)
   {
-    var label = _descriptor?.FilterFields.FirstOrDefault(x => x.Name == f.Field)?.Label ?? f.Field;
+    var label = _descriptor?.FilterFields.FirstOrDefault(x => x.Name == f.Field) is { } field ? LabelOf(field) : f.Field;
     var value = f.Display ?? (f.Values is { Count: > 0 } values
       ? f.Op == "between" ? $"{values[0]} – {values[^1]}" : string.Join(", ", values)
       : f.Value);
     return LookupOps.TakesNoValue(f.Op) ? $"{label} {L[LookupOps.Symbol(f.Op)]}" : $"{label} {L[LookupOps.Symbol(f.Op)]} {value}";
   }
+
+  // The lookup's label in the user's language; else its default label, through the shared words (Kind, Category...).
+  private string LabelOf(LookupFilterField field) => LookupCells.LabelIn(field.Labels, CultureInfo.CurrentUICulture) ?? L[field.Label];
+
+  private string LabelOf(LookupColumn column) => LookupCells.LabelIn(column.Labels, CultureInfo.CurrentUICulture) ?? L[column.Label];
 
   private static string InputType(string type) => type switch { "number" => "number", "date" => "date", _ => "text" };
 
