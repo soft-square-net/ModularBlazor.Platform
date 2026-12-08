@@ -29,6 +29,15 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
+      # The style vocabulary's generated copies (MudTail's SCSS maps, the DesignTokens package's C#, the docs page) must
+      # match src/MudTail/design-tokens.json. Plain Node, no npm install.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Design tokens are up to date
+        run: node src/MudTail/scripts/design-tokens.mjs --check
+
       - name: Pack
         shell: pwsh
         run: |
