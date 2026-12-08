@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <!--
+    Spike: render the same Arabic (RTL) tax invoice with QuestPDF and with HTML-to-PDF (Blazor HtmlRenderer + Chromium
+    via Playwright), then compare output and timings. Not part of ModularBlazor.slnx. See ../README.md.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>ReportingSpike</AssemblyName>
+    <RootNamespace>ReportingSpike</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="QuestPDF" Version="2026.9.2" />
+    <PackageReference Include="Microsoft.Playwright" Version="1.65.2" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.*" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.*" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Fonts/*.*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,111 @@
+@* The invoice as a Razor component, rendered to an HTML string by HtmlRenderer (no web server), then printed by Chromium. *@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<title>فاتورة ضريبية @Invoice.Number</title>
+<style>
+@((MarkupString)FontFaceCss)
+@@page {
+  size: A4;
+  margin: 1.5cm 1.5cm 1.8cm 1.5cm;
+  @@bottom-center {
+    content: "صفحة " counter(page, @CounterStyle) " من " counter(pages, @CounterStyle) "  ·  @Invoice.Number";
+    font-family: "Noto Naskh Arabic"; font-size: 8pt; color: #616161;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Noto Naskh Arabic", serif; font-size: 9.5pt; color: #000; }
+.accent { color: #7a1f1f; }
+table { border-collapse: collapse; width: 100%; }
+.frame > thead > tr > td { padding-bottom: 10px; }
+.head { display: flex; gap: 12px; border-bottom: 1.5pt solid #7a1f1f; padding-bottom: 6px; }
+.head .seller { flex: 1; }
+.head .seller .name { font-size: 14pt; font-weight: 700; }
+.head .seller div:not(.name) { font-size: 8.5pt; }
+.head .box { width: 150pt; border: 1pt solid #7a1f1f; padding: 6px; }
+.head .box .title { text-align: center; font-size: 15pt; font-weight: 700; line-height: 1.2; }
+.head .box .sub { text-align: center; font-size: 8pt; color: #616161; margin-bottom: 4px; }
+.buyer { background: #f5f5f5; padding: 6px; margin-bottom: 8px; }
+.lines thead { display: table-header-group; }
+.lines th { background: #7a1f1f; color: #fff; font-weight: 700; font-size: 8.5pt; padding: 4px 3px; text-align: right; }
+.lines td { padding: 3px; border-bottom: .5pt solid #e0e0e0; vertical-align: top; }
+.lines tr { break-inside: avoid; }
+.lines tbody tr:nth-child(even) td { background: #fafafa; }
+.code { font-size: 7.5pt; }
+.num { text-align: left; }
+.bottom { display: flex; gap: 12px; margin-top: 8px; break-inside: avoid; }
+.notes { flex: 1; font-size: 8.5pt; }
+.totals { width: 210pt; }
+.totals div { display: flex; justify-content: space-between; border-bottom: .5pt solid #e0e0e0; padding: 3px 0; }
+.totals .strong { font-weight: 700; }
+</style>
+</head>
+<body>
+<table class="frame">
+  <thead><tr><td>
+    <div class="head">
+      <div class="seller">
+        <div class="name accent">@Invoice.Seller.Name</div>
+        <div>@Invoice.Seller.Address</div>
+        <div>رقم التسجيل الضريبي: @Invoice.N(Invoice.Seller.TaxId)</div>
+        @if (Invoice.Seller.Phone is { } phone) { <div>هاتف: @phone</div> }
+      </div>
+      <div class="box">
+        <div class="title accent">فاتورة ضريبية</div>
+        <div class="sub">Tax Invoice</div>
+        <div>رقم: @Invoice.Number</div>
+        <div>التاريخ: @Invoice.Date(Invoice.IssueDate)</div>
+        <div>الاستحقاق: @Invoice.Date(Invoice.DueDate)</div>
+      </div>
+    </div>
+  </td></tr></thead>
+  <tbody><tr><td>
+    <div class="buyer">
+      <div class="accent"><b>فاتورة إلى</b></div>
+      <div><b>@Invoice.Buyer.Name</b></div>
+      <div>@Invoice.Buyer.Address</div>
+      <div>رقم التسجيل الضريبي: @Invoice.N(Invoice.Buyer.TaxId)</div>
+    </div>
+    <table class="lines">
+      <colgroup>
+        <col style="width:24pt" /><col style="width:78pt" /><col /><col style="width:38pt" />
+        <col style="width:48pt" /><col style="width:62pt" /><col style="width:34pt" /><col style="width:72pt" />
+      </colgroup>
+      <thead><tr><th>م</th><th>الكود</th><th>البيان</th><th>الكمية</th><th>الوحدة</th><th>سعر الوحدة</th><th>خصم</th><th>الصافي</th></tr></thead>
+      <tbody>
+      @for (var i = 0; i < Invoice.Lines.Count; i++)
+      {
+        var l = Invoice.Lines[i];
+        <tr>
+          <td>@Invoice.N(i + 1)</td>
+          <td class="code">@l.Code</td>
+          <td>@l.Description</td>
+          <td>@Invoice.Qty(l.Quantity)</td>
+          <td>@l.Unit</td>
+          <td class="num">@Invoice.Money(l.UnitPrice)</td>
+          <td>@(l.DiscountPercent == 0 ? "-" : Invoice.N(l.DiscountPercent) + "٪")</td>
+          <td class="num">@Invoice.Money(l.Net)</td>
+        </tr>
+      }
+      </tbody>
+    </table>
+    <div class="bottom">
+      <div class="notes"><div class="accent"><b>ملاحظات</b></div>@Invoice.Notes</div>
+      <div class="totals">
+        <div><span>الإجمالي قبل الضريبة</span><span>@Invoice.Money(Invoice.Subtotal) @Invoice.Currency</span></div>
+        <div><span>ضريبة القيمة المضافة @Invoice.N(Invoice.VatPercent)٪</span><span>@Invoice.Money(Invoice.Vat) @Invoice.Currency</span></div>
+        <div class="strong"><span>الإجمالي المستحق</span><span class="accent">@Invoice.Money(Invoice.Total) @Invoice.Currency</span></div>
+      </div>
+    </div>
+  </td></tr></tbody>
+</table>
+</body>
+</html>
+
+@code {
+    [Parameter, EditorRequired] public Invoice Invoice { get; set; } = default!;
+    /// <summary>@font-face rules with the fonts inlined as data: URIs, so the browser needs no file or network access.</summary>
+    [Parameter] public string FontFaceCss { get; set; } = "";
+    string CounterStyle => Invoice.Digits == DigitStyle.ArabicIndic ? "arabic-indic" : "decimal";
+}
