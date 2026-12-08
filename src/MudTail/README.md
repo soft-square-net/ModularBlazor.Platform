@@ -670,6 +670,34 @@ diff.setInline(true); diff.next(); diff.getChanges();
 From Blazor, `create('monacoDiff', host, options, dotNetRef)` raises `OnMudEvent("ready" | "change" | "diff", …)`;
 `MudTailDiffEditor` (ModularBlazor.Abstractions) wraps it.
 
+### Rich text (MudRichText, area and pack `richtext`)
+
+The platform's one rich text editor, on ProseMirror (MIT; about 73 kB gzipped, in its own chunk). It edits the
+sanitized HTML rich text values are stored as, limited to Content's tag set, in the caller's level (E1b's rights):
+
+| Level | Toolbar and keys | Tags written |
+| --- | --- | --- |
+| `basic` | bold, italic, underline (Ctrl+U), line breaks (Shift+Enter) | `p br strong em u` |
+| `full` | also link (Ctrl+K), H2–H4, bulleted / numbered lists, quote | also `a[href] h2 h3 h4 ul ol li blockquote` |
+| `none` | read only | — |
+
+- **What it reads.** HTML is parsed through an inert document; anything outside the schema (spans, styles, images,
+  scripts, …) is dropped and its text kept; a link keeps only a safe `href` (http(s), mailto, a site path, a fragment).
+- **Basic.** Headings, lists, quotes and links already in the value stay as they are: a change that would alter them
+  is refused with a message (the client port of Content's `RichTextHtml.Formatting`), and pasted formatting comes in
+  as paragraphs with bold, italic and underline only. The server's sanitizer stays the security boundary.
+- **Keyboard and direction.** Alt+F10 moves to the toolbar (roving focus, arrows mirrored in RTL, Escape back);
+  each block has `dir="auto"`, so Arabic and English paragraphs each take their own direction.
+
+```js
+const editor = new MudRichText({ value, level: 'full', ariaLabel: 'Body', onChange: (html) => save(html) });
+host.appendChild(editor.getElement());
+editor.setLevel('basic'); editor.getValue();
+```
+
+From Blazor, `create('richText', host, options, dotNetRef)` raises `OnMudEvent("change", html)`;
+`MudTailRichText` (ModularBlazor.Abstractions) wraps it with `@bind-Value` and `Level`.
+
 ### Windows (core)
 
 `openWindow(options)` opens a non-modal window: drag, resize, minimise to the taskbar, maximise, a stacking order,
