@@ -10,6 +10,8 @@ const here = (name) => fileURLToPath(new URL(name, import.meta.url));
 const source = readFileSync(here('./_df-blocks.scss'), 'utf8');
 // The rules without comments.
 const css = source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+// The same with Sass interpolation (#{$v}) written as a plain word, so selectors and values can be read.
+const plain = css.replace(/#\{[^}]*\}/g, 'x');
 
 test('no literal colours: hex, rgb(), hsl() or named', () => {
   assert.doesNotMatch(css, /#[0-9a-f]{3,8}\b/i, 'hex colour');
@@ -35,9 +37,9 @@ test('logical properties only', () => {
 });
 
 test('every selector adds no specificity', () => {
-  for (const [, selector] of css.matchAll(/(?:^|[;}])\s*([^;{}@$]+?)\s*\{/g)) {
+  for (const [, selector] of plain.matchAll(/(?:^|[;}])\s*([^;{}@$]+?)\s*\{/g)) {
     if (selector.startsWith('&')) continue;
-    assert.equal(selector.replace(/:where\([^()]*\)/g, '').trim(), '', `outside :where(): ${selector}`);
+    assert.equal(selector.replace(/:where\((?:[^()]|\([^()]*\))*\)/g, '').trim(), '', `outside :where(): ${selector}`);
   }
 });
 
@@ -48,6 +50,8 @@ test('every DynamicFields marker is styled', () => {
     '[data-df-box="note"]', '[data-df-note-head]', '[data-df-note-label]',
     '[data-df-note="correction"]', '[data-df-note="update"]', '[data-df-note="clarification"]',
     '[data-df-preview-card]',
+    '[data-df-node="stack"]', '[data-df-node="row"]', '[data-df-node="grid"]', '[data-df-node="media"]',
+    '[data-df-node="divider"]', '[data-mb-spacing=',
   ];
   for (const marker of markers) assert.ok(css.includes(marker), marker);
 });
@@ -57,6 +61,29 @@ test('the note kinds use the secondary, accent (info) and muted colours', () => 
   assert.match(css, /\[data-df-note="update"\]\)\s*\{\s*--mud-df-note-accent:\s*var\(--mud-palette-info\)/);
   assert.match(css, /\[data-df-note="clarification"\]\)\s*\{\s*--mud-df-note-accent:\s*var\(--mud-palette-text-secondary\)/);
   assert.match(css, /border-inline-start:\s*4px solid var\(--mud-df-note-accent\)/);
+});
+
+test('layout nodes: a row is a wrapping flex line, a stack and a grid are grids, all gapped by the spacing token', () => {
+  const rule = (selector) => {
+    const at = plain.indexOf(`:where(${selector}) {`);
+    assert.ok(at >= 0, selector);
+    return plain.slice(at, plain.indexOf('}', at));
+  };
+  const row = rule('[data-df-node="row"]');
+  assert.match(row, /display:\s*flex;/);
+  assert.match(row, /flex-wrap:\s*wrap;/);
+  assert.match(row, /gap:\s*var\(--mb-gap\);/);
+  for (const kind of ['stack', 'grid']) {
+    const r = rule(`[data-df-node="${kind}"]`);
+    assert.match(r, /display:\s*grid;/, kind);
+    assert.match(r, /gap:\s*var\(--mb-gap\);/, kind);
+  }
+  assert.match(rule('[data-df-node="media"]'), /display:\s*flex;/);
+  // Every spacing token sets the gap from MudTail's scale, and the scale is on the root (no [data-mb-page] needed).
+  assert.match(plain, /@each \$v in dt\.\$mb-spacing\s*\{\s*:where\(\[data-df-node\]\[data-mb-spacing="x"\]\)\s*\{\s*--mb-gap:\s*var\(--mb-space-x\);/);
+  assert.match(plain, /:where\(:root\)\s*\{\s*@each \$k, \$v in dt\.\$mb-space\s*\{\s*--mb-space-x:\s*x;/);
+  // Alignment along a row uses flex-start / flex-end, which follow the direction (never left / right).
+  assert.doesNotMatch(plain, /justify-content:\s*(left|right)\b/);
 });
 
 test('in the core and the full stylesheet', () => {
