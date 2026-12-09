@@ -195,3 +195,18 @@ test('dispose before the slot is near stops watching and never refreshes', async
   assert.equal(env.observed().gone, true);
   assert.equal(env.log.some((l) => l[0] === 'refresh'), false);
 });
+
+test('slotRendered: a bid that GPT did not render as a Prebid win is reported as lost-google', async () => {
+  const doc = fakeDoc(); const win = { addEventListener() {} };
+  const sent = [];
+  const pb = createPrebid({ win, doc, src: '/lost.js', prebid: PREBID, decision: null, send: (url, body) => { sent.push(JSON.parse(body)); return true; }, random: () => 0 });
+  win.pbjs = fakePbjs();
+  const r = pb.request({ code: 'el1', mediaTypes: { banner: { sizes: [[728, 90]] } } }, () => {}, { slotType: 'top-banner' });
+  win.pbjs.que.forEach((f) => f());
+  await r;
+  win.pbjs.handlers.bidResponse({ bidder: 'b', adUnitCode: 'el1', size: '728x90', cpm: 1.5 });
+  pb.slotRendered('el1', { isBackfill: true });
+  await new Promise((res) => setTimeout(res, 3100));
+  pb.flush();
+  assert.deepEqual(sent.flatMap((b) => b.events).map((e) => [e.outcome, e.reason]), [['bid', undefined], ['lost', 'lost-google']]);
+});

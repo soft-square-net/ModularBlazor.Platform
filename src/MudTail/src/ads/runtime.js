@@ -37,6 +37,7 @@ let counter = 0;
 export function createAdsRuntime({ win = window, doc = document, config = null, translate = null, gptUrl = GPT_URL, prebidUrl: initialPrebidUrl = PREBID_URL, consentTimeout = 4000 } = {}) {
   let current = null; // parsed config
   let prebidUrl = initialPrebidUrl; // where the custom Prebid build loads from (setPrebidUrl)
+  let prebidService = null; // the Prebid service once prepared (null = G1's path)
   let ready = null; // Promise<{ prebid }>: consent + GPT + page setup (prebid: the service, or null = G1's path)
   const active = new Map(); // elementId -> entry
   const texts = { en: ADS_EN, ar: ADS_AR };
@@ -44,6 +45,7 @@ export function createAdsRuntime({ win = window, doc = document, config = null, 
   const gpt = createGptService({
     win,
     onSlotEvent: (elementId, name, event) => {
+      if (name !== 'requested') prebidService?.slotRendered(elementId, { isBackfill: event?.isBackfill === true, isEmpty: name === 'empty' });
       const entry = active.get(elementId);
       if (!entry || entry.disposed) return;
       if (name === 'requested') { entry.state('requested'); entry.emit('requested'); return; }
@@ -78,6 +80,7 @@ export function createAdsRuntime({ win = window, doc = document, config = null, 
           const prebid = cfg.prebid && auctionAllowed(decision)
             ? createPrebid({ win, doc, src: prebidUrl, prebid: cfg.prebid, decision })
             : null;
+          prebidService = prebid;
           gpt.start(cfg, decision, lazyLoadOptions(cfg), { prebid: Boolean(prebid) });
           // The Prebid build loads once GPT is up, off the critical path
           if (prebid) {

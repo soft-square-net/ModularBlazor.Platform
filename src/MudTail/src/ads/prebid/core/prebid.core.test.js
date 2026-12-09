@@ -194,11 +194,77 @@ test('collector: one event per bid or outcome, no aggregation; a winner is a bid
     { bidder: 'a', slotType: 'top-banner', size: '728x90', outcome: 'bid', cpm: 1.2346 },
     { bidder: 'b', slotType: 'top-banner', size: '728x90', outcome: 'bid', cpm: 0.8 },
     { bidder: 'a', slotType: 'top-banner', size: '728x90', outcome: 'won', cpm: 1.2346 },
-    { bidder: 'c', slotType: 'in-article', size: '300x250', outcome: 'belowfloor', cpm: 0.1 },
-    { bidder: 'd', slotType: 'in-article', size: '300x250', outcome: 'timeout', cpm: null }, // size from the ad unit
+    { bidder: 'c', slotType: 'in-article', size: '300x250', outcome: 'belowfloor', cpm: 0.1, reason: 'floor' },
+    { bidder: 'd', slotType: 'in-article', size: '300x250', outcome: 'timeout', cpm: null, reason: 'timeout' }, // size from the ad unit
     { bidder: 'e', slotType: 'in-article', size: '300x250', outcome: 'nobid', cpm: null },
   ]);
   assert.deepEqual(c.drain(), []);
+});
+
+test('collector: dealId only when the bid has a valid one', () => {
+  const c = createCollector({ lookup });
+  c.push('bidResponse', { bidder: 'a', adUnitCode: 'u-top', size: '728x90', cpm: 1, dealId: 'DEAL_1' });
+  c.push('bidResponse', { bidder: 'b', adUnitCode: 'u-top', size: '728x90', cpm: 1, dealId: 'bad id with spaces' });
+  c.push('bidResponse', { bidder: 'c', adUnitCode: 'u-top', size: '728x90', cpm: 1, dealId: 5 });
+  assert.deepEqual(c.drain().map((e) => e.dealId), ['DEAL_1', undefined, undefined]);
+});
+
+const bid = (bidder, cpm, extra = {}) => ({ bidder, adUnitCode: 'u-top', size: '728x90', cpm, ...extra });
+
+test('collector: a bid with no bidWon after a GPT backfill render is lost-google, for the highest bid only', () => {
+  const c = createCollector({ lookup });
+  c.push('bidResponse', bid('a', 1)); c.push('bidResponse', bid('b', 2.5, { dealId: 'D9' })); c.drain();
+  c.slotRendered('u-top', { isBackfill: true });
+  c.settle('u-top');
+  assert.deepEqual(c.drain(), [{ bidder: 'b', slotType: 'top-banner', size: '728x90', outcome: 'lost', cpm: 2.5, reason: 'lost-google', dealId: 'D9' }]);
+});
+
+test('collector: another line item rendering is lost-other; a bidWon, an empty render or no bid at all is not a loss', () => {
+  const c = createCollector({ lookup });
+  c.push('bidResponse', bid('a', 1)); c.drain();
+  c.slotRendered('u-top', { isBackfill: false });
+  c.settle('u-top');
+  assert.deepEqual(c.drain().map((e) => [e.outcome, e.reason]), [['lost', 'lost-other']]);
+
+  c.push('bidResponse', bid('a', 1)); c.push('bidWon', bid('a', 1)); c.drain();
+  c.slotRendered('u-top', { isBackfill: true }); c.settle('u-top');
+  assert.deepEqual(c.drain(), []); // won
+
+  c.push('bidResponse', bid('a', 1)); c.drain();
+  c.slotRendered('u-top', { isEmpty: true }); c.settle('u-top');
+  assert.deepEqual(c.drain(), []); // nothing rendered
+
+  c.push('bidRejected', bid('a', 1, { rejectionReason: 'Bid does not meet price floor' })); c.push('noBid', bid('b', 0)); c.drain();
+  c.slotRendered('u-top', { isBackfill: true }); c.settle('u-top');
+  assert.deepEqual(c.drain(), []); // no bid cleared the floor
+
+  c.slotRendered('unknown', {}); c.settle('unknown'); c.settle('u-top'); // settling twice or an unknown unit is harmless
+  assert.deepEqual(c.drain(), []);
+});
+
+test('collector: a new auction of the slot starts clean after the verdict', () => {
+  const c = createCollector({ lookup });
+  c.push('bidResponse', bid('a', 3)); c.slotRendered('u-top', { isBackfill: true }); c.settle('u-top'); c.drain();
+  c.push('bidResponse', bid('b', 1)); c.slotRendered('u-top', { isBackfill: true }); c.settle('u-top');
+  assert.deepEqual(c.drain().filter((e) => e.outcome === 'lost').map((e) => [e.bidder, e.cpm]), [['b', 1]]);
+});
+
+test('analytics: the loss verdict waits for a late bidWon (the creative sends it after GPT renders)', () => {
+  const sent = []; const timers = []; const clock = { setTimer: (fn) => timers.push(fn) - 1, clearTimer: () => {} };
+  const a = createAnalytics({ config: { url: '/a', sample: 100 }, lookup, send: (...x) => sent.push(x), random: () => 0, ...clock });
+  a.record('bidResponse', bid('a', 1));
+  a.slotRendered('u-top', { isBackfill: false });
+  a.record('bidWon', bid('a', 1)); // late
+  while (timers.length) timers.shift()(); // grace over, then the flush timer
+  const events = sent.flatMap(([, body]) => JSON.parse(body).events);
+  assert.deepEqual(events.map((e) => e.outcome), ['bid', 'won']);
+
+  const a2 = createAnalytics({ config: { url: '/a', sample: 100 }, lookup, send: (...x) => sent.push(x), random: () => 0, ...clock });
+  sent.length = 0; timers.length = 0;
+  a2.record('bidResponse', bid('a', 1));
+  a2.slotRendered('u-top', { isBackfill: true });
+  while (timers.length) timers.shift()();
+  assert.deepEqual(sent.flatMap(([, body]) => JSON.parse(body).events).map((e) => e.outcome), ['bid', 'lost']);
 });
 
 test('collector drops what the server would refuse: unknown units, no bidder, bad size, missing cpm, other rejections', () => {
@@ -287,4 +353,44 @@ test('currency: the Ads Server file, USD defaults when it fails, no auctionDelay
 test('consent: a CMP that never answered (gdpr null) skips the auction; Prebid would cancel it anyway', () => {
   assert.equal(auctionAllowed({ ready: false, gdpr: null, mode: 'npa', npa: true }), false);
   assert.equal(auctionAllowed({ gdpr: true, mode: 'npa' }), true);
+});
+
+// --- ortb2 (G2.5 H1) ----------------------------------------------------------------------------------------
+
+test('prebid.ortb2: strings and string lists are kept within the caps, everything else is dropped, nothing throws', () => {
+  const long = 'x'.repeat(300);
+  const ortb2 = { site: {
+    keywords: 'a,b', cat: ['IAB1-2', 5, null, '', 'IAB2'], sectioncat: Array.from({ length: 15 }, (_, i) => `s${i}`), pagecat: 'not-a-list', cattax: 7,
+    content: { language: 'ar', keywords: long, cat: ['c'], cattax: '7', extra: 1 }, evil: { a: 1 },
+  }, user: { id: 'no' } };
+  const { site } = parse({ ...CONFIG, prebid: { ...PREBID, ortb2 } }).config.prebid.ortb2;
+  assert.equal(site.keywords, 'a,b');
+  assert.deepEqual(site.cat, ['IAB1-2', 'IAB2']);
+  assert.equal(site.sectioncat.length, 10);
+  assert.equal('pagecat' in site, false);
+  assert.equal(site.cattax, 7);
+  assert.equal(site.content.language, 'ar');
+  assert.equal(site.content.keywords.length, 200);
+  assert.deepEqual(site.content.cat, ['c']);
+  assert.equal('cattax' in site.content, false);
+  assert.equal('evil' in site, false);
+  for (const bad of [undefined, null, 'x', [], { site: 'x' }, { site: {} }, { site: { cat: [1] } }]) assert.equal(parse({ ...CONFIG, prebid: { ...PREBID, ortb2: bad } }).config.prebid.ortb2, null);
+});
+
+test('pbjs config carries ortb2 only when the page has contextual signals', () => {
+  const withSignals = parse({ ...CONFIG, prebid: { ...PREBID, ortb2: { site: { keywords: 'k' } } } }).config.prebid;
+  assert.deepEqual(buildPbjsConfig(withSignals, null).ortb2, { site: { keywords: 'k' } });
+  assert.equal('ortb2' in buildPbjsConfig(parse({ ...CONFIG, prebid: PREBID }).config.prebid, null), false);
+});
+
+// --- deals (G2.5 H2) ----------------------------------------------------------------------------------------
+
+test('deals: floors do not apply to deal bids unless the Ads Server says so', () => {
+  assert.equal(parse({ ...CONFIG, prebid: { ...PREBID } }).config.prebid.enforceDealFloors, false);
+  assert.equal(parse({ ...CONFIG, prebid: { ...PREBID, deals: { enforceFloor: true, items: [] } } }).config.prebid.enforceDealFloors, true);
+  assert.equal(parse({ ...CONFIG, prebid: { ...PREBID, deals: { enforceFloor: 'yes' } } }).config.prebid.enforceDealFloors, false);
+  const off = buildPbjsConfig(parse({ ...CONFIG, prebid: { ...PREBID } }).config.prebid, {});
+  assert.equal(off.floors.enforcement.floorDeals, false);
+  const on = buildPbjsConfig(parse({ ...CONFIG, prebid: { ...PREBID, deals: { enforceFloor: true } } }).config.prebid, {});
+  assert.equal(on.floors.enforcement.floorDeals, true);
 });

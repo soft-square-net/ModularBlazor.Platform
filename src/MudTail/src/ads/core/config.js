@@ -113,6 +113,36 @@ export function normalizeBuckets(input, errors = []) {
   return rows.length ? rows : PREBID_DEFAULTS.buckets.map((b) => ({ ...b }));
 }
 
+const ORTB2_MAX_STRING = 200;
+const ORTB2_MAX_ITEMS = 10;
+const ortbString = (v) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, ORTB2_MAX_STRING) : undefined);
+const ortbList = (v) => {
+  if (!Array.isArray(v)) return undefined;
+  const list = v.filter((x) => typeof x === 'string' && x.trim()).slice(0, ORTB2_MAX_ITEMS).map((x) => x.trim().slice(0, ORTB2_MAX_STRING));
+  return list.length ? list : undefined;
+};
+const ortbNumber = (v) => (Number.isInteger(v) && v >= 0 && v < 1000 ? v : undefined);
+const assign = (target, source) => { for (const [k, v] of Object.entries(source)) if (v !== undefined) target[k] = v; return target; };
+
+/**
+ * The optional `prebid.ortb2` object (contextual signals from the Ads Server): site.keywords/cat/sectioncat/pagecat/
+ * cattax and site.content.language/keywords/cat/cattax. Strings are capped at 200 characters, lists at 10 strings, and
+ * anything else is dropped. Never throws; absent or empty → null (nothing is sent to Prebid).
+ */
+export function parseOrtb2(raw) {
+  if (!isObject(raw) || !isObject(raw.site)) return null;
+  const s = raw.site;
+  const site = assign({}, {
+    keywords: ortbString(s.keywords), cat: ortbList(s.cat), sectioncat: ortbList(s.sectioncat), pagecat: ortbList(s.pagecat), cattax: ortbNumber(s.cattax),
+  });
+  if (isObject(s.content)) {
+    const c = s.content;
+    const content = assign({}, { language: ortbString(c.language), keywords: ortbString(c.keywords), cat: ortbList(c.cat), cattax: ortbNumber(c.cattax) });
+    if (Object.keys(content).length) site.content = content;
+  }
+  return Object.keys(site).length ? { site } : null;
+}
+
 /**
  * The `prebid` block of the page config → null (G1 behaviour: no Prebid code is loaded) or the usable settings.
  * Absent, `enabled !== true`, no usable bidder, or a server bidder without `pbsUrl` (that bidder is dropped) all
@@ -157,6 +187,9 @@ export function parsePrebidConfig(raw, errors = []) {
     // Prebid's currency module fetches this (conversionRateFile); null = no fetch at all, USD only
     currencyUrl,
     bidders,
+    ortb2: parseOrtb2(raw.ortb2),
+    // Whether the floors also apply to deal bids (the Ads Server's setting; off by default, buyers expect their deal price)
+    enforceDealFloors: isObject(raw.deals) && raw.deals.enforceFloor === true,
     analytics: analyticsUrl && sample > 0 ? { url: analyticsUrl, sample } : null,
   };
 }

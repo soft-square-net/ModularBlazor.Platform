@@ -106,6 +106,8 @@ export function createPrebid({ win = window, doc = document, src = PREBID_URL, p
         pbjs.requestBids({ adUnits: [unit], timeout: prebid.timeoutMs, bidsBackHandler: back });
       });
     },
+    /** GPT's slotRenderEnded for the slot: `{ isBackfill, isEmpty }`. Lets analytics tell a lost bid from a won one. */
+    slotRendered: (code, info) => analytics.slotRendered?.(code, info),
     remove(code) {
       byCode.delete(code);
     },
