@@ -555,3 +555,59 @@ must be checked per product before choosing.
 **What can start before the choice:** the VOD milestones (M1, M2) do not need it. L1 can be built and tested with a
 local test stream that has DATERANGE markers (for example produced with FFmpeg plus a small playlist rewriter in the
 demo) and with the operator button, then pointed at the real encoder once it is chosen.
+
+## 17. Hosting the video: platform storage, managed services or self-hosting
+
+Today the Media module stores a video as a file in the Storage module's blob store (`MediaKind.Video`), with no
+transcoding or HLS packaging. VOD and live need different things, so they are compared separately.
+
+### 17.1 The options
+
+| | A. Platform storage + managed live | B. Fully self-hosted | C. Hybrid (recommended) |
+| --- | --- | --- | --- |
+| VOD | Media/Storage keeps the MP4; a cloud transcoder (for example AWS MediaConvert) makes the HLS/DASH renditions | Media/Storage keeps the MP4; our own FFmpeg worker makes HLS renditions | Same as B |
+| Live | A managed live pipeline (for example AWS MediaLive + MediaPackage, or a video platform's live service) | MediaMTX takes the stream in (RTMP/SRT/WebRTC) and serves HLS; FFmpeg makes the quality ladder; our playlist rewriter adds break markers | B for everyday live (press conferences, studio shows); A for big events when needed (major matches) |
+| Delivery | CDN in front of both | CDN in front of both | CDN in front of both |
+
+### 17.2 Comparison
+
+| Criterion | A. Managed | B. Self-hosted | C. Hybrid |
+| --- | --- | --- | --- |
+| Running cost | Pay per minute transcoded and per channel-hour live, plus egress | Servers (CPU, or GPU for live transcoding) and storage only, plus egress | Low day to day; managed cost only for big events |
+| CDN egress (the largest cost at scale) | Same in all three | Same | Same |
+| Operations work | Low: the vendor runs encoders, failover, scaling | High: patching, monitoring, failover, 24/7 on-call for live | Medium: VOD worker is easy (batch jobs, retries); live is self-run only for smaller events |
+| Reliability for live | Vendor SLA, redundant pipelines | Only as good as our setup; a single MediaMTX box is a single point of failure | Critical events can go to the managed path |
+| Live ad markers (SCTE-35) | Built in (MediaLive/MediaPackage write `DATERANGE`) | Not confirmed in MediaMTX: our playlist rewriter adds `DATERANGE` when the operator presses "break" | Both paths produce the same markers, so the player and Ads Server see no difference |
+| Server-side ad insertion (L2) | Works directly with MediaTailor or Google DAI | Possible: those services accept any HLS with `DATERANGE` markers | Same as B, plus native for big events |
+| Latency | Standard HLS; LL-HLS depends on the service | MediaMTX serves LL-HLS and WebRTC (very low latency) | Low-latency option for studio shows |
+| Quality ladder (several resolutions) | Automatic | Needs FFmpeg transcoding: MediaMTX itself only relays the stream (it does not transcode) | Same as B for everyday live |
+| Data control and privacy | Video passes through the vendor's cloud and region | Everything stays on our servers and region | Mostly ours |
+| Vendor lock-in | High (APIs, pricing, formats) | None (open source: MediaMTX MIT, FFmpeg LGPL/GPL) | Low; the managed path is an add-on |
+| Time to first live stream | Fast (configure a channel) | Slower (build the worker, rewriter, monitoring) | Medium: VOD first, live reuses the worker |
+| Fit with the platform | External APIs to wrap | A natural `Module.Media` job and a small live service in Aspire | Both |
+
+**Owncast** was left out as a component: it is a complete streaming site (its own page, chat, one stream per
+install), so it would duplicate the news and sports sites instead of feeding them.
+
+### 17.3 Recommendation: C, the hybrid, in this order
+
+1. **VOD packaging inside the platform (with M1).** Add a Media job: on upload of a video, FFmpeg makes an HLS
+   ladder (for example 1080p/720p/480p/360p, fMP4 segments) plus a poster and thumbnails, stored in Storage next to
+   the original and served through the CDN. The MP4 stays as the fallback and the download. This is batch work, so
+   it is cheap and needs no 24/7 operations. It also gives the ad editor its timeline thumbnails.
+2. **Self-hosted live with MediaMTX (L1).** One MediaMTX service plus an FFmpeg quality ladder, run in Aspire
+   locally and as a container in production, behind the CDN. The Ads Server's operator button drives the playlist
+   rewriter, which writes `DATERANGE` break markers, so L1 works without a special encoder. Run two instances for
+   failover before the first important event.
+3. **Managed live for major events (when needed).** If a match needs a vendor SLA, very high audiences, or a rights
+   holder demands it, use a managed pipeline for that event. The player, the markers and the Ads Server stay the
+   same, so this is a configuration choice per stream, not a second build.
+4. **Server-side ad insertion (L2)** later, on either path, because both produce the same markers.
+
+**Why C:**
+- It keeps the everyday cost low, and the earlier map research showed you prefer free options where possible.
+- Videos and viewer data stay in the platform.
+- It avoids lock-in, but still offers a paid managed path for the few events where reliability matters most.
+
+**The main risk:** self-hosted live needs someone to watch it during broadcasts. If nobody can, start live on the
+managed path (A) and move everyday shows to MediaMTX later.
