@@ -34,6 +34,13 @@ Each entry gives a user or a Storage group NTFS rights: `ListFolder`/read, `Crea
 and Storage's own `Share` (create share links and share with people). The presets `Read`, `Write`, `ReadAndExecute`,
 `Modify` and `FullControl` match the Windows Security dialog.
 
+## Platform-admin routes
+
+The bucket admin (`/admin/...`: connections, buckets, access, CORS, tenants' placements and **Move files**) needs the
+platform permission `platform.modules.manage`, is tenant-optional, and is blocked while acting as someone else.
+`GET /placement` (a tenant's own location) needs `storage.admin` or `platform.modules.manage`. See
+[Storage administration](/modules/storage/#storage-administration-buckets-placement-and-moving-files).
+
 ## Anonymous routes
 
 The signature, the link or the share is the authorization: `GET /links/{token}`, `/shares/{tenant}/{token}...`,

@@ -311,11 +311,90 @@ There are two kinds of settings:
 If you remove a connection that blobs were written to, those files become unreadable, and the error names the
 connection. The repository README has a full example with environment variables. Never commit real keys.
 
+## Storage administration: buckets, placement and moving files
+
+Added in Module.Storage PR #23 (buckets and placement) and PR #24 (moving files), merged on 2026-12-09. The page is
+`/files/storage-admin`. It is for **platform admins** (`platform.modules.manage`). It is blocked while acting as
+someone else, and its endpoints run without a tenant. Texts are in Arabic with RTL-safe styles; addresses and bucket
+names are shown left to right.
+
+### Connections and buckets
+
+- **Connections** lists the connections from the host's settings (`Storage:Connections:{name}`). Secret keys are never
+  shown and access keys are masked. **Test connection** reports whether the endpoint (or the local folder) can be
+  reached.
+- **Buckets** (per connection): list them with the tenant placements that use each; **create** one (a bad name keeps
+  Create disabled); **delete** one only when it is empty and no placement uses it, otherwise the API answers 409.
+- **Access**: a bucket is *private* or *public-read*. Public-read needs the bucket's name typed to confirm. A custom
+  policy is shown read-only and is not changed by the page.
+- **CORS**: allows GET and HEAD from the origins you give ("Add this site" fills the current one). MinIO answers
+  *NotImplemented* for bucket CORS; the page shows that instead of failing.
+
+### Per-tenant placement and quota
+
+The **Tenants** tab lists every active tenant with its placement (connection, bucket, key prefix, quota in GB), and the
+placement can be edited there. It is stored in the table `storage.placement_settings` and applies over
+`Storage:Tenants:{tenant}` and `Storage:Default`:
+
+- A connection named there brings its own bucket and prefix.
+- Retention and tiers still come from the host's settings.
+- Changing a placement moves only **new** files. Every upload, WOPI save, quota check, tier step and version prune
+  reads the merged placement. "Use the host settings" removes the override.
+- A placement change writes a `storage.placement-changed` event to the tenant's feed (it is not published as an
+  integration event). Bucket operations are logged under `soft.square.net.WebApi.Modules.Storage.Audit` with the
+  caller's id.
+
+A tenant admin (`storage.admin`) sees the result on `/files/storage-location` and through `GET /placement`.
+
+| Route (platform admins, no tenant) | What it does |
+| --- | --- |
+| `GET /admin/connections`, `POST /admin/connections/{connection}/test` | List and test connections |
+| `GET`, `POST /admin/connections/{connection}/buckets`; `DELETE …/buckets/{bucket}` | List, create and delete buckets |
+| `GET`, `PUT …/buckets/{bucket}/access`; `PUT …/buckets/{bucket}/cors` | Read and set private or public-read; set CORS |
+| `GET /admin/tenants`; `GET`, `PUT /admin/tenants/{tenant}/placement` | Tenants with their placements; read and change one |
+| `GET`, `POST /admin/tenants/{tenant}/move`; `POST …/move/pause`, `…/resume`, `…/cancel` | Moving files (below) |
+
+An unknown or suspended tenant in the URL gets 404.
+
+### Move files
+
+Changing a placement affects only new files. **Move files** (a button per tenant on the Tenants tab) brings the
+**existing** files to where the placement says.
+
+- The dialog shows how many files (and bytes) are elsewhere, grouped by where they are. A move takes all of them or
+  those in one location. Each blob goes to the location of its own tier. **Keep the old copies** is optional; by
+  default the old copy is deleted once the new one is verified.
+- The progress bar refreshes every 3 seconds. **Pause**, **Resume** and **Cancel** are available. There is one active
+  job per tenant (a second start gets 409); finished jobs stay as the history (`storage.move_jobs`).
+- The job runs in the processor, ten blobs per round, and carries on at once while there is more to copy. The target is
+  looked up every round, so a placement changed meanwhile is followed. Blobs that wait for a tier move are left to
+  that move.
+- **Readers see no downtime.** The old copy serves until the new copy is verified and the blob's new location is
+  saved. Only then are the old copy and its thumbnail deleted.
+- **Verified copies.** The copy is read back. Its size must match the database and its SHA-256 the one computed while
+  reading the original. A copy that fails is never switched to.
+- A restart carries on, because the job is in the database. Three rounds in a row that copy nothing mark the job
+  *failed*; **Resume** tries again.
+- **Audit:** `storage.move-started`, `storage.move-changed` and `storage.move-finished` events in the tenant's feed
+  (who, what, progress), plus the actions in the `…Storage.Audit` log.
+
+### MinIO and S3 notes
+
+- MinIO needs `ForcePathStyle=true`. Tested with MinIO and the local disk only; **not tried against real Amazon S3**,
+  nor across two S3 accounts.
+- The tests run on MinIO in Docker (Testcontainers) with `pgsty/minio:RELEASE.2026-08-04T00-00-00Z`, a community build,
+  because `minio/minio` is no longer on Docker Hub. The playground still names `minio/minio`, which works only where
+  that image is already in local Docker.
+- Messages from the server (connection test details, errors) appear in English on the Arabic page, as on Storage's
+  other pages. A placement's "Set by" shows a user id, not a name.
+
 ## UI pages
 
 | Route | Page | What it does |
 | --- | --- | --- |
 | `/files` (`?folder={id}` opens that folder) | Files | MudTail's Windows 11 style explorer. The navigation pane has places (My files, Files, Shared with me, Recycle bin), a folder tree and Quick access (pinned folders, kept in the browser). The page also has the address bar, the command bar and the context menu |
+| `/files/storage-admin` | Storage connections | For platform admins (`platform.modules.manage`; blocked while acting as someone else). Connections, buckets, CORS, each tenant's placement and **Move files**. See [Storage administration](#storage-administration-buckets-placement-and-moving-files) |
+| `/files/storage-location` | Storage location | For tenant admins (`storage.admin`): read-only view of where the tenant's files go, quota and usage, tiers, and who set the placement |
 | `/s/{tenant}/{token}` | Shared link | The `Module.Storage.Shares` client module: opens a share link without signing in (layout `public`) |
 
 Commands that work today:
@@ -407,7 +486,8 @@ These are the platform lab's ports, so stop the lab first.
 | 6 | Sharing: share with people (writes access entries), signed links (expiring, revocable, password, download limit), public folders for published Content media | Done |
 | 7 | Integration: `pick-files` and `pick-folder` dialogs for other modules, a `GET /events?after=` outbox feed for Elsa, background thumbnails, a virus-scan hook (ClamAV) | Done |
 
-Later: the editable address bar (PR #5), the public redirect to a path (PR #6) and `Storage:PublicBaseUrl` (PR #7).
+Later: the editable address bar (PR #5), the public redirect to a path (PR #6), `Storage:PublicBaseUrl` (PR #7), and
+[storage administration](#storage-administration-buckets-placement-and-moving-files) with moving files (PRs #23 and #24).
 Storage is on Platform 1.0.0-preview.7 (PR #4). Since then: the [Office editor](#office-editor-collabora-over-wopi),
 [lifecycle](#holds-retention-tiers-and-events) and [explorer extensions](#extensions-for-other-modules) below.
 
@@ -465,7 +545,7 @@ three):
 
 ## Known issues
 
-- **MinIO image.** MinIO removed its images from Docker Hub, and `quay.io/minio/minio` refuses anonymous pulls. The
+- **MinIO image.** (The tests now use `pgsty/minio`, see [MinIO and S3 notes](#minio-and-s3-notes).) MinIO removed its images from Docker Hub, and `quay.io/minio/minio` refuses anonymous pulls. The
   pinned tag `minio/minio:RELEASE.2025-09-07T16-13-09Z` must already be in local Docker; otherwise use
   `Playground:Blobs=local`. The README explains how to re-tag a local image.
 - **No bundle yet.** The parts are installed by hand.

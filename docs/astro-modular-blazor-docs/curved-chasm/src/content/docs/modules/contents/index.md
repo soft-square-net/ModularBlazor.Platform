@@ -227,6 +227,30 @@ Still planned:
 
 The complete production model is still a design target. Media and asset lifecycle, audit retention, publication channels, moderation and editorial configuration, and the final API versioning strategy need separate analysis before they are built. Do not infer these features from the starter schema.
 
+## Database migrations: one baseline per engine
+
+Before 1.0 the module's EF Core migrations were **squashed** (PR #78, merged 2026-12-08). Each engine (PostgreSQL, SQL
+Server, MySQL, Oracle) now has one migration, `ContentBaseline`, in place of the chain `InitialContent` …
+`FieldMigrationRuns` (24 migrations, 26 on Oracle). The model snapshots did not change. The baseline keeps the column
+defaults and engine details the old chain had left on the tables, and the schema was compared on all four engines: a
+new tenant, and one upgraded from the old chain, end up identical.
+
+What happens to a tenant database when the module starts (the `SquashedMigrations` tenant initializer, which runs
+before the migration, under the same migrate lock):
+
+| The tenant's migration history | What happens |
+| --- | --- |
+| New database, or already on `ContentBaseline` | Nothing extra: the baseline runs as usual |
+| Its last row is `FieldMigrationRuns` (the last migration before the squash) | In one transaction the baseline row is inserted and the old chain's rows are deleted. **No schema or data change** |
+| Any older migration | The tenant fails with a clear error and nothing is changed |
+
+- **An older tenant must first run the last pre-squash version** of Module.Content, so that its history reaches
+  `FieldMigrationRuns`. Then update to the squashed version.
+- **Going back is not automatic.** After the rewrite the history holds only `ContentBaseline`, so an older version no
+  longer finds its own migrations. To run it again, the migration history must be restored (for example from a
+  backup taken before the update).
+- Later migrations are added on top of the baseline in the usual way.
+
 ## Design principles
 
 1. Tenant isolation is mandatory; a press always belongs to exactly one tenant.

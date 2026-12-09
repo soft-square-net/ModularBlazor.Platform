@@ -252,6 +252,13 @@ POST /api/inventory/lookups/stock-items/query
 - Result columns are shown by type (the catalog's `ColumnFields`): dates in the user's culture, booleans as ✓/✗ with the
   column's label, long ids (a GUID, 16+ hex digits, or `ColumnDisplay(..., "id")`) shortened with the whole value in the
   tooltip. A catalog from an older host has no column types; the picker then guesses from each value's invariant form.
+- The results are a **grid** with a header row (preview.31, Platform PR #150): a screen-reader-only header for the select
+  column, the item text ("Name") and every shown column, each with its label in the user's culture (`FieldLabel`, else
+  the `FilterOn` label, else the property name). Every row has a cell under every header, empty when there is no value;
+  there is no header when the lookup has no shown columns. Each cell has a kind (`date`, `bool`, `id`, `number` or
+  `text`, the CSS hook `mud-lookup-picker__cell--{kind}`) that MudTail styles, and the header is aligned like its cells.
+  A boolean cell shows the mark, "Yes" or "No" for screen readers, and the column's label (visible only in the narrow
+  layout, where the header is hidden). An older catalog's kind is guessed from the first value.
 - `ExcludeKeys` (the query's `exclude`) leaves keys out of the results, e.g. the post being edited, so a post cannot
   reference itself. Resolving keys ignores it.
 

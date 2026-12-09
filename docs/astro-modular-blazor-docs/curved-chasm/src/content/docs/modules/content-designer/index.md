@@ -124,6 +124,15 @@ The studio (`/contentdesigner/studio/{postId}`) is built on MudDock from UI.MudT
   shows a placeholder. A link is never saved or published.
 - **Panes from other modules**: NewsRoom's **Workflow status** pane shows the project's state, setup and draft errors,
   the bound workflow and a link. A layout saved before a pane existed hides it: **Reset layout** brings it back.
+- **Studio language and direction** follow the user's UI culture (PR #89): the studio opens the post in that language
+  (`ar` is right to left). Before this it always opened in `en`, left to right, in an Arabic UI. A language chosen in
+  the studio's culture box, or the direction select, still overrides it.
+- **Toolbar**: icon buttons (PR #90): Designs (back), Undo, Redo, Revert, Check, Save (with the unsaved-changes dot),
+  Publish or Publish again, Unpublish, Workflow, Reset layout, and the focus and full screen buttons. Each button's name
+  is its `aria-label`, and its tooltip starts with the same name, then the shortcut or the reason it is disabled
+  (PRs #92, #93): "Nothing to undo", "Nothing to redo", "No changes since the last save", "Nothing to save", "Saving…",
+  "Unsaved changes", or "You may not change this post now." on a locked post. The back, undo and redo arrows mirror in
+  right-to-left.
 - **Languages**: the studio, the Designs page, dialogs and messages are in English and Arabic (right to left). Messages
   from the server follow `Accept-Language`; without one, the platform's default culture, Arabic. Upload the client
   module again after an update: the platform reads the menu and pane titles at upload.
@@ -164,6 +173,21 @@ Every route that takes `views` answers **400** when they are missing or incomple
   readers see no images. Keep publication images in a **public Storage folder** and set `AssetUrlTemplate` to
   `/api/storage/public/{tenant}/{id}`. Anyone with a file's id can read a public-folder file, even before the post is
   published.
+- **Private images are refused (PR #94).** A post whose image sits in a private Storage folder used to pass **Check**
+  and publish, and readers saw a broken picture (the public address answers 404). One rule, `PublicAssetCheck` (code
+  `asset-private`), now runs in two places:
+  - **Studio's Check**: an **error** on the value's node, "The image in 'image' is in a private folder (or was deleted)
+    … Move the file to a public folder in Storage, or pick another one."
+  - **Content's publish gate**: the module provides a publish check named `design` (the platform's `IPublishCheck`),
+    which returns a `blocks` finding with the node and property to fix.
+
+  It reads every `Asset` value of the post (root and blocks, any depth; Storage ids only, up to 40) and asks for each
+  file at the page's own address, `ContentDesigner:AssetUrlTemplate`, through the gateway **without a token** and
+  without following Storage's redirect, so it answers as an anonymous reader would. 2xx or 3xx: public. 404, 410 or 403:
+  an error. 401 (the default template needs sign-in) and a template that is not a gateway path (a CDN): **not checked**,
+  so set `AssetUrlTemplate` to `/api/storage/public/{tenant}/{id}` for the check to mean anything. If Storage does not
+  answer, Studio shows one warning and the publish check reports "not answered", so publishing waits. Images placed
+  only inside rich text are not checked.
 - **Event.** `contentdesigner.design-published.v1` `{ postId, publicId, change: "published" | "withdrawn", cultures,
   version, designId, at }` goes through the outbox on publish, unpublish and deleting a published design. It says
   nothing about the post: a consumer asks Content whether the post is published and reads the render routes again.

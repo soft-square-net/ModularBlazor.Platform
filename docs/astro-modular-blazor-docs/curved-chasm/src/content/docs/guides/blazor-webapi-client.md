@@ -144,7 +144,19 @@ module that leaves the list is unloaded; a newer version of a loaded one shows "
 | `Preload` | In the background, as soon as the manifest lists it |
 
 Each file is checked against the SHA-256 in its URL and kept in the browser's cache, so it is downloaded again only
-for a new version. The anonymous manifest is kept too: when the WebApi cannot be reached, a browser that has been
+for a new version. Since `1.0.0-preview.32` (PR #151) the browser computes that hash with **SubtleCrypto**
+(`moduleCache.sha256`), not the managed `SHA256`, which runs interpreted in WebAssembly and made every full page load
+about 5 s slower (a full ContentDesigner Studio load took about 12.5 s). A cached file whose hash does not match is
+downloaded again, and a download that does not match throws, as before. If the browser has no SubtleCrypto (or an older
+cached `moduleCache.js`), the managed hash is the fallback. Each download is hashed once, and compared with both the
+URL's `?sha256=` and the catalog's hash.
+
+**Loading another module by id.** `IModuleNavigation.EnsureModuleLoadedAsync(moduleId, ct)` (PR #149, preview.30; the
+default implementation returns `false`, so older hosts still compile) asks the host to load a client module that the
+user's catalog lists. It returns `true` when the module is loaded (already, or just now), and `false` when it is not in
+the user's catalog or fails to load (the failure goes to the console; only cancellation throws). Use it when a page needs
+another module's translations before they are used, for example Content's item page and DynamicFields' labels, which
+stayed in English until the user had visited a DynamicFields page. The anonymous manifest is kept too: when the WebApi cannot be reached, a browser that has been
 here before still starts with its layout, and the home page says "WebApi not reachable".
 
 **Shipped with the WebApi.** The WebApi build builds these from `modules/client` into `CoreClientModules/` in its

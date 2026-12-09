@@ -26,6 +26,15 @@ It provides `PublishCheck` and three `KeywordSuggester` providers through the pl
 
 Its permissions are on [Permissions, roles and scopes](/modules/seo/permissions/).
 
+**Errors answer in the caller's language** (PR #27). Every problem details answer from the module's endpoints follows the
+request's language, set by the platform from `?culture=` or `Accept-Language`. The title comes from the status (400, 401,
+403, 404, 409, 503, 500) in the same words as Content, and the detail is the use case's own message, in Arabic from the
+module's `i18n/ar.json` (check, suggestions, links and cornerstones, policy with its validation problems, redirects, site
+head and site files, and the 409s). For example, with `Accept-Language: ar`, `POST /api/seo/check` answers 503 in Arabic
+when Content or DynamicFields cannot be reached. Status codes, extensions and the OpenAPI document did not change. The two
+"could not be reached" messages stay English inside the check's `Result`, because the publish check tells them apart by
+that text; only the problem details are translated.
+
 ## The site (phase 3, wave 9c)
 
 Since wave 9c the module also owns the site as crawlers see it (the repository's `docs/site.md`). Waves 10–11 (sitemaps,
