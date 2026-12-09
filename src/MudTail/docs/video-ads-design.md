@@ -11,7 +11,7 @@ MudTail's builds or the Blazor interop yet. The only code is the ad scheduler pr
 | Self-served or network | **Both** | The Ads Server decides per break: a self-served creative or a network tag (VAST/IMA). §15 |
 | Where ad data lives | **A new Ads Server module** | Campaigns, creatives, rules, plans, capping and reports live there. §15 |
 | Who places breaks | **Rules per section, and editors per video** | Section rules generate the plan. Per-video edits override it. §15.3 |
-| Video sources | MP4, HLS and DASH; live streams still open (see §13) | HLS (hls.js) and DASH (dash.js) adapters in M1, loaded lazily |
+| Video sources | MP4, HLS and DASH, **live streams too** | HLS (hls.js) and DASH (dash.js) adapters in M1, loaded lazily; live ad breaks in §16 |
 | Skip delay, longest non-skippable ad, gap between breaks | **Settings, not constants**; the gap defaults to **2 minutes** | `policy` block in the plan, from the module's settings. §3 |
 | Autoplay on article pages | **Lazy muted autoplay** | Starts muted when the player scrolls into view; never loads before. §11 |
 | Audience and consent | **Global, EU and UK included** | An IAB TCF v2.3 CMP is required. Third-party and capping need consent. §11 |
@@ -101,7 +101,8 @@ Scheduler rules (implemented and tested):
   plays all of them, `'none'` plays none. Seeking back never replays.
 - `minGap`: drops a linear break that comes within N seconds of the previous one (a frequency cap inside one video).
   The default is **120 s**, and it comes from the plan's `policy` block (below). An explicit scheduler option wins.
-- Live streams (`duration` = Infinity): percentages stay pending, and a post-roll is an error.
+- Live streams (`duration` = Infinity): percentages stay pending, and a post-roll is an error. Mid-rolls in live
+  streams do not come from the plan at all: they come from cues in the stream (§16).
 
 **Policy.** These values are settings in the Ads Server module, not constants in the player. The server writes them
 into every plan it serves, and the player only reads them:
@@ -330,7 +331,8 @@ engagement. Safari plays only muted, inline, on-screen video, and Low Power Mode
   rendered as `<img>` (not inline).
 - **CORS:** editor thumbnails and VAST fetches need CORS headers from media hosts.
 - **Performance:** ad video decoding plus content decoding on low-end phones. Only one is playing at a time.
-- **Live streams:** server-side ad insertion (SSAI) is a different architecture. This design is client-side only.
+- **Live streams:** see §16. The risks there are cue timing, everyone's break starting at the same instant, and
+  ad blockers (client-side live ads are as blockable as VOD ones).
 - **Measurement disputes:** without OMID, third-party buyers may not trust the numbers.
 
 ## 12. Milestones (revised after the decisions)
@@ -354,12 +356,20 @@ preview, validation, HTML ads, and reports pages. Per-viewer capping across vide
 **M3: network demand.** VAST 4.x and VMAP parsing, the network fallback in decisioning (§15.2), the IMA adapter for
 Google Ad Manager, TCF/GPP wiring end to end, and a waterfall report (self-served vs network fill).
 
-**Later:** OMID verification, SIMID interactive ads, live streams with server-side ad insertion if live is confirmed.
+**L1: live, client-side (after M1, alongside M2).** Cues from HLS/DASH metadata and the operator's "Go to break"
+button; pods fitted to the break with a slate; join pre-roll; return to the live edge; prefetched live pods (§16).
+
+**L2: live, server-side (with or after M3).** An SSAI provider stitches ads into the stream; the player only reads
+ad markers (§16.3).
+
+**Later:** OMID verification, SIMID interactive ads.
 
 ## 13. Open questions (still to decide)
 
-1. **Live streams:** are there any, now or planned? Client-side breaks work for VOD only. Live needs SCTE-35 cues
-   from the encoder and usually server-side ad insertion (SSAI), which is a separate project.
+1. **Live streaming setup:** which encoder or streaming service produces the live streams (for example AWS Elemental
+   MediaLive, Wowza, an OBS/SRT pipeline, a CDN's live service)? Can it insert SCTE-35 markers, and who presses
+   "break" in the control room? Is low-latency HLS (LL-HLS) used? Are there rights-holder rules that forbid replacing
+   breaks in some streams (common in sports)?
 2. **Which ad network(s)?** Google Ad Manager (through IMA) is the usual pick for news video. Another SSP that sends
    VAST works through the generic VAST path. Is there an existing Ad Manager account?
 3. **Which CMP?** The sites need an IAB-registered TCF v2.3 CMP (for example Google's own Funding Choices / Privacy &
@@ -379,6 +389,10 @@ Google Ad Manager, TCF/GPP wiring end to end, and a waterfall report (self-serve
 - **Covers:** the ad plan format, offset parsing (start, end, seconds, clocks, %), validation with readable errors,
   ordering, pre/mid/post/overlay resolution, late duration, live streams, seek policies, `minGap`, the plan's
   `policy` block (120 s default gap), and overlay windows.
+- `src/video/live-cues.js` + `live-cues.test.js`: reads ad-break cues from HLS playlist lines (`EXT-X-DATERANGE`
+  with `SCTE35-OUT`/`SCTE35-IN`, `EXT-X-CUE-OUT`/`CUE-IN`), fits a ranked pod into a break's time with a slate for
+  the rest, and gives a late joiner only the remaining time. It does not decode SCTE-35 binary payloads, read DASH
+  `EventStream`/`emsg`, or talk to an SSAI provider. 16 tests in all pass.
 - **Does not cover:** any DOM, the player, renderers, tracking, the editor, the plugin wrapper, build entries, Blazor,
   or anything in the Ads Server module. It is not exported from MudTail's entry or built into any bundle yet.
 
@@ -453,3 +467,65 @@ Designer. It hosts the MudTail `video-editor` component (the full plugin edition
 - Save → `PUT /api/ads/videos/{id}/layout`. Permissions: `Ads.Layouts.Edit`, `Ads.Campaigns.Manage`,
   `Ads.Settings.Manage`, `Ads.Reports.View`.
 - Other admin pages: campaigns, creatives (with approval), section rules, network sources, settings, reports.
+
+## 16. Live streams (decided: yes)
+
+In a live stream there is no timeline to place breaks on in advance. A break happens when the programme goes to
+one: half-time, a pause in a press conference, a planned commercial slot. So live breaks are **cue-driven**, while
+everything else (renderers, Ads Server decisioning, capping, reporting, accessibility) is shared with VOD.
+
+### 16.1 Where cues come from
+
+| Source | Carried as | Notes |
+| --- | --- | --- |
+| Encoder / production switcher (preferred) | SCTE-35 markers, in HLS as `#EXT-X-DATERANGE … SCTE35-OUT=…, PLANNED-DURATION=90` (or the older `#EXT-X-CUE-OUT:90` / `#EXT-X-CUE-IN`); in DASH as an `EventStream` or `emsg` box with `urn:scte:scte35:2013:*` | Frame-accurate and in the stream itself, so every viewer sees it at the same point in the programme, whatever their delay. |
+| Operator button in the Ads Server ("Go to break, 90 s") | A cue pushed over the platform's realtime channel (SignalR), stamped with the stream's `PROGRAM-DATE-TIME` | For streams whose encoder cannot insert SCTE-35. The player holds the cue until its own playback clock reaches that time, because viewers are 5–30 s behind real time. |
+| Schedule (planned slots) | The Ads Server turns a schedule into cues | For programmes with fixed commercial slots. |
+
+The player reads cues with the HLS/DASH adapters (hls.js and dash.js both expose these events; native Safari HLS
+exposes DATERANGE through `TextTrack` cues of kind `metadata`). `live-cues.js` parses the playlist forms.
+
+### 16.2 Client-side live ads (L1, recommended first)
+
+On a cue:
+1. **Fit the pod to the break.** At join (and again every few minutes) the player asks the Ads Server for ranked
+   **live pods** for this stream, so the cue itself triggers no request. When a cue arrives, `liveBreak()` fits the
+   ranked ads into the time left in the break (a late joiner gets only the remaining time) and fills the rest with a
+   **slate** (a house promo or a "back shortly" card, set per stream). A pod never overruns the break.
+2. **Play it over the stream.** The content keeps playing underneath, muted and hidden, so the player stays at the live
+   edge. When the cue ends (or `SCTE35-IN` / `CUE-IN` arrives early), the ad stops, even mid-creative, and the
+   programme is shown again. A shortened ad is reported as `skip` with reason `break-ended`, not as `complete`.
+3. **No seeking into ads, and no replays.** In a DVR window, seeking back over a past break plays the programme (or
+   the stream's own break content), not a new pod.
+4. **Join pre-roll.** Joining a live stream may play one pre-roll (setting `livePreroll`, default on, at most 15 s),
+   then jump to the live edge. A join during a break goes straight into the break's remaining time.
+5. **Overlays on live** come from an operator button or a cue class (for example a sponsor's logo during a replay).
+
+Settings added to the policy for live: `livePreroll`, `livePrerollMax` (15 s), `liveMinUseful` (5 s: less than this
+left, show the slate only), `slate` (creative id per stream), and `liveReplacement` (on/off per stream, for rights
+rules).
+
+**Scale.** Every viewer reaches a break within the same few seconds. Prefetched pods avoid a request spike at the
+cue; impression beacons are batched and sent with 0–5 s random jitter; creatives are served from the CDN with long
+cache lifetimes; and the Ads Server's cap counters take batched increments.
+
+**Limits of the client-side approach:** ad blockers remove it, like VOD ads; switching from stream to ad video can
+show a short black frame on weak devices; and smart TVs and casting (AirPlay, Chromecast) play the raw stream, so
+those viewers see the programme's own break content instead of our ads.
+
+### 16.3 Server-side ad insertion (L2)
+
+A stitching service replaces the break's segments in each viewer's playlist with ad segments, so the ad *is* the
+stream. Options: Google Ad Manager **Dynamic Ad Insertion** (pairs with a Google network), **AWS Elemental
+MediaTailor**, or similar services from CDNs and streaming vendors.
+- **Gains:** seamless switch, hard for ad blockers to remove, and it works on TVs, casting and native iOS players.
+- **Costs:** paid per stream hour or per ad, a vendor dependency, a playlist per viewer (more CDN work), and
+  self-served creatives must be transcoded into the stream's renditions in advance.
+- **Player role:** it does not render ads. It reads the ad markers the stitcher leaves in the playlist to show "Ad 1
+  of 2", disable seeking, announce the break to screen readers, and (for providers that use client-side tracking)
+  send the beacons. The Ads Server acts as the ad decision server the stitcher calls, so campaigns, rules, capping
+  and reports stay in one place.
+
+**Recommendation:** L1 first, because it reuses everything from M1 and needs only cue markers from the encoder. Move
+to L2 when live network demand matters (networks often expect SSAI for live) or when TV and casting viewers count.
+The cue and pod model is the same in both, so L1 work is not thrown away.
