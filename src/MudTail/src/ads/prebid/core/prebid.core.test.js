@@ -382,3 +382,15 @@ test('pbjs config carries ortb2 only when the page has contextual signals', () =
   assert.deepEqual(buildPbjsConfig(withSignals, null).ortb2, { site: { keywords: 'k' } });
   assert.equal('ortb2' in buildPbjsConfig(parse({ ...CONFIG, prebid: PREBID }).config.prebid, null), false);
 });
+
+// --- deals (G2.5 H2) ----------------------------------------------------------------------------------------
+
+test('deals: floors do not apply to deal bids unless the Ads Server says so', () => {
+  assert.equal(parse({ ...CONFIG, prebid: { ...PREBID } }).config.prebid.enforceDealFloors, false);
+  assert.equal(parse({ ...CONFIG, prebid: { ...PREBID, deals: { enforceFloor: true, items: [] } } }).config.prebid.enforceDealFloors, true);
+  assert.equal(parse({ ...CONFIG, prebid: { ...PREBID, deals: { enforceFloor: 'yes' } } }).config.prebid.enforceDealFloors, false);
+  const off = buildPbjsConfig(parse({ ...CONFIG, prebid: { ...PREBID } }).config.prebid, {});
+  assert.equal(off.floors.enforcement.floorDeals, false);
+  const on = buildPbjsConfig(parse({ ...CONFIG, prebid: { ...PREBID, deals: { enforceFloor: true } } }).config.prebid, {});
+  assert.equal(on.floors.enforcement.floorDeals, true);
+});
