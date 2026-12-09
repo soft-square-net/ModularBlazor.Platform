@@ -50,6 +50,26 @@ export function currencyConfig(prebid) {
   return prebid.currencyUrl ? { ...base, conversionRateFile: prebid.currencyUrl, defaultRates: usd } : { ...base, rates: usd };
 }
 
+const DAY = 30; // storage lifetime in days: never longer than the 30 days the design allows
+
+/**
+ * `userSync.userIds` for the providers the Ads Server enabled (G2.5 H3), in Prebid's own shape. Only a configured
+ * provider is initialised by Prebid's userId module, so no other source can reach a bidder (Prebid v11 has no separate
+ * eids allow-list; a per-provider `bidders` list would only narrow it further). Prebid's tcfControl gates every module
+ * on TCF purpose 1 and the provider's vendor before it reads or writes storage or adds an eid.
+ */
+export function userIdConfigs(userIds) {
+  const out = [];
+  for (const { name, params } of userIds ?? []) {
+    if (name === 'sharedid') out.push({ name: 'sharedId', storage: { type: 'cookie', name: '_sharedid', expires: DAY } });
+    else if (name === 'id5') out.push({ name: 'id5Id', params: { partner: Number(params.partner) }, storage: { type: 'html5', name: 'id5id', expires: DAY, refreshInSeconds: 28800 } });
+    // UID2's client-side integration needs a reader identity (an email or phone from a sign-up) that does not exist
+    // yet: until a page supplies one through Prebid's UID2 API this entry is configured but does nothing.
+    else if (name === 'uid2') out.push({ name: 'uid2', params: { serverPublicKey: params.serverPublicKey, subscriptionId: params.subscriptionId } });
+  }
+  return out;
+}
+
 /** The bidders that run in Prebid Server (they are listed in s2sConfig), in config order. */
 export const serverBidders = (prebid) => prebid.bidders.filter((b) => b.mode === 'server').map((b) => b.code);
 
@@ -68,6 +88,9 @@ export function buildPbjsConfig(prebid, consent, { deviceType = () => 'desktop' 
     gptPreAuction: { enabled: true, mcmEnabled: false },
   };
   if (consent) config.consentManagement = consent;
+  const userIds = userIdConfigs(prebid.userIds);
+  // enforceStorageType: a module may only store where this config says (cookie or localStorage), never elsewhere
+  if (userIds.length) config.userSync = { ...config.userSync, userIds, enforceStorageType: true };
   if (prebid.ortb2) config.ortb2 = prebid.ortb2; // contextual signals for the browser bidders; Prebid copies the global ortb2 into the server request
   if (prebid.floors) config.floors = { enforcement: { floorDeals: prebid.enforceDealFloors === true, bidAdjustment: true }, auctionDelay: Math.min(150, Math.floor(prebid.timeoutMs / 4)), endpoint: { url: prebid.floors.url },
       // The Ads Server's floor rows are keyed mediaType|size|deviceType; Prebid has no deviceType field of its own

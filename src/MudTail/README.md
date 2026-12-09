@@ -891,7 +891,7 @@ Absent or `enabled: false` leaves the plugin exactly as above and loads no Prebi
 - The custom Prebid build `dist/mudtail.prebid.js` (a classic script; UI.MudTail serves it next to the ads script) loads
   lazily after GPT is up. `npm run build:prebid` builds it from the Prebid.js release pinned in
   `src/ads/prebid/build.config.mjs` (modules: consentManagementTcf, tcfControl, priceFloors, currency, gptPreAuction,
-  prebidServerBidAdapter, plus the browser bidders listed there or in `PREBID_BIDDERS`); `build:ads` runs it. The first
+  prebidServerBidAdapter, userId, sharedIdSystem, id5IdSystem, uid2IdSystem, plus the browser bidders listed there or in `PREBID_BIDDERS`); `build:ads` runs it. The first
   run installs Prebid.js into `node_modules/.cache/mudtail-prebid` (a few minutes, Node 24+).
 - GPT's initial load and its own lazy loading are off. When a slot comes within the lazy margin of the viewport (the same
   `fetchMarginPercent`, times `mobileScaling` on phones) the auction runs, Prebid sets `hb_pb`, `hb_bidder`, `hb_pb_<bidder>`
@@ -914,6 +914,13 @@ Absent or `enabled: false` leaves the plugin exactly as above and loads no Prebi
   bidders and Prebid Server see it: `{ "site": { "keywords": "a,b", "cat": ["IAB1-2"], "sectioncat": [], "pagecat": [],
   "cattax": 7, "content": { "language": "ar", "keywords": "a,b", "cat": [], "cattax": 7 } } }`. Only strings and lists of
   strings (`cattax`: a small integer) are kept; strings are cut at 200 characters, lists at 10 items, anything else is dropped.
+- User IDs (G2.5 H3): an optional `prebid.userIds` lists only the providers the admin enabled: `[{ "name": "sharedid" | "id5" | "uid2",
+  "params": { … } }]` (`id5`: `partner`, a number; `uid2`: `serverPublicKey`, `subscriptionId`; params are public strings of
+  `A-Z a-z 0-9 + / = _ . : -`, at most 200). They become `userSync.userIds` (cookie or localStorage, at most 30 days, `enforceStorageType` on); Prebid only starts the modules
+  that are configured, so no other source reaches a bidder (Prebid 11 has no `eidsAllowList`). Prebid's `tcfControl` blocks each module
+  until the visitor consented to storage (purpose 1) and to the provider's vendor; with a CMP that says GDPR does not apply
+  they run. SharedID is first-party; ID5 and UID2 involve third parties, so the privacy policy must name them. No id is
+  ever derived from an account, and a raw email is never sent. UID2 stays idle until a reader sign-up supplies an identity.
 
 ## Using it from Blazor
 
