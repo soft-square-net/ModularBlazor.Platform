@@ -39,6 +39,15 @@ export function createGptService({ win = window, onSlotEvent }) {
   let started = false;
   const cmd = (fn) => win.googletag.cmd.push(fn);
   const report = (name) => (event) => onSlotEvent(event.slot.getSlotElementId(), name, event);
+  // Every creative in a cross-domain SafeFrame: a same-domain frame inherits the page's CSP, which breaks the
+  // creative's own scripts (Google's CSP guide for GPT). Set once, before any slot is defined.
+  let safeFrame = false;
+  const forceSafeFrame = (googletag) => {
+    if (safeFrame) return;
+    safeFrame = true;
+    if (typeof googletag.setConfig === 'function') googletag.setConfig({ safeFrame: { forceSafeFrame: true } });
+    else googletag.pubads().setForceSafeFrame(true);
+  };
 
   return {
     start(config, decision, lazy) {
@@ -46,6 +55,7 @@ export function createGptService({ win = window, onSlotEvent }) {
       started = true;
       cmd(() => {
         const { googletag } = win;
+        forceSafeFrame(googletag);
         const pubads = googletag.pubads();
         pubads.enableLazyLoad(lazy);
         for (const [key, values] of Object.entries(config.targeting)) pubads.setTargeting(key, values);
@@ -74,6 +84,7 @@ export function createGptService({ win = window, onSlotEvent }) {
     define({ elementId, adUnit, sizes, mapping, targeting }, done) {
       cmd(() => {
         const { googletag } = win;
+        forceSafeFrame(googletag);
         const slot = googletag.defineSlot(adUnit, sizes, elementId);
         if (!slot) { done(null); return; }
         const builder = googletag.sizeMapping();
