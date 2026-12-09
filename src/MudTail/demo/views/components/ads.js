@@ -4,10 +4,14 @@ import { use, hasPlugin, getPlugin } from 'mudtail';
 import ads from 'mudtail/ads';
 import { componentPage, esc } from './page.js';
 
+const PUBLISHER_ID = 'pub-7445302147671862'; // the AdSense publisher (a public id: it is also in ads.txt)
+
 // The page config, as the Ads Server sends it (GET /api/ads/public/page) and Module.Site embeds it.
 const CONFIG = {
   enabled: true,
   gpt: { networkCode: '6355419', lazy: { fetchMarginPercent: 200, renderMarginPercent: 100 } },
+  // Google's consent tool (Funding Choices) for this AdSense publisher: loaded in ensure() below; the plugin waits for its TCF API
+  cmp: { kind: 'google', publisherId: PUBLISHER_ID },
   label: { ar: 'إعلان', en: 'Advertisement' },
   targeting: { section: 'travel', lang: 'en', post: 'demo' },
   slots: [
@@ -56,8 +60,19 @@ const STUB = `(() => {
   pbjs.que.push = (fn) => fn();
 })();`;
 
+// Google's CMP tag for the publisher; it answers through __tcfapi, which the plugin (and Prebid) wait for
+function loadConsentTool() {
+  const src = `https://fundingchoicesmessages.google.com/i/${PUBLISHER_ID}?ers=1`;
+  if (document.querySelector(`script[src="${src}"]`)) return;
+  const script = document.createElement('script');
+  script.async = true;
+  script.src = src;
+  document.head.appendChild(script);
+}
+
 const ensure = () => {
   if (hasPlugin('ads')) return;
+  loadConsentTool();
   const prebidUrl = URL.createObjectURL(new Blob([STUB], { type: 'text/javascript' }));
   use(ads, { config: CONFIG, prebidUrl });
 };
