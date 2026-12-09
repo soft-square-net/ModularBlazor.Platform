@@ -26,7 +26,20 @@ MudTail's builds or the Blazor interop yet. The only code is the ad scheduler pr
 | Geo pricing | **Floors and house prices per country tier**; Saudi Arabia is its own tier | Tiers: Saudi Arabia, Kuwait, UAE, Egypt, USA, Other Gulf, Europe, Rest of world. §18.3 |
 | Currency | **Entry in USD or local currency (SAR, AED, EGP, KWD); USD is the auction currency** | Anchor: USD for floors, local for house prices; daily conversion. §18.3 |
 | Floors at launch | **Measure first** (2–4 weeks with a low protective floor), then set per tier with approval | §18.3 |
-| Prebid Server | **Self-hosted from the start (G2), PBS-Go, production in a Gulf cloud region** | §18.5 |
+| Prebid Server | **Self-hosted from the start (G2), PBS-Go, production in a Gulf cloud region** | §18.2 |
+| Display ads on the sites | **In scope, not only video** | Slot types, section rules, a per-article ads-off switch; display comes first in the Google track. §18.11 |
+| Priority order | **Sponsorship first; house CPM campaigns compete on price; in listed countries house campaigns always win** | `houseAlwaysWinsCountries` is a stored admin setting, starting with Egypt. §15.2, §18.4 |
+| Floor sync | **The Ads Server owns the floor table and syncs it to GAM through the API** | No hand-edited GAM floors; drift is flagged. §18.3 |
+| Exchange rates | **SAR and AED fixed at their USD pegs; KWD and EGP from one daily exchange-rate API (free tier)** | Last known rate on failure; admin override; also the Prebid currency file. §18.3 |
+| Accounts | **AdSense and GAM exist; no Ad Exchange yet** | Apply for AdX: refresh declarations need it. §18.1, §18.12 |
+| Traffic | **About 8 M page views a month; video views unknown** | Free GAM is enough for display; the player's own reporting measures video views before G4. §18.12 |
+| Ad networks | **None signed yet; house campaigns only** | G1 launches without SSPs; Prebid (G2) starts with 2–3 signed SSPs. The user contacts Google, SSPs and Amazon. §18.12 |
+| CMP | **Google's free Privacy & messaging CMP to start** | Check Arabic/RTL, AMP and US-state messages before launch. §18.12 |
+| Amazon | **Apply (UAM, and ask about TAM)** | §18.2 |
+| Live with Google | **DAI is a goal** | Needs Ad Manager 360 Advanced; G7. §16.3, §18.8 |
+| AMP | **The sites serve AMP pages** | G5 is needed. §18.8 |
+| Ad blockers | **Google's recovery message, measured in Draft first** | Desktop only. §18.12 |
+| Display refresh | **Every 30 s, at most 3 refreshes per slot, in view only** | No AdSense on refreshed requests; never sponsorships or video. §18.11 |
 
 ## 1. Goal and shape
 
@@ -387,11 +400,10 @@ ad markers (§16.3).
 1. **Live streaming setup (not chosen yet, 2026-12-09):** pick the encoder or streaming service against the checklist
    in §16.4. Also still open: who presses "break" in the control room, and whether rights-holder rules forbid
    replacing breaks in some streams (common in sports).
-2. **Google demand and header bidding:** the open questions moved to §18.10 (traffic, accounts, floor sync to GAM,
-   bidders, CMP, Amazon, DAI, AMP, ad blockers, refresh).
-3. **Which CMP?** It must be a **Google-certified** TCF v2.3 CMP listing Google (vendor 755), for example Google's
-   free Privacy & messaging or a vendor such as Didomi, OneTrust or Usercentrics. It must exist before G0 and before
-   the viewer key.
+2. ~~Google demand and header bidding~~ **Answered 2026-12-09**, see §18.12.
+3. ~~Which CMP?~~ **Decided 2026-12-09: Google's free Privacy & messaging CMP** (Google-certified, TCF v2.3, vendor
+   755). It must exist before G0 and before the viewer key. A paid vendor only if cross-domain consent or full
+   banner control is needed later.
 4. **Arabic labels:** an Arabic editor still has to confirm the §8 texts (for example إعلان vs إعلان ممول). This is
    your action.
 5. **Retention:** raw events 30 days, aggregates 13 months, cap counters at most 30 days: confirm or change.
@@ -447,12 +459,15 @@ key, returns the plan JSON the player reads.
    video's edits applied on top. Policy = video > section > site settings.
 2. **Sponsored breaks first:** if a **flat-rate sponsorship** has booked this break (section, position, period),
    its creative fills it with no auction. The break is marked `sponsor`.
-3. **Everything else is an auction:** the break is marked `auction`. The player runs Prebid video (with our
+3. **Countries where house campaigns always win:** if the viewer's country is in `houseAlwaysWinsCountries`
+   (a stored admin setting, starting with Egypt) and an eligible house CPM campaign matches, it fills the break
+   with no auction (marked `house`). Networks and Google fill only what is left.
+4. **Everything else is an auction:** the break is marked `auction`. The player runs Prebid video (with our
    **house bidder** for CPM campaigns, §18.5), builds the GAM VAST tag and plays it through IMA. GAM's unified
    auction then picks the best of house CPM bids, SSP bids and Google demand, above the floors (§18.3). Without
    consent for network ads, or with network ads off, an `auction` break falls back to the best eligible house CPM
    campaign. If there is none, the break is dropped.
-4. The response is cacheable per section and duration when no viewer key is involved; with a viewer key it is
+5. The response is cacheable per section, duration and country tier when no viewer key is involved; with a viewer key it is
    `private, no-store`.
 
 **Changed 2026-12-09 (from the Ads module research):** "self-served always wins" now applies only to sold
@@ -691,8 +706,8 @@ pay. House ads served through GAM count towards the free limits too.
   GAM floors compare against the **net** bid, after Google's share. Neither GAM, AdSense nor Prebid has a CPC
   floor.
 - **One source of truth:** the Ads Server owns the floor table and publishes it to the Prebid Floors module
-  (a dynamic floors endpoint, also used by PBS) and to GAM's pricing rules (by API, or shown for manual entry at
-  first). Prebid floors stay at or below GAM floors for the same slot, so Prebid never drops a bid GAM would take.
+  (a dynamic floors endpoint, also used by PBS) and to GAM's pricing rules **through the GAM API (decided)**.
+  GAM floors are not edited by hand; the Ads Server flags any drift between GAM and its table. Prebid floors stay at or below GAM floors for the same slot, so Prebid never drops a bid GAM would take.
 - **Country tiers (decided):** Saudi Arabia, Kuwait, UAE, Egypt, USA, Other Gulf (QA, BH, OM), Europe and Rest of
   world. Single countries can be overridden. Unknown and VPN traffic falls into Rest of world. Each floor rule
   (section × format × size × device) has a value per tier. GAM's limits (200 rules, 5 floors per rule) are why
@@ -702,8 +717,11 @@ pay. House ads served through GAM count towards the free limits too.
 - **Currency (decided):** prices are entered in USD or in the tier's currency (SAR, AED, EGP, KWD). USD is the
   auction currency, because a GAM network has one currency and Prebid compares bids in one. Rates update daily.
   The **anchor** is USD for floors and local currency for house prices. A daily move above a set percentage is
-  flagged for approval. The admin page shows both figures ("EGP 25.00 ≈ USD 0.50, rate of …"). Which rate source to
-  use is still open.
+  flagged for approval. The admin page shows both figures ("EGP 25.00 ≈ USD 0.50, rate of …"). **Rate source (decided):** SAR and AED are fixed at their
+  USD pegs (3.75 and 3.6725), changed only by an admin; KWD and EGP come once a day from one exchange-rate API on
+  its free tier (vendor, limits and licence confirmed when building). On failure the last known rate stays, and an
+  admin can override any rate. The Ads Server publishes the same table as Prebid's currency file
+  (`conversionRateFile`), so floors, house prices and bid conversion use the same numbers.
 - **Measure first (decided):** launch with only a low protective floor (the same in every tier) and full bid
   reporting for 2–4 weeks. Then set each tier's floor from the data: keep most of the fill, never above the median
   winning bid, and show the expected fill lost. Raise floors one step at a time, judged by revenue per 1,000 page
@@ -720,6 +738,11 @@ pay. House ads served through GAM count towards the free limits too.
 | --- | --- | --- | --- |
 | **CPM** | Per 1,000 impressions, per country tier, in the tier's currency | Bids its CPM through the house bidder | Minimum CPM per tier, set after measuring |
 | **Flat-rate sponsorship** | A fixed price per period (for example a section's pre-roll for a week) | Does not bid; always wins its booked breaks or slots | Agreed per deal |
+
+**Priority (decided):** sponsorships first; then CPM house campaigns compete on price; but in the countries listed
+in `houseAlwaysWinsCountries` (a stored setting on the settings admin page, permission `Ads.Settings.Manage`,
+starting with `["EG"]`, every change logged) a matching CPM house campaign wins without an auction. This applies to
+video breaks and display slots alike.
 
 CPC selling is removed, and not planned for later. Clicks and click rates are still counted and reported for
 every campaign, but they do not affect price or the auction.
@@ -765,13 +788,13 @@ the same floors. House bids must be honest: no inflated prices. Capping, pacing 
 | Phase | Ads Server | MudTail | Accounts and operations |
 | --- | --- | --- | --- |
 | G0 Prerequisites | GAM network code, ad-unit map, ads.txt generator | — | AdSense and GAM accounts, Google-certified TCF v2.3 CMP, ads.txt on every site |
-| G1 GAM display | Slots per section/layout; country tiers; low protective floors | `ads` plugin: GPT, lazy slots, route handling, consent | AdSense linked (dynamic allocation); apply for AdX/MCM |
+| G1 GAM display (§18.11) | Slot types and section rules, per-article ads-off switch, house display creatives; country tiers; low protective floors synced to GAM by API | `ads` plugin: GPT, lazy slots, route handling, consent | AdSense linked (dynamic allocation); apply for AdX/MCM |
 | G2 Prebid + our PBS | Bidder config → Prebid config and PBS stored requests; floors endpoint; Prebid analytics; line items | Prebid.js build with `prebidServer` | SSP contracts (incl. calls from our PBS); PBS and Prebid Cache in a Gulf region. **The 2–4 week floor measurement starts here** |
-| G3 House bidder | Sponsorship vs CPM campaigns; `house` endpoint | `house` Prebid adapter | GAM line items for `hb_bidder=house` |
+| G3 House bidder + refresh | Sponsorship vs CPM campaigns; `house` endpoint; `houseAlwaysWinsCountries`; refresh settings | `house` Prebid adapter; in-view timed refresh (`refresh=1` key-value) | GAM line items for `hb_bidder=house`; refresh declared in GAM (needs AdX) |
 | G4 Video + IMA | Breaks marked `sponsor`/`auction`; Prebid video; GAM video units | `video` plugin: IMA renderer, Prebid video | Watch the 800 k free video cap |
 | G5 AMP | AMP stored requests in PBS | — (AMP `rtc-config` points at our PBS) | — |
 | G6 Reports and floors | GAM report pull; one dashboard; bid distribution and suggested floors per tier | — | Report service account |
-| G7 Live / 360 | Live pods through IMA (L1); DAI only with 360 | Live IMA breaks | Decide on 360 when volume justifies it |
+| G7 GAM 360 + DAI (decided goal) | Live pods through IMA (L1) first; the Ads Server as the ad source behind DAI (L2) | Live IMA breaks; DAI stream playback | Ad Manager 360 Advanced contract (start talks early); DAI stream specs in the §16.4 checklist |
 
 The self-served VOD milestone (M1) needs none of this, so both tracks can run side by side.
 
@@ -789,17 +812,69 @@ The self-served VOD milestone (M1) needs none of this, so both tracks can run si
 
 ### 18.10 Open questions (Google track)
 
-1. **Traffic:** roughly how many page views and video views per site each month? This decides free GAM or 360.
-2. **Accounts:** are there existing AdSense, GAM or AdX accounts in good standing, and which legal entity and
-   country will hold them?
-3. **Floor sync:** should the Ads Server push floors to GAM through the API, or will people enter GAM floors by hand
-   while the Ads Server feeds only Prebid?
-4. **Exchange-rate source** for the daily conversion.
-5. **Bidders:** any existing SSP or regional network contacts? Is it OK to start testing Index, Magnite, PubMatic,
-   OpenX and Criteo? Also check each one's endpoint location relative to the Gulf.
-6. **CMP:** Google's free one, or a paid vendor (one banner for TCF and US-state GPP, finer control)?
-7. **Amazon:** apply for UAM/TAM?
-8. **Live with Google:** is DAI (360 Advanced) a goal, or is client-side IMA on live (L1) enough for now?
-9. **AMP:** do the sites serve AMP pages that need ads?
-10. **Ad blockers:** show Google's recovery message (desktop only), or do nothing?
-11. **Refresh:** any timed display refresh (non-AdSense demand only, at least 30 s, declared)?
+All answered on 2026-12-09 (§18.12). Nothing in the Google track is blocked on a decision.
+
+### 18.11 Display ads on the sites (decided: in scope)
+
+Display ads are a first-class part of the Ads Server, not only video. With about 8 M page views a month and unknown
+video views, display is likely the larger revenue source, so it comes first in the Google track (G1–G3).
+
+| Slot type | Where | Typical sizes | Notes |
+| --- | --- | --- | --- |
+| Top banner | Under the header | 728×90, 970×90, 970×250 desktop; 320×50, 320×100 mobile | Height reserved (no layout shift) |
+| Sidebar | Article and section pages, desktop | 300×250, 300×600 | May stick within the sidebar |
+| In-article | Between paragraphs | 300×250, 336×280, fluid native | Every N paragraphs (setting), never first or last |
+| In-feed native | Article lists | Fluid / native | Labelled «إعلان» (to confirm with an Arabic editor) |
+| Mobile sticky anchor | Bottom of the screen | 320×50 | Under 30 % of the screen, closable |
+| Homepage takeover / skin | Homepage, e.g. match days | Custom | Flat-rate sponsorship only |
+| Interstitial | Between page views | Full screen | Off by default; only Google's own formats that follow the Better Ads Standards |
+
+- **Same rules as video:** sponsorship first, house CPM on price, `houseAlwaysWinsCountries` (Egypt); the same
+  floors per tier × format × size × device; the same auction (GPT + Prebid through our PBS + Amazon + `house` → GAM).
+- **Section rules and an off switch:** editors choose which slot types are on per section (some sections may have
+  none) and the in-article spacing. A per-article switch turns all ads off for sensitive news.
+- **House display creatives:** image, GIF, HTML5 (sandboxed iframe) and native (title, image, sponsor, link), stored
+  in the Ads Server and Media.
+- **Refresh (decided):** display slots only, every **30 s**, at most **3** refreshes per slot per page view, only when
+  the slot is ≥ 50 % in view on a visible tab. Refreshed requests carry `refresh=1` so AdSense is kept out of them
+  (AdSense policy); they are filled by Prebid, Amazon, AdX and house campaigns. Never sponsorships, takeovers or
+  video. The refresh must be declared in GAM, which needs an active AdX account; until then, refresh only with house
+  and Prebid demand, or keep it off. Settings: `refreshEnabled`, `refreshSeconds` (default 30, never below),
+  `refreshMax` (default 3).
+- **Empty or blocked slots collapse**; the page never shows a blank box or breaks.
+- **RTL:** slots mirror with the layout (the sidebar moves to the left in Arabic).
+- **Policies:** Better Ads Standards (no pop-ups, no countdown prestitials, sticky ads under 30 % of the screen,
+  mobile ad density under 30 %); Google's placement rules (ads must not look like content or navigation, nor sit
+  where they invite accidental clicks).
+- **Where it lives:** MudTail `ads` plugin (one `ad-slot` component for every slot type, configured by data); named
+  slot positions as contribution points in the site layouts; slot types, section rules and reports in the Ads
+  Server. AMP pages get display slots through `amp-ad` with RTC to our PBS (G5).
+
+### 18.12 Answers and decisions (user, 2026-12-09)
+
+1. **Traffic:** about 8 M page views a month, so free GAM is enough for display. Video views are unknown; the
+   player's own first-party reporting (M1) measures them, and they are checked against the free GAM video limit
+   (800 k/month) before Google video demand (G4) is switched on.
+2. **Accounts:** AdSense and GAM exist; no AdX. Without AdX, Google demand in GAM is AdSense backfill only. Apply for
+   AdX (directly or through an MCM partner): refresh declarations need it.
+3. **Priority:** sponsorship first; house CPM campaigns compete on price; `houseAlwaysWinsCountries` (Egypt to
+   start) is a stored, admin-editable setting (§18.4).
+4. **Floor sync:** the Ads Server owns the single floor table and syncs it to GAM through the API (§18.3).
+5. **Exchange rates:** SAR/AED pegs, KWD/EGP from a daily free-tier API (§18.3).
+6. **Ad networks:** none signed yet. G1 (GAM + AdSense + house) launches without SSPs; Prebid (G2) starts when 2–3
+   SSPs are signed. **The user contacts Google, the SSPs and Amazon personally**, and asks:
+   - Google: AdX (or MCM); a 360 Advanced + DAI quote; how to keep AdSense out of refreshed requests; DAI stream
+     specs; whether the 800 k video limit applies in the region; Arabic/RTL and AMP support of the CMP.
+   - SSPs (Index Exchange, Magnite, PubMatic, OpenX, Criteo): ads.txt lines; demand in Egypt, Saudi Arabia, Kuwait,
+     UAE; brand safety for Arabic content; a bidding endpoint near the Gulf; permission to be called from our PBS;
+     video and AMP support.
+   - Amazon: UAM, and whether TAM is possible; MENA demand; fee; running beside Prebid.
+7. **CMP:** Google's free Privacy & messaging CMP to start (certified, TCF v2.3 kept current, in the existing
+   accounts, also runs the ad-block message). Switch to a paid vendor only for cross-domain consent, full banner
+   control, or detailed consent analytics.
+8. **Amazon:** apply. UAM is the likely entry at this size (10 % fee on third-party demand); ask about TAM.
+9. **Live with Google:** DAI is a goal. It needs Ad Manager 360 Advanced (G7); until then live L1 uses IMA on free GAM.
+10. **AMP:** the sites serve AMP pages, so G5 is needed.
+11. **Ad blockers:** add Google's ad-blocking tag and keep the message in Draft for 2–4 weeks to measure the block
+    rate; publish it (desktop only) if the rate is meaningful.
+12. **Refresh:** every 30 s, at most 3 per slot, display only (§18.11).
