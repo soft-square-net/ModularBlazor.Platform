@@ -1,107 +1,96 @@
-// MudTail Ads / Prebid, DOM-free: analytics for the floor measurement (G2 plan, "Contract" 4). Prebid's events are
-// reduced into small counters (bidder, slot type, size, outcome, CPM bucket); a sampled page view posts them in
-// batches with sendBeacon. The Ads Server stores them aggregated per day and adds the viewer's tier itself (it
-// knows the geo header), so the payload carries no tier and nothing that identifies the visitor.
+// MudTail Ads / Prebid, DOM-free: analytics for the floor measurement (G2 plan, "Contract" 4). Prebid's events become
+// small events, one per bid or outcome, and a sampled page view posts them in batches with sendBeacon:
+//   POST { "sample": <1-100>, "events": [{ bidder, slotType, size: "300x250", outcome, cpm: <USD> | null }] }
+// The Ads Server buckets the CPM itself, aggregates per day and adds the viewer's tier from its geo header, so the
+// payload carries no tier and nothing that identifies the visitor. Limits (server): 40 events and 8 KB per post.
 //
-// Outcomes: 'won' (rendered), 'lost' (a bid GAM did not pick), 'below-floor' (rejected by the floors module),
-// 'timeout' (the bidder did not answer in time), 'nobid' (answered without a bid).
+// Outcomes (Ads Server BidOutcomes): 'bid' (a bid came in), 'won' (it went to GAM as key-values and rendered),
+// 'belowfloor' (rejected by the floors module), 'timeout' (no answer in time), 'nobid' (answered without a bid).
+// A winning bid is reported twice, as 'bid' and as 'won'. cpm is set for bid, won and belowfloor only.
 
-export const OUTCOMES = Object.freeze(['won', 'lost', 'below-floor', 'timeout', 'nobid']);
+export const OUTCOMES = Object.freeze(['bid', 'won', 'belowfloor', 'timeout', 'nobid']);
+const WITH_CPM = new Set(['bid', 'won', 'belowfloor']);
 
-/** The label of the bucket a CPM falls into: floored to the bucket's increment, "20+" above the last max. */
-export function cpmBucket(cpm, buckets) {
-  const value = Number(cpm);
-  if (!Number.isFinite(value) || value < 0 || !buckets?.length) return null;
-  let min = 0;
-  for (const { max, increment } of buckets) {
-    if (value < max) return (min + Math.floor((value - min) / increment + 1e-9) * increment).toFixed(2);
-    min = max;
-  }
-  return `${buckets[buckets.length - 1].max}+`;
-}
+/** The server's limit per post. */
+export const MAX_EVENTS = 40;
 
-const sizeLabel = (size) => (Array.isArray(size) ? size.join('x') : typeof size === 'string' ? size : 'unknown');
+const SIZE = /^\d{1,4}x\d{1,4}$/;
+const sizeOf = (bid, fallback) => {
+  const size = Array.isArray(bid.size) ? bid.size.join('x') : typeof bid.size === 'string' ? bid.size : bid.width && bid.height ? `${bid.width}x${bid.height}` : fallback;
+  return SIZE.test(size ?? '') ? size : fallback;
+};
+const roundCpm = (cpm) => { const n = Number(cpm); return Number.isFinite(n) && n >= 0 ? Math.round(n * 10000) / 10000 : null; };
 
 /**
- * A reducer over Prebid events. `lookup(adUnitCode)` → { slotType } (or null for an unknown unit).
+ * Turns Prebid events into analytics events. `lookup(adUnitCode)` → { slotType, size } (the ad unit's slot type and
+ * first size, the fallback for events that carry none, e.g. timeouts) or null for an unknown unit.
  *   push(eventName, payload)   'bidResponse' | 'bidWon' | 'bidRejected' | 'bidTimeout' | 'noBid'
- *   drain()                    → { items: [{ bidder, slotType, size, outcome, cpmBucket, count }], pending: n } and clears
- * A bid is counted once, in drain(), with its last known outcome: 'lost' until a 'bidWon' for it arrives.
+ *   drain()                    → the collected events, cleared
+ * Events the server would refuse (no bidder, unknown unit, no usable size, a missing CPM) are dropped here.
  */
-export function createReducer({ lookup, buckets }) {
-  const bids = new Map(); // bidId → { bidder, slotType, size, outcome, bucket }
-  let seq = 0;
-  const unit = (code) => lookup(code);
+export function createCollector({ lookup }) {
+  let events = [];
 
-  function add(id, bid, outcome, withCpm) {
-    const info = unit(bid.adUnitCode);
-    if (!info || !bid.bidder) return;
-    bids.set(id, {
-      bidder: String(bid.bidder), slotType: info.slotType, size: sizeLabel(bid.size ?? (bid.width && bid.height ? [bid.width, bid.height] : null)),
-      outcome, bucket: withCpm ? cpmBucket(bid.cpm, buckets) : null,
-    });
+  function add(bid, outcome) {
+    const info = bid && bid.bidder ? lookup(bid.adUnitCode) : null;
+    if (!info) return;
+    const size = sizeOf(bid, info.size);
+    if (!size) return;
+    const cpm = WITH_CPM.has(outcome) ? roundCpm(bid.cpm) : null;
+    if (WITH_CPM.has(outcome) && cpm === null) return;
+    events.push({ bidder: String(bid.bidder), slotType: info.slotType, size, outcome, cpm });
   }
 
   return {
     push(name, payload) {
       if (!payload || typeof payload !== 'object') return;
-      if (name === 'bidResponse') add(payload.requestId ?? payload.adId ?? `r${++seq}`, payload, 'lost', true);
-      else if (name === 'bidWon') {
-        const id = payload.requestId ?? payload.adId;
-        if (bids.has(id)) bids.get(id).outcome = 'won'; else add(id ?? `w${++seq}`, payload, 'won', true);
-      }
-      else if (name === 'bidRejected') add(`x${++seq}`, payload, /floor/i.test(String(payload.rejectionReason ?? '')) ? 'below-floor' : 'nobid', true);
-      else if (name === 'bidTimeout') for (const t of Array.isArray(payload) ? payload : [payload]) add(`t${++seq}`, { ...t, bidder: t.bidder ?? t.bidderCode }, 'timeout', false);
-      else if (name === 'noBid') add(`n${++seq}`, payload, 'nobid', false);
+      if (name === 'bidResponse') add(payload, 'bid');
+      else if (name === 'bidWon') add(payload, 'won');
+      else if (name === 'bidRejected') { if (/floor/i.test(String(payload.rejectionReason ?? ''))) add(payload, 'belowfloor'); }
+      else if (name === 'bidTimeout') for (const t of Array.isArray(payload) ? payload : [payload]) add({ ...t, bidder: t?.bidder ?? t?.bidderCode }, 'timeout');
+      else if (name === 'noBid') add(payload, 'nobid');
     },
-
     drain() {
-      const counts = new Map();
-      for (const b of bids.values()) {
-        const key = [b.bidder, b.slotType, b.size, b.outcome, b.bucket ?? ''].join('|');
-        const row = counts.get(key);
-        if (row) row.count++;
-        else counts.set(key, { bidder: b.bidder, slotType: b.slotType, size: b.size, outcome: b.outcome, cpmBucket: b.bucket, count: 1 });
-      }
-      const n = bids.size;
-      bids.clear();
-      return { items: [...counts.values()], pending: n };
+      const out = events;
+      events = [];
+      return out;
     },
-
-    get size() { return bids.size; },
+    get size() { return events.length; },
   };
 }
 
-/** The analytics body the Ads Server takes (POST /api/ads/public/analytics): versioned, compact. */
-export const analyticsPayload = (items) => JSON.stringify({ v: 1, items });
+/** The body the Ads Server takes (POST /_ads/analytics): `sample` is the whole percent the page was sampled at. */
+export const analyticsPayload = (sample, events) => JSON.stringify({ sample, events });
 
 /**
- * The sampled, batched reporter. The page view is in the sample or not, decided once (`random() < sample`), so a
- * sampled view reports all its auctions. Not sampled → every call is a no-op (nothing is even collected).
- *   record(name, payload)  feed a Prebid event
- *   flush()                send what is collected now (also on page hide, and `flushMs` after the first event)
+ * The sampled, batched reporter. The page view is in the sample or not, decided once (`random() * 100 < sample`),
+ * so a sampled view reports all its auctions. Not sampled → every call is a no-op (nothing is even collected).
+ *   config  { url, sample }  (sample: whole percent, 1-100)
+ *   record(name, payload)    feed a Prebid event
+ *   flush()                  send what is collected now, 40 events per post (also on page hide, `flushMs` after the first event)
  * `send(url, body)` → boolean (navigator.sendBeacon); it never throws into the page.
  */
-export function createAnalytics({ config, lookup, send, random = Math.random, setTimer = setTimeout, clearTimer = clearTimeout, flushMs = 8000, maxBatch = 50 }) {
-  const sampled = Boolean(config) && random() < config.sample;
+export function createAnalytics({ config, lookup, send, random = Math.random, setTimer = setTimeout, clearTimer = clearTimeout, flushMs = 8000 }) {
+  const sampled = Boolean(config) && random() * 100 < config.sample;
   if (!sampled) return { sampled: false, record() {}, flush() { return 0; } };
-  const reducer = createReducer({ lookup, buckets: config.buckets });
+  const collector = createCollector({ lookup });
   let timer = null;
 
   function flush() {
     if (timer != null) { clearTimer(timer); timer = null; }
-    const { items } = reducer.drain();
-    if (!items.length) return 0;
-    try { send(config.url, analyticsPayload(items.slice(0, 200))); } catch { /* analytics never breaks the page */ }
-    return items.length;
+    const events = collector.drain();
+    for (let i = 0; i < events.length; i += MAX_EVENTS) {
+      try { send(config.url, analyticsPayload(config.sample, events.slice(i, i + MAX_EVENTS))); } catch { /* analytics never breaks the page */ }
+    }
+    return events.length;
   }
 
   return {
     sampled: true,
     record(name, payload) {
-      try { reducer.push(name, payload); } catch { return; }
-      if (reducer.size >= maxBatch) flush();
-      else if (timer == null) timer = setTimer(flush, flushMs);
+      try { collector.push(name, payload); } catch { return; }
+      if (collector.size >= MAX_EVENTS) flush();
+      else if (collector.size > 0 && timer == null) timer = setTimer(flush, flushMs);
     },
     flush,
   };

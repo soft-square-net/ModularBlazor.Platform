@@ -29,7 +29,7 @@ function fakePbjs() {
   };
   return pbjs;
 }
-const PREBID = { timeoutMs: 800, failsafeMs: 1500, pbsUrl: null, accountId: null, currency: 'USD', priceGranularity: { buckets: [{ max: 20, increment: 0.1 }] }, floors: null, bidders: [{ code: 'b', mode: 'browser', params: {} }], analytics: { url: '/a', sample: 1 } };
+const PREBID = { timeoutMs: 800, failsafeMs: 1500, pbsUrl: null, accountId: null, currency: 'USD', priceGranularity: { buckets: [{ max: 20, increment: 0.1 }] }, floors: null, bidders: [{ code: 'b', mode: 'browser', params: {} }], analytics: { url: '/a', sample: 100 } };
 
 test('loadPrebid injects the script once and resolves when it has run; a failed load can be retried', async () => {
   const doc = fakeDoc();
@@ -93,10 +93,11 @@ test('analytics events from Prebid reach the sampled beacon', async () => {
   win.pbjs.que.forEach((f) => f());
   await r;
   win.pbjs.handlers.bidResponse({ requestId: '1', bidder: 'b', adUnitCode: 'el1', size: '728x90', cpm: 1 });
-  win.pbjs.handlers.bidWon({ requestId: '1', bidder: 'b', adUnitCode: 'el1', cpm: 1 });
-  assert.equal(pb.flush(), 1);
+  win.pbjs.handlers.bidWon({ requestId: '1', bidder: 'b', adUnitCode: 'el1', size: '728x90', cpm: 1 });
+  assert.equal(pb.flush(), 2); // the bid and the win are two events
   assert.equal(sent[0][0], '/a');
-  assert.equal(sent[0][1].items[0].outcome, 'won');
+  assert.equal(sent[0][1].sample, 100);
+  assert.deepEqual(sent[0][1].events.map((e) => e.outcome), ['bid', 'won']);
 });
 
 // --- runtime -----------------------------------------------------------------------------------------------

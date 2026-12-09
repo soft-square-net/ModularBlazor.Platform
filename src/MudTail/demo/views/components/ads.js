@@ -173,7 +173,7 @@ export const ADS_PAGE = {
               "priceGranularity": { "buckets": [ { "max": 5, "increment": 0.05 }, { "max": 20, "increment": 0.5 } ] },
               "floors": { "url": "/api/ads/public/floors" },
               "bidders": [ { "code": "fakessp", "mode": "server", "params": { "top-banner": { "placementId": "t1" } } } ],
-              "analytics": { "url": "/api/ads/public/analytics", "sample": 0.1 } } }`,
+              "analytics": { "url": "/_ads/analytics", "sample": 10 } } }`,
         language: 'JSON',
       },
       {

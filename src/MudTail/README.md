@@ -900,9 +900,10 @@ Absent or `enabled: false` leaves the plugin exactly as above and loads no Prebi
   The slot raises `ad:auction` (`detail.status`: `bids` | `failsafe` | `error` | `skipped`, `detail.ms`) before `ad:requested`.
 - Consent: Limited Ads (no storage consent) skip the auction; otherwise Prebid's TCF modules enforce purposes and vendors
   per bidder.
-- Analytics: a sampled page view (`analytics.sample`) reduces Prebid's events to counters (bidder, slot type, size,
-  outcome `won | lost | below-floor | timeout | nobid`, CPM bucket) and posts them in batches with `sendBeacon`
-  (`{ v: 1, items: [...] }`, JSON). The server adds the viewer's tier itself.
+- Analytics: `analytics.sample` is a whole percent (1-100). A sampled page view turns Prebid's events into one event
+  per bid or outcome (`bid`, `won`, `belowfloor`, `timeout`, `nobid`; a winner is reported as `bid` and `won`) and posts
+  them with `sendBeacon`, at most 40 per post: `{ "sample": 10, "events": [{ "bidder", "slotType", "size": "300x250",
+  "outcome", "cpm": <USD or null> }] }` (`application/json`). The server buckets the CPM and adds the viewer's tier itself.
 
 ## Using it from Blazor
 

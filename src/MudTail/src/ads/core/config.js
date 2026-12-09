@@ -95,7 +95,7 @@ export function normalizeTargeting(input, where = 'targeting', errors = []) {
 }
 
 /** Prebid defaults: auction timeout, how long after it GAM is called anyway, and a medium price granularity (USD). */
-export const PREBID_DEFAULTS = Object.freeze({ timeoutMs: 1000, failsafeMs: 1500, currency: 'USD', sample: 0.1, buckets: [{ max: 20, increment: 0.1 }] });
+export const PREBID_DEFAULTS = Object.freeze({ timeoutMs: 1000, failsafeMs: 1500, currency: 'USD', sample: 10, buckets: [{ max: 20, increment: 0.1 }] });
 
 const BIDDER_CODE = /^[A-Za-z0-9_]{1,40}$/;
 const isUrl = (v) => { try { return /^https?:$/.test(new URL(v, 'https://x.invalid').protocol); } catch { return false; } };
@@ -146,7 +146,8 @@ export function parsePrebidConfig(raw, errors = []) {
   const floorsUrl = isObject(raw.floors) && typeof raw.floors.url === 'string' && isUrl(raw.floors.url) ? raw.floors.url : null;
   const analyticsUrl = isObject(raw.analytics) && typeof raw.analytics.url === 'string' && isUrl(raw.analytics.url) ? raw.analytics.url : null;
   let sample = isObject(raw.analytics) ? Number(raw.analytics.sample) : NaN;
-  sample = Number.isFinite(sample) ? Math.min(1, Math.max(0, sample > 1 ? sample / 100 : sample)) : PREBID_DEFAULTS.sample;
+  // The Ads Server sends the sample as a whole percent (1-100); 0 turns analytics off
+  sample = Number.isFinite(sample) ? Math.min(100, Math.max(0, Math.round(sample))) : PREBID_DEFAULTS.sample;
 
   return {
     timeoutMs, failsafeMs, pbsUrl, accountId, currency,

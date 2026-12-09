@@ -8,5 +8,5 @@ export { consentDecision, GOOGLE_VENDOR_ID } from './core/consent.js';
 export { createAdsRuntime } from './runtime.js';
 export { GPT_URL } from './gpt.js';
 export { buildAdUnit, buildPbjsConfig } from './prebid/core/adunits.js';
-export { cpmBucket, createReducer as createBidReducer } from './prebid/core/analytics.js';
+export { createCollector as createBidCollector } from './prebid/core/analytics.js';
 export { PREBID_URL } from './prebid/prebid.js';

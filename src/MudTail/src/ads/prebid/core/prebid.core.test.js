@@ -4,7 +4,7 @@ import { parseAdsConfig } from '../../core/config.js';
 import { buildAdUnit, buildPbjsConfig, priceBuckets, serverBidders } from './adunits.js';
 import { runAuction } from './auction.js';
 import { toKeyValues, hasBid, staleKeys } from './targeting.js';
-import { cpmBucket, createReducer, createAnalytics } from './analytics.js';
+import { createCollector, createAnalytics, MAX_EVENTS } from './analytics.js';
 import { auctionAllowed, consentConfig } from './consent.js';
 
 const PREBID = {
@@ -15,7 +15,7 @@ const PREBID = {
     { code: 'fakessp', mode: 'server', params: { 'top-banner': { placementId: 't1' }, 'in-article': { placementId: 'i1' } } },
     { code: 'rubicon', mode: 'browser', params: { 'top-banner': { accountId: 1, siteId: 2, zoneId: 3 } } },
   ],
-  analytics: { url: '/api/ads/public/analytics', sample: 0.25 },
+  analytics: { url: '/_ads/analytics', sample: 25 },
 };
 const CONFIG = {
   enabled: true, gpt: { networkCode: '1' },
@@ -46,7 +46,7 @@ test('the contract sample parses: times, bidders, buckets, urls', () => {
   assert.equal(p.currency, 'USD');
   assert.deepEqual(p.bidders.map((b) => b.code), ['fakessp', 'rubicon']);
   assert.deepEqual(p.floors, { url: '/api/ads/public/floors' });
-  assert.deepEqual(p.analytics, { url: '/api/ads/public/analytics', sample: 0.25 });
+  assert.deepEqual(p.analytics, { url: '/_ads/analytics', sample: 25 });
 });
 
 test('the failsafe is always later than the timeout; times are clamped', () => {
@@ -75,11 +75,12 @@ test('a server bidder needs pbsUrl', () => {
   assert.equal(parse({ ...CONFIG, prebid: { ...PREBID, pbsUrl: 'ftp://x' } }).config.prebid.pbsUrl, null);
 });
 
-test('price buckets must ascend; empty falls back to the default; analytics sample accepts a percent', () => {
-  const { config, errors } = parse({ ...CONFIG, prebid: { ...PREBID, priceGranularity: { buckets: [{ max: 5, increment: 0.1 }, { max: 3, increment: 1 }, { max: 9, increment: 0 }] }, analytics: { url: '/a', sample: 10 } } });
+test('price buckets must ascend; empty falls back to the default; analytics sample is a whole percent', () => {
+  const { config, errors } = parse({ ...CONFIG, prebid: { ...PREBID, priceGranularity: { buckets: [{ max: 5, increment: 0.1 }, { max: 3, increment: 1 }, { max: 9, increment: 0 }] }, analytics: { url: '/a', sample: 1 } } });
   assert.deepEqual(config.prebid.priceGranularity.buckets, [{ max: 5, increment: 0.1 }]);
   assert.equal(errors.length, 2);
-  assert.equal(config.prebid.analytics.sample, 0.1);
+  assert.equal(config.prebid.analytics.sample, 1); // 1 means 1 %, not 100 %
+  assert.equal(parse({ ...CONFIG, prebid: { ...PREBID, analytics: { url: '/a', sample: 250 } } }).config.prebid.analytics.sample, 100);
   assert.equal(parse({ ...CONFIG, prebid: { ...PREBID, priceGranularity: {}, analytics: { url: '/a', sample: 0 } } }).config.prebid.analytics, null);
   assert.deepEqual(parse({ ...CONFIG, prebid: { ...PREBID, priceGranularity: {} } }).config.prebid.priceGranularity.buckets, [{ max: 20, increment: 0.1 }]);
 });
@@ -176,53 +177,49 @@ test('targeting: only hb_ keys within GPT limits, values as string lists', () =>
 
 // --- analytics ---------------------------------------------------------------------------------------------
 
-test('cpm buckets follow the price granularity', () => {
-  const b = [{ max: 5, increment: 0.05 }, { max: 20, increment: 0.5 }];
-  assert.equal(cpmBucket(0.37, b), '0.35');
-  assert.equal(cpmBucket(5.0, b), '5.00');
-  assert.equal(cpmBucket(7.8, b), '7.50');
-  assert.equal(cpmBucket(25, b), '20+');
-  assert.equal(cpmBucket('x', b), null);
-  assert.equal(cpmBucket(-1, b), null);
+const lookup = (code) => ({ 'u-top': { slotType: 'top-banner', size: '728x90' }, 'u-in': { slotType: 'in-article', size: '300x250' } }[code] ?? null);
+
+test('collector: one event per bid or outcome, no aggregation; a winner is a bid and a won', () => {
+  const c = createCollector({ lookup });
+  c.push('bidResponse', { requestId: '1', bidder: 'a', adUnitCode: 'u-top', size: '728x90', cpm: 1.23456 });
+  c.push('bidResponse', { requestId: '2', bidder: 'b', adUnitCode: 'u-top', size: '728x90', cpm: 0.8 });
+  c.push('bidWon', { requestId: '1', bidder: 'a', adUnitCode: 'u-top', size: '728x90', cpm: 1.23456 });
+  c.push('bidRejected', { bidder: 'c', adUnitCode: 'u-in', width: 300, height: 250, cpm: 0.1, rejectionReason: 'Bid does not meet price floor' });
+  c.push('bidTimeout', [{ bidder: 'd', adUnitCode: 'u-in' }]);
+  c.push('noBid', { bidder: 'e', adUnitCode: 'u-in' });
+  assert.deepEqual(c.drain(), [
+    { bidder: 'a', slotType: 'top-banner', size: '728x90', outcome: 'bid', cpm: 1.2346 },
+    { bidder: 'b', slotType: 'top-banner', size: '728x90', outcome: 'bid', cpm: 0.8 },
+    { bidder: 'a', slotType: 'top-banner', size: '728x90', outcome: 'won', cpm: 1.2346 },
+    { bidder: 'c', slotType: 'in-article', size: '300x250', outcome: 'belowfloor', cpm: 0.1 },
+    { bidder: 'd', slotType: 'in-article', size: '300x250', outcome: 'timeout', cpm: null }, // size from the ad unit
+    { bidder: 'e', slotType: 'in-article', size: '300x250', outcome: 'nobid', cpm: null },
+  ]);
+  assert.deepEqual(c.drain(), []);
 });
 
-const lookup = (code) => ({ 'u-top': { slotType: 'top-banner' }, 'u-in': { slotType: 'in-article' } }[code] ?? null);
-const BUCKETS = [{ max: 5, increment: 0.05 }];
-
-test('reducer: a response is lost until bidWon; floors, timeouts and no-bids are counted; unknown units ignored', () => {
-  const r = createReducer({ lookup, buckets: BUCKETS });
-  r.push('bidResponse', { requestId: '1', bidder: 'a', adUnitCode: 'u-top', size: '728x90', cpm: 1.234 });
-  r.push('bidResponse', { requestId: '2', bidder: 'b', adUnitCode: 'u-top', size: '728x90', cpm: 0.8 });
-  r.push('bidWon', { requestId: '1', bidder: 'a', adUnitCode: 'u-top', cpm: 1.234 });
-  r.push('bidRejected', { bidder: 'c', adUnitCode: 'u-in', width: 300, height: 250, cpm: 0.1, rejectionReason: 'Bid does not meet price floor' });
-  r.push('bidTimeout', [{ bidder: 'd', adUnitCode: 'u-in' }]);
-  r.push('noBid', { bidder: 'e', adUnitCode: 'u-in' });
-  r.push('bidResponse', { requestId: '9', bidder: 'z', adUnitCode: 'unknown', cpm: 1 });
-  const { items } = r.drain();
-  const find = (bidder) => items.find((i) => i.bidder === bidder);
-  assert.deepEqual(find('a'), { bidder: 'a', slotType: 'top-banner', size: '728x90', outcome: 'won', cpmBucket: '1.20', count: 1 });
-  assert.equal(find('b').outcome, 'lost');
-  assert.deepEqual([find('c').outcome, find('c').size, find('d').outcome, find('d').cpmBucket, find('e').outcome], ['below-floor', '300x250', 'timeout', null, 'nobid']);
-  assert.equal(items.length, 5);
-  assert.equal(r.drain().items.length, 0); // drained once
+test('collector drops what the server would refuse: unknown units, no bidder, bad size, missing cpm, other rejections', () => {
+  const c = createCollector({ lookup });
+  c.push('bidResponse', { bidder: 'z', adUnitCode: 'unknown', cpm: 1 });
+  c.push('bidResponse', { adUnitCode: 'u-top', cpm: 1 });
+  c.push('bidResponse', { bidder: 'a', adUnitCode: 'u-top', size: 'big', cpm: 1, width: 0 });
+  c.push('bidResponse', { bidder: 'a', adUnitCode: 'u-top', size: '728x90' });
+  c.push('bidResponse', { bidder: 'a', adUnitCode: 'u-top', size: '728x90', cpm: -1 });
+  c.push('bidRejected', { bidder: 'a', adUnitCode: 'u-top', cpm: 1, rejectionReason: 'Bid failed validation' });
+  c.push('bidWon', null);
+  assert.equal(c.drain().length, 1); // the bad size falls back to the unit's size
 });
 
-test('reducer folds equal rows into counts', () => {
-  const r = createReducer({ lookup, buckets: BUCKETS });
-  for (let i = 0; i < 3; i++) r.push('bidResponse', { requestId: `q${i}`, bidder: 'a', adUnitCode: 'u-top', size: '728x90', cpm: 1.01 });
-  assert.deepEqual(r.drain().items.map((i) => i.count), [3]);
-});
-
-test('analytics: not sampled → collects and sends nothing; sampled → one batched beacon, on flush', () => {
+test('analytics: not sampled → collects and sends nothing; sampled → one batched beacon with the contract body', () => {
   const sent = [];
-  const off = createAnalytics({ config: { url: '/a', sample: 0.25, buckets: BUCKETS }, lookup, send: (...a) => sent.push(a), random: () => 0.9 });
+  const off = createAnalytics({ config: { url: '/a', sample: 25 }, lookup, send: (...a) => sent.push(a), random: () => 0.9 });
   off.record('bidResponse', { requestId: '1', bidder: 'a', adUnitCode: 'u-top', cpm: 1 });
   assert.equal(off.flush(), 0);
   assert.equal(off.sampled, false);
   assert.deepEqual(sent, []);
 
   const clock = fakeClock();
-  const on = createAnalytics({ config: { url: '/a', sample: 0.25, buckets: BUCKETS }, lookup, send: (...a) => sent.push(a), random: () => 0.1, ...clock, flushMs: 5000 });
+  const on = createAnalytics({ config: { url: '/a', sample: 25 }, lookup, send: (...a) => sent.push(a), random: () => 0.1, ...clock, flushMs: 5000 });
   on.record('bidResponse', { requestId: '1', bidder: 'a', adUnitCode: 'u-top', size: '728x90', cpm: 1 });
   on.record('bidResponse', { requestId: '2', bidder: 'b', adUnitCode: 'u-top', size: '728x90', cpm: 2 });
   assert.equal(sent.length, 0);
@@ -230,19 +227,22 @@ test('analytics: not sampled → collects and sends nothing; sampled → one bat
   assert.equal(sent.length, 1);
   assert.equal(sent[0][0], '/a');
   const body = JSON.parse(sent[0][1]);
-  assert.equal(body.v, 1);
-  assert.equal(body.items.length, 2);
+  assert.deepEqual(Object.keys(body), ['sample', 'events']);
+  assert.equal(body.sample, 25);
+  assert.deepEqual(body.events[0], { bidder: 'a', slotType: 'top-banner', size: '728x90', outcome: 'bid', cpm: 1 });
   assert.equal(on.flush(), 0);
 });
 
-test('analytics: a full batch is sent at once; a throwing sender never breaks the page; no config → off', () => {
+test('analytics: 1 % really is 1 %; a full batch (40) is sent at once; a throwing sender never breaks the page', () => {
+  assert.equal(createAnalytics({ config: { url: '/a', sample: 1 }, lookup, send: () => {}, random: () => 0.5 }).sampled, false);
+  assert.equal(createAnalytics({ config: { url: '/a', sample: 1 }, lookup, send: () => {}, random: () => 0.005 }).sampled, true);
   const sent = [];
-  const a = createAnalytics({ config: { url: '/a', sample: 1, buckets: BUCKETS }, lookup, send: (...x) => sent.push(x), random: () => 0, maxBatch: 2 });
-  a.record('bidResponse', { requestId: '1', bidder: 'a', adUnitCode: 'u-top', cpm: 1 });
-  a.record('bidResponse', { requestId: '2', bidder: 'b', adUnitCode: 'u-top', cpm: 1 });
+  const a = createAnalytics({ config: { url: '/a', sample: 100 }, lookup, send: (...x) => sent.push(x), random: () => 0 });
+  for (let i = 0; i < MAX_EVENTS; i++) a.record('noBid', { bidder: 'a', adUnitCode: 'u-top' });
   assert.equal(sent.length, 1);
-  const bad = createAnalytics({ config: { url: '/a', sample: 1, buckets: BUCKETS }, lookup, send: () => { throw new Error('x'); }, random: () => 0 });
-  bad.record('bidResponse', { requestId: '1', bidder: 'a', adUnitCode: 'u-top', cpm: 1 });
+  assert.equal(JSON.parse(sent[0][1]).events.length, 40);
+  const bad = createAnalytics({ config: { url: '/a', sample: 100 }, lookup, send: () => { throw new Error('x'); }, random: () => 0 });
+  bad.record('noBid', { bidder: 'a', adUnitCode: 'u-top' });
   assert.doesNotThrow(() => bad.flush());
   assert.equal(createAnalytics({ config: null, lookup, send: () => {} }).sampled, false);
 });

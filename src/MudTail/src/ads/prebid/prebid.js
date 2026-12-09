@@ -65,7 +65,7 @@ export function createPrebid({ win = window, doc = document, src = PREBID_URL, p
       ready = loadPrebid({ win, doc, src }).then((pbjs) => {
         pbjs.setConfig(buildPbjsConfig(prebid, consentConfig(decision, { timeoutMs: prebid.timeoutMs })));
         analytics = createAnalytics({
-          config: prebid.analytics ? { ...prebid.analytics, buckets: prebid.priceGranularity.buckets } : null,
+          config: prebid.analytics,
           lookup: (code) => byCode.get(code) ?? null,
           send,
           random,
@@ -85,7 +85,7 @@ export function createPrebid({ win = window, doc = document, src = PREBID_URL, p
   return {
     init,
     request(unit, done, { slotType = 'unknown', isLive = () => true } = {}) {
-      byCode.set(unit.code, { slotType });
+      byCode.set(unit.code, { slotType, size: unit.mediaTypes?.banner?.sizes?.[0]?.join('x') ?? null });
       return init().then((pbjs) => {
         if (!pbjs || !isLive()) { done(); return; }
         let answered = false;
