@@ -13,6 +13,17 @@ internal sealed class TenantContext : ITenantContext, ITenantScopeInitializer
 
     public bool IsForeign => ForeignTenantId is not null;
 
+    public string? CallerTenantId { get; private set; }
+
+    public bool IsCrossTenant => CallerTenantId is not null;
+
+    /// <summary>The caller's token is for another tenant of this deployment, and the endpoint and a grant allow it.</summary>
+    public void UseCaller(string callerTenantId)
+    {
+        if (Tenant is null) throw new InvalidOperationException("A cross-tenant caller needs the request's tenant first.");
+        CallerTenantId = callerTenantId;
+    }
+
     public void Use(TenantInfo tenant, string resolvedBy)
     {
         if (Tenant is not null && !string.Equals(Tenant.Id, tenant.Id, StringComparison.OrdinalIgnoreCase))

@@ -56,6 +56,8 @@ soft.square.net.WebApi.Mail.MailServiceCollectionExtensions.AddPlatformMail(buil
 // Authentication (JWT from the identity service; dev tokens via dotnet user-jwts), a fallback policy that requires a
 // signed-in caller, and permissions evaluated against per-tenant grants (IAccessScopes / IGrantStore for modules).
 builder.AddPlatformSecurity("broker");
+// A persisted Data Protection key ring (DataProtection:* settings) and ISecretProtector / ISecretVault for modules' secrets.
+builder.AddPlatformDataProtection();
 // Live: the SignalR hub /hubs/live (topics user:, unit: and {module}:{kind}:{key}, authorized from grants and the
 // manifests' LiveTopics) and ILiveNotifier for modules; every replica gets every message over the broker fanout "live".
 builder.AddPlatformLive("broker");

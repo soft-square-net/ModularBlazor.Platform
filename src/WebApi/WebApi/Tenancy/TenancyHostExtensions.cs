@@ -30,6 +30,9 @@ public static class TenancyHostExtensions
         services.AddSingleton<ITenantDirectory>(sp => sp.GetRequiredService<TenantDirectory>());
         services.AddHostedService<TenantDirectoryService>();
         services.AddSingleton<TenantDatabases>();
+        // Which tenants may call a CrossTenant endpoint of another: Tenancy:CrossTenant:Grants, empty by default.
+        services.AddOptions<CrossTenantOptions>().BindConfiguration(CrossTenantOptions.Section);
+        services.TryAddSingleton<ICrossTenantGrants, ConfiguredCrossTenantGrants>();
 
         services.AddSingleton<ModuleTenantInitializer>();
         services.AddSingleton<IModuleLifecycleObserver>(sp => sp.GetRequiredService<ModuleTenantInitializer>());

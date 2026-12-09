@@ -83,6 +83,29 @@ Aspire writes no Terraform. The usual split:
 - **The chart** runs the platform. Terraform installs it with the `helm` provider's `helm_release` resource and passes
   the `parameters.*` values from its own outputs.
 
+## Secrets and the Data Protection key ring
+
+Modules that keep a secret in their database (an AI provider key, a storage access key) protect it with
+`ISecretProtector` (`WebApi.Contracts/Security`), which uses ASP.NET Data Protection. A secret is **write-only**: a
+module protects it on the way in and unprotects it only to call the provider; no endpoint, event, log or export may
+return it. `ISecretVault` stores a secret and gives back a reference to save instead. The default vault keeps the
+protected value inside the reference (`dp:...`); a deployment can register a vault adapter (AWS Secrets Manager,
+HashiCorp Vault, Azure Key Vault) without changing any module.
+
+A protected value can be read only with the **key ring** that protected it. The host now persists the key ring
+(`builder.AddPlatformDataProtection()`), configured by:
+
+| Setting | Meaning |
+| --- | --- |
+| `DataProtection:KeysPath` | The directory that holds the key ring (`key-*.xml`). **Set it for any deployment with more than one host or replica, or in a container**, to a shared, persisted volume. Default: `ModularBlazor/DataProtection-Keys` in the user's local application data (fine for one machine; the host logs a warning outside Development when it is not set) |
+| `DataProtection:ApplicationName` | Default `modularblazor`. Every replica and host must use the same name |
+| `DataProtection:CertificatePath`, `DataProtection:CertificatePassword` | Optional `.pfx` that encrypts the key files at rest. Keep the password in a secret store, not in `appsettings` |
+
+Several hosts (the WebApi replicas, the Blazor server host) must point at the **same** directory and application name,
+or a secret protected by one cannot be read by the others. **Back up the key ring with the databases**: without it every
+saved secret is lost and must be entered again. Register an `IXmlRepository` of your own before the call to keep the key
+ring somewhere else (a database, Redis).
+
 ## Not covered yet
 
 - Each pool replica is its own resource (see the lab's design notes), so the output names ten images that are all the

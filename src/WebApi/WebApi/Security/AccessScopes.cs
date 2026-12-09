@@ -106,7 +106,7 @@ internal sealed class AccessScopes(IHttpContextAccessor http, ITenantContext ten
 
     public async Task<IReadOnlyCollection<string>> PermissionsAsync(CancellationToken ct = default)
     {
-        var platform = User is { } user && !tenant.IsForeign ? roles.For(user) : [];
+        var platform = User is { } user && !tenant.IsForeign && !tenant.IsCrossTenant ? roles.For(user) : [];
         var all = platform.Concat((await ActiveAsync(UserId, ct)).Select(g => g.Permission)).Distinct().Order().ToArray();
         if (ActorId is null) return all;
         var allowed = new List<string>(all.Length);
@@ -118,7 +118,7 @@ internal sealed class AccessScopes(IHttpContextAccessor http, ITenantContext ten
     public async Task<bool> UserHasPermissionAsync(string userId, string permission, IReadOnlyCollection<string> resourceScopes, CancellationToken ct = default) =>
         (await ActiveAsync(userId, ct)).Any(g => g.Permission == permission && g.Covers(resourceScopes));
 
-    private bool HasPlatform(string permission) => User is { } user && !tenant.IsForeign && roles.For(user).Contains(permission);
+    private bool HasPlatform(string permission) => User is { } user && !tenant.IsForeign && !tenant.IsCrossTenant && roles.For(user).Contains(permission);
 
     /// <summary>While acting, blocked permissions are never held (see <see cref="ActingBlockedPermissions"/>).</summary>
     private async ValueTask<bool> BlockedAsync(string permission, CancellationToken ct) =>
@@ -126,8 +126,9 @@ internal sealed class AccessScopes(IHttpContextAccessor http, ITenantContext ten
 
     private async Task<IEnumerable<AccessGrant>> ActiveAsync(string? userId, CancellationToken ct)
     {
-        // A caller from a foreign tenant has no tenant here, so no grants (and never another tenant's).
-        if (userId is null || tenant.IsForeign || tenant.TenantId is not { } tenantId) return [];
+        // A caller from a foreign tenant has no tenant here, and one from another tenant of this deployment (CallerTenantId)
+        // holds nothing in this one: no grants (and never another tenant's).
+        if (userId is null || tenant.IsForeign || tenant.IsCrossTenant || tenant.TenantId is not { } tenantId) return [];
         var now = clock.GetUtcNow();
         return (await cache.GetAsync(tenantId, userId, ct)).Where(g => g.IsActiveAt(now));
     }
