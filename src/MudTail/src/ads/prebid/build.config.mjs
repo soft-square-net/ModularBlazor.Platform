@@ -13,7 +13,11 @@ export const CORE_MODULES = [
   'currency',             // the conversion file (GET /api/ads/public/currency.json)
   'gptPreAuction',        // sets the GPID/pbadslot from the GAM ad unit path
   'prebidServerBidAdapter', // s2sConfig: the self-hosted Prebid Server
-  'userId',               // the user-ID framework: config.userSync.userIds, only given when the reader consented (core/audience.js)
+  // User ID modules. They do nothing unless the page config lists the provider (prebid.userIds) and TCF consent allows
+  // storage for it (tcfControl blocks them otherwise).
+  'userId',               // the user ID framework (userSync.userIds): storage, refresh and eids for the bidders
+  'sharedIdSystem',       // SharedID: a first-party cookie, no third party
+  'id5IdSystem',          // ID5: needs the publisher's ID5 partner number
   'uid2IdSystem',         // UID2 from the reader's confirmed email hash (client-side token generation; no email leaves the browser)
 ];
 
