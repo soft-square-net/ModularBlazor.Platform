@@ -58,6 +58,18 @@ public interface ITenantContext
     /// <summary>The caller comes from a tenant this deployment does not know (see <see cref="ForeignTenantId"/>).</summary>
     bool IsForeign => ForeignTenantId is not null;
 
+    /// <summary>
+    /// The tenant the caller's token was issued for, when it is a tenant this deployment knows, differs from
+    /// <see cref="Tenant"/> (the tenant the request is for) and the endpoint is marked <see cref="CrossTenantMetadata"/> with
+    /// a grant that allows it (<see cref="ICrossTenantGrants"/>). Null for every other request. The caller holds nothing in
+    /// <see cref="Tenant"/>: <c>IAccessScopes</c> gives it no grants and no platform-role permissions, so the endpoint
+    /// authorizes it from the module's own data (an agreement, a link) and from the grant's capability.
+    /// </summary>
+    string? CallerTenantId => null;
+
+    /// <summary>The caller comes from another tenant of this deployment (see <see cref="CallerTenantId"/>).</summary>
+    bool IsCrossTenant => CallerTenantId is not null;
+
     string? TenantId => Tenant?.Id;
 
     /// <summary>The tenant, or an exception for code that cannot run without one.</summary>
@@ -120,8 +132,34 @@ public sealed class TenantOptionalMetadata
     public static TenantOptionalMetadata Instance { get; } = new();
 }
 
+/// <summary>
+/// Endpoint metadata: a caller from <em>another</em> tenant of this deployment may call the endpoint, when a grant allows it.
+/// The request's tenant (the <c>X-Tenant</c> header or host) is the tenant that serves it; the token's <c>tenant</c> claim
+/// is the caller's tenant (<see cref="ITenantContext.CallerTenantId"/>). Without this metadata a token for one tenant is
+/// refused (403) on another tenant's request, as always. With it, the call is accepted only when
+/// <see cref="ICrossTenantGrants"/> allows <paramref name="Capability"/> from the caller's tenant to the request's tenant;
+/// there are no grants by default, so marking an endpoint opens nothing until a deployment grants it.
+/// </summary>
+/// <param name="Capability">What the endpoint is for, for example <c>archive.deposit</c>: the grant names it.</param>
+public sealed record CrossTenantMetadata(string Capability);
+
+/// <summary>
+/// Which tenants may call which cross-tenant capability of which tenant. The host's default reads
+/// <c>Tenancy:CrossTenant:Grants</c> (empty: nothing is allowed); a module that knows the agreements (Organization's tenant
+/// links) can register its own implementation before the host's.
+/// </summary>
+public interface ICrossTenantGrants
+{
+    /// <summary>Whether a token of <paramref name="callerTenantId"/> may call <paramref name="capability"/> on <paramref name="serverTenantId"/>.</summary>
+    ValueTask<bool> AllowsAsync(string callerTenantId, string serverTenantId, string capability, CancellationToken ct);
+}
+
 public static class TenantEndpointExtensions
 {
+    /// <summary>Lets callers from other tenants of this deployment in, when a grant allows it (see <see cref="CrossTenantMetadata"/>).</summary>
+    public static TBuilder CrossTenant<TBuilder>(this TBuilder builder, string capability) where TBuilder : IEndpointConventionBuilder =>
+        builder.WithMetadata(new CrossTenantMetadata(capability));
+
     /// <summary>Lets the endpoint run without a tenant (see <see cref="TenantOptionalMetadata"/>).</summary>
     public static TBuilder TenantOptional<TBuilder>(this TBuilder builder) where TBuilder : IEndpointConventionBuilder =>
         builder.WithMetadata(TenantOptionalMetadata.Instance);

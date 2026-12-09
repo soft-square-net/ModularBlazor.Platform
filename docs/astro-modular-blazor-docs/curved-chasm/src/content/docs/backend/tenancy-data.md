@@ -24,7 +24,7 @@ request ─► host middleware (Tenancy/): X-Tenant header, then host name (X-Fo
 
 | Piece | Where | What |
 | --- | --- | --- |
-| `ITenantContext`, `TenantInfo`, `ITenantDirectory`, `ITenantInitializer`, `IModuleActivation`, `.TenantOptional()`, `CreateTenantScope(...)`, `TenancyNames` | `WebApi.Contracts/Tenancy` | Everything a module sees. Host-shipped, so one type identity and nothing that pins a module |
+| `ITenantContext`, `TenantInfo`, `ITenantDirectory`, `ITenantInitializer`, `IModuleActivation`, `.TenantOptional()`, `.CrossTenant(...)`, `ICrossTenantGrants`, `CreateTenantScope(...)`, `TenancyNames` | `WebApi.Contracts/Tenancy` | Everything a module sees. Host-shipped, so one type identity and nothing that pins a module |
 | `TenantDbContext`, `AddTenantDbContext<T>()`, `EfRepository<T>`, `DomainEventDispatcher`, `TenantStoreDbContext`, `TenantDatabases`, `DatabaseProviderAdapter`, `ProviderMigrationsAssembly` | `WebApi.Data` (host-shipped: EF Core 10 with four providers, Ardalis.Specification.EntityFrameworkCore) | The data layer modules share. Modules compile against it and never ship it |
 | `ITenantOwned`, entity bases, `IRepository<T>` / `IReadRepository<T>`, `IDomainEvent` / `IDomainEventHandler<T>` | `WebApi.SharedKernel` (host-shipped, no EF) | See [Layered modules](/backend/runtime-modules/#layered-modules) and [domain events](/backend/create-a-module/#reactions-inside-the-module-domain-events) |
 | Middleware, directory cache, `tenants.changed` bus, per-tenant module initialization | `WebApi/Tenancy` | `builder.AddPlatformTenancy("broker")`; `app.UseRouting(); app.UseTenancy();` |
@@ -83,6 +83,43 @@ group.MapGet("/units/{id}", async (Guid id, ITenantContext tenant, HttpContext h
     return allowed ? Results.Ok(/* ... */) : Results.Forbid();
 }).TenantOptional();
 ```
+
+## Cross-tenant calls
+
+A token carries **one** tenant. A token for tenant A sent with `X-Tenant: B` is refused (**403**), as always. A module
+that serves several publications of one deployment (the Archiving central service is the first) can open **one
+endpoint** to callers from other tenants:
+
+```csharp
+group.MapPost("/deposits", Deposit).CrossTenant("archive.deposit");
+```
+
+The call is accepted only when **both** hold: the endpoint is marked `.CrossTenant(capability)`, and a **grant** allows
+the caller's tenant to use that capability on the request's tenant. Grants come from `ICrossTenantGrants`. The host's
+default reads `Tenancy:CrossTenant:Grants`, which is **empty**, so marking an endpoint opens nothing until a deployment
+adds a grant:
+
+```json
+{ "Tenancy": { "CrossTenant": { "Grants": [
+  { "Caller": "daily", "Server": "archive", "Capability": "archive.deposit" }
+] } } }
+```
+
+`"*"` matches any tenant. A module that knows the agreements (Organization's tenant links) can register its own
+`ICrossTenantGrants` instead.
+
+| The token's tenant | Result |
+| --- | --- |
+| the request's tenant | as always |
+| another **known, active** tenant, endpoint marked, grant exists | accepted: `Tenant` is the request's tenant, `CallerTenantId` is the caller's |
+| another known tenant, endpoint **not** marked, or **no** grant | **403** |
+| another known tenant that is suspended | **403** |
+| a tenant the deployment does not know | as before (**403**, or foreign on a `.TenantOptional()` endpoint) |
+
+The caller **holds nothing** in the serving tenant, like a foreign caller: `IAccessScopes` gives it no grants and no
+platform-role permissions, and an impersonation token is refused. `ITenantContext.CallerTenantId` and `IsCrossTenant`
+say who it is; authorize it from the module's own data (an agreement, a collection) with the token's `sub`. The token
+already proves the caller's tenant, so the module may trust `CallerTenantId`.
 
 ## Database per tenant, schema per module
 

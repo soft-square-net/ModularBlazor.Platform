@@ -24,7 +24,7 @@ request ─► host middleware (Tenancy/): X-Tenant header, then host name (X-Fo
 
 | الجزء | المكان | ما هو |
 | --- | --- | --- |
-| `ITenantContext` و`TenantInfo` و`ITenantDirectory` و`ITenantInitializer` و`IModuleActivation` و`.TenantOptional()` و`CreateTenantScope(...)` و`TenancyNames` | `WebApi.Contracts/Tenancy` | كل ما تراه الوحدة. يشحنه المضيف، فهوية النوع واحدة ولا شيء يمسك الوحدة |
+| `ITenantContext` و`TenantInfo` و`ITenantDirectory` و`ITenantInitializer` و`IModuleActivation` و`.TenantOptional()` و`.CrossTenant(...)` و`ICrossTenantGrants` و`CreateTenantScope(...)` و`TenancyNames` | `WebApi.Contracts/Tenancy` | كل ما تراه الوحدة. يشحنه المضيف، فهوية النوع واحدة ولا شيء يمسك الوحدة |
 | `TenantDbContext` و`AddTenantDbContext<T>()` و`EfRepository<T>` و`TenantStoreDbContext` و`TenantDatabases` و`DatabaseProviderAdapter` و`ProviderMigrationsAssembly` | `WebApi.Data` (يشحنه المضيف: EF Core 10 مع أربعة مزودين، وArdalis.Specification.EntityFrameworkCore) | طبقة البيانات المشتركة بين الوحدات. تبنى الوحدات عليها ولا تشحنها أبدا |
 | `ITenantOwned` وأصناف الكيانات الأساسية و`IRepository<T>` / `IReadRepository<T>` | `WebApi.SharedKernel` (يشحنه المضيف، دون EF) | انظر [وحدات أثناء التشغيل](/ar/backend/runtime-modules/) |
 | الوسيط، وذاكرة الدليل، وناقل `tenants.changed`، وتهيئة الوحدة لكل مستأجر | `WebApi/Tenancy` | `builder.AddPlatformTenancy("broker")`؛ و`app.UseRouting(); app.UseTenancy();` |
@@ -81,6 +81,40 @@ group.MapGet("/units/{id}", async (Guid id, ITenantContext tenant, HttpContext h
     return allowed ? Results.Ok(/* ... */) : Results.Forbid();
 }).TenantOptional();
 ```
+
+## الاستدعاءات بين المستأجرين
+
+يحمل الرمز مستأجرا **واحدا**. والرمز الخاص بالمستأجر A المرسل مع `X-Tenant: B` يُرفض (**403**) كما هو دائما. أما وحدة
+تخدم عدة مطبوعات في نشر واحد (خدمة Archiving المركزية أولها) فيمكنها أن تفتح **نقطة نهاية واحدة** لمستدعين من مستأجرين
+آخرين:
+
+```csharp
+group.MapPost("/deposits", Deposit).CrossTenant("archive.deposit");
+```
+
+لا يُقبل الاستدعاء إلا إذا تحقق **الشرطان**: نقطة النهاية معلمة بـ`.CrossTenant(capability)`، ويوجد **منح** يسمح لمستأجر
+المستدعي باستعمال هذه القدرة على مستأجر الطلب. تأتي المنوح من `ICrossTenantGrants`، والافتراضي في المضيف يقرأ
+`Tenancy:CrossTenant:Grants` وهو **فارغ**، فلا يفتح وسم نقطة النهاية شيئا حتى يضيف النشر منحا:
+
+```json
+{ "Tenancy": { "CrossTenant": { "Grants": [
+  { "Caller": "daily", "Server": "archive", "Capability": "archive.deposit" }
+] } } }
+```
+
+تطابق `"*"` أي مستأجر. ويمكن لوحدة تعرف الاتفاقيات (روابط المستأجرين في Organization) أن تسجل `ICrossTenantGrants` خاصا بها.
+
+| مستأجر الرمز | النتيجة |
+| --- | --- |
+| مستأجر الطلب | كما هو دائما |
+| مستأجر آخر **معروف ونشط**، ونقطة النهاية معلمة، ويوجد منح | يُقبل: `Tenant` هو مستأجر الطلب و`CallerTenantId` هو المستدعي |
+| مستأجر آخر معروف، ونقطة النهاية **غير** معلمة، أو **لا** منح | **403** |
+| مستأجر آخر معروف لكنه موقوف | **403** |
+| مستأجر لا يعرفه النشر | كما قبل (**403**، أو أجنبي في نقطة `.TenantOptional()`) |
+
+لا **يملك** المستدعي شيئا في المستأجر الذي يخدمه، مثل المستدعي الأجنبي: لا تعطيه `IAccessScopes` منحا ولا صلاحيات أدوار
+المنصة، ويُرفض رمز الانتحال. تقول `ITenantContext.CallerTenantId` و`IsCrossTenant` من هو، فاعتمد في تفويضه على بيانات الوحدة
+(اتفاقية، مجموعة) مع `sub` من الرمز. الرمز يثبت مستأجر المستدعي، فيجوز للوحدة الوثوق بـ`CallerTenantId`.
 
 ## قاعدة بيانات لكل مستأجر، ومخطط لكل وحدة
 

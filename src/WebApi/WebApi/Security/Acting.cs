@@ -160,7 +160,7 @@ internal sealed class ActingMiddleware(RequestDelegate next, ActingSessionSource
             await RefuseAsync(context, 401, "The impersonation token is malformed.");
             return;
         }
-        if (tenant.Tenant is not { } current || tenant.IsForeign)
+        if (tenant.Tenant is not { } current || tenant.IsForeign || tenant.IsCrossTenant)
         {
             await RefuseAsync(context, 403, "An impersonation token works only in its own tenant.");
             return;

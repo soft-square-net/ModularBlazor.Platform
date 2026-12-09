@@ -17,12 +17,16 @@ namespace soft.square.net.WebApi.Tenancy;
 /// tenant; grants and platform roles give such a caller nothing here (<c>AccessScopes</c>). A tenant this deployment
 /// knows is never foreign: suspended is still 403, and a header that disagrees with the token is still 403.</item>
 /// </list>
+/// A token for another tenant this deployment <em>knows</em> is refused (403) too, except on an endpoint marked
+/// <see cref="CrossTenantMetadata"/> when <see cref="ICrossTenantGrants"/> allows the caller's tenant: the request then runs in
+/// the request's tenant and <see cref="ITenantContext.CallerTenantId"/> names the caller, who holds no grants and no platform
+/// roles there.
 /// Runtime-module endpoints need a tenant (400 without one) unless they are marked <see cref="TenantOptionalMetadata"/>,
 /// and wait until the module is initialized for that tenant (migrations; 503 if that failed). Host endpoints never
 /// need a tenant.
 /// </summary>
 internal sealed class TenantResolutionMiddleware(RequestDelegate next, TenantDirectory directory, ModuleTenantInitializer initializer,
-    ILogger<TenantResolutionMiddleware> log)
+    ICrossTenantGrants crossTenantGrants, ILogger<TenantResolutionMiddleware> log)
 {
     private static readonly TimeSpan InitializationWait = TimeSpan.FromSeconds(30);
 
@@ -30,7 +34,7 @@ internal sealed class TenantResolutionMiddleware(RequestDelegate next, TenantDir
     {
         TenantInfo? tenant = null;
         string? resolvedBy = null;
-        string? foreign = null, foreignBy = null;
+        string? foreign = null, foreignBy = null, caller = null;
 
         var endpoint = context.GetEndpoint();
         var tenantOptional = endpoint?.Metadata.GetMetadata<TenantOptionalMetadata>() is not null;
@@ -72,7 +76,20 @@ internal sealed class TenantResolutionMiddleware(RequestDelegate next, TenantDir
             }
             else if (!string.Equals(tenant.Id, claimed, StringComparison.OrdinalIgnoreCase))
             {
-                await Problem(context, 403, "The request's tenant is not the tenant the token was issued for."); return;
+                // Another tenant of this deployment: only on an endpoint marked CrossTenant, and only with a grant.
+                var crossTenant = endpoint?.Metadata.GetMetadata<CrossTenantMetadata>();
+                var callerTenant = crossTenant is null ? null : directory.Find(claimed);
+                if (crossTenant is null || callerTenant is null)
+                {
+                    await Problem(context, 403, "The request's tenant is not the tenant the token was issued for."); return;
+                }
+                if (!callerTenant.IsActive) { await Problem(context, 403, $"Tenant '{callerTenant.Id}' is {callerTenant.Status.ToString().ToLowerInvariant()}."); return; }
+                if (!await crossTenantGrants.AllowsAsync(callerTenant.Id, tenant.Id, crossTenant.Capability, context.RequestAborted))
+                {
+                    log.LogInformation("Tenant {Caller} was refused {Capability} on tenant {Tenant}: no grant", callerTenant.Id, crossTenant.Capability, tenant.Id);
+                    await Problem(context, 403, $"Tenant '{callerTenant.Id}' is not allowed to call '{crossTenant.Capability}' on tenant '{tenant.Id}'."); return;
+                }
+                caller = callerTenant.Id;
             }
         }
 
@@ -80,6 +97,7 @@ internal sealed class TenantResolutionMiddleware(RequestDelegate next, TenantDir
         {
             if (!tenant.IsActive) { await Problem(context, 403, $"Tenant '{tenant.Id}' is {tenant.Status.ToString().ToLowerInvariant()}."); return; }
             context.RequestServices.GetRequiredService<ITenantScopeInitializer>().Use(tenant, resolvedBy!);
+            if (caller is not null) context.RequestServices.GetRequiredService<TenantContext>().UseCaller(caller);
         }
         else if (foreign is not null)
         {
