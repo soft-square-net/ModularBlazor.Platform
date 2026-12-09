@@ -6,10 +6,12 @@
  * Whether to run the auction:
  *   personalized, npa  yes: Prebid's TCF enforcement drops the bidders that have no consent
  *   limited            no: without storage consent no SSP may be asked, and Google serves Limited Ads on its own
+ *   unknown (gdpr null) no: the CMP the config names never answered. Prebid itself cancels an auction it cannot get
+ *                      consent for ("TCF CMP not found"), so do not load it; GAM serves on its own
  * A `null` decision (no CMP on the page, not GDPR) runs the auction.
  */
 export function auctionAllowed(decision) {
-  return !decision || decision.mode !== 'limited';
+  return !decision || (decision.mode !== 'limited' && decision.gdpr !== null);
 }
 
 /**
