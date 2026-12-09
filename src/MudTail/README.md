@@ -904,6 +904,16 @@ Absent or `enabled: false` leaves the plugin exactly as above and loads no Prebi
   per bid or outcome (`bid`, `won`, `belowfloor`, `timeout`, `nobid`; a winner is reported as `bid` and `won`) and posts
   them with `sendBeacon`, at most 40 per post: `{ "sample": 10, "events": [{ "bidder", "slotType", "size": "300x250",
   "outcome", "cpm": <USD or null> }] }` (`application/json`). The server buckets the CPM and adds the viewer's tier itself.
+  Since G2.5 an event may also carry `reason` (`floor` for `belowfloor`, `timeout` for `timeout`, `lost-google`, `lost-other`)
+  and `dealId` (the bid's own deal id, only when it has one), and there is a sixth outcome, `lost`: a bid cleared the floor
+  but its creative never reported `bidWon`, because GPT rendered something else. The verdict waits 3 s after GPT's
+  `slotRenderEnded` (the creative sends `bidWon` after the render), then reports the slot's highest bid as `lost` with
+  `lost-google` when `isBackfill` was true (AdSense) and `lost-other` for another line item. An empty render is no verdict.
+  No creative, advertiser or line item ids are sent.
+- Contextual signals: an optional `prebid.ortb2` (from the Ads Server) goes to `pbjs.setConfig({ ortb2 })`, so browser
+  bidders and Prebid Server see it: `{ "site": { "keywords": "a,b", "cat": ["IAB1-2"], "sectioncat": [], "pagecat": [],
+  "cattax": 7, "content": { "language": "ar", "keywords": "a,b", "cat": [], "cattax": 7 } } }`. Only strings and lists of
+  strings (`cattax`: a small integer) are kept; strings are cut at 200 characters, lists at 10 items, anything else is dropped.
 
 ## Using it from Blazor
 

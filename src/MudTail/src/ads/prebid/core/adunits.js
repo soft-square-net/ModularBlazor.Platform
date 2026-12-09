@@ -68,6 +68,7 @@ export function buildPbjsConfig(prebid, consent, { deviceType = () => 'desktop' 
     gptPreAuction: { enabled: true, mcmEnabled: false },
   };
   if (consent) config.consentManagement = consent;
+  if (prebid.ortb2) config.ortb2 = prebid.ortb2; // contextual signals for the browser bidders; Prebid copies the global ortb2 into the server request
   if (prebid.floors) config.floors = { enforcement: { floorDeals: false, bidAdjustment: true }, auctionDelay: Math.min(150, Math.floor(prebid.timeoutMs / 4)), endpoint: { url: prebid.floors.url },
       // The Ads Server's floor rows are keyed mediaType|size|deviceType; Prebid has no deviceType field of its own
       additionalSchemaFields: { deviceType } };
