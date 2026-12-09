@@ -10,6 +10,7 @@ MudTail's builds or the Blazor interop yet. The only code is the ad scheduler pr
 | --- | --- | --- |
 | Self-served or network | **Both** | The Ads Server decides per break: a self-served creative or a network tag (VAST/IMA). §15 |
 | Where ad data lives | **A new Ads Server module** | Campaigns, creatives, rules, plans, capping and reports live there. §15 |
+| Ads module naming | **`ModularBlazor.Modules.Ads.<Module Name>`** (global rule) | The Ads Server is `ModularBlazor.Modules.Ads.Server`; any later ads module (for example reporting or network adapters) uses the same prefix |
 | Who places breaks | **Rules per section, and editors per video** | Section rules generate the plan. Per-video edits override it. §15.3 |
 | Video sources | MP4, HLS and DASH, **live streams too** | HLS (hls.js) and DASH (dash.js) adapters in M1, loaded lazily; live ad breaks in §16 |
 | Video hosting | **Hybrid (C)** | FFmpeg HLS packaging job in Media for VOD; self-hosted MediaMTX for everyday live; managed live per stream for big events. §17.3 |
@@ -399,7 +400,7 @@ ad markers (§16.3).
 
 ## 15. The Ads Server module
 
-A new platform module, `Module.AdsServer` (own repo, like the other `Module.*` repos), with an API, admin pages and
+A new platform module, `ModularBlazor.Modules.Ads.Server` (its own repo), with an API, admin pages and
 a store. MudTail stays a client library; it never decides which ad to show.
 
 ### 15.1 Data
