@@ -94,6 +94,70 @@ export function normalizeTargeting(input, where = 'targeting', errors = []) {
   return out;
 }
 
+/** Prebid defaults: auction timeout, how long after it GAM is called anyway, and a medium price granularity (USD). */
+export const PREBID_DEFAULTS = Object.freeze({ timeoutMs: 1000, failsafeMs: 1500, currency: 'USD', sample: 10, buckets: [{ max: 20, increment: 0.1 }] });
+
+const BIDDER_CODE = /^[A-Za-z0-9_]{1,40}$/;
+const isUrl = (v) => { try { return /^https?:$/.test(new URL(v, 'https://x.invalid').protocol); } catch { return false; } };
+
+/** Price buckets: ascending `max`, positive `increment` (Prebid's custom price granularity). Bad rows are dropped. */
+export function normalizeBuckets(input, errors = []) {
+  const rows = [];
+  for (const [i, row] of (Array.isArray(input) ? input : []).entries()) {
+    const max = Number(row?.max);
+    const increment = Number(row?.increment);
+    if (!(max > 0) || !(increment > 0)) { errors.push(`prebid.priceGranularity.buckets[${i}]: max and increment must be > 0`); continue; }
+    if (rows.length && max <= rows[rows.length - 1].max) { errors.push(`prebid.priceGranularity.buckets[${i}]: max must ascend`); continue; }
+    rows.push({ max, increment });
+  }
+  return rows.length ? rows : PREBID_DEFAULTS.buckets.map((b) => ({ ...b }));
+}
+
+/**
+ * The `prebid` block of the page config → null (G1 behaviour: no Prebid code is loaded) or the usable settings.
+ * Absent, `enabled !== true`, no usable bidder, or a server bidder without `pbsUrl` (that bidder is dropped) all
+ * degrade, never throw. Times: timeoutMs 100..5000, failsafeMs always above timeoutMs.
+ */
+export function parsePrebidConfig(raw, errors = []) {
+  if (!isObject(raw) || raw.enabled !== true) return null;
+  const timeoutMs = Math.round(clamp(raw.timeoutMs, 100, 5000, PREBID_DEFAULTS.timeoutMs));
+  const failsafeMs = Math.round(Math.max(clamp(raw.failsafeMs, 200, 10000, timeoutMs + 500), timeoutMs + 100));
+  const pbsUrl = typeof raw.pbsUrl === 'string' && isUrl(raw.pbsUrl) ? raw.pbsUrl.replace(/\/+$/, '') : null;
+  if (raw.pbsUrl != null && !pbsUrl) errors.push('prebid.pbsUrl is not an http(s) URL');
+  const accountId = raw.accountId == null ? null : String(raw.accountId);
+  const currency = typeof raw.currency === 'string' && /^[A-Za-z]{3}$/.test(raw.currency) ? raw.currency.toUpperCase() : PREBID_DEFAULTS.currency;
+
+  const bidders = [];
+  for (const [i, b] of (Array.isArray(raw.bidders) ? raw.bidders : []).entries()) {
+    const where = `prebid.bidders[${i}]`;
+    if (!isObject(b) || typeof b.code !== 'string' || !BIDDER_CODE.test(b.code)) { errors.push(`${where}: code must be 1-40 letters, digits or "_"`); continue; }
+    if (b.mode !== 'server' && b.mode !== 'browser') { errors.push(`${where}: mode must be "server" or "browser"`); continue; }
+    if (b.mode === 'server' && !pbsUrl) { errors.push(`${where}: a server bidder needs prebid.pbsUrl`); continue; }
+    if (bidders.some((x) => x.code === b.code)) { errors.push(`${where}: duplicate bidder "${b.code}" skipped`); continue; }
+    const params = {};
+    for (const [slotType, p] of Object.entries(isObject(b.params) ? b.params : {})) {
+      if (!SLOT_TYPES.includes(slotType)) { errors.push(`${where}.params: unknown slot type "${slotType}"`); continue; }
+      if (isObject(p)) params[slotType] = p; else errors.push(`${where}.params.${slotType}: not an object`);
+    }
+    bidders.push({ code: b.code, mode: b.mode, params });
+  }
+  if (!bidders.length) { errors.push('prebid: no usable bidder, Prebid stays off'); return null; }
+
+  const floorsUrl = isObject(raw.floors) && typeof raw.floors.url === 'string' && isUrl(raw.floors.url) ? raw.floors.url : null;
+  const analyticsUrl = isObject(raw.analytics) && typeof raw.analytics.url === 'string' && isUrl(raw.analytics.url) ? raw.analytics.url : null;
+  let sample = isObject(raw.analytics) ? Number(raw.analytics.sample) : NaN;
+  // The Ads Server sends the sample as a whole percent (1-100); 0 turns analytics off
+  sample = Number.isFinite(sample) ? Math.min(100, Math.max(0, Math.round(sample))) : PREBID_DEFAULTS.sample;
+
+  return {
+    timeoutMs, failsafeMs, pbsUrl, accountId, currency,
+    priceGranularity: { buckets: normalizeBuckets(isObject(raw.priceGranularity) ? raw.priceGranularity.buckets : null, errors) },
+    floors: floorsUrl ? { url: floorsUrl } : null,
+    bidders,
+    analytics: analyticsUrl && sample > 0 ? { url: analyticsUrl, sample } : null,
+  };
+}
+
 /**
  * Reads the page config (JSON text or object). Never throws for a bad slot: the slot is dropped and the reason is
  * in `errors`, so one broken slot does not take the page's other ads with it. Throws AdsConfigError only when the
@@ -140,6 +204,8 @@ export function parseAdsConfig(input) {
     label,
     targeting: normalizeTargeting(raw.targeting, 'targeting', errors),
     slots,
+    // null = G1 behaviour; Prebid's code is only loaded when this is set (see ./prebid/)
+    prebid: parsePrebidConfig(raw.prebid, errors),
   };
   return { config, errors };
 }

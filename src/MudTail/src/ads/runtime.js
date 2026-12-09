@@ -9,6 +9,8 @@
 //
 // Events, bubbling from the element (detail: { id, type, adUnit, … }):
 //   ad:requested  GPT asked for an ad (with lazy loading, when the slot came near the viewport)
+//   ad:auction    Prebid only: the auction is over (detail.status: 'bids' | 'failsafe' | 'error' | 'skipped', detail.ms); the
+//                 slot is requested right after
 //   ad:rendered   an ad is shown (detail.size = [w, h])
 //   ad:empty      no ad (detail.reason: 'no-fill' | 'unavailable'): the slot collapses
 //   ad:closed     the visitor closed the mobile anchor
@@ -16,6 +18,10 @@
 import { parseAdsConfig, adLabel } from './core/config.js';
 import { sizeMapping, allSizes, reserveHeight, anchorApplies, anchorMaxHeight, lazyLoadOptions } from './core/layout.js';
 import { loadGpt, createGptService, GPT_URL } from './gpt.js';
+import { createPrebid, PREBID_URL } from './prebid/prebid.js';
+import { buildAdUnit } from './prebid/core/adunits.js';
+import { runAuction } from './prebid/core/auction.js';
+import { auctionAllowed } from './prebid/core/consent.js';
 import { waitForConsent } from './consent.js';
 import { ADS_EN, ADS_AR } from './messages.js';
 
@@ -26,11 +32,12 @@ let counter = 0;
  * options:
  *   config     the page config (object or JSON text); omitted → read from <script id="mud-ads-config"> on first use
  *   translate  (key) → text or undefined: extra texts for languages other than English and Arabic (MudTail's t())
- *   gptUrl, consentTimeout   for tests and special hosts
+ *   gptUrl, prebidUrl, consentTimeout   for tests and special hosts
  */
-export function createAdsRuntime({ win = window, doc = document, config = null, translate = null, gptUrl = GPT_URL, consentTimeout = 4000 } = {}) {
+export function createAdsRuntime({ win = window, doc = document, config = null, translate = null, gptUrl = GPT_URL, prebidUrl: initialPrebidUrl = PREBID_URL, consentTimeout = 4000 } = {}) {
   let current = null; // parsed config
-  let ready = null; // Promise<void>: consent + GPT + page setup
+  let prebidUrl = initialPrebidUrl; // where the custom Prebid build loads from (setPrebidUrl)
+  let ready = null; // Promise<{ prebid }>: consent + GPT + page setup (prebid: the service, or null = G1's path)
   const active = new Map(); // elementId -> entry
   const texts = { en: ADS_EN, ar: ADS_AR };
 
@@ -66,7 +73,19 @@ export function createAdsRuntime({ win = window, doc = document, config = null, 
   function prepare(cfg) {
     if (!ready) {
       ready = waitForConsent({ win, expectCmp: Boolean(cfg.cmp), timeout: consentTimeout })
-        .then((decision) => loadGpt({ win, doc, src: gptUrl }).then(() => gpt.start(cfg, decision, lazyLoadOptions(cfg))));
+        .then((decision) => loadGpt({ win, doc, src: gptUrl }).then(() => {
+          // Prebid only when the config asks for it and consent allows an auction; otherwise nothing of it is loaded.
+          const prebid = cfg.prebid && auctionAllowed(decision)
+            ? createPrebid({ win, doc, src: prebidUrl, prebid: cfg.prebid, decision })
+            : null;
+          gpt.start(cfg, decision, lazyLoadOptions(cfg), { prebid: Boolean(prebid) });
+          // The Prebid build loads once GPT is up, off the critical path
+          if (prebid) {
+            const start = () => prebid.init(); // never rejects
+            if (typeof win.requestIdleCallback === 'function') win.requestIdleCallback(start); else win.setTimeout(start, 1); // called on win: a detached call is an Illegal invocation
+          }
+          return { prebid };
+        }));
       ready.catch(() => { ready = null; }); // a later slot tries again
     }
     return ready;
@@ -76,6 +95,46 @@ export function createAdsRuntime({ win = window, doc = document, config = null, 
     const base = String(lang || 'en').toLowerCase().split('-')[0];
     if (base !== 'en') return texts[base]?.[key] ?? translate?.(key) ?? ADS_EN[key];
     return ADS_EN[key];
+  }
+
+  /**
+   * With Prebid on, GPT does not fetch the ad by itself (disableInitialLoad). When the slot comes near the viewport
+   * (the lazy margins, like GPT's own lazy loading) the auction runs, then the slot is refreshed: with the bids'
+   * key-values, or without them when Prebid is late (failsafe), fails or has no unit for this slot. The page is
+   * never blocked and the ad is always requested.
+   */
+  function serveWithPrebid(entry, slot, prebid, cfg, limits) {
+    const el = entry.element;
+    const unit = buildAdUnit(slot, el.id, cfg.prebid, { width: win.innerWidth, ...limits });
+    let over = false;
+    const run = () => {
+      if (entry.disposed || over) return;
+      over = true;
+      runAuction({
+        request: unit ? (done) => prebid.request(unit, done, { slotType: slot.type, isLive: () => !entry.disposed && !entryDone() }) : null,
+        failsafeMs: cfg.prebid.failsafeMs,
+        setTimer: win.setTimeout.bind(win),
+        clearTimer: win.clearTimeout.bind(win),
+      }).then((result) => {
+        if (entry.disposed || entryDone()) return;
+        entry.emit('auction', { status: result.status, ms: result.ms });
+        gpt.refresh(entry.gptSlot);
+      });
+    };
+    const entryDone = () => el.dataset.state === 'closed';
+    entry.stopWatching = watchNearViewport(el, cfg, run);
+  }
+
+  /** Calls `fn` once when the element is within the lazy-load margin of the viewport. Returns a stop function. */
+  function watchNearViewport(el, cfg, fn) {
+    if (typeof win.IntersectionObserver !== 'function') { fn(); return () => {}; }
+    const { fetchMarginPercent, mobileScaling } = cfg.gpt.lazy;
+    const percent = fetchMarginPercent * (win.innerWidth < 768 ? mobileScaling : 1);
+    const observer = new win.IntersectionObserver((records) => {
+      if (records.some((r) => r.isIntersecting)) { observer.disconnect(); fn(); }
+    }, { rootMargin: `${percent}% 0px ${percent}% 0px` });
+    observer.observe(el);
+    return () => observer.disconnect();
   }
 
   /** Attaches the ad to an element. Returns { dispose } or null (no config, ads off, unknown slot). */
@@ -137,12 +196,13 @@ export function createAdsRuntime({ win = window, doc = document, config = null, 
       const mapping = isAnchor ? sizeMapping(slot, { maxHeight: anchorMaxHeight(height) }) : sizeMapping(slot);
       const sizes = isAnchor ? allSizes(slot).filter((s) => s !== 'fluid' && s[1] <= anchorMaxHeight(height)) : allSizes(slot);
       prepare(cfg).then(
-        () => {
+        ({ prebid }) => {
           if (entry.disposed || el.dataset.state === 'closed') return;
           gpt.define({ elementId: el.id, adUnit: slot.adUnit, sizes, mapping, targeting: slot.targeting }, (gptSlot) => {
             if (entry.disposed) { gpt.destroy(gptSlot); return; }
             entry.gptSlot = gptSlot;
-            if (!gptSlot) { entry.state('failed'); entry.emit('empty', { reason: 'unavailable' }); }
+            if (!gptSlot) { entry.state('failed'); entry.emit('empty', { reason: 'unavailable' }); return; }
+            if (prebid) serveWithPrebid(entry, slot, prebid, cfg, isAnchor ? { maxHeight: anchorMaxHeight(height) } : {});
           });
         },
         () => {
@@ -160,6 +220,7 @@ export function createAdsRuntime({ win = window, doc = document, config = null, 
       dispose() {
         if (entry.disposed) return;
         entry.disposed = true;
+        entry.stopWatching?.();
         gpt.destroy(entry.gptSlot);
         if (active.get(el.id) === entry) active.delete(el.id);
         entry.close?.remove();
@@ -175,6 +236,8 @@ export function createAdsRuntime({ win = window, doc = document, config = null, 
   return {
     attach,
     configure,
+    /** Loads the custom Prebid build from another URL (before the first slot attaches). */
+    setPrebidUrl(url) { prebidUrl = url; },
     /** The parsed config (null until configured or read from the page). */
     get config() { return getConfig(); },
     /** The live slots: [{ id, elementId, state }]. */

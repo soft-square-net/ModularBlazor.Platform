@@ -23,7 +23,44 @@ const CONFIG = {
   ],
 };
 
-const ensure = () => { if (!hasPlugin('ads')) use(ads, { config: CONFIG }); };
+// Header bidding (Prebid). The real build (mudtail.prebid.js, built by npm run build:prebid) needs a signed SSP, so
+// this page loads a small stand-in that behaves like pbjs for the calls the plugin makes: it answers after a short
+// delay with one fake bid per bidder and puts hb_pb / hb_bidder on the GPT slot, as Prebid's own
+// setTargetingForGPTAsync does. Google's test network has no Prebid line items, so the creative itself does not change.
+CONFIG.prebid = {
+  enabled: true, timeoutMs: 800, failsafeMs: 1500, currency: 'USD',
+  priceGranularity: { buckets: [{ max: 5, increment: 0.05 }, { max: 20, increment: 0.5 }] },
+  bidders: [{ code: 'fakessp', mode: 'browser', params: { 'top-banner': { placement: 'demo' }, 'in-article': { placement: 'demo' } } }],
+};
+
+const STUB = `(() => {
+  const pbjs = window.pbjs;
+  const bids = {};
+  pbjs.setConfig = (c) => { pbjs.config = c; };
+  pbjs.onEvent = () => {};
+  pbjs.requestBids = ({ adUnits, timeout, bidsBackHandler }) => {
+    const delay = window.__mudDemoPrebidDelay ?? 250; // set it above failsafeMs to watch the failsafe
+    setTimeout(() => {
+      for (const u of adUnits) bids[u.code] = { cpm: 1.2, bidder: u.bids[0].bidder, size: u.mediaTypes.banner.sizes[0].join('x') };
+      bidsBackHandler();
+    }, Math.min(delay, 60000));
+  };
+  pbjs.setTargetingForGPTAsync = (codes) => window.googletag.cmd.push(() => {
+    for (const slot of window.googletag.pubads().getSlots()) {
+      const b = bids[slot.getSlotElementId()];
+      if (!b || !codes.includes(slot.getSlotElementId())) continue;
+      slot.setTargeting('hb_pb', '1.20'); slot.setTargeting('hb_bidder', b.bidder); slot.setTargeting('hb_size', b.size);
+    }
+  });
+  while (pbjs.que.length) pbjs.que.shift()();
+  pbjs.que.push = (fn) => fn();
+})();`;
+
+const ensure = () => {
+  if (hasPlugin('ads')) return;
+  const prebidUrl = URL.createObjectURL(new Blob([STUB], { type: 'text/javascript' }));
+  use(ads, { config: CONFIG, prebidUrl });
+};
 
 const PARAS_EN = [
   'The old harbour wakes before the city does: fishing boats unload at first light and the cafés along the quay open their shutters one by one.',
@@ -45,6 +82,14 @@ const article = ({ title, paras, top, inArticle }) => `
     ${paras.map((p, i) => `<p class="my-3 leading-relaxed">${esc(p)}</p>${i === 1 ? slot(inArticle) : ''}`).join('')}
   </article>`;
 
+/** The hb_* key-values on the GPT slot at the moment it is requested (what a Prebid line item would match). */
+function requestedKeyValues(elementId) {
+  const slot = window.googletag?.pubads?.().getSlots().find((s) => s.getSlotElementId() === elementId);
+  const map = slot?.getTargetingMap?.() ?? {};
+  const hb = Object.entries(map).filter(([k]) => k.startsWith('hb_')).map(([k, v]) => `${k}=${v}`);
+  return hb.length ? ` [${hb.join(' ')}]` : '';
+}
+
 /** Writes the slots' events under the example. */
 function withLog(el) {
   const log = document.createElement('ol');
@@ -53,10 +98,11 @@ function withLog(el) {
   const write = (e) => {
     const li = document.createElement('li');
     const size = e.detail.size ? ` ${e.detail.size.join('×')}` : '';
-    li.textContent = `${e.type} · ${e.detail.id}${size}${e.detail.reason ? ` (${e.detail.reason})` : ''}`;
+    const kv = e.type === 'ad:requested' ? requestedKeyValues(e.target.id) : '';
+    li.textContent = `${e.type} · ${e.detail.id}${size}${e.detail.reason ? ` (${e.detail.reason})` : ''}${e.detail.status ? ` (${e.detail.status}, ${e.detail.ms} ms)` : ''}${kv}`;
     log.appendChild(li);
   };
-  for (const type of ['ad:requested', 'ad:rendered', 'ad:empty', 'ad:closed']) el.addEventListener(type, write);
+  for (const type of ['ad:auction', 'ad:requested', 'ad:rendered', 'ad:empty', 'ad:closed']) el.addEventListener(type, write);
   el.appendChild(log);
 }
 
@@ -116,6 +162,18 @@ export const ADS_PAGE = {
         },
         code: `{ "id": "anchor", "type": "mobile-anchor", "adUnit": "/1234567/site/anchor",
             "sizes": [ { "minWidth": 0, "sizes": [[320, 50], [320, 100]] } ], "closable": true }`,
+        language: 'JSON',
+      },
+      {
+        title: 'Header bidding (Prebid)',
+        description: 'With a <code>prebid</code> block in the page config, GPT’s initial load is off. When a slot nears the viewport the plugin runs the Prebid auction (here a stand-in that answers in 250 ms with a fake bid), sets <code>hb_pb</code> / <code>hb_bidder</code> on the slot and then requests it: the log shows <code>ad:auction</code> and then <code>ad:requested</code> with the key-values. If Prebid is late the failsafe (1.5 s) requests the slot without bids; to see it, run <code>window.__mudDemoPrebidDelay = 60000</code> in the console and open this page again. Every slot on this page goes through it. Without <code>prebid</code>, or with <code>enabled: false</code>, nothing changes and no Prebid code is loaded.',
+        mount: mountArticle({ title: 'Header bidding in the old harbour', paras: PARAS_EN, top: 'demo-top', inArticle: 'demo-in' }),
+        code: `{ "prebid": { "enabled": true, "timeoutMs": 800, "failsafeMs": 1500,
+              "pbsUrl": "https://pbs.example.com", "accountId": "acc1", "currency": "USD",
+              "priceGranularity": { "buckets": [ { "max": 5, "increment": 0.05 }, { "max": 20, "increment": 0.5 } ] },
+              "floors": { "url": "/api/ads/public/floors" },
+              "bidders": [ { "code": "fakessp", "mode": "server", "params": { "top-banner": { "placementId": "t1" } } } ],
+              "analytics": { "url": "/_ads/analytics", "sample": 10 } } }`,
         language: 'JSON',
       },
       {

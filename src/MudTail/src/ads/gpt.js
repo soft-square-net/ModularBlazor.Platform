@@ -50,14 +50,19 @@ export function createGptService({ win = window, onSlotEvent }) {
   };
 
   return {
-    start(config, decision, lazy) {
+    /**
+     * `options.prebid` true: Prebid decides when each slot is requested. GPT's initial load is switched off and so is
+     * its own lazy loading; the runtime runs the auction near the viewport and then calls refresh(slot).
+     */
+    start(config, decision, lazy, { prebid = false } = {}) {
       if (started) { this.setPageTargeting(config.targeting); return; }
       started = true;
       cmd(() => {
         const { googletag } = win;
         forceSafeFrame(googletag);
         const pubads = googletag.pubads();
-        pubads.enableLazyLoad(lazy);
+        if (prebid) pubads.disableInitialLoad(); // display() only registers the slot; refresh() fetches the ad
+        else pubads.enableLazyLoad(lazy);
         for (const [key, values] of Object.entries(config.targeting)) pubads.setTargeting(key, values);
         // GPT reads the TC string itself; this only makes "non-personalised" explicit when that is all consent allows.
         if (decision?.npa) pubads.setPrivacySettings({ nonPersonalizedAds: true });
@@ -95,6 +100,11 @@ export function createGptService({ win = window, onSlotEvent }) {
         googletag.display(elementId);
         done(slot);
       });
+    },
+
+    /** Requests the ad for a slot (with Prebid's key-values already set on it). */
+    refresh(slot) {
+      if (slot) cmd(() => win.googletag.pubads().refresh([slot]));
     },
 
     destroy(slot) {

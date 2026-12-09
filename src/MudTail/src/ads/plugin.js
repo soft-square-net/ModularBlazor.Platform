@@ -7,6 +7,8 @@
 //
 // The page config is the Ads Server's JSON (README, "Ads"): pass it as options.config, call configure() (a Blazor
 // route change with new key-values), or leave it in <script type="application/json" id="mud-ads-config">.
+// With `prebid` in that config the plugin also loads the custom Prebid.js build (mudtail.prebid.js, next to it);
+// options.prebidUrl moves it.
 // Server-rendered pages without MudTail use the site edition instead (site.js → mudtail.ads.site.js).
 //
 // It imports nothing from MudTail: the same file works bundled or loaded at runtime.
@@ -48,6 +50,7 @@ const ads = {
 
   setup(ctx, options = {}) {
     const runtime = runtimeFor(ctx);
+    if (options.prebidUrl) runtime.setPrebidUrl(options.prebidUrl);
     if (options.config) runtime.configure(options.config);
     return {
       version: ADS_VERSION,
