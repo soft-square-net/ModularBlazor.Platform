@@ -394,3 +394,18 @@ test('deals: floors do not apply to deal bids unless the Ads Server says so', ()
   const on = buildPbjsConfig(parse({ ...CONFIG, prebid: { ...PREBID, deals: { enforceFloor: true } } }).config.prebid, {});
   assert.equal(on.floors.enforcement.floorDeals, true);
 });
+
+// --- UID2 (the reader's own confirmed email hash) ----------------------------------------------------------
+
+test('buildPbjsConfig gives uid2IdSystem the hash only when the page config has a UID2 setup and a hash is passed', () => {
+  const uid2 = { serverPublicKey: 'UID2-X-L-' + 'a'.repeat(30), subscriptionId: 'sub_1', baseUrl: null };
+  const { config } = parse({ ...CONFIG, prebid: { ...PREBID, uid2 } });
+  const hash = 'tMmiiTI7IaAcPpQPFQ65uMVCWH8av9jw4cwf/F5HVRQ=';
+  const withId = buildPbjsConfig(config.prebid, null, { emailHash: hash });
+  assert.deepEqual(withId.userSync.userIds, [{ name: 'uid2', params: { emailHash: hash, serverPublicKey: uid2.serverPublicKey, subscriptionId: 'sub_1' }, storage: { type: 'html5', name: 'mudtail_uid2', expires: 1 } }]);
+  assert.equal(withId.userSync.auctionDelay, undefined, 'an auction never waits for the ID');
+  assert.equal(buildPbjsConfig(config.prebid, null, {}).userSync.userIds, undefined, 'no hash: no ID');
+  assert.equal(buildPbjsConfig(parse().config.prebid, null, { emailHash: hash }).userSync.userIds, undefined, 'no UID2 setup: no ID');
+  const custom = parse({ ...CONFIG, prebid: { ...PREBID, uid2: { ...uid2, baseUrl: 'https://op.example.com' } } }).config.prebid;
+  assert.equal(buildPbjsConfig(custom, null, { emailHash: hash }).userSync.userIds[0].params.baseUrl, 'https://op.example.com');
+});

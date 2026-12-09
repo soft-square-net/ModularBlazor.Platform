@@ -7,6 +7,7 @@
 // page where it fails to load simply runs G1's path (the failsafe calls GAM without bids).
 
 import { buildPbjsConfig } from './core/adunits.js';
+import { AUDIENCE_KEY, activeHash, forgetUid2, uid2Allowed } from '../core/audience.js';
 import { DESKTOP_MIN_WIDTH } from '../core/config.js';
 import { consentConfig } from './core/consent.js';
 import { createAnalytics } from './core/analytics.js';
@@ -41,6 +42,18 @@ export function loadPrebid({ win = window, doc = document, src = PREBID_URL } = 
   return promise;
 }
 
+/** localStorage, or null when the browser blocks it (reading the property can throw). */
+function localStorageOf(win) {
+  try { return win.localStorage ?? null; } catch { return null; }
+}
+
+/** Removes the UID2 token Prebid stored, but keeps the reader's sign-up record (it may become usable after a consent change). */
+function forgetUid2Tokens(storage) {
+  const record = storage?.getItem?.(AUDIENCE_KEY);
+  forgetUid2(storage);
+  if (record != null) { try { storage.setItem(AUDIENCE_KEY, record); } catch { /* blocked */ } }
+}
+
 /** sendBeacon with a JSON body; false when the browser has none or refuses it. */
 export function beacon(win, url, body) {
   const nav = win.navigator;
@@ -64,10 +77,13 @@ export function createPrebid({ win = window, doc = document, src = PREBID_URL, p
   function init() {
     if (!ready) {
       ready = loadPrebid({ win, doc, src }).then((pbjs) => {
+        const storage = localStorageOf(win);
+        const allowed = uid2Allowed(decision, prebid.uid2, storage);
+        if (!allowed && prebid.uid2) forgetUid2Tokens(storage); // no consent (or an opt-out) now: no token kept from before
         pbjs.setConfig(buildPbjsConfig(
           prebid,
           consentConfig(decision, { timeoutMs: prebid.timeoutMs, hasCmp: typeof win.__tcfapi === 'function' }),
-          { deviceType: () => (win.innerWidth >= DESKTOP_MIN_WIDTH ? 'desktop' : 'mobile') },
+          { deviceType: () => (win.innerWidth >= DESKTOP_MIN_WIDTH ? 'desktop' : 'mobile'), emailHash: allowed ? activeHash(storage) : null },
         ));
         analytics = createAnalytics({
           config: prebid.analytics,
