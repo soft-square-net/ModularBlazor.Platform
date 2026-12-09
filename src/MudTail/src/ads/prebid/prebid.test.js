@@ -119,7 +119,7 @@ function runtimeEnv({ prebid, withObserver = true, loadPrebidOk = true }) {
   const win = {
     googletag, innerWidth: 1200, innerHeight: 800, document: null,
     setTimeout: (fn, ms) => { const t = { fn, ms }; timers.push(t); return t; }, clearTimeout: (t) => { t.dead = true; },
-    requestIdleCallback: (fn) => fn(),
+    requestIdleCallback(fn) { if (this !== win) throw new TypeError('Illegal invocation'); fn(); }, // like the browser: must be called on window
     ...(withObserver ? { IntersectionObserver: class { constructor(cb, o) { observed = { cb, o, observer: this }; } observe() {} disconnect() { observed.gone = true; } } } : {}),
   };
   const doc = {

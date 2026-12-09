@@ -80,7 +80,10 @@ export function createAdsRuntime({ win = window, doc = document, config = null, 
             : null;
           gpt.start(cfg, decision, lazyLoadOptions(cfg), { prebid: Boolean(prebid) });
           // The Prebid build loads once GPT is up, off the critical path
-          if (prebid) (win.requestIdleCallback ?? ((fn) => win.setTimeout(fn, 1)))(() => prebid.init());
+          if (prebid) {
+            const start = () => prebid.init(); // never rejects
+            if (typeof win.requestIdleCallback === 'function') win.requestIdleCallback(start); else win.setTimeout(start, 1); // called on win: a detached call is an Illegal invocation
+          }
           return { prebid };
         }));
       ready.catch(() => { ready = null; }); // a later slot tries again
