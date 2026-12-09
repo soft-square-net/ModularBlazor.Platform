@@ -12,8 +12,12 @@ export function auctionAllowed(decision) {
   return !decision || decision.mode !== 'limited';
 }
 
-/** pbjs.setConfig({ consentManagement }): the TCF v2 block. */
-export function consentConfig(decision, { timeoutMs = 1000 } = {}) {
+/**
+ * pbjs.setConfig({ consentManagement }): the TCF v2 block. null when there is no CMP on the page and GDPR does not
+ * apply: Prebid's TCF module would only log "TCF CMP not found" (an uncaught rejection) on every auction.
+ */
+export function consentConfig(decision, { timeoutMs = 1000, hasCmp = true } = {}) {
+  if (decision?.gdpr === false && !hasCmp) return null;
   return {
     gdpr: {
       cmpApi: 'iab',

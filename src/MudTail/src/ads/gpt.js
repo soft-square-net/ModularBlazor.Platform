@@ -61,7 +61,10 @@ export function createGptService({ win = window, onSlotEvent }) {
         const { googletag } = win;
         forceSafeFrame(googletag);
         const pubads = googletag.pubads();
-        if (prebid) pubads.disableInitialLoad(); // display() only registers the slot; refresh() fetches the ad
+        if (prebid) { // display() only registers the slot; refresh() fetches the ad
+          if (typeof googletag.setConfig === 'function') googletag.setConfig({ disableInitialLoad: true });
+          else pubads.disableInitialLoad();
+        }
         else pubads.enableLazyLoad(lazy);
         for (const [key, values] of Object.entries(config.targeting)) pubads.setTargeting(key, values);
         // GPT reads the TC string itself; this only makes "non-personalised" explicit when that is all consent allows.
