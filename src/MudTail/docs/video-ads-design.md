@@ -12,6 +12,7 @@ MudTail's builds or the Blazor interop yet. The only code is the ad scheduler pr
 | Where ad data lives | **A new Ads Server module** | Campaigns, creatives, rules, plans, capping and reports live there. §15 |
 | Who places breaks | **Rules per section, and editors per video** | Section rules generate the plan. Per-video edits override it. §15.3 |
 | Video sources | MP4, HLS and DASH, **live streams too** | HLS (hls.js) and DASH (dash.js) adapters in M1, loaded lazily; live ad breaks in §16 |
+| Live encoder / streaming service | **Not chosen yet** | The design does not depend on one: §16.4 lists what it must support. L1 can start with the operator button |
 | Skip delay, longest non-skippable ad, gap between breaks | **Settings, not constants**; the gap defaults to **2 minutes** | `policy` block in the plan, from the module's settings. §3 |
 | Autoplay on article pages | **Lazy muted autoplay** | Starts muted when the player scrolls into view; never loads before. §11 |
 | Audience and consent | **Global, EU and UK included** | An IAB TCF v2.3 CMP is required. Third-party and capping need consent. §11 |
@@ -366,10 +367,9 @@ ad markers (§16.3).
 
 ## 13. Open questions (still to decide)
 
-1. **Live streaming setup:** which encoder or streaming service produces the live streams (for example AWS Elemental
-   MediaLive, Wowza, an OBS/SRT pipeline, a CDN's live service)? Can it insert SCTE-35 markers, and who presses
-   "break" in the control room? Is low-latency HLS (LL-HLS) used? Are there rights-holder rules that forbid replacing
-   breaks in some streams (common in sports)?
+1. **Live streaming setup (not chosen yet, 2026-12-09):** pick the encoder or streaming service against the checklist
+   in §16.4. Also still open: who presses "break" in the control room, and whether rights-holder rules forbid
+   replacing breaks in some streams (common in sports).
 2. **Which ad network(s)?** Google Ad Manager (through IMA) is the usual pick for news video. Another SSP that sends
    VAST works through the generic VAST path. Is there an existing Ad Manager account?
 3. **Which CMP?** The sites need an IAB-registered TCF v2.3 CMP (for example Google's own Funding Choices / Privacy &
@@ -529,3 +529,29 @@ MediaTailor**, or similar services from CDNs and streaming vendors.
 **Recommendation:** L1 first, because it reuses everything from M1 and needs only cue markers from the encoder. Move
 to L2 when live network demand matters (networks often expect SSAI for live) or when TV and casting viewers count.
 The cue and pod model is the same in both, so L1 work is not thrown away.
+
+### 16.4 Choosing the live encoder or streaming service (not chosen yet)
+
+The player and the Ads Server do not depend on a particular vendor, because they only read standard HLS/DASH and
+standard cue markers. Whatever is chosen should meet this checklist:
+
+| Need | Why | Must / should |
+| --- | --- | --- |
+| HLS output (fMP4 or TS), optionally DASH as well | The player's adapters; native playback on iPhones needs HLS | Must |
+| SCTE-35 break markers in the output, as `#EXT-X-DATERANGE` (preferred) or `#EXT-X-CUE-OUT/IN` | Frame-accurate live breaks (§16.1) | Must for L1 at full quality; without it L1 uses the operator button only |
+| A way to trigger a break: a hardware switcher, an API call, or a button in its console | So the Ads Server's "Go to break" button can also put the marker into the stream | Should |
+| `#EXT-X-PROGRAM-DATE-TIME` in the playlists | Lines up operator cues and reports with the programme | Must |
+| A DVR window (for example 1–2 hours) and an archive to VOD after the event | Rewind during the event; the recording becomes a normal video with VOD ad breaks | Should |
+| Low-latency HLS (LL-HLS) | Lower delay for sport; it needs the cue handling to work with partial segments | Optional |
+| Works with a server-side ad insertion service (Google DAI, AWS MediaTailor, …) | The L2 step (§16.3) | Should |
+| Delivery through the CDN the sites already use, with token-protected URLs | Cost, and protecting rights-restricted streams | Should |
+| Arabic captions: 608/708 or WebVTT caption tracks in the output | Accessibility on live (§7); live captions usually come from a captioning service or speech-to-text | Should |
+
+Typical families to compare when the time comes: a managed cloud pipeline (for example AWS Elemental MediaLive with
+MediaPackage), a streaming server you host (for example Wowza or Nimble), or a CDN or video platform's own live
+service. All of them can produce HLS with SCTE-35 in principle, but the exact marker format, trigger API and costs
+must be checked per product before choosing.
+
+**What can start before the choice:** the VOD milestones (M1, M2) do not need it. L1 can be built and tested with a
+local test stream that has DATERANGE markers (for example produced with FFmpeg plus a small playlist rewriter in the
+demo) and with the operator button, then pointed at the real encoder once it is chosen.
