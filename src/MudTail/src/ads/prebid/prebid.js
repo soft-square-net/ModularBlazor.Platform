@@ -7,6 +7,7 @@
 // page where it fails to load simply runs G1's path (the failsafe calls GAM without bids).
 
 import { buildPbjsConfig } from './core/adunits.js';
+import { DESKTOP_MIN_WIDTH } from '../core/config.js';
 import { consentConfig } from './core/consent.js';
 import { createAnalytics } from './core/analytics.js';
 
@@ -63,7 +64,11 @@ export function createPrebid({ win = window, doc = document, src = PREBID_URL, p
   function init() {
     if (!ready) {
       ready = loadPrebid({ win, doc, src }).then((pbjs) => {
-        pbjs.setConfig(buildPbjsConfig(prebid, consentConfig(decision, { timeoutMs: prebid.timeoutMs })));
+        pbjs.setConfig(buildPbjsConfig(
+          prebid,
+          consentConfig(decision, { timeoutMs: prebid.timeoutMs, hasCmp: typeof win.__tcfapi === 'function' }),
+          { deviceType: () => (win.innerWidth >= DESKTOP_MIN_WIDTH ? 'desktop' : 'mobile') },
+        ));
         analytics = createAnalytics({
           config: prebid.analytics,
           lookup: (code) => byCode.get(code) ?? null,
@@ -77,7 +82,10 @@ export function createPrebid({ win = window, doc = document, src = PREBID_URL, p
           doc.addEventListener?.('visibilitychange', () => { if (doc.visibilityState === 'hidden') flush(); });
         }
         return pbjs;
-      }).catch(() => null);
+      }).catch((error) => {
+        console.warn('[MudTail Ads] Prebid is off for this page:', error?.message ?? error); // the slots are requested without bids
+        return null;
+      });
     }
     return ready;
   }

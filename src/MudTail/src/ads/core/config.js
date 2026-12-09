@@ -144,6 +144,7 @@ export function parsePrebidConfig(raw, errors = []) {
   if (!bidders.length) { errors.push('prebid: no usable bidder, Prebid stays off'); return null; }
 
   const floorsUrl = isObject(raw.floors) && typeof raw.floors.url === 'string' && isUrl(raw.floors.url) ? raw.floors.url : null;
+  const currencyUrl = isObject(raw.floors) && typeof raw.floors.currencyUrl === 'string' && isUrl(raw.floors.currencyUrl) ? raw.floors.currencyUrl : null;
   const analyticsUrl = isObject(raw.analytics) && typeof raw.analytics.url === 'string' && isUrl(raw.analytics.url) ? raw.analytics.url : null;
   let sample = isObject(raw.analytics) ? Number(raw.analytics.sample) : NaN;
   // The Ads Server sends the sample as a whole percent (1-100); 0 turns analytics off
@@ -153,6 +154,8 @@ export function parsePrebidConfig(raw, errors = []) {
     timeoutMs, failsafeMs, pbsUrl, accountId, currency,
     priceGranularity: { buckets: normalizeBuckets(isObject(raw.priceGranularity) ? raw.priceGranularity.buckets : null, errors) },
     floors: floorsUrl ? { url: floorsUrl } : null,
+    // Prebid's currency module fetches this (conversionRateFile); null = no fetch at all, USD only
+    currencyUrl,
     bidders,
     analytics: analyticsUrl && sample > 0 ? { url: analyticsUrl, sample } : null,
   };

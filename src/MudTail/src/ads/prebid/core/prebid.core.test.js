@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseAdsConfig } from '../../core/config.js';
-import { buildAdUnit, buildPbjsConfig, priceBuckets, serverBidders } from './adunits.js';
+import { buildAdUnit, buildPbjsConfig, currencyConfig, priceBuckets, serverBidders } from './adunits.js';
 import { runAuction } from './auction.js';
 import { toKeyValues, hasBid, staleKeys } from './targeting.js';
 import { createCollector, createAnalytics, MAX_EVENTS } from './analytics.js';
@@ -10,7 +10,7 @@ import { auctionAllowed, consentConfig } from './consent.js';
 const PREBID = {
   enabled: true, timeoutMs: 800, failsafeMs: 1500, pbsUrl: 'https://pbs.example.com/', accountId: 'acc1', currency: 'USD',
   priceGranularity: { buckets: [{ max: 5, increment: 0.05 }, { max: 20, increment: 0.5 }] },
-  floors: { url: '/api/ads/public/floors' },
+  floors: { url: '/api/ads/public/floors', currencyUrl: '/_ads/currency.json' },
   bidders: [
     { code: 'fakessp', mode: 'server', params: { 'top-banner': { placementId: 't1' }, 'in-article': { placementId: 'i1' } } },
     { code: 'rubicon', mode: 'browser', params: { 'top-banner': { accountId: 1, siteId: 2, zoneId: 3 } } },
@@ -46,6 +46,7 @@ test('the contract sample parses: times, bidders, buckets, urls', () => {
   assert.equal(p.currency, 'USD');
   assert.deepEqual(p.bidders.map((b) => b.code), ['fakessp', 'rubicon']);
   assert.deepEqual(p.floors, { url: '/api/ads/public/floors' });
+  assert.equal(p.currencyUrl, '/_ads/currency.json');
   assert.deepEqual(p.analytics, { url: '/_ads/analytics', sample: 25 });
 });
 
@@ -110,7 +111,7 @@ test('pbjs config: timeout, currency, bucket mins, floors, consent, s2s with the
   const { config } = parse();
   const c = buildPbjsConfig(config.prebid, consentConfig(null));
   assert.equal(c.timeout, 800);
-  assert.deepEqual(c.currency, { adServerCurrency: 'USD', granularityMultiplier: 1 });
+  assert.equal(c.currency.conversionRateFile, '/_ads/currency.json');
   assert.deepEqual(c.priceGranularity.buckets.map((b) => [b.min, b.max, b.increment]), [[0, 5, 0.05], [5, 20, 0.5]]);
   assert.equal(c.floors.endpoint.url, '/api/ads/public/floors');
   assert.ok(c.floors.auctionDelay <= 200);
@@ -119,6 +120,8 @@ test('pbjs config: timeout, currency, bucket mins, floors, consent, s2s with the
   assert.equal(c.s2sConfig.endpoint.p1Consent, 'https://pbs.example.com/openrtb2/auction');
   assert.ok(c.s2sConfig.timeout < c.timeout);
   assert.deepEqual(serverBidders(config.prebid), ['fakessp']);
+  assert.equal(c.floors.additionalSchemaFields.deviceType(), 'desktop');
+  assert.equal(buildPbjsConfig(config.prebid, null, { deviceType: () => 'mobile' }).floors.additionalSchemaFields.deviceType(), 'mobile');
   const browserOnly = { ...config.prebid, bidders: [config.prebid.bidders[1]], floors: null };
   const c2 = buildPbjsConfig(browserOnly, consentConfig(null));
   assert.equal(c2.s2sConfig, undefined);
@@ -260,4 +263,28 @@ test('consent: limited ads skip the auction; personalised and npa run it; the TC
   assert.equal(c.gdpr.defaultGdprScope, true);
   assert.equal(consentConfig({ gdpr: false, mode: 'personalized' }).gdpr.defaultGdprScope, false);
   assert.ok(c.gdpr.rules.every((r) => r.enforcePurpose && r.enforceVendor));
+});
+
+test('consent: no CMP on the page and no GDPR → no consentManagement block (Prebid would only log errors); a CMP, or an unknown scope, keeps it', () => {
+  assert.equal(consentConfig({ gdpr: false, mode: 'personalized' }, { hasCmp: false }), null);
+  assert.ok(consentConfig({ gdpr: false, mode: 'personalized' }, { hasCmp: true }));
+  assert.ok(consentConfig({ gdpr: null, mode: 'npa' }, { hasCmp: false })); // the CMP never answered: enforce
+  const { config } = parse();
+  assert.equal('consentManagement' in buildPbjsConfig(config.prebid, null), false);
+});
+
+test('currency: the Ads Server file, USD defaults when it fails, no auctionDelay; no URL means no fetch at all (not the third-party default)', () => {
+  const { config } = parse();
+  const withUrl = currencyConfig(config.prebid);
+  assert.deepEqual(withUrl, { adServerCurrency: 'USD', granularityMultiplier: 1, conversionRateFile: '/_ads/currency.json', defaultRates: { USD: { USD: 1 } } });
+  assert.equal('auctionDelay' in withUrl, false); // a slow rate file must not hold an auction
+  const without = currencyConfig({ ...config.prebid, currencyUrl: null });
+  assert.equal('conversionRateFile' in without, false);
+  assert.deepEqual(without.rates, { USD: { USD: 1 } }); // explicit rates: the module does not fetch
+  assert.equal(parse({ ...CONFIG, prebid: { ...PREBID, floors: { url: '/f', currencyUrl: 'ftp://x' } } }).config.prebid.currencyUrl, null);
+});
+
+test('consent: a CMP that never answered (gdpr null) skips the auction; Prebid would cancel it anyway', () => {
+  assert.equal(auctionAllowed({ ready: false, gdpr: null, mode: 'npa', npa: true }), false);
+  assert.equal(auctionAllowed({ gdpr: true, mode: 'npa' }), true);
 });
