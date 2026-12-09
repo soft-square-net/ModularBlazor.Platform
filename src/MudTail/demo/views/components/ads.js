@@ -4,10 +4,14 @@ import { use, hasPlugin, getPlugin } from 'mudtail';
 import ads from 'mudtail/ads';
 import { componentPage, esc } from './page.js';
 
+const PUBLISHER_ID = 'pub-7445302147671862'; // the AdSense publisher (a public id: it is also in ads.txt)
+
 // The page config, as the Ads Server sends it (GET /api/ads/public/page) and Module.Site embeds it.
 const CONFIG = {
   enabled: true,
   gpt: { networkCode: '6355419', lazy: { fetchMarginPercent: 200, renderMarginPercent: 100 } },
+  // Google's consent tool for this AdSense publisher: the plugin waits for its TCF API (the demo answers it with a stub, see below)
+  cmp: { kind: 'google', publisherId: PUBLISHER_ID },
   label: { ar: 'إعلان', en: 'Advertisement' },
   targeting: { section: 'travel', lang: 'en', post: 'demo' },
   slots: [
@@ -56,8 +60,23 @@ const STUB = `(() => {
   pbjs.que.push = (fn) => fn();
 })();`;
 
+// Demo only: a stand-in for the page's consent tool, so the Prebid example runs here. Google's real CMP (Funding Choices,
+// for the publisher below) shows nothing and exposes no __tcfapi on localhost, and without a consent answer the plugin
+// (rightly) serves Google only and leaves Prebid off. This stub answers "GDPR does not apply" like a CMP would outside the
+// EU. A real page loads its CMP tag instead (Module.Site does), and never ships a stub.
+function installDemoConsent() {
+  if (typeof window.__tcfapi === 'function') return;
+  const data = { tcString: '', gdprApplies: false, eventStatus: 'tcloaded', cmpStatus: 'loaded', listenerId: 1, purpose: { consents: {}, legitimateInterests: {} }, vendor: { consents: {}, legitimateInterests: {} } };
+  window.__tcfapi = (command, _version, callback) => {
+    if (command === 'ping') callback({ gdprApplies: false, cmpLoaded: true, cmpStatus: 'loaded', displayStatus: 'hidden', apiVersion: '2.2' }, true);
+    else if (command === 'addEventListener' || command === 'getTCData') callback(data, true);
+    else if (command === 'removeEventListener') callback(true, true);
+  };
+}
+
 const ensure = () => {
   if (hasPlugin('ads')) return;
+  installDemoConsent();
   const prebidUrl = URL.createObjectURL(new Blob([STUB], { type: 'text/javascript' }));
   use(ads, { config: CONFIG, prebidUrl });
 };
