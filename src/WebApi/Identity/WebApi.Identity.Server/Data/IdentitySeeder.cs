@@ -81,6 +81,12 @@ public sealed class ExtraServiceClientOptions
     /// <summary>From a secret store; a Development value only in a Development setup.</summary>
     public string? ClientSecret { get; set; }
     public string? DisplayName { get; set; }
+
+    /// <summary>
+    /// The tenants this client may ask a <em>tenant-bound</em> token for (the <c>tenant</c> parameter of its client-credentials
+    /// request): exact tenant ids, never "*". Empty (the default): it gets none. See <c>ServiceTenantBinding</c>.
+    /// </summary>
+    public List<string> BoundTenants { get; set; } = [];
 }
 
 public sealed class SeedOptions
@@ -380,7 +386,7 @@ public static class IdentitySeeder
                     "Delete it there, or remove it from the configuration.", client.ClientId);
                 continue;
             }
-            await UpsertAsync(applications, new OpenIddictApplicationDescriptor
+            var descriptor = new OpenIddictApplicationDescriptor
             {
                 ClientId = client.ClientId,
                 ClientSecret = client.ClientSecret,
@@ -391,7 +397,10 @@ public static class IdentitySeeder
                     Permissions.Endpoints.Token, Permissions.GrantTypes.ClientCredentials,
                     Permissions.Prefixes.Scope + IdentityClaims.ApiScope,
                 },
-            }, ct, logger);
+            };
+            if (ServiceTenantBinding.Normalize(client.BoundTenants) is { Count: > 0 } bound)
+                descriptor.Properties[ServiceTenantBinding.Property] = ServiceTenantBinding.ToProperty(bound);
+            await UpsertAsync(applications, descriptor, ct, logger);
         }
     }
 

@@ -23,6 +23,9 @@ public static class ConnectEndpoints
     /// </summary>
     public const string PlatformTenant = "~platform";
 
+    /// <summary>The request parameter that names the tenant (authorization requests, and a client-credentials request for a tenant-bound service token).</summary>
+    public const string TenantParameter = "tenant";
+
     public static void MapConnectEndpoints(this IEndpointRouteBuilder app)
     {
         app.MapMethods(AuthorizePath, [HttpMethods.Get, HttpMethods.Post], (Delegate)AuthorizeAsync).ExcludeFromDescription();
@@ -131,7 +134,8 @@ public static class ConnectEndpoints
 
         if (request.IsClientCredentialsGrantType())
         {
-            // Service clients (Elsa, workers): sub = client_id, no tenant (each call carries X-Tenant, which the host checks).
+            // Service clients (Elsa, workers): sub = client_id, no tenant (each call carries X-Tenant, which the host checks), unless the
+            // client asks for a tenant-bound token and its own list allows it (ServiceTenantBinding).
             var application = await applications.FindByClientIdAsync(request.ClientId!, ct)
                 ?? throw new InvalidOperationException("The client application cannot be found.");
             var identity = new ClaimsIdentity(TokenValidationParameters.DefaultAuthenticationType, Claims.Name, Claims.Role);
@@ -149,6 +153,18 @@ public static class ConnectEndpoints
             if (admin && scopes.Length > 1)
                 return Forbid(Errors.InvalidScope,
                     $"Ask for '{scopes.First(s => s is IdentityClaims.AdminScope or ImpersonationNames.Scope or IdentityClaims.MembersScope)}' alone.");
+            // A tenant-bound token (see ServiceTenantBinding): the client names the tenant it acts for, and may only name one of its own list.
+            if ((string?)request[TenantParameter] is { Length: > 0 } bindTo)
+            {
+                var allowed = ServiceTenantBinding.Allowed(await applications.GetPropertiesAsync(application, ct));
+                if (ServiceTenantBinding.Refusal(bindTo, allowed, scopes) is { } refused)
+                {
+                    context.RequestServices.GetRequiredService<ILoggerFactory>().CreateLogger(typeof(ConnectEndpoints))
+                        .LogWarning("Client {Client} was refused a token bound to tenant {Tenant}: {Reason}", request.ClientId, bindTo, refused);
+                    return Forbid(Errors.InvalidRequest, refused);
+                }
+                identity.SetClaim(IdentityClaims.Tenant, bindTo.Trim().ToLowerInvariant());
+            }
             identity.SetScopes(scopes);
             identity.SetResources(admin ? IdentityClaims.IdentityAudience : IdentityClaims.Audience);
             identity.SetDestinations(_ => [Destinations.AccessToken]);
