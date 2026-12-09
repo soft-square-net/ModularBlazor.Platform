@@ -121,6 +121,29 @@ platform-role permissions, and an impersonation token is refused. `ITenantContex
 say who it is; authorize it from the module's own data (an agreement, a collection) with the token's `sub`. The token
 already proves the caller's tenant, so the module may trust `CallerTenantId`.
 
+### A background job as a tenant: tenant-bound service tokens
+
+A service client's token has no tenant: each call names one with `X-Tenant`, and only the grants the client holds in that
+tenant apply. So a background job of tenant B (a deposit rule) could not call tenant A's cross-tenant endpoint: A saw a
+service client, not "tenant B". A client can instead ask the identity service for a token **bound to B**: add
+`tenant=B` to its client-credentials request. The token then carries `tenant: "B"`, and the host treats it exactly like
+a signed-in user of B (the table above).
+
+It is allowed only when **the client's own list names B**: `Identity:ServiceClients:n:BoundTenants`, exact tenant ids
+(no `"*"`; a client made in the admin UI has none; a client with no list is refused). It is only issued for the `api`
+scope. Nothing else widens:
+
+- The bound token is **narrower** than the plain one. The plain token works in every tenant where the client holds
+  grants; the bound one works in B, and elsewhere only through a `.CrossTenant(...)` endpoint that a
+  `Tenancy:CrossTenant:Grants` entry allows from B. The grants stay the gate.
+- In the serving tenant it holds nothing (no grants, no roles); the module authorizes it from its own data.
+- Removing a tenant from the list stops new tokens at once; tokens already issued expire with their lifetime.
+- Every refusal is logged by the identity service (client, tenant, reason).
+
+```json
+{ "Identity": { "ServiceClients": [ { "ClientId": "archiving-service", "BoundTenants": [ "daily", "weekly" ] } ] } }
+```
+
 ## Database per tenant, schema per module
 
 - A tenant row names a **server** (a connection-string name, e.g. `tenant-data`) and a database; there are no secrets

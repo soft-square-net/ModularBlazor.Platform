@@ -19,7 +19,9 @@ Limits on a rule: post kinds, licences and the largest file. A deposit never fai
 ## Sending
 
 A deposit is sent with the caller's own sign-in (**Send now**) or, when the module's service client is accepted by the host, by the
-background sweep. Until the host issues tenant-bound service tokens, background deposits wait for **Send now**.
+background sweep. For the centre the service client asks the identity service for a token bound to the publication's tenant (the tenant must be in the client's
+`Identity:ServiceClients:n:BoundTenants`, Platform preview.34 or newer, see [tenant-bound service tokens](../../backend/tenancy-data/#a-background-job-as-a-tenant-tenant-bound-service-tokens)).
+Without it background deposits wait for **Send now**.
 
 A deposit may carry a licence, a credit, a visibility (`owner`, `publications` with `allowedTenants`, or `organization`) and
 whether originals are open. The visibility asked is narrowed by the collection's default and the agreement, never widened.

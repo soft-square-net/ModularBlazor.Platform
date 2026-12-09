@@ -28,6 +28,7 @@ namespace soft.square.net.WebApi.Tests.Tenancy;
 public sealed class CrossTenantTests
 {
     private const string Issuer = "cross-tenant-tests";
+    private const string ServiceClient = "archiving-service";
     private static readonly byte[] Key = Encoding.UTF8.GetBytes("cross-tenant-tests-signing-key-0123456789-abcdef");
 
     public sealed record Seen(string? Tenant, string? Caller, bool IsCrossTenant, string[] Permissions, bool HasGrant);
@@ -84,6 +85,11 @@ public sealed class CrossTenantTests
         await app.Services.GetRequiredService<IGrantRepository>().AddAsync(new AccessGrant(Guid.NewGuid(), "beta", "u1", "org.read",
             AccessScope.Tenant, null, null, GrantSources.Standing, DateTimeOffset.UtcNow, null), TestContext.Current.CancellationToken);
 
+        // A module's service client holds a grant in both tenants (the host grants it per tenant): what it holds in one never counts in the other.
+        foreach (var tenant in new[] { "acme", "beta" })
+            await app.Services.GetRequiredService<IGrantRepository>().AddAsync(new AccessGrant(Guid.NewGuid(), tenant, ServiceClient, "org.read",
+                AccessScope.Tenant, null, null, GrantSources.Standing, DateTimeOffset.UtcNow, null), TestContext.Current.CancellationToken);
+
         var address = app.Services.GetRequiredService<IServer>().Features.GetRequiredFeature<IServerAddressesFeature>().Addresses.First();
         return new Host(app, new HttpClient { BaseAddress = new Uri(address) });
     }
@@ -95,6 +101,21 @@ public sealed class CrossTenantTests
     {
         var claims = new Dictionary<string, object> { [PlatformClaims.Subject] = userId, [PlatformClaims.Tenant] = tenant };
         if (roles.Length > 0) claims[PlatformClaims.Role] = roles;
+        return new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
+        {
+            Issuer = Issuer,
+            Audience = Issuer,
+            Claims = claims,
+            Expires = DateTime.UtcNow.AddHours(1),
+            SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(Key), SecurityAlgorithms.HmacSha256)
+        });
+    }
+
+    /// <summary>A service client's token as the identity service issues it: sub is the client id; the tenant claim only when it is a tenant-bound one.</summary>
+    private static string ServiceToken(string? boundTenant)
+    {
+        var claims = new Dictionary<string, object> { [PlatformClaims.Subject] = ServiceClient };
+        if (boundTenant is not null) claims[PlatformClaims.Tenant] = boundTenant;
         return new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
         {
             Issuer = Issuer,
@@ -174,6 +195,49 @@ public sealed class CrossTenantTests
         seen.Caller.ShouldBeNull();
         seen.IsCrossTenant.ShouldBeFalse();
         seen.HasGrant.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task A_tenant_bound_service_token_is_a_cross_tenant_caller_with_nothing_of_its_own_there()
+    {
+        await using var host = await StartAsync(("beta", "acme", "archive.deposit"));
+
+        var response = await GetAsync(host, "/cross", ServiceToken("beta"), "acme");
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        var seen = (await response.Content.ReadFromJsonAsync<Seen>(TestContext.Current.CancellationToken))!;
+        seen.Tenant.ShouldBe("acme");
+        seen.Caller.ShouldBe("beta");
+        seen.IsCrossTenant.ShouldBeTrue();
+        seen.Permissions.ShouldBeEmpty();
+        seen.HasGrant.ShouldBeFalse();   // the client's grant in acme does not count for a call from beta
+    }
+
+    [Fact]
+    public async Task A_service_token_bound_to_tenant_A_cannot_act_as_tenant_B()
+    {
+        // Only beta -> acme is granted. A token bound to beta gets nothing on a call the other way, nor on an unmarked endpoint,
+        // nor on a tenant with no grant, nor on a suspended one.
+        await using var host = await StartAsync(("beta", "acme", "archive.deposit"));
+
+        (await GetAsync(host, "/cross", ServiceToken("acme"), "beta")).StatusCode.ShouldBe(HttpStatusCode.Forbidden);   // acme -> beta: no grant
+        (await GetAsync(host, "/plain", ServiceToken("beta"), "acme")).StatusCode.ShouldBe(HttpStatusCode.Forbidden);   // not a cross-tenant endpoint
+        (await GetAsync(host, "/cross", ServiceToken("beta"), "closed")).StatusCode.ShouldBe(HttpStatusCode.Forbidden); // no grant to closed
+        (await GetAsync(host, "/cross", ServiceToken("beta"), "elsewhere")).StatusCode.ShouldBe(HttpStatusCode.NotFound); // unknown tenant
+    }
+
+    [Fact]
+    public async Task A_bound_service_token_is_narrower_than_the_plain_one()
+    {
+        await using var host = await StartAsync(("beta", "acme", "archive.deposit"));
+
+        // The plain token (no tenant claim) works in any tenant where the client holds grants; it is never a cross-tenant caller.
+        var plainInAcme = (await (await GetAsync(host, "/plain", ServiceToken(null), "acme")).Content.ReadFromJsonAsync<Seen>(TestContext.Current.CancellationToken))!;
+        (plainInAcme.Tenant, plainInAcme.IsCrossTenant, plainInAcme.HasGrant).ShouldBe(("acme", false, true));
+
+        // A bound one works in its own tenant just the same, and is refused on an ordinary endpoint of every other tenant.
+        var boundInBeta = (await (await GetAsync(host, "/plain", ServiceToken("beta"), "beta")).Content.ReadFromJsonAsync<Seen>(TestContext.Current.CancellationToken))!;
+        (boundInBeta.Tenant, boundInBeta.IsCrossTenant, boundInBeta.HasGrant).ShouldBe(("beta", false, true));
+        (await GetAsync(host, "/plain", ServiceToken("beta"), "acme")).StatusCode.ShouldBe(HttpStatusCode.Forbidden);
     }
 
     [Fact]
