@@ -628,6 +628,12 @@ The tenant's outgoing mail. Modules never handle addresses or SMTP: they ask the
   log) and the text by language as plain text (subject, paragraphs, at most one button with an absolute http(s) URL,
   small print). `MailRequest.Problem()` says what is wrong with one before it is published. `Essential: true` is only
   for what members must get (security notices): such mail ignores their choices.
+- **One message to one address, now (`ITransactionalMail`, `WebApi.Contracts.Mail`):** for mail to someone who is not a
+  member (a newsletter's confirmation link), which the queue above cannot carry (it looks addresses up by user id and
+  keeps bodies until sent). The host sends it at once through `IMailTransport`, laid out like the rest and under the tenant's
+  name, and keeps and logs nothing: no address, subject or link. The button's URL may carry a one-time secret. It throws
+  `MailNotConfiguredException` without a mail server and another exception when the server refuses, so the caller decides
+  what to do. No queue, retries, suppression list or opt-outs: the caller owns those.
 - **Queueing:** the module's handler looks the members up on the identity service with the host's members client
   (`IMemberAddresses`: `POST /api/service/tenants/{tenant}/member-search` with ids, addresses included; it needs
   `Auth:Members:ClientSecret`), picks the text in the tenant's mail language (else Arabic, else English), lays it out

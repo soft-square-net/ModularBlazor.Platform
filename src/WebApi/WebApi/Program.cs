@@ -53,6 +53,8 @@ builder.Services.AddConfigurationPacks();
 // Outgoing mail (WebApi.Mail): the SMTP server and sender of section Mail or ConnectionStrings:mail, used by the "mail"
 // core module's workers (IMailTransport). Without a server, mail is off and the module skips what it is asked to send.
 soft.square.net.WebApi.Mail.MailServiceCollectionExtensions.AddPlatformMail(builder.Services, builder.Configuration);
+// ITransactionalMail for modules: one message to one address now (a reader's confirmation), nothing queued or logged.
+builder.Services.AddScoped<soft.square.net.WebApi.Contracts.Mail.ITransactionalMail, soft.square.net.WebApi.Mail.TransactionalMailSender>();
 // Authentication (JWT from the identity service; dev tokens via dotnet user-jwts), a fallback policy that requires a
 // signed-in caller, and permissions evaluated against per-tenant grants (IAccessScopes / IGrantStore for modules).
 builder.AddPlatformSecurity("broker");
