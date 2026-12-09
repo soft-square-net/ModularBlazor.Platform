@@ -1,0 +1,23 @@
+// The custom Prebid.js build (npm run build:prebid → dist/mudtail.prebid.js). Prebid is built from source with only
+// the modules the Ads Server's page config can use, so the file stays small (every module you add costs bytes for
+// every visitor). Changing this file means rebuilding the checked-in artifact in UI.MudTail's wwwroot/js/plugins.
+
+/** The Prebid.js release the artifact is built from (npm: prebid.js). */
+export const PREBID_VERSION = '11.55.0';
+
+/** Always in the build: consent, floors, currency, GAM matching and Prebid Server. */
+export const CORE_MODULES = [
+  'consentManagementTcf', // reads the TC string through __tcfapi (the CMP the ads plugin already waits for)
+  'tcfControl',           // enforces purposes and vendors per bidder: without it consent would only be forwarded
+  'priceFloors',          // the floors endpoint (GET /api/ads/public/floors)
+  'currency',             // the conversion file (GET /api/ads/public/currency.json)
+  'gptPreAuction',        // sets the GPID/pbadslot from the GAM ad unit path
+  'prebidServerBidAdapter', // s2sConfig: the self-hosted Prebid Server
+];
+
+/**
+ * Browser-side bidders (a config bidder with mode "browser" needs its adapter here, a server bidder does not: it
+ * runs in Prebid Server). Empty until a real SSP is signed; add the adapter module names, e.g. 'rubiconBidAdapter'.
+ * Also settable per build: PREBID_BIDDERS=rubiconBidAdapter,appnexusBidAdapter npm run build:prebid
+ */
+export const BROWSER_BIDDERS = [];

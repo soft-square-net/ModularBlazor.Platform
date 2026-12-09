@@ -1,0 +1,74 @@
+// MudTail Ads / Prebid, DOM-free: the Prebid ad units for the page's slots, and the pbjs.setConfig() object.
+// An ad unit's `code` is the slot's element id: that is how Prebid finds the GPT slot again
+// (setTargetingForGPTAsync([code])), so the id must be set before the unit is built.
+
+import { sizesAt } from '../../core/layout.js';
+
+/** The banner sizes Prebid may ask for at this width (no "fluid": Prebid has no such size). */
+export function bannerSizes(slot, width) {
+  return sizesAt(slot, width).filter((s) => s !== 'fluid');
+}
+
+/**
+ * The ad unit for one slot at this viewport width, or null when nothing can bid: no banner size here (e.g. a
+ * mobile anchor on desktop) or no bidder has params for this slot type.
+ * `maxHeight` is the mobile anchor's height limit.
+ */
+export function buildAdUnit(slot, elementId, prebid, { width, maxHeight = Infinity } = {}) {
+  const sizes = bannerSizes(slot, width).filter((s) => s[1] <= maxHeight);
+  if (!sizes.length) return null;
+  const bids = [];
+  for (const bidder of prebid.bidders) {
+    const params = bidder.params[slot.type];
+    if (params) bids.push({ bidder: bidder.code, params: { ...params } });
+  }
+  if (!bids.length) return null;
+  return {
+    code: elementId,
+    mediaTypes: { banner: { sizes } },
+    // The GAM path as GPID: floors, analytics and gptPreAuction match on it
+    ortb2Imp: { ext: { gpid: slot.adUnit, data: { pbadslot: slot.adUnit } } },
+    bids,
+  };
+}
+
+/** Prebid's custom price buckets: each row starts where the previous one ends. */
+export function priceBuckets(buckets) {
+  let min = 0;
+  return buckets.map((b) => { const row = { min, max: b.max, increment: b.increment, precision: 2 }; min = b.max; return row; });
+}
+
+/** The bidders that run in Prebid Server (they are listed in s2sConfig), in config order. */
+export const serverBidders = (prebid) => prebid.bidders.filter((b) => b.mode === 'server').map((b) => b.code);
+
+/**
+ * The object for pbjs.setConfig(). `consent` is consentConfig() from ./consent.js.
+ * Prebid's own auction timeout is timeoutMs; the failsafe (later) is ours, in ./auction.js.
+ */
+export function buildPbjsConfig(prebid, consent) {
+  const config = {
+    timeout: prebid.timeoutMs,
+    enableSendAllBids: true, // hb_pb_<bidder> for every bidder: the line items match per bidder (G2 plan)
+    sendBidsControl: { bidLimit: prebid.bidders.length },
+    currency: { adServerCurrency: prebid.currency, granularityMultiplier: 1 },
+    priceGranularity: { buckets: priceBuckets(prebid.priceGranularity.buckets) },
+    consentManagement: consent,
+    userSync: { syncEnabled: true, syncDelay: 3000, filterSettings: { iframe: { bidders: '*', filter: 'include' } } },
+    gptPreAuction: { enabled: true, mcmEnabled: false },
+  };
+  if (prebid.floors) config.floors = { enforcement: { floorDeals: false, bidAdjustment: true }, auctionDelay: Math.min(150, Math.floor(prebid.timeoutMs / 4)), endpoint: { url: prebid.floors.url } };
+  const server = serverBidders(prebid);
+  if (server.length) {
+    config.s2sConfig = {
+      accountId: prebid.accountId ?? '',
+      bidders: server,
+      adapter: 'prebidServer',
+      enabled: true,
+      endpoint: { p1Consent: `${prebid.pbsUrl}/openrtb2/auction`, noP1Consent: `${prebid.pbsUrl}/openrtb2/auction` },
+      syncEndpoint: { p1Consent: `${prebid.pbsUrl}/cookie_sync`, noP1Consent: `${prebid.pbsUrl}/cookie_sync` },
+      timeout: Math.max(100, Math.floor(prebid.timeoutMs * 0.8)), // PBS must answer before the browser bidders' deadline
+      allowUnknownBidderCodes: false,
+    };
+  }
+  return config;
+}

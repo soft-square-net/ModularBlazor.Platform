@@ -43,7 +43,9 @@ const tidy = {
     cpSync(workers, resolve(outDir, 'js/monaco'), { recursive: true });
     // The Ads site edition (MudTail's dist/mudtail.ads.site.js): server-rendered public pages load it from
     // /_content/soft.square.net.UI.MudTail/js/plugins/mudtail.ads.site.js, without the rest of the runtime.
-    for (const file of ['mudtail.ads.site.js', 'mudtail.ads.site.js.map']) {
+    // With prebid.enabled in the page config the plugin loads the custom Prebid build from the same folder
+    // (MudTail's dist/mudtail.prebid.js, npm run build:prebid).
+    for (const file of ['mudtail.ads.site.js', 'mudtail.ads.site.js.map', 'mudtail.prebid.js']) {
       const from = resolve(mudtailDist, file);
       if (!existsSync(from)) throw new Error(`${file} is missing (${from}): build MudTail first (npm run build:mudtail).`);
       cpSync(from, resolve(outDir, 'js/plugins', file));

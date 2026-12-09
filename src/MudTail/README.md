@@ -53,6 +53,7 @@ dist/                 build output (git-ignored)
 | `dist/tailwind.css` | Tailwind v4 preset mapping the tokens to utilities |
 | `dist/mudtail.ads.js` | The Ads plugin (`mudtail/ads`, or `loadPlugin`): Google Ad Manager slots; see [Ads](#ads-google-ad-manager) |
 | `dist/mudtail.ads.site.js` | The Ads site edition: standalone, minified, for server-rendered pages without MudTail (UI.MudTail serves it from `js/plugins/`) |
+| `dist/mudtail.prebid.js` | The custom Prebid.js build the ads plugin loads when its config has `prebid.enabled` (`npm run build:prebid`) |
 
 ## Theme tokens
 
@@ -879,6 +880,29 @@ The site edition reads `#mud-ads-config`, fills every `[data-mud~="ad-slot"]`, a
 `ad:requested`, `ad:rendered` (`detail.size`), `ad:empty` (`detail.reason`: `no-fill` | `unavailable`) and
 `ad:closed`, and carry `data-state` (`loading`, `requested`, `rendered`, `empty`, `failed`, `off`, `closed`).
 The demo page (Components ▸ Plugins ▸ Ads) uses Google's public GPT test network (`/6355419/…`), in LTR and RTL.
+
+#### Header bidding (Prebid, G2)
+
+An optional `prebid` block in the page config turns on Prebid.js with the self-hosted Prebid Server:
+`{ enabled, timeoutMs, failsafeMs, pbsUrl, accountId, currency: "USD", priceGranularity: { buckets: [{ max, increment }] },
+floors: { url }, bidders: [{ code, mode: "server" | "browser", params: { <slotType>: { … } } }], analytics: { url, sample } }`.
+Absent or `enabled: false` leaves the plugin exactly as above and loads no Prebid code. When on:
+
+- The custom Prebid build `dist/mudtail.prebid.js` (a classic script; UI.MudTail serves it next to the ads script) loads
+  lazily after GPT is up. `npm run build:prebid` builds it from the Prebid.js release pinned in
+  `src/ads/prebid/build.config.mjs` (modules: consentManagementTcf, tcfControl, priceFloors, currency, gptPreAuction,
+  prebidServerBidAdapter, plus the browser bidders listed there or in `PREBID_BIDDERS`); `build:ads` runs it. The first
+  run installs Prebid.js into `node_modules/.cache/mudtail-prebid` (a few minutes, Node 24+).
+- GPT's initial load and its own lazy loading are off. When a slot comes within the lazy margin of the viewport (the same
+  `fetchMarginPercent`, times `mobileScaling` on phones) the auction runs, Prebid sets `hb_pb`, `hb_bidder`, `hb_pb_<bidder>`
+  … on the GPT slot (`setTargetingForGPTAsync`), and the slot is refreshed. Prebid late, failing, blocked, or without a
+  unit for the slot: after `failsafeMs` the slot is requested without bids. The page is never blocked; SafeFrame stays forced.
+  The slot raises `ad:auction` (`detail.status`: `bids` | `failsafe` | `error` | `skipped`, `detail.ms`) before `ad:requested`.
+- Consent: Limited Ads (no storage consent) skip the auction; otherwise Prebid's TCF modules enforce purposes and vendors
+  per bidder.
+- Analytics: a sampled page view (`analytics.sample`) reduces Prebid's events to counters (bidder, slot type, size,
+  outcome `won | lost | below-floor | timeout | nobid`, CPM bucket) and posts them in batches with `sendBeacon`
+  (`{ v: 1, items: [...] }`, JSON). The server adds the viewer's tier itself.
 
 ## Using it from Blazor
 

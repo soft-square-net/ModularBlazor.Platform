@@ -1,0 +1,30 @@
+// MudTail Ads / Prebid, DOM-free: the visitor's consent (the decision from ../../core/consent.js) mapped onto
+// Prebid's consent modules. Prebid reads the TC string through __tcfapi itself (consentManagementTcf) and enforces
+// purposes and vendors per bidder (tcfControl); we only configure them, and decide whether an auction runs at all.
+
+/**
+ * Whether to run the auction:
+ *   personalized, npa  yes: Prebid's TCF enforcement drops the bidders that have no consent
+ *   limited            no: without storage consent no SSP may be asked, and Google serves Limited Ads on its own
+ * A `null` decision (no CMP on the page, not GDPR) runs the auction.
+ */
+export function auctionAllowed(decision) {
+  return !decision || decision.mode !== 'limited';
+}
+
+/** pbjs.setConfig({ consentManagement }): the TCF v2 block. */
+export function consentConfig(decision, { timeoutMs = 1000 } = {}) {
+  return {
+    gdpr: {
+      cmpApi: 'iab',
+      timeout: Math.min(timeoutMs, 3000),
+      // No CMP answer in time: assume GDPR applies (enforce) unless the CMP told us it does not
+      defaultGdprScope: decision?.gdpr !== false,
+      rules: [
+        { purpose: 'storage', enforcePurpose: true, enforceVendor: true },
+        { purpose: 'basicAds', enforcePurpose: true, enforceVendor: true },
+        { purpose: 'measurement', enforcePurpose: true, enforceVendor: true },
+      ],
+    },
+  };
+}

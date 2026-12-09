@@ -1,0 +1,193 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { loadPrebid, createPrebid } from './prebid.js';
+import { createAdsRuntime } from '../runtime.js';
+
+function fakeDoc() {
+  const scripts = [];
+  return {
+    scripts,
+    querySelector: (sel) => scripts.find((s) => sel.includes(s.src)) ?? null,
+    createElement: () => ({ addEventListener(ev, fn) { this[`on${ev}`] = fn; }, remove() { const i = scripts.indexOf(this); if (i >= 0) scripts.splice(i, 1); } }),
+    head: { appendChild: (s) => scripts.push(s) },
+    addEventListener() {},
+    visibilityState: 'visible',
+  };
+}
+
+function fakePbjs() {
+  const calls = [];
+  const handlers = {};
+  const pbjs = {
+    que: [],
+    calls,
+    setConfig: (c) => calls.push(['setConfig', c]),
+    onEvent: (n, fn) => { handlers[n] = fn; },
+    setTargetingForGPTAsync: (codes) => calls.push(['targeting', codes]),
+    requestBids: ({ adUnits, timeout, bidsBackHandler }) => { calls.push(['requestBids', adUnits[0].code, timeout]); pbjs.back = bidsBackHandler; },
+    handlers,
+  };
+  return pbjs;
+}
+const PREBID = { timeoutMs: 800, failsafeMs: 1500, pbsUrl: null, accountId: null, currency: 'USD', priceGranularity: { buckets: [{ max: 20, increment: 0.1 }] }, floors: null, bidders: [{ code: 'b', mode: 'browser', params: {} }], analytics: { url: '/a', sample: 1 } };
+
+test('loadPrebid injects the script once and resolves when it has run; a failed load can be retried', async () => {
+  const doc = fakeDoc();
+  const win = {};
+  const p1 = loadPrebid({ win, doc, src: '/x/prebid.js' });
+  const p2 = loadPrebid({ win, doc, src: '/x/prebid.js' });
+  assert.equal(p1, p2);
+  assert.equal(doc.scripts.length, 1);
+  win.pbjs.que.forEach((fn) => fn());
+  assert.equal(await p1, win.pbjs);
+
+  const win2 = {}; const doc2 = fakeDoc();
+  const bad = loadPrebid({ win: win2, doc: doc2, src: '/y/prebid.js' });
+  doc2.scripts[0].onerror();
+  await assert.rejects(bad);
+  loadPrebid({ win: win2, doc: doc2, src: '/y/prebid.js' }); // not cached, and the failed script is gone: injects again
+  assert.equal(doc2.scripts.length, 1);
+});
+
+test('request: configures once, runs the auction, sets targeting on the GPT slot, then calls done', async () => {
+  const doc = fakeDoc(); const win = { addEventListener() {} };
+  const pb = createPrebid({ win, doc, src: '/p.js', prebid: PREBID, decision: null, send: () => true, random: () => 0 });
+  win.pbjs = fakePbjs();
+  const done = [];
+  const r = pb.request({ code: 'el1' }, () => done.push(1), { slotType: 'top-banner' });
+  win.pbjs.que.forEach((f) => f());
+  await r;
+  assert.deepEqual(win.pbjs.calls.map((c) => c[0]), ['setConfig', 'requestBids']);
+  assert.equal(win.pbjs.calls[1][2], 800);
+  assert.equal(done.length, 0);
+  win.pbjs.back(); win.pbjs.back();
+  assert.deepEqual(win.pbjs.calls.at(-1), ['targeting', ['el1']]);
+  assert.equal(done.length, 1);
+  await pb.request({ code: 'el2' }, () => done.push(2), { slotType: 'in-article' });
+  assert.equal(win.pbjs.calls.filter((c) => c[0] === 'setConfig').length, 1);
+});
+
+test('request: a Prebid that cannot load calls done at once (GAM without bids); a dead slot is skipped', async () => {
+  const doc = fakeDoc(); const win = {};
+  const pb = createPrebid({ win, doc, src: '/q.js', prebid: PREBID, decision: null, send: () => true });
+  let n = 0;
+  const r = pb.request({ code: 'a' }, () => n++);
+  doc.scripts[0].onerror();
+  await r;
+  assert.equal(n, 1);
+
+  const doc2 = fakeDoc(); const win2 = { addEventListener() {} };
+  const pb2 = createPrebid({ win: win2, doc: doc2, src: '/r.js', prebid: PREBID, decision: null, send: () => true, random: () => 0 });
+  win2.pbjs = fakePbjs();
+  const r2 = pb2.request({ code: 'a' }, () => n++, { isLive: () => false });
+  win2.pbjs.que.forEach((f) => f());
+  await r2;
+  assert.equal(win2.pbjs.calls.some((c) => c[0] === 'requestBids'), false);
+});
+
+test('analytics events from Prebid reach the sampled beacon', async () => {
+  const doc = fakeDoc(); const win = { addEventListener() {} }; const sent = [];
+  const pb = createPrebid({ win, doc, src: '/s.js', prebid: PREBID, decision: null, send: (u, b) => sent.push([u, JSON.parse(b)]), random: () => 0 });
+  win.pbjs = fakePbjs();
+  const r = pb.request({ code: 'el1' }, () => {}, { slotType: 'top-banner' });
+  win.pbjs.que.forEach((f) => f());
+  await r;
+  win.pbjs.handlers.bidResponse({ requestId: '1', bidder: 'b', adUnitCode: 'el1', size: '728x90', cpm: 1 });
+  win.pbjs.handlers.bidWon({ requestId: '1', bidder: 'b', adUnitCode: 'el1', cpm: 1 });
+  assert.equal(pb.flush(), 1);
+  assert.equal(sent[0][0], '/a');
+  assert.equal(sent[0][1].items[0].outcome, 'won');
+});
+
+// --- runtime -----------------------------------------------------------------------------------------------
+
+let envCount = 0; // the loader caches per src: one src per test
+function runtimeEnv({ prebid, withObserver = true, loadPrebidOk = true }) {
+  const log = [];
+  const timers = [];
+  const pubads = {
+    disableInitialLoad: () => log.push('disableInitialLoad'), enableLazyLoad: () => log.push('enableLazyLoad'), setTargeting() {}, collapseEmptyDivs() {},
+    addEventListener() {}, setPrivacySettings() {}, refresh: (slots) => log.push(['refresh', slots.length]),
+  };
+  const gslot = { defineSizeMapping() {}, setTargeting() {}, addService() {} };
+  const googletag = {
+    cmd: { push: (fn) => fn() }, pubads: () => pubads, enableServices() {}, setConfig() {}, defineSlot: () => gslot,
+    sizeMapping: () => ({ addSize() { return this; }, build: () => [] }), display() {}, destroySlots() {},
+  };
+  let observed = null;
+  const win = {
+    googletag, innerWidth: 1200, innerHeight: 800, document: null,
+    setTimeout: (fn, ms) => { const t = { fn, ms }; timers.push(t); return t; }, clearTimeout: (t) => { t.dead = true; },
+    requestIdleCallback: (fn) => fn(),
+    ...(withObserver ? { IntersectionObserver: class { constructor(cb, o) { observed = { cb, o, observer: this }; } observe() {} disconnect() { observed.gone = true; } } } : {}),
+  };
+  const doc = {
+    documentElement: { lang: 'en' }, getElementById: () => null,
+    querySelector: (sel) => (sel.includes('gpt.js') || sel.includes('prebid-') ? {} : null),
+    createElement: () => ({ addEventListener() {} }), head: { appendChild() {} }, addEventListener() {},
+  };
+  if (loadPrebidOk) { win.pbjs = fakePbjs(); win.pbjs.que.push = (fn) => fn(); }
+  const el = { id: 'ad1', dataset: { adId: 'top' }, classList: { add() {}, remove() {}, contains: () => false }, style: { setProperty() {}, removeProperty() {} }, closest: () => null, dispatchEvent() {}, setAttribute() {}, removeAttribute() {}, appendChild() {} };
+  const config = {
+    enabled: true, gpt: { networkCode: '1', lazy: { fetchMarginPercent: 200 } },
+    slots: [{ id: 'top', type: 'top-banner', adUnit: '/1/x', sizes: [{ minWidth: 0, sizes: [[728, 90]] }] }],
+    ...(prebid ? { prebid } : {}),
+  };
+  const runtime = createAdsRuntime({ win, doc, gptUrl: '/gpt.js', prebidUrl: `/prebid-${++envCount}.js` });
+  runtime.configure(config);
+  return { runtime, win, el, log, timers, observed: () => observed };
+}
+const tick = () => new Promise((r) => setImmediate(r));
+const PB = { enabled: true, bidders: [{ code: 'b', mode: 'browser', params: { 'top-banner': { x: 1 } } }], failsafeMs: 1500 };
+
+test('without prebid the G1 path is unchanged: lazy loading on, no initial-load switch-off, no refresh', async () => {
+  const { runtime, el, log, win } = runtimeEnv({ prebid: null });
+  runtime.attach(el);
+  await tick(); await tick();
+  assert.deepEqual(log, ['enableLazyLoad']);
+});
+
+test('with prebid: initial load is off; the auction runs near the viewport, then the slot is refreshed', async () => {
+  const env = runtimeEnv({ prebid: PB });
+  env.runtime.attach(env.el);
+  await tick(); await tick();
+  assert.deepEqual(env.log, ['disableInitialLoad']);
+  assert.equal(env.observed().o.rootMargin, '200% 0px 200% 0px');
+  assert.equal(env.win.pbjs.calls.some((c) => c[0] === 'requestBids'), false); // not near yet
+  env.observed().cb([{ isIntersecting: true }]);
+  await tick(); await tick();
+  assert.equal(env.win.pbjs.calls.some((c) => c[0] === 'requestBids'), true);
+  assert.equal(env.log.some((l) => l[0] === 'refresh'), false); // bids not back yet
+  env.win.pbjs.back();
+  await tick();
+  assert.deepEqual(env.log.at(-1), ['refresh', 1]);
+});
+
+test('with prebid: Prebid never answers → the failsafe still refreshes the slot', async () => {
+  const env = runtimeEnv({ prebid: PB });
+  env.runtime.attach(env.el);
+  await tick(); await tick();
+  env.observed().cb([{ isIntersecting: true }]);
+  await tick(); await tick();
+  const failsafe = env.timers.find((t) => t.ms === 1500);
+  assert.ok(failsafe);
+  failsafe.fn();
+  await tick();
+  assert.deepEqual(env.log.at(-1), ['refresh', 1]);
+});
+
+test('with prebid: no IntersectionObserver → the auction starts at once', async () => {
+  const env = runtimeEnv({ prebid: PB, withObserver: false });
+  env.runtime.attach(env.el);
+  await tick(); await tick(); await tick();
+  assert.equal(env.win.pbjs.calls.some((c) => c[0] === 'requestBids'), true);
+});
+
+test('dispose before the slot is near stops watching and never refreshes', async () => {
+  const env = runtimeEnv({ prebid: PB });
+  const handle = env.runtime.attach(env.el);
+  await tick(); await tick();
+  handle.dispose();
+  assert.equal(env.observed().gone, true);
+  assert.equal(env.log.some((l) => l[0] === 'refresh'), false);
+});
