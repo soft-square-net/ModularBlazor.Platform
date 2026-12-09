@@ -51,7 +51,26 @@ feeds, `llms.txt`, Site and Content reading these answers) come next.
   `Seo:MaxRedirects` (20 000) per tenant. Content's address history still answers posts' own old addresses.
 - **Anonymous answers** under `/api/seo/site/` (tenant from the host or `X-Tenant`): `settings.json` (version,
   `indexable`, `amp`, hosts per language, languages, tag prefix), `redirects.json`, `head.json?page=home|section|tag`
-  (title, description, `noindex` with its reason), `robots.txt` by crawler group, and `.well-known/tdmrep.json` (the
+  (title, description, `noindex` with its reason), `profile.json?language=` (the publication's name, other name, logo and
+  `sameAs` in a language, for the JSON-LD `publisher`), `robots.txt` by crawler group, and `.well-known/tdmrep.json` (the
   W3C TDM reservation, `1` while AI training is blocked). All follow the host's indexable flag: off, `robots.txt`
   disallows everything and every head is `noindex`.
 - Screens: **Site and crawlers**, **Redirects**, and the profile changes, in Arabic and English.
+
+## JSON-LD in the page's head
+
+Every published page carries its structured data as **one** `<script type="application/ld+json">` in its `<head>`, on the
+web page and on the AMP page (AMP allows it as a non-executable script). Module.Site writes it: the designed article
+(ContentDesigner, through DynamicFields' `PageHead`) and the breadcrumb trail as one `@graph`; the home page has `WebSite`,
+the publisher and an `ItemList`; section and tag pages a `CollectionPage`.
+
+- **From the post's own values**: headline, description, image, `datePublished`, author, `inLanguage` and the rest come
+  from the post and its SEO values (per language); nothing is made up, and no empty value is written.
+- **From Module.Seo's publication profile** (`profile.json`, in the page's language): the `publisher`
+  (`NewsMediaOrganization`) with its name, other name, `logo` and `sameAs`. Without a profile the article keeps the
+  publisher its design has.
+- **`dateModified`** is when the version readers see went live, unless the article has its own.
+- **Safe in the page**: letters (Arabic) are written as they are; `<`, `>`, `&` and the line separators U+2028/U+2029 are
+  escaped, so no value can end the script. Addresses are absolute, on the tenant's public host.
+
+Check a page with the browser's "view source", or with Google's Rich Results Test (it needs the public internet).
