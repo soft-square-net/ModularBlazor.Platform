@@ -261,3 +261,11 @@ test('consent: limited ads skip the auction; personalised and npa run it; the TC
   assert.equal(consentConfig({ gdpr: false, mode: 'personalized' }).gdpr.defaultGdprScope, false);
   assert.ok(c.gdpr.rules.every((r) => r.enforcePurpose && r.enforceVendor));
 });
+
+test('consent: no CMP on the page and no GDPR → no consentManagement block (Prebid would only log errors); a CMP, or an unknown scope, keeps it', () => {
+  assert.equal(consentConfig({ gdpr: false, mode: 'personalized' }, { hasCmp: false }), null);
+  assert.ok(consentConfig({ gdpr: false, mode: 'personalized' }, { hasCmp: true }));
+  assert.ok(consentConfig({ gdpr: null, mode: 'npa' }, { hasCmp: false })); // the CMP never answered: enforce
+  const { config } = parse();
+  assert.equal('consentManagement' in buildPbjsConfig(config.prebid, null), false);
+});

@@ -107,12 +107,12 @@ function runtimeEnv({ prebid, withObserver = true, loadPrebidOk = true }) {
   const log = [];
   const timers = [];
   const pubads = {
-    disableInitialLoad: () => log.push('disableInitialLoad'), enableLazyLoad: () => log.push('enableLazyLoad'), setTargeting() {}, collapseEmptyDivs() {},
+    disableInitialLoad: () => log.push('disableInitialLoad-deprecated'), enableLazyLoad: () => log.push('enableLazyLoad'), setTargeting() {}, collapseEmptyDivs() {},
     addEventListener() {}, setPrivacySettings() {}, refresh: (slots) => log.push(['refresh', slots.length]),
   };
   const gslot = { defineSizeMapping() {}, setTargeting() {}, addService() {} };
   const googletag = {
-    cmd: { push: (fn) => fn() }, pubads: () => pubads, enableServices() {}, setConfig() {}, defineSlot: () => gslot,
+    cmd: { push: (fn) => fn() }, pubads: () => pubads, enableServices() {}, setConfig: (c) => { if (c.disableInitialLoad) log.push('disableInitialLoad'); }, defineSlot: () => gslot,
     sizeMapping: () => ({ addSize() { return this; }, build: () => [] }), display() {}, destroySlots() {},
   };
   let observed = null;

@@ -52,10 +52,10 @@ export function buildPbjsConfig(prebid, consent) {
     sendBidsControl: { bidLimit: prebid.bidders.length },
     currency: { adServerCurrency: prebid.currency, granularityMultiplier: 1 },
     priceGranularity: { buckets: priceBuckets(prebid.priceGranularity.buckets) },
-    consentManagement: consent,
     userSync: { syncEnabled: true, syncDelay: 3000, filterSettings: { iframe: { bidders: '*', filter: 'include' } } },
     gptPreAuction: { enabled: true, mcmEnabled: false },
   };
+  if (consent) config.consentManagement = consent;
   if (prebid.floors) config.floors = { enforcement: { floorDeals: false, bidAdjustment: true }, auctionDelay: Math.min(150, Math.floor(prebid.timeoutMs / 4)), endpoint: { url: prebid.floors.url } };
   const server = serverBidders(prebid);
   if (server.length) {

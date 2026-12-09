@@ -63,7 +63,7 @@ export function createPrebid({ win = window, doc = document, src = PREBID_URL, p
   function init() {
     if (!ready) {
       ready = loadPrebid({ win, doc, src }).then((pbjs) => {
-        pbjs.setConfig(buildPbjsConfig(prebid, consentConfig(decision, { timeoutMs: prebid.timeoutMs })));
+        pbjs.setConfig(buildPbjsConfig(prebid, consentConfig(decision, { timeoutMs: prebid.timeoutMs, hasCmp: typeof win.__tcfapi === 'function' })));
         analytics = createAnalytics({
           config: prebid.analytics,
           lookup: (code) => byCode.get(code) ?? null,
