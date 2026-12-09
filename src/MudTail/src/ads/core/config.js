@@ -188,6 +188,8 @@ export function parsePrebidConfig(raw, errors = []) {
     currencyUrl,
     bidders,
     ortb2: parseOrtb2(raw.ortb2),
+    // Whether the floors also apply to deal bids (the Ads Server's setting; off by default, buyers expect their deal price)
+    enforceDealFloors: isObject(raw.deals) && raw.deals.enforceFloor === true,
     analytics: analyticsUrl && sample > 0 ? { url: analyticsUrl, sample } : null,
   };
 }
