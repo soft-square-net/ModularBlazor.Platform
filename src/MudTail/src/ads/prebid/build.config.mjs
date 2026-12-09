@@ -13,6 +13,8 @@ export const CORE_MODULES = [
   'currency',             // the conversion file (GET /api/ads/public/currency.json)
   'gptPreAuction',        // sets the GPID/pbadslot from the GAM ad unit path
   'prebidServerBidAdapter', // s2sConfig: the self-hosted Prebid Server
+  'userId',               // the user-ID framework: config.userSync.userIds, only given when the reader consented (core/audience.js)
+  'uid2IdSystem',         // UID2 from the reader's confirmed email hash (client-side token generation; no email leaves the browser)
 ];
 
 /**

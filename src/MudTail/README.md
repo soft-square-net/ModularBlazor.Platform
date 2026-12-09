@@ -914,6 +914,16 @@ Absent or `enabled: false` leaves the plugin exactly as above and loads no Prebi
   bidders and Prebid Server see it: `{ "site": { "keywords": "a,b", "cat": ["IAB1-2"], "sectioncat": [], "pagecat": [],
   "cattax": 7, "content": { "language": "ar", "keywords": "a,b", "cat": [], "cattax": 7 } } }`. Only strings and lists of
   strings (`cattax`: a small integer) are kept; strings are cut at 200 characters, lists at 10 items, anything else is dropped.
+- **UID2 from the reader's own sign-up** (optional `prebid.uid2`: `{ "serverPublicKey": "UID2-X-…", "subscriptionId": "…", "baseUrl"? }`, the
+  UID2 operator's client-side values; the key is public). The newsletter sign-up pages (Module.Site, Module.Audience) keep one record in
+  `localStorage` (`mudtail.audience.v1`: `{ state: "pending"|"active", hash, wording, at }`; `hash` = base64 SHA-256 of the normalised
+  email, made in the browser, see `core/audience.js`). The plugin only **reads** it. Prebid's `uid2IdSystem` gets the hash
+  (`userSync.userIds`, token kept under `mudtail_uid2`) **only when** the record is `active` (mail link confirmed *and* the separate ad-ID
+  box ticked), the page config has `prebid.uid2`, and the TCF decision is *personalised* (or there is no GDPR/CMP). Otherwise no ID is
+  configured and a token kept from an earlier visit is deleted (the sign-up record stays, as consent may come back). No auction ever
+  waits for the ID; the email never leaves the browser, no server of ours receives the hash; bidders see the UID2 token, not the email.
+  The opt-out pages delete the record and the stored token (`forgetUid2`). The Prebid build now includes `userId` and `uid2IdSystem`
+  (282 kB; rebuilt with `npm run build:prebid`). Not covered by tests: the real UID2 operator and a real Prebid auction.
 
 ## Using it from Blazor
 

@@ -144,6 +144,21 @@ export function parseOrtb2(raw) {
 }
 
 /**
+ * The optional `prebid.uid2` block (the Ads Server's UID2 setup): `{ serverPublicKey, subscriptionId, baseUrl? }`, the
+ * values Prebid's uid2IdSystem needs to ask the UID2 operator for a token from an email hash. The key is public (the
+ * operator's client-side key pair), not a secret. Incomplete or malformed → null (no UID2, a note in `errors`).
+ */
+export function parseUid2(raw, errors = []) {
+  if (raw == null) return null;
+  const key = isObject(raw) && typeof raw.serverPublicKey === 'string' ? raw.serverPublicKey.trim() : '';
+  const sub = isObject(raw) && typeof raw.subscriptionId === 'string' ? raw.subscriptionId.trim() : '';
+  if (!/^UID2-X-[A-Z]-[A-Za-z0-9+/=_-]{20,}$/.test(key) || !/^[A-Za-z0-9_-]{3,100}$/.test(sub)) { errors.push('prebid.uid2: serverPublicKey and subscriptionId are needed, UID2 stays off'); return null; }
+  const baseUrl = typeof raw.baseUrl === 'string' && /^https:\/\//.test(raw.baseUrl) && isUrl(raw.baseUrl) ? raw.baseUrl.replace(/\/+$/, '') : null;
+  if (raw.baseUrl != null && !baseUrl) errors.push('prebid.uid2.baseUrl is not an https URL, the default operator is used');
+  return { serverPublicKey: key, subscriptionId: sub, baseUrl };
+}
+
+/**
  * The `prebid` block of the page config → null (G1 behaviour: no Prebid code is loaded) or the usable settings.
  * Absent, `enabled !== true`, no usable bidder, or a server bidder without `pbsUrl` (that bidder is dropped) all
  * degrade, never throw. Times: timeoutMs 100..5000, failsafeMs always above timeoutMs.
@@ -188,6 +203,7 @@ export function parsePrebidConfig(raw, errors = []) {
     currencyUrl,
     bidders,
     ortb2: parseOrtb2(raw.ortb2),
+    uid2: parseUid2(raw.uid2, errors),
     // Whether the floors also apply to deal bids (the Ads Server's setting; off by default, buyers expect their deal price)
     enforceDealFloors: isObject(raw.deals) && raw.deals.enforceFloor === true,
     analytics: analyticsUrl && sample > 0 ? { url: analyticsUrl, sample } : null,

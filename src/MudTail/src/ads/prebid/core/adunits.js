@@ -3,6 +3,7 @@
 // (setTargetingForGPTAsync([code])), so the id must be set before the unit is built.
 
 import { sizesAt } from '../../core/layout.js';
+import { UID2_STORAGE } from '../../core/audience.js';
 
 /** The banner sizes Prebid may ask for at this width (no "fluid": Prebid has no such size). */
 export function bannerSizes(slot, width) {
@@ -57,7 +58,7 @@ export const serverBidders = (prebid) => prebid.bidders.filter((b) => b.mode ===
  * The object for pbjs.setConfig(). `consent` is consentConfig() from ./consent.js.
  * `deviceType()` → 'mobile' | 'desktop', the floors schema's third field. Prebid's own auction timeout is timeoutMs; the failsafe (later) is ours, in ./auction.js.
  */
-export function buildPbjsConfig(prebid, consent, { deviceType = () => 'desktop' } = {}) {
+export function buildPbjsConfig(prebid, consent, { deviceType = () => 'desktop', emailHash = null } = {}) {
   const config = {
     timeout: prebid.timeoutMs,
     enableSendAllBids: true, // hb_pb_<bidder> for every bidder: the line items match per bidder (G2 plan)
@@ -68,6 +69,16 @@ export function buildPbjsConfig(prebid, consent, { deviceType = () => 'desktop' 
     gptPreAuction: { enabled: true, mcmEnabled: false },
   };
   if (consent) config.consentManagement = consent;
+  // UID2 from the reader's own confirmed email hash (core/audience.js decides whether there may be one). Prebid stores the
+  // token under UID2_STORAGE; it is never asked to wait for it (no auctionDelay): the first auction may run without it.
+  if (emailHash && prebid.uid2) {
+    const { serverPublicKey, subscriptionId, baseUrl } = prebid.uid2;
+    config.userSync.userIds = [{
+      name: 'uid2',
+      params: { emailHash, serverPublicKey, subscriptionId, ...(baseUrl ? { baseUrl } : {}) },
+      storage: { type: 'html5', name: UID2_STORAGE, expires: 1 },
+    }];
+  }
   if (prebid.ortb2) config.ortb2 = prebid.ortb2; // contextual signals for the browser bidders; Prebid copies the global ortb2 into the server request
   if (prebid.floors) config.floors = { enforcement: { floorDeals: prebid.enforceDealFloors === true, bidAdjustment: true }, auctionDelay: Math.min(150, Math.floor(prebid.timeoutMs / 4)), endpoint: { url: prebid.floors.url },
       // The Ads Server's floor rows are keyed mediaType|size|deviceType; Prebid has no deviceType field of its own

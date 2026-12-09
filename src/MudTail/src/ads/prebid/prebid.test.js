@@ -210,3 +210,45 @@ test('slotRendered: a bid that GPT did not render as a Prebid win is reported as
   pb.flush();
   assert.deepEqual(sent.flatMap((b) => b.events).map((e) => [e.outcome, e.reason]), [['bid', undefined], ['lost', 'lost-google']]);
 });
+
+// --- UID2 from the reader's confirmed sign-up ----------------------------------------------------------------
+
+const HASH = 'tMmiiTI7IaAcPpQPFQ65uMVCWH8av9jw4cwf/F5HVRQ=';
+const UID2 = { serverPublicKey: 'UID2-X-L-' + 'a'.repeat(30), subscriptionId: 'sub_1', baseUrl: null };
+function storageWith(seed) {
+  const data = new Map(Object.entries(seed));
+  return { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => data.set(k, v), removeItem: (k) => data.delete(k), data };
+}
+const activeRecord = JSON.stringify({ state: 'active', hash: HASH, wording: 'v1', at: 1 });
+
+async function configure(storage, decision) {
+  const doc = fakeDoc(); const win = { addEventListener() {}, localStorage: storage };
+  const pb = createPrebid({ win, doc, src: `/u${Math.random()}.js`, prebid: { ...PREBID, uid2: UID2 }, decision, send: () => true, random: () => 0 });
+  win.pbjs = fakePbjs();
+  const r = pb.request({ code: 'el' }, () => {});
+  win.pbjs.que.forEach((f) => f());
+  await r;
+  return win.pbjs.calls.find((c) => c[0] === 'setConfig')[1];
+}
+
+test('UID2: an active record and personalised consent give Prebid the hash; the sign-up record stays', async () => {
+  const s = storageWith({ 'mudtail.audience.v1': activeRecord });
+  const config = await configure(s, { gdpr: true, mode: 'personalized' });
+  assert.equal(config.userSync.userIds[0].params.emailHash, HASH);
+  assert.equal(s.getItem('mudtail.audience.v1'), activeRecord);
+});
+
+test('UID2: without personalised consent no ID is configured and a token kept from before is removed (the record stays)', async () => {
+  const s = storageWith({ 'mudtail.audience.v1': activeRecord, mudtail_uid2: 'tok', mudtail_uid2_exp: 'x' });
+  const config = await configure(s, { gdpr: true, mode: 'npa' });
+  assert.equal(config.userSync.userIds, undefined);
+  assert.equal(s.getItem('mudtail_uid2'), null);
+  assert.equal(s.getItem('mudtail_uid2_exp'), null);
+  assert.equal(s.getItem('mudtail.audience.v1'), activeRecord);
+});
+
+test('UID2: a pending sign-up, no record, or blocked storage give no ID and no failure', async () => {
+  for (const s of [storageWith({ 'mudtail.audience.v1': JSON.stringify({ state: 'pending', hash: HASH, at: 1 }) }), storageWith({}), null]) {
+    assert.equal((await configure(s, null)).userSync.userIds, undefined);
+  }
+});
