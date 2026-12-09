@@ -35,11 +35,19 @@ const tidy = {
   buildStart() {
     rmSync(resolve(outDir, 'js/chunks'), { recursive: true, force: true });
     rmSync(resolve(outDir, 'js/monaco'), { recursive: true, force: true });
+    rmSync(resolve(outDir, 'js/plugins'), { recursive: true, force: true });
   },
   closeBundle() {
     const workers = resolve(mudtailDist, 'monaco');
     if (!existsSync(workers)) throw new Error(`Monaco's workers are missing (${workers}): build MudTail first (npm run build:mudtail).`);
     cpSync(workers, resolve(outDir, 'js/monaco'), { recursive: true });
+    // The Ads site edition (MudTail's dist/mudtail.ads.site.js): server-rendered public pages load it from
+    // /_content/soft.square.net.UI.MudTail/js/plugins/mudtail.ads.site.js, without the rest of the runtime.
+    for (const file of ['mudtail.ads.site.js', 'mudtail.ads.site.js.map']) {
+      const from = resolve(mudtailDist, file);
+      if (!existsSync(from)) throw new Error(`${file} is missing (${from}): build MudTail first (npm run build:mudtail).`);
+      cpSync(from, resolve(outDir, 'js/plugins', file));
+    }
   },
   generateBundle(_options, bundle) {
     for (const [file, output] of Object.entries(bundle)) {

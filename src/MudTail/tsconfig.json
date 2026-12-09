@@ -29,6 +29,9 @@
       ],
       "mudtail/animator/player": [
         "./src/animator/player-index.js"
+      ],
+      "mudtail/ads": [
+        "./src/ads/index.js"
       ]
     },
     "noEmit": true

@@ -13,8 +13,9 @@ every layout and module shares, so a layout only adds its own shell on top.
 | `src/js/module.ts` | `../wwwroot/js/module.js` + `js/chunks/` | On activation: applies the saved MudTail theme and starts `MudTail.autoInit(document.body)`. Returns the MudTail API. The large components (dock, tree, image editor, explorer, the design canvas, the code editor and Monaco itself) are chunks it imports on first use; a few chunks (`i18n`, `icons`, …) it shares with them and imports up front |
 
 | MudTail's `dist/monaco/` | `../wwwroot/js/monaco/` | Monaco's web workers (editor, JSON, CSS, HTML), copied as they are. `module.ts` points MudTail at them (`setMonacoBase`) |
+| MudTail's `dist/mudtail.ads.site.js` | `../wwwroot/js/plugins/mudtail.ads.site.js` | The Ads site edition, copied as it is: server-rendered public pages (Module.Site) load it from `/_content/soft.square.net.UI.MudTail/js/plugins/mudtail.ads.site.js`, without the rest of the runtime |
 
-The build empties `wwwroot/js/chunks` and `wwwroot/js/monaco` first, since the chunk names carry hashes and old ones would be embedded in the
+The build empties `wwwroot/js/chunks`, `wwwroot/js/monaco` and `wwwroot/js/plugins` first, since the chunk names carry hashes and old ones would be embedded in the
 package.
 
 ## Code loaded on first use

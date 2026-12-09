@@ -1,0 +1,93 @@
+// MudTail Ads: Google Publisher Tag (GPT). Loads gpt.js once, sets the page up (lazy loading, page key-values,
+// non-personalised ads when consent says so), defines one GPT slot per ad element with its size mapping, and reports
+// each slot's life on the element: ad:requested, ad:rendered, ad:empty.
+//
+// Everything that touches googletag runs in googletag.cmd, so the calls queue up until gpt.js has run.
+
+export const GPT_URL = 'https://securepubads.g.doubleclick.net/tag/js/gpt.js';
+
+const loads = new Map(); // src -> Promise<googletag>
+
+/**
+ * Loads gpt.js once per page (a second call returns the same promise; a <script> already on the page is reused).
+ * Resolves with googletag when it has run; rejects when the script cannot load (an ad blocker, offline), and a
+ * later call tries again.
+ */
+export function loadGpt({ win = window, doc = document, src = GPT_URL } = {}) {
+  if (loads.has(src)) return loads.get(src);
+  win.googletag = win.googletag || { cmd: [] };
+  const promise = new Promise((resolve, reject) => {
+    if (!doc.querySelector(`script[src="${src}"]`)) {
+      const script = doc.createElement('script');
+      script.async = true;
+      script.src = src;
+      script.crossOrigin = 'anonymous';
+      script.addEventListener('error', () => { loads.delete(src); reject(new Error('gpt.js could not be loaded')); }, { once: true });
+      doc.head.appendChild(script);
+    }
+    win.googletag.cmd.push(() => resolve(win.googletag));
+  });
+  loads.set(src, promise);
+  return promise;
+}
+
+/**
+ * The page's GPT service. `onSlotEvent(elementId, name, detail)` receives 'requested', 'rendered' and 'empty'.
+ * start(config, decision) runs once; later configs only change the page key-values.
+ */
+export function createGptService({ win = window, onSlotEvent }) {
+  let started = false;
+  const cmd = (fn) => win.googletag.cmd.push(fn);
+  const report = (name) => (event) => onSlotEvent(event.slot.getSlotElementId(), name, event);
+
+  return {
+    start(config, decision, lazy) {
+      if (started) { this.setPageTargeting(config.targeting); return; }
+      started = true;
+      cmd(() => {
+        const { googletag } = win;
+        const pubads = googletag.pubads();
+        pubads.enableLazyLoad(lazy);
+        for (const [key, values] of Object.entries(config.targeting)) pubads.setTargeting(key, values);
+        // GPT reads the TC string itself; this only makes "non-personalised" explicit when that is all consent allows.
+        if (decision?.npa) pubads.setPrivacySettings({ nonPersonalizedAds: true });
+        // Empty slots are hidden by the slot itself (data-state="empty"), which also drops its reserved room.
+        pubads.collapseEmptyDivs();
+        pubads.addEventListener('slotRequested', report('requested'));
+        pubads.addEventListener('slotRenderEnded', (event) => onSlotEvent(event.slot.getSlotElementId(), event.isEmpty ? 'empty' : 'rendered', event));
+        googletag.enableServices();
+      });
+    },
+
+    setPageTargeting(targeting) {
+      cmd(() => {
+        const pubads = win.googletag.pubads();
+        pubads.clearTargeting();
+        for (const [key, values] of Object.entries(targeting)) pubads.setTargeting(key, values);
+      });
+    },
+
+    /**
+     * Defines and displays a slot in the element with id `elementId`. `mapping` is sizeMapping()'s output, `sizes`
+     * every size it may ask for. Calls back with the GPT slot (null when GPT refused it, e.g. a duplicate id).
+     */
+    define({ elementId, adUnit, sizes, mapping, targeting }, done) {
+      cmd(() => {
+        const { googletag } = win;
+        const slot = googletag.defineSlot(adUnit, sizes, elementId);
+        if (!slot) { done(null); return; }
+        const builder = googletag.sizeMapping();
+        for (const [viewport, list] of mapping) builder.addSize(viewport, list);
+        slot.defineSizeMapping(builder.build());
+        for (const [key, values] of Object.entries(targeting ?? {})) slot.setTargeting(key, values);
+        slot.addService(googletag.pubads());
+        googletag.display(elementId);
+        done(slot);
+      });
+    },
+
+    destroy(slot) {
+      if (slot) cmd(() => win.googletag.destroySlots([slot]));
+    },
+  };
+}

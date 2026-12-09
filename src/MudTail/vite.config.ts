@@ -13,6 +13,8 @@ const lib = path.resolve(root, 'src');
 //             starts from setMonacoBase(url); the host serves them next to its chunks
 //   animator -> dist/mudtail.animator.js  the Animator Studio plugin (GSAP plugins inside, GSAP core from MudTail)
 //   animator-player -> dist/mudtail.animator.player.js  the same plugin without the Studio, for sites that only play scenes
+//   ads    -> dist/mudtail.ads.js       the Ads plugin (Google Ad Manager slots)
+//   ads-site -> dist/mudtail.ads.site.js  the Ads site edition: standalone, for server-rendered public pages
 //   (none) -> the demo/showcase app in demo/ (dev server, or `build:demo` into dist-demo/)
 
 // The Blazor build serves Monaco's stylesheet as the 'monaco' pack and its workers from dist/monaco/, so the stylesheets
@@ -88,6 +90,30 @@ export default defineConfig(({ mode }) => {
     };
   }
 
+  if (mode === 'ads' || mode === 'ads-site') {
+    const site = mode === 'ads-site';
+    // ads      -> dist/mudtail.ads.js       the plugin (loadPlugin / import 'mudtail/ads'); imports nothing from MudTail
+    // ads-site -> dist/mudtail.ads.site.js  the standalone site edition for server-rendered pages: one small minified
+    //             file, no MudTail runtime (UI.MudTail serves it from js/plugins/)
+    return {
+      publicDir: false,
+      build: {
+        outDir: 'dist',
+        emptyOutDir: false,
+        sourcemap: true,
+        target: 'es2022',
+        minify: site,
+        lib: {
+          entry: path.resolve(lib, site ? 'ads/site.js' : 'ads/index.js'),
+          formats: ['es'],
+          fileName: () => (site ? 'mudtail.ads.site.js' : 'mudtail.ads.js'),
+        },
+        // A library build keeps whitespace in ES output; the site edition is for page speed, so minify it fully.
+        rolldownOptions: site ? { output: { minify: true } } : {},
+      },
+    };
+  }
+
   if (mode === 'lib' || mode === 'blazor') {
     const isBlazor = mode === 'blazor';
     return {
@@ -119,6 +145,7 @@ export default defineConfig(({ mode }) => {
     resolve: {
       // The demo uses the library only through its public entry, like any consumer would.
       alias: [
+        { find: /^mudtail\/ads$/, replacement: path.resolve(lib, 'ads/index.js') },
         { find: /^mudtail\/animator\/player$/, replacement: path.resolve(lib, 'animator/player-index.js') },
         { find: /^mudtail\/animator$/, replacement: path.resolve(lib, 'animator/index.js') },
         { find: /^mudtail$/, replacement: path.resolve(lib, 'index.js') },

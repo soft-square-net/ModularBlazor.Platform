@@ -51,6 +51,8 @@ dist/                 build output (git-ignored)
 | `dist/chunks/*.js` | The code of `dock`, `tree`, `image-editor`, `explorer`, `designer` and `monaco` (Monaco itself is one more chunk), which `mudtail.blazor.js` imports on first use |
 | `dist/monaco/*.worker.js` | Monaco's web workers (editor, JSON, CSS, HTML), served next to the chunks; see `setMonacoBase` |
 | `dist/tailwind.css` | Tailwind v4 preset mapping the tokens to utilities |
+| `dist/mudtail.ads.js` | The Ads plugin (`mudtail/ads`, or `loadPlugin`): Google Ad Manager slots; see [Ads](#ads-google-ad-manager) |
+| `dist/mudtail.ads.site.js` | The Ads site edition: standalone, minified, for server-rendered pages without MudTail (UI.MudTail serves it from `js/plugins/`) |
 
 ## Theme tokens
 
@@ -841,6 +843,42 @@ var left = await mud.InvokeAsync<string>("invokePlugin", "countdown", "format", 
 ```
 
 The Blazor plugin functions are listed in the Lifecycle table under "Using it from Blazor".
+
+### Ads (Google Ad Manager)
+
+The `ads` plugin (`src/ads/`) serves Google Ad Manager display ads (AdSense as backfill) in
+`<div class="mud-ad" data-mud="ad-slot" data-ad-id="top"></div>` elements. Each slot keeps its room before the ad
+arrives (no layout shift), is labelled «إعلان» / "Advertisement", loads lazily near the viewport (GPT's
+`enableLazyLoad`), waits for the visitor's TCF v2 consent (Google = vendor 755; non-personalised or Limited Ads when
+that is all consent allows; the page is never blocked), and collapses when no ad comes. The `mobile-anchor` slot is
+fixed to the bottom on phones only, never taller than 30 % of the screen, with a close button. Removing an element
+(a Blazor route change) destroys its GPT slot.
+
+The page config is the Ads Server's JSON (`GET /api/ads/public/page?post=…&section=…&lang=…`, module
+`ModularBlazor.Modules.Ads.Server`): `enabled`, `gpt.networkCode`, `gpt.lazy`, `cmp`, `label`, page `targeting`
+and `slots` (`id`, `type`: `top-banner` | `in-article` | `mobile-anchor` | `sidebar`, `adUnit`, `sizes` per
+`minWidth`, `reserve` heights for `mobile`/`desktop`, `closable`). `parseAdsConfig` (exported from `mudtail/ads`)
+checks it: a bad slot is dropped with a reason, the others still serve.
+
+Two editions, one behaviour:
+
+| Edition | File | For |
+| --- | --- | --- |
+| Plugin | `dist/mudtail.ads.js` (`import ads from 'mudtail/ads'`) | MudTail pages and Blazor: `use(ads, { config })` or `loadPlugin(…)`; `getPlugin('ads').configure(config)` after a route change |
+| Site | `dist/mudtail.ads.site.js` | Server-rendered public pages (Module.Site): no MudTail runtime, about 6 kB gzipped |
+
+```html
+<div class="mud-ad" data-mud="ad-slot" data-ad-id="top"></div>
+<script type="application/json" id="mud-ads-config">{ "enabled": true, "gpt": { "networkCode": "1234567" }, "slots": [ … ] }</script>
+<script type="module" src="/_content/soft.square.net.UI.MudTail/js/plugins/mudtail.ads.site.js"></script>
+```
+
+The site edition reads `#mud-ads-config`, fills every `[data-mud~="ad-slot"]`, and offers `window.mudAds`
+(`attach`, `detach`, `configure`, `config`, `slots`). Its styles go in through a constructed stylesheet, so a strict
+`style-src` needs no `'unsafe-inline'` for them (GPT and the CMP still need their own CSP sources). Slots raise
+`ad:requested`, `ad:rendered` (`detail.size`), `ad:empty` (`detail.reason`: `no-fill` | `unavailable`) and
+`ad:closed`, and carry `data-state` (`loading`, `requested`, `rendered`, `empty`, `failed`, `off`, `closed`).
+The demo page (Components ▸ Plugins ▸ Ads) uses Google's public GPT test network (`/6355419/…`), in LTR and RTL.
 
 ## Using it from Blazor
 

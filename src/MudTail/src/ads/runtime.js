@@ -1,0 +1,184 @@
+// MudTail Ads: the slot runtime both editions share. attach(element) turns
+//   <div class="mud-ad" data-mud="ad-slot" data-ad-id="top"></div>
+// into an ad: it reserves the room, labels it («إعلان» / "Advertisement"), waits for consent, loads GPT once and
+// defines the slot from the page config. dispose() destroys the GPT slot and puts the element back as it was (a
+// Blazor route change, or the element leaving the page).
+//
+// The element itself is GPT's container (it gets an id when it has none) and the label is its ::before, so the
+// behaviour adds no child of its own, except the mobile anchor's close button.
+//
+// Events, bubbling from the element (detail: { id, type, adUnit, … }):
+//   ad:requested  GPT asked for an ad (with lazy loading, when the slot came near the viewport)
+//   ad:rendered   an ad is shown (detail.size = [w, h])
+//   ad:empty      no ad (detail.reason: 'no-fill' | 'unavailable'): the slot collapses
+//   ad:closed     the visitor closed the mobile anchor
+
+import { parseAdsConfig, adLabel } from './core/config.js';
+import { sizeMapping, allSizes, reserveHeight, anchorApplies, anchorMaxHeight, lazyLoadOptions } from './core/layout.js';
+import { loadGpt, createGptService, GPT_URL } from './gpt.js';
+import { waitForConsent } from './consent.js';
+import { ADS_EN, ADS_AR } from './messages.js';
+
+const CONFIG_ID = 'mud-ads-config';
+let counter = 0;
+
+/**
+ * options:
+ *   config     the page config (object or JSON text); omitted → read from <script id="mud-ads-config"> on first use
+ *   translate  (key) → text or undefined: extra texts for languages other than English and Arabic (MudTail's t())
+ *   gptUrl, consentTimeout   for tests and special hosts
+ */
+export function createAdsRuntime({ win = window, doc = document, config = null, translate = null, gptUrl = GPT_URL, consentTimeout = 4000 } = {}) {
+  let current = null; // parsed config
+  let ready = null; // Promise<void>: consent + GPT + page setup
+  const active = new Map(); // elementId -> entry
+  const texts = { en: ADS_EN, ar: ADS_AR };
+
+  const gpt = createGptService({
+    win,
+    onSlotEvent: (elementId, name, event) => {
+      const entry = active.get(elementId);
+      if (!entry || entry.disposed) return;
+      if (name === 'requested') { entry.state('requested'); entry.emit('requested'); return; }
+      if (name === 'empty') { entry.state('empty'); entry.emit('empty', { reason: 'no-fill' }); return; }
+      entry.state('rendered');
+      entry.rendered?.(); // GPT replaces the container's children when it renders: the close button goes in after
+      entry.emit('rendered', { size: Array.isArray(event.size) ? event.size : null, creativeId: event.creativeId ?? null, lineItemId: event.lineItemId ?? null });
+    },
+  });
+
+  function configure(input) {
+    const { config: parsed, errors } = parseAdsConfig(input);
+    if (errors.length) console.warn('[MudTail Ads] config problems:', errors);
+    current = parsed;
+    if (ready) gpt.setPageTargeting(parsed.targeting);
+    return { enabled: parsed.enabled, errors };
+  }
+
+  function getConfig() {
+    if (current) return current;
+    const node = doc.getElementById(CONFIG_ID);
+    if (!node) return null;
+    try { configure(node.textContent); } catch (e) { console.warn('[MudTail Ads]', e.message); current = parseAdsConfig({}).config; }
+    return current;
+  }
+
+  function prepare(cfg) {
+    if (!ready) {
+      ready = waitForConsent({ win, expectCmp: Boolean(cfg.cmp), timeout: consentTimeout })
+        .then((decision) => loadGpt({ win, doc, src: gptUrl }).then(() => gpt.start(cfg, decision, lazyLoadOptions(cfg))));
+      ready.catch(() => { ready = null; }); // a later slot tries again
+    }
+    return ready;
+  }
+
+  function text(key, lang) {
+    const base = String(lang || 'en').toLowerCase().split('-')[0];
+    if (base !== 'en') return texts[base]?.[key] ?? translate?.(key) ?? ADS_EN[key];
+    return ADS_EN[key];
+  }
+
+  /** Attaches the ad to an element. Returns { dispose } or null (no config, ads off, unknown slot). */
+  function attach(el) {
+    const cfg = getConfig();
+    if (!cfg?.enabled || !el) return null;
+    const slot = cfg.slots.get(el.dataset.adId);
+    if (!slot) {
+      if (el.dataset.adId) console.warn(`[MudTail Ads] no slot "${el.dataset.adId}" in the config`);
+      return null;
+    }
+
+    const lang = el.closest('[lang]')?.getAttribute('lang') || doc.documentElement.lang || 'en';
+    const width = win.innerWidth;
+    const height = win.innerHeight;
+    const ownId = !el.id;
+    if (ownId) el.id = `mud-ad-${slot.id}-${++counter}`;
+    const addedClasses = ['mud-ad', `mud-ad--${slot.type}`].filter((c) => !el.classList.contains(c));
+    el.classList.add(...addedClasses);
+    el.dataset.adLabel = adLabel(cfg, lang, { [String(lang).toLowerCase().split('-')[0]]: text('ads.label', lang) });
+
+    const entry = {
+      slotId: slot.id,
+      element: el,
+      disposed: false,
+      gptSlot: null,
+      close: null,
+      state(value) { el.dataset.state = value; },
+      emit(name, extra = {}) {
+        el.dispatchEvent(new CustomEvent(`ad:${name}`, { bubbles: true, detail: { id: slot.id, type: slot.type, adUnit: slot.adUnit, ...extra } }));
+      },
+    };
+
+    const isAnchor = slot.type === 'mobile-anchor';
+    if (isAnchor && !anchorApplies(slot, width, height)) {
+      entry.state('off'); // a phone-only format: nothing on wider screens
+    } else {
+      el.style.setProperty('--mud-ad-reserve', `${isAnchor ? 0 : reserveHeight(slot, width)}px`);
+      entry.state('loading');
+      if (isAnchor && slot.closable) {
+        entry.rendered = () => {
+          if (entry.close?.isConnected) return;
+          const button = doc.createElement('button');
+          button.type = 'button';
+          button.className = 'mud-ad__close';
+          button.setAttribute('aria-label', text('ads.close', lang));
+          button.textContent = '×';
+          button.addEventListener('click', () => {
+            entry.state('closed');
+            gpt.destroy(entry.gptSlot);
+            entry.gptSlot = null;
+            entry.emit('closed');
+          });
+          el.appendChild(button);
+          entry.close = button;
+        };
+      }
+      active.set(el.id, entry);
+      const mapping = isAnchor ? sizeMapping(slot, { maxHeight: anchorMaxHeight(height) }) : sizeMapping(slot);
+      const sizes = isAnchor ? allSizes(slot).filter((s) => s !== 'fluid' && s[1] <= anchorMaxHeight(height)) : allSizes(slot);
+      prepare(cfg).then(
+        () => {
+          if (entry.disposed || el.dataset.state === 'closed') return;
+          gpt.define({ elementId: el.id, adUnit: slot.adUnit, sizes, mapping, targeting: slot.targeting }, (gptSlot) => {
+            if (entry.disposed) { gpt.destroy(gptSlot); return; }
+            entry.gptSlot = gptSlot;
+            if (!gptSlot) { entry.state('failed'); entry.emit('empty', { reason: 'unavailable' }); }
+          });
+        },
+        () => {
+          if (entry.disposed) return;
+          entry.state('failed'); // gpt.js blocked or offline: give the room back to the article
+          entry.emit('empty', { reason: 'unavailable' });
+        },
+      );
+    }
+
+    return {
+      id: slot.id,
+      element: el,
+      get state() { return el.dataset.state; },
+      dispose() {
+        if (entry.disposed) return;
+        entry.disposed = true;
+        gpt.destroy(entry.gptSlot);
+        if (active.get(el.id) === entry) active.delete(el.id);
+        entry.close?.remove();
+        el.classList.remove(...addedClasses);
+        el.style.removeProperty('--mud-ad-reserve');
+        delete el.dataset.state;
+        delete el.dataset.adLabel;
+        if (ownId) el.removeAttribute('id');
+      },
+    };
+  }
+
+  return {
+    attach,
+    configure,
+    /** The parsed config (null until configured or read from the page). */
+    get config() { return getConfig(); },
+    /** The live slots: [{ id, elementId, state }]. */
+    slots: () => [...active.entries()].map(([elementId, e]) => ({ id: e.slotId, elementId, state: e.element.dataset.state ?? null })),
+    texts,
+  };
+}
