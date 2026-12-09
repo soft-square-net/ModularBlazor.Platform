@@ -12,7 +12,8 @@ MudTail's builds or the Blazor interop yet. The only code is the ad scheduler pr
 | Where ad data lives | **A new Ads Server module** | Campaigns, creatives, rules, plans, capping and reports live there. §15 |
 | Who places breaks | **Rules per section, and editors per video** | Section rules generate the plan. Per-video edits override it. §15.3 |
 | Video sources | MP4, HLS and DASH, **live streams too** | HLS (hls.js) and DASH (dash.js) adapters in M1, loaded lazily; live ad breaks in §16 |
-| Live encoder / streaming service | **Not chosen yet** | The design does not depend on one: §16.4 lists what it must support. L1 can start with the operator button |
+| Video hosting | **Hybrid (C)** | FFmpeg HLS packaging job in Media for VOD; self-hosted MediaMTX for everyday live; managed live per stream for big events. §17.3 |
+| Managed live vendor (big events only) | **Not chosen yet** | The design does not depend on one: §16.4 lists what it must support. L1 runs on MediaMTX with the operator button |
 | Skip delay, longest non-skippable ad, gap between breaks | **Settings, not constants**; the gap defaults to **2 minutes** | `policy` block in the plan, from the module's settings. §3 |
 | Autoplay on article pages | **Lazy muted autoplay** | Starts muted when the player scrolls into view; never loads before. §11 |
 | Audience and consent | **Global, EU and UK included** | An IAB TCF v2.3 CMP is required. Third-party and capping need consent. §11 |
@@ -589,7 +590,7 @@ transcoding or HLS packaging. VOD and live need different things, so they are co
 **Owncast** was left out as a component: it is a complete streaming site (its own page, chat, one stream per
 install), so it would duplicate the news and sports sites instead of feeding them.
 
-### 17.3 Recommendation: C, the hybrid, in this order
+### 17.3 Decision (user, 2026-12-09): C, the hybrid, in this order
 
 1. **VOD packaging inside the platform (with M1).** Add a Media job: on upload of a video, FFmpeg makes an HLS
    ladder (for example 1080p/720p/480p/360p, fMP4 segments) plus a poster and thumbnails, stored in Storage next to
