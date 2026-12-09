@@ -1,13 +1,29 @@
 # MudTail Video: player, editor and in-playback ads (design)
 
-Status: proposal, 2026-12-09. Nothing here is wired into MudTail's builds or the Blazor interop yet. The only code is
-the ad scheduler prototype in `src/video/ad-schedule.js` (with tests).
+Status: proposal, 2026-12-09, revised the same day with the user's decisions (§0). Nothing here is wired into
+MudTail's builds or the Blazor interop yet. The only code is the ad scheduler prototype in `src/video/ad-schedule.js`
+(with tests).
+
+## 0. Decisions (user, 2026-12-09)
+
+| Question | Decision | Consequence in this design |
+| --- | --- | --- |
+| Self-served or network | **Both** | The Ads Server decides per break: a self-served creative or a network tag (VAST/IMA). §15 |
+| Where ad data lives | **A new Ads Server module** | Campaigns, creatives, rules, plans, capping and reports live there. §15 |
+| Who places breaks | **Rules per section, and editors per video** | Section rules generate the plan. Per-video edits override it. §15.3 |
+| Video sources | MP4, HLS and DASH; live streams still open (see §13) | HLS (hls.js) and DASH (dash.js) adapters in M1, loaded lazily |
+| Skip delay, longest non-skippable ad, gap between breaks | **Settings, not constants**; the gap defaults to **2 minutes** | `policy` block in the plan, from the module's settings. §3 |
+| Autoplay on article pages | **Lazy muted autoplay** | Starts muted when the player scrolls into view; never loads before. §11 |
+| Audience and consent | **Global, EU and UK included** | An IAB TCF v2.3 CMP is required. Third-party and capping need consent. §11 |
+| Frequency capping | **Per viewer, across videos** | A first-party, consent-gated viewer key, capped on the server. §15.4 |
+| Arabic labels | To be confirmed by an Arabic editor | Still open (§13) |
+| Editor's home | **Its own admin page** | In the Ads Server module's admin UI, not in the Content Designer. §15.5 |
 
 ## 1. Goal and shape
 
 A MudTail plugin, `video`, for the news, sports and art sites:
 
-- **Player:** plays a video (MP4, or HLS through an optional adapter) with MudTail-styled controls and captions.
+- **Player:** plays a video (MP4, HLS or DASH through lazy adapters) with MudTail-styled controls and captions.
   It shows ads inside playback: pre-roll, mid-roll, post-roll and overlays. Ads can be images, GIFs, videos, HTML
   cards, or VAST tags.
 - **Editor:** a back-office tool to place ad breaks on a video's timeline, pick the creatives, preview the result and
@@ -84,7 +100,26 @@ Scheduler rules (implemented and tested):
 - **Seeking forward** over unplayed mid-rolls: `seek: 'last'` (default) plays only the last one crossed, `'all'`
   plays all of them, `'none'` plays none. Seeking back never replays.
 - `minGap`: drops a linear break that comes within N seconds of the previous one (a frequency cap inside one video).
+  The default is **120 s**, and it comes from the plan's `policy` block (below). An explicit scheduler option wins.
 - Live streams (`duration` = Infinity): percentages stay pending, and a post-roll is an error.
+
+**Policy.** These values are settings in the Ads Server module, not constants in the player. The server writes them
+into every plan it serves, and the player only reads them:
+
+```json
+"policy": { "minGap": 120, "skipAfter": 5, "maxNonSkippable": 30, "maxPodLength": 90, "seek": "last" }
+```
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `minGap` | 120 s | Least content time between two linear breaks |
+| `skipAfter` | 5 s | Skip button appears this long into a skippable ad (an ad's own `skipAfter` wins) |
+| `maxNonSkippable` | 30 s | Longer non-skippable creatives are refused when saving and when serving |
+| `maxPodLength` | 90 s | A pod is cut after this much ad time; the rest of its ads are dropped |
+| `seek` | `last` | Seek-over policy (above) |
+
+Settings can be overridden per section (sports may differ from news) and per video. Precedence: video > section >
+site.
 
 **External sources.** A break's `ads` may hold a `vast` entry (a VAST tag URL). A whole plan may also come from a
 **VMAP** document (the IAB's standard for ad-break schedules). A `vmapToPlan()` helper (M3, not written) would map
@@ -125,8 +160,14 @@ Overlay layout: `position: 'bottom' | 'top' | 'start' | 'end' | 'corner-end'` wi
 - **IMA** (optional): `ima.js` injects `https://imasdk.googleapis.com/js/sdkloader/ima3.js` only when a break of type
   `ima` is due, or when the plan says `network: 'ima'`. The SDK is not bundled, because Google requires it to be
   loaded from their URL.
-- **HLS:** the content player uses native HLS where it exists (Safari). Elsewhere it uses an optional `hls.js`
-  adapter, loaded through `ctx.mudtail.load`-style lazy import only when the source is `.m3u8`.
+- **Streaming (decided: MP4, HLS and DASH):** a small source-adapter interface (`attach(video, src)`, `levels`,
+  `setLevel`, `dispose`) with three implementations, each a lazy chunk:
+  - `mp4`: plain `<video src>`, no extra code.
+  - `hls`: native HLS where the browser has it (Safari, iOS); `hls.js` elsewhere, loaded only for `.m3u8`.
+  - `dash`: `dash.js`, loaded only for `.mpd`. DASH does not play natively anywhere, and iOS Safari supports neither
+    MSE-based player well, so sites should also publish HLS for iPhones.
+  hls.js (~70 KB gz) and dash.js (~200 KB gz) are only fetched when such a source plays. The ad renderers stay on
+  progressive MP4/WebM creatives; ads are not streamed.
 - `areas` vs plugin: keep it a plugin, not a `load('video')` area. Areas are for MudTail's own big components, and
   ads are product-specific. The plugin can still call `ctx.mudtail.loadPack` for its CSS.
 
@@ -244,9 +285,17 @@ Static (server-rendered or Razor) pages can use the behaviour instead:
 **Autoplay policies.** Chrome allows muted autoplay always, and sound only after a user interaction or enough media
 engagement. Safari plays only muted, inline, on-screen video, and Low Power Mode can block even that.
 - The player calls `play()` and catches the rejection. It falls back to muted, then to a big play button.
-- A pre-roll with sound therefore needs a click first. Click-to-play is the design default. With `autoplay: 'muted'`,
-  the pre-roll plays muted with an "Unmute" button, and the impression is flagged `muted: true` (advertisers price
-  these differently).
+- **Decided: lazy muted autoplay on article pages** (`autoplay: 'lazy-muted'`). Until the player is near the
+  viewport (IntersectionObserver, `rootMargin: 200px`), only the poster is shown: no video, plan or ad requests.
+  When at least 50 % of it is visible, it fetches the plan and starts muted. It pauses when scrolled out (below 20 %
+  visible), and does not restart a finished video.
+- The pre-roll therefore usually plays muted, with an "Unmute" button. Its impression is flagged `muted: true`, and
+  the Ads Server should only pick creatives marked "suitable for muted start" (or with captions) for such breaks.
+  Network tags get the matching signal (IMA `setAdWillPlayMuted(true)`, VAST `[PLAYERSTATE]`/`[CLICKTYPE]` macros).
+- A click or tap anywhere on a muted player unmutes it, rather than opening the ad. The click-through is a separate
+  "Visit advertiser" button, so the first tap is never an accidental ad click.
+- Reduced motion or Data Saver (`navigator.connection.saveData`) turns autoplay off; the poster and a play button
+  show instead.
 - `playsinline` is always set. Ads never start while the player is off screen.
 
 **Ad blockers.** Blockers match URL patterns (`/ads/`, `ad.`, `doubleclick`, `imasdk`), class names (`.ad`,
@@ -266,10 +315,15 @@ engagement. Safari plays only muted, inline, on-screen video, and Low Power Mode
 - The player has a **consent gate**: `consent: { ads, personalised, tcString }`. With `ads: false`, only first-party
   aggregate events are sent, and third-party breaks are skipped. With `personalised: false`, IMA requests
   non-personalised ads (`npa=1`).
-- The CMP (consent banner) is the site's job. The player only reads its signal.
-- No ad request carries personal data from the platform. No user ids are put into tag URLs, which matches the
-  platform's privacy rule.
-- Retention of first-party ad event logs needs a decision (suggest 13 months aggregated, raw events 30 days).
+- **Decided: the sites serve everyone, EU and UK included.** So a TCF v2.3 CMP (consent banner) on every site is a
+  prerequisite for network ads, and consent is checked even outside the EU (one code path, simplest to defend). The
+  CMP is the site's job. The player reads its signal through the standard `__tcfapi` call (and `__gpp` for US
+  states), and passes the string on to the Ads Server and to network tags (`gdpr`, `gdpr_consent`, `[GDPRCONSENT]`).
+- **Per-viewer capping (decided) needs an identifier.** It uses a random first-party viewer key (§15.4), set only
+  after consent for TCF purpose 1 (store/access on a device). Without it, capping falls back to the current page
+  session, and network ads are non-personalised. No user id, email or account id is ever sent to a network.
+- Retention of ad event logs needs a decision (suggested: raw events 30 days, aggregates 13 months, viewer cap
+  counters expire with their window, at most 30 days).
 
 **Other risks.**
 - **Creative security:** HTML ads run only in sandboxed iframes, click URLs are validated, and SVG creatives are
@@ -279,47 +333,123 @@ engagement. Safari plays only muted, inline, on-screen video, and Low Power Mode
 - **Live streams:** server-side ad insertion (SSAI) is a different architecture. This design is client-side only.
 - **Measurement disputes:** without OMID, third-party buyers may not trust the numbers.
 
-## 12. Recommended first milestone (M1)
+## 12. Milestones (revised after the decisions)
 
-**Self-served ads in the player-only edition, with no third-party code.**
-1. `video-player` component and `data-mud="video"` behaviour: MP4, poster, WebVTT captions, MudTail controls,
-   keyboard, RTL, tokens, Arabic messages, reduced motion, autoplay fallbacks.
-2. Ad plan + scheduler (done as prototype) wired in: pre, mid, post and overlay; image, GIF and video creatives;
-   pods; skip and close; "Ad x of y" badge; progress markers.
-3. Events: `emit`/`OnMudEvent`, plus first-party batched `reportUrl`. Ad-supplied beacon URLs are supported but off
-   unless `consent.ads`.
-4. Demo page `demo/video.html`, unit tests for the scheduler and runner (fake clock), and a Blazor sample in one
-   layout.
-5. README section and a `docs/` page on the Astro site.
+The decisions add a backend module and network demand, so the work splits into a MudTail track and an Ads Server
+track that meet at the plan contract. M1 stays free of third-party code.
 
-Not in M1: the editor (M2), VAST/VMAP (M3), IMA (M3, only if chosen), HTML ads (M2), OMID/SIMID, HLS adapter
-(M2), backend reporting store (in parallel, needs the module decision).
+**M1: self-served ads end to end.**
+1. MudTail `video` plugin, player edition: MP4, HLS and DASH adapters (lazy), poster, WebVTT captions, controls,
+   keyboard, RTL, tokens, Arabic messages, reduced motion, lazy muted autoplay.
+2. Ad plan + scheduler (prototype done) wired in, with the `policy` block: pre, mid, post and overlay; image, GIF and
+   video creatives; pods; skip and close; "Ad x of y"; progress markers.
+3. Ads Server module, minimal: creatives (from Media), campaigns with flights, **section rules**, the plan endpoint
+   (`GET /api/ads/plan?video=…&section=…`), settings with the policy defaults, and event ingest with daily
+   aggregates. Per-viewer capping without consent falls back to session capping.
+4. Demo page, unit tests (scheduler, runner with a fake clock, rule engine), and one Blazor news layout using it.
 
-M2: the editor (timeline, inspector, media picker callback, preview, validation, save) plus the C# plan contract and
-an API to store plans per video. M3: VAST 4.x/VMAP, consent/TCF wiring, optional IMA adapter.
+**M2: the editor and per-video plans.** The admin page in the Ads Server module (§15.5), per-video overrides,
+preview, validation, HTML ads, and reports pages. Per-viewer capping across videos with the consented viewer key.
 
-## 13. Open questions for the user
+**M3: network demand.** VAST 4.x and VMAP parsing, the network fallback in decisioning (§15.2), the IMA adapter for
+Google Ad Manager, TCF/GPP wiring end to end, and a waterfall report (self-served vs network fill).
 
-1. **Self-served, ad network, or both?** Self-served only (direct sponsors, house promos) keeps M1 small and private.
-   If a network is wanted, which one: Google Ad Manager/AdSense for video via IMA, or another SSP that delivers VAST?
-2. **Where does the ad data live?** A new `Module.Ads` (campaigns, creatives, flights, reports), or extend the Media
-   module and the Content Designer? This decides who owns plans and reporting.
-3. **Who places breaks?** Editors per video in the editor, rules per section ("every sports video > 3 min gets a
-   mid-roll at 50 %"), or both? Rules suggest a server-side plan generator, and maybe Elsa workflows.
-4. **Video sources:** MP4 only, or HLS/DASH from a streaming service? Any live streams (which would point at SSAI)?
-5. **Skip and length policy:** the default skip offset (5 s?), maximum non-skippable length, and the cap per video
-   (`minGap`)?
-6. **Muted autoplay** on article pages, or click-to-play only?
-7. **Consent:** which CMP do the sites use, and do the sites serve EU/UK visitors (TCF needed)?
-8. **Reporting needs:** are counts per creative/day enough, or is per-viewer frequency capping across videos wanted
-   (that needs an identifier, so consent)?
-9. **Arabic texts:** confirm the labels in §8 with an editor (إعلان vs إعلان ممول, etc.).
-10. **The editor's home:** inside the Content Designer Studio as a panel, or a standalone admin page?
+**Later:** OMID verification, SIMID interactive ads, live streams with server-side ad insertion if live is confirmed.
+
+## 13. Open questions (still to decide)
+
+1. **Live streams:** are there any, now or planned? Client-side breaks work for VOD only. Live needs SCTE-35 cues
+   from the encoder and usually server-side ad insertion (SSAI), which is a separate project.
+2. **Which ad network(s)?** Google Ad Manager (through IMA) is the usual pick for news video. Another SSP that sends
+   VAST works through the generic VAST path. Is there an existing Ad Manager account?
+3. **Which CMP?** The sites need an IAB-registered TCF v2.3 CMP (for example Google's own Funding Choices / Privacy &
+   messaging, or a vendor such as Didomi, OneTrust, Usercentrics). This must exist before M3 and before the viewer key.
+4. **Arabic labels:** an Arabic editor still has to confirm the §8 texts (for example إعلان vs إعلان ممول). This is
+   your action.
+5. **Retention:** raw events 30 days, aggregates 13 months, cap counters at most 30 days: confirm or change.
+6. **Settings defaults besides the gap:** skip after 5 s, non-skippable at most 30 s, pod at most 90 s: confirm or
+   change.
+7. **Cap rules:** how many ads per viewer per hour/day by default (suggest 6 per hour, 20 per day), and per campaign?
+8. **Rule engine scope:** plain conditions (section, video length, tags, category) in M1, or Elsa workflows for
+   rules as well? Suggest plain rules in M1.
 
 ## 14. The prototype
 
-`src/video/ad-schedule.js` + `ad-schedule.test.js` (9 tests, `node --test`):
+`src/video/ad-schedule.js` + `ad-schedule.test.js` (`node --test`):
 - **Covers:** the ad plan format, offset parsing (start, end, seconds, clocks, %), validation with readable errors,
-  ordering, pre/mid/post/overlay resolution, late duration, live streams, seek policies, `minGap`, and overlay windows.
-- **Does not cover:** any DOM, the player, renderers, tracking, the editor, the plugin wrapper, build entries, or
-  Blazor. It is not exported from MudTail's entry or built into any bundle yet.
+  ordering, pre/mid/post/overlay resolution, late duration, live streams, seek policies, `minGap`, the plan's
+  `policy` block (120 s default gap), and overlay windows.
+- **Does not cover:** any DOM, the player, renderers, tracking, the editor, the plugin wrapper, build entries, Blazor,
+  or anything in the Ads Server module. It is not exported from MudTail's entry or built into any bundle yet.
+
+## 15. The Ads Server module
+
+A new platform module, `Module.AdsServer` (own repo, like the other `Module.*` repos), with an API, admin pages and
+a store. MudTail stays a client library; it never decides which ad to show.
+
+### 15.1 Data
+
+| Entity | Main fields |
+| --- | --- |
+| Advertiser | name, contact, status |
+| Campaign | advertiser, flight (start/end), priority, budget/goal (impressions), sections, targeting, caps |
+| Creative | type (image, gif, video, html, vast, ima), media reference (Media module), alt text, captions, duration, skippable, muted-suitable, click URL, approval state |
+| Network source | kind (vast, vmap, ima), tag URL template, priority, sections, timeout |
+| Section rule | section, conditions (video length, category, tags), breaks to add (pre, mid at time or %, post, overlay), policy overrides |
+| Video plan override | video id, edited breaks, locked flag (rules no longer change it), policy overrides |
+| Settings | site policy defaults (§3), privacy and retention, network on/off |
+| Event aggregate | day, creative, campaign, section, break position, event, count, muted count |
+| Viewer cap counter | viewer key (hashed), campaign or global, window, count, expiry |
+
+### 15.2 Serving a plan (decisioning)
+
+`GET /api/ads/plan?video={id}&section={key}&duration={s}` with the consent string and, when consented, the viewer
+key, returns the plan JSON the player reads.
+1. **Layout:** the video's override if it is locked; otherwise the section rules (most specific match), with the
+   video's edits applied on top. Policy = video > section > site settings.
+2. **Fill each break:** eligible self-served campaigns (in flight, section and targeting match, under caps,
+   creative approved and muted-suitable when the player starts muted), ordered by priority, then pacing towards
+   the goal.
+3. **Fallback:** if no self-served campaign fills a break and network ads are on and consent allows, the break gets
+   a network source (`vast` or `ima` entry) with the consent macros filled. Otherwise the break is dropped.
+4. The response is cacheable per section and duration when no viewer key is involved; with a viewer key it is
+   `private, no-store`.
+
+Self-served always wins over the network in this design (a house rule, since direct sponsors are sold first). A
+priority number per network source makes a later "network above low-priority campaigns" setting possible.
+
+### 15.3 Rules per section and edits per video (decided: both)
+
+- An editor defines rules per section, for example "Sports, videos over 3 min: pre-roll; mid-roll at 50 %; overlay at
+  00:30 for 15 s".
+- The per-video editor (§15.5) opens the rule-generated layout. Changes are saved as an override for that video.
+  "Reset to section rules" drops the override.
+- A **locked** override ignores later rule changes; an unlocked one is re-merged, and the editor shows what the
+  rules changed.
+- Rules only place breaks. Which ad fills them is decided at serving time (§15.2), so a video's layout never names a
+  campaign unless an editor pins one ("this break is sold to X").
+
+### 15.4 Per-viewer capping across videos (decided)
+
+- **Viewer key:** a random 128-bit id in a first-party cookie (`mt_av`: `HttpOnly`, `Secure`, `SameSite=Lax`,
+  30 days). The Ads Server sets it on a plan response only when the request carries a TC string with consent for
+  TCF purpose 1, and deletes it when consent is withdrawn. Scripts never read it, it is not linked to the user's
+  account, and it is never sent to networks.
+- The server stores counters by a salted hash of the key, per campaign and global, per window (hour, day, flight),
+  and expires them with the window.
+- At serving time, campaigns over their cap are skipped. The player reports `impression` events with the key, which
+  increment the counters.
+- Without consent: no key, counters per page session in the player only (the scheduler's `played` set plus a
+  session count), and network ads are non-personalised.
+- Signed-in viewers are treated the same (no account link), so the cap does not need the Identity service.
+
+### 15.5 The admin page (decided: its own page)
+
+A route in the Ads Server module's admin area (for example `/admin/ads/videos/{id}/breaks`), not inside the Content
+Designer. It hosts the MudTail `video-editor` component (the full plugin edition):
+- Loads the video from Media and the current layout from `GET /api/ads/videos/{id}/layout` (rules plus override).
+- Timeline, inspector, preview with tracking off, validation against the same policy settings.
+- Pin a campaign or creative to a break, or leave it to decisioning.
+- Save → `PUT /api/ads/videos/{id}/layout`. Permissions: `Ads.Layouts.Edit`, `Ads.Campaigns.Manage`,
+  `Ads.Settings.Manage`, `Ads.Reports.View`.
+- Other admin pages: campaigns, creatives (with approval), section rules, network sources, settings, reports.

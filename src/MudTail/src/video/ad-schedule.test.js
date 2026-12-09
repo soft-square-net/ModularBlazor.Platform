@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseOffset, resolvePlan, createScheduler } from './ad-schedule.js';
+import { parseOffset, resolvePlan, createScheduler, DEFAULT_POLICY } from './ad-schedule.js';
 
 const ad = [{ type: 'image', src: '/ads/a.png' }];
 const plan = {
@@ -63,7 +63,7 @@ test('percentages wait for the duration; live streams have no post-roll', () => 
 });
 
 test('normal playback: pre-roll once, each mid-roll once, post-roll at the end', () => {
-  const s = createScheduler(plan, { duration: 200 });
+  const s = createScheduler(plan, { duration: 200, minGap: 0 });
   assert.deepEqual(s.start().map((b) => b.id), ['pre']);
   assert.deepEqual(s.start(), []);
   s.played('pre');
@@ -74,7 +74,7 @@ test('normal playback: pre-roll once, each mid-roll once, post-roll at the end',
 });
 
 test('seeking forward over mid-rolls plays only the last by default', () => {
-  const s = createScheduler(plan, { duration: 200 });
+  const s = createScheduler(plan, { duration: 200, minGap: 0 });
   s.update(10);
   assert.deepEqual(s.update(160, { seeking: true }).linear.map((b) => b.id), ['m3']);
   assert.ok(s.isDone('m1') && s.isDone('m2'));
@@ -84,9 +84,9 @@ test('seeking forward over mid-rolls plays only the last by default', () => {
 });
 
 test('seek policies all and none', () => {
-  const all = createScheduler(plan, { duration: 200, seek: 'all' });
+  const all = createScheduler(plan, { duration: 200, seek: 'all', minGap: 0 });
   assert.deepEqual(all.update(160, { seeking: true }).linear.map((b) => b.id), ['m1', 'm2', 'm3']);
-  const none = createScheduler(plan, { duration: 200, seek: 'none' });
+  const none = createScheduler(plan, { duration: 200, seek: 'none', minGap: 0 });
   assert.deepEqual(none.update(160, { seeking: true }).linear, []);
   assert.deepEqual(none.update(165).linear, []);
 });
@@ -97,13 +97,26 @@ test('minGap drops a break too close to the previous one', () => {
 });
 
 test('overlays turn on inside their window and off after it, or when closed', () => {
-  const s = createScheduler(plan, { duration: 200 });
+  const s = createScheduler(plan, { duration: 200, minGap: 0 });
   assert.deepEqual(s.update(19).overlaysOn, []);
   assert.deepEqual(s.update(21).overlaysOn.map((b) => b.id), ['o1']);
   assert.deepEqual(s.update(25).overlaysOn, []);
   assert.deepEqual(s.update(31).overlaysOff, ['o1']);
-  const t = createScheduler(plan, { duration: 200 });
+  const t = createScheduler(plan, { duration: 200, minGap: 0 });
   t.update(21);
   assert.deepEqual(t.played('o1'), ['o1']); // the viewer closed it
   assert.deepEqual(t.update(22).overlaysOn, []);
+});
+
+test('the gap between breaks comes from the plan policy, defaulting to 2 minutes', () => {
+  const breaks = [{ id: 'a', offset: 60, ads: ad }, { id: 'b', offset: 150, ads: ad }, { id: 'c', offset: 200, ads: ad }];
+  const byDefault = createScheduler({ breaks }, { duration: 300, seek: 'all' });
+  assert.equal(DEFAULT_POLICY.minGap, 120);
+  assert.equal(byDefault.policy.minGap, 120);
+  assert.deepEqual(byDefault.update(250, { seeking: true }).linear.map((x) => x.id), ['a', 'c']);
+  const fromPlan = createScheduler({ breaks, policy: { minGap: 30, seek: 'all' } }, { duration: 300 });
+  assert.deepEqual(fromPlan.update(250, { seeking: true }).linear.map((x) => x.id), ['a', 'b', 'c']);
+  assert.equal(fromPlan.policy.skipAfter, 5); // unspecified keys keep their defaults
+  const option = createScheduler({ breaks, policy: { minGap: 30 } }, { duration: 300, minGap: 500, seek: 'all' });
+  assert.deepEqual(option.update(250, { seeking: true }).linear.map((x) => x.id), ['a']);
 });

@@ -23,6 +23,12 @@ export const AD_PLAN_VERSION = 1;
 
 const KINDS = new Set(['linear', 'overlay']);
 
+/**
+ * Playback policy when the plan has no `policy` block. The Ads Server writes its settings (site > section > video)
+ * into every plan, so these only apply to hand-written plans. Seconds.
+ */
+export const DEFAULT_POLICY = Object.freeze({ minGap: 120, skipAfter: 5, maxNonSkippable: 30, maxPodLength: 90, seek: 'last' });
+
 /** Parses an offset to seconds, or 'start' / 'end'. Percentages need the duration; returns null when it is unknown. */
 export function parseOffset(offset, duration = NaN) {
   if (offset === 'start' || offset === 0) return 'start';
@@ -91,11 +97,16 @@ const rank = (b) => (b.position === 'pre' ? 0 : b.position === 'post' ? 2 : 1);
  * options.seek: what to do when the viewer jumps forward over unplayed mid-rolls
  *   'last' (default): play only the last one jumped over, then continue at the seek target ("snap back" lite)
  *   'all': play every one jumped over;  'none': play none of them
- * options.minGap: seconds of content between two linear breaks (frequency cap inside one video); default 0.
+ * options.minGap: seconds of content between two linear breaks (frequency cap inside one video).
+ * Both default to the plan's `policy` block, then to DEFAULT_POLICY (seek 'last', minGap 120); an option wins.
  *
  * update() returns { linear: [break…] to play now (in order), overlaysOn: [break…], overlaysOff: [id…] }.
  */
-export function createScheduler(plan, { duration = NaN, seek = 'last', minGap = 0 } = {}) {
+export function createScheduler(plan, options = {}) {
+  const policy = { ...DEFAULT_POLICY, ...(plan?.policy ?? {}) };
+  let { duration = NaN } = options;
+  const seek = options.seek ?? policy.seek;
+  const minGap = options.minGap ?? policy.minGap;
   let resolved = resolvePlan(plan, duration);
   const done = new Set();
   const showing = new Set();
@@ -123,6 +134,8 @@ export function createScheduler(plan, { duration = NaN, seek = 'last', minGap = 
   return {
     get breaks() { return resolved.breaks; },
     get errors() { return resolved.errors; },
+    /** The effective policy (plan policy over defaults, with seek and minGap as actually used). */
+    get policy() { return { ...policy, seek, minGap }; },
     /** Call when the content's duration becomes known (loadedmetadata), so percentage offsets can be placed. */
     setDuration(d) { duration = d; resolved = resolvePlan(plan, d); },
     /** The pre-roll(s), once, before the content starts. */
