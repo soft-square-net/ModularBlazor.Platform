@@ -10,7 +10,7 @@ const PUBLISHER_ID = 'pub-7445302147671862'; // the AdSense publisher (a public 
 const CONFIG = {
   enabled: true,
   gpt: { networkCode: '6355419', lazy: { fetchMarginPercent: 200, renderMarginPercent: 100 } },
-  // Google's consent tool (Funding Choices) for this AdSense publisher: loaded in ensure() below; the plugin waits for its TCF API
+  // Google's consent tool for this AdSense publisher: the plugin waits for its TCF API (the demo answers it with a stub, see below)
   cmp: { kind: 'google', publisherId: PUBLISHER_ID },
   label: { ar: 'إعلان', en: 'Advertisement' },
   targeting: { section: 'travel', lang: 'en', post: 'demo' },
@@ -60,19 +60,23 @@ const STUB = `(() => {
   pbjs.que.push = (fn) => fn();
 })();`;
 
-// Google's CMP tag for the publisher; it answers through __tcfapi, which the plugin (and Prebid) wait for
-function loadConsentTool() {
-  const src = `https://fundingchoicesmessages.google.com/i/${PUBLISHER_ID}?ers=1`;
-  if (document.querySelector(`script[src="${src}"]`)) return;
-  const script = document.createElement('script');
-  script.async = true;
-  script.src = src;
-  document.head.appendChild(script);
+// Demo only: a stand-in for the page's consent tool, so the Prebid example runs here. Google's real CMP (Funding Choices,
+// for the publisher below) shows nothing and exposes no __tcfapi on localhost, and without a consent answer the plugin
+// (rightly) serves Google only and leaves Prebid off. This stub answers "GDPR does not apply" like a CMP would outside the
+// EU. A real page loads its CMP tag instead (Module.Site does), and never ships a stub.
+function installDemoConsent() {
+  if (typeof window.__tcfapi === 'function') return;
+  const data = { tcString: '', gdprApplies: false, eventStatus: 'tcloaded', cmpStatus: 'loaded', listenerId: 1, purpose: { consents: {}, legitimateInterests: {} }, vendor: { consents: {}, legitimateInterests: {} } };
+  window.__tcfapi = (command, _version, callback) => {
+    if (command === 'ping') callback({ gdprApplies: false, cmpLoaded: true, cmpStatus: 'loaded', displayStatus: 'hidden', apiVersion: '2.2' }, true);
+    else if (command === 'addEventListener' || command === 'getTCData') callback(data, true);
+    else if (command === 'removeEventListener') callback(true, true);
+  };
 }
 
 const ensure = () => {
   if (hasPlugin('ads')) return;
-  loadConsentTool();
+  installDemoConsent();
   const prebidUrl = URL.createObjectURL(new Blob([STUB], { type: 'text/javascript' }));
   use(ads, { config: CONFIG, prebidUrl });
 };
