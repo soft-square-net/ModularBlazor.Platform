@@ -1,4 +1,4 @@
-import { test } from 'node:test';
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadPrebid, createPrebid } from './prebid.js';
 import { createAdsRuntime } from '../runtime.js';
@@ -70,11 +70,14 @@ test('request: configures once, runs the auction, sets targeting on the GPT slot
 test('request: a Prebid that cannot load calls done at once (GAM without bids); a dead slot is skipped', async () => {
   const doc = fakeDoc(); const win = {};
   const pb = createPrebid({ win, doc, src: '/q.js', prebid: PREBID, decision: null, send: () => true });
+  const warn = console.warn; const warned = []; console.warn = (...a) => warned.push(a);
+  after(() => { console.warn = warn; });
   let n = 0;
   const r = pb.request({ code: 'a' }, () => n++);
   doc.scripts[0].onerror();
   await r;
   assert.equal(n, 1);
+  assert.match(String(warned[0]?.[0]), /Prebid is off/); // the failure is not silent
 
   const doc2 = fakeDoc(); const win2 = { addEventListener() {} };
   const pb2 = createPrebid({ win: win2, doc: doc2, src: '/r.js', prebid: PREBID, decision: null, send: () => true, random: () => 0 });

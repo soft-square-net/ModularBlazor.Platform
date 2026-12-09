@@ -38,25 +38,39 @@ export function priceBuckets(buckets) {
   return buckets.map((b) => { const row = { min, max: b.max, increment: b.increment, precision: 2 }; min = b.max; return row; });
 }
 
+/**
+ * Prebid's currency module. Without `conversionRateFile` it fetches its default file from jsdelivr (a third party, and
+ * blocked or slow for many visitors); we use the Ads Server's. `defaultRates` (USD to USD) stands in when the fetch
+ * fails, and no `auctionDelay` is set, so a slow or dead rate file never holds an auction: bids in another currency wait
+ * for the rates only until the auction times out. With no `currencyUrl` nothing is fetched (`rates`: USD only).
+ */
+export function currencyConfig(prebid) {
+  const base = { adServerCurrency: prebid.currency, granularityMultiplier: 1 };
+  const usd = { [prebid.currency]: { [prebid.currency]: 1 } };
+  return prebid.currencyUrl ? { ...base, conversionRateFile: prebid.currencyUrl, defaultRates: usd } : { ...base, rates: usd };
+}
+
 /** The bidders that run in Prebid Server (they are listed in s2sConfig), in config order. */
 export const serverBidders = (prebid) => prebid.bidders.filter((b) => b.mode === 'server').map((b) => b.code);
 
 /**
  * The object for pbjs.setConfig(). `consent` is consentConfig() from ./consent.js.
- * Prebid's own auction timeout is timeoutMs; the failsafe (later) is ours, in ./auction.js.
+ * `deviceType()` → 'mobile' | 'desktop', the floors schema's third field. Prebid's own auction timeout is timeoutMs; the failsafe (later) is ours, in ./auction.js.
  */
-export function buildPbjsConfig(prebid, consent) {
+export function buildPbjsConfig(prebid, consent, { deviceType = () => 'desktop' } = {}) {
   const config = {
     timeout: prebid.timeoutMs,
     enableSendAllBids: true, // hb_pb_<bidder> for every bidder: the line items match per bidder (G2 plan)
     sendBidsControl: { bidLimit: prebid.bidders.length },
-    currency: { adServerCurrency: prebid.currency, granularityMultiplier: 1 },
+    currency: currencyConfig(prebid),
     priceGranularity: { buckets: priceBuckets(prebid.priceGranularity.buckets) },
     userSync: { syncEnabled: true, syncDelay: 3000, filterSettings: { iframe: { bidders: '*', filter: 'include' } } },
     gptPreAuction: { enabled: true, mcmEnabled: false },
   };
   if (consent) config.consentManagement = consent;
-  if (prebid.floors) config.floors = { enforcement: { floorDeals: false, bidAdjustment: true }, auctionDelay: Math.min(150, Math.floor(prebid.timeoutMs / 4)), endpoint: { url: prebid.floors.url } };
+  if (prebid.floors) config.floors = { enforcement: { floorDeals: false, bidAdjustment: true }, auctionDelay: Math.min(150, Math.floor(prebid.timeoutMs / 4)), endpoint: { url: prebid.floors.url },
+      // The Ads Server's floor rows are keyed mediaType|size|deviceType; Prebid has no deviceType field of its own
+      additionalSchemaFields: { deviceType } };
   const server = serverBidders(prebid);
   if (server.length) {
     config.s2sConfig = {
