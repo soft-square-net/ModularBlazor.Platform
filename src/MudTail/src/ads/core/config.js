@@ -143,6 +143,31 @@ export function parseOrtb2(raw) {
   return Object.keys(site).length ? { site } : null;
 }
 
+// User ID providers (G2.5 H3): the names the Ads Server may list in prebid.userIds, and the public params each needs.
+// Params are public strings (partner number, public key, subscription id), never secrets and never a user's data.
+const USER_ID_PARAMS = { sharedid: [], id5: ['partner'], uid2: ['serverPublicKey', 'subscriptionId'] };
+const USER_ID_PARAM = /^[A-Za-z0-9+/=_.:-]{1,200}$/;
+
+/**
+ * The optional `prebid.userIds` array: `[{ name: 'sharedid'|'id5'|'uid2', params }]`, only the providers the admin
+ * enabled. Known names only, each provider once, and a provider whose required params are not all strings in the
+ * allowed pattern (A-Z a-z 0-9 + / = _ . : -, 1..200) is dropped. Never throws; absent or nothing usable → [].
+ */
+export function parseUserIds(raw) {
+  if (!Array.isArray(raw)) return [];
+  const out = [];
+  for (const u of raw) {
+    if (!isObject(u) || typeof u.name !== 'string' || !Object.hasOwn(USER_ID_PARAMS, u.name) || out.some((x) => x.name === u.name)) continue;
+    const src = isObject(u.params) ? u.params : {};
+    const params = {};
+    for (const key of USER_ID_PARAMS[u.name]) if (typeof src[key] === 'string' && USER_ID_PARAM.test(src[key])) params[key] = src[key];
+    if (Object.keys(params).length !== USER_ID_PARAMS[u.name].length) continue;
+    if (u.name === 'id5' && !/^\d{1,15}$/.test(params.partner)) continue; // the ID5 partner is a number
+    out.push({ name: u.name, params });
+  }
+  return out;
+}
+
 /**
  * The `prebid` block of the page config → null (G1 behaviour: no Prebid code is loaded) or the usable settings.
  * Absent, `enabled !== true`, no usable bidder, or a server bidder without `pbsUrl` (that bidder is dropped) all
@@ -188,6 +213,8 @@ export function parsePrebidConfig(raw, errors = []) {
     currencyUrl,
     bidders,
     ortb2: parseOrtb2(raw.ortb2),
+    // Enabled user ID providers (empty = none; Prebid then gets no userSync.userIds at all)
+    userIds: parseUserIds(raw.userIds),
     // Whether the floors also apply to deal bids (the Ads Server's setting; off by default, buyers expect their deal price)
     enforceDealFloors: isObject(raw.deals) && raw.deals.enforceFloor === true,
     analytics: analyticsUrl && sample > 0 ? { url: analyticsUrl, sample } : null,

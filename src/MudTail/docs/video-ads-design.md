@@ -352,7 +352,12 @@ engagement. Safari plays only muted, inline, on-screen video, and Low Power Mode
   states), and passes the string on to the Ads Server and to network tags (`gdpr`, `gdpr_consent`, `[GDPRCONSENT]`).
 - **Per-viewer capping (decided) needs an identifier.** It uses a random first-party viewer key (§15.4), set only
   after consent for TCF purpose 1 (store/access on a device). Without it, capping falls back to the current page
-  session, and network ads are non-personalised. No user id, email or account id is ever sent to a network.
+  session, and network ads are non-personalised. **User ids (G2.5 H3, decided 2026-12-09, replacing the earlier rule that
+  no user id is ever sent):** SharedID, ID5 and UID2 may be sent to bidders only after TCF consent for storage
+  (purpose 1) *and* for the provider's vendor, enforced by Prebid's `tcfControl`; each provider has its own admin switch
+  and is off by default. A raw email is never sent: UID2 sends a hashed email to the UID2 operator and an opaque token to
+  bidders. No id is set from account data (no user id, email or account id of ours is ever sent to a network). SharedID is
+  first-party; ID5 (and The Trade Desk for UID2) are third parties, so the privacy policy must list them.
 - Retention of ad event logs needs a decision (suggested: raw events 30 days, aggregates 13 months, viewer cap
   counters expire with their window, at most 30 days).
 
@@ -689,6 +694,11 @@ pay. House ads served through GAM count towards the free limits too.
   below the Prebid.js timeout. Prebid Cache (for video and AMP) runs beside it. Two instances run behind the load
   balancer, with monitoring. Production is in a **Gulf cloud region (UAE or Saudi Arabia)**; locally PBS runs as a
   Go container in Aspire.
+- **User ID modules (G2.5 H3):** the Prebid build includes `userId`, `sharedIdSystem`, `id5IdSystem` and `uid2IdSystem`.
+  The page config's `prebid.userIds` lists only the providers the admin enabled, and only those get `userSync.userIds`
+  (Prebid starts only configured modules, so bidders receive no other source). Storage lasts at most 30 days. Consent rule and
+  privacy-policy duties: §11 (consent bullets). UID2's client-side integration needs a reader identity from a sign-up
+  that does not exist yet, so it is wired but does nothing until then.
 - **Latency check per SSP:** an SSP whose bidding endpoint is only in Europe or the US adds a round trip to every
   auction from the Gulf. Ask each SSP where its endpoints are before signing, and drop or give a longer timeout to
   far-away bidders.

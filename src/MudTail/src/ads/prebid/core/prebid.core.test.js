@@ -394,3 +394,46 @@ test('deals: floors do not apply to deal bids unless the Ads Server says so', ()
   const on = buildPbjsConfig(parse({ ...CONFIG, prebid: { ...PREBID, deals: { enforceFloor: true } } }).config.prebid, {});
   assert.equal(on.floors.enforcement.floorDeals, true);
 });
+
+// --- user ids (G2.5 H3) -------------------------------------------------------------------------------------
+
+const UIDS = [
+  { name: 'sharedid' },
+  { name: 'id5', params: { partner: '173' } },
+  { name: 'uid2', params: { serverPublicKey: 'UID2-X-L-abc+/=', subscriptionId: 'sub_1.2:3' } },
+];
+
+test('prebid.userIds: only known providers with valid public params survive, nothing throws', () => {
+  const ids = (userIds) => parse({ ...CONFIG, prebid: { ...PREBID, userIds } }).config.prebid.userIds;
+  assert.deepEqual(ids(UIDS), [
+    { name: 'sharedid', params: {} },
+    { name: 'id5', params: { partner: '173' } },
+    { name: 'uid2', params: { serverPublicKey: 'UID2-X-L-abc+/=', subscriptionId: 'sub_1.2:3' } },
+  ]);
+  for (const bad of [undefined, null, 'x', {}, 5, [], [null, 3, 'id5', {}], [{ name: 'liveramp' }], [{ name: '__proto__' }], [{ name: 'toString' }]]) assert.deepEqual(ids(bad), []);
+  assert.deepEqual(ids([{ name: 'id5' }, { name: 'id5', params: { partner: 'abc' } }, { name: 'id5', params: { partner: 173 } }, { name: 'id5', params: { partner: '1 2' } }]), []);
+  assert.deepEqual(ids([{ name: 'uid2', params: { serverPublicKey: 'k' } }, { name: 'uid2', params: { serverPublicKey: '<x>', subscriptionId: 's' } }, { name: 'uid2', params: { serverPublicKey: 'k'.repeat(201), subscriptionId: 's' } }]), []);
+  assert.deepEqual(ids([{ name: 'sharedid', params: { evil: 'x' } }, { name: 'sharedid' }]), [{ name: 'sharedid', params: {} }]); // extra params dropped, duplicates skipped
+});
+
+test('pbjs config: userSync.userIds only for the enabled providers, storage within 30 days', () => {
+  const cfg = buildPbjsConfig(parse({ ...CONFIG, prebid: { ...PREBID, userIds: UIDS } }).config.prebid, {});
+  assert.deepEqual(cfg.userSync.userIds, [
+    { name: 'sharedId', storage: { type: 'cookie', name: '_sharedid', expires: 30 } },
+    { name: 'id5Id', params: { partner: 173 }, storage: { type: 'html5', name: 'id5id', expires: 30, refreshInSeconds: 28800 } },
+    { name: 'uid2', params: { serverPublicKey: 'UID2-X-L-abc+/=', subscriptionId: 'sub_1.2:3' } },
+  ]);
+  assert.equal(cfg.userSync.enforceStorageType, true);
+  assert.equal(cfg.userSync.syncEnabled, true); // the existing userSync settings stay
+  for (const u of cfg.userSync.userIds) assert.ok(!u.storage || u.storage.expires <= 30);
+  const one = buildPbjsConfig(parse({ ...CONFIG, prebid: { ...PREBID, userIds: [{ name: 'id5', params: { partner: '9' } }] } }).config.prebid, {});
+  assert.deepEqual(one.userSync.userIds.map((u) => u.name), ['id5Id']);
+});
+
+test('pbjs config: no user id configuration when prebid.userIds is absent or empty', () => {
+  for (const userIds of [undefined, [], [{ name: 'nope' }]]) {
+    const cfg = buildPbjsConfig(parse({ ...CONFIG, prebid: { ...PREBID, userIds } }).config.prebid, {});
+    assert.equal('userIds' in cfg.userSync, false);
+    assert.equal('enforceStorageType' in cfg.userSync, false);
+  }
+});
