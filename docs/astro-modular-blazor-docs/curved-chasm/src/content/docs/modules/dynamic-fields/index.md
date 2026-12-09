@@ -124,6 +124,23 @@ A **User** value (module 1.x on Platform `1.0.0-preview.15`) holds members of th
 - Search may index it as `keyword` (the id) or `exists`. JSON-LD always leaves it out, even when it names a schema.org
   property: user ids never reach JSON-LD.
 
+### Pickers, starter upgrades and labels
+
+- **The posts picker leaves out the post being edited** (PR #69). The Reference and References picker passes
+  `ExcludeKeys` to the lookup picker when the lookup is `content.posts` and the form has a post id, so a post cannot
+  reference itself. This needs a host on Platform `1.0.0-preview.29` or later (the module is built on preview.30);
+  an older host ignores the exclusion.
+- **Starter upgrade re-pins to the newest body block** (PR #70). The tenant's post kinds, and any field that contains
+  the body block, could stay pinned to `block.body@1` after an admin had edited a newer version by hand (without a
+  `StarterUpgrade` note, so the upgrade never offered it). Now a re-pin is offered to the starter field's newest version
+  when it is newer than the pinned one, is the starter's own field, would add nothing more on a merge (what the tenant
+  removed stays removed) and brings starter additions the pinned version lacks. A re-pin is **unsafe** when it adds a
+  required value, changes a value's kind, or raises a child's minimum; it is then skipped with the code `repin-unsafe`
+  and a `skipReason` naming the conflicts, and nothing is published. It is checked for every child the re-pin moves,
+  because publishing pins all children to their newest version. Custom kinds are offered too. A second run offers
+  nothing. `repin-unsafe` is a new value of the existing `skipCode`; there is no contract change.
+- **Arabic** (PR #71): the Note label reads **ملاحظة** everywhere (the dialog used to say الملاحظة).
+
 Every starter post has **`staffAuthors`** ("Staff authors"): a User value, multiple and optional, beside the `author`
 byline, which stays text. It is not a schema.org property. Starters installed earlier do not get it (installing skips
 existing keys): add it in the builder, or reinstall an unused starter. A public site will show staff authors' names
