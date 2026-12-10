@@ -129,7 +129,8 @@ export function createVideoAdEditor(host, options = {}, emit = () => {}, deps = 
     ruler.replaceChildren();
     const d = Number.isFinite(duration) && duration > 0 ? duration : null;
     if (d) {
-      const step = d > 1800 ? 300 : d > 600 ? 60 : d > 120 ? 30 : 10;
+      const room = Math.max(2, Math.floor((track.clientWidth || 600) / 56)); // ~56 px per label
+      const step = [5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600].find((x) => d / x <= room) ?? 3600;
       for (let s = 0; s <= d; s += step) {
         const tick = document.createElement('span');
         tick.className = 'mud-vedit__tick';
@@ -342,6 +343,12 @@ export function createVideoAdEditor(host, options = {}, emit = () => {}, deps = 
     else if (k === 's') { e.preventDefault(); handle.save(); }
   });
   on(vid, 'loadedmetadata', () => { duration = vid.duration; render(); });
+  if (typeof ResizeObserver !== 'undefined') {
+    let lastWidth = 0;
+    const ro = new ResizeObserver(() => { const w = track.clientWidth; if (w !== lastWidth) { lastWidth = w; renderTimeline(); renderProblems(); } });
+    ro.observe(track);
+    disposers.push(() => ro.disconnect());
+  }
   on(vid, 'timeupdate', syncPlayhead);
   on($('.mud-vedit__preview'), 'keydown', (e) => { if (e.key === 'Escape') closePreview(); });
 

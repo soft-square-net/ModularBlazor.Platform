@@ -82,7 +82,7 @@ export const VIDEO_PLAYER_CSS = `
 
 export const VIDEO_EDITOR_CSS = `
 /* ───── editor ───── */
-.mud-vedit { display: flex; flex-direction: column; block-size: 100%; min-block-size: 560px; background: var(--mud-palette-background); color: var(--mud-palette-text-primary); font-size: 13px; position: relative; }
+.mud-vedit { container-type: inline-size; display: flex; flex-direction: column; block-size: 100%; min-block-size: 560px; background: var(--mud-palette-background); color: var(--mud-palette-text-primary); font-size: 13px; position: relative; }
 .mud-vedit *, .mud-vedit *::before, .mud-vedit *::after { box-sizing: border-box; }
 .mud-vedit__bar { display: flex; align-items: center; gap: .5rem; padding: .5rem .75rem; background: var(--mud-palette-surface); border-block-end: 1px solid var(--mud-palette-lines-default); flex-wrap: wrap; }
 .mud-vedit__title { font-size: 15px; margin-inline-end: .5rem; }
@@ -136,7 +136,7 @@ export const VIDEO_EDITOR_CSS = `
 .mud-vedit__preview[hidden] { display: none; }
 .mud-vedit__preview-box { inline-size: min(960px, 100%); background: var(--mud-palette-surface); border-radius: 8px; padding: .75rem; display: flex; flex-direction: column; gap: .5rem; }
 .mud-vedit__preview-head { display: flex; justify-content: space-between; align-items: center; }
-@media (max-width: 900px) { .mud-vedit__main { grid-template-columns: 1fr; } .mud-vedit__inspector { border-inline-start: 0; border-block-start: 1px solid var(--mud-palette-lines-default); } }
+@container (max-width: 820px) { .mud-vedit__main { grid-template-columns: 1fr; } .mud-vedit__inspector { border-inline-start: 0; border-block-start: 1px solid var(--mud-palette-lines-default); } .mud-vedit__url { flex-basis: 100%; order: 9; } }
 `;
 
 export const VIDEO_CSS = VIDEO_PLAYER_CSS + VIDEO_EDITOR_CSS;
