@@ -165,7 +165,8 @@ Common fields for all ads: `id`, `clickUrl`, `label` ("Sponsored", localised), `
 (seconds, `null` = not skippable, overlays are always closable), `tracking` (§6), `weight` (to rotate between
 alternatives), and `startAt`/`endAt` dates (flight).
 
-Overlay layout: `position: 'bottom' | 'top' | 'start' | 'end' | 'corner-end'` with logical names, so RTL flips them.
+Overlay layout: `place: 'bottom' | 'top' | 'start' | 'end' | 'corner-end'` with logical names, so RTL flips them
+(`place`, not `position`: the resolved break already uses `position` for pre/mid/post).
 `size: 'banner' | 'square'`. Overlays stay above the control bar's safe area and never cover the captions.
 
 ## 5. Loading and the plugin loader
@@ -413,18 +414,37 @@ ad markers (§16.3).
 8. **Rule engine scope:** plain conditions (section, video length, tags, category) in M1, or Elsa workflows for
    rules as well? Suggest plain rules in M1.
 
-## 14. The prototype
+## 14. What is built (MudTail side of M1 and M2, 2026-12-10)
 
-`src/video/ad-schedule.js` + `ad-schedule.test.js` (`node --test`):
-- **Covers:** the ad plan format, offset parsing (start, end, seconds, clocks, %), validation with readable errors,
-  ordering, pre/mid/post/overlay resolution, late duration, live streams, seek policies, `minGap`, the plan's
-  `policy` block (120 s default gap), and overlay windows.
-- `src/video/live-cues.js` + `live-cues.test.js`: reads ad-break cues from HLS playlist lines (`EXT-X-DATERANGE`
-  with `SCTE35-OUT`/`SCTE35-IN`, `EXT-X-CUE-OUT`/`CUE-IN`), fits a ranked pod into a break's time with a slate for
-  the rest, and gives a late joiner only the remaining time. It does not decode SCTE-35 binary payloads, read DASH
-  `EventStream`/`emsg`, or talk to an SSAI provider. 16 tests in all pass.
-- **Does not cover:** any DOM, the player, renderers, tracking, the editor, the plugin wrapper, build entries, Blazor,
-  or anything in the Ads Server module. It is not exported from MudTail's entry or built into any bundle yet.
+The `video` plugin exists in `src/video/`, in two editions built like the Animator's:
+
+| Build | File | Size (gzip) |
+| --- | --- | --- |
+| player | `dist/mudtail.video.player.js` (`npm run build:video`) | 16 KB |
+| full (player + editor) | `dist/mudtail.video.js` | 24 KB |
+| lazy chunks | `chunks/video-hls.light-*.js` (hls.js light), `chunks/video-dash.all.min-*.js` (dash.js) | 128 KB, 270 KB |
+
+- **Player** (`player.js`): MP4, HLS (hls.js light where MSE exists, native HLS on iPhone) and DASH (dash.js), loaded
+  only for their source types; poster; WebVTT captions in our own caption box; controls with ad markers; keyboard
+  (§7, arrows swap in RTL); full screen; live badge; lazy source attach and lazy muted autoplay (IntersectionObserver,
+  half on screen); the scheduler wired in (pre/mid/post, overlays, seek policies, `minGap`); `playBreak()` for the live
+  "Go to break" button; Arabic texts; reduced motion.
+- **Ads** (`ads/`): image, GIF (static frame under reduced motion, `srcVideo` alternative), video (quartiles) and
+  sandboxed HTML renderers with load timeouts; pods with "Ad 1 of 2 · 0:12", a skip button that counts down
+  (`aria-disabled`, focus moves to it only if focus was in the player), "Visit advertiser"; overlays with close (×,
+  Esc); `planPod` applies flights, weighted rotation (`slot` + `weight`), the non-skippable limit and the pod
+  length; beacons with VAST macros and batched first-party reporting (`reportUrl`), both behind the consent gate.
+- **Editor** (`editor/`): load a video, timeline with draggable breaks (arrow keys too), add pre/mid/overlay/post,
+  inspector for every break and ad field, media picker through `pickmedia` / `completePick`, validation that blocks
+  saving (alt text, sources, safe URLs, non-skippable limit, pod length, overlay types), undo/redo, preview in the
+  real player with tracking off, `save` event with the plan JSON.
+- **Demo:** `demo/video.html` (`npm run dev`, then `/video.html`; `?kind=hls|dash|mp4`, `?tab=editor`).
+- **Tests:** `node --test src/video/*.test.js`: 27 pass (scheduler, live cues, pod planning, macros, sources, the
+  editor model and validation, the two editions).
+- **Not yet:** VAST/VMAP and IMA (M3), timeline thumbnails (need CORS on the media host), quality menu (the adapters
+  expose `levels`), the Blazor Razor wrappers, Prebid video, SIMID/OMID, and anything server-side (the Ads Server's
+  plan endpoint and event ingest are in its own repository). Checked in the in-app browser (Chromium) only: Safari,
+  iOS and Firefox are untested, and the Arabic ad labels still need an Arabic editor's review.
 
 ## 15. The Ads Server module
 

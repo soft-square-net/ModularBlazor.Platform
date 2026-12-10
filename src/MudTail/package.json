@@ -11,6 +11,8 @@
     "./blazor": "./dist/mudtail.blazor.js",
     "./animator": "./dist/mudtail.animator.js",
     "./animator/player": "./dist/mudtail.animator.player.js",
+    "./video": "./dist/mudtail.video.js",
+    "./video/player": "./dist/mudtail.video.player.js",
     "./ads": "./dist/mudtail.ads.js",
     "./ads/site": "./dist/mudtail.ads.site.js",
     "./mudtail.css": "./dist/mudtail.css",
@@ -36,11 +38,12 @@
   ],
   "scripts": {
     "dev": "vite",
-    "build": "npm run clean && npm run build:lib && npm run build:blazor && npm run build:monaco-workers && npm run build:animator && npm run build:ads && npm run build:css",
+    "build": "npm run clean && npm run build:lib && npm run build:blazor && npm run build:monaco-workers && npm run build:animator && npm run build:video && npm run build:ads && npm run build:css",
     "build:lib": "vite build --mode lib",
     "build:blazor": "vite build --mode blazor",
     "build:monaco-workers": "vite build --mode monaco-workers",
     "build:animator": "vite build --mode animator && vite build --mode animator-player",
+    "build:video": "vite build --mode video && vite build --mode video-player",
     "build:ads": "vite build --mode ads && vite build --mode ads-site && npm run build:prebid",
     "build:prebid": "node scripts/build-prebid.mjs",
     "build:css": "sass --no-source-map --style=compressed src/styles/mudtail.scss:dist/mudtail.css src/styles/mudtail.core.scss:dist/mudtail.core.css src/styles/packs:dist/packs && node -e \"require('fs').copyFileSync('src/styles/tailwind.css','dist/tailwind.css')\"",
@@ -53,7 +56,9 @@
     "lint": "tsc --noEmit"
   },
   "dependencies": {
+    "dashjs": "^5.3.0",
     "gsap": "^3.15.1",
+    "hls.js": "^1.7.5",
     "lucide": "^1.70.0",
     "monaco-editor": "0.57.0",
     "prosemirror-commands": "^1.7.2",
