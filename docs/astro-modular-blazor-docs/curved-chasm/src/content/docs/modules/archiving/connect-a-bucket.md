@@ -1,6 +1,6 @@
 ---
 title: Connecting a bucket
-description: Give the archive tenant its own S3-compatible bucket with the Storage connection wizard: test, create, attach. Placeholders only.
+description: "Give the archive tenant its own S3-compatible bucket with the Storage connection wizard: test, create, attach. Placeholders only."
 sidebar:
   order: 30
 ---

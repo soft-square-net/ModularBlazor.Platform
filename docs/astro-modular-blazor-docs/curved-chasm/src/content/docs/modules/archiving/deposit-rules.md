@@ -1,6 +1,6 @@
 ---
 title: Deposit rules
-description: How a publication gives files to the central archive: manual deposits, on-publish and folder rules, the send queue, and moving an existing archive.
+description: "How a publication gives files to the central archive: manual deposits, on-publish and folder rules, the send queue, and moving an existing archive."
 sidebar:
   order: 50
 ---
