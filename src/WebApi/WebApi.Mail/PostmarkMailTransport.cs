@@ -39,6 +39,7 @@ public sealed class PostmarkMailTransport(IHttpClientFactory clients, IOptionsMo
             ReplyTo: string.IsNullOrWhiteSpace(mail.ReplyTo) ? null : mail.ReplyTo,
             Tag: mail.Kind,
             Metadata: mail.Metadata,
+            Headers: mail.UnsubscribeUrl is { Length: > 0 } unsubscribe ? [new PostmarkHeader("List-Unsubscribe", "<" + unsubscribe + ">")] : null,
             MessageStream: o.Postmark.MessageStream,
             TrackOpens: false,
             TrackLinks: "None");
@@ -66,7 +67,10 @@ public sealed class PostmarkMailTransport(IHttpClientFactory clients, IOptionsMo
         [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? ReplyTo,
         [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Tag,
         [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyDictionary<string, string>? Metadata,
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<PostmarkHeader>? Headers,
         string MessageStream, bool TrackOpens, string TrackLinks);
+
+    private sealed record PostmarkHeader(string Name, string Value);
 
     private sealed record PostmarkAnswer(int ErrorCode, string? Message, string? MessageID);
 }

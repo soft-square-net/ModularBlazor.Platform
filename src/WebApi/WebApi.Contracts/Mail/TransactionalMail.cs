@@ -10,7 +10,9 @@ namespace soft.square.net.WebApi.Contracts.Mail;
 /// <param name="Language"><c>ar</c> or <c>en</c> (or another tag): the direction and the layout's language.</param>
 /// <param name="Content">The text. Unlike a queued <see cref="MailRequest"/>, the button's URL may carry a one-time secret: the
 /// message is sent at once and nothing of it is kept.</param>
-public sealed record TransactionalMail(string ToAddress, string Kind, string Language, MailContent Content);
+/// <param name="UnsubscribeUrl">Optional: an absolute http(s) address a mail client may offer as "Unsubscribe" (the
+/// <c>List-Unsubscribe</c> header; no one-click POST). Null: no header.</param>
+public sealed record TransactionalMail(string ToAddress, string Kind, string Language, MailContent Content, string? UnsubscribeUrl = null);
 
 /// <summary>
 /// Sends one <see cref="TransactionalMail"/> now, from the deployment's sender under the tenant's name, through the host's

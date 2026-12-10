@@ -21,6 +21,9 @@ public sealed class TransactionalMailSender(IMailTransport transport, ITenantCon
             throw new ArgumentException("The recipient is not an address.", nameof(mail));
         var probe = new MailRequest(["x"], mail.Kind, new Dictionary<string, MailContent> { [mail.Language] = mail.Content }).Problem();
         if (probe is not null) throw new ArgumentException(probe, nameof(mail));
+        if (mail.UnsubscribeUrl is { } unsubscribe
+            && (!Uri.TryCreate(unsubscribe, UriKind.Absolute, out var uri) || uri.Scheme is not ("http" or "https") || unsubscribe.Any(c => char.IsControl(c) || char.IsWhiteSpace(c) || c is '<' or '>')))
+            throw new ArgumentException("The unsubscribe address is not an absolute http(s) URL.", nameof(mail));
         if (!transport.IsConfigured) throw new MailNotConfiguredException();
 
         var culture = CultureInfo.GetCultureInfo(mail.Language);
@@ -31,6 +34,7 @@ public sealed class TransactionalMailSender(IMailTransport transport, ITenantCon
         {
             FromName = brand,
             Kind = mail.Kind,
+            UnsubscribeUrl = mail.UnsubscribeUrl,
             Metadata = tenant.Tenant is { } t ? new Dictionary<string, string> { [MailMetadata.Tenant] = t.Id } : null,
         }, ct);
     }

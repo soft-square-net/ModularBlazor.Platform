@@ -75,4 +75,31 @@ public sealed class TransactionalMailTests
         await Should.ThrowAsync<ArgumentException>(() => Sender().SendAsync(new TransactionalMail("ada@example.com", "Bad Kind", "en", Content)));
         _transport.Sent.ShouldBeEmpty();
     }
+
+    [Fact]
+    public async Task An_address_in_a_note_is_a_link_in_the_html_and_plain_text_in_the_text_part()
+    {
+        var content = Content with { Notes = ["Unsubscribe any time: https://news.example/newsletter/unsubscribe?token=a.b&lang=en. Thanks <b>"] };
+        await Sender().SendAsync(new TransactionalMail("ada@example.com", "audience.confirm", "en", content));
+
+        var sent = _transport.Sent.Single();
+        sent.HtmlBody.ShouldContain("<a href=\"https://news.example/newsletter/unsubscribe?token=a.b&amp;lang=en\"");
+        sent.HtmlBody.ShouldContain("Thanks &lt;b&gt;");        // the rest is still encoded
+        sent.HtmlBody.ShouldNotContain("lang=en.\"");          // the full stop stays outside the link
+        sent.TextBody.ShouldContain("unsubscribe?token=a.b&lang=en.");
+    }
+
+    [Fact]
+    public async Task The_unsubscribe_address_travels_to_the_transport_and_a_bad_one_is_refused()
+    {
+        await Sender().SendAsync(new TransactionalMail("ada@example.com", "audience.confirm", "en", Content, "https://news.example/newsletter/unsubscribe?token=a.b"));
+        _transport.Sent.Single().UnsubscribeUrl.ShouldBe("https://news.example/newsletter/unsubscribe?token=a.b");
+
+        await Sender().SendAsync(new TransactionalMail("ada@example.com", "audience.confirm", "en", Content));
+        _transport.Sent[1].UnsubscribeUrl.ShouldBeNull();
+
+        foreach (var bad in new[] { "javascript:alert(1)", "/relative", "https://x.example/a b", "https://x.example/>\r\nBcc: z@example.com" })
+            await Should.ThrowAsync<ArgumentException>(() => Sender().SendAsync(new TransactionalMail("ada@example.com", "audience.confirm", "en", Content, bad)));
+        _transport.Sent.Count.ShouldBe(2);
+    }
 }
