@@ -72,10 +72,10 @@ export function buildPbjsConfig(prebid, consent, { deviceType = () => 'desktop',
   // UID2 from the reader's own confirmed email hash (core/audience.js decides whether there may be one). Prebid stores the
   // token under UID2_STORAGE; it is never asked to wait for it (no auctionDelay): the first auction may run without it.
   if (emailHash && prebid.uid2) {
-    const { serverPublicKey, subscriptionId, baseUrl } = prebid.uid2;
+    const { serverPublicKey, subscriptionId, baseUrl } = prebid.uid2; // Prebid's name for the operator's base URL is uid2ApiBase (a param it does not know is ignored)
     config.userSync.userIds = [{
       name: 'uid2',
-      params: { emailHash, serverPublicKey, subscriptionId, ...(baseUrl ? { baseUrl } : {}) },
+      params: { emailHash, serverPublicKey, subscriptionId, ...(baseUrl ? { uid2ApiBase: baseUrl } : {}) },
       storage: { type: 'html5', name: UID2_STORAGE, expires: 1 },
     }];
   }

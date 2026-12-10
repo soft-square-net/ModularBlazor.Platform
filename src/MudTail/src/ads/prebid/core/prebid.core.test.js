@@ -407,5 +407,5 @@ test('buildPbjsConfig gives uid2IdSystem the hash only when the page config has 
   assert.equal(buildPbjsConfig(config.prebid, null, {}).userSync.userIds, undefined, 'no hash: no ID');
   assert.equal(buildPbjsConfig(parse().config.prebid, null, { emailHash: hash }).userSync.userIds, undefined, 'no UID2 setup: no ID');
   const custom = parse({ ...CONFIG, prebid: { ...PREBID, uid2: { ...uid2, baseUrl: 'https://op.example.com' } } }).config.prebid;
-  assert.equal(buildPbjsConfig(custom, null, { emailHash: hash }).userSync.userIds[0].params.baseUrl, 'https://op.example.com');
+  assert.equal(buildPbjsConfig(custom, null, { emailHash: hash }).userSync.userIds[0].params.uid2ApiBase, 'https://op.example.com');
 });
