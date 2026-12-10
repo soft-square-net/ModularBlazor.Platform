@@ -488,6 +488,19 @@ public sealed class MailModuleTests : IAsyncLifetime
         (await Should.ThrowAsync<MailRelayException>(() => down.SendAsync(new OutgoingMail("a@b.test", "s", "h", "t"), Ct))).Permanent.ShouldBeFalse();
     }
 
+    [Fact]
+    public async Task The_postmark_transport_sends_the_list_unsubscribe_header_only_when_there_is_an_address()
+    {
+        var with = new RecordingHandler("""{"ErrorCode":0,"Message":"OK","MessageID":"m-1"}""");
+        await Postmark(with).SendAsync(new OutgoingMail("a@b.test", "s", "h", "t") { UnsubscribeUrl = "https://news.example/u?token=x" }, Ct);
+        Json(with.Body!).GetProperty("Headers")[0].GetProperty("Name").GetString().ShouldBe("List-Unsubscribe");
+        Json(with.Body!).GetProperty("Headers")[0].GetProperty("Value").GetString().ShouldBe("<https://news.example/u?token=x>");
+
+        var without = new RecordingHandler("""{"ErrorCode":0,"Message":"OK","MessageID":"m-2"}""");
+        await Postmark(without).SendAsync(new OutgoingMail("a@b.test", "s", "h", "t"), Ct);
+        Json(without.Body!).TryGetProperty("Headers", out _).ShouldBeFalse();
+    }
+
     private static PostmarkMailTransport Postmark(RecordingHandler handler) =>
         new(new HandlerFactory(handler), new FixedOptions(new MailOptions
         {

@@ -25,6 +25,7 @@ public sealed class SmtpMailTransport(IOptionsMonitor<MailOptions> options, ILog
         message.To.Add(new MailboxAddress(mail.ToName ?? mail.To, mail.To));
         message.Subject = mail.Subject;
         if (mail.Kind is { Length: > 0 } kind) message.Headers.Add("X-Mail-Kind", kind);
+        if (mail.UnsubscribeUrl is { Length: > 0 } unsubscribe) message.Headers.Add("List-Unsubscribe", "<" + unsubscribe + ">");
         foreach (var (key, value) in mail.Metadata ?? new Dictionary<string, string>())
             message.Headers.Add("X-Mail-" + char.ToUpperInvariant(key[0]) + key[1..], value);
         message.Body = new BodyBuilder { HtmlBody = mail.HtmlBody, TextBody = mail.TextBody }.ToMessageBody();

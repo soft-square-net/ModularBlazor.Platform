@@ -35,6 +35,27 @@ public static partial class MailLayout
         IEnumerable<string> notes, CultureInfo culture) =>
         Render(new MailBody(title, paragraphs.ToList(), buttonText, url, notes.ToList()), culture);
 
+    /// <summary>
+    /// HTML for a small-print note: the text encoded, and every <c>http(s)://</c> address in it made a link (a note such as "unsubscribe at
+    /// any time: https://…" is otherwise plain text in the HTML part). Trailing punctuation stays outside the link.
+    /// </summary>
+    internal static string Linkify(string note, string accent)
+    {
+        var html = new StringBuilder();
+        var last = 0;
+        foreach (System.Text.RegularExpressions.Match m in NoteUrl.Matches(note))
+        {
+            var url = m.Value.TrimEnd('.', ',', ';', ':', ')', '!', '?');
+            html.Append(WebUtility.HtmlEncode(note[last..m.Index]));
+            html.Append($"<a href=\"{WebUtility.HtmlEncode(url)}\" style=\"color:{accent}\">{WebUtility.HtmlEncode(url)}</a>");
+            last = m.Index + url.Length;
+        }
+        html.Append(WebUtility.HtmlEncode(note[last..]));
+        return html.ToString();
+    }
+
+    private static readonly System.Text.RegularExpressions.Regex NoteUrl = new(@"https?://[^\s<>""]+", System.Text.RegularExpressions.RegexOptions.Compiled);
+
     public static (string Html, string Text) Render(MailBody body, CultureInfo culture)
     {
         var rtl = culture.TextInfo.IsRightToLeft;
@@ -60,7 +81,7 @@ public static partial class MailLayout
             html.Append($"<p style=\"margin:24px 0\"><a href=\"{E(body.Url!)}\" style=\"display:inline-block;background:{accent};color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:6px;font-size:15px\">{E(body.ButtonText!)}</a></p>");
             html.Append($"<p style=\"font-size:13px;color:#57606a;margin:0 0 12px;word-break:break-all\" dir=\"ltr\">{E(body.Url!)}</p>");
         }
-        foreach (var n in small) html.Append($"<p style=\"font-size:13px;color:#57606a;line-height:1.5;margin:0 0 8px\">{E(n)}</p>");
+        foreach (var n in small) html.Append($"<p style=\"font-size:13px;color:#57606a;line-height:1.5;margin:0 0 8px\">{Linkify(n, accent)}</p>");
         if (!string.IsNullOrWhiteSpace(body.Brand) || footer is not null)
         {
             html.Append("<div style=\"font-size:12px;color:#8c959f;border-top:1px solid #eaeef2;padding-top:12px;margin:20px 0 0\">");

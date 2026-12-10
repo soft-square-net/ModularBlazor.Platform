@@ -15,6 +15,9 @@ public sealed record OutgoingMail(string To, string Subject, string HtmlBody, st
     /// <summary>Where replies go; null: to the sender.</summary>
     public string? ReplyTo { get; init; }
 
+    /// <summary>An absolute http(s) address sent as the <c>List-Unsubscribe</c> header (a link the mail client shows); null: none.</summary>
+    public string? UnsubscribeUrl { get; init; }
+
     /// <summary>What sort of message (<c>{module}.{what}</c>): a relay's tag, an SMTP header.</summary>
     public string? Kind { get; init; }
 
