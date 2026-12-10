@@ -10,10 +10,11 @@ sidebar:
 
 :::note[أضيف في G2.5، وبعضه مفتوح]
 - إعدادات معرفات المستخدمين في خادم الإعلانات في **طلب دمج مفتوح** (`feat/g25-h3`).
-- قراءة MudTail لـ`prebid.userIds` (SharedID وID5 وUID2) في الفرع `feat/g25-h3-mudtail`، **وليست بعد في `main`
-  المنصة**.
+- قراءة MudTail لـ`prebid.userIds` (SharedID وID5 وUID2) مدمجة (طلب المنصة #165)، لكن في الفرع المكدس
+  `feat/g25-h2-mudtail`، **وليست بعد في `main` المنصة**.
 - أما UID2 من تسجيل القارئ في MudTail (`prebid.uid2`) **فهو** في `main`.
-- صفحات الاشتراك في النشرة (Module.Site) وخدمة Audience مدمجة.
+- صفحات الاشتراك في النشرة (Module.Site) و[خدمة Audience](/ar/modules/audience/) مدمجة. وترسل Audience رسالة التأكيد
+  عبر [`ITransactionalMail`](/ar/backend/mail/#رسالة-واحدة-إلى-عنوان-واحد-itransactionalmail) في المنصة.
 
 اقرأ [مسألة مفتوحة](#مسألة-مفتوحة-إعدادان-لـuid2) أدناه قبل تشغيل UID2.
 :::
@@ -130,6 +131,10 @@ sequenceDiagram
   مع سجل القارئ.
 
 وحتى يوفق بينهما، لا يشغل تفعيل UID2 في خادم الإعلانات مسار الاشتراك في MudTail. ولا يتأثر SharedID ولا ID5.
+
+وهناك إصلاح ثان مفتوح: يمرر MudTail قيمة `prebid.uid2.baseUrl` إلى Prebid باسم `params.baseUrl`، لكن `uid2IdSystem` يقرأ
+`params.uid2ApiBase`، فيذهب كل طلب إلى المشغل الافتراضي (`https://prod.uidapi.com`) أيا كان الإعداد. طلب المنصة #168
+(`fix/mudtail-uid2-api-base`) يمرر `uid2ApiBase`. وحتى يدمج لا يمكن استخدام مشغل إقليمي ولا EUID.
 
 :::caution[لم يتحقق منه]
 لم يجرب رقم شريك ID5 حقيقي، ولا مشغل UID2، ولا رمز UID2 حقيقي. تغطي الاختبارات الإعدادات وإعدادات الصفحة وبوابة
