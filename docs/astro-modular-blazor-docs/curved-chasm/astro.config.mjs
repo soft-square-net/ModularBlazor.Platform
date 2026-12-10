@@ -159,6 +159,11 @@ export default defineConfig({
 					items: [{ autogenerate: { directory: 'ads-server' } }],
 				},
 				{
+					label: 'Demo',
+					translations: { ar: 'العرض التجريبي' },
+					items: [{ autogenerate: { directory: 'demo' } }],
+				},
+				{
 					label: 'Module architecture',
 					translations: { ar: 'بنية الوحدات' },
 					items: [
