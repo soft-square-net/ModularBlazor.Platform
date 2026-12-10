@@ -2,7 +2,7 @@
 title: "6. Files and media"
 description: "Files and media"
 sidebar:
-  order: 16
+  order: 26
   label: "Files and media"
 ---
 

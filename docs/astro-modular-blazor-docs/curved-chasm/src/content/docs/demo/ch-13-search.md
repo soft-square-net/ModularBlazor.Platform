@@ -2,7 +2,7 @@
 title: "13. Search"
 description: "Search"
 sidebar:
-  order: 23
+  order: 33
   label: "Search"
 ---
 

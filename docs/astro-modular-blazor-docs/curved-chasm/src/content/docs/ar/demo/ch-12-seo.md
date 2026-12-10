@@ -2,7 +2,7 @@
 title: "12. تحسين محركات البحث"
 description: "تحسين محركات البحث"
 sidebar:
-  order: 22
+  order: 32
   label: "تحسين محركات البحث"
 ---
 

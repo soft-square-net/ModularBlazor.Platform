@@ -2,7 +2,7 @@
 title: "7. NewsRoom: from idea to project"
 description: "NewsRoom: from idea to project"
 sidebar:
-  order: 17
+  order: 27
   label: "NewsRoom: from idea to project"
 ---
 

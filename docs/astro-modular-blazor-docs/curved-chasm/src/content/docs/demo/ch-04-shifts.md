@@ -2,7 +2,7 @@
 title: "4. Shifts: who is on duty"
 description: "Shifts: who is on duty"
 sidebar:
-  order: 14
+  order: 24
   label: "Shifts: who is on duty"
 ---
 

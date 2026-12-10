@@ -2,7 +2,7 @@
 title: "16. Readers and newsletter"
 description: "Readers and newsletter"
 sidebar:
-  order: 26
+  order: 36
   label: "Readers and newsletter"
 ---
 

@@ -2,7 +2,7 @@
 title: "The full script"
 description: "Every scene in order: who signs in, what to click, what to say."
 sidebar:
-  order: 4
+  order: 5
 ---
 
 | # | Scene | Who | min |

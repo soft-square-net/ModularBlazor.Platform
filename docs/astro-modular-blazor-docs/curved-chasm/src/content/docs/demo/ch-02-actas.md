@@ -2,7 +2,7 @@
 title: "2. Act as: travelling between colleagues"
 description: "Act as: travelling between colleagues"
 sidebar:
-  order: 12
+  order: 22
   label: "Act as: travelling between colleagues"
 ---
 

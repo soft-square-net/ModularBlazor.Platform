@@ -2,7 +2,7 @@
 title: "8. Elsa workflows: decisions, deadlines, accountability"
 description: "Elsa workflows: decisions, deadlines, accountability"
 sidebar:
-  order: 18
+  order: 28
 ---
 
 | | |

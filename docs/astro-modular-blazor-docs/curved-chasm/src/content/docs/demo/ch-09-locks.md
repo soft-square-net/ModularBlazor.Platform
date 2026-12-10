@@ -2,7 +2,7 @@
 title: "9. Content: writing, locks and review"
 description: "Content: writing, locks and review"
 sidebar:
-  order: 19
+  order: 29
   label: "Content: writing, locks and review"
 ---
 

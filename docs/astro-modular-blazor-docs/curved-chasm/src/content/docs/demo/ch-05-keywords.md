@@ -2,7 +2,7 @@
 title: "5. Keywords and taxonomies"
 description: "Keywords and taxonomies"
 sidebar:
-  order: 15
+  order: 25
   label: "Keywords and taxonomies"
 ---
 

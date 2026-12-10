@@ -2,7 +2,7 @@
 title: "Run the demo"
 description: "Requirements, the command, ports, daily commands and the demo console."
 sidebar:
-  order: 2
+  order: 3
 ---
 
 

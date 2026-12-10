@@ -2,7 +2,7 @@
 title: "12. SEO"
 description: "SEO"
 sidebar:
-  order: 22
+  order: 32
   label: "SEO"
 ---
 

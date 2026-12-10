@@ -2,7 +2,7 @@
 title: "3. Organization: structure and positions"
 description: "Organization: structure and positions"
 sidebar:
-  order: 13
+  order: 23
   label: "Organization: structure and positions"
 ---
 

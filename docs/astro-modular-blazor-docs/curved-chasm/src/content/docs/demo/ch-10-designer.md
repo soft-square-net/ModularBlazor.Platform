@@ -2,7 +2,7 @@
 title: "10. Content Designer: one story, four layouts"
 description: "Content Designer: one story, four layouts"
 sidebar:
-  order: 20
+  order: 30
 ---
 
 | | |

@@ -2,7 +2,7 @@
 title: "15. The public site"
 description: "The public site"
 sidebar:
-  order: 25
+  order: 35
   label: "The public site"
 ---
 

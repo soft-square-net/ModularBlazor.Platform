@@ -2,7 +2,7 @@
 title: "Record a video"
 description: "The screen recorder in the demo console, and a Playwright script that plays the script and records it."
 sidebar:
-  order: 5
+  order: 6
 ---
 
 

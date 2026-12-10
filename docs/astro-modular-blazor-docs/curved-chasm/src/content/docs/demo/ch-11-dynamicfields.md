@@ -2,7 +2,7 @@
 title: "11. DynamicFields: the story type and its fields"
 description: "DynamicFields: the story type and its fields"
 sidebar:
-  order: 21
+  order: 31
 ---
 
 | | |

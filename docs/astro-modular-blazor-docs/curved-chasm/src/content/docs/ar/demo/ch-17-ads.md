@@ -2,7 +2,7 @@
 title: "17. خادم الإعلانات"
 description: "خادم الإعلانات"
 sidebar:
-  order: 27
+  order: 37
   label: "خادم الإعلانات"
 ---
 

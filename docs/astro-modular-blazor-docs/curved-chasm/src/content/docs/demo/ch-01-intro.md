@@ -2,7 +2,7 @@
 title: "1. The big picture: a whole newsroom on one platform"
 description: "The big picture: a whole newsroom on one platform"
 sidebar:
-  order: 11
+  order: 21
 ---
 
 | | |

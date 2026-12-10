@@ -2,7 +2,7 @@
 title: "14. AI assistance"
 description: "AI assistance"
 sidebar:
-  order: 24
+  order: 34
   label: "AI assistance"
 ---
 

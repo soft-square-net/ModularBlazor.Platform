@@ -2,7 +2,7 @@
 title: "19. Admin and layouts: modules and look"
 description: "Admin and layouts: modules and look"
 sidebar:
-  order: 29
+  order: 39
   label: "Admin and layouts: modules and look"
 ---
 

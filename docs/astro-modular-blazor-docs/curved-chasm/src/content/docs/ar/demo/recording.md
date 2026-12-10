@@ -2,7 +2,7 @@
 title: "تسجيل الفيديو"
 description: "مسجّل الشاشة داخل كونسول العرض، ونص Playwright يشغّل السيناريو ويسجله آلياً."
 sidebar:
-  order: 5
+  order: 6
 ---
 
 
