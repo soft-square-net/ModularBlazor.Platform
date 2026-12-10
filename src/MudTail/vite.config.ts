@@ -13,6 +13,8 @@ const lib = path.resolve(root, 'src');
 //             starts from setMonacoBase(url); the host serves them next to its chunks
 //   animator -> dist/mudtail.animator.js  the Animator Studio plugin (GSAP plugins inside, GSAP core from MudTail)
 //   animator-player -> dist/mudtail.animator.player.js  the same plugin without the Studio, for sites that only play scenes
+//   video  -> dist/mudtail.video.js     the Video plugin: player with self-served ads + the ad-break editor
+//   video-player -> dist/mudtail.video.player.js  the same plugin without the editor, for public sites
 //   ads    -> dist/mudtail.ads.js       the Ads plugin (Google Ad Manager slots)
 //   ads-site -> dist/mudtail.ads.site.js  the Ads site edition: standalone, for server-rendered public pages
 //   (none) -> the demo/showcase app in demo/ (dev server, or `build:demo` into dist-demo/)
@@ -90,6 +92,28 @@ export default defineConfig(({ mode }) => {
     };
   }
 
+  if (mode === 'video' || mode === 'video-player') {
+    const playerOnly = mode === 'video-player';
+    // video        -> dist/mudtail.video.js         player + ad-break editor (admin pages)
+    // video-player -> dist/mudtail.video.player.js  player only (public sites)
+    // hls.js and dash.js stay dynamic imports: chunks next to the plugin, fetched only for .m3u8 / .mpd sources.
+    return {
+      publicDir: false,
+      build: {
+        outDir: 'dist',
+        emptyOutDir: false,
+        sourcemap: true,
+        target: 'es2022',
+        lib: {
+          entry: path.resolve(lib, playerOnly ? 'video/player-index.js' : 'video/index.js'),
+          formats: ['es'],
+          fileName: () => (playerOnly ? 'mudtail.video.player.js' : 'mudtail.video.js'),
+        },
+        rolldownOptions: { output: { chunkFileNames: 'chunks/video-[name]-[hash].js' } },
+      },
+    };
+  }
+
   if (mode === 'ads' || mode === 'ads-site') {
     const site = mode === 'ads-site';
     // ads      -> dist/mudtail.ads.js       the plugin (loadPlugin / import 'mudtail/ads'); imports nothing from MudTail
@@ -146,6 +170,8 @@ export default defineConfig(({ mode }) => {
       // The demo uses the library only through its public entry, like any consumer would.
       alias: [
         { find: /^mudtail\/ads$/, replacement: path.resolve(lib, 'ads/index.js') },
+        { find: /^mudtail\/video\/player$/, replacement: path.resolve(lib, 'video/player-index.js') },
+        { find: /^mudtail\/video$/, replacement: path.resolve(lib, 'video/index.js') },
         { find: /^mudtail\/animator\/player$/, replacement: path.resolve(lib, 'animator/player-index.js') },
         { find: /^mudtail\/animator$/, replacement: path.resolve(lib, 'animator/index.js') },
         { find: /^mudtail$/, replacement: path.resolve(lib, 'index.js') },
@@ -160,6 +186,7 @@ export default defineConfig(({ mode }) => {
           site: path.resolve(root, 'demo/site.html'), // public-site showcase
           news: path.resolve(root, 'demo/news.html'), // news home page (MudTail components, Arabic RTL)
           animator: path.resolve(root, 'demo/animator.html'), // GSAP Animator Studio (full screen)
+          video: path.resolve(root, 'demo/video.html'), // video player with ads + the ad-break editor
         },
       },
     },
