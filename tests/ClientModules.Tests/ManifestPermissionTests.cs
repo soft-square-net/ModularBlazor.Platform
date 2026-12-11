@@ -92,4 +92,16 @@ public sealed class ManifestPermissionTests
         var granted = ClientModuleCatalog.FilterByPermissions(modules, new HashSet<string> { "elsa.read" })[0];
         granted.Contributions.Single(c => c.Id == "elsa:status").ForStudio.ShouldBe("contentdesigner");
     }
+
+    [Fact]
+    public void Studio_blocks_stay_for_users_without_their_permission_so_the_toolbox_can_show_them_disabled()
+    {
+        var ad = new ClientModuleContribution("ads:ad-slot", "studio-block", "Ad slot", "Ads.AdSlotEditor", Permissions: ["ads.place"])
+            { ForStudio = "contentdesigner" };
+        var modules = new List<ClientModuleDescriptor> { Module("ads", [], [ad, Dock("ads.dock", "ads.place")]) };
+
+        var anonymous = ClientModuleCatalog.FilterByPermissions(modules, new HashSet<string>())[0];
+        anonymous.Contributions.Select(c => c.Id).ShouldBe(["ads:ad-slot"]); // the dock is still left out
+        anonymous.Contributions.Single().Permissions.ShouldBe(["ads.place"]);
+    }
 }
