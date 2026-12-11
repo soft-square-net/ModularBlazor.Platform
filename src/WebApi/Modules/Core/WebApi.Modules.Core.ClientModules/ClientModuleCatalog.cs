@@ -138,7 +138,9 @@ internal sealed class ClientModuleCatalog
         return modules.Select(m =>
         {
             var menu = m.Menu.Where(i => !hidden.Contains(i.Id)).ToList();
-            var contributions = m.Contributions.Where(c => Allowed(c.Permissions)).ToList();
+            // A studio block stays for a user without its permission: the studio shows its toolbox entry disabled with the
+            // reason (the server refuses the save anyway) instead of hiding it.
+            var contributions = m.Contributions.Where(c => c.Kind == "studio-block" || Allowed(c.Permissions)).ToList();
             var handlers = m.FileHandlers.Where(h => Allowed(h.Permissions)).ToList();
             return menu.Count == m.Menu.Count && contributions.Count == m.Contributions.Count && handlers.Count == m.FileHandlers.Count
                 ? m
