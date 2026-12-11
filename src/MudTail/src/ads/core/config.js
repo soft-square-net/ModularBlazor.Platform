@@ -5,8 +5,12 @@
 //   const { config, errors } = parseAdsConfig(jsonTextOrObject);
 //   config.slots.get('top') → { id, type, adUnit, sizes: [{ minWidth, sizes }], reserve: { mobile, desktop }, … }
 
-/** Slot types G1 knows. Other types are skipped with an error (a later phase may add them). */
-export const SLOT_TYPES = Object.freeze(['top-banner', 'in-article', 'mobile-anchor', 'sidebar']);
+/**
+ * Slot types the script knows. Other types are skipped with an error (a later phase may add them). `rail` and `between` are the
+ * kinds a post's design places itself (ad slots plan, A2): the Ads Server sends them by that name, so they must be known here,
+ * or the placed slot's reserved room stays empty.
+ */
+export const SLOT_TYPES = Object.freeze(['top-banner', 'in-article', 'mobile-anchor', 'sidebar', 'rail', 'between']);
 
 /** Defaults for GPT's lazy loading (percent of the viewport height, see googletag.PubAdsService.enableLazyLoad). */
 export const DEFAULT_LAZY = Object.freeze({ fetchMarginPercent: 200, renderMarginPercent: 100, mobileScaling: 2 });

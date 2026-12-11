@@ -54,6 +54,13 @@ test('a bad slot is dropped with a reason; the others stay', () => {
   assert.ok(errors.some((e) => e.includes('outside network 1234567')));
 });
 
+test('the kinds a design places itself, rail and between, are known slot types', () => {
+  const slot = (id, type) => ({ id, type, adUnit: '/1234567/a', sizes: [{ minWidth: 0, sizes: [[300, 250]] }] });
+  const { config, errors } = parseAdsConfig({ ...SAMPLE, slots: [slot('r', 'rail'), slot('b', 'between')] });
+  assert.deepEqual([...config.slots.keys()], ['r', 'b']);
+  assert.deepEqual(errors, []);
+});
+
 test('ads are off when disabled or when no slot is usable; non-objects throw', () => {
   assert.equal(parseAdsConfig({ ...SAMPLE, enabled: false }).config.enabled, false);
   assert.equal(parseAdsConfig({ enabled: true, slots: [] }).config.enabled, false);
