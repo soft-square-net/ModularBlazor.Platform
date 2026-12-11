@@ -121,7 +121,7 @@ public sealed record StudioProblem(string Code, string Message, StudioProblemSev
 /// <param name="Target">The part it acts on (null for <see cref="StudioLayoutOps.Insert"/>).</param>
 /// <param name="Parent">Move and insert: the container to place into.</param>
 /// <param name="Index">Move and insert: the position in the container (null: at the end).</param>
-/// <param name="Value">Span: a number; token: <c>{ "property": "color", "token": "accent" }</c>; insert: the new part (e.g. <c>{ "template": "related-links", "data": {...} }</c>).</param>
+/// <param name="Value">Set data: the block's whole new data; span: a number; token: <c>{ "property": "color", "token": "accent" }</c>; insert: the new part (e.g. <c>{ "template": "related-links", "data": {...} }</c>).</param>
 public sealed record StudioLayoutOp(string Kind, string? Target = null, string? Parent = null, int? Index = null, JsonElement? Value = null)
 {
     public static StudioLayoutOp Move(string target, string parent, int? index = null) => new(StudioLayoutOps.Move, target, parent, index);
@@ -132,6 +132,9 @@ public sealed record StudioLayoutOp(string Kind, string? Target = null, string? 
         new(StudioLayoutOps.Token, target, Value: JsonSerializer.SerializeToElement(new { property, token }));
     public static StudioLayoutOp Insert(string parent, int? index, JsonElement part) => new(StudioLayoutOps.Insert, null, parent, index, part);
     public static StudioLayoutOp Remove(string target) => new(StudioLayoutOps.Remove, target);
+
+    /// <summary>Replaces the data of a block part (a whole new <c>data</c> object); the part keeps its id and its place.</summary>
+    public static StudioLayoutOp SetData(string target, JsonElement data) => new(StudioLayoutOps.SetData, target, Value: data);
 }
 
 /// <summary>The layout operation kinds (<see cref="StudioLayoutOp.Kind"/>).</summary>
@@ -158,7 +161,14 @@ public static class StudioLayoutOps
     /// <summary>Removes a part from the design.</summary>
     public const string Remove = "remove";
 
-    public static readonly IReadOnlyList<string> All = [Move, Hide, Show, Span, Token, Insert, Remove];
+    /// <summary>
+    /// Sets the data of a block part to a whole new value (<see cref="StudioLayoutOp.Value"/>), checked against the block's
+    /// template like an insert. The part keeps its id, its place and its views' settings; unlike a remove and an insert,
+    /// nothing else in the design moves.
+    /// </summary>
+    public const string SetData = "setdata";
+
+    public static readonly IReadOnlyList<string> All = [Move, Hide, Show, Span, Token, Insert, Remove, SetData];
 }
 
 /// <summary>How an <see cref="IStudioHandle.ApplyLayoutAsync"/> call is recorded and checked.</summary>

@@ -96,3 +96,22 @@ Panels.Changed += Rebuild;                 // دخول، خروج، تثبيت �
 - **التفريغ القابل للجمع:** لا شيء يمسك نوع وحدة إمساكا ثابتا. المساهمة نصوص (الاسم الكامل للمكون)، واللوحة تمسك `Type` المحلول
   ما دامت وحدته محملة فقط. فحين يفرغ `ModuleManager` الوحدة أو يستبدلها، تسقط اللوحة النوع وتعيد العرض بدونه، وتأخذ النوع
   الجديد حين تحمل الوحدة ثانية. واللوحة التي تخرج من كتالوج المستخدم تعرض غير متاحة.
+
+## الكتل والمشكلات وقراءة التصميم
+
+يستطيع الموديول أيضا أن يضيف **نوعا من الكتل** إلى الاستوديو، وأن يضيف ملاحظاته إلى قائمة المشكلات.
+
+```csharp
+[assembly: StudioBlockContribution("ad-slot", "Ad slot", typeof(AdSlotEditor),
+    Studio = "contentdesigner", Icon = "megaphone", Permissions = new[] { "ads.place" })]
+```
+
+- المعرف هو معرف قالب الكتلة في الاستوديو (كتالوج الاستوديو يفحصه ويعرضه). يعرض الاستوديو بندا في صندوق الأدوات (معطلا مع السبب
+  دون الصلاحية) ويركّب المكون في لوحة الخصائص حين تُحدَّد كتلة من القالب. يأخذ المكون `JsonElement? Data` و`bool ReadOnly`
+  و`string? View` و`EventCallback<JsonElement> DataChanged` (البيانات الجديدة كاملة، وتُطبَّق خطوة تراجع واحدة).
+- `IStudioBlocks` (‏`BlocksFor(studio)` و`FindBlock(studio, template)`) يسرد المساهمات من كتالوج المستخدم، كما يفعل `IStudioPanels`.
+- في `IStudioHandle` عملية جديدة، `StudioLayoutOp.SetData(part, data)`: تبقى الكتلة بمعرفها ومكانها وتتغير بياناتها.
+- `IStudioDesignView` (مقبض الاستوديو ينفذه: ‏`handle as IStudioDesignView`) يقرأ ما لا يعطيه المقبض: كتل قالب في العرض، وهل العرض مرتبط،
+  ومناطقه، وصلاحيات الكتل للمستخدم، وأمر الفصل.
+- `IStudioProblemSources.Register(studio, contextValue, source)` يضيف مشكلات الموديول (‏`StudioProblem.Source` مثل `ads`) إلى قائمة
+  المشكلات وقائمة تحقق الكاتب ما دام المكون المسجِّل معروضا؛ تخلّص من التسجيل مع المكون.

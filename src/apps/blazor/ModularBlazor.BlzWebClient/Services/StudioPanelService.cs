@@ -8,7 +8,7 @@ namespace soft.square.net.ModularBlazor.BlzWebClient.Services;
 /// the user's manifest, already filtered by the server, so this only picks a studio's panels and orders them. It keeps
 /// no module types: a panel's component is resolved when it is mounted (Components/ModulePanelHost).
 /// </summary>
-public sealed class StudioPanelService : IStudioPanels, IDisposable
+public sealed class StudioPanelService : IStudioPanels, IStudioBlocks, IDisposable
 {
   private readonly ModuleManager _modules;
 
@@ -34,6 +34,24 @@ public sealed class StudioPanelService : IStudioPanels, IDisposable
 
   public ShellContribution? Find(string id)
     => string.IsNullOrWhiteSpace(id) ? null : Panels().FirstOrDefault(c => string.Equals(c.Id, id, StringComparison.OrdinalIgnoreCase));
+
+  public IReadOnlyList<ShellContribution> BlocksFor(string studio)
+  {
+    ArgumentException.ThrowIfNullOrWhiteSpace(studio);
+    return Blocks()
+      .Where(c => c.IsBlockForStudio(studio))
+      .OrderBy(c => c.Order)
+      .ThenBy(c => c.ModuleId, StringComparer.OrdinalIgnoreCase)
+      .ThenBy(c => c.Id, StringComparer.OrdinalIgnoreCase)
+      .ToList();
+  }
+
+  public ShellContribution? FindBlock(string studio, string templateId)
+    => string.IsNullOrWhiteSpace(templateId) ? null
+      : BlocksFor(studio).FirstOrDefault(c => string.Equals(c.TemplateId, templateId, StringComparison.OrdinalIgnoreCase));
+
+  private IEnumerable<ShellContribution> Blocks()
+    => _modules.Catalog.SelectMany(m => m.Contributions).Where(c => c.Kind == ShellContributionKinds.StudioBlock);
 
   private IEnumerable<ShellContribution> Panels()
     => _modules.Catalog.SelectMany(m => m.Contributions).Where(c => c.Kind == ShellContributionKinds.DockPanel);

@@ -47,6 +47,57 @@ public sealed class StudioHandleTests
     }
 
     [Fact]
+    public void Problem_sources_are_kept_per_item_and_a_failing_one_does_not_empty_the_list()
+    {
+        var sources = new StudioProblemSourceRegistry();
+        var changes = 0;
+        sources.Changed += () => changes++;
+        var ads = new FakeSource(new StudioProblem("ad-unknown-slot", "x", StudioProblemSeverity.Warning, "block:ad-slot-1", Source: "ads"));
+        var broken = new FakeSource { Throws = true };
+
+        var registration = sources.Register("contentdesigner", "42", ads);
+        sources.Register("contentdesigner", "42", broken);
+        sources.Register("contentdesigner", "43", new FakeSource(new StudioProblem("other", "y", StudioProblemSeverity.Problem)));
+
+        sources.For("ContentDesigner", "42").Select(p => p.Code).ShouldBe(["ad-unknown-slot"]);
+        sources.For("contentdesigner", "44").ShouldBeEmpty();
+
+        ads.Set(new StudioProblem("ad-over-limit", "z", StudioProblemSeverity.Warning, Source: "ads"));
+        sources.For("contentdesigner", "42").Select(p => p.Code).ShouldBe(["ad-over-limit"]);
+
+        var before = changes;
+        registration.Dispose();
+        registration.Dispose(); // once
+        sources.For("contentdesigner", "42").ShouldBeEmpty();
+        changes.ShouldBe(before + 1);
+        ads.Set(); // a disposed source no longer reaches the registry
+        changes.ShouldBe(before + 1);
+    }
+
+    [Fact]
+    public async Task A_set_data_op_is_a_layout_operation_the_contract_names()
+    {
+        StudioLayoutOps.All.ShouldContain(StudioLayoutOps.SetData);
+        var data = System.Text.Json.JsonSerializer.SerializeToElement(new { slot = "top-banner" });
+        var op = StudioLayoutOp.SetData("block:ad-slot-1", data);
+        op.Kind.ShouldBe(StudioLayoutOps.SetData);
+        op.Target.ShouldBe("block:ad-slot-1");
+        op.Value!.Value.GetProperty("slot").GetString().ShouldBe("top-banner");
+
+        var studio = new StudioHandleDouble("contentdesigner", "content.post", "42") { Parts = { "block:ad-slot-1" } };
+        (await studio.ApplyLayoutAsync(StudioViews.Mobile, [op])).Applied.ShouldBeTrue();
+    }
+
+    private sealed class FakeSource(params StudioProblem[] problems) : IStudioProblemSource
+    {
+        private IReadOnlyList<StudioProblem> _problems = problems;
+        public bool Throws { get; init; }
+        public IReadOnlyList<StudioProblem> Problems() => Throws ? throw new InvalidOperationException("broken") : _problems;
+        public event Action? Changed;
+        public void Set(params StudioProblem[] next) { _problems = next; Changed?.Invoke(); }
+    }
+
+    [Fact]
     public async Task An_apply_is_one_undo_step_with_its_label()
     {
         var studio = new StudioHandleDouble("contentdesigner", "content.post", "42") { Parts = { "root", "p1", "p2" } };

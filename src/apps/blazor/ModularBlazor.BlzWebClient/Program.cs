@@ -85,6 +85,8 @@ builder.Services.AddScoped<ShellContributionService>();
 builder.Services.AddScoped<soft.square.net.ModularBlazor.Abstractions.Shell.IShellContributions>(sp => sp.GetRequiredService<ShellContributionService>());
 builder.Services.AddScoped<StudioPanelService>();
 builder.Services.AddScoped<soft.square.net.ModularBlazor.Abstractions.Shell.IStudioPanels>(sp => sp.GetRequiredService<StudioPanelService>());
+builder.Services.AddScoped<soft.square.net.ModularBlazor.Abstractions.Shell.IStudioBlocks>(sp => sp.GetRequiredService<StudioPanelService>());
+builder.Services.AddScoped<soft.square.net.ModularBlazor.Abstractions.Shell.IStudioProblemSources, soft.square.net.ModularBlazor.Abstractions.Shell.StudioProblemSourceRegistry>();
 builder.Services.AddScoped<BrandingService>();
 builder.Services.AddScoped<soft.square.net.ModularBlazor.Abstractions.Shell.IBranding>(sp => sp.GetRequiredService<BrandingService>());
 builder.Services.AddScoped<UserPermissionsService>();
