@@ -29,6 +29,24 @@ export const ADS_CSS = `
 .mud-ad[data-state="empty"], .mud-ad[data-state="failed"], .mud-ad[data-state="off"], .mud-ad[data-state="closed"] {
   display: none !important;
 }
+/* The room in the first paint (A2-5): Site writes --mud-ad-reserve-m (phones) and --mud-ad-reserve-d (768px and up) on a slot the
+   design placed, with data-ad-reserve="m|d|md" for the device classes that have any. The behaviour then sets --mud-ad-reserve itself. */
+.mud-ad[data-ad-reserve] {
+  --mud-ad-reserve: var(--mud-ad-reserve-m, 0px);
+  min-block-size: calc(var(--mud-ad-reserve) + var(--mud-ad-label-size, 1.25rem));
+}
+@media (min-width: 768px) {
+  .mud-ad[data-ad-reserve] { --mud-ad-reserve: var(--mud-ad-reserve-d, 0px); }
+  .mud-ad[data-ad-reserve="m"] { display: none; }
+}
+@media (max-width: 767.98px) { .mud-ad[data-ad-reserve="d"] { display: none; } }
+/* A rail is a desktop sticky rectangle in the page's aside: it follows the reader inside its column, one per view. */
+.mud-ad--rail {
+  position: sticky;
+  inset-block-start: var(--mud-ad-rail-top, 1rem);
+  margin-block: 0;
+  align-self: start;
+}
 .mud-ad--mobile-anchor {
   position: fixed;
   inset-inline: 0;
