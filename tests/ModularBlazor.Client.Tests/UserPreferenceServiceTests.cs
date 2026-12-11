@@ -120,6 +120,90 @@ public sealed class UserPreferenceServiceTests
     }
 
     [Fact]
+    public async Task TrySetAsync_reports_a_refusal_and_takes_the_value_back_out_of_memory()
+    {
+        var server = new FakeServer();
+        server.Values["dynamicfields"] = new() { [FormMode] = "\"compact\"" };
+        var (service, _) = Create(server);
+        (await service.GetAsync<string>(Module, FormMode)).ShouldBe("compact");
+        var changes = new List<UserPreferenceChange>();
+        service.Changed += changes.Add;
+        server.RefuseWrites = HttpStatusCode.Forbidden;
+
+        var result = await service.TrySetAsync(Module, FormMode, "full");
+
+        result.Status.ShouldBe(PreferenceWriteStatus.ActingAsAnotherMember);
+        result.HttpStatus.ShouldBe(403);
+        result.Persisted.ShouldBeFalse();
+        result.Refused.ShouldBeTrue();
+        (await service.GetAsync<string>(Module, FormMode)).ShouldBe("compact"); // not shown as kept
+        changes.Count.ShouldBe(2); // set, then taken back
+        changes[1].Value!.Value.GetString().ShouldBe("compact");
+
+        var removed = await service.TrySetAsync<string>(Module, FormMode, null);
+        removed.Status.ShouldBe(PreferenceWriteStatus.ActingAsAnotherMember);
+        (await service.GetAsync<string>(Module, FormMode)).ShouldBe("compact");
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.Conflict, PreferenceWriteStatus.TooMany)]
+    [InlineData(HttpStatusCode.RequestEntityTooLarge, PreferenceWriteStatus.TooLarge)]
+    [InlineData(HttpStatusCode.InternalServerError, PreferenceWriteStatus.NotKept)]
+    public async Task TrySetAsync_names_each_kind_of_refusal(HttpStatusCode status, PreferenceWriteStatus expected)
+    {
+        var (service, _) = Create(new FakeServer { RefuseWrites = status });
+
+        var result = await service.TrySetAsync(Module, FormMode, "full");
+
+        result.Status.ShouldBe(expected);
+        (await service.GetAsync(Module, FormMode)).ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task TrySetAsync_says_saved_when_the_server_kept_it_and_memory_only_when_there_is_no_server_module()
+    {
+        var (service, _) = Create(new FakeServer());
+        var saved = await service.TrySetAsync(Module, FormMode, "full");
+        saved.Status.ShouldBe(PreferenceWriteStatus.Saved);
+        saved.Persisted.ShouldBeTrue();
+
+        var (memory, auth) = Create(new FakeServer());
+        auth.SignOut();
+        var local = await memory.TrySetAsync(Module, FormMode, "full");
+        local.Status.ShouldBe(PreferenceWriteStatus.MemoryOnly);
+        local.Persisted.ShouldBeFalse();
+        local.Refused.ShouldBeFalse();
+        (await memory.GetAsync<string>(Module, FormMode)).ShouldBe("full");
+    }
+
+    [Fact]
+    public async Task SetAsync_still_throws_and_keeps_the_value_for_the_session()
+    {
+        // existing callers: unchanged
+        var (service, _) = Create(new FakeServer { RefuseWrites = HttpStatusCode.Forbidden });
+        await Should.ThrowAsync<UserPreferenceException>(() => service.SetAsync(Module, FormMode, "compact"));
+        (await service.GetAsync<string>(Module, FormMode)).ShouldBe("compact");
+    }
+
+    [Fact]
+    public async Task The_default_TrySetAsync_maps_the_exception_of_any_other_implementation()
+    {
+        IUserPreferences other = new Throwing();
+        (await other.TrySetAsync(Module, FormMode, "x")).Status.ShouldBe(PreferenceWriteStatus.ActingAsAnotherMember);
+        (await new InMemoryUserPreferences().TrySetAsync(Module, FormMode, "x")).Status.ShouldBe(PreferenceWriteStatus.MemoryOnly);
+    }
+
+    private sealed class Throwing : IUserPreferences
+    {
+        public ValueTask<JsonElement?> GetAsync(string module, string key, CancellationToken cancellationToken = default) => ValueTask.FromResult<JsonElement?>(null);
+        public ValueTask<IReadOnlyDictionary<string, JsonElement>> GetAllAsync(string module, CancellationToken cancellationToken = default) =>
+            ValueTask.FromResult<IReadOnlyDictionary<string, JsonElement>>(new Dictionary<string, JsonElement>());
+        public Task SetAsync(string module, string key, JsonElement? value, CancellationToken cancellationToken = default) =>
+            throw new UserPreferenceException("no", 403);
+        public event Action<UserPreferenceChange>? Changed { add { } remove { } }
+    }
+
+    [Fact]
     public async Task Bad_modules_keys_and_large_values_are_refused_before_anything_is_sent()
     {
         var server = new FakeServer();
@@ -174,7 +258,7 @@ public sealed class UserPreferenceServiceTests
         public Dictionary<string, Dictionary<string, string>> Values { get; } = new();
         public List<string> Requests { get; } = [];
         public bool Missing { get; init; }
-        public HttpStatusCode? RefuseWrites { get; init; }
+        public HttpStatusCode? RefuseWrites { get; set; }
 
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
