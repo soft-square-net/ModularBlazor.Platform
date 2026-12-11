@@ -36,8 +36,67 @@ public interface IUserPreferences
     /// <exception cref="UserPreferenceException">The server refused it (too many values, acting as another user) or could not be reached.</exception>
     Task SetAsync(string module, string key, JsonElement? value, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Like <see cref="SetAsync"/>, but reports a refusal as a result instead of an exception, and says whether the server
+    /// kept the value. A refused value is taken back out of the memory copy (so <see cref="GetAsync"/> does not show it as
+    /// if it were kept) and <see cref="Changed"/> is raised with the value that stands. Use it when the UI would otherwise
+    /// say "saved" (for example while acting as another member, when the server answers 403).
+    /// The default runs <see cref="SetAsync"/> and maps <see cref="UserPreferenceException"/>; an invalid module, key or value still throws
+    /// <see cref="ArgumentException"/>.
+    /// </summary>
+    async Task<PreferenceWriteResult> TrySetAsync(string module, string key, JsonElement? value, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            await SetAsync(module, key, value, cancellationToken);
+            return PreferenceWriteResult.Saved;
+        }
+        catch (UserPreferenceException e)
+        {
+            return PreferenceWriteResult.FromStatus(e.Status);
+        }
+    }
+
     /// <summary>Raised when a value changes in this session (set, removed, or reloaded for another user).</summary>
     event Action<UserPreferenceChange>? Changed;
+}
+
+/// <summary>What became of a preference write (see <see cref="IUserPreferences.TrySetAsync"/>).</summary>
+public enum PreferenceWriteStatus
+{
+    /// <summary>The server kept the value.</summary>
+    Saved,
+    /// <summary>Nothing is kept on a server (signed out, or the server has no preferences module): the value lives in memory for this session only.</summary>
+    MemoryOnly,
+    /// <summary>Refused (403): the caller is acting as another member, and a member's settings are their own.</summary>
+    ActingAsAnotherMember,
+    /// <summary>Refused (409): the user already keeps the most preferences allowed.</summary>
+    TooMany,
+    /// <summary>Refused (413): the value is too large.</summary>
+    TooLarge,
+    /// <summary>The server could not be reached, or answered with another error.</summary>
+    NotKept,
+}
+
+/// <summary>The outcome of <see cref="IUserPreferences.TrySetAsync"/>.</summary>
+public readonly record struct PreferenceWriteResult(PreferenceWriteStatus Status, int? HttpStatus = null)
+{
+    public static PreferenceWriteResult Saved => new(PreferenceWriteStatus.Saved);
+
+    /// <summary>True when the server kept the value (it follows the user to other devices).</summary>
+    public bool Persisted => Status == PreferenceWriteStatus.Saved;
+
+    /// <summary>True when the server refused or could not keep it, so the UI must not say "saved". Memory-only is not a failure.</summary>
+    public bool Refused => Status is not (PreferenceWriteStatus.Saved or PreferenceWriteStatus.MemoryOnly);
+
+    /// <summary>The result for the HTTP status of a refused write (null: no answer).</summary>
+    public static PreferenceWriteResult FromStatus(int? status) => new(status switch
+    {
+        403 => PreferenceWriteStatus.ActingAsAnotherMember,
+        409 => PreferenceWriteStatus.TooMany,
+        413 => PreferenceWriteStatus.TooLarge,
+        _ => PreferenceWriteStatus.NotKept,
+    }, status);
 }
 
 /// <summary>A preference changed. <see cref="Key"/> is null when the whole module was reloaded (another user signed in).</summary>
@@ -119,6 +178,10 @@ public static class UserPreferencesExtensions
     public static Task SetAsync<T>(this IUserPreferences preferences, string module, string key, T? value, CancellationToken cancellationToken = default) =>
         preferences.SetAsync(module, key, value is null ? null : JsonSerializer.SerializeToElement(value, Json), cancellationToken);
 
+    /// <summary>Sets a value of any type and reports the outcome (see <see cref="IUserPreferences.TrySetAsync"/>).</summary>
+    public static Task<PreferenceWriteResult> TrySetAsync<T>(this IUserPreferences preferences, string module, string key, T? value, CancellationToken cancellationToken = default) =>
+        preferences.TrySetAsync(module, key, value is null ? null : JsonSerializer.SerializeToElement(value, Json), cancellationToken);
+
     /// <summary>Removes a value.</summary>
     public static Task RemoveAsync(this IUserPreferences preferences, string module, string key, CancellationToken cancellationToken = default) =>
         preferences.SetAsync(module, key, null, cancellationToken);
@@ -158,6 +221,19 @@ public sealed class InMemoryUserPreferences : IUserPreferences
         else _values.TryRemove((module, key), out _);
         Changed?.Invoke(new UserPreferenceChange(module, key, value));
         return Task.CompletedTask;
+    }
+
+    public async Task<PreferenceWriteResult> TrySetAsync(string module, string key, JsonElement? value, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            await SetAsync(module, key, value, cancellationToken);
+            return new PreferenceWriteResult(PreferenceWriteStatus.MemoryOnly); // nothing is kept on a server
+        }
+        catch (UserPreferenceException e)
+        {
+            return PreferenceWriteResult.FromStatus(e.Status);
+        }
     }
 
     public event Action<UserPreferenceChange>? Changed;

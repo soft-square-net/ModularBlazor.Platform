@@ -49,19 +49,34 @@ public sealed class UserPreferenceService(IHttpClientFactory httpClients, Authen
 
     public async Task SetAsync(string module, string key, JsonElement? value, CancellationToken cancellationToken = default)
     {
+        var (result, message, inner) = await WriteAsync(module, key, value, rollBack: false, cancellationToken);
+        if (result.Refused) throw new UserPreferenceException(message!, result.HttpStatus, inner);
+    }
+
+    public async Task<PreferenceWriteResult> TrySetAsync(string module, string key, JsonElement? value, CancellationToken cancellationToken = default) =>
+        (await WriteAsync(module, key, value, rollBack: true, cancellationToken)).Result;
+
+    /// <summary>
+    /// Sets the memory copy at once, then sends it. When the server refuses and <paramref name="rollBack"/> is set, the memory
+    /// copy goes back to what it was, so a later read does not show a value the server did not keep.
+    /// </summary>
+    private async Task<(PreferenceWriteResult Result, string? Message, Exception? Inner)> WriteAsync(string module, string key, JsonElement? value, bool rollBack, CancellationToken cancellationToken)
+    {
         UserPreferenceLimits.Check(module, key);
         if (value is { } v) UserPreferenceLimits.CheckValue(v);
 
         var values = await ModuleAsync(module, cancellationToken);
         var stored = value?.Clone();
+        JsonElement? before;
         lock (values)
         {
+            before = values.TryGetValue(key, out var old) ? old : null;
             if (stored is { } s) values[key] = s;
             else values.Remove(key);
         }
         Changed?.Invoke(new UserPreferenceChange(module, key, stored));
 
-        if (await CallerAsync() is null || _serverMissing) return; // memory only
+        if (await CallerAsync() is null || _serverMissing) return (new PreferenceWriteResult(PreferenceWriteStatus.MemoryOnly), null, null);
 
         var path = $"api/preferences/{Uri.EscapeDataString(module)}/{EscapeKey(key)}";
         HttpResponseMessage response;
@@ -75,26 +90,46 @@ public sealed class UserPreferenceService(IHttpClientFactory httpClients, Authen
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException
                                       or Microsoft.AspNetCore.Components.WebAssembly.Authentication.AccessTokenNotAvailableException)
         {
-            throw new UserPreferenceException("The preference could not be saved; it stays set until you sign out or reload.", inner: ex);
+            // Unreachable: not a refusal by the server, so the value stays set (it may be sent on a later write).
+            return (new PreferenceWriteResult(PreferenceWriteStatus.NotKept), "The preference could not be saved; it stays set until you sign out or reload.", ex);
         }
 
         using (response)
         {
-            if (response.IsSuccessStatusCode) return;
+            if (response.IsSuccessStatusCode) return (PreferenceWriteResult.Saved, null, null);
             if (response.StatusCode == HttpStatusCode.NotFound && response.Content.Headers.ContentType?.MediaType != "application/problem+json")
             {
                 _serverMissing = true; // the WebApi has no preferences module: memory only from now on
-                return;
+                return (new PreferenceWriteResult(PreferenceWriteStatus.MemoryOnly), null, null);
             }
-            throw new UserPreferenceException(response.StatusCode switch
+
+            var status = (int)response.StatusCode;
+            var result = PreferenceWriteResult.FromStatus(status);
+            if (rollBack)
+            {
+                lock (values)
+                {
+                    // Only when nobody has set the key since.
+                    var now = values.TryGetValue(key, out var cur) ? cur : (JsonElement?)null;
+                    if (SameRaw(now, stored))
+                    {
+                        if (before is { } b) values[key] = b;
+                        else values.Remove(key);
+                    }
+                }
+                Changed?.Invoke(new UserPreferenceChange(module, key, before));
+            }
+            return (result, response.StatusCode switch
             {
                 HttpStatusCode.Conflict => $"At most {UserPreferenceLimits.MaxEntries} preferences can be kept.",
                 HttpStatusCode.Forbidden => "Preferences are not saved while acting as another member.",
                 HttpStatusCode.RequestEntityTooLarge => "The preference is too large.",
-                _ => $"The preference could not be saved (HTTP {(int)response.StatusCode}).",
-            }, (int)response.StatusCode);
+                _ => $"The preference could not be saved (HTTP {status}).",
+            }, null);
         }
     }
+
+    private static bool SameRaw(JsonElement? a, JsonElement? b) => a is null ? b is null : b is not null && a.Value.GetRawText() == b.Value.GetRawText();
 
     /// <summary>The cached values of a module for the current caller, fetching them when missing or older than <see cref="MaxAge"/>.</summary>
     private async ValueTask<Dictionary<string, JsonElement>> ModuleAsync(string module, CancellationToken ct)
