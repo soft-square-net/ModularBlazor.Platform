@@ -1,0 +1,38 @@
+// MudTail lite: the stylesheet for sites that need only the core (compiled to dist/mudtail.lite.css).
+// It holds the theme tokens, base, layout (grid), typography, buttons, forms and cards. Nothing else is in it.
+// Every other part of the core is a plugin in ./plugins (compiled to dist/lite/plugins/<name>.css). To bring one back,
+// uncomment its line in the list below and run `npm run build:css:lite`, or link its file next to this one:
+//
+//   @use "plugins/datatable";      // data table (.mud-datatable)
+//
+// Plugins: datatable, dialogs, windows, drawers, tabs, appbar, accordion, loading, progress, edit-form, stat-hero,
+// lookups, df-blocks. The packs (site, dock, tree, explorer, image-editor, monaco, richtext, designer, editorial) are
+// not part of the lite build either: each is already its own file in dist/packs/, linked only where it is used.
+// A plugin's file uses the theme tokens, so it needs mudtail.lite.css on the page too.
+
+@use "../variables" as *;
+@use "../mixins" as *;
+@use "../elevation" as *;
+@use "../rounded" as *;
+@use "../typography" as *;
+@use "../buttons" as *;
+@use "../forms" as *;
+@use "../cards" as *;
+@use "../grid" as *;
+@use "../theme-tokens" as *;
+@use "../base" as *;
+
+// Plugins (uncomment to add one back):
+// @use "plugins/datatable";
+// @use "plugins/dialogs";
+// @use "plugins/windows";
+// @use "plugins/drawers";
+// @use "plugins/tabs";
+// @use "plugins/appbar";
+// @use "plugins/accordion";
+// @use "plugins/loading";
+// @use "plugins/progress";
+// @use "plugins/edit-form";
+// @use "plugins/stat-hero";
+// @use "plugins/lookups";
+// @use "plugins/df-blocks";
