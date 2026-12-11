@@ -190,6 +190,17 @@ if (picked is not null) Use(picked.Items);                 // null: ألغى ا�
 و`picker:concept` و`picker:user` (‏`PickerCapabilities`). ومعرفات `picker:user` معرفات مستخدمين، ويوفر المضيف النافذة
 `platform/pick-user` (انظر [أسماء المستخدمين](/ar/backend/user-names/)).
 
+### القوالب
+
+تختار `picker:display` (‏`PickerCapabilities.Display`) قالب حقل (عرضا) من DynamicFields؛ مرّر مفتاح الحقل في
+`values[0]`، والمعرفات مفاتيح العروض. وتختار `picker:post-template` (‏`PickerCapabilities.PostTemplate`) قالب منشور من
+مصمم المحتوى؛ مرّر نوع المنشور في `values[0]`، والمعرفات معرفات القوالب. لا تفعل المنصة إلا تسمية القدرتين: كل وحدة
+مالكة توفر النافذة، وتتحقق من صلاحيتها، وتوثق ما زاد على ذلك.
+
+```csharp
+var picked = await Dialogs.PickAsync(PickerCapabilities.PostTemplate, new PickerParameters(Values: ["article"]));
+```
+
 ### ألوان السمة وخطوطها
 
 تختار `picker:color` و`picker:font` **رمزا من السمة**، لا قيمة خاما: المعرفات رموز من `ThemeTokens.Colors`
