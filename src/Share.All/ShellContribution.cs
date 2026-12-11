@@ -21,7 +21,13 @@ public static class ShellContributionKinds
     /// </summary>
     public const string DockPanel = "dock-panel";
 
-    public static readonly IReadOnlyList<string> All = [HeaderAction, Dock, ContextPanel, DockPanel];
+    /// <summary>
+    /// A kind of block a module adds to another module's studio (<c>[assembly: StudioBlockContribution]</c>): a toolbox entry
+    /// and the Properties editor of the block. Layouts do not show it; the studio lists it (IStudioBlocks).
+    /// </summary>
+    public const string StudioBlock = "studio-block";
+
+    public static readonly IReadOnlyList<string> All = [HeaderAction, Dock, ContextPanel, DockPanel, StudioBlock];
 }
 
 /// <summary>
@@ -54,7 +60,7 @@ public sealed record ShellContribution(
     IReadOnlyList<string>? ForRoutes = null,
     IReadOnlyList<string>? ForContext = null)
 {
-    /// <summary>Dock panels: the key of the studio it is for, e.g. "contentdesigner".</summary>
+    /// <summary>Dock panels and studio blocks: the key of the studio it is for, e.g. "contentdesigner".</summary>
     public string? ForStudio { get; init; }
 
     /// <summary>Dock panels: where a tool pane goes first (<see cref="DockPanelAreas"/>); null for a document.</summary>
@@ -85,7 +91,7 @@ public sealed record ShellContribution(
     /// </summary>
     public bool AppliesTo(string path, IEnumerable<string> contextKeys)
     {
-        if (Kind == ShellContributionKinds.DockPanel) return true; // the studio picks its panels (IsForStudio)
+        if (Kind is ShellContributionKinds.DockPanel or ShellContributionKinds.StudioBlock) return true; // the studio picks its own (IsForStudio)
         if (Kind != ShellContributionKinds.ContextPanel) return true;
         if (ForContext is { Count: > 0 } keys && contextKeys.Any(k => keys.Contains(k, StringComparer.OrdinalIgnoreCase))) return true;
         return ForRoutes is { Count: > 0 } routes && routes.Any(r => RouteMatches(r, path));
@@ -102,6 +108,14 @@ public sealed record ShellContribution(
         if (contextKeys is null || ForContext is not { Count: > 0 } keys) return true;
         return contextKeys.Any(k => keys.Contains(k, StringComparer.OrdinalIgnoreCase));
     }
+
+    /// <summary>The block template a studio block is for: its id without the module ("Module.Ads:ad-slot" gives "ad-slot").</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string TemplateId => Id[(Id.IndexOf(':') + 1)..];
+
+    /// <summary>Whether a studio block contribution is for the studio <paramref name="studio"/>.</summary>
+    public bool IsBlockForStudio(string studio) =>
+        Kind == ShellContributionKinds.StudioBlock && string.Equals(ForStudio, studio, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>"content/posts/*" matches "content/posts/12"; "content/**" matches "content" and everything under it.</summary>
     public static bool RouteMatches(string pattern, string path)

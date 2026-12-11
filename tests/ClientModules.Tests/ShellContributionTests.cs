@@ -52,6 +52,19 @@ public sealed class ShellContributionTests
     }
 
     [Fact]
+    public void A_studio_block_belongs_to_its_studio_and_names_its_template()
+    {
+        var block = new ShellContribution("Module.Ads:ad-slot", ShellContributionKinds.StudioBlock, "Ad slot", "Ads.AdSlotEditor") { ForStudio = "contentdesigner" };
+
+        block.TemplateId.ShouldBe("ad-slot");
+        block.IsBlockForStudio("ContentDesigner").ShouldBeTrue();
+        block.IsBlockForStudio("other").ShouldBeFalse();
+        block.IsForStudio("contentdesigner").ShouldBeFalse(); // not a dock panel: the panes list never holds it
+        block.AppliesTo("anything", []).ShouldBeTrue();
+        ShellContributionKinds.All.ShouldContain(ShellContributionKinds.StudioBlock);
+    }
+
+    [Fact]
     public void Dock_panel_fields_and_dialogs_travel_in_the_manifest_json()
     {
         var web = new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web);

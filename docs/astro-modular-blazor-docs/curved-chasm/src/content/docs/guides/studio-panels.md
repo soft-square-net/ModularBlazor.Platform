@@ -126,3 +126,23 @@ So BlzWebClient registers one, `Components/ModulePanelHost.razor`, as `mb-module
   name); the panel holds the resolved `Type` only while its module is loaded. When `ModuleManager` unloads or replaces
   the module, the panel drops the type and re-renders without it, and picks up the new type when the module is loaded
   again (a development reload, say). A panel that leaves the user's catalog shows as not available.
+
+## Blocks, problems and design reads
+
+A module can also add a **kind of block** to a studio, and its own findings to the studio's Problems list.
+
+```csharp
+[assembly: StudioBlockContribution("ad-slot", "Ad slot", typeof(AdSlotEditor),
+    Studio = "contentdesigner", Icon = "megaphone", Permissions = new[] { "ads.place" })]
+```
+
+- The id is the studio's block template id (the studio's own catalog checks and renders it). The studio lists a toolbox entry
+  (disabled, with the reason, without the permission) and mounts the component in its Properties pane while a block of the
+  template is selected. The component takes `JsonElement? Data`, `bool ReadOnly`, `string? View` and
+  `EventCallback<JsonElement> DataChanged` (the whole new data, applied as one Undo step).
+- `IStudioBlocks` (`BlocksFor(studio)`, `FindBlock(studio, template)`) lists them, from the user's catalog, like `IStudioPanels`.
+- `IStudioHandle` has one more operation, `StudioLayoutOp.SetData(part, data)`: a block keeps its id and place while its data changes.
+- `IStudioDesignView` (the studio's handle implements it: `handle as IStudioDesignView`) reads what the handle does not give:
+  the blocks of a template in the view, whether the view is Linked, its regions, the user's block permissions, and the fork command.
+- `IStudioProblemSources.Register(studio, contextValue, source)` adds a module's own problems (`StudioProblem.Source`, e.g. `ads`) to
+  the Problems list and the Writer's checklist while the registering component is mounted; dispose the registration with the component.

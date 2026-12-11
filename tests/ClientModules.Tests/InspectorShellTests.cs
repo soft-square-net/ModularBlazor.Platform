@@ -18,7 +18,7 @@ public sealed class InspectorShellTests
     [Fact]
     public void Reads_header_actions_docks_and_context_panels()
     {
-        Fixture.Contributions.Where(c => c.Kind != "dock-panel").Select(c => c.Id)
+        Fixture.Contributions.Where(c => c.Kind is not ("dock-panel" or "studio-block")).Select(c => c.Id)
             .ShouldBe(["Module.Fixture:bell", "Module.Fixture:chat", "Module.Fixture:comments"], ignoreOrder: true);
 
         var bell = Fixture.Contributions.Single(c => c.Id == "Module.Fixture:bell");
@@ -63,6 +63,21 @@ public sealed class InspectorShellTests
         var tools = Fixture.Contributions.Single(c => c.Id == "Module.Fixture:tools");
         tools.Area.ShouldBe("right");
         Fixture.Warnings.ShouldContain(w => w.StartsWith("DockPanel 'tools'") && w.Contains("'top'"));
+    }
+
+    [Fact]
+    public void Reads_studio_block_contributions()
+    {
+        var block = Fixture.Contributions.Single(c => c.Kind == "studio-block");
+        block.Id.ShouldBe("Module.Fixture:fixture-block");
+        block.Title.ShouldBe("Fixture block");
+        block.ForStudio.ShouldBe("fixture-studio");
+        block.Icon.ShouldBe("megaphone");
+        block.Order.ShouldBe(7);
+        block.Permissions.ShouldBe(["fixture.place"]);
+        block.Badge.ShouldBeNull();
+        Fixture.Contributions.ShouldNotContain(c => c.Id == "Module.Fixture:nostudio-block");
+        Fixture.Warnings.ShouldContain(w => w.StartsWith("StudioBlockContribution 'nostudio-block'") && w.Contains("Studio"));
     }
 
     [Fact]

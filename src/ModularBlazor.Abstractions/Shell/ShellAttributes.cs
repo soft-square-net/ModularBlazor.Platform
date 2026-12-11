@@ -99,6 +99,30 @@ public sealed class DockPanelAttribute(string id, string title, Type component) 
 }
 
 /// <summary>
+/// A block a module adds to another module's studio, so a module can offer its own kind of block without the studio
+/// referencing it: the studio lists an entry in its toolbox and mounts <paramref name="component"/> in its Properties pane
+/// while a block of the template is selected:
+/// <c>[assembly: StudioBlockContribution("ad-slot", "Ad slot", typeof(AdSlotEditor), Studio = "contentdesigner", Icon = "megaphone", Permissions = new[] { "ads.place" })]</c>.
+/// <para>
+/// The id is the block template's id (the studio's own catalog knows how to check and render it; this only adds the
+/// authoring side). The component takes <c>[Parameter] JsonElement? Data</c> (the block's data), <c>bool ReadOnly</c>,
+/// <c>string? View</c> (the view being designed, <see cref="StudioViews"/>) and <c>EventCallback&lt;JsonElement&gt; DataChanged</c>
+/// (the whole new data; the studio applies it as one Undo step). It may also take <c>[Parameter] ContributionContext Context</c>.
+/// </para>
+/// <para>
+/// <see cref="ShellContributionAttribute.Permissions"/> is any one of the permissions the user needs to <em>change</em> such
+/// a block: the toolbox entry is disabled, with the reason, and the editor read only, without one.
+/// </para>
+/// </summary>
+[AttributeUsage(AttributeTargets.Assembly, AllowMultiple = true)]
+public sealed class StudioBlockContributionAttribute(string templateId, string title, Type editorComponent)
+  : ShellContributionAttribute(templateId, title, editorComponent)
+{
+  /// <summary>The studio's key (lower case, e.g. "contentdesigner").</summary>
+  public string Studio { get; set; } = "";
+}
+
+/// <summary>
 /// What a layout offers, read from its metadata when the module is uploaded, so the catalog can warn about a module
 /// that fills a place no installed layout has. Put it next to [LayoutKey]:
 /// <c>@attribute [LayoutInfo(LayoutRoles.App, Zones = new[] { "main", "secondary", "user" }, Contributions = new[] { "header-action", "dock" })]</c>.

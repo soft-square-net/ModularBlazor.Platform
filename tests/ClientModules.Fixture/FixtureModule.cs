@@ -25,6 +25,11 @@ using soft.square.net.ModularBlazor.Abstractions.Shell;
 [assembly: DockPanel("tools", "Tools", typeof(soft.square.net.ClientModules.Fixture.Bell), ForStudio = "fixture-studio", Area = "top")]
 [assembly: DockPanel("nostudio", "No studio", typeof(soft.square.net.ClientModules.Fixture.Bell))]
 
+// Studio blocks (StudioBlockContributionAttribute): a toolbox entry and a Properties editor for a block template.
+[assembly: StudioBlockContribution("fixture-block", "Fixture block", typeof(soft.square.net.ClientModules.Fixture.Bell), Studio = "fixture-studio",
+    Icon = "megaphone", Permissions = new[] { "fixture.place" }, Order = 7)]
+[assembly: StudioBlockContribution("nostudio-block", "No studio block", typeof(soft.square.net.ClientModules.Fixture.Bell))]
+
 // File handlers ("open with") on the module's own dialogs.
 [assembly: FileHandler("edit-image", "Edit image", "Module.Fixture/pick-file", Verb = "Edit",
     MimeTypes = new[] { "Image/PNG", "image/*", "not a mime" }, Extensions = new[] { "PNG", ".jpg", ".a b" },
