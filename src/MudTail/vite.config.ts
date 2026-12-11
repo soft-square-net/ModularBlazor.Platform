@@ -1,4 +1,5 @@
 import tailwindcss from '@tailwindcss/vite';
+import { readdirSync } from 'fs';
 import path from 'path';
 import { defineConfig, type Plugin } from 'vite';
 
@@ -15,6 +16,8 @@ const lib = path.resolve(root, 'src');
 //   animator-player -> dist/mudtail.animator.player.js  the same plugin without the Studio, for sites that only play scenes
 //   video  -> dist/mudtail.video.js     the Video plugin: player with self-served ads + the ad-break editor
 //   video-player -> dist/mudtail.video.player.js  the same plugin without the editor, for public sites
+//   lite   -> dist/mudtail.lite.js      the core JavaScript only (src/lite); every other part is a plugin entry in
+//             dist/lite/plugins/<name>.js (one per file in src/lite/plugins), sharing the core's chunks in dist/lite/chunks/
 //   ads    -> dist/mudtail.ads.js       the Ads plugin (Google Ad Manager slots)
 //   ads-site -> dist/mudtail.ads.site.js  the Ads site edition: standalone, for server-rendered public pages
 //   (none) -> the demo/showcase app in demo/ (dev server, or `build:demo` into dist-demo/)
@@ -67,6 +70,34 @@ export default defineConfig(({ mode }) => {
           fileName: (_format, name) => `${name}.worker.js`,
         },
         rolldownOptions: { output: { chunkFileNames: 'shared-[hash].js' } },
+      },
+    };
+  }
+
+  if (mode === 'lite') {
+    // One build, many entries: the core (src/lite/index.js) and one entry per file in src/lite/plugins. Rollup
+    // splits the modules the entries share into dist/lite/chunks/, so the core and a plugin never hold two copies of
+    // the same state (the theme, the locale, the icons, the behaviours). gsap, lucide and monaco stay external.
+    const pluginsDir = path.resolve(lib, 'lite/plugins');
+    const plugins = readdirSync(pluginsDir).filter((f) => f.endsWith('.js')).map((f) => f.slice(0, -3));
+    const entry: Record<string, string> = { 'mudtail.lite': path.resolve(lib, 'lite/index.js') };
+    for (const name of plugins) entry[`lite/plugins/${name}`] = path.resolve(pluginsDir, `${name}.js`);
+    return {
+      publicDir: false,
+      build: {
+        outDir: 'dist',
+        emptyOutDir: false,
+        sourcemap: true,
+        target: 'es2022',
+        lib: {
+          entry,
+          formats: ['es'],
+          fileName: (_format, name) => `${name}.js`,
+        },
+        rolldownOptions: {
+          external: [/^gsap($|\/)/, /^lucide($|\/)/, /^monaco-editor($|\/)/],
+          output: { chunkFileNames: 'lite/chunks/[name]-[hash].js' },
+        },
       },
     };
   }
