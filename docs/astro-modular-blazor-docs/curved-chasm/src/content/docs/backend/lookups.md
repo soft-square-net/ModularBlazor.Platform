@@ -73,6 +73,7 @@ public sealed class InventoryLookups : ILookupModule
 | `Text("ar", expr)` | Text for one culture; the request culture picks it, falling back to the default. | |
 | `Columns(...)` + `Render(func)` | For formatting SQL cannot do: SQL selects only these columns, the function formats each row of the page in memory. | |
 | `SearchOn(names...)` | Allowlist of fields the free-text search uses. A caller may narrow it, never widen it. | the text |
+| `FoldArabic()` | Arabic-insensitive search: أ / إ / آ match ا, ة matches ه, ى matches ي, ؤ matches و, ئ matches ي, and tatweel and tashkeel are ignored. See [Arabic search](#arabic-search). | off |
 | `Where(expr)` | Fixed filter, always applied (also for resolve). | |
 | `OrderBy(expr)` | Order of the list. | the text |
 | `ParentField(name)` | The column that `?parent=` filters: same lookup (tree) or another one (dependent). | |
@@ -97,6 +98,41 @@ in. The engine keeps no static caches keyed by type, and builds parameterized ex
 A list that is not in a table can still be a lookup: `Source` returns it with `AsQueryable()` and the engine runs the
 same search, filters and paging in memory. Platform core's `branding.languages` does this: the host's
 `Localization:Cultures`, the default language (Arabic) first, named in Arabic and English, with no permission.
+
+### Arabic search
+
+`FoldArabic()` makes the search compare a folded form of the text with a folded form of the query, so «صوره» finds
+«صورة», «اسلام» finds «إسلام» and «محمد» finds «مُحَمَّد»:
+
+```csharp
+l.For<Display>("displays").Key(d => d.Key).Text(d => d.TitleAr)
+    .SearchOn(nameof(Display.TitleAr), nameof(Display.TitleEn), nameof(Display.Key))
+    .FoldArabic();
+```
+
+| Rule | Folds |
+|---|---|
+| أ / إ / آ | ا |
+| ة | ه |
+| ى | ي |
+| ؤ | و |
+| ئ | ي |
+| tatweel (ـ), tashkeel U+064B–U+0652, superscript alef U+0670 | dropped |
+
+- The query is folded in C# and sent as a parameter. Each search field is folded in SQL with one `REPLACE` per rule
+  (17 nested calls), which EF translates on SQL Server, PostgreSQL, MySQL, Oracle and SQLite. The SQL text is the same
+  for every request, so the plan is reused.
+- A query that folds to nothing (only tatweel or tashkeel) filters nothing, like an empty query.
+- Only free-text search is folded; `FilterOn` operators compare the stored text as it is.
+- `REPLACE` on a column cannot use an index. On a large table, store a folded copy of the text (with the same rules)
+  in its own column and put that in `SearchOn`.
+- On SQL Server, use a `_100_` or newer collation (or a binary one) for searched columns: older collations give some
+  Arabic marks no weight, and `REPLACE` then misbehaves.
+
+The client uses the same rules to highlight what matched: `ArabicFold` in `ModularBlazor.Abstractions`
+(`soft.square.net.ModularBlazor.Abstractions.Localization`). `ArabicFold.Fold(text)` folds; `ArabicFold.Matches(text, q)`
+returns the matched ranges of the original text (a range keeps the marks of its last letter), and
+`ArabicFold.Contains(text, q)` tests for one. Matching also ignores case.
 
 ### A lookup is not the search use case
 

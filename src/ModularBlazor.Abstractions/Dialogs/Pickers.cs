@@ -43,6 +43,19 @@ public static class PickerCapabilities
     /// <c>platform/pick-font</c>. <see cref="PickerParameters.Values"/> limits the tokens offered; ids are tokens.
     /// </summary>
     public const string Font = "picker:font";
+
+    /// <summary>
+    /// A field template (a display) of the DynamicFields module, which provides the dialog and checks its own permission.
+    /// Pass the field's key in <see cref="PickerParameters.Values"/>[0]: only templates that fit that field are offered.
+    /// Ids are display keys.
+    /// </summary>
+    public const string Display = "picker:display";
+
+    /// <summary>
+    /// A post template of the Content Designer module, which provides the dialog and checks its own permission. Pass the
+    /// post kind in <see cref="PickerParameters.Values"/>[0]: only templates for that kind are offered. Ids are template ids.
+    /// </summary>
+    public const string PostTemplate = "picker:post-template";
 }
 
 /// <summary>

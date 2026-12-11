@@ -44,6 +44,7 @@ internal sealed partial class LookupDefinition<T>(string name) : ILookupDefiniti
     private readonly Dictionary<string, LambdaExpression> _cultureTexts = new(StringComparer.OrdinalIgnoreCase);
     private Func<LookupItem, string>? _render;
     private string[] _searchOn = [];
+    private bool _foldArabic;
     private readonly List<LambdaExpression> _where = [];
     private LambdaExpression? _order;
     private bool _descending;
@@ -95,6 +96,8 @@ internal sealed partial class LookupDefinition<T>(string name) : ILookupDefiniti
         _searchOn = properties.Select(p => Property(p).Name).Distinct().ToArray();
         return this;
     }
+
+    public ILookupDefinitionBuilder<T> FoldArabic() { _foldArabic = true; return this; }
 
     public ILookupDefinitionBuilder<T> Where(Expression<Func<T, bool>> predicate) { _where.Add(predicate); return this; }
 
@@ -225,8 +228,8 @@ internal sealed partial class LookupDefinition<T>(string name) : ILookupDefiniti
         if (_parent is not null && (query.Parent is not null || _parentKind == "tree"))
             filtered = filtered.Where(Lambda(ParentEquals(x, query.Parent), x));
 
-        if (!string.IsNullOrWhiteSpace(query.Q))
-            filtered = filtered.Where(Lambda(Search(x, text, query.Q.Trim(), query.Fields), x));
+        if (!string.IsNullOrWhiteSpace(query.Q) && Search(x, text, query.Q.Trim(), query.Fields) is { } search)
+            filtered = filtered.Where(Lambda(search, x));
 
         var total = query.IncludeTotal ? await CountAsync(filtered, ct) : (int?)null;
 
@@ -336,7 +339,11 @@ internal sealed partial class LookupDefinition<T>(string name) : ILookupDefiniti
         return Expression.Equal(property, Parameter(value, property.Type));
     }
 
-    private Expression Search(ParameterExpression x, Expression text, string q, IReadOnlyList<string>? fields)
+    /// <summary>
+    /// <c>field.ToLower().Contains(q)</c> on each search field, or'ed; with <see cref="FoldArabic"/>, both sides folded.
+    /// Null when the query folds to nothing (only tatweel or tashkeel): then nothing is filtered, as for an empty query.
+    /// </summary>
+    private Expression? Search(ParameterExpression x, Expression text, string q, IReadOnlyList<string>? fields)
     {
         IEnumerable<Expression> targets;
         if (_searchOn.Length == 0)
@@ -351,8 +358,13 @@ internal sealed partial class LookupDefinition<T>(string name) : ILookupDefiniti
             if (allowed.Length == 0) throw new ArgumentException($"fields must be among: {string.Join(", ", _searchOn)}.");
             targets = allowed.Select(f => (Expression)Expression.Property(x, typeof(T).GetProperty(f)!));
         }
+        if (_foldArabic)
+        {
+            q = ArabicFolding.Fold(q).Trim();
+            if (q.Length == 0) return null;
+        }
         var term = Parameter(q.ToLowerInvariant(), typeof(string));
-        return targets.Select(t => Like(t, nameof(string.Contains), term)).Aggregate(Expression.OrElse);
+        return targets.Select(t => Like(t, nameof(string.Contains), term, _foldArabic)).Aggregate(Expression.OrElse);
     }
 
     private Expression Filter(ParameterExpression x, LookupFilter filter)
@@ -415,11 +427,14 @@ internal sealed partial class LookupDefinition<T>(string name) : ILookupDefiniti
         return TryParse(text, type, out var value) ? value : throw new ArgumentException($"'{text}' is not a valid {Kind(type)} for '{field}'.");
     }
 
-    /// <summary><c>member != null &amp;&amp; member.ToLower().Contains(term)</c> (lowered on both sides: the same on every engine).</summary>
-    private static Expression Like(Expression member, string method, Expression loweredTerm) =>
+    /// <summary>
+    /// <c>member != null &amp;&amp; member.ToLower().Contains(term)</c> (lowered on both sides: the same on every engine);
+    /// <paramref name="fold"/>: the lowered member is Arabic-folded too (<see cref="ArabicFolding.Column"/>).
+    /// </summary>
+    private static Expression Like(Expression member, string method, Expression loweredTerm, bool fold = false) =>
         Expression.AndAlso(
             Expression.NotEqual(member, Expression.Constant(null, typeof(string))),
-            Expression.Call(Lower(member), typeof(string).GetMethod(method, [typeof(string)])!, loweredTerm));
+            Expression.Call(fold ? ArabicFolding.Column(Lower(member)) : Lower(member), typeof(string).GetMethod(method, [typeof(string)])!, loweredTerm));
 
     private static Expression Lower(Expression member) => Expression.Call(member, typeof(string).GetMethod(nameof(string.ToLower), Type.EmptyTypes)!);
 

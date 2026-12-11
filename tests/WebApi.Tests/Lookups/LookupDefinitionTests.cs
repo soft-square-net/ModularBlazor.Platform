@@ -27,10 +27,18 @@ public sealed class Category
     public int? ParentId { get; set; }
 }
 
+public sealed class Article
+{
+    public int Id { get; set; }
+    public string Title { get; set; } = "";
+    public string? Summary { get; set; }
+}
+
 public sealed class TestDb(DbContextOptions<TestDb> options) : DbContext(options)
 {
     public DbSet<StockItem> Items => Set<StockItem>();
     public DbSet<Category> Categories => Set<Category>();
+    public DbSet<Article> Articles => Set<Article>();
 }
 
 public sealed class InventoryLookups : ILookupModule
@@ -53,6 +61,10 @@ public sealed class InventoryLookups : ILookupModule
             .ColumnDisplay(nameof(StockItem.Sku), LookupColumnDisplay.Id);
 
         l.For<Category>("categories").Key(c => c.Id).TextField(nameof(Category.Name)).Hierarchy(nameof(Category.ParentId));
+
+        l.For<Article>("articles").Key(a => a.Id).TextField(nameof(Article.Title)).SearchOn(nameof(Article.Title), nameof(Article.Summary)).FoldArabic();
+        l.For<Article>("articles-plain").Key(a => a.Id).TextField(nameof(Article.Title)).SearchOn(nameof(Article.Title), nameof(Article.Summary));
+        l.For<Article>("articles-by-text").Key(a => a.Id).Text(a => a.Title).FoldArabic();
     }
 }
 
@@ -82,6 +94,13 @@ public sealed class LookupDefinitionTests : IAsyncLifetime
             new Category { Id = 2, Name = "Phones", ParentId = 1 },
             new Category { Id = 3, Name = "Android", ParentId = 2 },
             new Category { Id = 4, Name = "Garden" });
+        db.Articles.AddRange(
+            new Article { Id = 1, Title = "صورة الغلاف" },
+            new Article { Id = 2, Title = "إسلام آباد", Summary = "عاصمة باكستان" },
+            new Article { Id = 3, Title = "مُحَمَّد علي" },
+            new Article { Id = 4, Title = "مستشفى المدينة" },
+            new Article { Id = 5, Title = "مسؤول رئيسي" },
+            new Article { Id = 6, Title = "Photo of the day", Summary = "هيئة التحريـــر" });
         await db.SaveChangesAsync();
         _set = LookupSet.Discover(typeof(InventoryLookups).Assembly, "inventory", "inventory", new HashSet<string>(), typeof(InventoryLookups))!;
     }
@@ -122,6 +141,48 @@ public sealed class LookupDefinitionTests : IAsyncLifetime
         (await Search("stock-items", new LookupQuery { Q = "sku" })).Items.Count.ShouldBe(2);
         (await Search("stock-items", new LookupQuery { Q = "sku", Fields = ["Name"] })).Items.ShouldBeEmpty();
         await Should.ThrowAsync<ArgumentException>(() => Search("stock-items", new LookupQuery { Q = "x", Fields = ["Quantity"] }));
+    }
+
+    [Theory]
+    [InlineData("صوره", "1")]          // ة → ه
+    [InlineData("اسلام", "2")]         // إ → ا
+    [InlineData("اباد", "2")]          // آ → ا
+    [InlineData("محمد", "3")]          // tashkeel in the column
+    [InlineData("مُحَمَّد", "3")]       // tashkeel in the query
+    [InlineData("مستشفي", "4")]        // ى → ي
+    [InlineData("مسوول", "5")]         // ؤ → و
+    [InlineData("التحرير", "6")]        // tatweel, on the second search field
+    [InlineData("PHOTO", "6")]         // still case-insensitive
+    public async Task Arabic_folding_matches_spelling_variants_in_sql(string q, string key)
+    {
+        (await Search("articles", new LookupQuery { Q = q })).Items.Select(i => i.Key).ShouldBe([key]);
+        (await Search("articles-by-text", new LookupQuery { Q = q, Fields = null })).Items.Select(i => i.Key)
+            .ShouldBe(q == "التحرير" ? [] : [key]); // the text is the title only
+    }
+
+    [Theory]
+    [InlineData("صوره")]
+    [InlineData("اسلام")]
+    [InlineData("محمد")]
+    [InlineData("مستشفي")]
+    public async Task Without_folding_spelling_variants_do_not_match(string q) =>
+        (await Search("articles-plain", new LookupQuery { Q = q })).Items.ShouldBeEmpty();
+
+    [Fact]
+    public async Task Folding_keeps_exact_matches_and_a_query_of_only_marks_filters_nothing()
+    {
+        (await Search("articles", new LookupQuery { Q = "صورة" })).Items.Select(i => i.Key).ShouldBe(["1"]);
+        (await Search("articles-plain", new LookupQuery { Q = "صورة" })).Items.Select(i => i.Key).ShouldBe(["1"]);
+        (await Search("articles", new LookupQuery { Q = "ــَ", IncludeTotal = true })).Total.ShouldBe(6);
+    }
+
+    [Fact]
+    public void The_engine_folds_with_the_same_rules_as_the_client_helper()
+    {
+        ArabicFolding.Replacements.ShouldBe(soft.square.net.ModularBlazor.Abstractions.Localization.ArabicFold.Replacements);
+        ArabicFolding.Removed.ShouldBe(soft.square.net.ModularBlazor.Abstractions.Localization.ArabicFold.Removed);
+        const string sample = "أإآةىؤئـًٌٍَُِّْٰ abc ABC";
+        ArabicFolding.Fold(sample).ShouldBe(soft.square.net.ModularBlazor.Abstractions.Localization.ArabicFold.Fold(sample));
     }
 
     [Fact]

@@ -59,6 +59,15 @@ public interface ILookupDefinitionBuilder<T> where T : class
     /// </summary>
     ILookupDefinitionBuilder<T> SearchOn(params string[] properties);
 
+    /// <summary>
+    /// Arabic-insensitive search: the searched text (<see cref="SearchOn"/>, or the text) and the query are both folded
+    /// before they are compared, so أ / إ / آ match ا, ة matches ه, ى matches ي, ؤ matches و, ئ matches ي, and tatweel
+    /// and tashkeel are ignored («صوره» finds «صورة»). The column is folded in SQL with nested <c>REPLACE</c> calls (SQL
+    /// Server, PostgreSQL, MySQL, Oracle, SQLite), the query in C#; the client's <c>ArabicFold</c> uses the same rules to
+    /// highlight matches. A REPLACE chain cannot use an index: on a large table, store a folded column and search that.
+    /// </summary>
+    ILookupDefinitionBuilder<T> FoldArabic();
+
     /// <summary>A fixed filter, always applied: to search, to queries and to resolving keys.</summary>
     ILookupDefinitionBuilder<T> Where(Expression<Func<T, bool>> predicate);
 

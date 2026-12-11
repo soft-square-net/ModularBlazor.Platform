@@ -205,6 +205,17 @@ A picker ignores fields that don't apply to it. The standard capabilities are `p
 are user ids, and the host provides `platform/pick-user` (see [user names](/backend/user-names/#pick-people-in-a-form)). Any other capability follows the same
 `"{kind}:{name}"` form, and the module that defines it documents its shapes.
 
+### Templates
+
+`picker:display` (`PickerCapabilities.Display`) picks a field template (a display) from DynamicFields; pass the field's
+key in `values[0]` and the ids are display keys. `picker:post-template` (`PickerCapabilities.PostTemplate`) picks a post
+template from the Content Designer; pass the post kind in `values[0]` and the ids are template ids. The Platform only
+names the capabilities: each owning module provides the dialog, checks its own permission and documents anything more.
+
+```csharp
+var picked = await Dialogs.PickAsync(PickerCapabilities.PostTemplate, new PickerParameters(Values: ["article"]));
+```
+
 ### Theme colors and fonts
 
 `picker:color` and `picker:font` pick a **theme token**, never a raw value: the ids are tokens from `ThemeTokens.Colors`
