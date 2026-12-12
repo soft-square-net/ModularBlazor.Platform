@@ -118,6 +118,18 @@ The CSS and JS plugins of the same name go together:
 `appbar` and `df-blocks` are CSS plugins with no JS plugin. `dock`, `tree`, `explorer`, `image-editor`, `monaco`,
 `richtext` and `designer` are JS plugins whose styles are the packs in `dist/packs/`.
 
+## Learn it step by step
+
+The MudTail demo has a four-page tutorial for Lite, with 12 live examples that load only Lite files. Start the demo
+(`npx vite --port 3001` in `src/MudTail`, see [Hosting](/guides/hosting/)), then open:
+
+1. [Start here](http://localhost:3001/#/components/lite): is Lite right for your site, what it saves, and your first page.
+2. [The stylesheet](http://localhost:3001/#/components/lite-css): link the file, buttons, cards on the grid, a form, and adding one part.
+3. [The script](http://localhost:3001/#/components/lite-js): behaviours for your markup, adding tabs and the data table, and loading a part only when needed.
+4. [Theme and RTL](http://localhost:3001/#/components/lite-theme): theme with CSS only, Arabic and right to left, and moving to the full version.
+
+The tutorial is in English and Arabic. These links work only while the demo is running on your machine.
+
 ## Build it
 
 From `src/MudTail`:
