@@ -30,6 +30,12 @@
       "mudtail/animator/player": [
         "./src/animator/player-index.js"
       ],
+      "mudtail/xr": [
+        "./src/xr/index.js"
+      ],
+      "mudtail/xr/player": [
+        "./src/xr/player-index.js"
+      ],
       "mudtail/ads": [
         "./src/ads/index.js"
       ]
