@@ -2,7 +2,8 @@
 // the theme, i18n and direction, icons, the declarative behaviours (data-mud), the plugin system, the button, the
 // tooltip and the form validators. Nothing else is in it. Every other part is an opt-in plugin in ./plugins
 // (built to dist/lite/plugins/<name>.js), brought in with one import, e.g. import 'mudtail/lite/datatable'.
-// A plugin's exports are the same names the full build (src/index.js) exports for that part.
+// A plugin's exports are the same names the full build (src/index.js) exports for that part; richtext is the exception,
+// as the full build does not export it.
 //
 // Adding a plugin: (1) write src/lite/plugins/<name>.js, re-exporting from the part's module (see the others);
 // (2) run `npm run build:lite`: the build finds every file in plugins/ and writes dist/lite/plugins/<name>.js;
@@ -11,6 +12,11 @@
 //
 // Use it from a bundler (import { t, use } from 'mudtail/lite') or load it with a plain module import in the page.
 // The same module instance is shared by the plugins, so theme, locale, icons and behaviours are one set of state.
+
+// Beyond mudtail.lite.css, the lightbox and the reveal animation (data-mud-reveal) use the public-site pack's rules:
+// Also needs stylesheets: site (only on pages that use those two)
+//
+// Also see each plugin's header: it names the other parts' stylesheets a part needs (checked by classes.test.js).
 
 // Theme: runtime palette, dark mode, and export of the current tokens
 export {

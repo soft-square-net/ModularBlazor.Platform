@@ -68,6 +68,20 @@ test('every plugin entry re-exports only what its part of the full build exports
   assert.ok(pluginNames.length >= 18, `plugins: ${pluginNames.join(', ')}`);
 });
 
+test("a plugin's exports are in the full build, except richtext, whose header says so", async () => {
+  const full = await import('../index.js');
+  for (const name of pluginNames) {
+    const absent = Object.keys(await import(`./plugins/${name}.js`)).filter((e) => !(e in full));
+    const claims = readFileSync(src(`lite/plugins/${name}.js`), 'utf8').includes('Same exports as the full build');
+    if (name === 'richtext') {
+      assert.ok(absent.includes('MudRichText') && !claims, 'if the full build exports the editor now, correct the header and README');
+    } else {
+      assert.ok(claims, `${name} says it has the same exports`);
+      assert.deepEqual(absent, [], `${name}: every export is in src/index.js`);
+    }
+  }
+});
+
 test('a plugin is named by a package export, and the lite entry is exported too', () => {
   const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
   assert.equal(pkg.exports['./lite'], './dist/mudtail.lite.js');
