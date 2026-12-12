@@ -1,0 +1,3 @@
+// MudTail lite plugin: tabs (compiled to dist/lite/plugins/tabs.css). Needs mudtail.lite.css on the page for the theme tokens.
+// Brings it into mudtail.lite.scss: @use "plugins/tabs";  (the same rules as the full build, from ../../_tabs.scss)
+@use "../../_tabs";

@@ -1,0 +1,17 @@
+<form id="sign-up" novalidate style="max-width: 420px">
+  <div class="mud-input-control">
+    <label class="mud-input-label" for="email">Work email</label>
+    <div class="mud-input-wrapper"><input id="email" type="email" class="mud-input-slot"></div>
+    <div class="mud-input-helper-text" id="email-help" role="status"></div>
+  </div>
+  <div class="mud-input-control">
+    <label class="mud-input-label" for="password">Password</label>
+    <div class="mud-input-wrapper" data-mud="password-toggle">
+      <input id="password" type="password" class="mud-input-slot" autocomplete="new-password">
+      <button type="button" class="mud-input-toggle" data-mud-password-toggle>
+        <span class="mud-icon-show" data-icon="eye"></span><span class="mud-icon-hide" data-icon="eyeOff"></span>
+      </button>
+    </div>
+  </div>
+  <button class="mud-button-root mud-button-filled mud-button-primary">Sign up</button>
+</form>

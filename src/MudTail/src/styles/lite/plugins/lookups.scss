@@ -1,0 +1,5 @@
+// MudTail lite plugin: lookups (compiled to dist/lite/plugins/lookups.css). Needs mudtail.lite.css on the page for the theme tokens.
+// Brings it into mudtail.lite.scss: @use "plugins/lookups";  (the same rules as the full build, from
+// ../../_autocomplete.scss, the list createAutocomplete draws, and ../../_lookups.scss)
+@use "../../_autocomplete";
+@use "../../_lookups";

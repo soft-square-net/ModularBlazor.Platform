@@ -1,4 +1,4 @@
-// MudDialog & MudTooltip Component Styles
+// MudDialog Component Styles
 
 .mud-dialog-container {
   position: fixed;
@@ -65,32 +65,4 @@
   justify-content: flex-end;
   gap: 10px;
   border-top: 1px solid var(--mud-palette-lines-default);
-}
-
-// Tooltips
-.mud-tooltip-wrapper {
-  position: relative;
-  display: inline-block;
-}
-
-.mud-tooltip {
-  position: fixed;
-  z-index: var(--mud-zindex-tooltip, 1500);
-  padding: 6px 10px;
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: #fff;
-  background-color: rgba(15, 23, 42, 0.92);
-  border-radius: var(--mud-default-borderradius, 4px);
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-  pointer-events: none;
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 150ms ease, transform 150ms ease;
-  white-space: nowrap;
-
-  &.visible {
-    opacity: 1;
-    visibility: visible;
-  }
 }

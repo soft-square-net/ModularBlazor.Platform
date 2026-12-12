@@ -1,15 +1,6 @@
 // MudDataTable (src/datatable/MudDataTable.js): toolbar, filter panel, chips, sortable table, footer pager.
 // Tokens only, logical properties only (mirrors in RTL); on phones rows stack into labelled cards.
 
-.mud-sr-only {
-  position: absolute !important;
-  inline-size: 1px;
-  block-size: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 .mud-datatable {
   --dt-line: color-mix(in srgb, var(--mud-palette-lines-default) 65%, transparent);
   --dt-head: color-mix(in srgb, var(--mud-palette-surface) 92%, var(--mud-palette-text-primary));

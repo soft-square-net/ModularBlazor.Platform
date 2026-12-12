@@ -3,7 +3,7 @@ import { getIconSvg } from 'mudtail';
 import { attachTooltip } from 'mudtail';
 import { getTheme, updateTheme } from 'mudtail';
 import { showToast } from 'mudtail';
-import { componentNavItems } from './components/index.js';
+import { componentNavItems, tutorialNavItems } from './components/index.js';
 
 const SIDEBAR_BASE = 'bg-[var(--mud-palette-surface)] flex-col transition-[width] duration-300 select-none overflow-hidden';
 // Docked: hidden below lg, a sticky full-height column from lg up.
@@ -33,6 +33,10 @@ export class NavigationSidebar {
           { id: 'vsdock', label: 'VS 2026 Dock Layout', icon: 'dock', badge: 'IDE', view: 'vsdock' },
           { id: 'docs', label: 'Storyboard & Docs', icon: 'docs', badge: 'v2.4', view: 'docs' },
         ],
+      },
+      {
+        title: 'Tutorials',
+        items: tutorialNavItems(),
       },
       {
         title: 'Components',

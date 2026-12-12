@@ -8,6 +8,8 @@
   "module": "./dist/mudtail.js",
   "exports": {
     ".": "./dist/mudtail.js",
+    "./lite": "./dist/mudtail.lite.js",
+    "./lite/*": "./dist/lite/plugins/*.js",
     "./blazor": "./dist/mudtail.blazor.js",
     "./animator": "./dist/mudtail.animator.js",
     "./animator/player": "./dist/mudtail.animator.player.js",
@@ -17,6 +19,8 @@
     "./ads/site": "./dist/mudtail.ads.site.js",
     "./mudtail.css": "./dist/mudtail.css",
     "./mudtail.core.css": "./dist/mudtail.core.css",
+    "./mudtail.lite.css": "./dist/mudtail.lite.css",
+    "./lite/plugins/*": "./dist/lite/plugins/*",
     "./packs/*": "./dist/packs/*",
     "./tailwind.css": "./dist/tailwind.css",
     "./scss/*": "./src/styles/*",
@@ -34,12 +38,15 @@
     "*.css",
     "*.scss",
     "./src/index.js",
-    "./src/locales/*.js"
+    "./src/locales/*.js",
+    "./dist/mudtail.lite.js",
+    "./dist/lite/**/*.js"
   ],
   "scripts": {
     "dev": "vite",
-    "build": "npm run clean && npm run build:lib && npm run build:blazor && npm run build:monaco-workers && npm run build:animator && npm run build:video && npm run build:ads && npm run build:css",
+    "build": "npm run clean && npm run build:lib && npm run build:lite && npm run build:blazor && npm run build:monaco-workers && npm run build:animator && npm run build:video && npm run build:ads && npm run build:css && npm run build:css:lite",
     "build:lib": "vite build --mode lib",
+    "build:lite": "vite build --mode lite",
     "build:blazor": "vite build --mode blazor",
     "build:monaco-workers": "vite build --mode monaco-workers",
     "build:animator": "vite build --mode animator && vite build --mode animator-player",
@@ -47,6 +54,7 @@
     "build:ads": "vite build --mode ads && vite build --mode ads-site && npm run build:prebid",
     "build:prebid": "node scripts/build-prebid.mjs",
     "build:css": "sass --no-source-map --style=compressed src/styles/mudtail.scss:dist/mudtail.css src/styles/mudtail.core.scss:dist/mudtail.core.css src/styles/packs:dist/packs && node -e \"require('fs').copyFileSync('src/styles/tailwind.css','dist/tailwind.css')\"",
+    "build:css:lite": "sass --no-source-map --style=compressed src/styles/lite/mudtail.lite.scss:dist/mudtail.lite.css src/styles/lite/plugins:dist/lite/plugins",
     "build:demo": "vite build",
     "preview": "vite preview",
     "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
