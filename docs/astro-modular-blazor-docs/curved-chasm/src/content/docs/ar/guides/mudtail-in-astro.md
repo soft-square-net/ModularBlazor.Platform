@@ -33,6 +33,7 @@ npm install ../../src/MudTail      # from the Astro project; adjust the relative
 | `mudtail` | وحدة ES؛ تحل `gsap` و`lucide` من اعتمادياتها. استخدمها في Astro. |
 | `mudtail/mudtail.css` | أنماط المكونات ومتغيرات `--mud-palette-*`، الفاتحة والداكنة |
 | `mudtail/tailwind.css` | إعداد Tailwind v4 يربط المتغيرات بالأصناف المساعدة |
+| `mudtail/mudtail.lite.css` و`mudtail/lite` | بناء النواة فقط، مع إضافات تختارها. في فرعين ولم يدمج بعد: انظر [MudTail Lite](/ar/guides/mudtail-lite/) |
 | `mudtail/blazor` | وحدة تشغيل بيني مستقلة لـ `IJSRuntime`. لا حاجة إليها في Astro. |
 
 ## تحميل الأنماط
