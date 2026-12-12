@@ -49,6 +49,19 @@ function monacoForBlazor(): Plugin {
   };
 }
 
+// package.json's sideEffects lists the library's files only, so the demo build would drop the demo modules that only run
+// code: the Arabic catalog and the bodies of the MudTail Lite examples. A transform hook's answer wins over package.json.
+function keepDemoSideEffects(): Plugin {
+  return {
+    name: 'mudtail-keep-demo-side-effects',
+    apply: 'build',
+    transform(_code, id) {
+      const file = path.relative(root, id.split('?')[0]).replace(/\\/g, '/');
+      return /^(demo\/.*|src\/lite\/index)\.js$/.test(file) ? { moduleSideEffects: true } : null;
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => {
   if (mode === 'monaco-workers') {
     const vs = path.resolve(root, 'node_modules/monaco-editor/esm/vs');
@@ -196,10 +209,15 @@ export default defineConfig(({ mode }) => {
 
   return {
     root: path.resolve(root, 'demo'),
-    plugins: [tailwindcss()],
+    plugins: [tailwindcss(), keepDemoSideEffects()],
     resolve: {
       // The demo uses the library only through its public entry, like any consumer would.
       alias: [
+        // MudTail Lite (the tutorial's frames): the same names as package.json's exports, from Lite's own entries.
+        { find: /^mudtail\/lite$/, replacement: path.resolve(lib, 'lite/index.js') },
+        { find: /^mudtail\/lite\/([\w-]+)$/, replacement: `${lib.replace(/\\/g, '/')}/lite/plugins/$1.js` },
+        { find: /^mudtail\/mudtail\.lite\.css/, replacement: path.resolve(lib, 'styles/lite/mudtail.lite.scss') },
+        { find: /^mudtail\/lite\/plugins\/([\w-]+)\.css/, replacement: `${lib.replace(/\\/g, '/')}/styles/lite/plugins/$1.scss` },
         { find: /^mudtail\/ads$/, replacement: path.resolve(lib, 'ads/index.js') },
         { find: /^mudtail\/video\/player$/, replacement: path.resolve(lib, 'video/player-index.js') },
         { find: /^mudtail\/video$/, replacement: path.resolve(lib, 'video/index.js') },
@@ -218,6 +236,7 @@ export default defineConfig(({ mode }) => {
           news: path.resolve(root, 'demo/news.html'), // news home page (MudTail components, Arabic RTL)
           animator: path.resolve(root, 'demo/animator.html'), // GSAP Animator Studio (full screen)
           video: path.resolve(root, 'demo/video.html'), // video player with ads + the ad-break editor
+          'lite-frame': path.resolve(root, 'demo/lite-frame.html'), // one live example of the MudTail Lite tutorial
         },
       },
     },
