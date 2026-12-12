@@ -364,3 +364,20 @@
   a[rel="next"] { text-align: end; }
   small { color: var(--mud-palette-text-secondary); font-weight: 400; }
 }
+
+// Plugins ▸ Rich text: the HTML the editor writes, and that HTML rendered.
+.rt-demo__source { white-space: pre-wrap; overflow-wrap: anywhere; max-block-size: 12em; overflow: auto; direction: ltr; text-align: start; }
+.rt-demo__rendered {
+  border: 1px dashed var(--mud-palette-lines-default);
+  border-radius: 8px;
+  padding-block: 8px;
+  padding-inline: 12px;
+  :is(p, h2, h3, h4, li) { unicode-bidi: plaintext; }
+  h2 { font-size: 1.4em; font-weight: 600; }
+  h3 { font-size: 1.2em; font-weight: 600; }
+  ul { list-style: disc; padding-inline-start: 1.6em; }
+  ol { list-style: decimal; padding-inline-start: 1.6em; }
+  blockquote { border-inline-start: 3px solid var(--mud-palette-primary); padding-inline-start: 12px; }
+  a { color: var(--mud-palette-primary); text-decoration: underline; }
+  img { max-inline-size: 100%; }
+}

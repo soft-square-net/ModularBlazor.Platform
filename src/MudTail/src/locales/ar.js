@@ -124,6 +124,10 @@ export default {
   'richtext.apply': 'تطبيق',
   'richtext.unlink': 'إزالة الرابط',
   'richtext.cancel': 'إلغاء',
+  'richtext.image': 'صورة',
+  'richtext.imageAddress': 'عنوان الصورة',
+  'richtext.imageAlt': 'وصف الصورة',
+  'richtext.badImage': 'أدخل عنوان ويب (https://…) أو مسارًا في هذا الموقع.',
   'richtext.badLink': 'أدخل عنوان ويب (https://…) أو بريدًا إلكترونيًا أو مسارًا في هذا الموقع.',
   'richtext.refused': 'العناوين والقوائم والاقتباسات والروابط تبقى كما هي: تغييرها يحتاج إلى صلاحية النص المنسّق الكاملة.',
 

@@ -121,6 +121,7 @@
     color: var(--mud-palette-text-secondary);
   }
   a { color: var(--mud-palette-primary); text-decoration: underline; cursor: text; }
+  img:not(.ProseMirror-separator) { max-inline-size: 100%; block-size: auto; vertical-align: middle; }
 
   &.is-empty::before {
     content: attr(data-placeholder);
