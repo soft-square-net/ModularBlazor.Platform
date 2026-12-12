@@ -1,4 +1,5 @@
-// MudRichText's ProseMirror schema: the full tag set (html.js), whatever the level. A basic caller still opens values
+// MudRichText's ProseMirror schema: the full tag set (html.js), whatever the level. imageSchema adds <img src alt> for
+// editors with options.images. A basic caller still opens values
 // with headings, lists, quotes and links, and must keep them as they are, so the schema can hold them; the level decides
 // what the toolbar, the keys and paste offer, and the editor refuses a basic change that would alter them (MudRichText).
 //
@@ -8,7 +9,7 @@
 // (html.js) has no attributes but href.
 
 import { Schema } from 'prosemirror-model';
-import { isSafeHref } from './html.js';
+import { isSafeHref, isSafeSrc } from './html.js';
 
 const headingLevel = (tag) => Math.min(4, Math.max(2, Number(tag.slice(1)) || 2));
 
@@ -96,4 +97,23 @@ export const schema = new Schema({
       toDOM: () => ['u', 0],
     },
   },
+});
+
+/** The same schema with an inline image: a safe address and its description, nothing else. */
+export const imageSchema = new Schema({
+  nodes: schema.spec.nodes.addBefore('hard_break', 'image', {
+    inline: true,
+    group: 'inline',
+    draggable: true,
+    attrs: { src: {}, alt: { default: '' } },
+    parseDOM: [{
+      tag: 'img[src]',
+      getAttrs: (dom) => {
+        const src = dom.getAttribute('src')?.trim() ?? '';
+        return isSafeSrc(src) ? { src, alt: dom.getAttribute('alt') ?? '' } : false;
+      },
+    }],
+    toDOM: (node) => ['img', { src: node.attrs.src, alt: node.attrs.alt }],
+  }),
+  marks: schema.spec.marks,
 });

@@ -3,4 +3,4 @@
 // field never download it.
 
 export { MudRichText, parseHtml } from '../richtext/MudRichText.js';
-export { toHtml, formatting, sameFormatting, normalizeLevel, normalizeHref, isSafeHref, LEVEL_TAGS } from '../richtext/html.js';
+export { toHtml, formatting, sameFormatting, normalizeLevel, normalizeHref, isSafeHref, normalizeSrc, isSafeSrc, LEVEL_TAGS } from '../richtext/html.js';
