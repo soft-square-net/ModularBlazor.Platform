@@ -16,6 +16,7 @@ import { WINDOWS_PAGE } from './windows.js';
 import { KANBAN_PAGE } from './kanban.js';
 import { ADS_PAGE } from './ads.js';
 import { VIDEO_PAGE } from './video.js';
+import { LITE_PAGES } from './lite.js';
 
 export const COMPONENT_PAGES = [...CORE_PAGES.slice(0, 5), DATATABLE_PAGE, LOADING_PAGE, PROGRESS_PAGE, TREE_PAGE, EXPLORER_PAGE, IMAGE_EDITOR_PAGE, ...DESIGNER_PAGES, ...CORE_PAGES.slice(5, 6), WINDOWS_PAGE, ...CORE_PAGES.slice(6), ...EDITORIAL_PAGES];
 // Plugins ▸ the plugin system, then one page per sample plugin.
@@ -24,16 +25,22 @@ export const PLUGIN_PAGES = [{ ...PLUGINS_PAGE, navLabel: 'Overview' }, COUNTDOW
 const FORM_PAGES = BASE_FORM_PAGES.flatMap((p) => (p.id === 'autocomplete' ? [p, LOOKUPS_PAGE] : [p]));
 export { FORM_PAGES };
 
-const ALL = new Map([...COMPONENT_PAGES, ...FORM_PAGES, ...PLUGIN_PAGES].map((p) => [p.id, p]));
+const ALL = new Map([...COMPONENT_PAGES, ...FORM_PAGES, ...PLUGIN_PAGES, ...LITE_PAGES].map((p) => [p.id, p]));
 
 /** The page for an id, or null. */
 export function findComponentPage(id) {
   return ALL.get(id) ?? null;
 }
 
+const item = (p) => ({ id: `cmp-${p.id}`, label: p.navLabel ?? p.label, icon: p.icon, view: `component:${p.id}` });
+
+/** Sidebar entries of the Tutorials section: one group per tutorial, its steps in order. */
+export function tutorialNavItems() {
+  return [{ id: 'tut-lite', label: 'MudTail Lite', icon: 'docs', children: LITE_PAGES.map(item) }];
+}
+
 /** Sidebar entries: the components, then the Forms and Plugins sub-groups. */
 export function componentNavItems() {
-  const item = (p) => ({ id: `cmp-${p.id}`, label: p.navLabel ?? p.label, icon: p.icon, view: `component:${p.id}` });
   return [
     ...COMPONENT_PAGES.map(item),
     { id: 'cmp-forms', label: 'Forms', icon: 'sliders', children: FORM_PAGES.map(item) },

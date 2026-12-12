@@ -13,6 +13,7 @@ export class GlobalSearch {
       { id: 'docs-drawer', title: 'MudDrawer 6 Anchors & Variants', category: 'Documentation', icon: 'menu', view: 'docs' },
       { id: 'docs-tabs', title: 'MudTabs 6 Positions & GSAP Slider', category: 'Documentation', icon: 'sliders', view: 'docs' },
       { id: 'docs-appbar', title: 'MudAppBar & ToolBar Layouts', category: 'Documentation', icon: 'columns', view: 'docs' },
+      { id: 'tutorial-lite', title: 'MudTail Lite Tutorial', category: 'Documentation', icon: 'docs', view: 'component:lite' },
       { id: 'view-vsdock', title: 'Visual Studio 2026 IDE Dock Workspace', category: 'Workspace', icon: 'dock', view: 'vsdock' },
       { id: 'view-dashboard', title: 'Main Analytics Dashboard', category: 'Navigation', icon: 'dashboard', view: 'dashboard' },
       { id: 'action-theme', title: 'Open Theme & Border Radius Drawer', category: 'Action', icon: 'palette', action: 'theme' },
