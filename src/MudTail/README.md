@@ -20,6 +20,7 @@ src/                  the library (everything published)
   monaco/             MudMonaco: the self-hosted Monaco editor (runtime.js = Monaco's modules, languages.js = pure parts),
                       MudMonacoDiff (its diff editor) and lineDiff.js (the fallback diff)
   windows/            The window manager: non-modal windows, the taskbar (model.js = the pure parts)
+  lite/               MudTail Lite's script: the core entry (index.js) and one entry per opt-in part (plugins/)
   locales/            message packs for MudTail's own UI (ar.js: Arabic)
   styles/             SCSS sources (mudtail.scss entry) and the Tailwind preset (tailwind.css)
 demo/                 the showcase; it uses the library only through `mudtail`
@@ -50,10 +51,64 @@ dist/                 build output (git-ignored)
 | `dist/packs/*.css` | `site` (editorial, sports, gallery, the `mud-site` shell), `dock`, `tree`, `image-editor`, `explorer`, `designer`, `editorial` (the `data-mb-*` style tokens), `monaco` (with Monaco's own stylesheet); each needs the core sheet |
 | `dist/chunks/*.js` | The code of `dock`, `tree`, `image-editor`, `explorer`, `designer` and `monaco` (Monaco itself is one more chunk), which `mudtail.blazor.js` imports on first use |
 | `dist/monaco/*.worker.js` | Monaco's web workers (editor, JSON, CSS, HTML), served next to the chunks; see `setMonacoBase` |
+| `dist/mudtail.lite.css`, `dist/mudtail.lite.js` | MudTail Lite: the core only, for sites that need little; see [MudTail Lite](#mudtail-lite) |
+| `dist/lite/plugins/<name>.css`, `<name>.js` | Lite's opt-in parts, one stylesheet and one script each (`dist/lite/chunks/` holds the code they share) |
 | `dist/tailwind.css` | Tailwind v4 preset mapping the tokens to utilities |
 | `dist/mudtail.ads.js` | The Ads plugin (`mudtail/ads`, or `loadPlugin`): Google Ad Manager slots; see [Ads](#ads-google-ad-manager) |
 | `dist/mudtail.ads.site.js` | The Ads site edition: standalone, minified, for server-rendered pages without MudTail (UI.MudTail serves it from `js/plugins/`) |
 | `dist/mudtail.prebid.js` | The custom Prebid.js build the ads plugin loads when its config has `prebid.enabled` (`npm run build:prebid`) |
+
+## MudTail Lite
+
+Lite is the same library cut to its core, for sites that need only a few parts. It has a stylesheet and a script; use either or both.
+
+| Entry | Holds |
+| --- | --- |
+| `mudtail/mudtail.lite.css` | The theme tokens, base, grid, typography, buttons, forms, cards, the tooltip and `.mud-sr-only` |
+| `mudtail/lite` | The theme, languages and direction, icons, `createMudButton`, `attachTooltip`, `showToast`, the form validators, the `data-mud` behaviours and the plugin system |
+
+Every other part is one script and one stylesheet, added where it is used:
+
+```js
+import 'mudtail/mudtail.lite.css';
+import { initTheme, attachTooltip } from 'mudtail/lite';
+import { createAutocomplete } from 'mudtail/lite/lookups';
+import 'mudtail/lite/plugins/lookups.css';
+
+initTheme();
+attachTooltip(document.querySelector('#save'), 'Save the article');
+document.querySelector('#country').append(createAutocomplete({ label: 'Country', items: ['Egypt', 'Jordan'] }));
+```
+
+A part's stylesheet is `mudtail/lite/plugins/<name>.css`, or the pack `mudtail/packs/<name>.css` for the large components. Some parts draw another part's markup and need its stylesheet too:
+
+| Script `mudtail/lite/…` | Exports | Stylesheets |
+| --- | --- | --- |
+| `accordion` | `MudAccordion` | `accordion` |
+| `datatable` | `MudDataTable` and the query helpers | `datatable`; to add, edit or delete rows also `edit-form`, `dialogs`, `loading` |
+| `dialogs` | `MudDialog` | `dialogs` |
+| `drawers` | `MudDrawer` | `drawers` |
+| `edit-form` | `MudEditForm`, `openEditDialog`, `confirmDialog`, `validateField` | `edit-form`, `dialogs`, `loading` |
+| `loading` | `createSpinner`, `showLoading`, `setButtonLoading`, `pageLoader` | `loading` |
+| `lookups` | `createAutocomplete` | `lookups` |
+| `progress` | `MudProgressLinear`, `MudProgressCircular` | `progress` |
+| `stat-hero` | `createStatCard` | `stat-hero` |
+| `tabs` | `MudTabs` | `tabs` |
+| `windows` | `openWindow`, `MudWindow`, `MudWindowManager` | `windows` |
+| `designer` | `MudCanvas` | pack `designer`, with pack `editorial` for the pages it shows |
+| `dock` | `MudDock` | pack `dock` |
+| `explorer` | `MudExplorer` and its parts | packs `explorer`, `tree` |
+| `image-editor` | `MudImageEditor` and the recipe functions | pack `image-editor`, with `loading`, `progress` |
+| `monaco` | `MudMonaco`, `MudMonacoDiff` | pack `monaco` |
+| `richtext` | `MudRichText` | pack `richtext` |
+| `tree` | `MudTreeView` | pack `tree` |
+
+- **Styles only.** `appbar` and `df-blocks` are stylesheets with no script.
+- **Behaviours.** The `data-mud` behaviours are in the core script. The ones for public sites (ticker, score strip, mega-nav, lightbox, reading progress, reveal) are styled by the `site` pack, and `stat-bars` by `stat-hero.css`.
+- **Rich text.** `mudtail` does not export `MudRichText`, so that its users do not carry ProseMirror. A bundler app imports it from `mudtail/lite/richtext`; Blazor loads it on first use.
+- **One state.** The core script and the parts share their chunks, so there is one theme, one locale and one set of icons. Do not load `mudtail` and `mudtail/lite` on the same page: they are separate copies.
+- **A fixed set of parts.** To have a part inside `mudtail.lite.css` itself, uncomment its `@use` line in `src/styles/lite/mudtail.lite.scss` and run `npm run build:css:lite`.
+- **Adding a part.** Write `src/lite/plugins/<name>.js` and its stylesheet. `src/lite/classes.test.js` fails if the script uses a class that neither the Lite core nor the part's stylesheet has. When the class belongs to another part, name that part in the script's header: `// Also needs stylesheets: dialogs`.
 
 ## Theme tokens
 

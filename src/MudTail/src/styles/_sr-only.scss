@@ -1,0 +1,11 @@
+// Text for screen readers only: hidden on screen, still read out. Many components use it (the data table, tree,
+// windows, image editor, spinners), so it is in every core sheet: mudtail.css, mudtail.core.css and mudtail.lite.css.
+
+.mud-sr-only {
+  position: absolute !important;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

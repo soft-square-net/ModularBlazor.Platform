@@ -1,5 +1,6 @@
 // MudTail lite: the stylesheet for sites that need only the core (compiled to dist/mudtail.lite.css).
-// It holds the theme tokens, base, layout (grid), typography, buttons, forms and cards. Nothing else is in it.
+// It holds the theme tokens, base, layout (grid), typography, buttons, forms and cards, the tooltip
+// (its script is in the lite core) and .mud-sr-only (screen-reader text, which many parts use). Nothing else is in it.
 // Every other part of the core is a plugin in ./plugins (compiled to dist/lite/plugins/<name>.css). To bring one back,
 // uncomment its line in the list below and run `npm run build:css:lite`, or link its file next to this one:
 //
@@ -18,7 +19,9 @@
 @use "../buttons" as *;
 @use "../forms" as *;
 @use "../cards" as *;
+@use "../tooltip" as *;
 @use "../grid" as *;
+@use "../sr-only" as *;
 @use "../theme-tokens" as *;
 @use "../base" as *;
 
