@@ -50,14 +50,15 @@ function monacoForBlazor(): Plugin {
 }
 
 // package.json's sideEffects lists the library's files only, so the demo build would drop the demo modules that only run
-// code: the Arabic catalog and the bodies of the MudTail Lite examples. A transform hook's answer wins over package.json.
+// code: the bodies of the MudTail Lite examples. A transform hook's answer wins over package.json. (The library's own
+// files that run code on import belong in that list, not here: src/bundle.test.js checks them.)
 function keepDemoSideEffects(): Plugin {
   return {
     name: 'mudtail-keep-demo-side-effects',
     apply: 'build',
     transform(_code, id) {
       const file = path.relative(root, id.split('?')[0]).replace(/\\/g, '/');
-      return /^(demo\/.*|src\/lite\/index)\.js$/.test(file) ? { moduleSideEffects: true } : null;
+      return /^demo\/.*\.js$/.test(file) ? { moduleSideEffects: true } : null;
     },
   };
 }

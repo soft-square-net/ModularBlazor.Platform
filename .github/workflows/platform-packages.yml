@@ -46,6 +46,17 @@ jobs:
       - name: MudTail lookup picker styles
         run: node --test src/MudTail/src/styles/lookups.test.js
 
+      # package.json's "sideEffects" decides what a bundler keeps of MudTail: the Arabic catalog, registered when an
+      # entry is imported, must survive a consumer's bundle, from the sources and from the built library.
+      - name: MudTail bundles keep the Arabic catalog
+        working-directory: src/MudTail
+        run: |
+          npm ci --ignore-scripts
+          npm run build:lib
+          npm run build:blazor
+          npm run build:lite
+          node --import tsx --test src/bundle.test.js
+
       - name: Pack
         shell: pwsh
         run: |
