@@ -1,16 +1,9 @@
 ---
 title: MudTail Lite
-description: The core-only MudTail build for public sites. A 25 KB stylesheet and a core JavaScript entry, with every other part (data table, dialogs, tabs, windows, editors) as a plugin you add with one line.
+description: The core-only MudTail build for public sites. A 26 KB stylesheet and a core JavaScript entry, with every other part (data table, dialogs, tabs, windows, editors) as a plugin you add with one line.
 sidebar:
   order: 16
 ---
-
-:::caution[Not merged yet]
-MudTail Lite is on two branches of `ModularBlazor.Platform` with **no pull request yet**: `mudtail-lite` (the CSS,
-commit `14a6bfd0`) and `mudtail-lite-js` (the CSS and the JavaScript, commit `5ebc0d9d`, on top of the first). This page
-describes those branches. The names and sizes may change before they reach `main`. The sizes below are from a local build
-of `mudtail-lite-js`.
-:::
 
 The full MudTail (`mudtail.css`, `mudtail`) carries every component. A public site (news, a landing page, a form) uses a
 few of them. **Lite** is the same code split in two: a **core** that holds what almost every page needs, and
@@ -29,14 +22,14 @@ that use them. They are not part of Lite's CSS plugins.
 
 ## Sizes
 
-From a local build (`npm run build`), raw bytes:
+From a local build of `main` (`npm run build:css:lite` and `npm run build:lite`), raw bytes:
 
 | Piece | Full | Lite |
 | --- | --- | --- |
-| CSS | `mudtail.css` 230,805 (34,844 gzipped) | `mudtail.lite.css` **25,440** (4,812 gzipped) |
+| CSS | `mudtail.css` 230,805 (34,844 gzipped) | `mudtail.lite.css` **26,085** (5,004 gzipped) |
 | JS entry | `mudtail.js` 490,647 (one file; 130,195 gzipped) | `mudtail.lite.js` 57,588, plus the 7 shared chunks it imports: **94,215 in 8 files** (about 31 KB gzipped) |
 
-A plugin adds only its own part. The CSS plugins run from `appbar.css` (705) to `datatable.css` (14,526). Among the
+A plugin adds only its own part. The CSS plugins run from `appbar.css` (705) to `datatable.css` (14,397). Among the
 JavaScript plugins, `tabs.js` is 2,760 and `datatable.js` is 47,061, on top of the core's chunks, which they share.
 
 ## Use the CSS
@@ -52,7 +45,8 @@ import 'mudtail/mudtail.lite.css';
 ```
 
 The core CSS holds the theme tokens, including the dark theme (`data-theme="dark"`). It is the same rules as the full
-build, minus the plugins.
+build, minus the plugins. It also styles the tooltip (`.mud-tooltip`) and the screen-reader text (`.mud-sr-only`), so the
+core JS needs no plugin stylesheet for them. Autocomplete is styled by `lookups.css`.
 
 ### Add a plugin's CSS
 
@@ -126,7 +120,7 @@ The CSS and JS plugins of the same name go together:
 
 ## Build it
 
-From `src/MudTail` on one of those branches:
+From `src/MudTail`:
 
 ```bash
 npm run build           # runs build:lib, build:lite, ..., build:css and build:css:lite
@@ -151,6 +145,6 @@ that re-exports from the part's module (see the others), then `npm run build:lit
 - Every plugin loads from `dist`. The core exports the core API and not the plugins.
 
 :::note[Not checked]
-This page is written from the source, the tests and a local build of the branch. Lite has not been loaded in a browser
+This page is written from the source, the tests and a local build of `main`. Lite has not been loaded in a browser
 for it, and the Sass `@use` route (uncommenting a plugin line) was not run.
 :::
