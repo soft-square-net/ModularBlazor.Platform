@@ -33,6 +33,7 @@ The package exports:
 | `mudtail` | ES module; `gsap` and `lucide` resolved from its dependencies. Use this in Astro. |
 | `mudtail/mudtail.css` | Component styles and the `--mud-palette-*` tokens, light and dark |
 | `mudtail/tailwind.css` | Tailwind v4 preset that maps the tokens to utilities |
+| `mudtail/mudtail.lite.css`, `mudtail/lite` | The core-only build, with plugins you add. On branches, not merged yet: see [MudTail Lite](/guides/mudtail-lite/) |
 | `mudtail/blazor` | Self-contained interop module for `IJSRuntime`. Not needed in Astro. |
 
 ## Load the styles
