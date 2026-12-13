@@ -58,6 +58,7 @@ dist/                 build output (git-ignored)
 | `dist/mudtail.xr.js` | The XR plugin, player and Designer (`mudtail/xr`, or `loadPlugin`); Three.js is in `chunks/xr-*.js`, fetched when a scene comes near the screen. See [3D, VR and AR](#3d-vr-and-ar-xr) |
 | `dist/mudtail.xr.player.js` | The XR player-only edition (`mudtail/xr/player`) |
 | `dist/mudtail.xr.embed.js` | The standalone player that "Export player" puts inside its one HTML file |
+| `dist/mudtail.richtext.js` | The RichText plugin (`mudtail/richtext`, or `loadPlugin`): the WYSIWYG editor with ProseMirror inside; see [Rich text](#rich-text-mudrichtext-area-and-pack-richtext) |
 | `dist/mudtail.ads.js` | The Ads plugin (`mudtail/ads`, or `loadPlugin`): Google Ad Manager slots; see [Ads](#ads-google-ad-manager) |
 | `dist/mudtail.ads.site.js` | The Ads site edition: standalone, minified, for server-rendered pages without MudTail (UI.MudTail serves it from `js/plugins/`) |
 | `dist/mudtail.prebid.js` | The custom Prebid.js build the ads plugin loads when its config has `prebid.enabled` (`npm run build:prebid`) |
@@ -759,6 +760,33 @@ editor.setLevel('basic'); editor.getValue();
 
 From Blazor, `create('richText', host, options, dotNetRef)` raises `OnMudEvent("change", html)`;
 `MudTailRichText` (ModularBlazor.Abstractions) wraps it with `@bind-Value` and `Level`.
+
+#### As a plugin
+
+The same editor is also the `richtext` plugin (`src/richtext/plugin.js`, built to `dist/mudtail.richtext.js`). Its file,
+with ProseMirror and its styles inside, is downloaded only when a page loads it, and it takes texts and icons from the
+page's MudTail, so it follows the locale.
+
+```js
+const { default: richtext } = await import('mudtail/richtext');   // or loadPlugin('./mudtail.richtext.js')
+use(richtext);
+const editor = createComponent('rich-text', host, { value, images: true }, { change: (html) => save(html) });
+```
+
+- **Component** `rich-text` (Blazor: `create('rich-text', …)`), with the options above and `getValue`, `setValue`,
+  `setLevel`, `setReadOnly`, `insertImage`, `completePick`, `flush`, `focus`, `dispose`. Events: `ready`, `change`,
+  `pickimage`.
+- **Behaviour** `data-mud="richtext"`: wraps a `<textarea>` (the HTML is written back to it, for plain forms) or the
+  element's own HTML.
+- **API** `getPlugin('richtext')`: `create`, `sanitize(html, { images })`, `levels`, the address checks.
+- **Images** are off by default. `images: true` adds `<img src alt>` (http(s) or a site path only), asked in a small
+  form, or through `pickimage` with `imagePicker: true`. Content's server sanitizer drops images, so turn this on only
+  for values stored by something that keeps them.
+- A page that uses the built-in `create('richText', …)` needs no plugin; using both downloads ProseMirror twice.
+  UI.MudTail does not copy this file into its `wwwroot` (as with the video plugin): a host that loads it at runtime
+  serves it itself.
+
+The demo's Components ▸ Plugins ▸ Rich text editor page shows it live, with an Arabic example and the HTML it writes.
 
 ### Windows (core)
 

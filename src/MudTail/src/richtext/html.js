@@ -5,7 +5,8 @@
 //   basic: p, br, strong, em, u                      words, bold, italic, underline, line breaks
 //   full:  basic + a[href], h2, h3, h4, ul, ol, li, blockquote
 // The editor writes only these, with no other attribute than a safe href. The server's sanitizer stays the security
-// boundary: this only keeps the editor from offering, or writing, what the caller may not.
+// boundary: this only keeps the editor from offering, or writing, what the caller may not. An editor with
+// options.images also writes <img src alt>, which Content's sanitizer does not keep.
 
 /** The tags each level may write. */
 export const LEVEL_TAGS = Object.freeze({
@@ -29,6 +30,18 @@ const VOID = new Set(['br', 'hr', 'img', 'wbr']);
  */
 export function isSafeHref(href) {
   return typeof href === 'string' && href.length <= 2048 && /^(?:https?:\/\/[^\s"<>]+|mailto:[^\s"<>]+|\/(?!\/)[^\s"<>]*|#[^\s"<>]*)$/i.test(href);
+}
+
+/** Whether an address may be an image's: http(s) or a path on the site. No data:, blob: or protocol-relative ones. */
+export function isSafeSrc(src) {
+  return typeof src === 'string' && src.length <= 2048 && /^(?:https?:\/\/[^\s"<>]+|\/(?!\/)[^\s"<>]*)$/i.test(src);
+}
+
+/** What a person typed as an image address, made into one (example.com/a.png -> https://…), or null. */
+export function normalizeSrc(input) {
+  const text = String(input ?? '').trim();
+  if (isSafeSrc(text)) return text;
+  return /^[\w-]+(\.[\w-]+)+\/[^\s"<>]*$/.test(text) ? `https://${text}` : null;
 }
 
 /** What a person typed as a link address, made into one (example.com -> https://example.com), or null. */
@@ -84,6 +97,7 @@ function inlineHtml(nodes) {
     }
     if (node.type === 'text') out += escapeText(node.text ?? '');
     else if (node.type === 'hard_break') out += '<br>';
+    else if (node.type === 'image' && isSafeSrc(node.attrs?.src)) out += `<img src="${escapeAttr(node.attrs.src)}" alt="${escapeAttr(node.attrs.alt ?? '')}">`;
   }
   for (let i = open.length - 1; i >= 0; i--) out += closeMark(open[i]);
   return out;
