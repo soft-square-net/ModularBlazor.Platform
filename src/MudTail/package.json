@@ -42,7 +42,12 @@
     "*.css",
     "*.scss",
     "./src/index.js",
+    "./src/core-api.js",
+    "./src/lite/index.js",
+    "./src/explorer/messages.js",
     "./src/locales/*.js",
+    "./dist/mudtail.js",
+    "./dist/mudtail.blazor.js",
     "./dist/mudtail.lite.js",
     "./dist/lite/**/*.js"
   ],
