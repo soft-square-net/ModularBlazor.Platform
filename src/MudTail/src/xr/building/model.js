@@ -193,6 +193,15 @@ export function addOpening(building, levelId, type, at, reach = 0.4) {
   return { building: editLevel(building, levelId, (l) => l.openings.push({ id, wall: hit.w.id, type, ...OPENING_DEFAULTS[type], width, offset })), id };
 }
 
+/** Adds walls with their doors and windows in one step: { walls: [{ a, b, thickness }], openings: [{ wall (index), … }] }. */
+export function importWalls(building, levelId, { walls, openings }) {
+  return changeWalls(building, levelId, (level) => {
+    const ids = walls.map(() => newId('w'));
+    walls.forEach((w, i) => level.walls.push({ ...w, id: ids[i] }));
+    for (const o of openings) level.openings.push({ ...OPENING_DEFAULTS[o.type], ...o, id: newId('o'), wall: ids[o.wall] });
+  });
+}
+
 export function updateOpening(building, levelId, openingId, patch) {
   return editLevel(building, levelId, (level) => Object.assign(level.openings.find((o) => o.id === openingId) ?? {}, patch));
 }

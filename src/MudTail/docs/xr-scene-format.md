@@ -85,7 +85,7 @@ A scene may carry a `building`, made with the Designer's floor-plan editor. Leng
 - Levels stack in order, with a 0.2 m slab between them.
 - `underlay` is the drawing being traced. It is kept in saved documents and left out of exported players.
 - Areas shown in the editor are between the wall faces. They are a drafting aid, not a legal or sales measurement.
-- Not there yet: stairs, curved walls, your own models in the plan, DWG/DXF import, and walking is not stopped by walls or
+- Not there yet: stairs, curved walls, your own models in the plan, reading DWG directly (save it as DXF), and walking is not stopped by walls or
   furniture.
 
 ## Files and safety

@@ -4,6 +4,8 @@
 
 import { button, esc, translator } from '../ui.js';
 import { distance, placedOpenings, projectOnSegment, samePoint, snapPoint, inFace, wallJoints, wallPieces } from './geometry.js';
+import { UNIT_SIZES, drawingImage, layersOf, toPlan, unitOf, wallsFrom } from './cad.js';
+import { decodeDxf, parseDxf } from './dxf.js';
 import { CATALOG, CATEGORIES, MATERIALS, catalogItem, furnitureAt, partsOf, snapToWall } from './furniture.js';
 import * as model from './model.js';
 import { readUnderlay, isPdf } from './underlay.js';
@@ -53,7 +55,7 @@ export function createPlanEditor(container, deps) {
       <div class="mud-xrp__props" data-props></div>
     </div>
     <p class="mud-xrp__hint" data-hint></p>
-    <input type="file" data-drawing accept="image/*,application/pdf,.pdf" hidden>`;
+    <input type="file" data-drawing accept="image/*,application/pdf,.pdf,.dxf,.dwg" hidden>`;
   const svg = container.querySelector('.mud-xrp__canvas'); // the buttons have svg icons too
   const props = container.querySelector('[data-props]');
   const hint = container.querySelector('[data-hint]');
@@ -70,6 +72,7 @@ export function createPlanEditor(container, deps) {
   let thickness = model.WALL_THICKNESS;
   let choice = CATALOG[0].id; // the piece the furniture tool places
   let turn = 0; // its rotation when no wall turns it
+  let cad = null; // an opened CAD drawing waiting to be imported: { name, parsed, unit, layers, plan, found }
   let pdf = null; // { file, pages, page } of the last opened PDF
   let view = { x: -2, y: -2, perPixel: 0.02 }; // the plan point at the top left and metres per pixel
   let fitted = false;
@@ -112,6 +115,7 @@ export function createPlanEditor(container, deps) {
     const px = view.perPixel;
     const { width, height } = size();
     svg.setAttribute('viewBox', `${r(view.x)} ${r(view.y)} ${r(width * px)} ${r(height * px)}`);
+    if (cad) { svg.innerHTML = grid(px) + cadPreview(px); return; }
     const current = level();
     const parts = [];
 
@@ -193,6 +197,97 @@ export function createPlanEditor(container, deps) {
       <div class="mud-xrp__row">${button('plan:turn', null, t('xr.plan.turn', {}, 'Turn 90°'))}${button('plan:duplicate', null, t('xr.duplicate', {}, 'Duplicate'))}${button('plan:delete', 'trash', t('xr.plan.delete', {}, 'Delete'), { iconOnly: true })}</div>`;
   }
 
+  // ───────── CAD drawings ─────────
+
+  const ROLES = () => [['wall', t('xr.plan.role.wall', {}, 'Walls')], ['door', t('xr.plan.role.door', {}, 'Doors')], ['window', t('xr.plan.role.window', {}, 'Windows')],
+    ['other', t('xr.plan.role.other', {}, 'Drawing only')], ['hide', t('xr.plan.role.hide', {}, 'Hide')]];
+
+  /** The drawing in metres and the walls found in it, after the unit or a layer's use changed. */
+  function readCad() {
+    const hidden = new Set(cad.layers.filter((l) => l.role === 'hide').map((l) => l.name));
+    cad.plan = toPlan(cad.parsed.shapes.filter((s) => !hidden.has(s.layer)), cad.unit);
+    try {
+      cad.found = wallsFrom(cad.plan.shapes, cad.layers);
+      say('');
+    } catch (error) {
+      if (error.code !== 'too-big') throw error;
+      cad.found = { walls: [], openings: [] };
+      say(t('xr.plan.cadTooBig', {}, 'Too many lines to find walls in. Keep only the wall layer as Walls.'), 'error');
+    }
+  }
+
+  function cadPreview(px) {
+    const roles = new Map(cad.layers.map((l) => [l.name, l.role]));
+    const paths = {};
+    for (const s of cad.plan.shapes) {
+      const role = roles.get(s.layer);
+      paths[role] = `${paths[role] ?? ''}M${s.points.map((p) => p.join(' ')).join('L')}`;
+    }
+    const lines = Object.entries(paths).map(([role, d]) => `<path class="mud-xrp__cad is-${role}" stroke-width="${r(px)}" d="${d}"/>`).join('');
+    const walls = cad.found.walls.map((w) => `<path class="mud-xrp__found" stroke-width="${w.thickness}" d="M${w.a.join(' ')}L${w.b.join(' ')}"/>`).join('');
+    const openings = cad.found.openings.map((o) => {
+      const { a, b } = cad.found.walls[o.wall];
+      const length = distance(a, b);
+      const at = (s) => [r(a[0] + ((b[0] - a[0]) / length) * s), r(a[1] + ((b[1] - a[1]) / length) * s)].join(' ');
+      return `<path class="mud-xrp__found is-${o.type}" stroke-width="${cad.found.walls[o.wall].thickness}" d="M${at(o.offset - o.width / 2)}L${at(o.offset + o.width / 2)}"/>`;
+    }).join('');
+    return walls + openings + lines;
+  }
+
+  function cadProps() {
+    const found = cad.found;
+    const count = (type) => found.openings.filter((o) => o.type === type).length;
+    const roles = ROLES();
+    return `<h3>${esc(t('xr.plan.cad', {}, 'CAD drawing'))}</h3>
+      <label class="mud-xrp__field"><span>${esc(t('xr.plan.unit', {}, 'Drawing unit'))}</span><select class="mud-xr__select" data-plan="cad.unit">${Object.keys(UNIT_SIZES).map((u) => `<option ${u === cad.unit ? 'selected' : ''}>${u}</option>`).join('')}</select></label>
+      <p class="mud-xrp__note">${esc(t('xr.plan.cadSize', { width: cad.plan.width.toFixed(1), depth: cad.plan.depth.toFixed(1) }, 'Size: {width} × {depth} m'))}<br>${esc(t('xr.plan.cadFound', { walls: found.walls.length, doors: count('door'), windows: count('window') }, 'Walls: {walls} · doors: {doors} · windows: {windows}'))}</p>
+      <div class="mud-xrp__row">${button('plan:cadImport', null, t('xr.plan.cadImport', {}, 'Import'))}${button('plan:cadCancel', null, t('xr.plan.cadCancel', {}, 'Cancel'))}</div>
+      <h3>${esc(t('xr.plan.layers', {}, 'Layers'))}</h3>
+      ${cad.layers.map((l, i) => `<label class="mud-xrp__field"><span dir="auto">${esc(l.name)} (${l.count})</span><select class="mud-xr__select" data-plan="cad.layer.${i}">${roles.map(([id, label]) => `<option value="${id}" ${id === l.role ? 'selected' : ''}>${esc(label)}</option>`).join('')}</select></label>`).join('')}`;
+  }
+
+  async function openCad(file) {
+    say(t('xr.reading', {}, 'Reading files…'));
+    try {
+      const parsed = parseDxf(decodeDxf(await file.arrayBuffer()));
+      if (!parsed.shapes.length) throw Object.assign(new Error('empty'), { code: 'empty' });
+      cad = { name: file.name, parsed, unit: unitOf(parsed), layers: layersOf(parsed.shapes) };
+      selected = null;
+      chain = null;
+      readCad();
+      fit();
+      paint();
+    } catch (error) {
+      cad = null;
+      console.warn('[MudTail XR]', error);
+      say(error.code === 'dwg' || error.code === 'binary'
+        ? t('xr.plan.cadFormat', { name: file.name }, '{name}: save the drawing as an ASCII DXF file and open that.')
+        : t('xr.plan.cadBad', { name: file.name }, '{name} has no drawing that could be read.'), 'error');
+    }
+  }
+
+  function closeCad() {
+    cad = null;
+    say('');
+    fit();
+    paint();
+  }
+
+  function importCad() {
+    const { found, name, plan } = cad;
+    const image = drawingImage(plan);
+    let next = model.importWalls(building, levelId, found);
+    next = model.updateLevel(next, levelId, { underlay: { src: 'asset:?', position: [0, 0], width: r(plan.width), aspect: image.aspect, opacity: 0.5, visible: true } });
+    cad = null;
+    pdf = null;
+    change(next, { asset: { src: image.src, name } });
+    fit();
+    setTool('select');
+    say(found.walls.length
+      ? t('xr.plan.cadDone', {}, 'Imported. Check the walls against the drawing; gaps without a door or window are left open.')
+      : t('xr.plan.cadNoWalls', {}, 'The drawing is in place. Trace the walls over it.'));
+  }
+
   function catalogue() {
     return CATEGORIES.map(([category, label]) => `<h3>${esc(t(`xr.furniture.category.${category}`, {}, label))}</h3><div class="mud-xrp__items">${CATALOG.filter((c) => c.category === category).map((c) => {
       const [width, depth] = c.size;
@@ -209,7 +304,9 @@ export function createPlanEditor(container, deps) {
     const opening = selected?.type === 'opening' && current.openings.find((o) => o.id === selected.id);
     const room = selected?.type === 'room' && model.roomsOf(current).find((x) => inFace(selected.at, x));
     const placed = chosen();
-    if (placed || tool === 'furniture') {
+    if (cad) {
+      html = cadProps();
+    } else if (placed || tool === 'furniture') {
       html = `${placed ? pieceProps(placed) : ''}${tool === 'furniture' ? catalogue() : ''}`;
     } else if (wall) {
       html = `<h3>${esc(t('xr.plan.wall', {}, 'Wall'))}</h3>${number(t('xr.plan.length', {}, 'Length (m)'), 'wall.length', distance(wall.a, wall.b))}${number(t('xr.plan.thickness', {}, 'Thickness (m)'), 'wall.thickness', wall.thickness, 0.01)}${button('plan:delete', 'trash', t('xr.plan.delete', {}, 'Delete'))}`;
@@ -243,7 +340,7 @@ export function createPlanEditor(container, deps) {
     props.innerHTML = html;
     props.scrollTop = scroll;
     if (focusKey) props.querySelector(`[data-plan="${focusKey}"]`)?.focus({ preventScroll: true });
-    hint.textContent = {
+    hint.textContent = cad ? t('xr.plan.hint.cad', {}, 'Say which layers are walls, doors and windows, then import.') : {
       select: t('xr.plan.hint.select', {}, 'Click a room, wall, door or window. Drag a corner to move it. Drag the background to pan, scroll to zoom.'),
       wall: t('xr.plan.hint.wall', {}, 'Click to place corners. Double-click or Esc ends the wall.'),
       door: t('xr.plan.hint.opening', {}, 'Click on a wall.'),
@@ -259,8 +356,11 @@ export function createPlanEditor(container, deps) {
     const box = model.buildingBounds(building);
     const u = level().underlay;
     const points = [];
-    if (box) points.push(box.min, box.max);
-    if (u) points.push(u.position, [u.position[0] + u.width, u.position[1] + u.width * u.aspect]);
+    if (cad) points.push([0, 0], [cad.plan.width, cad.plan.depth]);
+    else {
+      if (box) points.push(box.min, box.max);
+      if (u) points.push(u.position, [u.position[0] + u.width, u.position[1] + u.width * u.aspect]);
+    }
     if (!points.length) points.push([-1, -1], [11, 8]);
     const xs = points.map((p) => p[0]);
     const zs = points.map((p) => p[1]);
@@ -272,6 +372,7 @@ export function createPlanEditor(container, deps) {
   function setTool(next) {
     if (next === 'scale' && !level().underlay) { say(t('xr.plan.noDrawing', {}, 'Open a drawing first.'), 'error'); return; }
     tool = next;
+    cad = null;
     chain = null;
     cursor = null;
     scalePoints = [];
@@ -305,7 +406,7 @@ export function createPlanEditor(container, deps) {
   on(svg, 'pointerdown', (e) => {
     svg.focus({ preventScroll: true });
     const p = planPoint(e);
-    if (e.button === 1 || e.button === 2) drag = { type: 'pan', x: e.clientX, y: e.clientY };
+    if (e.button === 1 || e.button === 2 || (cad && e.button === 0)) drag = { type: 'pan', x: e.clientX, y: e.clientY };
     else if (e.button !== 0) return;
     else if (tool === 'furniture' || tool === 'select') {
       const corner = tool === 'select' ? level().walls.flatMap((w) => [w.a, w.b]).find((c) => distance(c, p) <= view.perPixel * 9) : null;
@@ -348,7 +449,7 @@ export function createPlanEditor(container, deps) {
       const wall = level().walls.find((w) => w.id === drag.hit.wall);
       const { t: along } = projectOnSegment(planPoint(e), wall.a, wall.b);
       change(model.updateOpening(building, levelId, drag.hit.id, { offset: r(along * distance(wall.a, wall.b)) }), { key: `opening:${drag.hit.id}` });
-    } else if (tool === 'wall' || tool === 'scale' || tool === 'furniture') {
+    } else if (!cad && (tool === 'wall' || tool === 'scale' || tool === 'furniture')) {
       cursor = tool === 'wall' ? snapped(e) : tool === 'furniture' ? ghost(e) : { point: planPoint(e).map(r), kind: 'free' };
       draw();
     }
@@ -357,7 +458,7 @@ export function createPlanEditor(container, deps) {
   on(svg, 'pointerup', (e) => {
     const was = drag;
     drag = null;
-    if (!was || was.panned) return;
+    if (!was || was.panned || cad) return;
     const p = planPoint(e);
     if (tool === 'select') {
       if (was.type === 'pan') { selected = was.hit ?? null; paint(); }
@@ -456,6 +557,7 @@ export function createPlanEditor(container, deps) {
   }
 
   function goLevel(id) {
+    cad = null;
     levelId = id;
     selected = null;
     chain = null;
@@ -466,6 +568,7 @@ export function createPlanEditor(container, deps) {
   const floorName = () => t('xr.plan.floorName', { number: building.levels.length + 1 }, 'Floor {number}');
 
   async function openDrawing(file, page = 1) {
+    if (/\.(dxf|dwg)$/i.test(file.name)) { await openCad(file); return; }
     say(t('xr.reading', {}, 'Reading files…'));
     try {
       const result = await readUnderlay(file, page);
@@ -490,6 +593,8 @@ export function createPlanEditor(container, deps) {
     else if (act === 'drawing') { fileInput.value = ''; fileInput.click(); }
     else if (act === 'delete') remove();
     else if (act === 'turn') rotate();
+    else if (act === 'cadImport') importCad();
+    else if (act === 'cadCancel') closeCad();
     else if (act === 'duplicate') duplicate();
     else if (act.startsWith('item:')) { choice = act.slice(5); selected = null; paint(); }
     else if (act === 'addLevel' || act === 'copyLevel') {
@@ -518,7 +623,13 @@ export function createPlanEditor(container, deps) {
     else if (key === 'scale') applyScale(amount);
     else if (key === 'page') { if (pdf) openDrawing(pdf.file, amount); }
     else if (key === 'wall.length') change(model.setWallLength(building, levelId, selected.id, amount));
-    else if (what === 'furniture') change(model.updateFurniture(building, levelId, selected.id, { [name]: name === 'color' ? value : amount }));
+    else if (what === 'cad') {
+      if (name === 'unit') cad.unit = value;
+      else cad.layers[Number(key.split('.')[2])].role = value;
+      readCad();
+      if (name === 'unit') fit();
+      paint();
+    } else if (what === 'furniture') change(model.updateFurniture(building, levelId, selected.id, { [name]: name === 'color' ? value : amount }));
     else if (what === 'wall') change(model.updateWall(building, levelId, selected.id, { [name]: amount }));
     else if (what === 'opening') change(model.updateOpening(building, levelId, selected.id, { [name]: amount }));
     else if (what === 'level') change(model.updateLevel(building, levelId, { [name]: name === 'height' ? amount : value }));
@@ -543,6 +654,7 @@ export function createPlanEditor(container, deps) {
     if (found) run = () => setTool(found[0]);
     else if (e.code === 'Delete' || e.code === 'Backspace') run = remove;
     else if (e.code === 'KeyR' && (tool === 'furniture' || selected?.type === 'furniture')) run = rotate;
+    else if (e.code === 'Escape' && cad) run = closeCad;
     else if (e.code === 'Escape') run = () => { if (chain || scalePoints.length) { chain = null; scalePoints = []; } else selected = null; paint(); };
     if (!run) return;
     e.preventDefault();
