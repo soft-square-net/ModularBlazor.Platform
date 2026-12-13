@@ -48,10 +48,13 @@ public sealed class MenuService : IMenuService, IDisposable
   private string? _culture;                                    // ...in this UI culture (the titles' order depends on it)
 
   private readonly IUserPermissions? _permissions;
+  private readonly ShellHome? _home;
 
-  public MenuService(ModuleManager modules, MenuCustomizations customizations, MenuBadgeService badges, IUserPermissions? permissions = null)
+  public MenuService(ModuleManager modules, MenuCustomizations customizations, MenuBadgeService badges, IUserPermissions? permissions = null,
+      ShellHome? home = null)
   {
     _permissions = permissions;
+    _home = home;
     if (permissions is not null) permissions.Changed += OnCatalogChanged;
     _modules = modules;
     _customizations = customizations;
@@ -110,6 +113,13 @@ public sealed class MenuService : IMenuService, IDisposable
     items.AddRange(_modules.HostNav.Select(n =>
         new MenuItem($"host:{n.Href}", MenuItemKinds.Link, MenuZones.Secondary, n.Title, n.Href, Icon: HostIcon(n.Href), Order: n.Order,
             Titles: n.Titles)));
+    if (_home?.Page is not null)
+    {
+      // Another page is the home page, so the module list that was there has a link of its own.
+      var page = ModuleManager.HostNavItem("Module status", ShellHome.ModuleStatusPage, 905);
+      items.Add(new MenuItem($"host:{ShellHome.ModuleStatusPage}", MenuItemKinds.Link, MenuZones.Secondary, page.Title, page.Href, Icon: "puzzle",
+          Order: page.Order, Titles: page.Titles));
+    }
     if (_customizations.CanManage)
     {
       var page = ModuleManager.HostNavItem("Menus", AdminPage, 912);

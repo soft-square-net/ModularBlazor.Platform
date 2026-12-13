@@ -36,6 +36,7 @@
   "You are signed out": "تم تسجيل خروجك",
   "Sign in again": "سجّل الدخول مرة أخرى",
   "Client modules": "وحدات الواجهة",
+  "Module status": "حالة الوحدات",
   "Host modules": "وحدات الخادم",
   "Signed in as <strong>{0}</strong>{1}.": "مسجّل الدخول باسم <strong>{0}</strong>{1}.",
   "Open a module from the menu, or load and unload it here, and watch its state change.": "افتح وحدة من القائمة، أو حمّلها وألغِ تحميلها من هنا، وراقب تغيّر حالتها.",

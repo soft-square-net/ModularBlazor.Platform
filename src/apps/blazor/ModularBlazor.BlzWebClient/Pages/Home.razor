@@ -1,6 +1,9 @@
 @page "/"
+@page "/module-status"
 @using soft.square.net.ModularBlazor.Abstractions.Auth
+@using soft.square.net.ModularBlazor.Abstractions.Menus
 @using soft.square.net.Share.All
+@using soft.square.net.ModularBlazor.BlzWebClient.Services
 @implements IDisposable
 @inject ModuleManager Modules
 @inject ActiveModuleService Active
@@ -8,13 +11,15 @@
 @inject MudTailRuntime MudTail
 @inject NavigationManager Nav
 @inject IStringLocalizer<App> L
+@inject ShellHome HomeSetting
+@inject IMenuService Menus
 
-<PageTitle>@L["Client modules"]</PageTitle>
+<PageTitle>@Title</PageTitle>
 
 <div class="mud-container blz-page">
   <header class="blz-page-header">
     <div>
-      <h1 class="mud-typography mud-typography-h4">@L["Client modules"]</h1>
+      <h1 class="mud-typography mud-typography-h4">@Title</h1>
       @if (_user is not null)
       {
         <p class="mud-typography mud-typography-body1">
@@ -75,6 +80,8 @@
     new { id = "unload", label = L["Unload"].Value, color = "error" },
   ];
 
+  private string Title => HomeSetting.Page is null ? L["Client modules"] : L["Module status"];
+
   private MudTailDataTable? _table;
   private List<Row> _rows = [];
   private UserInfo? _user;
@@ -83,6 +90,8 @@
   {
     Modules.Changed += OnChanged;
     Users.Changed += OnChanged;
+    Menus.Changed += OnMenusChanged;
+    OpenHomePage();
     _user = await Users.GetUserInfoAsync();
     _rows = BuildRows();
   }
@@ -91,6 +100,19 @@
   {
     if (firstRender && _table is not null) await _table.SetDataAsync(_rows);
   }
+
+  private void OnMenusChanged() => _ = InvokeAsync(OpenHomePage);
+
+  // Only from "/" itself, and only to a page the user's menu has: without it (signed out, or not permitted) the module
+  // list stays.
+  private void OpenHomePage()
+  {
+    if (HomeSetting.Page is not { } page || Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0].Length > 0) return;
+    if (Has(Menus.Zone(MenuZones.Main), page)) Nav.NavigateTo(page, replace: true);
+  }
+
+  private static bool Has(IEnumerable<MenuNode> nodes, string href) =>
+    nodes.Any(n => n.Item.Href?.Trim('/') == href || Has(n.Children, href));
 
   private List<Row> BuildRows() => Modules.Catalog.Select(m => new Row(
       m.Id,
@@ -163,5 +185,6 @@
   {
     Modules.Changed -= OnChanged;
     Users.Changed -= OnChanged;
+    Menus.Changed -= OnMenusChanged;
   }
 }
