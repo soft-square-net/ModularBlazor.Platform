@@ -1031,9 +1031,17 @@ Markup works too: `<div data-mud="xr" data-scene-src="/scenes/hall.json"></div>`
 `/xr.html` and Components ▸ Plugins ▸ 3D & XR. The scene document, the Designer and the limits are described in
 [docs/xr-scene-format.md](docs/xr-scene-format.md).
 
-**Floor plans.** The Designer's "Floor plan" button draws a building: trace a picture or a PDF page (two clicks set
-its scale), draw walls, put doors and windows on them, name the rooms, group them into apartments and stack floors. The
-3D view beside it follows every change, and the player shows the building with a floor picker. Arabic texts ship with the plugin and the layout follows `dir`.
+**Floor plans.** The Designer's "Floor plan" button draws a building: import a CAD drawing (DXF), or trace a picture or
+a PDF page (two clicks set its scale); draw walls, put doors and windows on them, name the rooms, group them into apartments and stack floors. The
+3D view beside it follows every change, and the player shows the building with a floor picker. The "Furniture" tool
+places sofas, beds, kitchen and bathroom pieces from a built-in catalogue (drawn in code, no model files): a piece
+dropped near a wall turns its back to it, and each one can be moved, turned, resized and recoloured. Arabic texts ship
+with the plugin and the layout follows `dir`.
+
+**CAD drawings.** "Open drawing" also takes an ASCII DXF file (save DWG as DXF). You say which layers are walls, doors and
+windows (common English, Arabic, French, Spanish and German layer names are recognised), and each pair of facing wall
+lines becomes one wall; a drawing with single lines gives one wall per line. The drawing stays underneath to check the
+result against. `demo/xr/flat.dxf` is a small one to try.
 
 ## Using it from Blazor
 

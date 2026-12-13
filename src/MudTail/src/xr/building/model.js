@@ -2,6 +2,7 @@
 // returns a new building and leaves the one passed in alone, so the Designer's undo history can keep it.
 // Lengths are metres; plan points are [x, z].
 
+import { catalogItem } from './furniture.js';
 import { JOIN, distance, findFaces, inFace, projectOnSegment, samePoint } from './geometry.js';
 
 export const OPENING_DEFAULTS = {
@@ -58,10 +59,18 @@ function normalizeLevel(input, index, seen, apartments) {
   const rooms = list(input.rooms).filter((r) => point(r.anchor)).map((r) => ({
     id: idFor(r.id, 'r', seen), name: str(r.name), apartment: apartments.has(r.apartment) ? r.apartment : null, anchor: point(r.anchor),
   })).filter((r) => r.name || r.apartment);
+  const furniture = list(input.furniture).slice(0, 2000).filter((f) => catalogItem(f.item) && point(f.position)).map((f) => {
+    const [width, depth, height] = catalogItem(f.item).size;
+    return {
+      id: idFor(f.id, 'f', seen), item: f.item, position: point(f.position), rotation: ((num(f.rotation, 0, -3600, 3600) % 360) + 360) % 360,
+      width: num(f.width, width, 0.1, 20), depth: num(f.depth, depth, 0.1, 20), height: num(f.height, height, 0.005, 10),
+      ...(/^#[0-9a-f]{6}$/i.test(f.color ?? '') ? { color: f.color } : {}),
+    };
+  });
   const underlay = normalizeUnderlay(input.underlay);
   return {
     id: idFor(input.id, 'l', seen), name: str(input.name) || `Level ${index + 1}`,
-    height: num(input.height, LEVEL_HEIGHT, 1.5, 20), walls, openings, rooms, ...(underlay ? { underlay } : {}),
+    height: num(input.height, LEVEL_HEIGHT, 1.5, 20), walls, openings, rooms, ...(furniture.length ? { furniture } : {}), ...(underlay ? { underlay } : {}),
   };
 }
 
@@ -184,6 +193,15 @@ export function addOpening(building, levelId, type, at, reach = 0.4) {
   return { building: editLevel(building, levelId, (l) => l.openings.push({ id, wall: hit.w.id, type, ...OPENING_DEFAULTS[type], width, offset })), id };
 }
 
+/** Adds walls with their doors and windows in one step: { walls: [{ a, b, thickness }], openings: [{ wall (index), … }] }. */
+export function importWalls(building, levelId, { walls, openings }) {
+  return changeWalls(building, levelId, (level) => {
+    const ids = walls.map(() => newId('w'));
+    walls.forEach((w, i) => level.walls.push({ ...w, id: ids[i] }));
+    for (const o of openings) level.openings.push({ ...OPENING_DEFAULTS[o.type], ...o, id: newId('o'), wall: ids[o.wall] });
+  });
+}
+
 export function updateOpening(building, levelId, openingId, patch) {
   return editLevel(building, levelId, (level) => Object.assign(level.openings.find((o) => o.id === openingId) ?? {}, patch));
 }
@@ -220,7 +238,22 @@ export function updateLevel(building, levelId, patch) {
   return editLevel(building, levelId, (level) => Object.assign(level, patch));
 }
 
-/** A new level on top: empty, or a copy of another's walls, openings and room names. */
+/** A piece of furniture from the catalogue. Returns { building, id } (id null for an unknown piece). */
+export function addFurniture(building, levelId, piece) {
+  if (!catalogItem(piece.item)) return { building, id: null };
+  const id = newId('f');
+  return { building: editLevel(building, levelId, (level) => (level.furniture ??= []).push({ ...piece, id })), id };
+}
+
+export function updateFurniture(building, levelId, furnitureId, patch) {
+  return editLevel(building, levelId, (level) => Object.assign(level.furniture?.find((f) => f.id === furnitureId) ?? {}, patch));
+}
+
+export function removeFurniture(building, levelId, furnitureId) {
+  return editLevel(building, levelId, (level) => { level.furniture = level.furniture?.filter((f) => f.id !== furnitureId); });
+}
+
+/** A new level on top: empty, or a copy of another's walls, openings, room names and furniture. */
 export function addLevel(building, name, copyOf = null) {
   const id = newId('l');
   return {
@@ -234,6 +267,7 @@ export function addLevel(building, name, copyOf = null) {
         walls: copy.walls.map((w) => ({ ...w, id: ids.get(w.id) })),
         openings: copy.openings.map((o) => ({ ...o, id: newId('o'), wall: ids.get(o.wall) })),
         rooms: copy.rooms.map((r) => ({ ...r, id: newId('r') })),
+        furniture: copy.furniture?.map((f) => ({ ...f, id: newId('f') })),
       });
     }),
   };

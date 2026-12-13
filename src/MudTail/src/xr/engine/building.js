@@ -1,7 +1,9 @@
-// MudTail XR: a building → Three.js: one group per level with floors, walls, door frames and windows. No ceilings, so the
+// MudTail XR: a building → Three.js: one group per level with floors, walls, door frames, windows and
+// furniture. No ceilings, so the
 // plan can be seen from above.
 
 import * as THREE from 'three';
+import { MATERIALS, catalogItem, partsOf } from '../building/furniture.js';
 import { distance, placedOpenings, wallJoints, wallPieces } from '../building/geometry.js';
 import { elevations, roomsOf } from '../building/model.js';
 
@@ -44,6 +46,27 @@ export function buildBuilding(building) {
   const glass = material('#9fd3f5', { transparent: true, opacity: 0.3, roughness: 0.1, depthWrite: false });
   const tints = new Map(building.apartments.map((a) => [a.id, material(new THREE.Color('#b8a488').lerp(new THREE.Color(a.color), 0.35), { side: THREE.DoubleSide })]));
 
+  // One material per colour, shared by every piece that uses it.
+  const paints = new Map([['glass', glass]]);
+  const paint = (name) => {
+    if (!paints.has(name)) paints.set(name, material(MATERIALS[name] ?? name, { roughness: name === 'metal' ? 0.45 : 0.8 }));
+    return paints.get(name);
+  };
+
+  function furnish(group, placed) {
+    const piece = new THREE.Group();
+    piece.userData.furnitureId = placed.id;
+    piece.position.set(placed.position[0], 0, placed.position[1]);
+    piece.rotation.y = -THREE.MathUtils.degToRad(placed.rotation); // the plan turns clockwise
+    const color = placed.color ?? catalogItem(placed.item).color;
+    for (const part of partsOf(placed)) {
+      const geometry = part.shape === 'cylinder' ? new THREE.CylinderGeometry(part.w / 2, part.w / 2, part.h, 24) : new THREE.BoxGeometry(part.w, part.h, part.d);
+      geometry.translate(part.x, part.y + part.h / 2, part.z);
+      add(piece, geometry, paint(part.material === 'main' ? color : part.material), part.material !== 'glass');
+    }
+    group.add(piece);
+  }
+
   for (const level of building.levels) {
     const group = new THREE.Group();
     group.userData.levelId = level.id;
@@ -76,6 +99,7 @@ export function buildBuilding(building) {
         }
       }
     }
+    for (const placed of level.furniture ?? []) furnish(group, placed);
   }
   return root;
 }
