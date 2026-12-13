@@ -11,6 +11,16 @@ export const XR_PLAYER_AR = {
   'xr.startFailed': 'تعذّر بدء جلسة الواقع الممتد: {message}',
   'xr.floor': 'الطابق', 'xr.allFloors': 'كل الطوابق',
   'xr.err.panorama': 'تعذّر تحميل الصورة البانورامية.', 'xr.err.load': 'تعذّر تحميل {name}.',
+  'xr.plan.tool.furniture': 'أثاث', 'xr.plan.depth': 'العمق (م)', 'xr.plan.rotation': 'الدوران (°)', 'xr.plan.turn': 'تدوير 90°',
+  'xr.plan.hint.furniture': 'اختر قطعة ثم انقر داخل غرفة. يلتصق ظهرها بالحائط القريب (Shift للوضع الحر). مفتاح R للتدوير.',
+  'xr.furniture.category.living': 'غرفة المعيشة', 'xr.furniture.category.bedroom': 'غرفة النوم', 'xr.furniture.category.dining': 'الطعام والعمل',
+  'xr.furniture.category.kitchen': 'المطبخ', 'xr.furniture.category.bathroom': 'الحمام', 'xr.furniture.category.other': 'أخرى',
+  'xr.furniture.sofa': 'أريكة', 'xr.furniture.armchair': 'كرسي بذراعين', 'xr.furniture.coffee-table': 'طاولة قهوة', 'xr.furniture.tv-unit': 'تلفاز وطاولته',
+  'xr.furniture.bookshelf': 'مكتبة كتب', 'xr.furniture.double-bed': 'سرير مزدوج', 'xr.furniture.single-bed': 'سرير مفرد', 'xr.furniture.wardrobe': 'خزانة ملابس',
+  'xr.furniture.nightstand': 'كومودينو', 'xr.furniture.dining-table': 'طاولة طعام', 'xr.furniture.chair': 'كرسي', 'xr.furniture.desk': 'مكتب',
+  'xr.furniture.counter': 'وحدة مطبخ', 'xr.furniture.sink': 'حوض المطبخ', 'xr.furniture.stove': 'موقد', 'xr.furniture.fridge': 'ثلاجة',
+  'xr.furniture.toilet': 'مرحاض', 'xr.furniture.washbasin': 'مغسلة', 'xr.furniture.bathtub': 'حوض استحمام', 'xr.furniture.shower': 'دش',
+  'xr.furniture.washer': 'غسالة', 'xr.furniture.plant': 'نبتة', 'xr.furniture.rug': 'سجادة',
 };
 
 export const XR_AR = {

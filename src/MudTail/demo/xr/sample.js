@@ -14,6 +14,7 @@ function flats() {
   const door = (wall, offset, width = 0.9) => ({ type: 'door', wall, offset, width });
   const win = (wall, offset, width = 1.4) => ({ type: 'window', wall, offset, width });
   const room = (name, apartment, anchor) => ({ name, apartment, anchor });
+  const put = (item, x, z, rotation = 0) => ({ item, position: [x, z], rotation });
   return {
     apartments: [{ id: 'a1', name: 'Apartment 1 · شقة', color: '#5c9ded' }, { id: 'a2', name: 'Apartment 2 · شقة', color: '#66bb6a' }],
     levels: [{
@@ -26,6 +27,13 @@ function flats() {
       openings: [
         door('s', 6, 1.4), door('c1', 2), door('c2', 2), door('p1', 2.5), door('p2', 2.5),
         win('n', 2.5), win('n', 9.5), win('w', 1.7), win('s', 9.5), win('s', 2.5),
+      ],
+      furniture: [
+        put('rug', 1.9, 2.9, 90), put('sofa', 0.575, 2.9, 270), put('coffee-table', 1.7, 2.9, 90), put('tv-unit', 4.7, 3.4, 90), put('plant', 4.5, 0.5),
+        put('double-bed', 1.175, 6.3, 270), put('nightstand', 0.325, 5.2, 270), put('nightstand', 0.325, 7.4, 270), put('wardrobe', 4.6, 6.3, 90),
+        put('dining-table', 9.3, 2.2), put('chair', 8.9, 1.55), put('chair', 9.7, 1.55), put('chair', 8.9, 2.85, 180), put('chair', 9.7, 2.85, 180),
+        put('fridge', 11.525, 0.55, 90), put('stove', 11.575, 1.2, 90), put('sink', 11.575, 1.9, 90), put('counter', 11.575, 2.9, 90),
+        put('single-bed', 10.825, 5.2, 90), put('desk', 10.8, 7.55, 180), put('chair', 10.8, 6.95),
       ],
       rooms: [
         room('Living · معيشة', 'a1', [2.5, 2]), room('Bedroom · نوم', 'a1', [2.5, 6]),
