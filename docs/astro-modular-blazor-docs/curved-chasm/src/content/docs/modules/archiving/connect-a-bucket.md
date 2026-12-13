@@ -32,6 +32,49 @@ key. Use a key that can read and write the archive bucket and nothing more.
 Steps the server does not support are reported as skipped. MinIO has no public-access-block API, so that step may be reported as
 failed after the bucket was made; the bucket is private by default.
 
+## Amazon S3: two more steps
+
+Uploads go through the server, so they work as soon as the bucket is attached. Two things still need setting up, and
+nothing in the wizard does them for you.
+
+### 1. Let the site read the bucket (CORS)
+
+Browsers download a file straight from the bucket. Without a CORS rule, thumbnails still show, but anything that reads
+the file's bytes in the page fails: the image editor says it cannot open the image, and the browser console shows
+*blocked by CORS policy*.
+
+In the AWS console open the bucket, then **Permissions > Cross-origin resource sharing (CORS) > Edit**, and add this rule.
+Use your site's own address (scheme, host and port, no path), and keep any rules already there.
+
+```json
+[
+  {
+    "AllowedOrigins": ["https://app.example.org"],
+    "AllowedMethods": ["GET", "HEAD"],
+    "AllowedHeaders": ["*"]
+  }
+]
+```
+
+Reload the page afterwards.
+
+### 2. Let other tenants import from the bucket
+
+This is only needed when another tenant takes files from your bucket, for example a [Central Archive](../central-archive/)
+receiving deposits. The receiving tenant fetches only from addresses of its own connections, the host's connections and
+the hosts the operator lists. Otherwise the deposit is refused with *The link's host ... is not one of the configured
+storage endpoints*.
+
+The operator adds the bucket's host to the Storage settings and restarts:
+
+```text
+Storage:Exchange:AllowedHosts:0 = <bucket>.s3.<region>.amazonaws.com
+```
+
+As an environment variable of the module host:
+`Modules__Settings__storage__Storage__Exchange__AllowedHosts__0`. Name the exact bucket rather than `*.amazonaws.com`,
+which would allow any bucket. Then send the refused files again.
+
 ## Through the API
 
 ```text
