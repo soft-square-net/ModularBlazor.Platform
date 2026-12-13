@@ -109,6 +109,54 @@ export const XR_CSS = `${XR_PLAYER_CSS}
   .mud-xrd { min-block-size: 680px; }
   .mud-xrd__toolbar .mud-xr__btn > span { display: none; }
 }
+.mud-xrd.is-plan .mud-xrd__side, .mud-xrd.is-plan .mud-xrd__snap, .mud-xrd.is-plan [data-add], .mud-xrd.is-plan [data-act="import"], .mud-xrd.is-plan [data-act^="tool:"] { display: none; }
+.mud-xrd.is-plan .mud-xrd__main { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); grid-template-rows: minmax(0, 1fr); }
+.mud-xrp { display: flex; flex-direction: column; min-inline-size: 0; min-block-size: 0; border-inline-end: 1px solid var(--mud-palette-lines-default, #e0e0e0); }
+.mud-xrp__bar { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem; padding: .3rem .4rem; border-block-end: 1px solid var(--mud-palette-lines-default, #e0e0e0); }
+.mud-xrp__bar .mud-xr__btn[data-act^="plan:"][aria-pressed="true"] { background: var(--mud-xr-accent); color: #fff; }
+.mud-xrp__work { display: flex; flex: 1; min-block-size: 0; }
+.mud-xrp__canvas { flex: 1; min-inline-size: 0; block-size: 100%; background: #fff; color: #222; touch-action: none; user-select: none; cursor: crosshair; outline: none; }
+.mud-xrp__canvas[data-tool="select"] { cursor: default; }
+.mud-xrp__canvas:focus-visible { box-shadow: inset 0 0 0 2px var(--mud-xr-accent); }
+.mud-xrp__props { inline-size: 13rem; flex: none; display: flex; flex-direction: column; gap: .5rem; padding: .6rem; overflow: auto; border-inline-start: 1px solid var(--mud-palette-lines-default, #e0e0e0); text-align: start; }
+.mud-xrp__props h3 { font-weight: 600; margin: 0; }
+.mud-xrp__field { display: flex; flex-direction: column; gap: .15rem; font-size: 12px; }
+.mud-xrp__field > * { inline-size: 100%; }
+.mud-xrp__row { display: flex; flex-wrap: wrap; gap: .25rem; }
+.mud-xrp__props .mud-xr__btn { border-color: var(--mud-palette-lines-default, #e0e0e0); }
+.mud-xrp__list { display: flex; flex-direction: column; gap: .4rem; margin: 0; padding: 0; list-style: none; }
+.mud-xrp__list li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .15rem .35rem; }
+.mud-xrp__list i { inline-size: .8rem; block-size: .8rem; border-radius: 3px; }
+.mud-xrp__list input { min-inline-size: 0; }
+.mud-xrp__list small { grid-column: 2; grid-row: 2; opacity: .75; }
+.mud-xrp__hint { margin: 0; padding: .3rem .6rem; font-size: 12px; opacity: .75; border-block-start: 1px solid var(--mud-palette-lines-default, #e0e0e0); }
+.mud-xrp__grid { fill: none; stroke: rgba(0,0,0,.09); pointer-events: none; }
+.mud-xrp__below { fill: none; stroke: rgba(0,0,0,.25); stroke-dasharray: .15 .1; }
+.mud-xrp__room { fill: #b8a488; fill-opacity: .22; }
+.mud-xrp__room.is-selected { fill-opacity: .5; }
+.mud-xrp__wall { fill: #37474f; stroke: #37474f; stroke-width: .005; }
+.mud-xrp__wall.is-selected { fill: var(--mud-xr-accent); stroke: var(--mud-xr-accent); }
+.mud-xrp__opening { fill: #fff; stroke: #37474f; }
+.mud-xrp__opening.is-window { fill: #cfe8fb; }
+.mud-xrp__opening.is-selected { stroke: var(--mud-xr-accent); fill: color-mix(in oklab, var(--mud-xr-accent) 30%, #fff); }
+.mud-xrp__swing { fill: none; stroke: #607d8b; pointer-events: none; }
+.mud-xrp__corner { fill: #fff; stroke: #37474f; cursor: move; }
+.mud-xrp__text { fill: #222; stroke: #fff; paint-order: stroke; pointer-events: none; }
+.mud-xrp__text.is-dim { fill: #546e7a; }
+.mud-xrp__ghost { fill: none; stroke: var(--mud-xr-accent); opacity: .55; pointer-events: none; }
+.mud-xrp__snap { fill: #fff; stroke: var(--mud-xr-accent); pointer-events: none; }
+.mud-xrp__snap.is-end { fill: var(--mud-xr-accent); }
+.mud-xrp__measure { fill: none; stroke: #e53935; pointer-events: none; }
+@container (max-width: 900px) {
+  .mud-xrd.is-plan .mud-xrd__main { display: flex; flex-direction: column; overflow: auto; }
+  .mud-xrp { order: -1; flex: none; block-size: 600px; border-inline-end: 0; }
+  .mud-xrd.is-plan .mud-xrd__view { flex: none; block-size: 320px; }
+}
+@container (max-width: 520px) {
+  .mud-xrp__work { flex-direction: column; }
+  .mud-xrp__canvas { min-block-size: 240px; }
+  .mud-xrp__props { inline-size: auto; max-block-size: 11rem; border-inline-start: 0; border-block-start: 1px solid var(--mud-palette-lines-default, #e0e0e0); }
+}
 `;
 
 /** The exported page has no MudTail: the player's styles with the tokens' values written in. */

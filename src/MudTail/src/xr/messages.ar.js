@@ -9,11 +9,13 @@ export const XR_PLAYER_AR = {
   'xr.placeHint': 'وجّه الجهاز نحو سطح ثم انقر لوضع المشهد.', 'xr.loading': 'جارٍ تحميل العرض ثلاثي الأبعاد…',
   'xr.noWebgl': 'لا يستطيع هذا المتصفح عرض الأبعاد الثلاثة (WebGL غير متاح).',
   'xr.startFailed': 'تعذّر بدء جلسة الواقع الممتد: {message}',
+  'xr.floor': 'الطابق', 'xr.allFloors': 'كل الطوابق',
   'xr.err.panorama': 'تعذّر تحميل الصورة البانورامية.', 'xr.err.load': 'تعذّر تحميل {name}.',
 };
 
 export const XR_AR = {
   ...XR_PLAYER_AR,
+  'xr.floorPlan': 'مخطط الطابق', 'xr.plan.tools': 'أدوات المخطط', 'xr.plan.tool.select': 'تحديد', 'xr.plan.tool.wall': 'جدار', 'xr.plan.tool.door': 'باب', 'xr.plan.tool.window': 'نافذة', 'xr.plan.tool.scale': 'ضبط المقياس', 'xr.plan.fit': 'ملاءمة', 'xr.plan.drawing': 'فتح رسم', 'xr.plan.label': 'مخطط الطابق. اختر أداة ثم انقر للرسم.', 'xr.plan.metres': '{value} م', 'xr.plan.sqm': '{value} م²', 'xr.plan.wall': 'الجدار', 'xr.plan.length': 'الطول (م)', 'xr.plan.thickness': 'السماكة (م)', 'xr.plan.delete': 'حذف', 'xr.plan.width': 'العرض (م)', 'xr.plan.height': 'الارتفاع (م)', 'xr.plan.sill': 'ارتفاع الجلسة (م)', 'xr.plan.room': 'الغرفة', 'xr.plan.name': 'الاسم', 'xr.plan.apartment': 'الشقة', 'xr.plan.none': 'بدون', 'xr.plan.newApartment': 'شقة جديدة', 'xr.plan.ceiling': 'ارتفاع الجدران (م)', 'xr.plan.addFloor': 'إضافة طابق', 'xr.plan.copyFloor': 'نسخ الطابق', 'xr.plan.newThickness': 'سماكة الجدار الجديد (م)', 'xr.plan.underlay': 'الرسم', 'xr.plan.show': 'إظهار', 'xr.plan.opacity': 'الشفافية', 'xr.plan.drawingWidth': 'عرض الرسم (م)', 'xr.plan.page': 'الصفحة (من {pages})', 'xr.plan.removeDrawing': 'إزالة الرسم', 'xr.plan.apartments': 'الشقق', 'xr.plan.roomCount': 'الغرف: {count}', 'xr.plan.hint.select': 'انقر على غرفة أو جدار أو باب أو نافذة. اسحب ركنًا لتحريكه. اسحب الخلفية للتنقل ومرّر للتكبير.', 'xr.plan.hint.wall': 'انقر لوضع الأركان. النقر المزدوج أو Esc ينهي الجدار.', 'xr.plan.hint.opening': 'انقر على جدار.', 'xr.plan.hint.scale': 'انقر على طرفي شيء تعرف طوله.', 'xr.plan.noDrawing': 'افتح رسمًا أولًا.', 'xr.plan.realLength': 'الطول الحقيقي (م)', 'xr.plan.scaled': 'ضُبط المقياس. ارسم الجدران فوق الرسم.', 'xr.plan.floorName': 'الطابق {number}', 'xr.plan.setScaleNow': 'اضبط المقياس الآن: انقر على طرفي طول معروف.', 'xr.plan.badDrawing': 'تعذّر فتح {name}. استخدم صورة أو ملف PDF.', 'xr.plan.apartmentName': 'شقة {number}',
   'xr.designer.label': 'مصمم المشاهد ثلاثية الأبعاد', 'xr.designer.tools': 'أدوات المصمم', 'xr.add': 'إضافة', 'xr.import': 'استيراد',
   'xr.tool.translate': 'تحريك', 'xr.tool.rotate': 'تدوير', 'xr.tool.scale': 'تحجيم', 'xr.snap': 'محاذاة', 'xr.undo': 'تراجع', 'xr.redo': 'إعادة',
   'xr.preview': 'معاينة', 'xr.open': 'فتح', 'xr.save': 'حفظ', 'xr.export': 'تصدير المشغّل', 'xr.outline': 'المشاهد والعناصر',

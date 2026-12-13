@@ -8,6 +8,33 @@ export const ASSETS = {
   poster: file(new URL('./assets/poster.svg', import.meta.url)),
 };
 
+/** A small two-flat floor drawn with the floor-plan editor: walls, doors, windows, rooms and apartments. */
+function flats() {
+  const wall = (id, a, b, thickness = 0.12) => ({ id, a, b, thickness });
+  const door = (wall, offset, width = 0.9) => ({ type: 'door', wall, offset, width });
+  const win = (wall, offset, width = 1.4) => ({ type: 'window', wall, offset, width });
+  const room = (name, apartment, anchor) => ({ name, apartment, anchor });
+  return {
+    apartments: [{ id: 'a1', name: 'Apartment 1 · شقة', color: '#5c9ded' }, { id: 'a2', name: 'Apartment 2 · شقة', color: '#66bb6a' }],
+    levels: [{
+      id: 'ground',
+      name: 'Ground floor · الأرضي',
+      walls: [
+        wall('n', [0, 0], [12, 0], 0.25), wall('e', [12, 0], [12, 8], 0.25), wall('s', [12, 8], [0, 8], 0.25), wall('w', [0, 8], [0, 0], 0.25),
+        wall('c1', [5, 0], [5, 8], 0.2), wall('c2', [7, 0], [7, 8], 0.2), wall('p1', [0, 4.5], [5, 4.5]), wall('p2', [7, 4.5], [12, 4.5]),
+      ],
+      openings: [
+        door('s', 6, 1.4), door('c1', 2), door('c2', 2), door('p1', 2.5), door('p2', 2.5),
+        win('n', 2.5), win('n', 9.5), win('w', 1.7), win('s', 9.5), win('s', 2.5),
+      ],
+      rooms: [
+        room('Living · معيشة', 'a1', [2.5, 2]), room('Bedroom · نوم', 'a1', [2.5, 6]),
+        room('Living · معيشة', 'a2', [9.5, 2]), room('Bedroom · نوم', 'a2', [9.5, 6]), room('Hall · مدخل', null, [6, 4]),
+      ],
+    }],
+  };
+}
+
 export function sampleScene() {
   return {
     type: 'mudtail-xr-scene',
@@ -48,6 +75,13 @@ export function sampleScene() {
           { id: 'back', type: 'hotspot', name: 'Back', label: 'Back · رجوع', position: [0, 1.2, -4], size: 0.35, action: { type: 'scene', target: 'courtyard' } },
           { id: 'sun', type: 'hotspot', name: 'Sunset', label: 'What is this?', color: '#40c4ff', position: [2.4, 1.9, -3.4], size: 0.3, action: { type: 'info', title: 'A drawn panorama', text: 'An equirectangular (2:1) picture wrapped around the viewer. Drag to look around; in a headset, turn your head.' } },
         ],
+      },
+      {
+        id: 'flats',
+        title: 'Two apartments · شقتان',
+        environment: { ground: { size: 40, color: '#37474f' } },
+        camera: { mode: 'orbit', position: [6, 13, 16], target: [6, 0, 4] },
+        building: flats(),
       },
     ],
   };

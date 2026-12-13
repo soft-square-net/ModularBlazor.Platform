@@ -27,6 +27,7 @@ export function rebaseRefs(project, baseUrl) {
       ...s,
       environment: { ...s.environment, panorama: rebase(s.environment.panorama) },
       nodes: s.nodes.map((n) => (n.src ? { ...n, src: rebase(n.src) } : n)),
+      ...(s.building ? { building: { ...s.building, levels: s.building.levels.map((l) => (l.underlay ? { ...l, underlay: { ...l.underlay, src: rebase(l.underlay.src) } } : l)) } } : {}),
     })),
   };
 }
@@ -50,6 +51,7 @@ export function createXrPlayer(host, options = {}, emit = () => {}, deps = {}) {
       <div class="mud-xr__top">
         <strong class="mud-xr__title"></strong>
         <label class="mud-xr__field" hidden><span class="mud-xr__sr">${esc(t('xr.scene', {}, 'Scene'))}</span><select data-scenes class="mud-xr__select"></select></label>
+        <label class="mud-xr__field" hidden><span class="mud-xr__sr">${esc(t('xr.floor', {}, 'Floor'))}</span><select data-floors class="mud-xr__select"></select></label>
         <span class="mud-xr__spacer"></span>
         <label class="mud-xr__field" hidden><span class="mud-xr__sr">${esc(t('xr.goto', {}, 'Hotspots'))}</span><select data-spots class="mud-xr__select"></select></label>
       </div>
@@ -79,6 +81,7 @@ export function createXrPlayer(host, options = {}, emit = () => {}, deps = {}) {
   const message = $('.mud-xr__message');
   const scenes = $('[data-scenes]');
   const spots = $('[data-spots]');
+  const floors = $('[data-floors]');
 
   let viewer = null;
   let project = null;
@@ -97,6 +100,9 @@ export function createXrPlayer(host, options = {}, emit = () => {}, deps = {}) {
     $('.mud-xr__title').textContent = project.title;
     scenes.innerHTML = project.scenes.map((s) => `<option value="${esc(s.id)}" ${s.id === scene.id ? 'selected' : ''}>${esc(s.title)}</option>`).join('');
     scenes.closest('label').hidden = project.scenes.length < 2;
+    const levels = scene.building?.levels ?? [];
+    floors.innerHTML = `<option value="">${esc(t('xr.allFloors', {}, 'All floors'))}</option>${levels.map((l) => `<option value="${esc(l.id)}">${esc(l.name)}</option>`).join('')}`;
+    floors.closest('label').hidden = levels.length < 2;
     // Hotspots as a list too, so they can be used from the keyboard and a screen reader.
     const actionable = scene.nodes.filter((n) => n.visible && (n.action || n.type === 'panel'));
     spots.innerHTML = `<option value="">${esc(t('xr.goto', {}, 'Hotspots'))} (${actionable.length})</option>${actionable.map((n) => `<option value="${esc(n.id)}">${esc(n.label || n.name)}</option>`).join('')}`;
@@ -233,6 +239,7 @@ export function createXrPlayer(host, options = {}, emit = () => {}, deps = {}) {
     else if (act === 'exit') viewer.endXR();
   });
   on(scenes, 'change', () => gotoScene(scenes.value));
+  on(floors, 'change', () => viewer?.setLevel(floors.value || null));
   on(spots, 'change', () => { if (spots.value) viewer.activate(spots.value); spots.value = ''; });
   on(root, 'keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input, textarea, select')) return;
@@ -248,6 +255,8 @@ export function createXrPlayer(host, options = {}, emit = () => {}, deps = {}) {
     gotoScene: (id) => ready.then(() => gotoScene(id)),
     setMode: (mode) => ready.then(() => viewer.setMode(mode)),
     resetView: () => viewer?.resetView(),
+    /** Shows a building up to this floor and stands the walker on it (null: all floors). */
+    setLevel: (levelId) => ready.then(() => { floors.value = levelId ?? ''; viewer.setLevel(levelId); }),
     activate: (nodeId) => viewer?.activate(nodeId),
     /** Replaces the document: { scene } or { sceneSrc }, and optionally sceneId. */
     load: (next) => ready.catch(() => {}).then(async () => {

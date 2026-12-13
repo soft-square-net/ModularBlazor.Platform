@@ -26,7 +26,7 @@ test('the two editions are one plugin; the player edition has no Designer', () =
 });
 
 test('Three.js is only ever imported dynamically by the plugin', () => {
-  for (const file of ['plugin.js', 'plugin-core.js', 'player-plugin.js', 'player.js', 'designer/designer.js', 'model.js', 'schema.js', 'export.js']) {
+  for (const file of ['plugin.js', 'plugin-core.js', 'player-plugin.js', 'player.js', 'designer/designer.js', 'building/plan-editor.js', 'building/underlay.js', 'model.js', 'schema.js', 'export.js']) {
     const source = readFileSync(new URL(file, import.meta.url), 'utf8');
     assert.doesNotMatch(source, /^import[^\n]*['"](three|[./]+engine\/)/m, file);
   }
@@ -36,7 +36,7 @@ test('every text key the components use has Arabic', () => {
   const read = (file) => readFileSync(new URL(file, import.meta.url), 'utf8');
   const keys = (source) => [...source.matchAll(/\bt\('(xr\.[\w.]+)'/g)].map((m) => m[1]);
   for (const key of keys(read('player.js'))) assert.ok(XR_PLAYER_AR[key], key);
-  for (const key of keys(read('designer/designer.js') + read('designer/inspector.js'))) assert.ok(XR_AR[key], key);
+  for (const key of keys(read('designer/designer.js') + read('designer/inspector.js') + read('building/plan-editor.js'))) assert.ok(XR_AR[key], key);
 });
 
 test('a scene document is completed, limited and checked', () => {

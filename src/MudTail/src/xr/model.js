@@ -76,6 +76,7 @@ export function pruneAssets(project) {
   for (const scene of project.scenes) {
     if (scene.environment.panorama) used.add(scene.environment.panorama);
     for (const n of scene.nodes) if (n.src) used.add(n.src);
+    for (const level of scene.building?.levels ?? []) if (level.underlay) used.add(level.underlay.src);
   }
   return { ...project, assets: project.assets.filter((a) => used.has(`asset:${a.id}`)) };
 }
@@ -113,6 +114,13 @@ export function removeScene(project, sceneId) {
   return edit(project, (p) => {
     p.scenes = p.scenes.filter((s) => s.id !== sceneId);
     if (p.start === sceneId) p.start = p.scenes[0].id;
+  });
+}
+
+/** The document without the traced drawings, for publishing: players never show them. */
+export function withoutUnderlays(project) {
+  return edit(project, (p) => {
+    for (const scene of p.scenes) for (const level of scene.building?.levels ?? []) delete level.underlay;
   });
 }
 

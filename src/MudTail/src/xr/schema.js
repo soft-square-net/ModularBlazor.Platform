@@ -1,6 +1,8 @@
 // MudTail XR: the scene document (mudtail-xr-scene, version 1). Pure data and rules, no DOM and no Three.js, so tools and
 // servers can read, check and write scenes. docs/xr-scene-format.md describes the format.
 
+import { normalizeBuilding } from './building/model.js';
+
 export const XR_SCENE_TYPE = 'mudtail-xr-scene';
 export const XR_SCENE_VERSION = 1;
 
@@ -120,12 +122,14 @@ export function normalizeScene(scene = {}, index = 0) {
       chain.add(p);
     }
   }
+  const building = normalizeBuilding(scene.building);
   return {
     id: ID.test(scene.id ?? '') ? scene.id : newId('s'),
     title: str(scene.title) || `Scene ${index + 1}`,
     environment: normalizeEnvironment(scene.environment),
     camera: normalizeCamera(scene.camera),
     nodes,
+    ...(building ? { building } : {}),
   };
 }
 

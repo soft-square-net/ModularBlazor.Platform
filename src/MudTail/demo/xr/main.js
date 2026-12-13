@@ -1,5 +1,5 @@
 // MudTail XR demo: the player on the sample scenes, and the Designer, created the way a Blazor page would
-// (createComponent / create()).   ?tab=designer opens the Designer;  ?scene=valley opens the other scene.
+// (createComponent / create()).   ?tab=designer opens the Designer;  ?scene=valley or ?scene=flats another one; &plan the floor plan.
 import '../i18n/index.js'; // first: sets the language (and direction) before anything renders
 import '../../src/styles/mudtail.scss';
 import '../styles/demo.css';
@@ -47,11 +47,12 @@ function showTab(tab) {
   for (const b of root.querySelectorAll('[data-tab]')) { b.setAttribute('aria-selected', String(b.dataset.tab === tab)); b.setAttribute('aria-pressed', String(b.dataset.tab === tab)); }
   for (const p of root.querySelectorAll('[data-pane]')) p.hidden = p.dataset.pane !== tab;
   if (tab === 'designer') {
-    designer ??= createComponent('xr-designer', root.querySelector('[data-host="designer"]'), { scene: sampleScene(), embedScript }, {
+    designer ??= createComponent('xr-designer', root.querySelector('[data-host="designer"]'), { scene: sampleScene(), sceneId: params.get('scene') ?? undefined, embedScript }, {
       save: ({ json }) => console.info('[demo] save: a Blazor page would POST this scene\n', json.length, 'characters'),
       export: ({ failed }) => console.info('[demo] exported', failed),
       error: ({ message }) => console.warn('[demo] designer:', message),
     });
+    if (params.has('plan')) designer.floorPlan?.();
   }
   const q = new URLSearchParams(location.search);
   if (tab === 'designer') q.set('tab', 'designer'); else q.delete('tab');
