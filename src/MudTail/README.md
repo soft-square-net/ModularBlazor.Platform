@@ -1033,7 +1033,10 @@ Markup works too: `<div data-mud="xr" data-scene-src="/scenes/hall.json"></div>`
 
 **Floor plans.** The Designer's "Floor plan" button draws a building: trace a picture or a PDF page (two clicks set
 its scale), draw walls, put doors and windows on them, name the rooms, group them into apartments and stack floors. The
-3D view beside it follows every change, and the player shows the building with a floor picker. Arabic texts ship with the plugin and the layout follows `dir`.
+3D view beside it follows every change, and the player shows the building with a floor picker. The "Furniture" tool
+places sofas, beds, kitchen and bathroom pieces from a built-in catalogue (drawn in code, no model files): a piece
+dropped near a wall turns its back to it, and each one can be moved, turned, resized and recoloured. Arabic texts ship
+with the plugin and the layout follows `dir`.
 
 ## Using it from Blazor
 

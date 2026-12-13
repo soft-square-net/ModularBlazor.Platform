@@ -124,6 +124,15 @@ export const XR_CSS = `${XR_PLAYER_CSS}
 .mud-xrp__field > * { inline-size: 100%; }
 .mud-xrp__row { display: flex; flex-wrap: wrap; gap: .25rem; }
 .mud-xrp__props .mud-xr__btn { border-color: var(--mud-palette-lines-default, #e0e0e0); }
+.mud-xrp__items { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .3rem; }
+.mud-xrp__item { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: .2rem; padding: .35rem .2rem; font: inherit; font-size: 11px; line-height: 1.2; text-align: center; color: inherit; background: none; border: 1px solid var(--mud-palette-lines-default, #e0e0e0); border-radius: 6px; cursor: pointer; }
+.mud-xrp__item svg { inline-size: 3rem; block-size: 2rem; background: #fff; border-radius: 3px; }
+.mud-xrp__item[aria-pressed="true"] { border-color: var(--mud-xr-accent); box-shadow: 0 0 0 1px var(--mud-xr-accent); }
+.mud-xrp__piece { cursor: move; }
+.mud-xrp__piece.is-ghost { opacity: .6; pointer-events: none; }
+.mud-xrp__piece :is(rect, circle), .mud-xrp__item svg :is(rect, circle) { stroke: rgba(0,0,0,.35); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.mud-xrp__piece .mud-xrp__outline { fill: none; stroke: rgba(0,0,0,.55); }
+.mud-xrp__piece.is-selected .mud-xrp__outline { stroke: var(--mud-xr-accent); stroke-width: 2.5px; }
 .mud-xrp__list { display: flex; flex-direction: column; gap: .4rem; margin: 0; padding: 0; list-style: none; }
 .mud-xrp__list li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .15rem .35rem; }
 .mud-xrp__list i { inline-size: .8rem; block-size: .8rem; border-radius: 3px; }
