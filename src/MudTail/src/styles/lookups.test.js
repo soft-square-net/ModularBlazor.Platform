@@ -43,3 +43,10 @@ test('the narrow layout follows the picker, not the screen', () => {
   assert.match(source, /\.mud-lookup-picker__results\s*\{[^}]*container-type:\s*inline-size/);
   assert.match(css, /@container \(max-width: \d+px\)/);
 });
+
+test('a row outside the grid stays on one line', () => {
+  const outside = /:where\(:not\(\.mud-lookup-picker__grid\)\) > \.mud-lookup-picker__row\s*\{[^}]*display:\s*flex;[^}]*flex-wrap:\s*nowrap/;
+  assert.match(css, outside, 'flex, one line');
+  assert.ok(css.search(outside) > css.indexOf('@container'), 'after the narrow layout, to win over it');
+  assert.match(css, /__row\) > \.mud-lookup-picker__text\s*\{[^}]*flex:\s*1 1 auto/, 'the name beside the control');
+});
