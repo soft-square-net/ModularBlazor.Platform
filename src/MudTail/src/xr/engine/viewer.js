@@ -9,6 +9,7 @@ import { resolveRef } from '../schema.js';
 import { sceneOf } from '../model.js';
 import { keysToInput, moveStep, readGamepad, snapTurn, teleportArc } from '../movement.js';
 import { isSafeAssetUrl } from '../safety.js';
+import { buildBuilding } from './building.js';
 import { TRANSFORM_KEYS, applyTransform, buildNode, disposeObject } from './builders.js';
 import { textCanvas } from './textures.js';
 
@@ -71,6 +72,7 @@ export function createViewer(host, { keyTarget = host, overlay = null, editing =
   let panorama = null;
   let envKey = '';
   let disposed = false;
+  let floorY = 0; // height of the floor being walked on
   let editingNow = editing;
   let suppressPick = false;
   let navigationEnabled = true;
@@ -144,6 +146,50 @@ export function createViewer(host, { keyTarget = host, overlay = null, editing =
     background();
   }
 
+  // ───────── building ─────────
+
+  let building = null; // the Three.js group of the scene's building
+  let buildingKey = '';
+  let levelId = null; // show floors up to this one (null: all)
+
+  function dropBuilding() {
+    if (!building) return;
+    disposeObject(building);
+    building.removeFromParent();
+    building = null;
+    buildingKey = '';
+  }
+
+  /** Hides the floors above the chosen one and returns the height of the floor to stand on. */
+  function showLevels() {
+    let floor = 0;
+    let above = false;
+    for (const group of building?.children ?? []) {
+      group.visible = !above;
+      if (group.userData.levelId === levelId) { floor = group.userData.floor; above = true; }
+    }
+    return floor;
+  }
+
+  function syncBuilding() {
+    const data = current.building;
+    // The traced drawing is not part of the 3D view, and its data URL would make a long key.
+    const key = data ? JSON.stringify(data, (k, v) => (k === 'underlay' ? undefined : v)) : '';
+    if (key === buildingKey) return;
+    dropBuilding();
+    if (!data) return;
+    building = buildBuilding(data);
+    buildingKey = key;
+    contentRoot.add(building);
+    floorY = showLevels();
+  }
+
+  function setLevel(id) {
+    levelId = id;
+    floorY = showLevels();
+    if (mode === 'walk' && current) camera.position.y = floorY + current.camera.eyeHeight;
+  }
+
   // ───────── nodes ─────────
 
   function track(promise) {
@@ -203,9 +249,10 @@ export function createViewer(host, { keyTarget = host, overlay = null, editing =
     project = nextProject;
     const next = sceneOf(project, sceneId);
     const changed = current?.id !== next.id;
-    if (changed) { clearNodes(); hideCard(); }
+    if (changed) { clearNodes(); dropBuilding(); hideCard(); levelId = null; floorY = 0; }
     current = next;
     applyEnvironment();
+    syncBuilding();
     syncNodes();
     if (resetCamera ?? changed) resetView();
   }
@@ -233,7 +280,7 @@ export function createViewer(host, { keyTarget = host, overlay = null, editing =
       orbit.target.copy(camera.position).addScaledVector(forward, distance);
       orbit.update();
     } else if (mode === 'walk' && current) {
-      camera.position.y = current.camera.eyeHeight;
+      camera.position.y = floorY + current.camera.eyeHeight;
       camera.rotation.z = 0;
     }
     stickEl.hidden = !(mode === 'walk' || mode === 'fly') || !navigationEnabled;
@@ -265,7 +312,7 @@ export function createViewer(host, { keyTarget = host, overlay = null, editing =
   function move(input, dt) {
     const speed = (current.camera.speed) * (input.run ? 2.2 : 1);
     camera.position.add(new THREE.Vector3().fromArray(moveStep(input, { yaw: camera.rotation.y, pitch: camera.rotation.x, speed, dt, mode })));
-    if (mode === 'walk') camera.position.y = current.camera.eyeHeight;
+    if (mode === 'walk') camera.position.y = floorY + current.camera.eyeHeight;
   }
 
   function turn(dYaw, dPitch) {
@@ -358,6 +405,8 @@ export function createViewer(host, { keyTarget = host, overlay = null, editing =
   function pointAt(event) {
     rayFromPointer(event);
     const hit = intersect();
+    const solid = building && raycaster.intersectObject(building, true).find((h) => shown(h.object));
+    if (solid && (!hit || solid.distance < hit.distance)) return solid.point.toArray();
     if (hit) return hit.point.toArray();
     const floor = raycaster.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), new THREE.Vector3());
     if (floor && current.environment.ground.visible && floor.distanceTo(camera.position) < 40) return floor.toArray();
@@ -738,6 +787,7 @@ export function createViewer(host, { keyTarget = host, overlay = null, editing =
     get presenting() { return renderer.xr.isPresenting; },
     sync,
     setMode,
+    setLevel,
     resetView: () => current && resetView(),
     teleport,
     showCard,
@@ -794,6 +844,7 @@ export function createViewer(host, { keyTarget = host, overlay = null, editing =
       while (disposers.length) disposers.pop()();
       orbit.dispose();
       clearNodes();
+      dropBuilding();
       if (ground) disposeObject(ground);
       setPanorama(null);
       roomMap.dispose();

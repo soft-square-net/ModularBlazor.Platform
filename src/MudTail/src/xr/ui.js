@@ -29,6 +29,7 @@ const ICONS = {
   scale: '<path d="M4 20 20 4M14 4h6v6M10 20H4v-6"/>',
   play: '<path d="M7 4.500v15l12.500-7.500z"/>',
   stop: '<rect x="6" y="6" width="12" height="12" rx="1"/>',
+  plan: '<path d="M3 4h18v16H3zM11 4v7H3M11 15v5M15 11h6"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/>',
   trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',

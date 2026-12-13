@@ -1029,7 +1029,11 @@ createComponent('xr-designer', other, {}, { save: ({ json }) => store(json) });
 
 Markup works too: `<div data-mud="xr" data-scene-src="/scenes/hall.json"></div>` (needs `autoInit()`). The demo is
 `/xr.html` and Components ▸ Plugins ▸ 3D & XR. The scene document, the Designer and the limits are described in
-[docs/xr-scene-format.md](docs/xr-scene-format.md). Arabic texts ship with the plugin and the layout follows `dir`.
+[docs/xr-scene-format.md](docs/xr-scene-format.md).
+
+**Floor plans.** The Designer's "Floor plan" button draws a building: trace a picture or a PDF page (two clicks set
+its scale), draw walls, put doors and windows on them, name the rooms, group them into apartments and stack floors. The
+3D view beside it follows every change, and the player shows the building with a floor picker. Arabic texts ship with the plugin and the layout follows `dir`.
 
 ## Using it from Blazor
 

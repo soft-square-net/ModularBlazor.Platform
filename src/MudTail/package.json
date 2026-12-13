@@ -80,6 +80,7 @@
     "hls.js": "^1.7.5",
     "lucide": "^1.70.0",
     "monaco-editor": "0.57.0",
+    "pdfjs-dist": "^5.7.284",
     "prosemirror-commands": "^1.7.2",
     "prosemirror-history": "^1.5.3",
     "prosemirror-keymap": "^1.2.3",

@@ -12,7 +12,9 @@
 //   embedUrl           where to fetch it (default: next to the plugin's own file)
 // Events (emit): ready, change { dirty }, save { json }, export { html, failed }, pickmedia { requestId, kind }, error.
 
-import { emptyProject, normalizeProject, validateProject, newId } from '../schema.js';
+import { createPlanEditor } from '../building/plan-editor.js';
+import * as buildings from '../building/model.js';
+import { emptyProject, resolveRef, normalizeProject, validateProject, newId } from '../schema.js';
 import * as model from '../model.js';
 import { buildEmbedHtml, inlineAssets } from '../export.js';
 import { button, esc, icon, translator, typeName, viewerError } from '../ui.js';
@@ -40,6 +42,7 @@ export function createXrDesigner(host, options = {}, emit = () => {}, deps = {})
         <option value="">+ ${esc(t('xr.add', {}, 'Add'))}…</option>${ADDABLE.map((type) => `<option value="${type}">${esc(typeName(t, type))}</option>`).join('')}
       </select>
       ${button('import', 'upload', t('xr.import', {}, 'Import'))}
+      ${button('plan', 'plan', t('xr.floorPlan', {}, 'Floor plan'), { extra: 'aria-pressed="false"' })}
       <span class="mud-xrd__sep"></span>
       ${TOOLS.map(([mode, name, label, key]) => button(`tool:${mode}`, name, `${t(`xr.tool.${mode}`, {}, label)} (${key})`, { iconOnly: true, extra: `aria-pressed="${mode === 'translate'}"` })).join('')}
       <label class="mud-xrd__snap"><input type="checkbox" data-snap> <span>${esc(t('xr.snap', {}, 'Snap'))}</span></label>
@@ -59,6 +62,7 @@ export function createXrDesigner(host, options = {}, emit = () => {}, deps = {})
         <div class="mud-xrd__head"><h3>${esc(t('xr.objects', {}, 'Objects'))}</h3></div>
         <ul class="mud-xrd__list mud-xrd__tree" data-tree></ul>
       </aside>
+      <section class="mud-xrp" data-plan-host aria-label="${esc(t('xr.floorPlan', {}, 'Floor plan'))}" hidden></section>
       <div class="mud-xrd__view">
         <div class="mud-xr__stage"></div>
         <div class="mud-xrd__preview-note" hidden></div>
@@ -85,6 +89,8 @@ export function createXrDesigner(host, options = {}, emit = () => {}, deps = {})
   let previewing = false;
   let placing = false;
   let disposed = false;
+  let plan = null; // the floor-plan editor while it is open
+  const framing = new Set(); // scenes whose start view still follows the plan being drawn
   let filePurpose = null; // { kind, target } while a file dialog is open
   const picks = new Map();
 
@@ -142,6 +148,7 @@ export function createXrDesigner(host, options = {}, emit = () => {}, deps = {})
     if (inspector) renderInspector();
     renderStatus();
     attachGizmo();
+    plan?.render(scene().building);
   }
 
   function commit(next, { key = null, inspector = true } = {}) {
@@ -162,6 +169,45 @@ export function createXrDesigner(host, options = {}, emit = () => {}, deps = {})
     sceneId = id;
     selected = null;
     refresh();
+    if (plan) viewer.setLevel(plan.levelId);
+  }
+
+  // ───────── floor plan ─────────
+
+  function setPlan(open) {
+    if (!!plan === open) return;
+    const host = $('[data-plan-host]');
+    root.classList.toggle('is-plan', open);
+    host.hidden = !open;
+    $('[data-act="plan"]').setAttribute('aria-pressed', String(open));
+    if (!open) {
+      plan.dispose();
+      plan = null;
+      viewer.setLevel(null);
+      say('');
+      return;
+    }
+    select(null);
+    plan = createPlanEditor(host, { t: deps.t, say, onLevel: (id) => viewer.setLevel(id), resolve: (ref) => resolveRef(project(), ref), onChange: changeBuilding });
+    plan.render(scene().building);
+    viewer.setMode('orbit');
+    viewer.setLevel(plan.levelId);
+  }
+
+  /** An edit from the floor plan. asset: a drawing to add to the document, standing for underlay.src "asset:?". */
+  function changeBuilding(building, { key = null, asset = null } = {}) {
+    let next = project();
+    if (asset) {
+      const added = model.addAsset(next, { kind: 'image', name: asset.name, src: asset.src });
+      next = added.project;
+      building = { ...building, levels: building.levels.map((l) => (l.underlay?.src === 'asset:?' ? { ...l, underlay: { ...l.underlay, src: added.ref } } : l)) };
+    }
+    const current = model.sceneOf(next, sceneId);
+    // A plan started from nothing also gives the scene a starting view that keeps the whole building in sight.
+    if (!current.building?.levels.some((l) => l.walls.length) && current.camera.mode !== 'look') framing.add(sceneId);
+    const view = framing.has(sceneId) ? buildings.overview(building) : null;
+    commit(model.updateScene(next, sceneId, { building, ...(view ? { camera: view } : {}) }), { key: key && `plan:${key}`, inspector: false });
+    if (view) viewer.resetView();
   }
 
   // ───────── editing ─────────
@@ -291,7 +337,7 @@ export function createXrDesigner(host, options = {}, emit = () => {}, deps = {})
   async function exportEmbed() {
     say(t('xr.exporting', {}, 'Building the player page…'));
     try {
-      const { project: inlined, failed } = await inlineAssets(model.pruneAssets(project()));
+      const { project: inlined, failed } = await inlineAssets(model.pruneAssets(model.withoutUnderlays(project())));
       const html = buildEmbedHtml({
         project: inlined, script: await embedScript(),
         lang: document.documentElement.lang || 'en', dir: getComputedStyle(root).direction,
@@ -311,6 +357,7 @@ export function createXrDesigner(host, options = {}, emit = () => {}, deps = {})
   function setPreview(value) {
     previewing = value;
     placing = false;
+    if (value) setPlan(false);
     card.hidden = true;
     root.classList.toggle('is-preview', value);
     $('[data-act="preview"]').setAttribute('aria-pressed', String(value));
@@ -375,6 +422,7 @@ export function createXrDesigner(host, options = {}, emit = () => {}, deps = {})
     else if (act === 'save') save();
     else if (act === 'export') exportEmbed();
     else if (previewing) return undefined;
+    else if (act === 'plan') setPlan(!plan);
     else if (act === 'import') chooseFile(ACCEPT.any, null, true);
     else if (act === 'open') chooseFile(ACCEPT.scene, null, false);
     else if (act === 'undo') undo();
@@ -387,6 +435,7 @@ export function createXrDesigner(host, options = {}, emit = () => {}, deps = {})
     else if (act === 'delete') remove();
     else if (act === 'useView') {
       const pose = viewer.pose();
+      framing.delete(sceneId);
       commit(model.updateScene(project(), sceneId, { camera: { position: pose.position, target: pose.target } }));
       say(t('xr.viewSet', {}, 'The scene now starts from this view.'));
     } else if (act === 'here') patchNode(selected, { action: { type: 'teleport', position: viewer.dropPoint().map((v, i) => (i === 1 ? 0 : v)) } }), renderInspector();
@@ -520,6 +569,8 @@ export function createXrDesigner(host, options = {}, emit = () => {}, deps = {})
     addNode: (type, extra) => ready.then(() => addNode(type, extra)),
     importFiles: (files) => ready.then(() => importFiles(files)),
     preview: (value = true) => ready.then(() => setPreview(value)),
+    /** Opens or closes the floor-plan editor. */
+    floorPlan: (open = true) => ready.then(() => setPlan(open)),
     /** The host's answer to 'pickmedia': { url, name?, format? }, or null when nothing was chosen. */
     completePick(requestId, media) {
       const pick = picks.get(requestId);
@@ -537,6 +588,7 @@ export function createXrDesigner(host, options = {}, emit = () => {}, deps = {})
       if (disposed) return;
       disposed = true;
       while (disposers.length) disposers.pop()();
+      plan?.dispose();
       gizmo?.dispose();
       viewer?.dispose();
       root.remove();

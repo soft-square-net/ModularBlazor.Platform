@@ -1,0 +1,479 @@
+// MudTail XR: the 2D floor-plan editor. An SVG seen from above: trace a drawing, draw walls, put doors and windows on
+// them, name rooms and group them into apartments. It never changes a building itself: every edit goes to onChange,
+// and render() shows whatever comes back, so the Designer's undo works here too.
+
+import { button, esc, translator } from '../ui.js';
+import { distance, placedOpenings, projectOnSegment, samePoint, snapPoint, inFace, wallJoints, wallPieces } from './geometry.js';
+import * as model from './model.js';
+import { readUnderlay, isPdf } from './underlay.js';
+
+const TOOLS = [['select', 'Select', 'V'], ['wall', 'Wall', 'W'], ['door', 'Door', 'D'], ['window', 'Window', 'N'], ['scale', 'Set scale', 'K']];
+const r = (v) => Math.round(v * 1000) / 1000;
+const pointsAttr = (points) => points.map(([x, z]) => `${r(x)},${r(z)}`).join(' ');
+
+/**
+ * deps: { t, onChange(building, { key, asset }), onLevel(levelId), resolve(ref) → url, say(text, kind) }.
+ * asset: { src, name } of a drawing to add to the document; onChange then gets the building with underlay.src = 'asset:?'.
+ */
+export function createPlanEditor(container, deps) {
+  const t = translator(deps);
+  const disposers = [];
+  const on = (el, type, fn, o) => { el.addEventListener(type, fn, o); disposers.push(() => el.removeEventListener(type, fn, o)); };
+  const say = (text, kind = '') => deps.say?.(text, kind);
+  const toolName = (id, label) => t(`xr.plan.tool.${id}`, {}, label);
+
+  container.innerHTML = `
+    <div class="mud-xrp__bar" role="toolbar" aria-label="${esc(t('xr.plan.tools', {}, 'Floor plan tools'))}">
+      ${TOOLS.map(([id, label, key]) => button(`plan:${id}`, null, toolName(id, label), { extra: `aria-pressed="${id === 'wall'}" title="${esc(toolName(id, label))} (${key})"` })).join('')}
+      <span class="mud-xr__spacer"></span>
+      ${button('plan:fit', null, t('xr.plan.fit', {}, 'Fit'))}
+      ${button('plan:drawing', 'upload', t('xr.plan.drawing', {}, 'Open drawing'))}
+    </div>
+    <div class="mud-xrp__work">
+      <svg class="mud-xrp__canvas" direction="ltr" role="application" tabindex="0" aria-label="${esc(t('xr.plan.label', {}, 'Floor plan. Choose a tool, then click to draw.'))}"></svg>
+      <div class="mud-xrp__props" data-props></div>
+    </div>
+    <p class="mud-xrp__hint" data-hint></p>
+    <input type="file" data-drawing accept="image/*,application/pdf,.pdf" hidden>`;
+  const svg = container.querySelector('.mud-xrp__canvas'); // the buttons have svg icons too
+  const props = container.querySelector('[data-props]');
+  const hint = container.querySelector('[data-hint]');
+  const fileInput = container.querySelector('[data-drawing]');
+
+  let building = model.emptyBuilding();
+  let levelId = building.levels[0].id;
+  let tool = 'wall';
+  let selected = null; // { type: 'wall' | 'opening' | 'room', id?, at? }
+  let chain = null; // the corner the next wall starts from
+  let cursor = null;
+  let drag = null;
+  let scalePoints = [];
+  let thickness = model.WALL_THICKNESS;
+  let pdf = null; // { file, pages, page } of the last opened PDF
+  let view = { x: -2, y: -2, perPixel: 0.02 }; // the plan point at the top left and metres per pixel
+  let fitted = false;
+
+  const level = () => model.levelOf(building, levelId);
+  const size = () => ({ width: svg.clientWidth || 600, height: svg.clientHeight || 400 });
+
+  function change(next, options) {
+    if (next === building) return;
+    deps.onChange(next, options ?? {});
+  }
+
+  // ───────── drawing ─────────
+
+  function grid(px) {
+    const { width, height } = size();
+    const step = view.perPixel > 0.05 ? 5 : 1;
+    const x1 = view.x + width * px;
+    const y1 = view.y + height * px;
+    let lines = '';
+    for (let x = Math.ceil(view.x / step) * step; x <= x1; x += step) lines += `M${r(x)} ${r(view.y)}V${r(y1)}`;
+    for (let y = Math.ceil(view.y / step) * step; y <= y1; y += step) lines += `M${r(view.x)} ${r(y)}H${r(x1)}`;
+    return `<path class="mud-xrp__grid" d="${lines}" stroke-width="${px}"/>`;
+  }
+
+  const text = (p, content, px, cls = '') => `<text class="mud-xrp__text ${cls}" x="${r(p[0])}" y="${r(p[1])}" font-size="${r(12 * px)}" stroke-width="${r(3 * px)}" text-anchor="middle" dominant-baseline="middle">${esc(content)}</text>`;
+  const metres = (v) => t('xr.plan.metres', { value: v.toFixed(2) }, '{value} m');
+  const squareMetres = (v) => t('xr.plan.sqm', { value: v.toFixed(1) }, '{value} m²');
+
+  function draw() {
+    const px = view.perPixel;
+    const { width, height } = size();
+    svg.setAttribute('viewBox', `${r(view.x)} ${r(view.y)} ${r(width * px)} ${r(height * px)}`);
+    const current = level();
+    const parts = [];
+
+    const u = current.underlay;
+    if (u?.visible) parts.push(`<image href="${esc(deps.resolve(u.src))}" x="${u.position[0]}" y="${u.position[1]}" width="${u.width}" height="${r(u.width * u.aspect)}" opacity="${u.opacity}" preserveAspectRatio="none"/>`);
+    parts.push(grid(px));
+
+    // The floor below, faintly, to draw this one over it.
+    const index = building.levels.indexOf(current);
+    if (index > 0) parts.push(`<path class="mud-xrp__below" stroke-width="${r(px * 1.5)}" d="${building.levels[index - 1].walls.map((w) => `M${w.a.join(' ')}L${w.b.join(' ')}`).join('')}"/>`);
+
+    const rooms = model.roomsOf(current);
+    const colors = new Map(building.apartments.map((a) => [a.id, a.color]));
+    rooms.forEach((room, i) => {
+      const path = [room.points, ...room.holes].map((ring) => `M${ring.map((p) => p.join(' ')).join('L')}Z`).join('');
+      const picked = selected?.type === 'room' && inFace(selected.at, room);
+      parts.push(`<path class="mud-xrp__room${picked ? ' is-selected' : ''}" data-room="${i}" fill-rule="evenodd" d="${path}" ${room.apartment ? `style="fill:${colors.get(room.apartment)}"` : ''}/>`);
+    });
+
+    const joints = wallJoints(current.walls);
+    for (const wall of current.walls) {
+      const picked = selected?.type === 'wall' && selected.id === wall.id;
+      for (const piece of wallPieces(wall, joints.get(wall.id), current.openings, current.height)) {
+        if (piece.y0 === 0 && piece.y1 > 0.5) parts.push(`<polygon class="mud-xrp__wall${picked ? ' is-selected' : ''}" points="${pointsAttr(piece.polygon)}"/>`);
+      }
+      const length = distance(wall.a, wall.b);
+      const d = [(wall.b[0] - wall.a[0]) / length, (wall.b[1] - wall.a[1]) / length];
+      const n = [-d[1], d[0]];
+      const at = (s, side = 0) => [wall.a[0] + d[0] * s + n[0] * side, wall.a[1] + d[1] * s + n[1] * side];
+      for (const o of placedOpenings(wall, current.openings, current.height)) {
+        const half = wall.thickness / 2;
+        const cls = `mud-xrp__opening is-${o.type}${selected?.type === 'opening' && selected.id === o.id ? ' is-selected' : ''}`;
+        parts.push(`<polygon class="${cls}" stroke-width="${r(px * 1.5)}" points="${pointsAttr([at(o.from, half), at(o.to, half), at(o.to, -half), at(o.from, -half)])}"/>`);
+        // A door shows its swing, a window its pane.
+        if (o.type === 'door') {
+          const w = o.to - o.from;
+          parts.push(`<path class="mud-xrp__swing" stroke-width="${r(px)}" d="M${at(o.from, half).map(r).join(' ')}L${at(o.from, half + w).map(r).join(' ')}A${r(w)} ${r(w)} 0 0 0 ${at(o.to, half).map(r).join(' ')}"/>`);
+        } else parts.push(`<path class="mud-xrp__swing" stroke-width="${r(px)}" d="M${at(o.from).map(r).join(' ')}L${at(o.to).map(r).join(' ')}"/>`);
+      }
+      if (picked || length / px > 60) parts.push(text(at(length / 2, -wall.thickness / 2 - 9 * px), metres(length), px * 0.85, 'is-dim'));
+    }
+    if (tool === 'select') {
+      for (const wall of current.walls) for (const end of [wall.a, wall.b]) parts.push(`<circle class="mud-xrp__corner" cx="${end[0]}" cy="${end[1]}" r="${r(px * 4)}" stroke-width="${r(px)}"/>`);
+    }
+    for (const room of rooms) {
+      const small = Math.sqrt(room.area) / px < 60;
+      if (room.name && !small) parts.push(text([room.label[0], room.label[1] - 8 * px], room.name, px));
+      parts.push(text([room.label[0], room.label[1] + (room.name && !small ? 8 * px : 0)], squareMetres(room.netArea), px * 0.9, 'is-dim'));
+    }
+
+    if (tool === 'wall' && cursor) {
+      if (chain) parts.push(`<path class="mud-xrp__ghost" stroke-width="${thickness}" d="M${chain.join(' ')}L${cursor.point.join(' ')}"/>`, text([(chain[0] + cursor.point[0]) / 2, (chain[1] + cursor.point[1]) / 2 - 14 * px], metres(distance(chain, cursor.point)), px));
+      parts.push(`<circle class="mud-xrp__snap is-${cursor.kind}" cx="${r(cursor.point[0])}" cy="${r(cursor.point[1])}" r="${r(px * 5)}" stroke-width="${r(px * 2)}"/>`);
+    }
+    if (tool === 'scale' && scalePoints.length) {
+      const end = scalePoints[1] ?? cursor?.point ?? scalePoints[0];
+      parts.push(`<path class="mud-xrp__measure" stroke-width="${r(px * 2)}" d="M${scalePoints[0].join(' ')}L${end.join(' ')}"/>`);
+      for (const p of [scalePoints[0], end]) parts.push(`<circle class="mud-xrp__snap" cx="${p[0]}" cy="${p[1]}" r="${r(px * 4)}" stroke-width="${r(px * 2)}"/>`);
+    }
+    svg.innerHTML = parts.join('');
+    svg.dataset.tool = tool;
+  }
+
+  // ───────── properties ─────────
+
+  const field = (label, key, value, attrs = '') => `<label class="mud-xrp__field"><span>${esc(label)}</span><input class="mud-xr__input" data-plan="${key}" value="${esc(value)}" ${attrs}></label>`;
+  const number = (label, key, value, step = 0.05) => field(label, key, r(value), `type="number" step="${step}" min="0"`);
+
+  function drawProps() {
+    const current = level();
+    const focusKey = props.contains(document.activeElement) ? document.activeElement.dataset.plan : null;
+    const scroll = props.scrollTop;
+    let html = '';
+    const wall = selected?.type === 'wall' && current.walls.find((w) => w.id === selected.id);
+    const opening = selected?.type === 'opening' && current.openings.find((o) => o.id === selected.id);
+    const room = selected?.type === 'room' && model.roomsOf(current).find((x) => inFace(selected.at, x));
+    if (wall) {
+      html = `<h3>${esc(t('xr.plan.wall', {}, 'Wall'))}</h3>${number(t('xr.plan.length', {}, 'Length (m)'), 'wall.length', distance(wall.a, wall.b))}${number(t('xr.plan.thickness', {}, 'Thickness (m)'), 'wall.thickness', wall.thickness, 0.01)}${button('plan:delete', 'trash', t('xr.plan.delete', {}, 'Delete'))}`;
+    } else if (opening) {
+      html = `<h3>${esc(opening.type === 'door' ? toolName('door', 'Door') : toolName('window', 'Window'))}</h3>${number(t('xr.plan.width', {}, 'Width (m)'), 'opening.width', opening.width)}${number(t('xr.plan.height', {}, 'Height (m)'), 'opening.height', opening.height)}${opening.type === 'window' ? number(t('xr.plan.sill', {}, 'Sill height (m)'), 'opening.sill', opening.sill) : ''}${button('plan:delete', 'trash', t('xr.plan.delete', {}, 'Delete'))}`;
+    } else if (room) {
+      html = `<h3>${esc(t('xr.plan.room', {}, 'Room'))} · ${esc(squareMetres(room.netArea))}</h3>${field(t('xr.plan.name', {}, 'Name'), 'room.name', room.name, 'dir="auto" maxlength="100"')}
+        <label class="mud-xrp__field"><span>${esc(t('xr.plan.apartment', {}, 'Apartment'))}</span><select class="mud-xr__select" data-plan="room.apartment">
+          <option value="">${esc(t('xr.plan.none', {}, 'None'))}</option>${building.apartments.map((a) => `<option value="${esc(a.id)}" ${a.id === room.apartment ? 'selected' : ''}>${esc(a.name)}</option>`).join('')}
+          <option value="+">+ ${esc(t('xr.plan.newApartment', {}, 'New apartment'))}</option></select></label>`;
+    } else {
+      const u = current.underlay;
+      const totals = model.apartmentTotals(building);
+      html = `<h3>${esc(t('xr.floor', {}, 'Floor'))}</h3>
+        <select class="mud-xr__select" data-plan="level" aria-label="${esc(t('xr.floor', {}, 'Floor'))}">${building.levels.map((l) => `<option value="${esc(l.id)}" ${l.id === current.id ? 'selected' : ''}>${esc(l.name)}</option>`).join('')}</select>
+        ${field(t('xr.plan.name', {}, 'Name'), 'level.name', current.name, 'dir="auto" maxlength="100"')}
+        ${number(t('xr.plan.ceiling', {}, 'Wall height (m)'), 'level.height', current.height, 0.1)}
+        <div class="mud-xrp__row">${button('plan:addLevel', null, t('xr.plan.addFloor', {}, 'Add floor'))}${button('plan:copyLevel', null, t('xr.plan.copyFloor', {}, 'Copy floor'))}${building.levels.length > 1 ? button('plan:removeLevel', 'trash', t('xr.plan.delete', {}, 'Delete'), { iconOnly: true }) : ''}</div>
+        ${tool === 'wall' ? number(t('xr.plan.newThickness', {}, 'New wall thickness (m)'), 'thickness', thickness, 0.01) : ''}
+        ${u ? `<h3>${esc(t('xr.plan.underlay', {}, 'Drawing'))}</h3>
+          <label class="mud-xrp__check"><input type="checkbox" data-plan="underlay.visible" ${u.visible ? 'checked' : ''}> ${esc(t('xr.plan.show', {}, 'Show'))}</label>
+          ${field(t('xr.plan.opacity', {}, 'Opacity'), 'underlay.opacity', u.opacity, 'type="range" min="0.05" max="1" step="0.05"')}
+          ${number(t('xr.plan.drawingWidth', {}, 'Drawing width (m)'), 'underlay.width', u.width, 0.1)}
+          ${pdf?.pages > 1 ? number(t('xr.plan.page', { pages: pdf.pages }, 'Page (of {pages})'), 'page', pdf.page, 1) : ''}
+          ${button('plan:removeDrawing', 'trash', t('xr.plan.removeDrawing', {}, 'Remove drawing'))}` : ''}
+        ${building.apartments.length ? `<h3>${esc(t('xr.plan.apartments', {}, 'Apartments'))}</h3><ul class="mud-xrp__list">${building.apartments.map((a) => {
+          const total = totals.get(a.id);
+          return `<li><i style="background:${a.color}"></i><input class="mud-xr__input" dir="auto" data-plan="apartment.${esc(a.id)}" value="${esc(a.name)}" aria-label="${esc(t('xr.plan.name', {}, 'Name'))}"><small>${esc(t('xr.plan.roomCount', { count: total.rooms }, 'Rooms: {count}'))} · ${esc(squareMetres(total.area))}</small>${button(`plan:removeApartment:${a.id}`, 'trash', t('xr.plan.delete', {}, 'Delete'), { iconOnly: true })}</li>`;
+        }).join('')}</ul>` : ''}`;
+    }
+    props.innerHTML = html;
+    props.scrollTop = scroll;
+    if (focusKey) props.querySelector(`[data-plan="${focusKey}"]`)?.focus({ preventScroll: true });
+    hint.textContent = {
+      select: t('xr.plan.hint.select', {}, 'Click a room, wall, door or window. Drag a corner to move it. Drag the background to pan, scroll to zoom.'),
+      wall: t('xr.plan.hint.wall', {}, 'Click to place corners. Double-click or Esc ends the wall.'),
+      door: t('xr.plan.hint.opening', {}, 'Click on a wall.'),
+      window: t('xr.plan.hint.opening', {}, 'Click on a wall.'),
+      scale: t('xr.plan.hint.scale', {}, 'Click both ends of something whose length you know.'),
+    }[tool];
+  }
+
+  const paint = () => { draw(); drawProps(); };
+
+  function fit() {
+    const box = model.buildingBounds(building);
+    const u = level().underlay;
+    const points = [];
+    if (box) points.push(box.min, box.max);
+    if (u) points.push(u.position, [u.position[0] + u.width, u.position[1] + u.width * u.aspect]);
+    if (!points.length) points.push([-1, -1], [11, 8]);
+    const xs = points.map((p) => p[0]);
+    const zs = points.map((p) => p[1]);
+    const { width, height } = size();
+    const perPixel = Math.max((Math.max(...xs) - Math.min(...xs)) / width, (Math.max(...zs) - Math.min(...zs)) / height, 0.002) * 1.15;
+    view = { perPixel, x: (Math.min(...xs) + Math.max(...xs) - width * perPixel) / 2, y: (Math.min(...zs) + Math.max(...zs) - height * perPixel) / 2 };
+  }
+
+  function setTool(next) {
+    if (next === 'scale' && !level().underlay) { say(t('xr.plan.noDrawing', {}, 'Open a drawing first.'), 'error'); return; }
+    tool = next;
+    chain = null;
+    cursor = null;
+    scalePoints = [];
+    if (next !== 'select') selected = null;
+    for (const [id] of TOOLS) container.querySelector(`[data-act="plan:${id}"]`).setAttribute('aria-pressed', String(id === next));
+    say('');
+    paint();
+  }
+
+  // ───────── pointer ─────────
+
+  const planPoint = (e) => {
+    const box = svg.getBoundingClientRect();
+    return [view.x + (e.clientX - box.left) * view.perPixel, view.y + (e.clientY - box.top) * view.perPixel];
+  };
+  const snapped = (e, from = chain, walls = level().walls) => snapPoint(planPoint(e), walls, { from: e.shiftKey ? null : from, reach: view.perPixel * 10, angles: !e.shiftKey });
+
+  function pick(p) {
+    const current = level();
+    const reach = view.perPixel * 8;
+    for (const wall of current.walls) {
+      const hit = projectOnSegment(p, wall.a, wall.b);
+      if (hit.distance > Math.max(reach, wall.thickness / 2)) continue;
+      const along = hit.t * distance(wall.a, wall.b);
+      const opening = placedOpenings(wall, current.openings, current.height).find((o) => along >= o.from && along <= o.to);
+      return opening ? { type: 'opening', id: opening.id, wall: wall.id } : { type: 'wall', id: wall.id };
+    }
+    return model.roomsOf(current).some((room) => inFace(p, room)) ? { type: 'room', at: p } : null;
+  }
+
+  on(svg, 'pointerdown', (e) => {
+    svg.focus({ preventScroll: true });
+    const p = planPoint(e);
+    if (e.button === 1 || e.button === 2) drag = { type: 'pan', x: e.clientX, y: e.clientY };
+    else if (e.button !== 0) return;
+    else if (tool === 'select') {
+      const corner = level().walls.flatMap((w) => [w.a, w.b]).find((c) => distance(c, p) <= view.perPixel * 9);
+      const hit = corner ? null : pick(p);
+      if (corner) drag = { type: 'corner', from: [...corner], start: building, x: e.clientX, y: e.clientY };
+      else if (hit?.type === 'opening') { selected = hit; drag = { type: 'opening', hit, x: e.clientX, y: e.clientY }; paint(); }
+      else drag = { type: 'pan', x: e.clientX, y: e.clientY, hit };
+    } else drag = { type: 'click', x: e.clientX, y: e.clientY };
+    e.preventDefault();
+    svg.setPointerCapture?.(e.pointerId);
+  });
+
+  on(svg, 'pointermove', (e) => {
+    if (drag && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 4) drag.moved = true;
+    if (drag?.type === 'pan' || (drag?.type === 'click' && drag.moved)) {
+      if (!drag.moved) return;
+      view.x -= (e.clientX - (drag.lx ?? drag.x)) * view.perPixel;
+      view.y -= (e.clientY - (drag.ly ?? drag.y)) * view.perPixel;
+      drag.lx = e.clientX;
+      drag.ly = e.clientY;
+      drag.panned = true;
+      draw();
+    } else if (drag?.type === 'corner' && drag.moved) {
+      const walls = model.levelOf(drag.start, levelId).walls.filter((w) => !samePoint(w.a, drag.from) && !samePoint(w.b, drag.from));
+      const next = model.moveCorner(drag.start, levelId, drag.from, snapped(e, null, walls).point);
+      change(next, { key: `corner:${drag.from}` });
+    } else if (drag?.type === 'opening' && drag.moved) {
+      const wall = level().walls.find((w) => w.id === drag.hit.wall);
+      const { t: along } = projectOnSegment(planPoint(e), wall.a, wall.b);
+      change(model.updateOpening(building, levelId, drag.hit.id, { offset: r(along * distance(wall.a, wall.b)) }), { key: `opening:${drag.hit.id}` });
+    } else if (tool === 'wall' || tool === 'scale') {
+      cursor = tool === 'wall' ? snapped(e) : { point: planPoint(e).map(r), kind: 'free' };
+      draw();
+    }
+  });
+
+  on(svg, 'pointerup', (e) => {
+    const was = drag;
+    drag = null;
+    if (!was || was.panned) return;
+    const p = planPoint(e);
+    if (tool === 'select') {
+      if (was.type === 'pan') { selected = was.hit ?? null; paint(); }
+      return;
+    }
+    if (was.type !== 'click') return;
+    if (tool === 'wall') {
+      const { point } = snapped(e);
+      if (chain && distance(chain, point) > 0.02) {
+        const closes = level().walls.some((w) => samePoint(w.a, point) || samePoint(w.b, point));
+        const from = chain;
+        chain = closes ? null : point;
+        change(model.addWall(building, levelId, from, point, thickness));
+      } else if (!chain) chain = point;
+      draw();
+    } else if (tool === 'door' || tool === 'window') {
+      const added = model.addOpening(building, levelId, tool, p, Math.max(view.perPixel * 12, 0.3));
+      if (!added.id) say(t('xr.plan.hint.opening', {}, 'Click on a wall.'), 'error');
+      else { say(''); change(added.building); }
+    } else if (tool === 'scale') {
+      scalePoints = scalePoints.length === 1 ? [scalePoints[0], p.map(r)] : [p.map(r)];
+      draw();
+      if (scalePoints.length === 2) askLength();
+    }
+  });
+
+  /** After two points: how long that really is, and the drawing is resized to match (around the first point). */
+  function askLength() {
+    const measured = distance(...scalePoints);
+    props.innerHTML = `<h3>${esc(toolName('scale', 'Set scale'))}</h3>${number(t('xr.plan.realLength', {}, 'Real length (m)'), 'scale', measured, 0.01)}`;
+    const input = props.querySelector('input');
+    input.focus();
+    input.select();
+  }
+
+  function applyScale(real) {
+    const u = level().underlay;
+    const measured = scalePoints.length === 2 ? distance(...scalePoints) : 0;
+    if (!u || !(real > 0) || !(measured > 0)) return;
+    const k = real / measured;
+    const [ax, az] = scalePoints[0];
+    const next = model.updateLevel(building, levelId, { underlay: { ...u, width: r(u.width * k), position: [r(ax - (ax - u.position[0]) * k), r(az - (az - u.position[1]) * k)] } });
+    tool = 'wall';
+    change(next);
+    fit();
+    setTool('wall');
+    say(t('xr.plan.scaled', {}, 'Scale set. Draw the walls over the drawing.'));
+  }
+
+  on(svg, 'dblclick', () => { chain = null; draw(); });
+  on(svg, 'contextmenu', (e) => e.preventDefault());
+  on(svg, 'pointerleave', () => { if (!drag) { cursor = null; draw(); } });
+  on(svg, 'wheel', (e) => {
+    e.preventDefault();
+    const at = planPoint(e);
+    const next = Math.min(1, Math.max(0.001, view.perPixel * Math.exp(e.deltaY * 0.0015)));
+    const k = next / view.perPixel;
+    view = { perPixel: next, x: at[0] - (at[0] - view.x) * k, y: at[1] - (at[1] - view.y) * k };
+    draw();
+  }, { passive: false });
+
+  // ───────── buttons, fields, keys ─────────
+
+  function remove() {
+    if (selected?.type === 'wall') change(model.removeWall(building, levelId, selected.id));
+    else if (selected?.type === 'opening') change(model.removeOpening(building, levelId, selected.id));
+    else return;
+    selected = null;
+    paint();
+  }
+
+  function goLevel(id) {
+    levelId = id;
+    selected = null;
+    chain = null;
+    paint();
+    deps.onLevel?.(id);
+  }
+
+  const floorName = () => t('xr.plan.floorName', { number: building.levels.length + 1 }, 'Floor {number}');
+
+  async function openDrawing(file, page = 1) {
+    say(t('xr.reading', {}, 'Reading files…'));
+    try {
+      const result = await readUnderlay(file, page);
+      pdf = isPdf(file) ? { file, pages: result.pages, page: result.page } : null;
+      const old = level().underlay;
+      const next = model.updateLevel(building, levelId, { underlay: { src: 'asset:?', position: old?.position ?? [0, 0], width: old?.width ?? (result.metres ? r(result.metres * 100) : 15), aspect: result.aspect, opacity: 0.6, visible: true } });
+      change(next, { asset: { src: result.src, name: file.name } });
+      fit();
+      setTool('scale');
+      say(t('xr.plan.setScaleNow', {}, 'Now set the scale: click both ends of a known length.'));
+    } catch (error) {
+      console.warn('[MudTail XR]', error);
+      say(t('xr.plan.badDrawing', { name: file.name }, '{name} could not be opened. Use a picture or a PDF.'), 'error');
+    }
+  }
+
+  on(container, 'click', (e) => {
+    const act = e.target.closest('[data-act^="plan:"]')?.dataset.act.slice(5);
+    if (!act) return;
+    if (TOOLS.some(([id]) => id === act)) setTool(act);
+    else if (act === 'fit') { fit(); draw(); }
+    else if (act === 'drawing') { fileInput.value = ''; fileInput.click(); }
+    else if (act === 'delete') remove();
+    else if (act === 'addLevel' || act === 'copyLevel') {
+      const added = model.addLevel(building, floorName(), act === 'copyLevel' ? levelId : null);
+      change(added.building);
+      goLevel(added.id);
+    } else if (act === 'removeLevel') {
+      const next = model.removeLevel(building, levelId);
+      change(next);
+      goLevel(next.levels[0].id);
+    } else if (act === 'removeDrawing') { pdf = null; change(model.updateLevel(building, levelId, { underlay: null })); }
+    else if (act.startsWith('removeApartment:')) change(model.removeApartment(building, act.slice(16)));
+  });
+
+  on(props, 'input', (e) => {
+    if (e.target.dataset.plan === 'underlay.opacity') change(model.updateLevel(building, levelId, { underlay: { ...level().underlay, opacity: Number(e.target.value) } }), { key: 'underlay.opacity' });
+  });
+  on(props, 'change', (e) => {
+    const key = e.target.dataset.plan;
+    if (!key) return;
+    const value = e.target.value;
+    const amount = Number(value);
+    const [what, name] = key.split('.');
+    if (key === 'level') goLevel(value);
+    else if (key === 'thickness') { if (amount > 0) thickness = Math.min(1.5, Math.max(0.04, amount)); }
+    else if (key === 'scale') applyScale(amount);
+    else if (key === 'page') { if (pdf) openDrawing(pdf.file, amount); }
+    else if (key === 'wall.length') change(model.setWallLength(building, levelId, selected.id, amount));
+    else if (what === 'wall') change(model.updateWall(building, levelId, selected.id, { [name]: amount }));
+    else if (what === 'opening') change(model.updateOpening(building, levelId, selected.id, { [name]: amount }));
+    else if (what === 'level') change(model.updateLevel(building, levelId, { [name]: name === 'height' ? amount : value }));
+    else if (what === 'underlay') { if (name !== 'opacity') change(model.updateLevel(building, levelId, { underlay: { ...level().underlay, [name]: name === 'visible' ? e.target.checked : amount } })); }
+    else if (what === 'apartment') change(model.updateApartment(building, name, { name: value }));
+    else if (key === 'room.name') change(model.setRoom(building, levelId, selected.at, { name: value }));
+    else if (key === 'room.apartment') {
+      let next = building;
+      let id = value || null;
+      if (value === '+') ({ building: next, id } = model.addApartment(building, t('xr.plan.apartmentName', { number: building.apartments.length + 1 }, 'Apartment {number}')));
+      change(model.setRoom(next, levelId, selected.at, { apartment: id }));
+    }
+  });
+  on(fileInput, 'change', () => { if (fileInput.files[0]) openDrawing(fileInput.files[0]); });
+  on(svg, 'dragover', (e) => e.preventDefault());
+  on(svg, 'drop', (e) => { e.preventDefault(); if (e.dataTransfer.files[0]) openDrawing(e.dataTransfer.files[0]); });
+
+  on(container, 'keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input, textarea, select')) return;
+    const found = TOOLS.find(([, , key]) => e.code === `Key${key}`);
+    let run = null;
+    if (found) run = () => setTool(found[0]);
+    else if (e.code === 'Delete' || e.code === 'Backspace') run = remove;
+    else if (e.code === 'Escape') run = () => { if (chain || scalePoints.length) { chain = null; scalePoints = []; } else selected = null; paint(); };
+    if (!run) return;
+    e.preventDefault();
+    e.stopPropagation(); // the Designer has its own shortcuts
+    run();
+  });
+
+  const resizer = new ResizeObserver(() => {
+    if (!svg.clientWidth) return;
+    if (!fitted) { fitted = true; fit(); }
+    draw();
+  });
+  resizer.observe(svg);
+
+  return {
+    /** Shows a building (after every change, undo and redo). */
+    render(next) {
+      building = next ?? model.emptyBuilding();
+      if (!building.levels.some((l) => l.id === levelId)) levelId = building.levels[0].id;
+      paint();
+    },
+    get levelId() { return levelId; },
+    fit: () => { fit(); draw(); },
+    setTool,
+    dispose() {
+      resizer.disconnect();
+      while (disposers.length) disposers.pop()();
+      container.replaceChildren();
+    },
+  };
+}

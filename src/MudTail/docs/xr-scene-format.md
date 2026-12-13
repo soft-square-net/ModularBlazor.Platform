@@ -57,6 +57,32 @@ Common: `id`, `name`, `type`, `parent` (a group or any node), `position`, `rotat
 `action`: `{ type: none }`, `{ type: "scene", target }`, `{ type: "info", title, text }`, `{ type: "url", url }`
 (`http`, `https`, `mailto`, `tel` or relative) or `{ type: "teleport", position: [x, y, z] }`.
 
+## Buildings
+
+A scene may carry a `building`, made with the Designer's floor-plan editor. Lengths are metres; a plan point is
+`[x, z]`, seen from above with `-z` up the page.
+
+```json
+{
+  "apartments": [{ "id": "ap-1", "name": "Flat 1", "color": "#5c9ded" }],
+  "levels": [{
+    "id": "l-1", "name": "Ground floor", "height": 2.8,
+    "walls": [{ "id": "w-1", "a": [0, 0], "b": [5, 0], "thickness": 0.15 }],
+    "openings": [{ "id": "o-1", "wall": "w-1", "type": "window", "offset": 2.5, "width": 1.2, "height": 1.2, "sill": 0.9 }],
+    "rooms": [{ "id": "r-1", "name": "Living", "apartment": "ap-1", "anchor": [2.5, 2] }],
+    "underlay": { "src": "asset:a-1", "position": [0, 0], "width": 20, "aspect": 0.7, "opacity": 0.6, "visible": true }
+  }]
+}
+```
+
+- Rooms are not stored as outlines. They are the closed spaces the walls leave; a `rooms` entry gives the space that
+  holds its `anchor` a name and an apartment.
+- An opening's `offset` is the distance from the wall's `a` end to the opening's middle.
+- Levels stack in order, with a 0.2 m slab between them.
+- `underlay` is the drawing being traced. It is kept in saved documents and left out of exported players.
+- Areas shown in the editor are between the wall faces. They are a drafting aid, not a legal or sales measurement.
+- Not there yet: stairs, curved walls, furniture catalogue, DWG/DXF import, and walking is not stopped by walls.
+
 ## Files and safety
 
 - Asset addresses may be relative (to the scene file when it is loaded with `sceneSrc`), `http(s)`, `blob:` or `data:`
