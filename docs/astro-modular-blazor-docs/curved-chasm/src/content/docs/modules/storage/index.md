@@ -330,6 +330,10 @@ names are shown left to right.
 - **CORS**: allows GET and HEAD from the origins you give ("Add this site" fills the current one). MinIO answers
   *NotImplemented* for bucket CORS; the page shows that instead of failing.
 
+A tenant's own connection (**My storage connections**) has no CORS control: set the rule with the provider. For Amazon
+S3 see [Amazon S3: two more steps](../archiving/connect-a-bucket/#amazon-s3-two-more-steps), which also covers
+`Storage:Exchange:AllowedHosts` for deposits into another tenant.
+
 ### Per-tenant placement and quota
 
 The **Tenants** tab lists every active tenant with its placement (connection, bucket, key prefix, quota in GB), and the
