@@ -232,6 +232,37 @@
   .mud-lookup-picker__flag-label { display: inline; }
 }
 
+// A row with no results grid around it (UserPicker, a module's "All" row) has no tracks to share, so it is one line at
+// every width: the control, the name, then what goes with it. It comes after the narrow layout to win over it; :where()
+// keeps it at one class, so a module's own two-class row layout still wins.
+:where(:not(.mud-lookup-picker__grid)) > .mud-lookup-picker__row {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 10px;
+  padding-inline: 12px;
+}
+
+:where(:not(.mud-lookup-picker__grid) > .mud-lookup-picker__row) > input { flex: none; }
+
+// The name takes the free room and keeps a readable width; the rest gives way first.
+:where(:not(.mud-lookup-picker__grid) > .mud-lookup-picker__row) > .mud-lookup-picker__text {
+  flex: 1 1 auto;
+  min-inline-size: min(6rem, 30%);
+}
+
+// A description wraps; an address or id (dir="ltr") stays on one line, to be cut with an ellipsis by its own style.
+:where(:not(.mud-lookup-picker__grid) > .mud-lookup-picker__row) > .mud-lookup-picker__cell:where(:not([dir='ltr'])) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+// An address too long for its share of the row is cut, never pushed past the row's edge.
+:where(:not(.mud-lookup-picker__grid) > .mud-lookup-picker__row) > .mud-lookup-picker__cell:where([dir='ltr']) {
+  min-inline-size: min(3.5rem, 18%); // its start always shows (in a module's grid row the track is wider)
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 // User picker and user field (ModularBlazor.Abstractions/Users): people, their email address and a "suspended" mark.
 .mud-user-picker__email {
   max-width: 45%;
