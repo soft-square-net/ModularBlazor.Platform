@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#312e81"/><stop offset="1" stop-color="#0f766e"/></linearGradient></defs>
+<rect width="800" height="600" fill="url(#bg)"/>
+<circle cx="560" cy="200" r="110" fill="#fbbf24"/><circle cx="600" cy="170" r="96" fill="#1e3a8a" opacity=".55"/>
+<path d="M0 470 200 300l130 120 120-90 180 150 170-110v230H0z" fill="#022c22"/>
+<path d="M200 300l45 42-52-8-40 22z" fill="#e2e8f0"/>
+<text x="40" y="80" font-family="system-ui,sans-serif" font-size="56" font-weight="700" fill="#fff">MudTail XR</text>
+<text x="42" y="124" font-family="system-ui,sans-serif" font-size="26" fill="#cbd5e1">مشهد تجريبي · sample scene</text>
+</svg>

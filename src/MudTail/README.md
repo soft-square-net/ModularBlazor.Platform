@@ -22,6 +22,7 @@ src/                  the library (everything published)
   windows/            The window manager: non-modal windows, the taskbar (model.js = the pure parts)
   lite/               MudTail Lite's script: the core entry (index.js) and one entry per opt-in part (plugins/)
   locales/            message packs for MudTail's own UI (ar.js: Arabic)
+  xr/                 the XR plugin: player and scene Designer (engine/ = everything that imports Three.js)
   styles/             SCSS sources (mudtail.scss entry) and the Tailwind preset (tailwind.css)
 demo/                 the showcase; it uses the library only through `mudtail`
   i18n/               demo languages: the localizer and the Arabic catalog (ar/*.js)
@@ -54,6 +55,9 @@ dist/                 build output (git-ignored)
 | `dist/mudtail.lite.css`, `dist/mudtail.lite.js` | MudTail Lite: the core only, for sites that need little; see [MudTail Lite](#mudtail-lite) |
 | `dist/lite/plugins/<name>.css`, `<name>.js` | Lite's opt-in parts, one stylesheet and one script each (`dist/lite/chunks/` holds the code they share) |
 | `dist/tailwind.css` | Tailwind v4 preset mapping the tokens to utilities |
+| `dist/mudtail.xr.js` | The XR plugin, player and Designer (`mudtail/xr`, or `loadPlugin`); Three.js is in `chunks/xr-*.js`, fetched when a scene comes near the screen. See [3D, VR and AR](#3d-vr-and-ar-xr) |
+| `dist/mudtail.xr.player.js` | The XR player-only edition (`mudtail/xr/player`) |
+| `dist/mudtail.xr.embed.js` | The standalone player that "Export player" puts inside its one HTML file |
 | `dist/mudtail.richtext.js` | The RichText plugin (`mudtail/richtext`, or `loadPlugin`): the WYSIWYG editor with ProseMirror inside; see [Rich text](#rich-text-mudrichtext-area-and-pack-richtext) |
 | `dist/mudtail.ads.js` | The Ads plugin (`mudtail/ads`, or `loadPlugin`): Google Ad Manager slots; see [Ads](#ads-google-ad-manager) |
 | `dist/mudtail.ads.site.js` | The Ads site edition: standalone, minified, for server-rendered pages without MudTail (UI.MudTail serves it from `js/plugins/`) |
@@ -1007,6 +1011,25 @@ Absent or `enabled: false` leaves the plugin exactly as above and loads no Prebi
   waits for the ID; the email never leaves the browser, no server of ours receives the hash; bidders see the UID2 token, not the email.
   The opt-out pages delete the record and the stored token (`forgetUid2`). The Prebid build now includes `userId` and `uid2IdSystem`
   (282 kB; rebuilt with `npm run build:prebid`). Not covered by tests: the real UID2 operator and a real Prebid auction.
+
+## 3D, VR and AR (XR)
+
+A plugin with two components: `xr-player` shows a scene (glTF/GLB, OBJ and STL models, pictures, 360° panoramas, text,
+sanitised HTML panels, hotspots and links between scenes) with orbit, walk, fly and look controls, and VR/AR where the
+browser has WebXR; `xr-designer` makes those scenes and exports a self-contained player page.
+
+```js
+import { use, createComponent } from 'mudtail';
+import xr from 'mudtail/xr';              // or 'mudtail/xr/player' on public pages
+
+use(xr);
+createComponent('xr-player', host, { sceneSrc: '/scenes/hall.json' });
+createComponent('xr-designer', other, {}, { save: ({ json }) => store(json) });
+```
+
+Markup works too: `<div data-mud="xr" data-scene-src="/scenes/hall.json"></div>` (needs `autoInit()`). The demo is
+`/xr.html` and Components ▸ Plugins ▸ 3D & XR. The scene document, the Designer and the limits are described in
+[docs/xr-scene-format.md](docs/xr-scene-format.md). Arabic texts ship with the plugin and the layout follows `dir`.
 
 ## Using it from Blazor
 

@@ -14,8 +14,9 @@ import countdown from './countdown.js';
 import designer from './designer.js';
 import windows from './windows.js';
 import lite from './lite.js';
+import xr from './xr.js';
 
-const parts = [shell, ide, components, forms, site, feedback, tree, statHero, imageEditor, plugins, countdown, designer, windows, lite];
+const parts = [shell, ide, components, forms, site, feedback, tree, statHero, imageEditor, plugins, countdown, designer, windows, lite, xr];
 
 export const messages = Object.assign({}, ...parts.map((p) => p.messages));
 export const patterns = parts.flatMap((p) => p.patterns ?? []);

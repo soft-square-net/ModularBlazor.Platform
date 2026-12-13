@@ -18,6 +18,9 @@ const lib = path.resolve(root, 'src');
 //   video-player -> dist/mudtail.video.player.js  the same plugin without the editor, for public sites
 //   lite   -> dist/mudtail.lite.js      the core JavaScript only (src/lite); every other part is a plugin entry in
 //             dist/lite/plugins/<name>.js (one per file in src/lite/plugins), sharing the core's chunks in dist/lite/chunks/
+//   xr     -> dist/mudtail.xr.js         the XR plugin: 3D / VR / AR player + scene Designer (Three.js in chunks)
+//   xr-player -> dist/mudtail.xr.player.js  the same plugin without the Designer
+//   xr-embed -> dist/mudtail.xr.embed.js   the standalone player the Designer puts into exported pages
 //   richtext -> dist/mudtail.richtext.js  the RichText plugin: the WYSIWYG editor (ProseMirror inside)
 //   ads    -> dist/mudtail.ads.js       the Ads plugin (Google Ad Manager slots)
 //   ads-site -> dist/mudtail.ads.site.js  the Ads site edition: standalone, for server-rendered public pages
@@ -159,6 +162,50 @@ export default defineConfig(({ mode }) => {
     };
   }
 
+  if (mode === 'xr' || mode === 'xr-player') {
+    const playerOnly = mode === 'xr-player';
+    // xr        -> dist/mudtail.xr.js         3D / VR / AR player + scene Designer
+    // xr-player -> dist/mudtail.xr.player.js  player only (public sites)
+    // Three.js stays a dynamic import: chunks next to the plugin, fetched when a player first comes on screen.
+    return {
+      publicDir: false,
+      build: {
+        outDir: 'dist',
+        emptyOutDir: false,
+        sourcemap: true,
+        target: 'es2022',
+        lib: {
+          entry: path.resolve(lib, playerOnly ? 'xr/player-index.js' : 'xr/index.js'),
+          formats: ['es'],
+          fileName: () => (playerOnly ? 'mudtail.xr.player.js' : 'mudtail.xr.js'),
+        },
+        rolldownOptions: { output: { chunkFileNames: 'chunks/xr-[name]-[hash].js' } },
+      },
+    };
+  }
+
+  if (mode === 'xr-embed') {
+    // The standalone player that the Designer's "Export player" puts into a page: one minified classic script with
+    // Three.js inside, so the exported file needs no server and no network.
+    return {
+      publicDir: false,
+      build: {
+        outDir: 'dist',
+        emptyOutDir: false,
+        sourcemap: false,
+        target: 'es2022',
+        minify: true,
+        lib: {
+          entry: path.resolve(lib, 'xr/embed.js'),
+          formats: ['iife'],
+          name: 'mudXrEmbed',
+          fileName: () => 'mudtail.xr.embed.js',
+        },
+        rolldownOptions: { output: { codeSplitting: false, minify: true } },
+      },
+    };
+  }
+
   if (mode === 'richtext') {
     // A plugin module like the video's: loadPlugin('./mudtail.richtext.js'), or import 'mudtail/richtext' in a bundler.
     // ProseMirror is inside it and nowhere else in the core bundles; it imports nothing from MudTail.
@@ -234,6 +281,8 @@ export default defineConfig(({ mode }) => {
         { find: /^mudtail\/lite\/([\w-]+)$/, replacement: `${lib.replace(/\\/g, '/')}/lite/plugins/$1.js` },
         { find: /^mudtail\/mudtail\.lite\.css/, replacement: path.resolve(lib, 'styles/lite/mudtail.lite.scss') },
         { find: /^mudtail\/lite\/plugins\/([\w-]+)\.css/, replacement: `${lib.replace(/\\/g, '/')}/styles/lite/plugins/$1.scss` },
+        { find: /^mudtail\/xr\/player$/, replacement: path.resolve(lib, 'xr/player-index.js') },
+        { find: /^mudtail\/xr$/, replacement: path.resolve(lib, 'xr/index.js') },
         { find: /^mudtail\/richtext$/, replacement: path.resolve(lib, 'richtext/index.js') },
         { find: /^mudtail\/ads$/, replacement: path.resolve(lib, 'ads/index.js') },
         { find: /^mudtail\/video\/player$/, replacement: path.resolve(lib, 'video/player-index.js') },
@@ -253,6 +302,7 @@ export default defineConfig(({ mode }) => {
           news: path.resolve(root, 'demo/news.html'), // news home page (MudTail components, Arabic RTL)
           animator: path.resolve(root, 'demo/animator.html'), // GSAP Animator Studio (full screen)
           video: path.resolve(root, 'demo/video.html'), // video player with ads + the ad-break editor
+          xr: path.resolve(root, 'demo/xr.html'), // XR scene player and Designer
           'lite-frame': path.resolve(root, 'demo/lite-frame.html'), // one live example of the MudTail Lite tutorial
         },
       },

@@ -15,6 +15,9 @@
     "./animator/player": "./dist/mudtail.animator.player.js",
     "./video": "./dist/mudtail.video.js",
     "./video/player": "./dist/mudtail.video.player.js",
+    "./xr": "./dist/mudtail.xr.js",
+    "./xr/player": "./dist/mudtail.xr.player.js",
+    "./xr/embed": "./dist/mudtail.xr.embed.js",
     "./richtext": "./dist/mudtail.richtext.js",
     "./ads": "./dist/mudtail.ads.js",
     "./ads/site": "./dist/mudtail.ads.site.js",
@@ -45,13 +48,14 @@
   ],
   "scripts": {
     "dev": "vite",
-    "build": "npm run clean && npm run build:lib && npm run build:lite && npm run build:blazor && npm run build:monaco-workers && npm run build:animator && npm run build:video && npm run build:richtext && npm run build:ads && npm run build:css && npm run build:css:lite",
+    "build": "npm run clean && npm run build:lib && npm run build:lite && npm run build:blazor && npm run build:monaco-workers && npm run build:animator && npm run build:video && npm run build:xr && npm run build:richtext && npm run build:ads && npm run build:css && npm run build:css:lite",
     "build:lib": "vite build --mode lib",
     "build:lite": "vite build --mode lite",
     "build:blazor": "vite build --mode blazor",
     "build:monaco-workers": "vite build --mode monaco-workers",
     "build:animator": "vite build --mode animator && vite build --mode animator-player",
     "build:video": "vite build --mode video && vite build --mode video-player",
+    "build:xr": "vite build --mode xr && vite build --mode xr-player && vite build --mode xr-embed",
     "build:richtext": "vite build --mode richtext",
     "build:ads": "vite build --mode ads && vite build --mode ads-site && npm run build:prebid",
     "build:prebid": "node scripts/build-prebid.mjs",
@@ -77,7 +81,8 @@
     "prosemirror-model": "^1.25.13",
     "prosemirror-schema-list": "^1.6.1",
     "prosemirror-state": "^1.4.4",
-    "prosemirror-view": "^1.44.2"
+    "prosemirror-view": "^1.44.2",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.3",
