@@ -64,6 +64,7 @@ builder.Services.AddScoped<ModuleManager>();
 builder.Services.AddScoped<ActiveModuleService>();
 builder.Services.AddScoped<soft.square.net.ModularBlazor.Abstractions.IModuleNavigation>(sp => sp.GetRequiredService<ModuleManager>());
 // The menus (main, secondary, user) the modules' MenuGroup / MenuLink attributes fill, shown by <MenuZone> in layouts.
+builder.Services.AddSingleton(new ShellHome(builder.Configuration["Shell:HomePage"]));
 builder.Services.AddScoped<MenuCustomizations>();
 builder.Services.AddScoped<MenuBadgeService>();
 builder.Services.AddScoped<soft.square.net.ModularBlazor.Abstractions.Menus.IMenuBadges>(sp => sp.GetRequiredService<MenuBadgeService>());
