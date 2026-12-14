@@ -38,11 +38,36 @@ again.
 | `GetAsync(module, key)` | The value as a `JsonElement`, or null when unset. `GetAsync<T>` reads it in your own type (web JSON naming); a value of another shape reads as unset. |
 | `GetAllAsync(module)` | All of the module's values, by key. |
 | `SetAsync(module, key, value)` | Sets it; `null` (or `RemoveAsync`) removes it. The new value is seen at once and `Changed` is raised; the task completes when the server has kept it. |
+| `TrySetAsync(module, key, value)` | Like `SetAsync`, but returns a `PreferenceWriteResult` instead of throwing (since preview.39). |
 | `Changed` | A value changed in this session (`Key` is null when a whole module was reloaded, after another user signed in or another device changed it). |
 
 `SetAsync` throws `UserPreferenceException` when the server refuses the value (`Status` 409: too many values; 403:
 acting as another member; 413: too large) or cannot be reached. The value stays set for the session either way, so a
 form mode does not jump back. Catch it if you want to tell the user; most callers can ignore it.
+
+### Saying whether it was kept
+
+Use `TrySetAsync` (or `TrySetAsync<T>`) when the UI would otherwise say "saved", for example while
+[acting as another member](/backend/impersonation/):
+
+```csharp
+var result = await Preferences.TrySetAsync(UserPreferenceKeys.DynamicFields, UserPreferenceKeys.FormMode(field.Key), "compact");
+if (result.Refused) { /* do not say "saved"; result.Status says why */ }
+```
+
+| `Status` | Meaning |
+|---|---|
+| `Saved` | The server kept it (`Persisted` is true) |
+| `MemoryOnly` | Signed out, or no preferences module on the server: kept for this session only. Not a refusal |
+| `ActingAsAnotherMember` | 403 |
+| `TooMany` | 409 |
+| `TooLarge` | 413 |
+| `NotKept` | The server could not be reached, or answered with another error |
+
+With the host's implementation, a value the server **refuses** is taken back out of the memory copy (unless something
+else set the key meanwhile) and `Changed` is raised with the value that stands. When the server cannot be reached, the
+value stays set. `SetAsync` behaves as before. An invalid module, key or value still throws `ArgumentException`. Other
+implementations of `IUserPreferences` get a default `TrySetAsync` that runs `SetAsync` and maps the exception.
 
 ## Rules for modules
 

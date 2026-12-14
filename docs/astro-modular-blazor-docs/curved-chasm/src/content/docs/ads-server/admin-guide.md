@@ -26,6 +26,9 @@ The pages are open to every signed-in user; the API decides. A tab you lack the 
 | GAM sync | `/ads/gam` | `ads.settings` |
 | History | `/ads/history` | `ads.settings` |
 
+Placing ad slots in post designs is a separate permission, **`ads.place`**: no other permission implies it, and
+`ads.settings` does not allow it. See [Ad slots in designs](/modules/content-designer/ad-slots/).
+
 ## Saving works the same on every settings tab
 
 All settings tabs edit **one document per tenant**. Each tab has:
@@ -50,20 +53,26 @@ Problems (a duplicate code, a bad size) are listed and nothing is saved until th
 | Countries where house campaigns always win | Two-letter codes, separated by spaces or commas. Stored now, used from phase G3 |
 | Extra ads.txt lines | One per line (SSPs, Amazon). The Google line is made from the AdSense publisher id |
 
-**Start from the starter settings** loads the starter document into the form (ads off, three slot types, the tiers, the
-low floors). It is not kept until you save.
+**Start from the starter settings** loads the starter document into the form (ads off, three slot types plus the
+design-only `rail` and `between`, the tiers, the low floors). It is not kept until you save.
 
 ## Slots
 
-One row per slot type: **Code**, **Kind** (Top banner, In the article, Mobile anchor), **GAM ad unit** (a path under
-the network; `{section}` is the page's section), **Sizes** (`0: 320x50 320x100 | 768: 728x90 970x250`), **Space on
-mobile (px)** and **Space on desktop (px)**. **Add a slot type** / **Remove**. Details:
-[Google Ad Manager, step 2](/ads-server/google-ad-manager/#2-slot-types-and-gam-ad-units-slots-tab).
+One row per slot type: **Code**, **Kind** (Top banner, In the article, Mobile anchor, Side rail, Between blocks), **GAM
+ad unit** (a path under the network; `{section}` is the page's section), **Sizes** (`0: 320x50 320x100 | 768: 728x90
+970x250`), **Space on mobile (px)**, **Space on desktop (px)** and **Placeable in designs** (a designer may put it in a
+post design; settings saved before this field count as placeable). **Add a slot type** / **Remove**.
+
+**Placed slots per page (at most)** (default 6, 0 to 12) limits the slots a design places. A page has at most one top
+banner, one mobile anchor and one rail. Side rail and Between blocks come only from designs: section rules never add
+them. Details: [Google Ad Manager, step 2](/ads-server/google-ad-manager/#2-slot-types-and-gam-ad-units-slots-tab).
 
 ## Sections
 
-One rule per section: **Section** (a term id, or `*` for every section without its own rule), the slot types it shows,
-**No ads**, **In-article every (paragraphs)**, **In-article at most**. **Add a section rule** / **Remove**.
+One rule per section: **Section**, the slot types it shows, **No ads**, **In-article every (paragraphs)**, **In-article
+at most**. **Add a section rule** / **Remove**. With a term picker (Module.Taxonomies) you pick the section and see its
+name; the term id is what is saved. Without one you type the id. The rule for all other sections is `*`. A design that
+places a kind replaces the rule's slots of that kind.
 
 ## Tiers and floors
 
@@ -76,9 +85,9 @@ Saving does not change GAM: run the **GAM sync** after.
 
 ## Posts without ads
 
-Search the list, or add a post: **Post public id** (from the post's address), **Reason (optional)**, **Turn ads off**.
-The list shows the post, reason, who and since when; **Show ads again** removes it. Pages follow within Site's cache
-time.
+Search by title or reason, or use **Choose a post…** to pick one, add a **Reason (optional)** and **Turn ads off**. The
+list shows the post's title, reason, who (by name) and since when, 20 to a page; **Show ads again** removes it. A post
+that is no longer published is marked so. Pages follow within Site's cache time. Needs `ads.posts`.
 
 ## Header bidding
 
@@ -140,4 +149,5 @@ says which host setting to ask for.
 
 ## History
 
-Every saved version: **Version**, **By**, **When**, **What changed**. **Open** shows that version's document.
+Every saved version: **Version**, **By** (the member's name, else *Unknown user*), **When**, **What changed**. **Open**
+shows that version's document.

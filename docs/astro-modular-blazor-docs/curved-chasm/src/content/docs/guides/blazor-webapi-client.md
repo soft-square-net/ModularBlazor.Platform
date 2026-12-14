@@ -73,6 +73,8 @@ The port of the app is part of its registration, so all of these must agree with
 | WebApi pools | `Cors:AllowedOrigins` contains `http://localhost:5070`. The AppHost sets `Cors__AllowedOrigins__0` on every replica; it is empty by default |
 | AppHost | `BlzWebClientPort` and `BlzWebClientOrigin` in `src/Aspire/Hybird/AppHost.cs` |
 
+`Shell:HomePage` (optional) makes `/` open another page; see [The home page](/guides/menus/#the-home-page).
+
 ## Sign-in
 
 ```mermaid
@@ -128,6 +130,11 @@ sequenceDiagram
     C-->>B: the module (cached for a year: the URL changes with every version)
     B->>B: checks the SHA-256, loads it
 ```
+
+**The loading screen.** Until the app starts, `wwwroot/index.html` shows the company logo
+(`img/softsquare-logo.png`) with a halo and two turning rings above the caption; the animation stops under
+`prefers-reduced-motion`. It is static HTML and CSS (`css/app.css`), so replace the image and styles there. It was
+checked as a static page only, not with the app running, and the halo in dark mode is unconfirmed.
 
 **The manifest.** `ModuleManager` asks for it before the first render (anonymously, or with the token of a session
 that is still in the browser), again on sign-in and sign-out, and at most once a minute on navigation. With the
@@ -309,6 +316,23 @@ tenant, and its CORS policy (`Cors:AllowedOrigins`) must contain the app's origi
 
 The old Host's module management pages and the sample Users table are gone from `Module.Admin`; client and host
 modules are managed on `/client-modules` and `/host-modules`.
+
+## Bad requests
+
+A request an endpoint cannot read answers a **ProblemDetails** (RFC 7807) in the request's language, in every
+environment and for host, Carter and runtime-module endpoints, never a stack trace (since preview.28). The title is
+"The request is not valid." and `detail` says what is wrong:
+
+| Request | Status | Extensions |
+| --- | --- | --- |
+| A required query, route, header or form value is missing | 400 | `parameter`, `source` |
+| A value of the wrong type (`/items/abc` for `int id`) | 400 | `parameter` |
+| A JSON body that does not parse or bind | 400 | `parameter`, `source`, `path` (when known) |
+| The body is missing | 400 | `parameter`, `source` |
+| A content type the endpoint does not accept | 415 | |
+
+A client should show `detail`. Other `BadHttpRequestException`s, such as a body over the size limit, keep their status
+and the framework's text.
 
 ## Host module management
 

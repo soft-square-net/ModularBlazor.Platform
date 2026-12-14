@@ -34,8 +34,7 @@ scope `api`; `Readers:ServiceClientId`, `ServiceClientSecret`, `ServiceAuthority
 | `taxonomies.read` | Taxonomies | section names from terms | no section from a term |
 | `org.read` | Organization | section names from units | no section from a unit |
 
-The README names the last one `organization.read`; Organization's permission is `org.read` (**to confirm** in a live
-run, and fix the README). Content has no read-only "see every post" permission, so the one granted also allows its own
+The module's README names the same `org.read` (fixed in Module.Readers PR #11; not confirmed in a live run). Content has no read-only "see every post" permission, so the one granted also allows its own
 action; the exporter only sends `GET` requests. Published text, views and public files are read anonymously.
 
 ## Roles

@@ -6,6 +6,11 @@ sidebar:
 ---
 
 
+:::note
+The ports and command on this page are for the first demo. The current `demo/arabic-newsroom` folder is
+[Arabic demo 2](/demo/arabic-demo-2/), with other ports and more modules.
+:::
+
 ## Requirements
 
 - Windows, the .NET 10 SDK, Docker Desktop and Node.js (only for the scripted recorder).

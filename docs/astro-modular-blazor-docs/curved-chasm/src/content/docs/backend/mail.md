@@ -44,12 +44,17 @@ The `mail` module (`Modules/Core/WebApi.Modules.Core.Mail`) then:
 
 The identity service sends its own messages (invitations, password links) from its own outbox.
 
+In the HTML part of every platform mail, each `http(s)://` address in the small print (notes) is a clickable link
+(since preview.36); trailing punctuation stays outside it and the rest of the text is still HTML-encoded. The
+plain-text copy is unchanged.
+
 ## One message to one address (`ITransactionalMail`)
 
 For mail to someone who is not a member, which the queue cannot carry:
 
 ```csharp
-public sealed record TransactionalMail(string ToAddress, string Kind, string Language, MailContent Content);
+public sealed record TransactionalMail(string ToAddress, string Kind, string Language, MailContent Content,
+    string? UnsubscribeUrl = null);
 
 public interface ITransactionalMail
 {
@@ -62,6 +67,10 @@ public interface ITransactionalMail
 - The button's URL **may carry a one-time secret**, because nothing is stored.
 - It throws `MailNotConfiguredException` when the deployment has no mail server or sender, `ArgumentException` for an
   invalid message, and another exception when the server refuses or cannot be reached. The caller decides what to do.
+- `UnsubscribeUrl` (optional, since preview.36) is sent as the `List-Unsubscribe: <url>` header, over SMTP and with
+  Postmark, so a mail client can offer "Unsubscribe". It must be an absolute http(s) URL without whitespace or `<>`,
+  else `ArgumentException`. There is **no one-click** unsubscribe (`List-Unsubscribe-Post`): the address is a page the
+  reader opens. Queued `MailRequest` mail has no such property.
 - No queue, retries, suppression list or opt-outs: the caller owns those.
 - It is absent in a test host. Resolve it optionally, as [Audience](/modules/audience/#mail) does: with it the module
   sends real mail, without it a logging fake.
@@ -121,5 +130,6 @@ In a deployment of several pools, point the webhook at a pool that holds every t
 Blazor client's **Mail** page (`/mail`) shows the parts the user may use.
 
 :::caution[Not verified]
-`ITransactionalMail` has unit tests, but no real SMTP or Postmark send has been run with it.
+An Audience confirmation sent through Mailpit (SMTP) is what led to the clickable links and `List-Unsubscribe` above.
+The header and links have unit tests; no send through a real Postmark account has been checked.
 :::

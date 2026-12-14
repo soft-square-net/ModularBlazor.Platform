@@ -15,7 +15,7 @@ sidebar:
 
 | المسار | يفعل |
 | --- | --- |
-| `GET /public/page?post=&section=&lang=&tags=` | إعدادات صفحة عامة واحدة. `Cache-Control: public, max-age=60` |
+| `GET /public/page?post=&section=&lang=&tags=&placed=` | إعدادات صفحة عامة واحدة. `Cache-Control: public, max-age=60` |
 | `GET /public/ads.txt` | `text/plain`: سطر Google من معرف ناشر AdSense، ثم الأسطر الإضافية، دون تكرار |
 | `GET /public/floors` | بيانات Prebid Floors (المخطط 2) لشريحة المشاهد، من ترويسة الدولة. `max-age=300` و`Vary` على تلك الترويسة (G2) |
 | `GET /public/currency.json` | ملف `conversionRateFile` لـPrebid: أساسه الدولار، وخريطة `conversions` (G2) |
@@ -30,6 +30,7 @@ sidebar:
 | `GET /settings/starter` | `ads.settings` | الإعدادات المبدئية، للبدء منها أو العودة إليها |
 | `GET /settings/versions?page=&pageSize=` | `ads.settings` | من غير الإعدادات ومتى |
 | `GET /settings/versions/{version}` | `ads.settings` | إصدار محفوظ واحد |
+| `GET /placement/slot-types` | `ads.place` أو `ads.settings` | أنواع المواضع التي يمكن للتصميم وضعها، وحدود الوضع |
 | `GET /ads-off?search=&page=&pageSize=` | `ads.posts` | المنشورات المعروضة بلا إعلانات |
 | `PUT /ads-off/{publicId}` | `ads.posts` | عرض منشور بلا إعلانات، مع سبب اختياري |
 | `DELETE /ads-off/{publicId}` | `ads.posts` | إعادة الإعلانات للمنشور؛ `204` |
@@ -68,6 +69,26 @@ sidebar:
 
 - ترقم مواضع داخل المقال `in-article-1` و`-2`…؛ و`after` الفقرة التي يليها كل منها.
 - مفتاح القسم في `adUnit` و`targeting` هو `section` المرسل، أو `general` إن لم يرسل. و`lang` افتراضيه `ar`.
+
+### المواضع التي وضعها التصميم (`placed=`)
+
+يمكن لتصميم المنشور أن يحوي كتل مواضع إعلانية. يكرر Module.Site كل كتلة بصيغة `placed={code}@{place}`، مع `~{after}`
+اختياريا:
+
+```
+GET /api/ads/public/page?post=abc123&section=sports&lang=ar&placed=top-banner@ad-slot-3&placed=in-article@ad-slot-5~4
+```
+
+- `code` رمز نوع الموضع و`place` معرف الكتلة الذي يصبح `id` للموضع (كلاهما من `[A-Za-z0-9_-]` وحتى 40)؛ و`after` من 1 إلى
+  50 ولا يهم إلا لمواضع داخل المقال. 12 قيمة على الأكثر؛ والزيادة أو القيمة الخاطئة جوابها 400.
+- تسرد المواضع المقبولة مع `"placed": true`. **يغلب التصميم لكل نوع:** لا تضاف مواضع قاعدة القسم من نوع وضعه التصميم. ولا
+  يأتي `rail` و`between` من قاعدة أبدا.
+- الموضع الذي لا تعرضه الصفحة يرد في `rejected: [{ place, reason }]` (لا يوجد الحقل إلا إذا أرسل `placed`):
+  `unknown-slot` أو `limit` أو `duplicate` أو `kind-limit` أو `in-article-max`.
+- وتبقى أجوبة «بلا إعلانات» أدناه سارية.
+
+يجيب `GET /api/ads/placement/slot-types` بـ`{ slotTypes: [{ code, kind, adUnit, sizes, reserve, placeable, ampSizes? }],
+policy: { maxPerPage, kinds } }`.
 
 ### كتلة `prebid` (G2)
 

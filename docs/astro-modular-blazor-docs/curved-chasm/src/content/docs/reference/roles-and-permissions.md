@@ -147,6 +147,8 @@ These are the jobs [tutorial 1](/tutorials/newsroom-setup/) sets up. "Standing" 
 | | `impersonation.manage` | End any session or all of them; change the lengths. Every `impersonation.*` permission is blocked while acting, and a member who holds one cannot be acted as |
 | Storage | `storage.access` | Use Storage: your home folder and what the access lists open to you |
 | | `storage.admin` | Bypass the access lists, manage groups and the whole recycle bin |
+| | `storage.archive-read` | Read one file by its id and get a download link or export ticket, with no access-list entry (Archiving's service client) |
+| | `storage.archive-write` | The central archive's intake, inside collections only (grant in the `archive` tenant only) |
 | | `storage.events` | Read Storage's event feed (workflow services) |
 | | `storage.lifecycle`, `storage.legal-holds` | Place and release holds and move files between tiers (other modules' services); release a legal hold |
 | Media | `media.access` | Describe and search files; each file's Storage access list decides read and change |

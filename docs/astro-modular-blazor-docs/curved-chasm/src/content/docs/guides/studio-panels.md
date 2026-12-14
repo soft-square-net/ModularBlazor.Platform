@@ -146,3 +146,6 @@ A module can also add a **kind of block** to a studio, and its own findings to t
   the blocks of a template in the view, whether the view is Linked, its regions, the user's block permissions, and the fork command.
 - `IStudioProblemSources.Register(studio, contextValue, source)` adds a module's own problems (`StudioProblem.Source`, e.g. `ads`) to
   the Problems list and the Writer's checklist while the registering component is mounted; dispose the registration with the component.
+- **Permissions.** Unlike menu entries and panels, a studio block **stays in the manifest for a user without its
+  permission** (since preview.39), so the studio can show the toolbox entry disabled with the reason instead of hiding
+  it. Do not treat the presence of an entry as a right: the server must still refuse the save.

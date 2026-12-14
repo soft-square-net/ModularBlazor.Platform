@@ -1,0 +1,134 @@
+---
+title: Video player with ads
+description: "MudTail's video plugin: a player for MP4, HLS and DASH with self-served ads, and the editor that places ad breaks on a video."
+sidebar:
+  order: 17
+---
+
+The `video` plugin (`src/MudTail/src/video/`) adds two components: `video-player` plays a video with its **ad plan**,
+and `video-ad-editor` places ad breaks on a video's timeline and saves that plan. The editor does not cut or encode
+video. MudTail does not decide which ad to show: it plays the plan it is given.
+
+## Editions
+
+| Import | Built file (`npm run build:video`) | Holds |
+| --- | --- | --- |
+| `mudtail/video/player` | `mudtail.video.player.js` | The player, for public pages |
+| `mudtail/video` | `mudtail.video.js` | The player and the editor, for admin pages |
+
+Both register the plugin `video`, so install one per page. hls.js is fetched only for `.m3u8` sources (where Media
+Source Extensions are missing, native HLS is used) and dash.js only for `.mpd` sources.
+
+## Player
+
+```js
+import { use, createComponent } from 'mudtail';
+import video from 'mudtail/video/player';
+
+use(video);
+const player = createComponent('video-player', document.querySelector('#player'), {
+  src: 'https://cdn.example.com/v/123/master.m3u8',   // MP4, .m3u8 (HLS) or .mpd (DASH)
+  poster: '/v/123/poster.jpg',
+  captions: [{ src: '/v/123/ar.vtt', srclang: 'ar', label: 'العربية', default: true }],
+  adPlanSrc: '/api/ads/plan?video=123&section=sports',  // or adPlan: { breaks: [ … ] }
+  autoplay: 'muted',
+  reportUrl: '/api/ads/events', consent: { ads: false },
+}, {
+  ad: (e) => console.log(e.event, e.breakId, e.adId),
+});
+```
+
+The URLs are examples: MudTail has no server side for plans or reports.
+
+Server-rendered and Razor markup can use the behaviour instead (it needs `autoInit()`):
+
+```html
+<div data-mud="video" data-src="https://cdn.example.com/v/123/master.m3u8" data-title="Match highlights"
+     data-ad-plan-src="/api/ads/plan?video=123" data-autoplay="muted" data-report-url="/api/ads/events"></div>
+```
+
+Its events bubble from the element as `video:ad`, `video:ended` and so on.
+
+| Option | Meaning |
+| --- | --- |
+| `src` | A URL, `{ src, type }`, or a list of them |
+| `adPlan`, `adPlanSrc` | The plan, or a URL that returns it (204 or 404 means no ads) |
+| `autoplay` | `'none'` (default), `'muted'` (starts when half on screen, pauses when scrolled away), `'sound'` |
+| `lazy` | Default `true`: the source is attached when the player nears the viewport |
+| `poster`, `title`, `captions`, `loop`, `startAt`, `controls` | Captions are WebVTT tracks |
+| `reportUrl`, `videoId`, `consent`, `tracking` | Reporting and ad beacons. Nothing is sent until `consent.ads` is true; `tracking: false` turns both off |
+| `policy` | In the player only `minGap` and `seek` are taken from here; the other rules come from the plan |
+
+**Methods:** `play`, `pause`, `toggle`, `seek`, `mute`, `skipAd`, `playBreak({ ads })`, `setConsent`, `setSource`,
+`getState`, `dispose`. **Events:** `ready`, `play`, `pause`, `ended`, `error` and `ad`. **Keys:** Space or K, arrows
+(5 seconds, swapped in right-to-left), J and L (10 seconds), M, C, F, Home and End.
+
+## The ad plan
+
+```js
+{
+  type: 'mudtail-ad-plan', version: 1,
+  policy: { minGap: 120, skipAfter: 5, maxNonSkippable: 30, maxPodLength: 90, seek: 'last' },
+  breaks: [
+    { id: 'pre', offset: 'start', ads: [
+      { id: 'img1', type: 'image', src: '/ads/a.svg', alt: 'Sponsor', duration: 5, skipAfter: 3,
+        clickUrl: 'https://advertiser.example/' },
+    ] },
+    { id: 'ovl', kind: 'overlay', offset: 25, duration: 12, place: 'bottom', size: 'banner', ads: [ … ] },
+    { id: 'mid', offset: '00:45', ads: [ … ] },
+    { id: 'post', offset: 'end', ads: [ … ] },
+  ],
+}
+```
+
+- `offset` is `start`, `end`, seconds, `mm:ss`, `hh:mm:ss` or `NN%`. A live stream cannot have a post-roll.
+- Ad `type` is `image`, `gif`, `video` or `html` (shown in a sandboxed iframe). Overlays cannot be video.
+- `skipAfter: null` makes an ad non-skippable. `startAt` / `endAt` set a flight; ads sharing a `slot` rotate by
+  `weight`.
+- The values in `policy` above are the defaults, in seconds. `seek` (`last`, `all`, `none`) says what plays after a
+  jump over mid-rolls.
+- A creative that fails or does not load in time is skipped, so a broken ad does not block the video.
+
+## Editor
+
+```js
+import video from 'mudtail/video';
+use(video);
+const editor = createComponent('video-ad-editor', host, {
+  video: '/v/123/master.m3u8', plan: savedPlan, policy: siteSettings, mediaPicker: true,
+}, {
+  save: ({ json }) => fetch('/api/ads/videos/123/plan', { method: 'PUT', body: json,
+    headers: { 'Content-Type': 'application/json' } }),
+  pickmedia: ({ requestId, accept }) => openMediaLibrary(accept).then((m) => editor.completePick(requestId, m)),
+});
+```
+
+It has a timeline with draggable breaks, an inspector, undo and redo, and **Preview** in the real player with tracking
+off. Saving is blocked while the problems list is not empty (missing alt text or source, unsafe click URL, the
+non-skippable and pod-length limits). `save` returns the problems.
+
+## Blazor
+
+There is no Razor component. The host serves the built file and its `chunks/` itself (`UI.MudTail` does not ship it),
+then loads the plugin and creates the component:
+
+```csharp
+var mud = await JS.InvokeAsync<IJSObjectReference>("moduleHost.get", "UI.MudTail");
+await mud.InvokeAsync<JsonElement>("loadPlugin", "./_content/MyCompany.Plugins/mudtail.video.player.js");
+player = await mud.InvokeAsync<IJSObjectReference>("create", "video-player", host,
+    new { src = Video.Url, autoplay = "muted" }, DotNetObjectReference.Create(this));   // OnMudEvent
+```
+
+Call `await player.InvokeVoidAsync("dispose")` when the page goes.
+
+## Try it
+
+`npm run dev` in `src/MudTail`, then `/video.html` (`?kind=hls`, `dash` or `mp4`; `?tab=editor`), or
+**Components ▸ Plugins ▸ Video & ads** in the demo.
+
+## Limits
+
+- Not built: VAST, VMAP and IMA, timeline thumbnails, a quality menu, Razor components.
+- Checked in Chromium only. Safari, iOS and Firefox are untested.
+- The Arabic ad labels still need review by an Arabic editor.
+- The [Ads Server](/ads-server/) does not serve video ad plans yet.

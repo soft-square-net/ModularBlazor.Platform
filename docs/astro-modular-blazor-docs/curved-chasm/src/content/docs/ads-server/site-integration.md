@@ -36,12 +36,33 @@ When the answer has ads, Site adds to the page, after everything else:
      and summary not counted), never after the last paragraph;
    - `mobile-anchor` before `</body>`.
 
-   Other slot types are left out of Site's pages.
+   Other slot types are left out of Site's pages, except where the design placed them (below).
 
 **Ads fail open.** A page without ads (the Ads Server's 404 problem, or `enabled: false`) is unchanged. Without the
 Ads Server (a plain 404 or 401 at its route), or when it fails, the page is served exactly as without ads, never a 503.
 After a failure the page's last answer on this replica is used, and the Ads Server is asked again after 10 seconds.
 Answers are cached like Content's (`Site:CacheSeconds`).
+
+### Slots placed in a design
+
+A page designed with [ad slot blocks](/modules/content-designer/ad-slots/) carries empty `cd-ad` markers. Site sends
+each to the Ads Server as `placed={code}@{place}`, plus `~{after}` for an in-article paragraph (at most 12; the first of
+each place counts):
+
+```
+GET /api/ads/public/page?post=abc123&section=sports&lang=ar&placed=top-banner@ad-slot-3&placed=in-article@ad-slot-5~4
+```
+
+- An accepted slot (`"placed": true`) replaces its marker with a `mud-ad` slot that keeps the design's `data-mb-*`
+  attributes and reserves the slot's height. An in-article slot with a paragraph moves to that paragraph; the summary,
+  byline and date lines of a designed page are not counted.
+- **The design wins per kind**: rule slots of a kind the design placed are not added. `rail` and `between` only ever
+  come from a design.
+- The Ads Server lists what it left out as `rejected: [{ place, reason }]`: `unknown-slot` (no such type, or not
+  placeable), `limit` (over the placed slots per page), `duplicate`, `kind-limit` (a second top banner, anchor or
+  rail), `in-article-max`. Site logs them and removes their markers.
+- With no ads at all (turned off, or the Ads Server absent or failing) every marker is removed. AMP pages are not
+  touched, and a page without markers is unchanged.
 
 ### Site settings
 

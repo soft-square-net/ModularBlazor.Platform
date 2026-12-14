@@ -71,6 +71,8 @@ dotnet run --project src/apps/blazor/ModularBlazor.BlzWebClient
 | مجموعات WebApi | يحتوي `Cors:AllowedOrigins` على `http://localhost:5070`. يضبط AppHost المتغير `Cors__AllowedOrigins__0` على كل نسخة؛ وهو فارغ افتراضيا |
 | AppHost | `BlzWebClientPort` و`BlzWebClientOrigin` في `src/Aspire/Hybird/AppHost.cs` |
 
+يجعل `Shell:HomePage` (اختياري) المسار `/` يفتح صفحة أخرى؛ انظر [الصفحة الرئيسية](/ar/guides/menus/#الصفحة-الرئيسية).
+
 ## تسجيل الدخول
 
 ```mermaid
@@ -106,6 +108,10 @@ sequenceDiagram
 `wwwroot/css/mudtail.css`، وهي نسخة يحدثها البناء من `src/MudTail/dist` إن وجد. وتتبع الوضع الداكن للنظام.
 
 ## وحدات العميل
+
+**شاشة التحميل.** إلى أن يبدأ التطبيق، تعرض `wwwroot/index.html` شعار الشركة (`img/softsquare-logo.png`) مع هالة
+وحلقتين دوارتين فوق العبارة؛ وتتوقف الحركة مع `prefers-reduced-motion`. وهي HTML وCSS ثابتان (`css/app.css`)، فاستبدل
+الصورة والأنماط هناك. تحقق منها كصفحة ثابتة فقط لا مع التطبيق، ولم يتأكد من الهالة في الوضع الداكن.
 
 لا يشحن التطبيق أي وحدة. تملكها الوحدة الأساسية **client-modules** في WebApi (‏`/api/client-modules` على مجموعة core،
 عبر البوابة): تخزن كل إصدار، وتطبق إعدادات كل وحدة، وتخبر كل مستخدم بالوحدات التي يحصل عليها.
@@ -287,6 +293,23 @@ sequenceDiagram
 
 أزيلت من `Module.Admin` صفحات إدارة الوحدات الخاصة بـ Host القديم وجدول المستخدمين التجريبي؛ وتدار وحدات العميل
 والمضيف في `/client-modules` و`/host-modules`.
+
+## الطلبات غير الصالحة
+
+الطلب الذي لا تستطيع النقطة قراءته يجاب عنه بـ **ProblemDetails** (RFC 7807) بلغة الطلب، في كل البيئات ولنقاط المضيف
+وCarter ووحدات وقت التشغيل، ودون أي تتبع للمكدس (منذ preview.28). عنوانه «الطلب غير صالح» (The request is not valid.) ويقول `detail`
+ما الخطأ:
+
+| الطلب | الحالة | الإضافات |
+| --- | --- | --- |
+| قيمة مطلوبة مفقودة في الاستعلام أو المسار أو الترويسة أو النموذج | 400 | `parameter`، `source` |
+| قيمة من نوع خاطئ (`/items/abc` والمعامل `int id`) | 400 | `parameter` |
+| جسم JSON لا يقرأ أو لا يرتبط | 400 | `parameter`، `source`، `path` (إن عرف) |
+| الجسم مفقود | 400 | `parameter`، `source` |
+| نوع محتوى لا تقبله النقطة | 415 | |
+
+ينبغي للعميل أن يعرض `detail`. وتحتفظ حالات `BadHttpRequestException` الأخرى، كالجسم الأكبر من الحد، برمز حالتها ونص
+إطار العمل.
 
 ## إدارة وحدات المضيف
 

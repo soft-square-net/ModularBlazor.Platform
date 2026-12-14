@@ -35,6 +35,10 @@ npm install ../../src/MudTail      # from the Astro project; adjust the relative
 | `mudtail/tailwind.css` | إعداد Tailwind v4 يربط المتغيرات بالأصناف المساعدة |
 | `mudtail/mudtail.lite.css` و`mudtail/lite` | بناء النواة فقط، مع إضافات تختارها. في فرعين ولم يدمج بعد: انظر [MudTail Lite](/ar/guides/mudtail-lite/) |
 | `mudtail/blazor` | وحدة تشغيل بيني مستقلة لـ `IJSRuntime`. لا حاجة إليها في Astro. |
+| `mudtail/video` و`mudtail/video/player` | مشغل الفيديو مع الإعلانات ومحرره: انظر [مشغل الفيديو](/ar/guides/mudtail-video/) |
+| `mudtail/richtext` | إضافة محرر النصوص المنسقة: انظر [محرر النصوص](/ar/guides/mudtail-richtext/) |
+| `mudtail/xr` و`mudtail/xr/player` | مشاهد ثلاثية الأبعاد وواقع افتراضي ومعزز: انظر [XR](/ar/guides/mudtail-xr/) |
+| `mudtail/journal-entry-grid` | شبكة مدين ودائن: انظر [شبكة قيود اليومية](/ar/guides/mudtail-journal-grid/) |
 
 ## تحميل الأنماط
 

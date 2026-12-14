@@ -35,6 +35,10 @@ The package exports:
 | `mudtail/tailwind.css` | Tailwind v4 preset that maps the tokens to utilities |
 | `mudtail/mudtail.lite.css`, `mudtail/lite` | The core-only build, with plugins you add. On branches, not merged yet: see [MudTail Lite](/guides/mudtail-lite/) |
 | `mudtail/blazor` | Self-contained interop module for `IJSRuntime`. Not needed in Astro. |
+| `mudtail/video`, `mudtail/video/player` | Video player with ads and its editor: see [Video player](/guides/mudtail-video/) |
+| `mudtail/richtext` | Rich text editor plugin: see [Rich text editor](/guides/mudtail-richtext/) |
+| `mudtail/xr`, `mudtail/xr/player` | 3D, VR and AR scenes: see [XR](/guides/mudtail-xr/) |
+| `mudtail/journal-entry-grid` | Debit and credit grid: see [Journal Entry Grid](/guides/mudtail-journal-grid/) |
 
 ## Load the styles
 

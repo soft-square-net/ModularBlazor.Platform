@@ -54,6 +54,7 @@ if (!result.Applied) Snackbar.Add(result.Reason);    // forbidden أو stale أ�
 | `token` | `Target`، و`Value` = `{ property, token }`: أحد رموز السمة المثبتة، لا قيمة خام أبدا |
 | `insert` | `Parent`، `Index`، و`Value` = الجزء الجديد (مثل `{ template, data }`) |
 | `remove` | `Target` |
+| `setdata` | `Target` = جزء كتلة، و`Value` = كائن `data` الجديد كاملا؛ ويبقى الجزء بمعرفه ومكانه وإعدادات العروض (`StudioLayoutOp.SetData`، منذ preview.38) |
 
 الاستدعاء المرفوض لا يغير شيئا ويعيد `StudioLayoutResult.Refused(code, reason)`:
 
@@ -67,6 +68,12 @@ if (!result.Applied) Snackbar.Add(result.Reason);    // forbidden أو stale أ�
 
 **القيم ليست على المقبض.** يُحفظ النص وبيانات SEO والتواريخ عبر واجهة المحتوى نفسه، بصلاحياته وإصداره (كما يفعل التحرير
 في مكانه داخل الاستوديو)، لا عبر التراجع في التصميم أبدا.
+
+## قراءة الكتل وإضافة المشكلات
+
+قد ينفذ مقبض الاستوديو أيضا `IStudioDesignView` (‏`handle as IStudioDesignView`): كتل قالب واحد في العرض، وهل العرض
+مرتبط، ومناطقه، وصلاحيات الكتل للمستخدم. وتضيف الوحدة ملاحظاتها إلى قائمة مشكلات الاستوديو عبر
+`IStudioProblemSources`. وكلاهما موصوف في [لوحات الاستوديو](/ar/guides/studio-panels/#الكتل-والمشكلات-وقراءة-التصميم).
 
 ## الحفظ والنشر وإلغاء النشر
 

@@ -36,11 +36,36 @@ await Preferences.SetAsync(UserPreferenceKeys.DynamicFields, UserPreferenceKeys.
 | `GetAsync(module, key)` | القيمة بوصفها `JsonElement`، أو null إن لم تُضبط. وتقرؤها `GetAsync<T>` بنوعك أنت (تسمية JSON للويب)؛ والقيمة ذات الشكل المختلف تُقرأ كأنها غير مضبوطة. |
 | `GetAllAsync(module)` | كل قيم الوحدة، حسب المفتاح. |
 | `SetAsync(module, key, value)` | تضبطها؛ وتحذفها `null` (أو `RemoveAsync`). تظهر القيمة الجديدة فورا ويُطلق `Changed`، وتكتمل المهمة حين يحفظها الخادم. |
+| `TrySetAsync(module, key, value)` | مثل `SetAsync`، لكنها تعيد `PreferenceWriteResult` بدل رمي استثناء (منذ preview.39). |
 | `Changed` | تغيرت قيمة في هذه الجلسة (`Key` يكون null حين يعاد تحميل وحدة كاملة، بعد دخول مستخدم آخر أو تغيير من جهاز آخر). |
 
 ترمي `SetAsync` الاستثناء `UserPreferenceException` حين يرفض الخادم القيمة (`Status` 409: قيم كثيرة؛ 403: أثناء التصرف
 باسم عضو آخر؛ 413: قيمة كبيرة) أو حين يتعذر الوصول إليه. وتبقى القيمة مضبوطة طوال الجلسة في الحالتين، فلا يرتد وضع
 النموذج. التقط الاستثناء إن أردت إخبار المستخدم؛ ويمكن لمعظم المستدعين تجاهله.
+
+### معرفة هل حفظت القيمة
+
+استعمل `TrySetAsync` (أو `TrySetAsync<T>`) حين كانت الواجهة ستقول «تم الحفظ»، مثلا أثناء
+[التصرف باسم عضو آخر](/ar/backend/impersonation/):
+
+```csharp
+var result = await Preferences.TrySetAsync(UserPreferenceKeys.DynamicFields, UserPreferenceKeys.FormMode(field.Key), "compact");
+if (result.Refused) { /* do not say "saved"; result.Status says why */ }
+```
+
+| `Status` | المعنى |
+|---|---|
+| `Saved` | حفظها الخادم (`Persisted` صحيحة) |
+| `MemoryOnly` | لم يسجل الدخول، أو لا وحدة تفضيلات على الخادم: تبقى لهذه الجلسة فقط. وليس هذا رفضا |
+| `ActingAsAnotherMember` | 403 |
+| `TooMany` | 409 |
+| `TooLarge` | 413 |
+| `NotKept` | تعذر الوصول إلى الخادم، أو أجاب بخطأ آخر |
+
+في تطبيق المضيف، القيمة التي **يرفضها** الخادم تسحب من نسخة الذاكرة (ما لم يضبط المفتاح شيء آخر في الأثناء) ويطلق
+`Changed` بالقيمة القائمة. أما إن تعذر الوصول إلى الخادم فتبقى القيمة مضبوطة. ولم يتغير سلوك `SetAsync`. وما زال اسم
+الوحدة أو المفتاح أو القيمة غير الصالحة يرمي `ArgumentException`. وتحصل التطبيقات الأخرى لـ`IUserPreferences` على
+`TrySetAsync` افتراضية تشغل `SetAsync` وتحول الاستثناء إلى نتيجة.
 
 ## قواعد للوحدات
 

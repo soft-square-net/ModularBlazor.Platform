@@ -87,6 +87,21 @@ of it (the tenant's `menus.manage` permission, or a platform admin naming the te
 The module never reads the modules' entries. It stores changes by id and the client applies them, so an entry whose
 module leaves the catalog simply has nothing to change.
 
+## The home page
+
+By default `/` shows the module list ("Client modules"). A deployment can open another page there with `Shell:HomePage`
+in the client's `wwwroot/appsettings.json`:
+
+```json
+{ "Shell": { "HomePage": "readers/export" } }
+```
+
+- Opening `/` then goes to that page, **only for a user whose `main` menu links to it**. Signed out, or without the
+  permission for that entry, the module list stays.
+- The module list is also at `/module-status`, under the title "Module status", and a **Module status** link to it is
+  added to the `secondary` menu.
+- The setting is empty by default, so nothing changes. The redirect has no automated test.
+
 ## Badges
 
 An entry can show a badge (a count, "new") from the module's own API:
