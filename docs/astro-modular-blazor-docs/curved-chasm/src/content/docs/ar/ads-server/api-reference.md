@@ -75,7 +75,7 @@ sidebar:
 
 ```json
 "prebid": {
-  "enabled": true, "timeoutMs": 800, "failsafeMs": 3000,
+  "enabled": true, "timeoutMs": 800, "pbsTimeoutMs": 550, "failsafeMs": 3000,
   "pbsUrl": "https://pbs.example.com", "accountId": "ads", "currency": "USD",
   "priceGranularity": { "buckets": [ { "max": 3, "increment": 0.01 }, { "max": 8, "increment": 0.05 }, { "max": 20, "increment": 0.5 } ] },
   "floors": { "url": "/_ads/floors", "currencyUrl": "/_ads/currency.json" },

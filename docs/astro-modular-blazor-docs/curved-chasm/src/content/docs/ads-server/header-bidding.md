@@ -39,7 +39,7 @@ The endpoint needs the host secret `Modules:Settings:ads:Ads:Pbs:Token`, sent as
 front of the endpoint that adds `X-Tenant` and `X-Pbs-Token`, and point PBS's HTTP stored-requests endpoint at it. The
 lab does exactly this with a YARP route; see [Local lab](/ads-server/local-lab/#prebid-server-and-the-fake-bidder).
 
-The page gives PBS 80% of the bidder timeout (step 3) as `tmax`, so its answer arrives in time. Each SSP must
+The page gives PBS the Prebid Server timeout (step 3) as `tmax`, so its answer arrives in time. Each SSP must
 agree to be called from your PBS; ask where its bidding endpoints are, because a bidder far from the Gulf adds a round
 trip to every auction.
 
@@ -68,7 +68,7 @@ rebuild `mudtail.prebid.js`. Server bidders need nothing in the browser.
 | Prebid Server address | — | An http(s) origin such as `https://pbs.example.com` |
 | Prebid account id | `ads` | The account PBS looks stored requests up by |
 | Bidder timeout (ms) | 800 | How long the browser waits for bids (100–5000) |
-| Prebid Server timeout (ms) | 550 | Must be below the bidder timeout. Only the stored request carries it today: the page gives PBS 80% of the bidder timeout |
+| Prebid Server timeout (ms) | 550 | The page sends it to PBS as `tmax`. Must be below the bidder timeout; a page config without it uses 80% of the bidder timeout |
 | Failsafe (ms) | 3000 | After this GAM is called with whatever bids arrived, or none. Must be above the bidder timeout |
 | Country header | `CF-IPCountry` | The header your CDN sets to the viewer's country. The floors depend on it |
 | Analytics sample (% of page views) | 10 | How many page views report their auction (1–100) |

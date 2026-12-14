@@ -145,6 +145,15 @@ test('pbjs config: timeout, currency, bucket mins, floors, consent, s2s with the
   assert.deepEqual(priceBuckets([{ max: 1, increment: 0.5 }]), [{ min: 0, max: 1, increment: 0.5, precision: 2 }]);
 });
 
+test("s2sConfig.timeout: Prebid Server's timeout, else 80% of the bidder timeout, never above it", () => {
+  const timeout = (extra) => buildPbjsConfig(parse({ ...CONFIG, prebid: { ...PREBID, ...extra } }).config.prebid, null).s2sConfig.timeout;
+  assert.equal(timeout({ pbsTimeoutMs: 400 }), 400);
+  assert.equal(timeout({}), 640);
+  assert.equal(timeout({ pbsTimeoutMs: 0 }), 640);
+  assert.equal(timeout({ pbsTimeoutMs: 'soon' }), 640);
+  assert.equal(timeout({ pbsTimeoutMs: 2000 }), 800);
+});
+
 // --- timeout / failsafe flow -------------------------------------------------------------------------------
 
 function fakeClock() {

@@ -1023,7 +1023,7 @@ The demo page (Components ▸ Plugins ▸ Ads) uses Google's public GPT test net
 #### Header bidding (Prebid, G2)
 
 An optional `prebid` block in the page config turns on Prebid.js with the self-hosted Prebid Server:
-`{ enabled, timeoutMs, failsafeMs, pbsUrl, accountId, currency: "USD", priceGranularity: { buckets: [{ max, increment }] },
+`{ enabled, timeoutMs, pbsTimeoutMs, failsafeMs, pbsUrl, accountId, currency: "USD", priceGranularity: { buckets: [{ max, increment }] },
 floors: { url }, bidders: [{ code, mode: "server" | "browser", params: { <slotType>: { … } } }], analytics: { url, sample } }`.
 Absent or `enabled: false` leaves the plugin exactly as above and loads no Prebid code. When on:
 
