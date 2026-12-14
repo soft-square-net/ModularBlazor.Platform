@@ -195,8 +195,14 @@ export function createXrDesigner(host, options = {}, emit = () => {}, deps = {})
   }
 
   /** An edit from the floor plan. asset: a drawing to add to the document, standing for underlay.src "asset:?". */
-  function changeBuilding(building, { key = null, asset = null } = {}) {
+  function changeBuilding(building, { key = null, asset = null, assets = [] } = {}) {
     let next = project();
+    // Wall pictures: the nth stands for photos' src "asset:?n".
+    assets.forEach((picture, n) => {
+      const added = model.addAsset(next, { kind: 'image', name: picture.name, src: picture.src });
+      next = added.project;
+      building = { ...building, levels: building.levels.map((l) => (l.photos ? { ...l, photos: l.photos.map((p) => (p.src === `asset:?${n}` ? { ...p, src: added.ref } : p)) } : l)) };
+    });
     if (asset) {
       const added = model.addAsset(next, { kind: 'image', name: asset.name, src: asset.src });
       next = added.project;

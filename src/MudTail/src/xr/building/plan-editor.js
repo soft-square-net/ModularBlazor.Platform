@@ -8,6 +8,8 @@ import { UNIT_SIZES, drawingImage, layersOf, toPlan, unitOf, wallsFrom } from '.
 import { decodeDxf, parseDxf } from './dxf.js';
 import { CATALOG, CATEGORIES, MATERIALS, catalogItem, furnitureAt, partsOf, snapToWall } from './furniture.js';
 import * as model from './model.js';
+import { faces, pictureLines, unwrapWall } from './photo-wall.js';
+import { parseRoomPlan } from './roomplan.js';
 import { arSupported, requestArSession } from './measure.js';
 import { CAMERA_HEIGHT, ceilingHeight, floorPoint, middle, missingSides, moveTo, onWallLine, openingFrom, openingPoints, project, quarterTurn, snapOutline, straighten, wallLine, wallPoint } from './panorama.js';
 import { readUnderlay, isPdf } from './underlay.js';
@@ -60,11 +62,15 @@ export function createPlanEditor(container, deps) {
       <div class="mud-xrp__props" data-props></div>
     </div>
     <p class="mud-xrp__hint" data-hint></p>
-    <input type="file" data-drawing accept="image/*,application/pdf,.pdf,.dxf,.dwg" hidden>
+    <input type="file" data-drawing accept="image/*,application/pdf,.pdf,.dxf,.dwg,.json" hidden>
     <input type="file" data-photo accept="image/*" hidden>
     <div class="mud-xrp__ar" data-ar hidden>
       <p data-ar-text aria-live="polite"></p>
       <div class="mud-xrp__row">${button('plan:arUndo', null, t('xr.plan.undoPoint', {}, 'Remove point'))}${button('plan:arDone', null, t('xr.plan.place', {}, 'Make the room'))}${button('plan:arCancel', null, t('xr.plan.cadCancel', {}, 'Cancel'))}</div>
+    </div>
+    <div class="mud-xrp__ar" data-ar-place hidden>
+      <p data-ar-place-text aria-live="polite"></p>
+      <div class="mud-xrp__row">${button('plan:arTurn', null, t('xr.plan.ar.turn', {}, 'Turn'))}${button('plan:arLeave', null, t('xr.plan.ar.leave', {}, 'Done'))}</div>
     </div>`;
   const svg = container.querySelector('.mud-xrp__canvas'); // the buttons have svg icons too
   const props = container.querySelector('[data-props]');
@@ -74,6 +80,11 @@ export function createPlanEditor(container, deps) {
   const arOverlay = container.querySelector('[data-ar]');
   const xr = deps.xr ?? globalThis.navigator?.xr;
   let measuring = null; // the AR session's controls while it runs
+  const placeOverlay = container.querySelector('[data-ar-place]');
+  let showing = null; // the same, while a piece of furniture is shown in the room
+  let arPossible = false;
+  let wallPhotos = false; // keep pictures of the walls from the 360° photo
+  let pictures = []; // those of the room being made: [{ wall, src, height }]
 
   let building = model.emptyBuilding();
   let levelId = building.levels[0].id;
@@ -214,7 +225,7 @@ export function createPlanEditor(container, deps) {
       ${number(t('xr.plan.height', {}, 'Height (m)'), 'furniture.height', placed.height)}
       ${number(t('xr.plan.rotation', {}, 'Rotation (°)'), 'furniture.rotation', placed.rotation, 15)}
       ${field(t('xr.field.color', {}, 'Colour'), 'furniture.color', placed.color ?? catalogItem(placed.item).color, 'type="color"')}
-      <div class="mud-xrp__row">${button('plan:turn', null, t('xr.plan.turn', {}, 'Turn 90°'))}${button('plan:duplicate', null, t('xr.duplicate', {}, 'Duplicate'))}${button('plan:delete', 'trash', t('xr.plan.delete', {}, 'Delete'), { iconOnly: true })}</div>`;
+      <div class="mud-xrp__row">${button('plan:turn', null, t('xr.plan.turn', {}, 'Turn 90°'))}${button('plan:duplicate', null, t('xr.duplicate', {}, 'Duplicate'))}${button('plan:delete', 'trash', t('xr.plan.delete', {}, 'Delete'), { iconOnly: true })}</div>${arButton()}`;
   }
 
   // ───────── CAD drawings ─────────
@@ -364,6 +375,7 @@ export function createPlanEditor(container, deps) {
       ${number(t('xr.plan.cameraHeight', {}, 'Camera height (m)'), 'photo.height', cameraHeight)}
       <label class="mud-xrp__check"><input type="checkbox" data-plan="photo.square" ${square ? 'checked' : ''}> ${esc(t('xr.plan.square', {}, 'Square corners'))}</label>
       <p class="mud-xrp__note">${esc(t('xr.plan.corners', { count: floor.length }, 'Floor corners: {count}'))}<br>${esc(size)}<br>${esc(photo.ceiling ? t('xr.plan.ceilingIs', { value: photo.ceiling.toFixed(2) }, 'Ceiling: {value} m') : t('xr.plan.ceilingAsk', {}, 'Ceiling: click above a corner (optional)'))}</p>
+      <label class="mud-xrp__check"><input type="checkbox" data-plan="photo.walls" ${wallPhotos ? 'checked' : ''}> ${esc(t('xr.plan.wallPhotos', {}, 'Keep the photo on the walls'))}</label>
       <p class="mud-xrp__note">${esc(t('xr.plan.marked', { count: openingsOf(floor).length }, 'Doors and windows: {count}'))}</p>
       <div class="mud-xrp__row">${['door', 'window'].map((kind) => button(`plan:photo:${kind}`, null, kind === 'door' ? toolName('door', 'Door') : toolName('window', 'Window'), { extra: `aria-pressed="${photo.marking === kind}" ${floor.length > 2 ? '' : 'disabled'}` })).join('')}</div>
       <div class="mud-xrp__row">${button('plan:photoPlace', null, t('xr.plan.place', {}, 'Make the room'), { extra: floor.length > 2 ? '' : 'disabled' })}${button('plan:photoBack', null, t('xr.plan.undoPoint', {}, 'Remove point'), { extra: floor.length || photo.first ? '' : 'disabled' })}${button('plan:photoCancel', null, t('xr.plan.cadCancel', {}, 'Cancel'))}</div>`;
@@ -397,7 +409,7 @@ export function createPlanEditor(container, deps) {
       cad = null;
       selected = null;
       chain = null;
-      photo = { url, corners: [], ceiling: null, marking: null, openings: [], first: null };
+      photo = { url, image, corners: [], ceiling: null, marking: null, openings: [], first: null };
       say('');
       fit();
       paint();
@@ -448,13 +460,35 @@ export function createPlanEditor(container, deps) {
   const settled = (outline, p, free) => { const moved = moveTo(outline, p); return free ? moved : snapOutline(moved, level().walls); };
 
   /** Adds the walls of a room, leaving out what is already there; an empty floor also takes its ceiling height. */
+  /** The walls of the traced room seen straight on, as JPEG data URLs. */
+  function cutWalls(floor, tall) {
+    const source = document.createElement('canvas');
+    source.width = Math.min(4096, photo.image.naturalWidth);
+    source.height = Math.round(source.width / 2);
+    const paintOn = source.getContext('2d', { willReadFrequently: true });
+    paintOn.drawImage(photo.image, 0, 0, source.width, source.height);
+    const pixels = paintOn.getImageData(0, 0, source.width, source.height);
+    return faces(floor).map(([a, b], wall) => {
+      const cut = unwrapWall(pixels, a, b, tall, cameraHeight);
+      const canvas = document.createElement('canvas');
+      canvas.width = cut.width;
+      canvas.height = cut.height;
+      canvas.getContext('2d').putImageData(new ImageData(cut.data, cut.width, cut.height), 0, 0);
+      return { wall, height: tall, src: canvas.toDataURL('image/jpeg', 0.82) };
+    });
+  }
+
   function addRoom(outline, ceiling, openings = []) {
     const current = level();
     let next = model.importWalls(building, levelId, { walls: missingSides(outline, current.walls).map((side) => ({ ...side, thickness })), openings: [] });
     if (ceiling && !current.walls.length) next = model.updateLevel(next, levelId, { height: ceiling });
     next = model.addOpenings(next, levelId, openingPoints(openings, outline));
+    const lines = pictureLines(outline, thickness);
+    next = model.addPhotos(next, levelId, pictures.map((p, n) => ({ ...lines[p.wall], height: p.height, src: `asset:?${n}` })));
+    const assets = pictures.map((p, n) => ({ name: `wall-${n + 1}.jpg`, src: p.src }));
     endPhoto();
-    change(next);
+    pictures = [];
+    change(next, { assets });
     setTool('select');
     say(openings.length ? t('xr.plan.roomMarked', {}, 'Room added with its doors and windows. Drag corners to correct it.')
       : t('xr.plan.roomDone', {}, 'Room added. Add its doors and windows, and drag corners to correct it.'));
@@ -474,7 +508,65 @@ export function createPlanEditor(container, deps) {
     paint();
   }
 
-  const makeRoom = () => roomFrom(floorOf(), photo.ceiling, openingsOf(floorOf()));
+  function makeRoom() {
+    const floor = floorOf();
+    pictures = wallPhotos ? cutWalls(floor, photo.ceiling ?? level().height) : [];
+    roomFrom(floor, photo.ceiling, openingsOf(floor));
+  }
+
+  // ───────── a RoomPlan scan ─────────
+
+  async function openRoomPlan(file) {
+    say(t('xr.reading', {}, 'Reading files…'));
+    let found = null;
+    try { found = parseRoomPlan(JSON.parse(await file.text()), thickness); } catch (error) { console.warn('[MudTail XR]', error); }
+    if (!found) { say(t('xr.plan.notRoomPlan', { name: file.name }, '{name} is not a RoomPlan scan.'), 'error'); return; }
+    let next = building;
+    let id = levelId;
+    // A scan has its own measurements, so it gets a floor of its own unless this one is empty.
+    if (level().walls.length || furniture().length) ({ building: next, id } = model.addLevel(next, `${t('xr.plan.floor', {}, 'Floor')} ${next.levels.length + 1}`));
+    next = model.importWalls(next, id, { walls: found.walls.map((w) => ({ ...w, thickness })), openings: [] });
+    next = model.updateLevel(next, id, { height: found.height });
+    next = model.addOpenings(next, id, found.openings, thickness / 2 + 0.1);
+    for (const item of found.furniture) ({ building: next } = model.addFurniture(next, id, item));
+    endPhoto();
+    cad = null;
+    selected = null;
+    chain = null;
+    levelId = id;
+    deps.onLevel?.(id);
+    fitted = false;
+    change(next);
+    setTool('select');
+    fit();
+    paint();
+    say(t('xr.plan.scanDone', { walls: found.walls.length, pieces: found.furniture.length }, 'Scan added: {walls} walls, {pieces} pieces of furniture. Check them against the room.'));
+  }
+
+  // ───────── furniture in the room, with AR ─────────
+
+  async function showInRoom() {
+    if (showing || measuring) return;
+    const picked = chosen() ?? fresh(choice);
+    const text = placeOverlay.querySelector('[data-ar-place-text]');
+    const state = ({ aiming, placed }) => {
+      text.textContent = placed ? t('xr.plan.ar.moveIt', {}, 'Tap the floor to move it.')
+        : aiming ? t('xr.plan.ar.putIt', {}, 'Tap to put it here.') : t('xr.plan.ar.look', {}, 'Move the phone slowly over the floor.');
+    };
+    placeOverlay.hidden = false;
+    state({ aiming: false, placed: false });
+    let session = null;
+    try {
+      session = await requestArSession(placeOverlay, xr); // first: it has to come straight from the click
+      const { startPlace } = await (deps.loadPlace ? deps.loadPlace() : import('../engine/ar-place.js'));
+      showing = await startPlace({ session, piece: picked, onState: state, onEnd: () => { showing = null; placeOverlay.hidden = true; } });
+    } catch (error) {
+      console.warn('[MudTail XR]', error);
+      session?.end().catch(() => {});
+      placeOverlay.hidden = true;
+      say(t('xr.plan.ar.failed', {}, 'AR could not start on this device.'), 'error');
+    }
+  }
 
   // ───────── measuring with AR ─────────
 
@@ -530,8 +622,10 @@ export function createPlanEditor(container, deps) {
     draw();
   }
 
+  const arButton = () => (arPossible ? button('plan:showAr', null, t('xr.plan.showAr', {}, 'See it in my room')) : '');
+
   function catalogue() {
-    return CATEGORIES.map(([category, label]) => `<h3>${esc(t(`xr.furniture.category.${category}`, {}, label))}</h3><div class="mud-xrp__items">${CATALOG.filter((c) => c.category === category).map((c) => {
+    return arButton() + CATEGORIES.map(([category, label]) => `<h3>${esc(t(`xr.furniture.category.${category}`, {}, label))}</h3><div class="mud-xrp__items">${CATALOG.filter((c) => c.category === category).map((c) => {
       const [width, depth] = c.size;
       return `<button type="button" class="mud-xrp__item" data-act="plan:item:${c.id}" data-plan="item.${c.id}" aria-pressed="${c.id === choice}"><svg viewBox="${r(-width / 2)} ${r(-depth / 2)} ${r(width)} ${r(depth)}" aria-hidden="true">${symbol(fresh(c.id))}</svg><span>${esc(pieceName(c.id))}</span></button>`;
     }).join('')}</div>`).join('');
@@ -578,6 +672,7 @@ export function createPlanEditor(container, deps) {
           ${number(t('xr.plan.drawingWidth', {}, 'Drawing width (m)'), 'underlay.width', u.width, 0.1)}
           ${pdf?.pages > 1 ? number(t('xr.plan.page', { pages: pdf.pages }, 'Page (of {pages})'), 'page', pdf.page, 1) : ''}
           ${button('plan:removeDrawing', 'trash', t('xr.plan.removeDrawing', {}, 'Remove drawing'))}` : ''}
+        ${current.photos?.length ? button('plan:removePhotos', 'trash', t('xr.plan.removePhotos', {}, 'Remove wall photos')) : ''}
         ${building.apartments.length ? `<h3>${esc(t('xr.plan.apartments', {}, 'Apartments'))}</h3><ul class="mud-xrp__list">${building.apartments.map((a) => {
           const total = totals.get(a.id);
           return `<li><i style="background:${a.color}"></i><input class="mud-xr__input" dir="auto" data-plan="apartment.${esc(a.id)}" value="${esc(a.name)}" aria-label="${esc(t('xr.plan.name', {}, 'Name'))}"><small>${esc(t('xr.plan.roomCount', { count: total.rooms }, 'Rooms: {count}'))} · ${esc(squareMetres(total.area))}</small>${button(`plan:removeApartment:${a.id}`, 'trash', t('xr.plan.delete', {}, 'Delete'), { iconOnly: true })}</li>`;
@@ -836,6 +931,7 @@ export function createPlanEditor(container, deps) {
 
   async function openDrawing(file, page = 1) {
     if (/\.(dxf|dwg)$/i.test(file.name)) { await openCad(file); return; }
+    if (/\.json$/i.test(file.name)) { await openRoomPlan(file); return; }
     say(t('xr.reading', {}, 'Reading files…'));
     try {
       const result = await readUnderlay(file, page);
@@ -870,6 +966,10 @@ export function createPlanEditor(container, deps) {
     else if (act === 'arUndo') measuring?.undo();
     else if (act === 'arDone') measuring?.done();
     else if (act === 'arCancel') measuring?.cancel();
+    else if (act === 'showAr') showInRoom();
+    else if (act === 'arTurn') showing?.turn();
+    else if (act === 'arLeave') showing?.done();
+    else if (act === 'removePhotos') change(model.removePhotos(building, levelId));
     else if (act === 'cadImport') importCad();
     else if (act === 'cadCancel') closeCad();
     else if (act === 'duplicate') duplicate();
@@ -902,6 +1002,7 @@ export function createPlanEditor(container, deps) {
     else if (key === 'wall.length') change(model.setWallLength(building, levelId, selected.id, amount));
     else if (key === 'photo.height') { if (amount > 0.2) { cameraHeight = Math.min(10, amount); photo.ceiling = null; } paint(); }
     else if (key === 'photo.square') { square = e.target.checked; paint(); }
+    else if (key === 'photo.walls') { wallPhotos = e.target.checked; }
     else if (what === 'cad') {
       if (name === 'unit') cad.unit = value;
       else cad.layers[Number(key.split('.')[2])].role = value;
@@ -925,8 +1026,8 @@ export function createPlanEditor(container, deps) {
   on(fileInput, 'change', () => { if (fileInput.files[0]) openDrawing(fileInput.files[0]); });
   on(photoInput, 'change', () => { if (photoInput.files[0]) openPhoto(photoInput.files[0]); });
   // A tap on a button over the camera must not also mark a corner.
-  on(arOverlay, 'beforexrselect', (e) => { if (e.target.closest?.('button')) e.preventDefault(); });
-  arSupported(xr).then((yes) => { container.querySelector('[data-ar-start]').hidden = !yes; });
+  for (const overlay of [arOverlay, placeOverlay]) on(overlay, 'beforexrselect', (e) => { if (e.target.closest?.('button')) e.preventDefault(); });
+  arSupported(xr).then((yes) => { arPossible = yes; container.querySelector('[data-ar-start]').hidden = !yes; if (yes) paint(); });
   on(svg, 'dragover', (e) => e.preventDefault());
   on(svg, 'drop', (e) => { e.preventDefault(); if (e.dataTransfer.files[0]) openDrawing(e.dataTransfer.files[0]); });
 
@@ -968,6 +1069,7 @@ export function createPlanEditor(container, deps) {
     dispose() {
       resizer.disconnect();
       measuring?.cancel();
+      showing?.done();
       endPhoto();
       while (disposers.length) disposers.pop()();
       container.replaceChildren();

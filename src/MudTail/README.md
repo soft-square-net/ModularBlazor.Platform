@@ -1049,6 +1049,18 @@ want its height; press Door or Window and click two opposite corners of each one
 camera's height above the floor, so enter it as measured, and keep the camera level. They are estimates, not a survey.
 The photo is only used for tracing and is not stored. `demo/xr/room360.svg` is a drawn one to try (camera 1.5 m).
 
+**The photo on the walls.** "Keep the photo on the walls" cuts each wall out of the 360° photo and hangs it on that
+wall in 3D, open at the doors and windows you marked. It is off by default, because it stores those parts of the photo in
+the scene (and in exported players). Furniture standing against a wall shows flat in the picture.
+
+**RoomPlan scans.** "Open drawing" also takes a RoomPlan `CapturedRoom` saved as JSON: walls, doors, windows and the
+furniture the catalogue has a match for, on a new floor unless the current one is empty. Apple does not document the
+file's layout and this has not been tried on a real export. RoomPlan measures wall faces, so the thickness is the
+editor's.
+
+**Furniture in your room.** On a phone with WebXR AR, "See it in my room" puts the chosen piece on the real floor at its
+size: tap to place or move it, Turn rotates it.
+
 **Measure a room with a phone.** On an Android phone with AR (Chrome, ARCore), the floor plan also offers "Measure with
 AR". Point at each floor corner and tap, then aim at a top corner and tap for the ceiling; the room is put on the plan
 like the one from a photo. Sizes are approximate. It is not offered on iOS, which has no WebXR. The page must be served

@@ -68,9 +68,12 @@ function normalizeLevel(input, index, seen, apartments) {
     };
   });
   const underlay = normalizeUnderlay(input.underlay);
+  // Pictures of walls, hung on their inside faces.
+  const photos = list(input.photos).slice(0, 200).filter((p) => point(p.a) && point(p.b) && typeof p.src === 'string' && p.src)
+    .map((p) => ({ id: idFor(p.id, 'ph', seen), a: point(p.a), b: point(p.b), height: num(p.height, LEVEL_HEIGHT, 0.5, 20), src: p.src }));
   return {
     id: idFor(input.id, 'l', seen), name: str(input.name) || `Level ${index + 1}`,
-    height: num(input.height, LEVEL_HEIGHT, 1.5, 20), walls, openings, rooms, ...(furniture.length ? { furniture } : {}), ...(underlay ? { underlay } : {}),
+    height: num(input.height, LEVEL_HEIGHT, 1.5, 20), walls, openings, rooms, ...(furniture.length ? { furniture } : {}), ...(underlay ? { underlay } : {}), ...(photos.length ? { photos } : {}),
   };
 }
 
@@ -203,10 +206,10 @@ export function importWalls(building, levelId, { walls, openings }) {
 }
 
 /** Adds doors and windows at plan points, on the walls there: [{ type, at, width, height, sill }]. One already there stays. */
-export function addOpenings(building, levelId, openings) {
+export function addOpenings(building, levelId, openings, reach = 0.1) {
   return openings.reduce((next, { at, ...o }) => {
     const level = levelOf(next, levelId);
-    const hit = level.walls.map((w) => ({ w, ...projectOnSegment(at, w.a, w.b) })).filter((h) => h.distance <= 0.1).sort((a, b) => a.distance - b.distance)[0];
+    const hit = level.walls.map((w) => ({ w, ...projectOnSegment(at, w.a, w.b) })).filter((h) => h.distance <= reach).sort((a, b) => a.distance - b.distance)[0];
     if (!hit) return next;
     const length = distance(hit.w.a, hit.w.b);
     const width = Math.min(o.width, length);
@@ -214,6 +217,14 @@ export function addOpenings(building, levelId, openings) {
     if (level.openings.some((other) => other.wall === hit.w.id && Math.abs(other.offset - offset) < (other.width + width) / 2)) return next;
     return editLevel(next, levelId, (l) => l.openings.push({ ...o, id: newId('o'), wall: hit.w.id, offset: Math.round(offset * 1000) / 1000, width }));
   }, building);
+}
+
+export function addPhotos(building, levelId, photos) {
+  return photos.length ? editLevel(building, levelId, (level) => (level.photos ??= []).push(...photos.map((p) => ({ ...p, id: newId('ph') })))) : building;
+}
+
+export function removePhotos(building, levelId) {
+  return editLevel(building, levelId, (level) => { delete level.photos; });
 }
 
 export function updateOpening(building, levelId, openingId, patch) {
@@ -277,7 +288,7 @@ export function addLevel(building, name, copyOf = null) {
       const copy = source ? structuredClone(source) : { walls: [], openings: [], rooms: [] };
       const ids = new Map((copy.walls ?? []).map((w) => [w.id, newId('w')]));
       b.levels.push({
-        ...copy, id, name, underlay: undefined,
+        ...copy, id, name, underlay: undefined, photos: undefined,
         walls: copy.walls.map((w) => ({ ...w, id: ids.get(w.id) })),
         openings: copy.openings.map((o) => ({ ...o, id: newId('o'), wall: ids.get(o.wall) })),
         rooms: copy.rooms.map((r) => ({ ...r, id: newId('r') })),
