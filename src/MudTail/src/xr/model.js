@@ -76,7 +76,10 @@ export function pruneAssets(project) {
   for (const scene of project.scenes) {
     if (scene.environment.panorama) used.add(scene.environment.panorama);
     for (const n of scene.nodes) if (n.src) used.add(n.src);
-    for (const level of scene.building?.levels ?? []) if (level.underlay) used.add(level.underlay.src);
+    for (const level of scene.building?.levels ?? []) {
+      if (level.underlay) used.add(level.underlay.src);
+      for (const photo of level.photos ?? []) used.add(photo.src);
+    }
   }
   return { ...project, assets: project.assets.filter((a) => used.has(`asset:${a.id}`)) };
 }

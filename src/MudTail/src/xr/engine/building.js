@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { MATERIALS, catalogItem, partsOf } from '../building/furniture.js';
 import { distance, placedOpenings, wallJoints, wallPieces } from '../building/geometry.js';
+import { picturePieces } from '../building/photo-wall.js';
 import { elevations, roomsOf } from '../building/model.js';
 
 const UP = -Math.PI / 2;
@@ -35,11 +36,46 @@ function alongWall(wall, from, to, y0, y1, depth) {
   return geometry;
 }
 
+const standard = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.85, metalness: 0, ...extra });
+
+/** A piece of furniture as a group at its plan place; `paint(name)` gives the material of a part. */
+export function buildPiece(placed, paint = (name) => standard(MATERIALS[name] ?? name, name === 'glass' ? { transparent: true, opacity: 0.3, depthWrite: false } : {})) {
+  const piece = new THREE.Group();
+  piece.userData.furnitureId = placed.id;
+  piece.position.set(placed.position[0], 0, placed.position[1]);
+  piece.rotation.y = -THREE.MathUtils.degToRad(placed.rotation); // the plan turns clockwise
+  const color = placed.color ?? catalogItem(placed.item).color;
+  for (const part of partsOf(placed)) {
+    const geometry = part.shape === 'cylinder' ? new THREE.CylinderGeometry(part.w / 2, part.w / 2, part.h, 24) : new THREE.BoxGeometry(part.w, part.h, part.d);
+    geometry.translate(part.x, part.y + part.h / 2, part.z);
+    add(piece, geometry, paint(part.material === 'main' ? color : part.material), part.material !== 'glass');
+  }
+  return piece;
+}
+
+/** The parts of a wall's picture as flat faces looking into the room. */
+function pictureGeometry(picture, pieces) {
+  const length = distance(picture.a, picture.b);
+  const d = [(picture.b[0] - picture.a[0]) / length, (picture.b[1] - picture.a[1]) / length];
+  const positions = [];
+  const uvs = [];
+  for (const { from, to, y0, y1 } of pieces) {
+    for (const [x, y] of [[from, y0], [to, y0], [to, y1], [from, y0], [to, y1], [from, y1]]) {
+      positions.push(picture.a[0] + d[0] * x, y, picture.a[1] + d[1] * x);
+      uvs.push(x / length, y / picture.height);
+    }
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  return geometry;
+}
+
 /** Returns a Group whose children are the levels (userData.levelId, userData.floor = height of the floor). */
-export function buildBuilding(building) {
+export function buildBuilding(building, { resolve } = {}) {
   const root = new THREE.Group();
   const heights = elevations(building);
-  const material = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.85, metalness: 0, ...extra });
+  const material = standard;
   const walls = material('#e9e6e1');
   const floor = material('#b8a488', { side: THREE.DoubleSide });
   const frame = material('#8d6e63', { roughness: 0.6 });
@@ -52,20 +88,6 @@ export function buildBuilding(building) {
     if (!paints.has(name)) paints.set(name, material(MATERIALS[name] ?? name, { roughness: name === 'metal' ? 0.45 : 0.8 }));
     return paints.get(name);
   };
-
-  function furnish(group, placed) {
-    const piece = new THREE.Group();
-    piece.userData.furnitureId = placed.id;
-    piece.position.set(placed.position[0], 0, placed.position[1]);
-    piece.rotation.y = -THREE.MathUtils.degToRad(placed.rotation); // the plan turns clockwise
-    const color = placed.color ?? catalogItem(placed.item).color;
-    for (const part of partsOf(placed)) {
-      const geometry = part.shape === 'cylinder' ? new THREE.CylinderGeometry(part.w / 2, part.w / 2, part.h, 24) : new THREE.BoxGeometry(part.w, part.h, part.d);
-      geometry.translate(part.x, part.y + part.h / 2, part.z);
-      add(piece, geometry, paint(part.material === 'main' ? color : part.material), part.material !== 'glass');
-    }
-    group.add(piece);
-  }
 
   for (const level of building.levels) {
     const group = new THREE.Group();
@@ -99,7 +121,16 @@ export function buildBuilding(building) {
         }
       }
     }
-    for (const placed of level.furniture ?? []) furnish(group, placed);
+    for (const placed of level.furniture ?? []) group.add(buildPiece(placed, paint));
+    for (const picture of level.photos ?? []) {
+      const url = resolve?.(picture.src);
+      const pieces = url ? picturePieces(picture, level) : [];
+      if (!pieces.length) continue;
+      const map = new THREE.TextureLoader().load(url);
+      map.colorSpace = THREE.SRGBColorSpace;
+      // The photo already holds the room's light.
+      add(group, pictureGeometry(picture, pieces), new THREE.MeshBasicMaterial({ map, toneMapped: false }), false);
+    }
   }
   return root;
 }

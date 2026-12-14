@@ -178,7 +178,7 @@ export function createViewer(host, { keyTarget = host, overlay = null, editing =
     if (key === buildingKey) return;
     dropBuilding();
     if (!data) return;
-    building = buildBuilding(data);
+    building = buildBuilding(data, { resolve: (ref) => resolveRef(project, ref) });
     buildingKey = key;
     contentRoot.add(building);
     floorY = showLevels();

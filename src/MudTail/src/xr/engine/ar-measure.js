@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { createMeasurement } from '../building/measure.js';
 
-function phoneRenderer() {
+export function phoneRenderer() {
   const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
   renderer.xr.enabled = true;
   renderer.xr.setReferenceSpaceType('local-floor');
