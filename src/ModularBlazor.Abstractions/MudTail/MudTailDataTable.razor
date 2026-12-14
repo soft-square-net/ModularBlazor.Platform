@@ -13,6 +13,18 @@
 
   <MudTailDataTable @ref="_table" Columns="Columns" Actions="Actions" OnAction="OnActionAsync" />
   await _table.SetDataAsync(rows);    // rows: any objects serialised with camelCase names; Columns name their keys
+
+  SetDataAsync puts every row in the browser. For lists that grow (a ledger, invoices), give ServerData instead: the table
+  asks for one page at a time, and the server searches, filters and sorts.
+
+  <MudTailDataTable @ref="_table" Columns="Columns" ServerData="LoadAsync" />
+
+  private async Task<DataTablePage> LoadAsync(DataTableQuery query, CancellationToken ct)
+  {
+      var page = await Http.GetFromJsonAsync<PagedResponse<InvoiceDto>>($"api/v1/invoices?{query.ToQueryString()}", ct);
+      return new(page!.Items, page.TotalCount);
+  }
+  await _table.ReloadAsync();         // after a change; ReloadAsync(firstPage: true) when the page's own filter changed
 *@
 
 <div @ref="_host" class="mud-tail-datatable"></div>
@@ -38,6 +50,14 @@
 
   [Parameter] public int PageSize { get; set; } = 10;
 
+  /// <summary>
+  /// Loads one page from the server, instead of <see cref="SetDataAsync"/>. Called for the first page and whenever the user
+  /// searches, filters, sorts or turns the page; the token is cancelled when a newer query replaces this one or the table
+  /// goes away. If it throws, the table says that the data could not be loaded and offers to try again. Set it from the
+  /// start: whether the table has one is read when it is created.
+  /// </summary>
+  [Parameter] public Func<DataTableQuery, CancellationToken, Task<DataTablePage>>? ServerData { get; set; }
+
   /// <summary>Compact rows.</summary>
   [Parameter] public bool Dense { get; set; }
 
@@ -55,6 +75,13 @@
   private DotNetObjectReference<MudTailDataTable>? _self;
   private object? _pendingRows;
   private bool _unavailable;
+  private bool _serverSide;
+  private bool _reload; // ReloadAsync was called while the table was being created
+  private CancellationTokenSource? _loading;
+  // The table asks for its first page while it is being created; the answer waits here for its handle.
+  private readonly TaskCompletionSource<IJSObjectReference> _created = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+  private static readonly JsonSerializerOptions QueryJson = new(JsonSerializerDefaults.Web);
 
   protected override async Task OnAfterRenderAsync(bool firstRender)
   {
@@ -69,6 +96,8 @@
     }
 
     _self = DotNetObjectReference.Create(this);
+    _serverSide = ServerData is not null;
+    _reload = false;
     var options = new Dictionary<string, object?>
     {
       ["columns"] = Columns,
@@ -81,6 +110,7 @@
       ["dense"] = Dense,
       ["rowClick"] = OnRowClick.HasDelegate,
     };
+    if (_serverSide) options["serverSide"] = true;
     if (EmptyText is not null) options["emptyText"] = EmptyText;
     var created = _pendingRows;
     _table = await runtime.InvokeAsync<IJSObjectReference>("create", "datatable", _host, options, _self);
@@ -88,13 +118,55 @@
     // Rows set while the table was being created (SetDataAsync saw no table yet) are not in its options: send them now.
     if (!ReferenceEquals(_pendingRows, created) && _pendingRows is { } latest)
       await _table.InvokeVoidAsync("setData", latest);
+
+    _created.TrySetResult(_table);
+    if (_reload) await ReloadAsync();
   }
 
   /// <summary>Replaces the rows (before the table exists, or while it is being created, they are kept and sent once it is).</summary>
   public async Task SetDataAsync(object rows)
   {
+    if (ServerData is not null) throw new InvalidOperationException("The table loads its rows with ServerData: call ReloadAsync instead of SetDataAsync.");
     _pendingRows = rows;
     if (_table is not null) await _table.InvokeVoidAsync("setData", rows);
+  }
+
+  /// <summary>
+  /// Loads the rows again through <see cref="ServerData"/>: the same page with the same search, filters and order, or the
+  /// first page when what the list is about has changed (another company, another period).
+  /// </summary>
+  public async Task ReloadAsync(bool firstPage = false)
+  {
+    if (_table is null) _reload = true;
+    else if (firstPage) await _table.InvokeVoidAsync("setQuery", new Dictionary<string, object?> { ["pageNumber"] = 1 });
+    else await _table.InvokeVoidAsync("reload");
+  }
+
+  private async Task LoadPageAsync(int requestId, DataTableQuery query)
+  {
+    if (ServerData is not { } load) return;
+    _loading?.Cancel();
+    var loading = _loading = new CancellationTokenSource();
+
+    object[]? items = null;
+    long totalCount = 0;
+    try
+    {
+      var page = await load(query, loading.Token);
+      items = [.. page.Items];
+      totalCount = page.TotalCount;
+    }
+    catch (Exception e)
+    {
+      if (loading.IsCancellationRequested) return;
+      Console.Error.WriteLine($"[MudTailDataTable] a page could not be loaded: {e}");
+    }
+    if (loading.IsCancellationRequested) return; // a newer query owns the table
+
+    var table = await _created.Task;
+    if (loading.IsCancellationRequested) return;
+    if (items is not null) await table.InvokeVoidAsync("setPage", requestId, items, totalCount);
+    else await table.InvokeVoidAsync("failPage", requestId); // MudTail's own text, in the page's language
   }
 
   [JSInvokable]
@@ -108,6 +180,11 @@
       var key = payload.TryGetProperty("key", out var k) ? k.ToString() : null;
       if (action is not null && key is not null) await OnAction.InvokeAsync((action, key));
     }
+    else if (name == "query" && payload.TryGetProperty("requestId", out var id) && payload.TryGetProperty("filter", out var filter)
+      && filter.Deserialize<DataTableQuery>(QueryJson) is { } query)
+    {
+      await LoadPageAsync(id.GetInt32(), query);
+    }
     else if (name == "rowclick" && payload.TryGetProperty(RowKey, out var rowKey))
     {
       await OnRowClick.InvokeAsync(rowKey.ToString());
@@ -116,6 +193,7 @@
 
   public async ValueTask DisposeAsync()
   {
+    _loading?.Cancel();
     try
     {
       if (_table is not null)

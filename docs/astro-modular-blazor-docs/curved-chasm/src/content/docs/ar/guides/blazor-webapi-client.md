@@ -232,6 +232,9 @@ sequenceDiagram
   من .NET عبر `SetDataAsync`، وتعود إجراءات الصفوف كـ `OnAction(action, key)`، والنقر على الصف كـ `OnRowClick(key)`
   (لا تكون الصفوف قابلة للنقر إلا إذا كان له معالج). المعرفان `edit` و`delete` خاصان بـ MudTail (نافذة التحرير والحذف
   في المتصفح) ولا يصلان أبدا إلى `OnAction`، فاستخدم معرفات أخرى.
+  وللقوائم التي تكبر، أعطه `ServerData` بدلا من استدعاء `SetDataAsync`: يستلم `DataTableQuery` (البحث والمرشحات والترتيب
+  والصفحة) لكل صفحة، ويعيد `DataTablePage` فيها الصفوف والعدد الكلي. و`query.ToQueryString()` هو ما تربطه نقطة نهاية لها
+  `[AsParameters] PaginationFilter`. واستدع `ReloadAsync` بعد كل تغيير.
 - يغلف `MudTailJournalGrid` شبكة قيود اليومية: سطور مدينة ودائنة، وقائمة حسابات، ومجاميع، وتوازن قبل الترحيل. المبالغ
   من النوع `decimal`. يستلم `OnSave` و`OnPost` القيد، فأجب بـ `MarkSavedAsync` أو `MarkPostedAsync` (يصبح بعدها للقراءة
   فقط) أو `ShowMessageAsync`، وتحقق من القيد مرة أخرى على الخادم. وتحمل شيفرتها مع أول شبكة.
