@@ -106,7 +106,9 @@ export function buildPbjsConfig(prebid, consent, { deviceType = () => 'desktop',
       enabled: true,
       endpoint: { p1Consent: `${prebid.pbsUrl}/openrtb2/auction`, noP1Consent: `${prebid.pbsUrl}/openrtb2/auction` },
       syncEndpoint: { p1Consent: `${prebid.pbsUrl}/cookie_sync`, noP1Consent: `${prebid.pbsUrl}/cookie_sync` },
-      timeout: Math.max(100, Math.floor(prebid.timeoutMs * 0.8)), // PBS must answer before the browser bidders' deadline
+      // Prebid sends this as the server request's tmax. The Ads Server's setting, else 80% of the bidder timeout; never
+      // above it: PBS must answer before the browser bidders' deadline.
+      timeout: Math.min(prebid.timeoutMs, prebid.pbsTimeoutMs ?? Math.max(100, Math.floor(prebid.timeoutMs * 0.8))),
       allowUnknownBidderCodes: false,
     };
   }

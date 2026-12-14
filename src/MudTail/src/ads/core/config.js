@@ -175,12 +175,14 @@ function parseSentDeals(raw) {
 /**
  * The `prebid` block of the page config → null (G1 behaviour: no Prebid code is loaded) or the usable settings.
  * Absent, `enabled !== true`, no usable bidder, or a server bidder without `pbsUrl` (that bidder is dropped) all
- * degrade, never throw. Times: timeoutMs 100..5000, failsafeMs always above timeoutMs.
+ * degrade, never throw. Times: timeoutMs 100..5000, failsafeMs always above timeoutMs; pbsTimeoutMs (Prebid Server's)
+ * 50..5000, or null when the config has none.
  */
 export function parsePrebidConfig(raw, errors = []) {
   if (!isObject(raw) || raw.enabled !== true) return null;
   const timeoutMs = Math.round(clamp(raw.timeoutMs, 100, 5000, PREBID_DEFAULTS.timeoutMs));
   const failsafeMs = Math.round(Math.max(clamp(raw.failsafeMs, 200, 10000, timeoutMs + 500), timeoutMs + 100));
+  const pbsTimeoutMs = raw.pbsTimeoutMs > 0 ? Math.round(clamp(raw.pbsTimeoutMs, 50, 5000, null)) : null;
   const pbsUrl = typeof raw.pbsUrl === 'string' && isUrl(raw.pbsUrl) ? raw.pbsUrl.replace(/\/+$/, '') : null;
   if (raw.pbsUrl != null && !pbsUrl) errors.push('prebid.pbsUrl is not an http(s) URL');
   const accountId = raw.accountId == null ? null : String(raw.accountId);
@@ -210,7 +212,7 @@ export function parsePrebidConfig(raw, errors = []) {
   sample = Number.isFinite(sample) ? Math.min(100, Math.max(0, Math.round(sample))) : PREBID_DEFAULTS.sample;
 
   return {
-    timeoutMs, failsafeMs, pbsUrl, accountId, currency,
+    timeoutMs, pbsTimeoutMs, failsafeMs, pbsUrl, accountId, currency,
     priceGranularity: { buckets: normalizeBuckets(isObject(raw.priceGranularity) ? raw.priceGranularity.buckets : null, errors) },
     floors: floorsUrl ? { url: floorsUrl } : null,
     // Prebid's currency module fetches this (conversionRateFile); null = no fetch at all, USD only
