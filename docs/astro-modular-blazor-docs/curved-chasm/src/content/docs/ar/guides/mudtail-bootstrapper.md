@@ -51,7 +51,7 @@ initTheme();
 | `loading` | `progress` |
 | `edit-form` | `dialogs` و`loading` |
 | `datatable` | `edit-form` و`dialogs` و`loading` |
-| `lookups` و`stat-hero` و`tree` و`dock` و`richtext` و`monaco` و`designer` | لا شيء |
+| `lookups` و`stat-hero` و`tree` و`dock` و`richtext` و`monaco` و`designer` و`journal-entry-grid` | لا شيء |
 | `explorer` | `tree` |
 | `image-editor` | `loading` و`progress` |
 | `appbar` و`df-blocks` و`site` | لا شيء؛ أنماط فقط |
@@ -72,10 +72,5 @@ Lite المختارة، ويجمعها Vite ويحذف غير المستخدم. 
 ## الحدود
 
 - **لا يمكن اختيارها:** إضافات المحرك (Animator) والفيديو وXR والإعلانات والخرائط، فلها بناء مستقل.
-- **لا يمكن اختيارها بعد:** [شبكة قيود اليومية](/ar/guides/mudtail-journal-grid/). هي في `main` لكنها غائبة عن
-  الملف `manifest.mjs`، لذا يتوقع أن يفشل اختبار اكتمال القائمة حتى يضاف سطرها.
-- **العينات لا تعمل على نسخة جديدة من المستودع:** يقرأ `npm run build:bootstrap` والأمر `samples` الملف
-  `scripts/bootstrap/samples.json`، وهو غير موجود في المستودع (تستبعده قاعدة `*.json` في `.gitignore`). ويستورده
-  اختبار المولد أيضا. استخدم `build <name> <ids…>` بدلا من ذلك.
 - يحتوي سكربت النواة دائما على بعض المحددات المساعدة مثل `mud-appbar` و`mud-toolbar` و`mud-drawer` و`mud-tabs`.
   والمضمون غيابه للجزء غير المختار هو **أنماطه** فقط.

@@ -51,7 +51,7 @@ the plugin system.
 | `loading` | `progress` |
 | `edit-form` | `dialogs`, `loading` |
 | `datatable` | `edit-form`, `dialogs`, `loading` |
-| `lookups`, `stat-hero`, `tree`, `dock`, `richtext`, `monaco`, `designer` | none |
+| `lookups`, `stat-hero`, `tree`, `dock`, `richtext`, `monaco`, `designer`, `journal-entry-grid` | none |
 | `explorer` | `tree` |
 | `image-editor` | `loading`, `progress` |
 | `appbar`, `df-blocks`, `site` | none; stylesheet only |
@@ -73,10 +73,5 @@ A new Lite part needs a line there; a test checks this.
 ## Limits
 
 - **Not selectable:** the Animator, video, XR, ads and maps plugins, which are separate builds.
-- **Not selectable yet:** the [Journal Entry Grid](/guides/mudtail-journal-grid/). It is on `main` but missing from the
-  manifest, so the manifest's completeness test is expected to fail until a line is added.
-- **Samples do not work on a fresh checkout:** `npm run build:bootstrap` and the `samples` command read
-  `scripts/bootstrap/samples.json`, which is not in the repository (a `*.json` rule in `.gitignore` excludes it). The
-  generator test imports the same file. Use `build <name> <ids…>` instead.
 - The core script always contains a few utility selectors such as `mud-appbar`, `mud-toolbar`, `mud-drawer` and
   `mud-tabs`. Only an unselected part's **stylesheet** is guaranteed to be absent.
