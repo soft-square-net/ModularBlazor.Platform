@@ -37,9 +37,12 @@ window.moduleHost = (() => {
   });
 
   // A script handed over as code (offline, from the cached package) whose package has other scripts (chunks): a blob
-  // has no neighbouring files, so "./chunks/x.js" would not resolve. Each file it imports, statically or with
-  // import(), becomes a blob too, leaves first, and the specifiers are rewritten to those blob urls. The urls stay
-  // until the module is deactivated, since a chunk imported on first use needs its blob then.
+  // has no neighbouring files, so "./chunks/x.js" would not resolve.
+  //   import ... from "./x.js"   the file becomes a blob too, leaves first, and the specifier is rewritten to its url.
+  //   import("./x.js")           becomes a call of importChunk below, which makes that file's blobs when it runs.
+  // So code for first use costs nothing until then, and a chunk may import() one that imports it back (Monaco's
+  // languages do). A cycle of static imports cannot be made of blobs, since each url has to exist before the code that
+  // names it: only the import that needs it fails. The urls stay until the module is deactivated.
   const RELATIVE_IMPORT = /(\bfrom\s*|\bimport\s*\(\s*|\bimport\s*)(["'`])(\.{1,2}\/[^"'`\s]+)\2/g;
 
   function resolvePath(from, spec) {
@@ -51,31 +54,50 @@ window.moduleHost = (() => {
     return out.join('/');
   }
 
-  function linkBlobs(moduleId, entryPath, entryCode, files, keep) {
+  const linkers = new Map(); // link id -> urlOf, for the import() calls in the code of a module that is active
+  let lastLink = 0;
+
+  function linkBlobs(moduleId, entryPath, entryCode, files, entry) {
+    const link = ++lastLink;
     const lookup = new Map(Object.keys(files).map(p => [p.toLowerCase(), p]));
     const urls = new Map();
     const visiting = new Set();
 
     const rewrite = (path, code) => code.replace(RELATIVE_IMPORT, (match, before, quote, spec) => {
-      const url = urlOf(resolvePath(path, spec));
-      return url ? before + quote + url + quote : match;
+      const target = resolvePath(path, spec);
+      if (!lookup.has(target.toLowerCase())) return match; // not a file of the package
+      return before.startsWith('import') && before.includes('(')
+        ? `globalThis.moduleHost.importChunk(${link},${JSON.stringify(target)}`
+        : before + quote + urlOf(target) + quote;
     });
 
     function urlOf(path) {
       const key = lookup.get(path.toLowerCase());
-      if (!key) return null;
+      if (!key) throw new Error(`${path} is not in the package of ${moduleId}`);
       if (urls.has(key)) return urls.get(key);
       if (visiting.has(key)) throw new Error(`${key} is part of an import cycle; it cannot be loaded from memory`);
       visiting.add(key);
-      const code = `${rewrite(key, files[key])}\n//# sourceURL=module://${moduleId}/${key}`;
-      const url = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }));
-      visiting.delete(key);
-      urls.set(key, url);
-      keep.push(url);
-      return url;
+      try {
+        const code = `${rewrite(key, files[key])}\n//# sourceURL=module://${moduleId}/${key}`;
+        const url = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }));
+        urls.set(key, url);
+        entry.blobs.push(url);
+        return url;
+      } finally {
+        visiting.delete(key); // also after a failure: a later import() may need this file without the cycle
+      }
     }
 
+    linkers.set(link, urlOf);
+    entry.links.push(link);
     return rewrite(entryPath, entryCode);
+  }
+
+  // What import("./x.js") becomes in linked code. Async, so a failure rejects as import() does.
+  async function importChunk(link, path) {
+    const urlOf = linkers.get(link);
+    if (!urlOf) throw new Error(`${path} cannot be loaded: its module is no longer active`);
+    return import(/* @vite-ignore */ urlOf(path));
   }
 
   // spec = { styles: [{ id, css?, href?, integrity? }], scripts: [{ id, code?, url?, integrity?, path?, files? }] }
@@ -83,7 +105,7 @@ window.moduleHost = (() => {
   async function activate(moduleId, spec) {
     deactivate(moduleId); // activating twice must not leave two copies behind
 
-    const entry = { styles: [], scripts: [], blobs: [] };
+    const entry = { styles: [], scripts: [], blobs: [], links: [] };
     registry.set(moduleId, entry);
 
     for (const s of spec?.styles ?? []) {
@@ -121,7 +143,7 @@ window.moduleHost = (() => {
         let source = s.code;
         if (s.files && s.path) {
           try {
-            source = linkBlobs(moduleId, s.path, s.code, s.files, entry.blobs);
+            source = linkBlobs(moduleId, s.path, s.code, s.files, entry);
           } catch (e) {
             errors.push(`${s.id}: ${e?.message ?? e}`);
             continue;
@@ -163,6 +185,7 @@ window.moduleHost = (() => {
       if (s.api !== s.mod) safeDispose(s.mod, moduleId);
     }
     for (const el of entry.styles) el.remove();
+    for (const link of entry.links) linkers.delete(link);
     for (const url of entry.blobs) URL.revokeObjectURL(url);
 
     registry.delete(moduleId);
@@ -171,6 +194,7 @@ window.moduleHost = (() => {
   return {
     activate,
     deactivate,
+    importChunk, // for the code linkBlobs writes
     isActive: moduleId => registry.has(moduleId),
     // Hands bytes to the browser as a download (the management page's "Download").
     saveFile: (fileName, bytes) => {

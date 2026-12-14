@@ -21,11 +21,23 @@ package.
 ## Code loaded on first use
 
 `create('dock' | 'tree' | 'image-editor' | 'explorer', …)` and `load(area)` import the chunk and add the pack's
-`<link>` from `css/packs/` next to the module's stylesheet. Offline, when the host runs the package from memory,
-moduleHost turns the chunks into blob urls as well and rewrites the imports to them (the host passes the package's
-other scripts with `module.js`). The packs are not loaded then: a component used for the first time offline has its
-code but not its stylesheet. Monaco's workers aren't either, so an editor opened offline edits and colours its text
-but doesn't validate it.
+`<link>` from `css/packs/` next to the module's stylesheet.
+
+Offline, when the host runs the package from memory, it passes the package's other scripts along with `module.js`, and
+moduleHost turns them into blob urls:
+- the chunks `module.js` imports up front become blobs on activation;
+- a chunk behind `import()` becomes a blob when that `import()` runs, so it may import back the chunk that loads it, as
+  Monaco's language chunks do with its `runtime` chunk;
+- chunks that import each other *statically* can't be loaded this way. The `import()` that needs them fails and the rest
+  of the module works, but if `module.js` itself needs them up front, the module doesn't activate.
+
+Two things are missing offline. The packs are not loaded: a component used for the first time offline has its code but
+not its stylesheet. Monaco's workers don't start either, so an editor opened offline edits and colours its text but
+doesn't validate it, and its language services log `Cannot read properties of null (reading 'postMessage')`.
+
+`node --test tests/moduleHost/moduleHost.test.mjs` (from the repository root; CI runs it) activates the built `wwwroot`
+from memory in headless Chrome or Edge and loads every area, the Journal Entry Grid and a
+set of editor languages. Run it after a build.
 
 The Content Designer's packs are on-demand like the rest:
 - `create('canvas', …)` loads the `designer` and `editorial` packs;
