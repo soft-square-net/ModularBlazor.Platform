@@ -8,11 +8,12 @@ sidebar:
 A **user ID** lets bidders recognise a reader without a login, which usually raises bids. Three providers are
 supported. **All are off by default**, and none runs before the reader consents.
 
-:::note[Added in G2.5, partly open]
-- The Ads Server's user ID settings are in an **open pull request** (`feat/g25-h3`).
-- MudTail's reading of `prebid.userIds` (SharedID, ID5, UID2) is merged (Platform PR #165), but into the stacked
-  branch `feat/g25-h2-mudtail`, **not yet into the Platform's `main`**.
-- MudTail's UID2 from the reader's sign-up (`prebid.uid2`) **is** on `main`.
+:::note[Added in G2.5, partly merged]
+- The Ads Server's user ID settings are merged, and the page config sends them as `prebid.userIds`.
+- MudTail on the Platform's `main` **does not read `prebid.userIds` yet**, and its Prebid build has no SharedID or ID5
+  module. The reading code (Platform PR #165) was merged into the stacked branch `feat/g25-h2-mudtail` only. So turning on
+  **SharedID or ID5 has no effect** in a released page today.
+- MudTail's UID2 from the reader's sign-up (`prebid.uid2`) **is** on `main`, including the operator URL fix (PR #168).
 - The newsletter sign-up pages (Module.Site) and the [Audience service](/modules/audience/) are merged. Audience sends
   its confirmation mail through the platform's [`ITransactionalMail`](/backend/mail/#one-message-to-one-address-itransactionalmail).
 
@@ -47,7 +48,8 @@ its parameters. The page config then lists only the enabled ones:
 
 ## The consent rules
 
-The browser runs a provider **only after the reader's TCF consent**:
+The intended rule, and the one MudTail's UID2 path and PR #165 follow, is that the browser runs a provider **only after
+the reader's TCF consent**:
 
 - consent to **storage** (TCF purpose 1), **and**
 - consent to **the provider's vendor**.
@@ -127,19 +129,13 @@ until it is.
 
 ## Open point: two UID2 settings
 
-Two changes describe the UID2 settings in the page config differently:
+The Ads Server and MudTail describe the UID2 settings in the page config differently:
 
-- the Ads Server's open H3 change sends UID2 as an entry of **`prebid.userIds`** (`{ "name": "uid2", "params": { … } }`);
-- MudTail's merged sign-up wiring reads a separate **`prebid.uid2`** block (`{ serverPublicKey, subscriptionId, baseUrl? }`)
+- the Ads Server sends UID2 as an entry of **`prebid.userIds`** (`{ "name": "uid2", "params": { … } }`);
+- MudTail's sign-up wiring reads a separate **`prebid.uid2`** block (`{ serverPublicKey, subscriptionId, baseUrl? }`)
   together with the reader's record.
 
-Until the two are reconciled, turning UID2 on in the Ads Server does not start MudTail's sign-up path. SharedID and ID5
-are not affected.
-
-A second fix is open: MudTail passes `prebid.uid2.baseUrl` to Prebid as `params.baseUrl`, but `uid2IdSystem` reads
-`params.uid2ApiBase`, so every request goes to the default operator (`https://prod.uidapi.com`) whatever the setting says.
-Platform PR #168 (`fix/mudtail-uid2-api-base`) passes `uid2ApiBase`. Until it is merged a regional operator or EUID
-cannot be used.
+Until the two are reconciled, turning UID2 on in the Ads Server does not start MudTail's sign-up path.
 
 :::caution[Not verified]
 No real ID5 partner number, UID2 operator or real UID2 token has been tried. The tests cover the settings, the page

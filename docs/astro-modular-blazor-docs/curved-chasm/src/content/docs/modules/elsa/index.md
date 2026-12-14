@@ -263,6 +263,38 @@ filter's own rules ([Workflow scopes](/backend/workflow-scopes/)).
 The run workflows need a Content with the step 3 and 4a changes. Upgrade Content first. The workflows written in code
 described below stay registered and are not changed.
 
+## Workflow admin pages
+
+The module's client part adds a **Workflows** menu group (English and Arabic). Each page reads one route of the module and
+shows only what that route lets the caller see; a caller without the right gets 404 and the page says there is nothing to
+see.
+
+| Page | Path | Right | Reads |
+| --- | --- | --- | --- |
+| **Workflows** | `/workflows` | `workflow.view`, tenant or press | `GET /api/elsa/definitions` |
+| **Workflow runs** | `/workflows/runs` | `workflow.view`, tenant or press | `GET /api/elsa/runs` |
+| **Pending decisions** | `/workflows/decisions` | `workflow.run`, whole tenant | `GET /api/elsa/decisions` |
+| **Workflow providers** | `/workflows/providers` | `workflow.run`, whole tenant | `GET /api/elsa/providers` |
+| **Workflow problems** | `/workflow-problems` | `workflow.run` | `GET /api/elsa/problems` |
+
+- **Workflows** lists the latest version of each workflow the caller may see: name, press label, version, published or
+  draft, and whether it ships with the module. A press's `workflow.view` reaches its own workflows and the shipped ones.
+  Where the deployment serves Elsa Studio, **Open Elsa Studio** opens its workflow definitions in a new tab, on the
+  gateway's address, with the signed-in tenant and the user's language.
+- **Workflow runs** lists the tenant's **post** runs, newest first (content runs are not listed). Filters combine: the post
+  project's state in NewsRoom, the run status (`running`, `waiting`, `completed`, `cancelled`, `faulted`) and a shift that
+  is running now (the runs of posts in that shift's unit; left out where Shifts is not available to the caller). A project
+  NewsRoom does not answer for has no state, and the page says so.
+  `GET /api/elsa/runs?state=&status=&shiftId=&skip=&take=` answers `{ items, total, truncated, statesKnown }`, `take` at
+  most 100. Only the newest 200 runs left by the shift and press filters are looked at; `truncated` says there were more.
+- **Pending decisions** lists the open questions of [Ask user](/backend/decision-tasks/) steps: the question's title, the
+  workflow, when it was asked and when it is due (overdue ones are marked and can be filtered). It says whom it waits for
+  **by kind only** (a person, a unit, a permission, a record's approvers, or nobody): no user, unit or approver is named
+  and no answer is shown. Answering stays with the assignee, in **My work**.
+  `GET /api/elsa/decisions?overdue=&skip=&take=` answers `{ items, total }`, `take` at most 100.
+- **Workflow providers** lists the listed, active [providers](/backend/workflow-providers/) (domain, module, version) and
+  the problems with that listing.
+
 ## Tenant propagation and data isolation
 
 There are two tenant contexts to handle:

@@ -43,9 +43,13 @@ secret store, never in the module catalog.
 
 ## 5. The archive tenant's Storage
 
-The archive's service client makes the collection folders in the archive tenant, so it needs rights there: `storage.lifecycle`
-(Archiving grants it itself) and either `storage.admin` or a share of the tenant's **Files** root. Someone must also open Files
-once so the tenant's shared root exists. Then [connect a bucket](/modules/archiving/connect-a-bucket/).
+The archive's service client makes the collection folders in the archive tenant, so it needs rights there:
+`storage.lifecycle` and `storage.archive-read` (Archiving's manifest asks for them) and **`storage.archive-write`**, which
+you grant **in the archive tenant only** (it is deliberately not in the manifest, whose grants go to every tenant). With it
+the client makes the collections, sets their quota, imports into them, asks for restores and purges files, inside
+collections only (see [Storage permissions](/modules/storage/permissions/)). Never give it `storage.admin`. The
+ArchivingCentral sample's `setup.ps1` grants it. Someone must also open Files once so the tenant's shared root exists. Then
+[connect a bucket](/modules/archiving/connect-a-bucket/).
 
 ## Check it
 

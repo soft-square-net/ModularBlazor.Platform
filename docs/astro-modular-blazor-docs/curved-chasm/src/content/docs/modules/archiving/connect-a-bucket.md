@@ -22,7 +22,8 @@ key. Use a key that can read and write the archive bucket and nothing more.
 
 ## The wizard
 
-1. **Connection**: name, provider, address, keys.
+1. **Connection**: name, provider, address, keys. For MinIO and other S3-compatible servers the address is the S3 API one
+   (MinIO's port is 9000 by default), not the web console's.
 2. **Test**: with a bucket named, Storage writes, reads and deletes a small probe object and signs a download link. Each step is
    shown. Without a bucket it only lists the buckets.
 3. **Bucket**: pick an existing one, or **create** one: public access is always blocked; encryption, versioning and object lock
@@ -34,8 +35,9 @@ failed after the bucket was made; the bucket is private by default.
 
 ## Amazon S3: two more steps
 
-Uploads go through the server, so they work as soon as the bucket is attached. Two things still need setting up, and
-nothing in the wizard does them for you.
+Uploads go through the server, so they work as soon as the bucket is attached. Two things still need setting up in Amazon
+S3 and on the platform. The wizard does not do them for you, but for an AWS S3 connection its **Attach** step shows the CORS
+rule with your site's own address, and the bucket's host name.
 
 ### 1. Let the site read the bucket (CORS)
 

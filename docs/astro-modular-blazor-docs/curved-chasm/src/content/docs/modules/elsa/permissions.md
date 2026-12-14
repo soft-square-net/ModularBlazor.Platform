@@ -7,7 +7,7 @@ sidebar:
 
 :::note[Source]
 Read from `ModularBlazor.Module.Elsa` `main` (`1b780dc`): `ElsaModule.cs`, `ElsaWorkflowPermissionMiddleware.cs`,
-`PressAccess.cs`, `RunViewerRights.cs`, `ElsaViewerGate.cs`, `ProblemService.cs`, `DecisionEndpoints.cs`,
+`PressAccess.cs` (the four admin list routes were read later, at `97a464d`), `RunViewerRights.cs`, `ElsaViewerGate.cs`, `ProblemService.cs`, `DecisionEndpoints.cs`,
 `Providers/ProviderSettings.cs`, `Newsroom/Platform/PlatformApi.cs`, `PublishChecks.cs`, the playground's `AppHost.cs`;
 the identity service's `TokenIssuer.cs`.
 :::
@@ -24,7 +24,15 @@ is on: then a grant on `press:{id}` reaches that press's runs.
 | `workflow.design` | Design and publish tenant workflows | **Workflow designers** | Any change on Elsa's API; the newsroom **dry run** (`POST /newsroom/dry-run`) and **test start** (`POST /newsroom/test-start`, tenant-wide); the run viewer's activity-executions POST counts as a change without the filter |
 | `workflow.run` | Start, resume and manage runs | **Workflow operators**; tenant-wide holders also manage **problems** | Instances and anything that starts or resumes a workflow (whatever the method); the **Workflow problems** page (`/workflow-problems`) and `GET/POST /problems...`, `/problem-contacts` |
 
-Decision tasks are **not** opened by `workflow.run`: `GET /decisions/{id}` and `POST /decisions/{id}/answer` need a
+The module's own [admin pages](/modules/elsa/#workflow-admin-pages) read four routes, which answer **404** to anyone
+without the right:
+
+| Route | Right |
+| --- | --- |
+| `GET /definitions`, `GET /runs` | `workflow.view` on the tenant, or on a press (only that press's workflows or runs; shipped workflows too in the definition list) |
+| `GET /decisions`, `GET /providers` | `workflow.run` on the whole tenant |
+
+A single decision task is **not** opened by `workflow.run`: `GET /decisions/{id}` and `POST /decisions/{id}/answer` need a
 signed-in caller who is the task's assignee or holds its role on a running shift of its unit now
 ([Decision tasks](/backend/decision-tasks/)). A run's timeline (`GET /runs/{id}/timeline`) needs a signed-in caller who
 may see the run (**to confirm**: the exact rule is in `RunTimeline.cs`).

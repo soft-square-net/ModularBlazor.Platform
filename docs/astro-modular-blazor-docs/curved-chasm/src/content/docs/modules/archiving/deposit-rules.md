@@ -11,7 +11,7 @@ the reason and the number of attempts), `Sent`, `Stored` or `Refused` (the centr
 | Rule | When it fires |
 | --- | --- |
 | **On publish** (default) | a post is published or updated: its pinned files, under the rule's limits |
-| **Folder** | a new version of a file in the folder |
+| **Folder** | a file's first upload to the folder, or a new version of a file in it (the first upload needs a Storage that publishes `storage.file-created.v1`) |
 | **Manual** | a user deposits chosen files (a folder expands to its files) |
 
 Limits on a rule: post kinds, licences and the largest file. A deposit never fails the event that raised it.
@@ -20,7 +20,7 @@ Limits on a rule: post kinds, licences and the largest file. A deposit never fai
 
 A deposit is sent with the caller's own sign-in (**Send now**) or, when the module's service client is accepted by the host, by the
 background sweep. For the centre the service client asks the identity service for a token bound to the publication's tenant (the tenant must be in the client's
-`Identity:ServiceClients:n:BoundTenants`, Platform preview.34 or newer, see [tenant-bound service tokens](../../backend/tenancy-data/#a-background-job-as-a-tenant-tenant-bound-service-tokens)).
+`Identity:ServiceClients:n:BoundTenants`, Platform preview.34 or newer, see [tenant-bound service tokens](../../../backend/tenancy-data/#a-background-job-as-a-tenant-tenant-bound-service-tokens)).
 Without it background deposits wait for **Send now**.
 
 A deposit may carry a licence, a credit, a visibility (`owner`, `publications` with `allowedTenants`, or `organization`) and

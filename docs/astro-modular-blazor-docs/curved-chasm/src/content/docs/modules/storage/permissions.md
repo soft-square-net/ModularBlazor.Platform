@@ -1,12 +1,12 @@
 ---
 title: Storage permissions, roles and scopes
-description: Storage's three platform permissions (access, admin, events), how they open the door while each folder's and file's access list decides the rest, the anonymous routes, and who needs storage rights.
+description: Storage's platform permissions, including the narrow archive rights for service clients, how they open the door while each folder's and file's access list decides the rest, the anonymous routes, and who needs storage rights.
 sidebar:
   label: Permissions, roles and scopes
 ---
 
 :::note[Source]
-Read from `ModularBlazor.Module.Storage` `main` (`88da722`): `StoragePermissions.cs`, `StorageModule.cs`,
+Read from `ModularBlazor.Module.Storage` `main` (`32a006d`): `StoragePermissions.cs`, `StorageModule.cs`,
 `StorageRoutes.cs`, `StorageCaller.cs`, `AccessUseCases.cs`, `StorageRights.cs` and the endpoint classes.
 :::
 
@@ -23,6 +23,24 @@ permissions tenant-wide.
 | `storage.events` | Read the event feed: what was created, changed, moved, deleted or scanned, with names but no content | **Workflow services** (Elsa) that react to files without opening them | `GET /events` (or `storage.admin`) |
 | `storage.lifecycle` | Place and release holds; move files' bytes to another tier; read any file's holds | **Other modules' services** (Archiving) that keep files from going away | `POST /items/{id}/holds`, `DELETE /holds/{id}`, `POST /holds/release`, `POST /items/tier` (or `storage.admin`) |
 | `storage.legal-holds` | Release a **legal** hold | **Legal** | `DELETE /holds/{id}`, `POST /holds/release` on a legal hold (or `storage.admin`) |
+| `storage.archive-read` | Read one file by its id: properties and folder path, a download link, an export ticket. No access-list entry needed | **Archiving's service client** in a publication | `GET /items/{id}`, `GET /items/{id}/link`, `POST /items/{id}/export-ticket` (also open to `storage.access`) |
+| `storage.archive-write` | The central archive's intake, **inside collections only** | **Archiving's service client** in the `archive` tenant; grant it there only | See below |
+| `storage.withdraw` | Withdraw (take down) a file or a version, and reinstate it | **Those who handle takedowns** | the withdrawal routes |
+| `storage.quota.manage` | Manage a unit's quotas; granted on a unit, covers the units below. Not while acting | **Unit quota managers** | the Storage quotas page |
+| `storage.connections` | Manage the tenant's own storage connections. Not while acting | **The tenant's connection managers** | My storage connections |
+
+### `storage.archive-read` and `storage.archive-write`
+
+These replace `storage.admin` for Archiving's service client.
+
+- `archive-read` does not list folders, write, delete, move, share or change access lists and settings, and works in the
+  grant's tenant only. It is **not limited to the files a deposit rule names**: a stolen token can read any file whose id it
+  knows, but cannot list, change or remove anything. `storage.lifecycle` alone cannot read.
+- `archive-write` opens, besides `storage.access`: `POST /collections`, `GET /collections/by-name?name=`, `GET` and `PUT
+  /collections/{id}/quota`, `POST /imports`, `GET /imports/{id}`, `POST /items/delete`, and `POST`, `GET`, `DELETE` on
+  `/restores`. A collection is made at the top of the shared files or inside another; an import goes into a collection; only
+  a **file** inside a collection can be deleted (a held file is kept) or restored. Everywhere else it is refused. A stolen
+  token can still add, delete and restore files inside the archive's collections.
 
 When Storage evaluates **another** user's access (sharing with people, effective access), it checks that user's
 `storage.admin` and `storage.access` grants tenant-wide: without `storage.access` they get no rights at all.

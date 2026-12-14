@@ -86,6 +86,7 @@ trees. A device without its own tree uses the nearest one: AMP → Mobile → De
 | Route (under `/api/dynamicfields`) | Use |
 | --- | --- |
 | `GET /fields/{key}/displays`, `GET /fields/{key}/displays/{display}?revision=&draft=` | The field's displays; one display |
+| `POST /fields/{key}/displays` | Create a new display as a draft only (needs `dynamicfields.displays.draft` or `.displays`; see [Template library](#template-library)) |
 | `PUT /fields/{key}/displays/{display}/draft` | Save the draft (checked) |
 | `POST /fields/{key}/displays/{display}/check?publishing=true` | A dry run of the checks; saves nothing |
 | `POST /fields/{key}/displays/{display}/publish` | Publish the draft as a new revision |
@@ -143,8 +144,31 @@ for the web and AMP:
   use it through `HtmlRenderer` (see [Rendering a post's page](/modules/contents/#rendering-a-posts-page)).
 
 Hosts give the library what DynamicFields doesn't know: asset URLs (Storage), keyword and term names, user names and
-links. Renderers cache by tenant, field, display, revision, device, culture and content version, and drop a field's
+links. An image's `width` and `height` come from Storage's image information, or from the file's size when that is
+missing or zero; with neither they are left out. Renderers cache by tenant, field, display, revision, device, culture and content version, and drop a field's
 pages on `dynamicfields.display-published.v1`.
+
+## Template library
+
+ContentDesigner's [Templates pane](/modules/content-designer/templates/) lists displays as field templates. All the
+following metadata is optional, kept in the draft and in each published revision:
+
+| Field | Meaning | Limits |
+| --- | --- | --- |
+| `description` | `{ "ar": …, "en": … }` | 300 characters per language |
+| `tags` | Words of letters (any script) and digits joined by `-`, lower-cased | 12 |
+| `previewAssetId` | A Storage file id used as the preview; without it a live or skeleton preview is drawn | |
+
+A display's **origin** is derived: `starter` (installed by the starter library), `mine` (you created it) or `tenant`.
+
+- `POST /fields/{key}/displays` creates a draft and never changes or publishes an existing display. Without a key, one
+  is made from the English title. Page keys (`full*`) need `dynamicfields.displays`.
+- The [lookup](/backend/lookups/) `dynamicfields.displays` filters by field, tags, views, AMP readiness, origin and
+  published, and includes your own unpublished drafts. `dynamicfields.display-tags` lists the tags.
+- Dialogs: `Module.DynamicFields/pick-display` (`picker:display`, needs `dynamicfields.read`) and
+  `Module.DynamicFields/save-display-draft` (needs `dynamicfields.displays.draft` or `.displays`).
+- The field builder's Displays tab has a **Template library** section for the description, tags and preview image.
+- `DynamicFields.Rendering` draws skeleton previews with `<DisplaySkeleton>`.
 
 ## Editing
 

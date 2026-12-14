@@ -40,12 +40,16 @@ sidebar:
 
 ترسل خدمة الهوية رسائلها الخاصة (الدعوات وروابط كلمات المرور) من صندوقها الصادر.
 
+وفي جزء HTML من كل رسائل المنصة، يصير كل عنوان `http(s)://` في النص الصغير (الملاحظات) رابطا قابلا للنقر (منذ
+preview.36)؛ وتبقى علامات الترقيم التي تليه خارج الرابط، ويظل باقي النص مرمزا بصيغة HTML. والنسخة النصية لم تتغير.
+
 ## رسالة واحدة إلى عنوان واحد (ITransactionalMail)
 
 للبريد إلى من ليس عضوا، وهو ما لا يحمله الطابور:
 
 ```csharp
-public sealed record TransactionalMail(string ToAddress, string Kind, string Language, MailContent Content);
+public sealed record TransactionalMail(string ToAddress, string Kind, string Language, MailContent Content,
+    string? UnsubscribeUrl = null);
 
 public interface ITransactionalMail
 {
@@ -58,6 +62,10 @@ public interface ITransactionalMail
 - **يجوز أن يحمل عنوان الزر سرا لمرة واحدة**، لأن شيئا لا يحفظ.
 - يرمي `MailNotConfiguredException` حين لا خادم بريد ولا مرسل للنشر، و`ArgumentException` لرسالة غير صالحة، واستثناء آخر
   حين يرفض الخادم أو يتعذر الوصول إليه. والمستدعي يقرر ما يفعل.
+- `UnsubscribeUrl` (اختياري، منذ preview.36) يرسل في ترويسة `List-Unsubscribe: <url>`، عبر SMTP ومع Postmark، فيعرض
+  برنامج البريد «إلغاء الاشتراك». يجب أن يكون رابط http(s) مطلقا دون مسافات ولا `<>`، وإلا رمي `ArgumentException`.
+  ولا يوجد إلغاء **بنقرة واحدة** (`List-Unsubscribe-Post`): العنوان صفحة يفتحها القارئ. وليس لبريد الطابور
+  `MailRequest` خاصية كهذه.
 - لا طابور ولا إعادة محاولة ولا قائمة حجب ولا انسحاب: هذه مسؤولية المستدعي.
 - لا يوجد في مضيف الاختبار. اطلبه اختياريا كما تفعل [Audience](/ar/modules/audience/#البريد): معه ترسل الوحدة بريدا
   حقيقيا، ومن دونه بديلا يسجل فقط.
@@ -115,5 +123,6 @@ public interface ITransactionalMail
 **البريد** في عميل Blazor (`/mail`) الأجزاء المسموحة للمستخدم.
 
 :::caution[لم يتحقق منه]
-لـ`ITransactionalMail` اختبارات وحدة، لكن لم يشغل به إرسال حقيقي عبر SMTP أو Postmark.
+إرسال تأكيد من Audience عبر Mailpit (SMTP) هو ما أدى إلى الروابط القابلة للنقر وترويسة `List-Unsubscribe` أعلاه.
+وللترويسة والروابط اختبارات وحدة؛ ولم يتحقق من إرسال عبر حساب Postmark حقيقي.
 :::

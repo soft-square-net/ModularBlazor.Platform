@@ -15,7 +15,7 @@ generated from it, and a running host shows it in Scalar.
 
 | Route | Does |
 | --- | --- |
-| `GET /public/page?post=&section=&lang=&tags=` | The page config of one public page. `Cache-Control: public, max-age=60` |
+| `GET /public/page?post=&section=&lang=&tags=&placed=` | The page config of one public page. `Cache-Control: public, max-age=60` |
 | `GET /public/ads.txt` | `text/plain`: Google's line from the AdSense publisher id, then the extra lines, without duplicates |
 | `GET /public/floors` | Prebid Floors data (schema v2) for the viewer's tier, from the country header. `max-age=300`, `Vary` on that header (G2) |
 | `GET /public/currency.json` | Prebid's `conversionRateFile`: USD base, the `conversions` map (G2) |
@@ -30,6 +30,7 @@ generated from it, and a running host shows it in Scalar.
 | `GET /settings/starter` | `ads.settings` | The starter settings, to begin from or reset to |
 | `GET /settings/versions?page=&pageSize=` | `ads.settings` | Who changed the settings, and when |
 | `GET /settings/versions/{version}` | `ads.settings` | One saved version |
+| `GET /placement/slot-types` | `ads.place` or `ads.settings` | The slot types a design can place, and the placement limits |
 | `GET /ads-off?search=&page=&pageSize=` | `ads.posts` | Posts shown without ads |
 | `PUT /ads-off/{publicId}` | `ads.posts` | Show a post without ads, with an optional reason |
 | `DELETE /ads-off/{publicId}` | `ads.posts` | Show ads on the post again; `204` |
@@ -68,6 +69,26 @@ generated from it, and a running host shows it in Scalar.
 
 - In-article slots are numbered `in-article-1`, `-2`, …; `after` is the paragraph each follows.
 - The section key in `adUnit` and `targeting` is the `section` sent, or `general` without one. `lang` defaults to `ar`.
+
+### Slots a design placed (`placed=`)
+
+A post's design can hold Ad slot blocks. Module.Site repeats each one as `placed={code}@{place}`, with an optional
+`~{after}`:
+
+```
+GET /api/ads/public/page?post=abc123&section=sports&lang=ar&placed=top-banner@ad-slot-3&placed=in-article@ad-slot-5~4
+```
+
+- `code` is a slot type code and `place` the block's id, which becomes the slot's `id` (both `[A-Za-z0-9_-]`, up to 40);
+  `after` is 1 to 50 and matters for in-article only. At most 12 values; more, or a malformed one, is a 400.
+- Accepted slots are listed with `"placed": true`. **A design wins per kind:** the section rule's slots of a kind the
+  design placed are not added. `rail` and `between` never come from a rule.
+- A slot the page does not show is listed in `rejected: [{ place, reason }]` (present only when `placed` was sent):
+  `unknown-slot`, `limit`, `duplicate`, `kind-limit` or `in-article-max`.
+- The "No ads" answers below still apply.
+
+`GET /api/ads/placement/slot-types` answers `{ slotTypes: [{ code, kind, adUnit, sizes, reserve, placeable, ampSizes? }],
+policy: { maxPerPage, kinds } }`.
 
 ### The `prebid` block (G2)
 

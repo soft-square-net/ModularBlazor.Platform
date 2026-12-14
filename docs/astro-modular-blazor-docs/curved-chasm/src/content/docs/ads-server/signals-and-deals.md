@@ -6,9 +6,8 @@ sidebar:
 ---
 
 :::note[Added in G2.5]
-These features are in **open pull requests**: in the Ads Server, `feat/g25-h1` (signals, loss reasons) and
-`feat/g25-h2` (deals); in Module.Site, `feat/g25-h1-tags` (the post's tags). MudTail's parts (H1, H2) are merged on the
-Platform's `main`. Until the Ads Server and Site parts merge, a released build does not have them.
+These features are merged: signals, loss reasons and deals in the Ads Server, the post's tags in Module.Site, and
+MudTail's parts on the Platform's `main`.
 :::
 
 ## Contextual signals

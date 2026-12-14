@@ -57,6 +57,15 @@ if (await MudTail.GetAsync() is { } mud)                // null when UI.MudTail 
 `module.js`. `create('tree', …)` imports the component and its stylesheet the first time; `InvokeAsync` waits for it as
 usual. `load('explorer')` imports one ahead of time. Everything else, the data table included, is there from the start.
 
+### DynamicFields layout nodes
+
+DynamicFields writes a display's layout as `div[data-df-node=stack|row|grid|media]` and
+`hr[data-df-node=divider]`, with `data-mb-spacing` and `data-mb-align`. MudTail's core stylesheet lays them out (since
+preview.28), so they also work in dialogs and previews that load no style pack: a `row` wraps and aligns on one
+baseline, the gap follows the spacing token (`md` when none), and alignment follows the text direction. The spacing
+scale (`--mb-space-none` to `--mb-space-xl`) is defined on `:root`; a page may override it. A module needs no CSS for
+this.
+
 ### Icons
 
 The shell draws Lucide icons from a sprite UI.MudTail puts at the top of `<body>`. The `Icon` of a menu entry, header
@@ -210,6 +219,8 @@ colours) is kept in the browser too and wins over the brand.
 `Permissions` on `MenuLink`, `MenuGroup` and the three contribution attributes hides what the user cannot use. The
 WebApi filters the module manifest by the caller's grants, so the client never receives an entry the user may not see,
 and the manifest's ETag changes when a grant does.
+The exception is a [studio block](/guides/studio-panels/#blocks-problems-and-design-reads), which stays in the manifest so
+the studio can show it disabled.
 
 For a page's own buttons, inject `IUserPermissions`:
 

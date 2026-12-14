@@ -23,6 +23,13 @@ flowchart LR
 ```
 
 :::note[Since R1]
+- **Per-view designs:** for a design with a page per view, the export asks ContentDesigner for the `mobile` view; a
+  responsive design is asked once, and AMP never names a view. A `contentdesigner.design-published.v1` event queues a public
+  post for export again.
+- **Publishing dashboard:** `/readers/export` shows cards for public, removed, waiting and failing posts, a sent-by-day
+  chart (counted from the posts listed), site settings and resync, quick links from your own menu, and the post list with its warnings folded.
+- **Not public posts in other languages:** the exporter asks Content for English messages (`ui-culture=en`), so an
+  unpublished post on an Arabic site is recognised as not public instead of staying queued.
 - **Reader formats** (Personalized Formatter F3): the exporter's Site settings page has a **Reader formats** section
   (consent mode, exploration share, allowed formats), sent in `readers.site-settings-changed.v1` as `formats`. See
   [Page formats](/modules/content-designer/formats/#reader-formats-on-the-public-site-modulesite-and-modulereaders-f3).
@@ -59,8 +66,8 @@ Also never sent: **user ids and email addresses** (authors are the names the pos
 
 `readers.admin` and `readers.breaking.send` need a **tenant-wide** grant; a scoped grant is not enough.
 
-Limits: a ContentDesigner design publish and a taxonomy or keyword rename send no usable event (use **Export again** or
-**Resync**), and export warnings show in English on the Arabic page.
+Limits: a taxonomy or keyword rename sends no usable event (use **Export again** or **Resync**), and export warnings show
+in English on the Arabic page.
 
 ## The cloud service (`Readers.Api`)
 

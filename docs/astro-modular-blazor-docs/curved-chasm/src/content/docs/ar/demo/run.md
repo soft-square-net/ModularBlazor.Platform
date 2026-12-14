@@ -6,6 +6,11 @@ sidebar:
 ---
 
 
+:::note
+المنافذ والأمر في هذه الصفحة للعرض الأول. أما المجلد الحالي `demo/arabic-newsroom` فهو
+[العرض العربي الثاني](/ar/demo/arabic-demo-2/)، بمنافذ أخرى ووحدات أكثر.
+:::
+
 ## المتطلبات
 
 - Windows وSDK لـ .NET 10 وDocker Desktop وNode.js (للمسجّل الآلي فقط).

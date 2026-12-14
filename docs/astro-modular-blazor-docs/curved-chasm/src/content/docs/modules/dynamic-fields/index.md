@@ -55,8 +55,8 @@ flowchart LR
 > module in Arabic and English. It took a simpler shape than the strategy pages below, which stay as the design
 > background: export/import packages and conditional visibility are not built.
 
-The module's id, route prefix and database schema are `dynamicfields`; its permissions are `dynamicfields.read` and
-`dynamicfields.manage`.
+The module's id, route prefix and database schema are `dynamicfields`; its permissions are `dynamicfields.read`,
+`dynamicfields.manage`, `dynamicfields.displays` and `dynamicfields.displays.draft` ([details](/modules/dynamic-fields/permissions/)).
 
 **A field** is one kind of content (a news post, a paragraph, an image, an album) as one schema.org type, with:
 

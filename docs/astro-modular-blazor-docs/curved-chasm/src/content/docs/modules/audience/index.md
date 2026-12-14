@@ -3,12 +3,12 @@ title: Audience
 description: The Audience module, a newsletter sign-up with double opt-in and a separate, optional consent to use the reader's email as an anonymous ad ID (UID2). What it stores and never stores, its routes, settings, admin pages, mail and the go-live checklist.
 ---
 
-> **Status:** the module, its admin pages, the Site sign-up pages, the MudTail UID2 wiring and real confirmation mail
-> (through the platform's [`ITransactionalMail`](/backend/mail/#one-message-to-one-address-itransactionalmail)) are
+> **Status:** the module, its admin pages, the Site sign-up pages, the MudTail UID2 wiring, real confirmation mail
+> (through the platform's [`ITransactionalMail`](/backend/mail/#one-message-to-one-address-itransactionalmail)), the
+> consent retention setting and a browser lab (real pages and Prebid, fake UID2 operator, in the module's `lab/`) are
 > merged in
 > [`ModularBlazor.Module.Audience`](https://github.com/soft-square-net/ModularBlazor.Module.Audience),
-> Module.Site and the Platform. Still open as draft pull requests: a retention setting for the consent records (Audience
-> PR #8) and a browser lab with real Prebid and a fake UID2 operator (Audience PR #7).
+> Module.Site and the Platform. The module is built against Platform 1.0.0-preview.36.
 
 :::danger[The consent wording is a draft]
 The texts readers agree to (`ConsentWording.cs`, Arabic and English) have **not** been reviewed by a lawyer or approved
@@ -69,12 +69,18 @@ Per tenant, in the tenant's database (schema `audience`):
 
 - **Unconfirmed sign-ups are deleted after 7 days** (`Audience:UnconfirmedRetentionDays`) by a job that runs hourly in
   every active tenant (`Audience:SweepInterval`; `0` turns it off).
-- **Unsubscribe** withdraws every consent but keeps the email, so the address stays suppressed, until an admin erases it.
+- **Unsubscribe** withdraws every consent but keeps the email, so the address stays suppressed, until an admin erases it
+  or the retention period passes.
 - **Erase is permanent** (`audience.manage`): the email becomes a placeholder, the language, tokens and consent records
   are dropped, and the row stays only as an anonymous count. The consent log keeps its rows (no email) plus one `erased`
   row. Old links stop working; the same address may sign up again as a new reader.
-- How long the consent log is kept after an erase is an **open decision** (proof of consent versus minimisation). The
-  open Audience PR #8 proposes a setting, 24 months by default, with a purge job and a dry-run count.
+- **Consent retention** (`Audience:ConsentRetentionMonths`, default **24**): a reader who unsubscribed or was erased
+  longer ago than this is deleted completely, with the consent records and every consent log line. A reader with a consent
+  in force is never touched. `0` or less keeps everything. It runs in the same job as above and logs only counts. The
+  24 months are a proposal: the data controller sets the period.
+- **Dry run:** with `Audience:RetentionDryRun=true` the job only counts and logs. The **Overview** tab and
+  `GET /retention` always show what the next run would delete. Read it before the first real run on a live tenant:
+  deletion is permanent.
 
 ## Routes (under `/api/audience`)
 
@@ -97,6 +103,7 @@ Signed in:
 | `DELETE /subscribers/{id}` | `audience.manage` | Erase for good |
 | `GET /consent-log?subscriberId=&kind=&page=&pageSize=` | `audience.read` | The consent log, newest first |
 | `GET /counts` | `audience.read` | Counts by status, erased count, consents in force |
+| `GET /retention` | `audience.read` | Dry run of consent retention: `{ cutoff, subscribers, logEntries, dryRun }`; `cutoff` is null when it is off. Deletes nothing |
 
 **Tokens** are `base64url(payload).base64url(HMAC-SHA256)`, with a key derived per tenant from `Audience:TokenKey`, so a
 token of one tenant fails in another. **Rate limits**: per client address (10 an hour, then 429), per email (3 an hour,
@@ -109,6 +116,9 @@ host registers the platform's `ITransactionalMail` (Platform 1.0.0-preview.35 an
 Audience sends through it at once and keeps nothing. Without it the module falls back to `LoggingAudienceMailer`, a
 development fake that logs the reader id and the subject and **sends nothing**. See [Mail](/backend/mail/).
 
+The confirmation mail also sends its unsubscribe link as the `List-Unsubscribe` header, so a mail client can show an
+unsubscribe link (Platform 1.0.0-preview.36). There is no one-click POST (`List-Unsubscribe-Post`).
+
 Audience stores who may be mailed; it does not compose or send newsletters.
 
 ## Settings (section `Audience`)
@@ -118,6 +128,8 @@ Audience stores who may be mailed; it does not compose or send newsletters.
 | `TokenKey` | none | **Required.** At least 32 random characters, per environment; never logged. Empty: the public routes answer 503. Changing it invalidates every link already mailed |
 | `ConfirmationHours` | 48 | Life of a confirmation link |
 | `UnconfirmedRetentionDays` | 7 | |
+| `ConsentRetentionMonths` | 24 | Months after unsubscribe or erase until the reader is deleted completely; `0` or less keeps everything |
+| `RetentionDryRun` | false | The job only counts and logs what consent retention would delete |
 | `SweepInterval` | `01:00:00` | Retention job; `0` turns it off |
 | `SubscribeIpPerHour` / `SubscribeEmailPerHour` / `ConfirmationCooldownMinutes` | 10 / 3 / 5 | |
 | `SiteBaseUrl`, `ConfirmPath`, `UnsubscribePath` | empty, `/newsletter/confirm?token={token}&lang={lang}`, `/newsletter/unsubscribe?token={token}&lang={lang}` | Where the mail links point (the Site pages) |
@@ -147,7 +159,7 @@ One menu item, **Audience**, with three tabs, in English and Arabic:
 
 | Tab | Shows | Permission |
 | --- | --- | --- |
-| **Overview** | Newsletter and ad-ID consents in force, counts by status (waiting for confirmation, confirmed, unsubscribed, erased), and **Export**: *Prepare the file*, then *Download newsletter.csv* | `audience.read`; export needs `audience.manage` |
+| **Overview** | Newsletter and ad-ID consents in force, counts by status (waiting for confirmation, confirmed, unsubscribed, erased), and **Export**: *Prepare the file*, then *Download newsletter.csv*; **Retention**: what the next retention run would delete | `audience.read`; export needs `audience.manage` |
 | **Readers** | Search by part of the email, filter by status; email, language, newsletter, ad ID, sign-up date; **Erase** (confirm: it cannot be undone) | `audience.read`; erase needs `audience.manage` |
 | **Consent log** | Each consent given or withdrawn, with the wording version and the first 8 characters of the reader's id; filter by kind | `audience.read` |
 
@@ -172,6 +184,7 @@ One menu item, **Audience**, with three tabs, in English and Arabic:
 5. `Audience:SiteBaseUrl` set to the public site's address.
 6. `Audience:ClientIpHeader` and `Site:Audience:ClientIpHeader` set to the same header, stripped by the front end.
 7. Grants: who gets `audience.read` and `audience.manage`.
+   Confirm `Audience:ConsentRetentionMonths`, and check the dry-run count before the first real run.
 8. UID2: the Ads Server's UID2 settings, with the UID2 integration environment first and production only after the
    policy is live.
 9. `Site:Audience:Enabled=true`.

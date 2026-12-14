@@ -9,7 +9,8 @@ description: The storage runtime module. It keeps each tenant's files and folder
 > versions, the sweeper, sharing (with people, links, public folders), the pickers for other modules, the change feed,
 > thumbnails, virus scanning, the Security dialog and the image editor. The explorer's address bar became editable in
 > PR #5. Behind a gateway, public files redirect to a path (PR #6) and the JSON links can use a configured public base
-> URL (PR #7). MudTail's explorer is merged in the Platform. Nothing is packed as a bundle yet.
+> URL (PR #7). MudTail's explorer is merged in the Platform. Nothing is packed as a bundle yet. The repository now builds
+> against Platform 1.0.0-preview.34.
 
 **Storage** keeps a tenant's folders and files. The tenant database is the source of truth: the tree, the versions and
 the access lists are rows. The blob store holds only the bytes. What a user may do with an item is decided by the
@@ -99,7 +100,10 @@ Dependencies:
   clean a file is listed but cannot be downloaded, previewed, linked, shared by a link or served from a public folder.
   An infected file stays quarantined until deleted. The verdict belongs to the blob, so copies and versions share it.
 - **Thumbnails:** clean JPEG, PNG, GIF, WebP, BMP and TIFF files get a WebP thumbnail in the background (ImageSharp),
-  stored next to the blob and deleted with it. Listings carry a short-lived `thumbnailUrl`.
+  stored next to the blob and deleted with it. Listings carry a short-lived `thumbnailUrl`. The same round keeps the
+  image's pixel size (upright, after EXIF rotation), and measures older clean images that have a thumbnail but no size, so
+  `GET /images/{tenant}/{fileId}` answers `width` and `height` without opening the file. Images over the thumbnail limits
+  are not measured.
 - **The change feed** (an outbox, `storage.events`): every create, new version, rename, move, delete, restore, purge
   and scan verdict is a row written in the same transaction, kept `Storage:EventRetentionDays`.
 - **Placement and quota.** Each tenant has a placement (a named connection, a bucket and a key prefix) and an optional
@@ -115,9 +119,14 @@ Dependencies:
 | `storage.access` | Use Storage at all: their home folder, and whatever the access lists open to them |
 | `storage.admin` | Bypass the access lists (full control of every item in the tenant), set any owner, manage Storage groups, see and purge the whole tenant's recycle bin, and run the sweep |
 | `storage.events` | Read the change feed (`GET /events`); for a workflow service such as Elsa |
+| `storage.archive-read` | Read one file by its id and nothing else (properties, download link, export ticket); for Archiving's service client |
+| `storage.archive-write` | The central archive's intake, inside its collections only; for Archiving's service client in the `archive` tenant |
 
-Every route needs `storage.access` or `storage.admin`. There are two exceptions. Group administration (`POST`, `PUT`
-and `DELETE /groups`) needs `storage.admin`. The signed download link `GET /links/{token}` is anonymous, because the
+The other permissions (holds, legal holds, withdrawals, quota managers, a tenant's own connections) are listed on
+[Storage permissions](/modules/storage/permissions/).
+
+A user route needs `storage.access` or `storage.admin`; the routes for other modules' services also accept the narrower
+rights above. Group administration (`POST`, `PUT` and `DELETE /groups`) needs `storage.admin`. The signed download link `GET /links/{token}` is anonymous, because the
 signature is the authorization. The share-link and public-folder routes (`/shares/...`, `/public/...`) are anonymous too.
 
 ### The module's own ACL
@@ -267,7 +276,7 @@ Errors are problem-details responses. Use-case results are mapped as follows (`R
 | --- | --- |
 | 400 | Invalid input, for example uploading into a file |
 | 401 | Not signed in |
-| 403 | No `storage.access` or `storage.admin`, or the ACL refuses the action |
+| 403 | No permission the route accepts, or the ACL refuses the action |
 | 404 | No such item, upload or version; content missing from the blob store; an invalid or expired link |
 | 409 | A name is taken (with `Fail`); the quota would be exceeded; an incomplete upload is completed; a file would replace a folder; a domain rule (an invalid name, a system folder); a concurrency conflict (`version` is stale, or a name was taken at the same moment) |
 | 503 | A dependency is unavailable |
@@ -330,8 +339,10 @@ names are shown left to right.
 - **CORS**: allows GET and HEAD from the origins you give ("Add this site" fills the current one). MinIO answers
   *NotImplemented* for bucket CORS; the page shows that instead of failing.
 
-A tenant's own connection (**My storage connections**) has no CORS control: set the rule with the provider. For Amazon
-S3 see [Amazon S3: two more steps](../archiving/connect-a-bucket/#amazon-s3-two-more-steps), which also covers
+A tenant's own connection (**My storage connections**) has no CORS control: set the rule with the provider. For an AWS S3
+connection the wizard's last step (**Attach**) shows the rule with this site's address, and the bucket's host for
+`Storage:Exchange:AllowedHosts`. For Amazon
+S3 see [Amazon S3: two more steps](/modules/archiving/connect-a-bucket/#amazon-s3-two-more-steps), which also covers
 `Storage:Exchange:AllowedHosts` for deposits into another tenant.
 
 ### Per-tenant placement and quota
@@ -398,6 +409,8 @@ Changing a placement affects only new files. **Move files** (a button per tenant
 | --- | --- | --- |
 | `/files` (`?folder={id}` opens that folder) | Files | MudTail's Windows 11 style explorer. The navigation pane has places (My files, Files, Shared with me, Recycle bin), a folder tree and Quick access (pinned folders, kept in the browser). The page also has the address bar, the command bar and the context menu |
 | `/files/storage-admin` | Storage connections | For platform admins (`platform.modules.manage`; blocked while acting as someone else). Connections, buckets, CORS, each tenant's placement and **Move files**. See [Storage administration](#storage-administration-buckets-placement-and-moving-files) |
+| `/files/storage-connections` | My storage connections | A tenant's own S3 connections (`storage.connections`): a four-step wizard (Connection, Test, Bucket, Attach). See [Connecting a bucket](/modules/archiving/connect-a-bucket/) |
+| `/files/storage-quotas` | Storage quotas | The quota tree, for `storage.admin` and unit quota managers (`storage.quota.manage`). **Set a person's limit** and editing a limit open a dialog; the person is picked by name, and user ids are not shown |
 | `/files/storage-location` | Storage location | For tenant admins (`storage.admin`): read-only view of where the tenant's files go, quota and usage, tiers, and who set the placement |
 | `/s/{tenant}/{token}` | Shared link | The `Module.Storage.Shares` client module: opens a share link without signing in (layout `public`) |
 
@@ -406,6 +419,10 @@ Commands that work today:
 - Browse folders, and search within the open folder.
 - New folder, inline rename, cut/copy/paste and drag to move, delete.
 - Upload files and whole folders. The folder structure is kept, and a taken name gets a number (`KeepBoth`).
+- **New** → **Word document**, **Excel workbook** or **PowerPoint presentation**: asks for a name, builds an empty file
+  (right to left in a right-to-left language) and uploads it like any file, so the folder's access list, quotas, versions
+  and virus check apply; a taken name gets a number. It then opens in the office editor. Offered for the types the editor
+  reports, where you may add files (not in the recycle bin or Shared with me).
 - Download, and image previews through short-lived inline links; thumbnails in the large icon views.
 - **Address bar**: type a path to go there (PR #5). It is split on `\` or `/` and walked folder by folder; names match
   without case, by their shown (localized) or real name. A path starts at a top place: Files, Users (a home shows as
@@ -443,7 +460,8 @@ No `.modpkg` bundle is packed yet. Until then:
 3. **Client parts.** Upload them on **Client Modules** (`/client-modules`), the API client first:
    `WebApi.Modules.Storage.Client`, then `Module.Storage` and `Module.Storage.Shares`.
 4. **Grant access.** Grant `storage.access` to users and `storage.admin` to the tenant's storage admins. After that, use
-   the access lists.
+   the access lists. Do not give a module's service client `storage.admin`: see
+   [Storage permissions](/modules/storage/permissions/).
 
 The planned release is one bundle, `storage-<version>.modpkg`, with `module.json`, `server/`, `client/` and
 `contracts/`. It installs the server part first, then the client parts.
@@ -492,14 +510,29 @@ These are the platform lab's ports, so stop the lab first.
 
 Later: the editable address bar (PR #5), the public redirect to a path (PR #6), `Storage:PublicBaseUrl` (PR #7), and
 [storage administration](#storage-administration-buckets-placement-and-moving-files) with moving files (PRs #23 and #24).
-Storage is on Platform 1.0.0-preview.7 (PR #4). Since then: the [Office editor](#office-editor-collabora-over-wopi),
+Storage moved to Platform 1.0.0-preview.7 (PR #4) and is now on preview.34. Since then: the [Office editor](#office-editor-collabora-over-wopi),
 [lifecycle](#holds-retention-tiers-and-events) and [explorer extensions](#extensions-for-other-modules) below.
 
 ## Office editor (Collabora over WOPI)
 
-Office documents (Word, Excel, PowerPoint, OpenDocument, PDF: whatever the engine lists) open in **Collabora Online**
+Office documents open in **Collabora Online**
 in the Explorer. Storage is the **WOPI host**, so the access lists, versions, virus scan and quota stay the only rules.
-A document opens for editing when the user has Write data on it, otherwise read-only.
+A document opens for editing when the user has Write data on it (and the editor edits its type), otherwise read-only.
+Only types the editor's discovery also lists are offered:
+
+| Types | How they open |
+| --- | --- |
+| Word, Excel and PowerPoint with their templates and macro variants (`.docx .dotx .docm .xlsx .xlsb .pptx .potx` …), OpenDocument, flat `.fodt .fods .fodp` | edited |
+| Older `.doc .xls .ppt`, and `.rtf` | edited and saved in the same format |
+| `.txt .csv .tsv` | edited and saved as text (the editor asks how to read a table first) |
+| `.vsd .vsdx .wpd .wps .pages .numbers` | read-only |
+| `.pdf` | not in the editor: the browser's own viewer |
+
+**Editing together.** Everyone who opens a file joins one editor session, sees the others' changes as they type and shares
+one lock. Each save is checked with the rights of the person whose token carries it, and the version is written, and
+charged to the quota, in that person's name: a shared version names whoever saved last, and there is no per-author
+history. With several Collabora instances, route by `WOPISrc` so a file reaches one instance. The read-only types and the
+macro and template variants were not tried with sample files.
 
 - `GET /office/capabilities` lists the extensions; `POST /items/{id}/office-session { hostOrigin, language }` returns
   the editor's page and a WOPI access token, which the page posts as a form into a frame (never in a URL).
@@ -527,6 +560,8 @@ A document opens for editing when the user has Write data on it, otherwise read-
   (`GLACIER`, `DEEP_ARCHIVE`) are refused.
 - **Integration events** (`storage.*.v1`, data `StorageItemChanged`): `file-versioned`, `item-deleted`,
   `item-restored`, `item-purged`, `hold-changed`, `versions-pruned`, `tier-changed`, published with the change.
+  `storage.file-created.v1` is published for a file's first version (an upload, a copy or an import; folders publish
+  nothing), and `file-versioned` for each later one.
 
 | Route (under `/api/storage`) | Does |
 | --- | --- |

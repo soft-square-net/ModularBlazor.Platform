@@ -19,6 +19,14 @@ The permissions are checked at the endpoint, with no finer scope; grant them ten
 | `archiving.manage` | Capture a missing text (later: policies) | **The archivist** in charge | `POST /records/{id}/snapshots/{number}/capture` |
 | `archiving.restore`, `archiving.purge`, `archiving.legal-hold` | Declared for the next phases | Not checked yet | — |
 
+## The service client's Storage rights
+
+Archiving's service client (`Archiving:ServiceClientId`) holds `storage.lifecycle`, `storage.legal-holds` and
+`storage.archive-read` in each tenant (the manifest asks for them). `storage.archive-read` lets a deposit rule read one
+file by id and make its export ticket. In the archive tenant only, grant it `storage.archive-write` as well
+([setting up the archive tenant](/modules/archiving/setup-central-tenant/#5-the-archive-tenants-storage)). It never needs
+`storage.admin`.
+
 ## Roles and clients
 
 Archiving seeds no roles. It reads Content's public API at `Archiving:ApiBaseUrl` with the tenant. The public version

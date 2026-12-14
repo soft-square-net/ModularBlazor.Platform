@@ -1,12 +1,12 @@
 ---
 title: ContentDesigner permissions, roles and scopes
-description: The four ContentDesigner permissions, who needs them (writers on shift, desk, moderators, template designers), the scopes they are checked on, the rules for posts with no unit, and the service client ContentDesigner uses for public pages and the publish gate.
+description: The ContentDesigner permissions, who needs them (writers on shift, desk, moderators, template designers), the scopes they are checked on, the rules for posts with no unit, and the service client ContentDesigner uses for public pages and the publish gate.
 sidebar:
   label: Permissions, roles and scopes
 ---
 
 :::note[Source]
-Read from `ModularBlazor.Module.ContentDesigner` `main` (`310feaa`): `ContentDesignerPermissions.cs`,
+Read from `ModularBlazor.Module.ContentDesigner` `main` (`364fdd5`): `ContentDesignerPermissions.cs`,
 `ContentDesignerModule.cs`, `DesignRights.cs`, `ContentDesignerOptions.cs`, `Http/Gateway.cs`, `Http/NewsRoomApi.cs`,
 `PublishGate.cs` and the endpoint classes.
 :::
@@ -24,6 +24,22 @@ closes with the shift.
 | `contentdesigner.arrange` | Open a post in the designer, arrange its views, apply templates, add and remove contents | **Writers on shift** (on the post's unit), desk | `POST`/`PUT`/`DELETE /posts/{id}/design`, `PUT /design/views/{view}`, `POST /design/apply-template`, `POST`/`DELETE /posts/{id}/contents...`; scope check in `DesignRights` |
 | `contentdesigner.publish` | Publish and unpublish a post's design | **Desk** or managing editor on the post's unit, press or category | `POST /posts/{id}/design/publish`, `/unpublish`; scope check in `DesignRights`, then the publish gate |
 | `contentdesigner.templates` | Create, change and delete document and block templates; set the default per kind; migrate block templates to displays | **Template designers / managing editor**, usually tenant-wide | `POST`/`PUT`/`DELETE /document-templates...`, `/block-templates...`, `PUT /document-templates/{id}/default`, `save-as-template`, `save-block-as-template`, `/block-templates/migrate-to-displays` (and `/revert`) |
+
+Four permissions came with the new Studio:
+
+| Permission | Allows | Checked when |
+| --- | --- | --- |
+| `contentdesigner.structure` | Add and remove regions and blocks in a post's design (the Blocks palette and the Structure pane's edits) | Every save or arrange; needs `arrange` on the post too |
+| `contentdesigner.views` | Fork, link and re-sync a post's views | `POST /design/views/{view}/fork`, `/link`, `/resync`; needs `arrange` too |
+| `contentdesigner.source` | See the generated output: HTML and AMP pages, JSON-LD and the formats | Preview and format routes |
+| `contentdesigner.layouts.manage` | Set the tenant's default Studio layout for each role | `PUT`/`DELETE /studio-layouts/{workspace}`, `PUT /studio-settings` |
+
+By default they are **implied**, so existing roles keep working: `arrange` gives `structure` and `views`, `read` gives
+`source`, and `access.grants.manage` gives `layouts.manage`. Set `ContentDesigner:Studio:ImplyNewPermissions` to `false`
+to grant them one by one. `structure` and `views` never apply to a post in no unit. A refusal is a 403 that names the
+missing right.
+
+Placing [ad slots](/modules/content-designer/ad-slots/) also needs `ads.place`, a permission of the Ads Server.
 
 Public pages need nothing: `GET /render/{publicId}` and `/render/{publicId}/amp` are anonymous.
 

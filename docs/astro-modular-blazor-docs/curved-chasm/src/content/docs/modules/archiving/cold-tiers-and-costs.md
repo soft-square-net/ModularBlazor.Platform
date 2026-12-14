@@ -22,4 +22,5 @@ is readable at once answers `409`. A download of a Deep file answers Storage's `
 from Storage's price table, never an invoice; while the shipped placeholder prices are in use the page says so. Set your own prices
 in Storage before reading it as money.
 
-The archive's service client needs `storage.lifecycle` in the archive tenant for restores and the report.
+The archive's service client needs `storage.archive-write` in the archive tenant to restore files of a collection, and
+`storage.lifecycle` for the cost report.

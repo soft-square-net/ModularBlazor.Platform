@@ -22,7 +22,8 @@ admin pages, under `/ads`, are in English and Arabic.
 | --- | --- | --- |
 | **G1** GAM display | Settings and their versions, slots, sections, tiers and floors, posts without ads, the page config, `ads.txt`, the floor sync to GAM | Merged |
 | **G2** Header bidding | Prebid settings, bidders, the floors and currency endpoints, analytics, Prebid Server stored requests, the GAM line-item plan, measurement | Merged |
-| **G2.5** Signals, deals, user IDs | Contextual signals (H1), loss reasons (H1), deals (H2), user IDs (H3) | **Open pull requests** in the Ads Server repository (`feat/g25-h1` → `h2` → `h3`). Pages mark these parts "added in G2.5" |
+| **G2.5** Signals, deals, user IDs | Contextual signals (H1), loss reasons (H1), deals (H2), user IDs (H3) | Merged in the Ads Server. MudTail on `main` does not read `prebid.userIds` yet (see [User IDs](/ads-server/user-ids/)). Pages mark these parts "added in G2.5" |
+| **Slots in designs** | A design can place Ad slot blocks: `placed=` on the page config, `GET /placement/slot-types`, permission `ads.place` | Merged (Ads Server and Site) |
 | G3 and later | House bidder, refresh, video, AMP, reports | Not built. See the design note `src/MudTail/docs/video-ads-design.md` (§18) in the Platform repository |
 
 :::caution[Not verified with real accounts]

@@ -54,6 +54,7 @@ The operations are a small, open vocabulary (`StudioLayoutOps`):
 | `token` | `Target`, `Value` = `{ property, token }`: one of the theme's pinned tokens, never a raw value |
 | `insert` | `Parent`, `Index`, `Value` = the new part (e.g. `{ template, data }`) |
 | `remove` | `Target` |
+| `setdata` | `Target` = a block part, `Value` = its whole new `data` object; the part keeps its id, place and view settings (`StudioLayoutOp.SetData`, preview.38) |
 
 A refused call changes nothing and returns `StudioLayoutResult.Refused(code, reason)`:
 
@@ -67,6 +68,13 @@ A refused call changes nothing and returns `StudioLayoutResult.Refused(code, rea
 
 **Values are not on the handle.** Text, SEO and dates are saved through the content's own API, with its rights and
 version (as the Studio's in-place editing does), never through the design's Undo.
+
+## Reading blocks and adding problems
+
+A studio's handle may also implement `IStudioDesignView` (`handle as IStudioDesignView`): the blocks of one template in
+the view, whether the view is linked, its regions and the user's block permissions. A module adds its own findings to
+the studio's Problems list through `IStudioProblemSources`. Both are described in
+[Studio panels](/guides/studio-panels/#blocks-problems-and-design-reads).
 
 ## Saved, published, unpublished
 

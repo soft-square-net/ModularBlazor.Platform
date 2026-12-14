@@ -1,17 +1,17 @@
 ---
 title: Dynamic Fields permissions, roles and scopes
-description: The three DynamicFields permissions (read, manage, displays), who needs them, which routes check them, and why so many other modules and service clients need dynamicfields.read.
+description: The four DynamicFields permissions (read, manage, displays, displays.draft), who needs them, which routes check them, and why so many other modules and service clients need dynamicfields.read.
 sidebar:
   label: Permissions, roles and scopes
 ---
 
 :::note[Source]
-Read from `ModularBlazor.Module.DynamicFields` `master` (`6be6c1b`): `DynamicFieldsPermissions.cs`,
+Read from `ModularBlazor.Module.DynamicFields` `master` (`d35a8bf`): `DynamicFieldsPermissions.cs`,
 `DynamicFieldsModule.cs`, `FieldEndpoints.cs`, `DisplayEndpoints.cs`, `CatalogEndpoints.cs`, `Validate.cs`,
 `JsonLd.cs`, `Translations.cs`; the other modules' manifests and settings for who calls it.
 :::
 
-All three permissions are checked at the endpoint, with no finer scope: a grant anywhere in the tenant is enough, and
+All four permissions are checked at the endpoint, with no finer scope: a grant anywhere in the tenant is enough, and
 the usual grant is tenant-wide.
 
 ## The permissions
@@ -21,6 +21,7 @@ the usual grant is tenant-wide.
 | `dynamicfields.read` | Read fields and their published versions, validate content against them, read displays, JSON-LD and translations | **Almost everyone who works on posts** (writers, sub-editors, desk, moderators), because Content, NewsRoom and ContentDesigner call DynamicFields **as the caller**. Also the **service clients** of Content (granted on activation), ContentDesigner, Readers and Elsa | `GET /fields`, `/fields/{key}`, `/fields/{key}/versions/{n}`, `/fields/{key}/displays...`; `POST /displays/resolve`; `POST /content/validate`, `/content/validate-node`, `/content/jsonld`, `/content/translations/check`, `/apply`; `GET /catalog/schema-org`, `/root-post-fields`, `/starter-fields` |
 | `dynamicfields.manage` | Create, change, publish and delete fields; install the starter library and upgrade its body | **Managing editor / content admin**: defines post kinds and their forms | `POST /fields`, `PUT /fields/{key}/draft`, `POST /fields/{key}/publish`, `DELETE /fields/{key}`; `POST /catalog/starter-fields/install`, `/body-upgrade` |
 | `dynamicfields.displays` | Edit, publish and delete the displays that show fields' content (no review step) | **Designers** who shape how blocks render; managing editor | `PUT /fields/{key}/displays/{display}/draft`, `POST .../publish`, `DELETE .../{display}`; and in `POST /displays/resolve`: asking for **draft** displays (the studio's preview of an unpublished display) needs it, otherwise 403 |
+| `dynamicfields.displays.draft` | Create a new display as a **draft** (a field template saved from the designer); never change or publish one | Roles that arrange posts (`contentdesigner.arrange`). The module does not seed it | `POST /fields/{key}/displays` (`dynamicfields.displays` also allows it) |
 
 The JSON Schema dialect (`GET /schemas/{edition}/{name}`) is anonymous.
 
