@@ -18,6 +18,8 @@ export const XR_PLAYER_AR = {
   'xr.plan.wallPhotos': 'إبقاء الصورة على الجدران', 'xr.plan.removePhotos': 'إزالة صور الجدران',
   'xr.plan.notRoomPlan': '{name} ليس مسحًا من RoomPlan.', 'xr.plan.floor': 'طابق', 'xr.plan.scanDone': 'أضيف المسح: {walls} جدارًا و{pieces} قطعة أثاث. طابقها مع الغرفة.',
   'xr.plan.showAr': 'شاهدها في غرفتي', 'xr.plan.ar.turn': 'تدوير', 'xr.plan.ar.leave': 'تم', 'xr.plan.ar.moveIt': 'انقر الأرضية لنقلها.', 'xr.plan.ar.putIt': 'انقر لوضعها هنا.',
+  'xr.plan.pdfWalls': 'ابحث عن الجدران في ملف PDF', 'xr.plan.pdfScale': 'مقياس الرسم 1:', 'xr.plan.pdfNoLines': 'لا توجد خطوط مرسومة في هذه الصفحة (قد تكون ممسوحة ضوئيًا). ارسم الجدران فوقها.',
+  'xr.plan.pdfCheck': 'تأكد من مقياس الرسم ومن الخطوط التي تمثل الجدران، ثم استورد.',
   'xr.plan.marked': 'الأبواب والنوافذ: {count}', 'xr.plan.sameWall': 'انقر ركنين متقابلين لباب أو نافذة واحدة على الجدار نفسه.',
   'xr.plan.hint.opening': 'انقر ركنين متقابلين لكل باب أو نافذة. اضغط الزر مجددًا للعودة إلى أركان الأرضية.',
   'xr.plan.photo': 'غرفة من صورة 360°', 'xr.plan.photoTitle': 'صورة 360°', 'xr.plan.cameraHeight': 'ارتفاع الكاميرا (م)', 'xr.plan.square': 'زوايا قائمة',

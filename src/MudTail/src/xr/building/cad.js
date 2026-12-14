@@ -50,7 +50,7 @@ function boundsOf(shapes) {
 export function toPlan(shapes, unit) {
   const box = boundsOf(shapes);
   if (!box) return { shapes: [], width: 0, depth: 0 };
-  const k = UNIT_SIZES[unit];
+  const k = typeof unit === 'number' ? unit : UNIT_SIZES[unit]; // a number: metres for one drawing unit
   const round = (v) => Math.round(v * 1000) / 1000;
   return {
     shapes: shapes.map((s) => ({ ...s, points: s.points.map(([x, y]) => [round((x - box.min[0]) * k), round((box.max[1] - y) * k)]) })),

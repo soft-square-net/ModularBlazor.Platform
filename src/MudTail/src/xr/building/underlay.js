@@ -5,7 +5,7 @@ const MAX_SIDE = 3000;
 
 export const isPdf = (file) => file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
 
-async function loadPdfjs() {
+export async function loadPdfjs() {
   // The worker is loaded on the page too, so no separate worker address has to be set up by the host.
   const [pdfjs, worker] = await Promise.all([import('pdfjs-dist/legacy/build/pdf.mjs'), import('pdfjs-dist/legacy/build/pdf.worker.mjs')]);
   globalThis.pdfjsWorker ??= worker;

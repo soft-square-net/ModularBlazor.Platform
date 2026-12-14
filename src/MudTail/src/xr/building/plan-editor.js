@@ -12,7 +12,8 @@ import { faces, pictureLines, unwrapWall } from './photo-wall.js';
 import { parseRoomPlan } from './roomplan.js';
 import { arSupported, requestArSession } from './measure.js';
 import { CAMERA_HEIGHT, ceilingHeight, floorPoint, middle, missingSides, moveTo, onWallLine, openingFrom, openingPoints, project, quarterTurn, snapOutline, straighten, wallLine, wallPoint } from './panorama.js';
-import { readUnderlay, isPdf } from './underlay.js';
+import { readUnderlay, isPdf, loadPdfjs } from './underlay.js';
+import { metresPerPoint, parsePdf, pdfLayers } from './pdf-lines.js';
 
 const TOOLS = [['select', 'Select', 'V'], ['wall', 'Wall', 'W'], ['door', 'Door', 'D'], ['window', 'Window', 'N'], ['furniture', 'Furniture', 'F'], ['scale', 'Set scale', 'K']];
 const r = (v) => Math.round(v * 1000) / 1000;
@@ -236,7 +237,7 @@ export function createPlanEditor(container, deps) {
   /** The drawing in metres and the walls found in it, after the unit or a layer's use changed. */
   function readCad() {
     const hidden = new Set(cad.layers.filter((l) => l.role === 'hide').map((l) => l.name));
-    cad.plan = toPlan(cad.parsed.shapes.filter((s) => !hidden.has(s.layer)), cad.unit);
+    cad.plan = toPlan(cad.parsed.shapes.filter((s) => !hidden.has(s.layer)), cad.scale ? metresPerPoint(cad.scale) : cad.unit);
     try {
       cad.found = wallsFrom(cad.plan.shapes, cad.layers);
       say('');
@@ -270,7 +271,9 @@ export function createPlanEditor(container, deps) {
     const count = (type) => found.openings.filter((o) => o.type === type).length;
     const roles = ROLES();
     return `<h3>${esc(t('xr.plan.cad', {}, 'CAD drawing'))}</h3>
-      <label class="mud-xrp__field"><span>${esc(t('xr.plan.unit', {}, 'Drawing unit'))}</span><select class="mud-xr__select" data-plan="cad.unit">${Object.keys(UNIT_SIZES).map((u) => `<option ${u === cad.unit ? 'selected' : ''}>${u}</option>`).join('')}</select></label>
+      ${cad.scale
+        ? number(t('xr.plan.pdfScale', {}, 'Drawing scale 1:'), 'cad.scale', cad.scale, 10)
+        : `<label class="mud-xrp__field"><span>${esc(t('xr.plan.unit', {}, 'Drawing unit'))}</span><select class="mud-xr__select" data-plan="cad.unit">${Object.keys(UNIT_SIZES).map((u) => `<option ${u === cad.unit ? 'selected' : ''}>${u}</option>`).join('')}</select></label>`}
       <p class="mud-xrp__note">${esc(t('xr.plan.cadSize', { width: cad.plan.width.toFixed(1), depth: cad.plan.depth.toFixed(1) }, 'Size: {width} × {depth} m'))}<br>${esc(t('xr.plan.cadFound', { walls: found.walls.length, doors: count('door'), windows: count('window') }, 'Walls: {walls} · doors: {doors} · windows: {windows}'))}</p>
       <div class="mud-xrp__row">${button('plan:cadImport', null, t('xr.plan.cadImport', {}, 'Import'))}${button('plan:cadCancel', null, t('xr.plan.cadCancel', {}, 'Cancel'))}</div>
       <h3>${esc(t('xr.plan.layers', {}, 'Layers'))}</h3>
@@ -294,6 +297,27 @@ export function createPlanEditor(container, deps) {
       say(error.code === 'dwg' || error.code === 'binary'
         ? t('xr.plan.cadFormat', { name: file.name }, '{name}: save the drawing as an ASCII DXF file and open that.')
         : t('xr.plan.cadBad', { name: file.name }, '{name} has no drawing that could be read.'), 'error');
+    }
+  }
+
+  /** The walls drawn on the opened PDF's page, previewed like a CAD drawing. */
+  async function pdfWalls() {
+    const { file, page } = pdf;
+    say(t('xr.reading', {}, 'Reading files…'));
+    try {
+      const parsed = await parsePdf(new Uint8Array(await file.arrayBuffer()), await loadPdfjs(), page);
+      if (!parsed.shapes.length) { say(t('xr.plan.pdfNoLines', {}, 'This page has no drawn lines (it may be a scan). Trace the walls over it.'), 'error'); return; }
+      cad = { name: file.name, parsed, scale: parsed.scale, layers: pdfLayers(parsed.shapes) };
+      selected = null;
+      chain = null;
+      readCad();
+      say(t('xr.plan.pdfCheck', {}, 'Check the drawing scale and which lines are walls, then import.'));
+      fit();
+      paint();
+    } catch (error) {
+      cad = null;
+      console.warn('[MudTail XR]', error);
+      say(t('xr.plan.cadBad', { name: file.name }, '{name} has no drawing that could be read.'), 'error');
     }
   }
 
@@ -671,6 +695,7 @@ export function createPlanEditor(container, deps) {
           ${field(t('xr.plan.opacity', {}, 'Opacity'), 'underlay.opacity', u.opacity, 'type="range" min="0.05" max="1" step="0.05"')}
           ${number(t('xr.plan.drawingWidth', {}, 'Drawing width (m)'), 'underlay.width', u.width, 0.1)}
           ${pdf?.pages > 1 ? number(t('xr.plan.page', { pages: pdf.pages }, 'Page (of {pages})'), 'page', pdf.page, 1) : ''}
+          ${pdf ? button('plan:pdfWalls', null, t('xr.plan.pdfWalls', {}, 'Find walls in this PDF')) : ''}
           ${button('plan:removeDrawing', 'trash', t('xr.plan.removeDrawing', {}, 'Remove drawing'))}` : ''}
         ${current.photos?.length ? button('plan:removePhotos', 'trash', t('xr.plan.removePhotos', {}, 'Remove wall photos')) : ''}
         ${building.apartments.length ? `<h3>${esc(t('xr.plan.apartments', {}, 'Apartments'))}</h3><ul class="mud-xrp__list">${building.apartments.map((a) => {
@@ -971,6 +996,7 @@ export function createPlanEditor(container, deps) {
     else if (act === 'arLeave') showing?.done();
     else if (act === 'removePhotos') change(model.removePhotos(building, levelId));
     else if (act === 'cadImport') importCad();
+    else if (act === 'pdfWalls') pdfWalls();
     else if (act === 'cadCancel') closeCad();
     else if (act === 'duplicate') duplicate();
     else if (act.startsWith('item:')) { choice = act.slice(5); selected = null; paint(); }
@@ -1005,6 +1031,7 @@ export function createPlanEditor(container, deps) {
     else if (key === 'photo.walls') { wallPhotos = e.target.checked; }
     else if (what === 'cad') {
       if (name === 'unit') cad.unit = value;
+      else if (name === 'scale') cad.scale = Math.min(5000, Math.max(1, Number(value) || cad.scale));
       else cad.layers[Number(key.split('.')[2])].role = value;
       readCad();
       if (name === 'unit') fit();
