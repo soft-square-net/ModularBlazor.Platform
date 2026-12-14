@@ -15,6 +15,8 @@ artifacts/
 !/modules/client/Layouts.Default/node-app/package.json
 # MudTail's design tokens: the one source of the style vocabulary (scripts/design-tokens.mjs generates from it).
 !/src/MudTail/design-tokens.json
+# The MudTail Bootstrapper's sample bundles (read by its tests and by npm run build:bootstrap).
+!/src/MudTail/scripts/bootstrap/samples.json
 # The docs site's dependency map data (written by scripts/dependency-map, read at build time).
 !/docs/astro-modular-blazor-docs/curved-chasm/src/data/dependency-map/*.json
 !/src/apps/blazor/ModularBlazor.BlzWebClient/node-app/package.json
