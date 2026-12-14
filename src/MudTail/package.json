@@ -55,10 +55,12 @@
     "build:prebid": "node scripts/build-prebid.mjs",
     "build:css": "sass --no-source-map --style=compressed src/styles/mudtail.scss:dist/mudtail.css src/styles/mudtail.core.scss:dist/mudtail.core.css src/styles/packs:dist/packs && node -e \"require('fs').copyFileSync('src/styles/tailwind.css','dist/tailwind.css')\"",
     "build:css:lite": "sass --no-source-map --style=compressed src/styles/lite/mudtail.lite.scss:dist/mudtail.lite.css src/styles/lite/plugins:dist/lite/plugins",
+    "bootstrap": "node scripts/bootstrap/cli.mjs",
+    "build:bootstrap": "node scripts/bootstrap/cli.mjs samples",
     "build:demo": "vite build",
     "preview": "vite preview",
     "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
-    "test": "node --import tsx --test \"src/**/*.test.*\"",
+    "test": "node --import tsx --test \"src/**/*.test.*\" \"scripts/**/*.test.*\"",
     "tokens": "node scripts/design-tokens.mjs",
     "tokens:check": "node scripts/design-tokens.mjs --check",
     "lint": "tsc --noEmit"

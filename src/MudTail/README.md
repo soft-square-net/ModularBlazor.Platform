@@ -110,6 +110,26 @@ A part's stylesheet is `mudtail/lite/plugins/<name>.css`, or the pack `mudtail/p
 - **A fixed set of parts.** To have a part inside `mudtail.lite.css` itself, uncomment its `@use` line in `src/styles/lite/mudtail.lite.scss` and run `npm run build:css:lite`.
 - **Adding a part.** Write `src/lite/plugins/<name>.js` and its stylesheet. `src/lite/classes.test.js` fails if the script uses a class that neither the Lite core nor the part's stylesheet has. When the class belongs to another part, name that part in the script's header: `// Also needs stylesheets: dialogs`.
 
+## MudTail Bootstrapper
+
+The bootstrapper builds one stylesheet and one script for the parts you pick, and leaves the rest out. It is for a page or an app that uses, say, tabs and a data table, and should not carry the drawers, the dock or the code editor.
+
+```powershell
+npm run bootstrap -- list                                  # the components, and what each requires
+npm run bootstrap -- resolve datatable tabs                # what the selection pulls in, and what it leaves out
+npm run bootstrap -- build my-admin datatable lookups      # writes dist/bootstrap/my-admin/my-admin.css and .js
+npm run build:bootstrap                                    # the sample bundles in scripts/bootstrap/samples.json
+```
+
+- **Output.** `dist/bootstrap/<name>/<name>.css`, `<name>.js` and `report.json` (the selection, the added requires and the sizes). Load the stylesheet with a `<link>` and the script as a module. The bundle contains the core, so do not load `mudtail.lite` or `mudtail` on the same page: they would be a second copy of the state.
+- **Core.** Every bundle has the lite core (theme tokens, base, grid, typography, buttons, forms, cards, tooltip, i18n, icons, behaviours, the plugin system). Picking nothing gives the core alone, and the core alone is the lite build.
+- **Requires.** A part's `requires` are added to the selection, and `resolve` shows them under *added by requires*. The data table, for example, brings in the edit form, dialogs, loading and progress.
+- **How it is built.** The stylesheet is a generated SCSS file that `@use`s the chosen partials, compiled by sass; the script is a generated module that re-exports the chosen lite entries, bundled by vite. Both use the same sources as the full and lite builds, so a bundle's rules and code are the library's own. The bundler removes what the chosen exports do not reach.
+- **The manifest.** `scripts/bootstrap/manifest.mjs` lists every part: its stylesheet partials (`css`), its script entries (`js`), the modules it owns (`modules`), its `requires`, and its `markers` (class names, per channel, that only it contains). A part added to the lite build needs a line there too: the manifest test fails until it has one.
+- **Tests.** `npm test` runs `scripts/bootstrap/*.test.mjs`: the resolver, the manifest against the source tree (every file exists, every lite plugin and pack is listed, each part imports only what it requires), and the generator. The generator tests build every part alone and check that its markers are in its bundle and that no marker of a part it does not require is.
+- **Not in the choice.** The animator, video, ads and maps plugins are separate builds. The Journal Entry Grid is on `feat/mudtail-journal-entry-grid` and is not in the manifest until that branch is merged.
+- **Known limit.** `generateExportableCss` (in the core script) writes the utility rules for `mud-appbar`, `mud-toolbar`, `mud-drawer` and `mud-tabs` as text, so the core script always contains those selectors. Only the stylesheet of an unselected part is guaranteed absent; the script check uses each part's own marker.
+
 ## Theme tokens
 
 All colours are CSS variables on `:root` (`--mud-palette-primary`, `--mud-palette-surface`, `--mud-palette-text-primary`, …). Dark mode is `data-theme="dark"` on `<html>`. Change the theme at runtime with `updateTheme({ primary, secondary, borderRadius, isDark, numerals })` (`numerals`: the digits, see Languages), which persists to `localStorage` and raises a `mud-theme-changed` window event.
