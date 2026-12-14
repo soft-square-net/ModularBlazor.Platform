@@ -513,7 +513,7 @@ const factories = {
    * serverSide: true → for every page the table raises OnMudEvent("query", { requestId, query, filter }), where
    * filter is the PaginationFilter shape { keyword, searchFields, pageNumber, pageSize, orderBy, filters }.
    * Call the API with it (your authorised HttpClient / ApiClient) and answer with
-   * setPage(requestId, items, totalCount), or failPage(requestId, message). Answers to stale requests are ignored.
+   * setPage(requestId, items, totalCount), or failPage(requestId, message?) (default: a text in the page's language). Answers to stale requests are ignored.
    * server.url instead fetches the endpoint directly (GET with the PaginationFilter query string).
    * Other events: "rowclick" (row) when rowClick is true, "selection" (keys).
    */
@@ -577,7 +577,7 @@ const factories = {
     return {
       setData: (rows) => table.setData(rows ?? []),
       setPage: (requestId, items, totalCount) => settle(requestId, (p) => p.resolve({ items: items ?? [], totalCount: totalCount ?? 0 })),
-      failPage: (requestId, message) => settle(requestId, (p) => p.reject(new Error(message || 'The data could not be loaded.'))),
+      failPage: (requestId, message) => settle(requestId, (p) => p.reject(new Error(message || ''))),
       reload: () => table.reload(),
       setQuery: (partial) => table.setQuery(partial ?? {}),
       getQuery: () => table.getQuery(),

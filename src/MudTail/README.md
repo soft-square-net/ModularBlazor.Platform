@@ -395,7 +395,7 @@ var filter = q.Filter.RestrictTo("Title", "Section", "Views", "PublishedOnUtc");
 return articles.PaginatedListAsync(new ArticlesByPaginationFilterSpec(filter), filter, ct);
 ```
 
-**From Blazor**, use `create("datatable", host, options, dotNetRef)` with `serverSide: true`. Each page raises `OnMudEvent("query", { requestId, query, filter })`, where `filter` is a ready PaginationFilter. Call your API with the app's authorised client, then answer with `setPage(requestId, items, totalCount)` or `failPage(requestId, message)`. Answers to queries that were replaced in the meantime are ignored. The other events are `rowclick` and `selection`.
+**From Blazor**, use `create("datatable", host, options, dotNetRef)` with `serverSide: true`. Each page raises `OnMudEvent("query", { requestId, query, filter })`, where `filter` is a ready PaginationFilter. Call your API with the app's authorised client, then answer with `setPage(requestId, items, totalCount)` or `failPage(requestId, message)`. Without a message, the table shows its own text in the page's language. Answers to queries that were replaced in the meantime are ignored. The other events are `rowclick` and `selection`. `MudTailDataTable` (ModularBlazor.Abstractions) does all this for you: give it `ServerData`.
 
 ### Create, edit and delete
 
