@@ -41,8 +41,25 @@ public sealed class ManifestPermissionTests
 
         MenuIds(ClientModuleCatalog.FilterByPermissions(modules, new HashSet<string> { "posts.write" }))
             .ShouldBe(["posts.all", "posts.new"]);
-        MenuIds(ClientModuleCatalog.FilterByPermissions(modules, new HashSet<string>()))
-            .ShouldBe(["posts.all"]);
+        MenuIds(ClientModuleCatalog.FilterByPermissions(modules, new HashSet<string> { "posts.admin" }))
+            .ShouldBe(["posts.all", "posts.new", "posts.trash"]);
+    }
+
+    [Fact]
+    public void A_module_whose_entries_name_permissions_the_caller_holds_none_of_leaves_the_menu_altogether()
+    {
+        var modules = new List<ClientModuleDescriptor>
+        {
+            Module("posts", [Link("posts.all"), Link("posts.new", null, "posts.write"), Link("posts.trash", null, "posts.admin")])
+                with { Nav = [new ClientModuleNavItem("Posts", "posts")] },
+            Module("help", [Link("help.home")])
+        };
+
+        var none = ClientModuleCatalog.FilterByPermissions(modules, new HashSet<string>());
+
+        MenuIds(none).ShouldBe(["help.home"]);   // a module that names no permissions is for everyone
+        none[0].Nav.ShouldBeEmpty();             // its old single entry would take the menu's place
+        none[1].ShouldBeSameAs(modules[1]);
     }
 
     [Fact]
