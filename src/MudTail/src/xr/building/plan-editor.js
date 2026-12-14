@@ -1,5 +1,5 @@
 // MudTail XR: the 2D floor-plan editor. An SVG seen from above: trace a drawing, draw walls, put doors and windows on
-// them, name rooms, group them into apartments and furnish them, and build a room from a 360° photo. It never changes a building itself: every edit goes to onChange,
+// them, name rooms, group them into apartments and furnish them, and build a room from a 360° photo or by measuring it with a phone's AR. It never changes a building itself: every edit goes to onChange,
 // and render() shows whatever comes back, so the Designer's undo works here too.
 
 import { button, esc, translator } from '../ui.js';
@@ -8,6 +8,7 @@ import { UNIT_SIZES, drawingImage, layersOf, toPlan, unitOf, wallsFrom } from '.
 import { decodeDxf, parseDxf } from './dxf.js';
 import { CATALOG, CATEGORIES, MATERIALS, catalogItem, furnitureAt, partsOf, snapToWall } from './furniture.js';
 import * as model from './model.js';
+import { arSupported, requestArSession } from './measure.js';
 import { CAMERA_HEIGHT, ceilingHeight, floorPoint, middle, missingSides, moveTo, project, quarterTurn, snapOutline, straighten, wallLine } from './panorama.js';
 import { readUnderlay, isPdf } from './underlay.js';
 
@@ -34,7 +35,8 @@ function fresh(item) {
 }
 
 /**
- * deps: { t, onChange(building, { key, asset }), onLevel(levelId), resolve(ref) → url, say(text, kind) }.
+ * deps: { t, onChange(building, { key, asset }), onLevel(levelId), resolve(ref) → url, say(text, kind),
+ *         xr?, loadMeasure? (for tests) }.
  * asset: { src, name } of a drawing to add to the document; onChange then gets the building with underlay.src = 'asset:?'.
  */
 export function createPlanEditor(container, deps) {
@@ -51,6 +53,7 @@ export function createPlanEditor(container, deps) {
       ${button('plan:fit', null, t('xr.plan.fit', {}, 'Fit'))}
       ${button('plan:drawing', 'upload', t('xr.plan.drawing', {}, 'Open drawing'))}
       ${button('plan:photo', 'upload', t('xr.plan.photo', {}, 'Room from 360° photo'))}
+      <span data-ar-start hidden>${button('plan:measure', null, t('xr.plan.measure', {}, 'Measure with AR'))}</span>
     </div>
     <div class="mud-xrp__work">
       <svg class="mud-xrp__canvas" direction="ltr" role="application" tabindex="0" aria-label="${esc(t('xr.plan.label', {}, 'Floor plan. Choose a tool, then click to draw.'))}"></svg>
@@ -58,12 +61,19 @@ export function createPlanEditor(container, deps) {
     </div>
     <p class="mud-xrp__hint" data-hint></p>
     <input type="file" data-drawing accept="image/*,application/pdf,.pdf,.dxf,.dwg" hidden>
-    <input type="file" data-photo accept="image/*" hidden>`;
+    <input type="file" data-photo accept="image/*" hidden>
+    <div class="mud-xrp__ar" data-ar hidden>
+      <p data-ar-text aria-live="polite"></p>
+      <div class="mud-xrp__row">${button('plan:arUndo', null, t('xr.plan.undoPoint', {}, 'Remove point'))}${button('plan:arDone', null, t('xr.plan.place', {}, 'Make the room'))}${button('plan:arCancel', null, t('xr.plan.cadCancel', {}, 'Cancel'))}</div>
+    </div>`;
   const svg = container.querySelector('.mud-xrp__canvas'); // the buttons have svg icons too
   const props = container.querySelector('[data-props]');
   const hint = container.querySelector('[data-hint]');
   const fileInput = container.querySelector('[data-drawing]');
   const photoInput = container.querySelector('[data-photo]');
+  const arOverlay = container.querySelector('[data-ar]');
+  const xr = deps.xr ?? globalThis.navigator?.xr;
+  let measuring = null; // the AR session's controls while it runs
 
   let building = model.emptyBuilding();
   let levelId = building.levels[0].id;
@@ -409,9 +419,9 @@ export function createPlanEditor(container, deps) {
     say(t('xr.plan.roomDone', {}, 'Room added. Add its doors and windows, and drag corners to correct it.'));
   }
 
-  function makeRoom() {
-    const outline = wallLine(straighten(floorOf(), square), thickness);
-    const { ceiling } = photo;
+  /** A room measured on the floor (its inside corners): added at once on an empty floor, else put on the plan. */
+  function roomFrom(corners, ceiling) {
+    const outline = wallLine(straighten(corners, square), thickness);
     if (!level().walls.length) { addRoom(outline, ceiling); fit(); draw(); return; }
     endPhoto();
     const box = model.buildingBounds(building);
@@ -419,6 +429,57 @@ export function createPlanEditor(container, deps) {
     say('');
     fit();
     paint();
+  }
+
+  const makeRoom = () => roomFrom(floorOf(), photo.ceiling);
+
+  // ───────── measuring with AR ─────────
+
+  function arText({ count, corners, ceiling, aiming, note }) {
+    const lines = [count < 3 ? (aiming ? t('xr.plan.ar.tap', {}, 'Point at a floor corner and tap.') : t('xr.plan.ar.look', {}, 'Move the phone slowly over the floor.'))
+      : t('xr.plan.ar.more', {}, 'Tap the next corner. To measure the ceiling, aim at a top corner and tap.')];
+    if (note === 'raised') lines.push(t('xr.plan.ar.raised', {}, 'That point is not on the floor.'));
+    if (note === 'ceiling') lines.push(t('xr.plan.ar.ceiling', {}, 'Aim at the corner where two walls meet the ceiling.'));
+    let size = t('xr.plan.corners', { count }, 'Floor corners: {count}');
+    if (count > 2) {
+      const flat = straighten(corners, square);
+      size += ` · ${squareMetres(Math.abs(polygonArea(flat)))}`;
+    }
+    if (ceiling) size += ` · ${t('xr.plan.ceilingIs', { value: ceiling.toFixed(2) }, 'Ceiling: {value} m')}`;
+    arOverlay.querySelector('[data-ar-text]').textContent = [...lines, size].join('\n');
+    arOverlay.querySelector('[data-act="plan:arDone"]').disabled = count < 3;
+    arOverlay.querySelector('[data-act="plan:arUndo"]').disabled = !count;
+  }
+
+  async function measure() {
+    if (measuring) return;
+    arOverlay.hidden = false;
+    arText({ count: 0, corners: [], ceiling: null, aiming: false, note: '' });
+    let session = null;
+    try {
+      session = await requestArSession(arOverlay, xr); // first: it has to come straight from the click
+      const { startMeasure } = await (deps.loadMeasure ? deps.loadMeasure() : import('../engine/ar-measure.js'));
+      endPhoto();
+      cad = null;
+      selected = null;
+      chain = null;
+      say('');
+      paint();
+      measuring = await startMeasure({
+        session,
+        onState: arText,
+        onEnd: (result) => {
+          measuring = null;
+          arOverlay.hidden = true;
+          if (result) roomFrom(result.corners, result.ceiling);
+        },
+      });
+    } catch (error) {
+      console.warn('[MudTail XR]', error);
+      session?.end().catch(() => {});
+      arOverlay.hidden = true;
+      say(t('xr.plan.ar.failed', {}, 'AR could not start on this device.'), 'error');
+    }
   }
 
   function turnRoom() {
@@ -760,6 +821,10 @@ export function createPlanEditor(container, deps) {
     else if (act === 'photoPlace') makeRoom();
     else if (act === 'photoCancel') closePhoto();
     else if (act === 'turnRoom') turnRoom();
+    else if (act === 'measure') measure();
+    else if (act === 'arUndo') measuring?.undo();
+    else if (act === 'arDone') measuring?.done();
+    else if (act === 'arCancel') measuring?.cancel();
     else if (act === 'cadImport') importCad();
     else if (act === 'cadCancel') closeCad();
     else if (act === 'duplicate') duplicate();
@@ -814,6 +879,9 @@ export function createPlanEditor(container, deps) {
   });
   on(fileInput, 'change', () => { if (fileInput.files[0]) openDrawing(fileInput.files[0]); });
   on(photoInput, 'change', () => { if (photoInput.files[0]) openPhoto(photoInput.files[0]); });
+  // A tap on a button over the camera must not also mark a corner.
+  on(arOverlay, 'beforexrselect', (e) => { if (e.target.closest?.('button')) e.preventDefault(); });
+  arSupported(xr).then((yes) => { container.querySelector('[data-ar-start]').hidden = !yes; });
   on(svg, 'dragover', (e) => e.preventDefault());
   on(svg, 'drop', (e) => { e.preventDefault(); if (e.dataTransfer.files[0]) openDrawing(e.dataTransfer.files[0]); });
 
@@ -854,6 +922,7 @@ export function createPlanEditor(container, deps) {
     setTool,
     dispose() {
       resizer.disconnect();
+      measuring?.cancel();
       endPhoto();
       while (disposers.length) disposers.pop()();
       container.replaceChildren();
