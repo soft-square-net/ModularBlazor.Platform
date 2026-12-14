@@ -163,6 +163,16 @@ export function parseUid2(raw, errors = []) {
 }
 
 /**
+ * The page config's `prebid.deals.items` that go into the request: the ones the Ads Server marks `send` (a server bidder
+ * that wants its deals in `imp.pmp`). The others are for reporting only; a bad item is skipped, never thrown.
+ */
+function parseSentDeals(raw) {
+  const items = isObject(raw) && Array.isArray(raw.items) ? raw.items : [];
+  return items.filter((d) => isObject(d) && d.send === true && typeof d.bidder === 'string' && typeof d.dealId === 'string' && d.dealId && Array.isArray(d.slotTypes))
+    .map((d) => ({ bidder: d.bidder, dealId: d.dealId, slotTypes: d.slotTypes.filter((t) => typeof t === 'string') }));
+}
+
+/**
  * The `prebid` block of the page config → null (G1 behaviour: no Prebid code is loaded) or the usable settings.
  * Absent, `enabled !== true`, no usable bidder, or a server bidder without `pbsUrl` (that bidder is dropped) all
  * degrade, never throw. Times: timeoutMs 100..5000, failsafeMs always above timeoutMs.
@@ -210,6 +220,7 @@ export function parsePrebidConfig(raw, errors = []) {
     uid2: parseUid2(raw.uid2, errors),
     // Whether the floors also apply to deal bids (the Ads Server's setting; off by default, buyers expect their deal price)
     enforceDealFloors: isObject(raw.deals) && raw.deals.enforceFloor === true,
+    sentDeals: parseSentDeals(raw.deals),
     analytics: analyticsUrl && sample > 0 ? { url: analyticsUrl, sample } : null,
   };
 }

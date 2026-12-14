@@ -100,7 +100,8 @@ A deal is a price agreed with one buyer. There are two kinds:
 | Enabled | Off keeps the deal without running it |
 
 At most 200 deals. A page gets only the deals that are enabled, run today, and cover its section and its slot types:
-`deals: { enforceFloor, items: [{ bidder, dealId, slotTypes }] }`.
+`deals: { enforceFloor, items: [{ bidder, dealId, slotTypes, send? }] }`. `send` marks a deal of a server bidder with
+**Send it the deals** on: the page puts its id, without the price, in that bidder's `imp.pmp`.
 
 **Apply the price floors to deal bids too** (`enforceDealFloors`) is **off by default**. Buyers expect their deal
 price to hold even when it is below a tier's floor, so leave it off unless the buyer agrees. MudTail's ads plugin
