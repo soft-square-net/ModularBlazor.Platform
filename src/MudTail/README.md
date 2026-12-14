@@ -1049,6 +1049,12 @@ want its height; then put the room on the plan, where it lines up with the walls
 camera's height above the floor, so enter it as measured, and keep the camera level. They are estimates, not a survey.
 The photo is only used for tracing and is not stored. `demo/xr/room360.svg` is a drawn one to try (camera 1.5 m).
 
+**Measure a room with a phone.** On an Android phone with AR (Chrome, ARCore), the floor plan also offers "Measure with
+AR". Point at each floor corner and tap, then aim at a top corner and tap for the ceiling; the room is put on the plan
+like the one from a photo. Sizes are approximate. It is not offered on iOS, which has no WebXR. The page must be served
+over HTTPS, or from localhost: to try a dev server from a phone over USB, use Chrome's port forwarding
+(`chrome://inspect` on the computer).
+
 ## Using it from Blazor
 
 The Default layout module bundles MudTail's Blazor interop (`mudtail/blazor`) into its `js/module.js` and `css/main.min.css`. Once that layout is active, every module can use this one shared runtime instead of shipping its own:
