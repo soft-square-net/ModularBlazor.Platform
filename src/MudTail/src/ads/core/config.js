@@ -147,6 +147,31 @@ export function parseOrtb2(raw) {
   return Object.keys(site).length ? { site } : null;
 }
 
+// User ID providers (G2.5 H3): the names the Ads Server may list in prebid.userIds, and the public params each needs.
+// Params are public strings (partner number, public key, subscription id), never secrets and never a user's data.
+const USER_ID_PARAMS = { sharedid: [], id5: ['partner'], uid2: ['serverPublicKey', 'subscriptionId'] };
+const USER_ID_PARAM = /^[A-Za-z0-9+/=_.:-]{1,200}$/;
+
+/**
+ * The optional `prebid.userIds` array: `[{ name: 'sharedid'|'id5'|'uid2', params }]`, only the providers the admin
+ * enabled. Known names only, each provider once, and a provider whose required params are not all strings in the
+ * allowed pattern (A-Z a-z 0-9 + / = _ . : -, 1..200) is dropped. Never throws; absent or nothing usable → [].
+ */
+export function parseUserIds(raw) {
+  if (!Array.isArray(raw)) return [];
+  const out = [];
+  for (const u of raw) {
+    if (!isObject(u) || typeof u.name !== 'string' || !Object.hasOwn(USER_ID_PARAMS, u.name) || out.some((x) => x.name === u.name)) continue;
+    const src = isObject(u.params) ? u.params : {};
+    const params = {};
+    for (const key of USER_ID_PARAMS[u.name]) if (typeof src[key] === 'string' && USER_ID_PARAM.test(src[key])) params[key] = src[key];
+    if (Object.keys(params).length !== USER_ID_PARAMS[u.name].length) continue;
+    if (u.name === 'id5' && !/^\d{1,15}$/.test(params.partner)) continue; // the ID5 partner is a number
+    out.push({ name: u.name, params });
+  }
+  return out;
+}
+
 /**
  * The optional `prebid.uid2` block (the Ads Server's UID2 setup): `{ serverPublicKey, subscriptionId, baseUrl? }`, the
  * values Prebid's uid2IdSystem needs to ask the UID2 operator for a token from an email hash. The key is public (the
@@ -183,6 +208,7 @@ export function parsePrebidConfig(raw, errors = []) {
   const timeoutMs = Math.round(clamp(raw.timeoutMs, 100, 5000, PREBID_DEFAULTS.timeoutMs));
   const failsafeMs = Math.round(Math.max(clamp(raw.failsafeMs, 200, 10000, timeoutMs + 500), timeoutMs + 100));
   const pbsTimeoutMs = raw.pbsTimeoutMs > 0 ? Math.round(clamp(raw.pbsTimeoutMs, 50, 5000, null)) : null;
+  const userIds = parseUserIds(raw.userIds);
   const pbsUrl = typeof raw.pbsUrl === 'string' && isUrl(raw.pbsUrl) ? raw.pbsUrl.replace(/\/+$/, '') : null;
   if (raw.pbsUrl != null && !pbsUrl) errors.push('prebid.pbsUrl is not an http(s) URL');
   const accountId = raw.accountId == null ? null : String(raw.accountId);
@@ -219,7 +245,10 @@ export function parsePrebidConfig(raw, errors = []) {
     currencyUrl,
     bidders,
     ortb2: parseOrtb2(raw.ortb2),
-    uid2: parseUid2(raw.uid2, errors),
+    // Enabled user ID providers (empty = none). UID2 is kept apart: it only runs with the reader's sign-up (core/audience.js).
+    userIds: userIds.filter((u) => u.name !== 'uid2'),
+    // The Ads Server lists UID2 with the other providers; a hand-written config may use prebid.uid2 (with a baseUrl).
+    uid2: parseUid2(raw.uid2 ?? userIds.find((u) => u.name === 'uid2')?.params, errors),
     // Whether the floors also apply to deal bids (the Ads Server's setting; off by default, buyers expect their deal price)
     enforceDealFloors: isObject(raw.deals) && raw.deals.enforceFloor === true,
     sentDeals: parseSentDeals(raw.deals),
