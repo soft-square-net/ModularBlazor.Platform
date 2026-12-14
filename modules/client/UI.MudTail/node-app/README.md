@@ -9,7 +9,7 @@ every layout and module shares, so a layout only adds its own shell on top.
 | Source | Output | What it is |
 | --- | --- | --- |
 | `src/framework/mudtail.css` | `../wwwroot/css/mudtail.min.css` | Tailwind utilities (no preflight), the MudTail preset, MudTail's core CSS and `_host.css`. The site pack (editorial, sport, gallery, the `mud-site` shell) is Layouts.Public's |
-| `src/framework/packs/*.css` | `../wwwroot/css/packs/*.min.css` | The stylesheets of `dock`, `tree`, `image-editor`, `explorer`, `designer`, `editorial`, `monaco` and `richtext`, added when the component is first used |
+| `src/framework/packs/*.css` | `../wwwroot/css/packs/*.min.css` | The stylesheets of `dock`, `tree`, `image-editor`, `explorer`, `designer`, `editorial`, `monaco`, `richtext` and `journal-entry-grid`, added when the component is first used |
 | `src/js/module.ts` | `../wwwroot/js/module.js` + `js/chunks/` | On activation: applies the saved MudTail theme and starts `MudTail.autoInit(document.body)`. Returns the MudTail API. The large components (dock, tree, image editor, explorer, the design canvas, the code editor and Monaco itself) are chunks it imports on first use; a few chunks (`i18n`, `icons`, …) it shares with them and imports up front |
 
 | MudTail's `dist/monaco/` | `../wwwroot/js/monaco/` | Monaco's web workers (editor, JSON, CSS, HTML), copied as they are. `module.ts` points MudTail at them (`setMonacoBase`) |
@@ -36,6 +36,11 @@ The Content Designer's packs are on-demand like the rest:
 
 Users who never open a designer download none of it.
 
+MudTail's own plugins can ship the same way, as a chunk and a pack. `ensurePlugin(name)` loads and installs one before the
+first `create()` of its component; the list is `PLUGINS` in `src/js/module.ts`. It has `journal-entry-grid` (the Journal
+Entry Grid), which C# pages use through `MudTailJournalGrid`. Unlike the packs above, a plugin also carries its own copy of
+its styles, so it is styled offline too.
+
 ## Shell helpers
 
 Besides MudTail's own interop, the API has what a layout needs without a script of its own:
@@ -46,6 +51,7 @@ Besides MudTail's own interop, the API has what a layout needs without a script 
 | `addIcons({ name: lucideNode \| '<path …/>' })` | adds icons to the sprite, for a module's own |
 | `mode()`, `setMode('light' \| 'dark' \| 'system')` | the colour mode; `system` follows the operating system and is saved as `mode` in MudTail's theme |
 | `watchMedia(queries, dotNetRef)` | calls `OnMedia(bool[])` now and whenever a media query changes; returns a handle with `dispose()` |
+| `ensurePlugin(name)` | installs a plugin this module ships (`journal-entry-grid`) unless it is there already |
 
 The sprite is an inline `<svg>` at the top of `<body>`; draw an icon with `<svg><use href="#mt-i-users"/></svg>`.
 

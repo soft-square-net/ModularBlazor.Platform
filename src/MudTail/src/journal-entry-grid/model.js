@@ -65,6 +65,17 @@ export function fromMinor(minor, decimals = 2) {
   return minor / 10 ** decimals;
 }
 
+/**
+ * A number as the text parseAmount reads. What a double cannot hold exactly is not a mistake: 0.1 + 0.2 reads as 0.3 and
+ * 1234567.89 (stored as 1234567.8899999999…) as itself, while 12.345 still has one decimal too many. The tolerance
+ * grows with the amount, like a double's own error.
+ */
+function numberToText(value, decimals) {
+  const rounded = value.toFixed(decimals);
+  const tolerance = Math.max(5e-11, Math.abs(value) * Number.EPSILON);
+  return Math.abs(value - Number(rounded)) <= tolerance ? rounded : value.toFixed(10);
+}
+
 // ───────────── rows ─────────────
 
 /**
@@ -78,8 +89,7 @@ export function normalizeRow(row = {}, { decimals = 2 } = {}) {
   const amount = (field) => {
     const raw = row[field];
     if (raw === null || raw === undefined || raw === '') return null;
-    // toFixed(10): a sum like 0.1 + 0.2 reads as 0.3, while 12.345 still has one decimal too many.
-    const text = typeof raw === 'number' && Number.isFinite(raw) ? raw.toFixed(10) : String(raw);
+    const text = typeof raw === 'number' && Number.isFinite(raw) ? numberToText(raw, decimals) : String(raw);
     const { value, error } = parseAmount(text, { decimals });
     if (error) { invalid[field] = error; typed[field] = String(raw); }
     return value || null;

@@ -810,6 +810,8 @@ const grid = createComponent('journal-entry-grid', host, { accounts: [{ code: '1
 - **Save or post:** `save` takes an entry that does not balance yet, `post` does not. A refused entry raises `invalid`.
   Check the entry again on the server.
 - **States:** `locked: true` on a row, `readOnly` on the entry. Both stay reachable with the keyboard.
+- **Blazor:** `MudTailJournalGrid` (ModularBlazor.Abstractions) wraps it with `decimal` amounts; UI.MudTail ships the
+  plugin and loads it with the first grid.
 - **Without the grid:** `getPlugin('journal-entry-grid').validate(rows, { accounts })`, or `validateEntry` and `totals`
   from the package entry (no DOM needed).
 - **Lite:** `use(journalEntryGrid)` from `mudtail/lite/journal-entry-grid`, with `mudtail/lite/plugins/journal-entry-grid.css`.
