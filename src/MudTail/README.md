@@ -59,6 +59,7 @@ dist/                 build output (git-ignored)
 | `dist/mudtail.xr.player.js` | The XR player-only edition (`mudtail/xr/player`) |
 | `dist/mudtail.xr.embed.js` | The standalone player that "Export player" puts inside its one HTML file |
 | `dist/mudtail.richtext.js` | The RichText plugin (`mudtail/richtext`, or `loadPlugin`): the WYSIWYG editor with ProseMirror inside; see [Rich text](#rich-text-mudrichtext-area-and-pack-richtext) |
+| `dist/mudtail.journal-entry-grid.js` | The Journal Entry Grid plugin (`mudtail/journal-entry-grid`, or `loadPlugin`), styles included; see [Journal Entry Grid](#journal-entry-grid-plugin) |
 | `dist/mudtail.ads.js` | The Ads plugin (`mudtail/ads`, or `loadPlugin`): Google Ad Manager slots; see [Ads](#ads-google-ad-manager) |
 | `dist/mudtail.ads.site.js` | The Ads site edition: standalone, minified, for server-rendered pages without MudTail (UI.MudTail serves it from `js/plugins/`) |
 | `dist/mudtail.prebid.js` | The custom Prebid.js build the ads plugin loads when its config has `prebid.enabled` (`npm run build:prebid`) |
@@ -94,6 +95,7 @@ A part's stylesheet is `mudtail/lite/plugins/<name>.css`, or the pack `mudtail/p
 | `dialogs` | `MudDialog` | `dialogs` |
 | `drawers` | `MudDrawer` | `drawers` |
 | `edit-form` | `MudEditForm`, `openEditDialog`, `confirmDialog`, `validateField` | `edit-form`, `dialogs`, `loading` |
+| `journal-entry-grid` | `journalEntryGrid` (install it with `use`) | `journal-entry-grid` |
 | `loading` | `createSpinner`, `showLoading`, `setButtonLoading`, `pageLoader` | `loading` |
 | `lookups` | `createAutocomplete` | `lookups` |
 | `progress` | `MudProgressLinear`, `MudProgressCircular` | `progress` |
@@ -783,6 +785,34 @@ const editor = createComponent('rich-text', host, { value, images: true }, { cha
   form, or through `pickimage` with `imagePicker: true`. Content's server sanitizer drops images, so turn this on only
   for values stored by something that keeps them.
 - A page that uses the built-in `create('richText', …)` needs no plugin; using both downloads ProseMirror twice.
+
+### Journal Entry Grid (plugin)
+
+A data-entry block for accounting, in the style of an Oracle Forms tabular form (`src/journal-entry-grid/`): account
+code, account name, description, debit and credit, with a current-record marker, a list of accounts, checks on every
+row, totals, and a balance before posting. It is opt-in, like every plugin:
+
+```js
+import { use, createComponent } from 'mudtail';
+import journal from 'mudtail/journal-entry-grid';   // or loadPlugin('./mudtail.journal-entry-grid.js')
+
+use(journal);
+const grid = createComponent('journal-entry-grid', host, { accounts: [{ code: '1010', name: 'Cash' }], rows, pageSize: 8 }, {
+  save: async ({ rows, totals }) => { await saveDraft(rows); grid.markSaved(); },
+  post: async ({ rows, totals }) => { await postEntry(rows); grid.markPosted(); },   // read-only from here
+});
+```
+
+- **Keys:** Tab / Shift+Tab (fields), Enter / ↓ / ↑ (rows; Enter on the last row adds one), Page Up / Page Down or
+  Ctrl+↑ / Ctrl+↓ (one block), Insert (new row), Ctrl+Delete (delete the row), F9 or Alt+↓ (list of accounts), Ctrl+S.
+- **Checks:** a row has a debit or a credit, not both; an amount needs an account, and the account must be in the list.
+  Amounts are added in minor units, so sums are exact. A misplaced separator (`1,5`) is an error, never another amount.
+- **Save or post:** `save` takes an entry that does not balance yet, `post` does not. A refused entry raises `invalid`.
+  Check the entry again on the server.
+- **States:** `locked: true` on a row, `readOnly` on the entry. Both stay reachable with the keyboard.
+- **Without the grid:** `getPlugin('journal-entry-grid').validate(rows, { accounts })`, or `validateEntry` and `totals`
+  from the package entry (no DOM needed).
+- **Lite:** `use(journalEntryGrid)` from `mudtail/lite/journal-entry-grid`, with `mudtail/lite/plugins/journal-entry-grid.css`.
   UI.MudTail does not copy this file into its `wwwroot` (as with the video plugin): a host that loads it at runtime
   serves it itself.
 

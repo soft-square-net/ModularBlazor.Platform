@@ -114,7 +114,7 @@ const STYLES = {
       ['--mud-palette-*, --mb-color-*, --mb-font-*', 'The theme tokens, light and dark.'],
     ] },
     { title: 'Parts with a stylesheet of their own', rows: [
-      ['mudtail/lite/plugins/<name>.css', '<code>accordion</code>, <code>appbar</code>, <code>datatable</code>, <code>df-blocks</code>, <code>dialogs</code>, <code>drawers</code>, <code>edit-form</code>, <code>loading</code>, <code>lookups</code>, <code>progress</code>, <code>stat-hero</code>, <code>tabs</code>, <code>windows</code>'],
+      ['mudtail/lite/plugins/<name>.css', '<code>accordion</code>, <code>appbar</code>, <code>datatable</code>, <code>df-blocks</code>, <code>dialogs</code>, <code>drawers</code>, <code>edit-form</code>, <code>journal-entry-grid</code>, <code>loading</code>, <code>lookups</code>, <code>progress</code>, <code>stat-hero</code>, <code>tabs</code>, <code>windows</code>'],
       ['mudtail/packs/<name>.css', '<code>designer</code>, <code>dock</code>, <code>editorial</code>, <code>explorer</code>, <code>image-editor</code>, <code>monaco</code>, <code>richtext</code>, <code>site</code>, <code>tree</code>'],
     ] },
   ],
@@ -207,6 +207,7 @@ const SCRIPT = {
       ['mudtail/lite/stat-hero', '<code>createStatCard</code>: stat-hero'],
       ['mudtail/lite/tabs', '<code>MudTabs</code>: tabs'],
       ['mudtail/lite/windows', '<code>openWindow</code>, <code>MudWindow</code>: windows and loading'],
+      ['mudtail/lite/journal-entry-grid', '<code>journalEntryGrid</code>: journal-entry-grid'],
       ['mudtail/lite/dock', '<code>MudDock</code>: the dock pack'],
       ['mudtail/lite/tree', '<code>MudTreeView</code>: the tree pack and loading'],
       ['mudtail/lite/explorer', '<code>MudExplorer</code>: the explorer and tree packs, and loading'],

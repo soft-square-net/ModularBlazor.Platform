@@ -127,6 +127,7 @@ export default {
     '<code>showLoading</code>, <code>createSpinner</code>, <code>setButtonLoading</code>, <code>pageLoader</code>: loading. To show progress: also progress': '<code>showLoading</code> و<code>createSpinner</code> و<code>setButtonLoading</code> و<code>pageLoader</code>: ملف loading. ولعرض التقدم: أيضا progress',
     '<code>createAutocomplete</code>: accordion, which holds the styles of its list': '<code>createAutocomplete</code>: ملف accordion، ففيه أنماط قائمتها',
     '<code>MudProgressLinear</code>, <code>MudProgressCircular</code>: progress': '<code>MudProgressLinear</code> و<code>MudProgressCircular</code>: ملف progress',
+    '<code>journalEntryGrid</code>: journal-entry-grid': '<code>journalEntryGrid</code>: ملف journal-entry-grid',
     '<code>createStatCard</code>: stat-hero': '<code>createStatCard</code>: ملف stat-hero',
     '<code>MudTabs</code>: tabs': '<code>MudTabs</code>: ملف tabs',
     '<code>openWindow</code>, <code>MudWindow</code>: windows and loading': '<code>openWindow</code> و<code>MudWindow</code>: ملفا windows وloading',

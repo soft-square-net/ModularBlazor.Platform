@@ -1,0 +1,263 @@
+// Journal Entry Grid (src/journal-entry-grid/grid.js): toolbar, the block of records, totals, balance, message line.
+// Tokens only: colours from the palette, type from the --mb-font-size scale, corners from the theme's radius, and every
+// other size a multiple of --mud-journal-unit (the plugin's own tokens, with --mud-journal-row-height). Logical
+// properties only, so it mirrors in RTL; amounts keep their digits lined up on the right in both directions.
+
+.mud-journal {
+  --journal-line: var(--mud-palette-lines-default);
+  --journal-head: color-mix(in srgb, var(--mud-palette-surface) 92%, var(--mud-palette-text-primary));
+  --journal-current: color-mix(in srgb, var(--mud-palette-primary) 10%, var(--mud-palette-surface));
+  --journal-locked: color-mix(in srgb, var(--mud-palette-surface) 95%, var(--mud-palette-text-primary));
+  --journal-bad: color-mix(in srgb, var(--mud-palette-error) 12%, var(--mud-palette-surface));
+  // Text in a state's colour, darkened (lightened in the dark theme) towards the text colour to stay readable.
+  --journal-error-text: color-mix(in srgb, var(--mud-palette-error) 65%, var(--mud-palette-text-primary));
+  --journal-success-text: color-mix(in srgb, var(--mud-palette-success) 55%, var(--mud-palette-text-primary));
+  --journal-warning-text: color-mix(in srgb, var(--mud-palette-warning) 50%, var(--mud-palette-text-primary));
+  --u: var(--mud-journal-unit, 4px);
+  --row: var(--mud-journal-row-height, 2.25rem);
+  --hair: calc(var(--u) / 4);
+  --ring: calc(var(--u) / 2);
+
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 2);
+  min-inline-size: 0;
+  color: var(--mud-palette-text-primary);
+  font-size: var(--mb-font-size-sm);
+}
+
+.mud-journal__toolbar { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 2); }
+
+// ───────── the block ─────────
+
+// Shows --journal-rows records (the page size) and scrolls inside; the header and the totals stay in view.
+.mud-journal__viewport {
+  overflow: auto;
+  max-block-size: calc(var(--row) * (var(--journal-rows, 8) + 2) + var(--hair) * (var(--journal-rows, 8) + 2)); // a line under each record, and the frame
+  scroll-padding-block: var(--row);
+  border: var(--hair) solid var(--journal-line);
+  border-radius: var(--mud-default-borderradius);
+  background: var(--mud-palette-surface);
+}
+
+.mud-journal__table {
+  inline-size: 100%;
+  min-inline-size: calc(var(--u) * 200);
+  table-layout: fixed;
+  border-collapse: separate; // collapsed borders do not stick with the header
+  border-spacing: 0;
+
+  th, td {
+    block-size: var(--row);
+    padding: 0;
+    border-block-end: var(--hair) solid var(--journal-line);
+    font-weight: inherit;
+    text-align: start;
+  }
+  th + *, td + * { border-inline-start: var(--hair) solid var(--journal-line); }
+
+  thead th, tfoot th, tfoot td {
+    position: sticky;
+    z-index: 1;
+    padding-inline: calc(var(--u) * 2);
+    background: var(--journal-head);
+    font-weight: 600;
+  }
+  thead th { inset-block-start: 0; }
+  tfoot th, tfoot td { inset-block-end: 0; border-block-end: 0; border-block-start: var(--hair) solid var(--journal-line); }
+}
+
+.mud-journal__col--line { inline-size: calc(var(--u) * 17); }
+.mud-journal__col--account { inline-size: calc(var(--u) * 34); }
+.mud-journal__col--name { inline-size: 22%; }
+.mud-journal__col--debit, .mud-journal__col--credit { inline-size: calc(var(--u) * 35); }
+
+.mud-journal__table :is(.mud-journal__col--debit, .mud-journal__col--credit) { text-align: right; }
+.mud-journal__table .mud-journal__total { direction: ltr; text-align: right; font-variant-numeric: tabular-nums; }
+.mud-journal__table .mud-journal__totals-label { text-align: end; }
+
+// ───────── a record ─────────
+
+.mud-journal__table .mud-journal__line {
+  padding-inline: calc(var(--u) * 5) var(--u);
+  position: relative;
+  background: var(--journal-head);
+  color: var(--mud-palette-text-secondary);
+  font-size: var(--mb-font-size-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+// The current-record marker: a triangle that points into the row, whichever way the page reads.
+.mud-journal__marker {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: calc(var(--u) * 1.5);
+  inline-size: calc(var(--u) * 2);
+  block-size: calc(var(--u) * 2.5);
+  background: var(--mud-palette-primary);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  transform: translateY(-50%) scaleX(var(--mud-dir, 1));
+  visibility: hidden;
+}
+
+.mud-journal__row[aria-current="true"] {
+  background: var(--journal-current);
+  .mud-journal__marker { visibility: visible; }
+  .mud-journal__line { color: var(--mud-palette-text-primary); font-weight: 700; }
+}
+
+.mud-journal__lock {
+  display: inline-block;
+  margin-inline-start: var(--u);
+  vertical-align: middle;
+  line-height: 0;
+}
+
+.mud-journal__cell { position: relative; }
+
+.mud-journal__table .mud-journal__cell--name {
+  padding-inline: calc(var(--u) * 2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--mud-palette-text-secondary);
+}
+
+.mud-journal__input {
+  display: block;
+  inline-size: 100%;
+  block-size: var(--row);
+  padding-inline: calc(var(--u) * 2);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+
+  &:focus-visible {
+    outline: var(--ring) solid var(--mud-palette-primary);
+    outline-offset: calc(var(--ring) * -1);
+    background: var(--mud-palette-surface);
+  }
+  &[aria-invalid="true"] {
+    background: var(--journal-bad);
+    box-shadow: inset 0 calc(var(--ring) * -1) 0 var(--mud-palette-error);
+  }
+}
+
+.mud-journal__cell--account .mud-journal__input { padding-inline-end: calc(var(--u) * 8); font-variant-numeric: tabular-nums; }
+// The code is an LTR field, so its own start and end are swapped on an RTL page: the button's side is the other one.
+[dir="rtl"] .mud-journal__cell--account .mud-journal__input { text-align: right; padding-inline: calc(var(--u) * 8) calc(var(--u) * 2); }
+.mud-journal__cell:is(.mud-journal__cell--debit, .mud-journal__cell--credit) .mud-journal__input { text-align: right; font-variant-numeric: tabular-nums; }
+
+.mud-journal__lov-button {
+  position: absolute;
+  inset-block: var(--u);
+  inset-inline-end: var(--u);
+  display: grid;
+  place-items: center;
+  inline-size: calc(var(--u) * 6);
+  padding: 0;
+  border: 0;
+  border-radius: var(--mud-default-borderradius);
+  background: transparent;
+  color: var(--mud-palette-text-secondary);
+  cursor: pointer;
+  &:hover { background: var(--journal-current); color: var(--mud-palette-text-primary); }
+  &[hidden] { display: none; }
+}
+
+// Locked records and read-only entries: shaded and not editable, but still reachable to read and copy.
+.mud-journal__row--locked:not([aria-current="true"]), .mud-journal--readonly .mud-journal__row:not([aria-current="true"]) { background: var(--journal-locked); }
+.mud-journal__row--locked .mud-journal__input, .mud-journal--readonly .mud-journal__input { color: var(--mud-palette-text-secondary); cursor: default; }
+
+// ───────── balance and message line ─────────
+
+.mud-journal__balance, .mud-journal__status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--u) calc(var(--u) * 2);
+  min-block-size: var(--row);
+  padding-inline: calc(var(--u) * 3);
+  border: var(--hair) solid var(--journal-line);
+  border-radius: var(--mud-default-borderradius);
+}
+
+.mud-journal__balance {
+  font-weight: 600;
+  &[data-state="balanced"] { border-color: var(--mud-palette-success); color: var(--journal-success-text); }
+  &[data-state="unbalanced"] { border-color: var(--mud-palette-error); color: var(--journal-error-text); }
+  &[data-state="empty"] { color: var(--mud-palette-text-secondary); }
+}
+.mud-journal__balance-icon { line-height: 0; &:empty { display: none; } }
+.mud-journal__difference { margin-inline-start: auto; font-variant-numeric: tabular-nums; }
+
+.mud-journal__status { background: var(--journal-head); }
+.mud-journal__message, .mud-journal__record { margin: 0; }
+.mud-journal__message {
+  flex: 1 1 0;
+  min-inline-size: calc(var(--u) * 40);
+  &[data-tone="error"] { color: var(--journal-error-text); }
+  &[data-tone="warning"] { color: var(--journal-warning-text); }
+  &[data-tone="success"] { color: var(--journal-success-text); }
+}
+.mud-journal__record { color: var(--mud-palette-text-secondary); font-variant-numeric: tabular-nums; }
+
+// ───────── the list of accounts ─────────
+
+.mud-journal__lov {
+  inline-size: min(calc(var(--u) * 110), 100% - var(--u) * 8);
+  margin: auto;
+  padding: calc(var(--u) * 4);
+  border: var(--hair) solid var(--journal-line);
+  border-radius: var(--mud-default-borderradius);
+  background: var(--mud-palette-surface);
+  color: var(--mud-palette-text-primary);
+  &::backdrop { background: color-mix(in srgb, var(--mud-palette-dark) 45%, transparent); }
+}
+.mud-journal__lov-title { margin: 0 0 calc(var(--u) * 3); font-size: var(--mb-font-size-md); font-weight: 600; }
+
+.mud-journal__lov-find {
+  inline-size: 100%;
+  block-size: var(--row);
+  padding-inline: calc(var(--u) * 2);
+  border: var(--hair) solid var(--mud-palette-lines-inputs);
+  border-radius: var(--mud-input-borderradius);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  &:focus-visible { outline: var(--ring) solid var(--mud-palette-primary); outline-offset: calc(var(--ring) * -1); }
+}
+
+.mud-journal__lov-list {
+  block-size: calc(var(--row) * 8);
+  margin: calc(var(--u) * 2) 0;
+  padding: 0;
+  overflow-y: auto;
+  border: var(--hair) solid var(--journal-line);
+  border-radius: var(--mud-default-borderradius);
+  list-style: none;
+}
+.mud-journal__lov-option {
+  display: grid;
+  grid-template-columns: calc(var(--u) * 24) 1fr;
+  gap: calc(var(--u) * 2);
+  align-items: center;
+  min-block-size: var(--row);
+  padding-inline: calc(var(--u) * 2);
+  cursor: pointer;
+  &:hover { background: var(--journal-locked); }
+  &[aria-selected="true"] { background: var(--mud-palette-primary); color: var(--mud-palette-primary-contrast); }
+}
+.mud-journal__lov-code { font-variant-numeric: tabular-nums; }
+[dir="rtl"] .mud-journal__lov-code { text-align: right; }
+.mud-journal__lov-count { margin: 0; color: var(--mud-palette-text-secondary); font-size: var(--mb-font-size-xs); }
+.mud-journal__lov-actions { display: flex; justify-content: flex-end; gap: calc(var(--u) * 2); margin-block-start: calc(var(--u) * 3); }
+
+@media (forced-colors: active) {
+  .mud-journal__marker { forced-color-adjust: none; background: CanvasText; }
+  .mud-journal__input[aria-invalid="true"] { outline: var(--ring) dashed Mark; outline-offset: calc(var(--ring) * -1); }
+  .mud-journal__lov-option[aria-selected="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+}

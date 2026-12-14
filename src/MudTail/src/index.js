@@ -10,6 +10,9 @@ export * from './areas/explorer.js';
 export * from './areas/designer.js';
 export * from './areas/monaco.js';
 
+// The Journal Entry Grid: a plugin, so use(journalEntryGrid) installs it. Its styles are in mudtail.css.
+export { journalEntryGrid } from './journal-entry-grid/plugin-core.js';
+
 import { setPluginHost } from './core/plugins.js';
 import * as mudtail from './index.js';
 setPluginHost(mudtail); // runtime-loaded plugins get the whole API as ctx.mudtail

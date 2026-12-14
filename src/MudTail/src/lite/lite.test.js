@@ -17,7 +17,7 @@ const pluginNames = readdirSync(src('lite/plugins')).filter((f) => f.endsWith('.
 // (their CSS is a plugin too). Matched against the path under src/.
 const EXCLUDED_SOURCE = [
   /^areas\//, /^datatable\//, /^dock\//, /^explorer\//, /^image-editor\//, /^monaco\//, /^richtext\//, /^designer\//,
-  /^video\//, /^ads\//, /^animator\//, /^windows\//,
+  /^video\//, /^ads\//, /^animator\//, /^windows\//, /^journal-entry-grid\//,
   /^components\/(MudDialog|MudDrawer|MudTabs|MudAccordion|MudLoading|MudProgress|MudEditForm|MudStatCard|MudAutocomplete|MudTreeView)\.js$/,
 ];
 
@@ -32,6 +32,7 @@ const MARKERS = [
   { plugin: 'richtext', marker: 'mud-richtext' },
   { plugin: 'monaco', marker: 'mud-monaco' },
   { plugin: 'image-editor', marker: 'mud-ie' },
+  { plugin: 'journal-entry-grid', marker: 'mud-journal' },
 ];
 
 // The import specifiers in a file: static imports, re-exports and dynamic import(). Relative ones are resolved.
