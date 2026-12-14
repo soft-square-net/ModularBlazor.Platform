@@ -129,6 +129,8 @@ export const XR_CSS = `${XR_PLAYER_CSS}
 .mud-xrp__ar[hidden] { display: none; }
 .mud-xrp__ar p { margin: 0; padding: .5rem .75rem; border-radius: .5rem; background: rgba(0, 0, 0, .65); white-space: pre-line; }
 .mud-xrp__ar .mud-xrp__row button { background: #fff; color: #111; border-color: #111; }
+.mud-xrp__hole { fill: none; stroke: #40c4ff; pointer-events: none; }
+.mud-xrp__props .mud-xr__btn[aria-pressed="true"] { background: var(--mud-xr-accent); color: #fff; }
 .mud-xrp__horizon { fill: none; stroke: #fff; stroke-opacity: .5; stroke-dasharray: 4 3; pointer-events: none; }
 .mud-xrp__trace { fill: none; stroke: #ffd54f; pointer-events: none; }
 .mud-xrp__note { margin: 0; font-size: 12px; }

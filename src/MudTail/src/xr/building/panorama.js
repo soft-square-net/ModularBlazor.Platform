@@ -3,7 +3,7 @@
 // horizon gives the distance. Picture points are [u, v] from 0 to 1; plan points are [x, z] in metres around the camera,
 // with the middle of the picture looking towards -z (up the page).
 
-import { polygonArea } from './geometry.js';
+import { polygonArea, projectOnSegment } from './geometry.js';
 
 export const CAMERA_HEIGHT = 1.5;
 /** Below the horizon by less than this (radians) the distance is too uncertain to use. */
@@ -163,3 +163,50 @@ export function missingSides(points, walls) {
   }
   return out;
 }
+
+/** Where a picture point falls on the walls standing on the floor corners: { wall (side index), along (0 to 1), height }. */
+export function wallPoint([u, v], corners, height) {
+  if (corners.length < 3) return null;
+  const d = [Math.sin(yawOf(u)), -Math.cos(yawOf(u))];
+  let best = null;
+  edges(corners).forEach(([a, b], wall) => {
+    const side = [b[0] - a[0], b[1] - a[1]];
+    const cross = d[0] * side[1] - d[1] * side[0];
+    if (Math.abs(cross) < 1e-9) return;
+    const reach = (a[0] * side[1] - a[1] * side[0]) / cross;
+    const along = (a[0] * d[1] - a[1] * d[0]) / cross;
+    // A click a little past a corner still belongs to the wall.
+    if (reach <= 0 || along < -0.02 || along > 1.02 || (best && reach >= best.reach)) return;
+    best = { wall, along: Math.min(1, Math.max(0, along)), reach };
+  });
+  if (!best) return null;
+  return { wall: best.wall, along: best.along, height: height + best.reach * Math.tan(pitchOf(v)) };
+}
+
+/** A door or window from two opposite corners of it in the picture, or null when they are not on one wall. */
+export function openingFrom(type, one, two, corners, height) {
+  const a = wallPoint(one, corners, height);
+  const b = wallPoint(two, corners, height);
+  if (!a || !b || a.wall !== b.wall) return null;
+  const [from, to] = [corners[a.wall], corners[(a.wall + 1) % corners.length]];
+  const width = Math.abs(a.along - b.along) * Math.hypot(to[0] - from[0], to[1] - from[1]);
+  const sill = type === 'door' ? 0 : Math.max(0, Math.min(a.height, b.height));
+  const tall = Math.max(a.height, b.height) - sill;
+  if (width < 0.2 || tall < 0.2) return null;
+  return { type, wall: a.wall, along: (a.along + b.along) / 2, width: round(width), height: round(tall), sill: round(sill) };
+}
+
+/** Moves openings from the clicked outline to the walls' middle lines: `along` is then a fraction of that side. */
+export function onWallLine(openings, inside, outline) {
+  return openings.map((o) => {
+    const [a, b] = [inside[o.wall], inside[(o.wall + 1) % inside.length]];
+    const at = [a[0] + (b[0] - a[0]) * o.along, a[1] + (b[1] - a[1]) * o.along];
+    return { ...o, along: projectOnSegment(at, outline[o.wall], outline[(o.wall + 1) % outline.length]).t };
+  });
+}
+
+/** The plan points of openings on an outline, wherever it has been moved or turned. */
+export const openingPoints = (openings, outline) => openings.map(({ wall, along, ...o }) => {
+  const [a, b] = [outline[wall], outline[(wall + 1) % outline.length]];
+  return { ...o, at: [round(a[0] + (b[0] - a[0]) * along), round(a[1] + (b[1] - a[1]) * along)] };
+});

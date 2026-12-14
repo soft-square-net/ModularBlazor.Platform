@@ -1045,7 +1045,7 @@ result against. `demo/xr/flat.dxf` is a small one to try.
 
 **A room from a 360° photo.** "Room from 360° photo" shows an equirectangular (2:1) photo from a 360 camera or a phone's
 photo-sphere mode. Click the corners where the walls meet the floor, going round the room, and a ceiling corner if you
-want its height; then put the room on the plan, where it lines up with the walls already there. Sizes come from the
+want its height; press Door or Window and click two opposite corners of each one; then put the room on the plan, where it lines up with the walls already there. Sizes come from the
 camera's height above the floor, so enter it as measured, and keep the camera level. They are estimates, not a survey.
 The photo is only used for tracing and is not stored. `demo/xr/room360.svg` is a drawn one to try (camera 1.5 m).
 

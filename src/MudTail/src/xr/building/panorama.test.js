@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ceilingHeight, floorPoint, missingSides, moveTo, project, quarterTurn, snapOutline, straighten, wallLine } from './panorama.js';
+import { ceilingHeight, floorPoint, missingSides, moveTo, onWallLine, openingFrom, openingPoints, project, quarterTurn, snapOutline, straighten, wallLine, wallPoint } from './panorama.js';
 import { findFaces, polygonArea } from './geometry.js';
 import * as b from './model.js';
 
@@ -61,4 +61,49 @@ test('a second room put beside the first shares its wall', () => {
 
 test('turning a quarter keeps the middle', () => {
   assert.deepEqual(quarterTurn([[0, 0], [4, 0], [4, 2], [0, 2]]), [[3, -1], [3, 3], [1, 3], [1, -1]]);
+});
+
+/** The picture point `along` a side of the test room, at a height. */
+const onSide = (side, along, y) => {
+  const [a, c] = [corners[side], corners[(side + 1) % 4]];
+  return project([a[0] + (c[0] - a[0]) * along, a[1] + (c[1] - a[1]) * along], y, 1.5);
+};
+
+test('two clicks give a door or a window its place and size', () => {
+  const at = wallPoint(onSide(2, 0.25, 1.2), corners, 1.5);
+  assert.equal(at.wall, 2);
+  close(at.along, 0.25);
+  close(at.height, 1.2);
+  const window_ = openingFrom('window', onSide(0, 0.35, 0.9), onSide(0, 0.65, 2.1), corners, 1.5);
+  assert.equal(window_.wall, 0);
+  close(window_.along, 0.5);
+  close(window_.width, 1.2);
+  close(window_.sill, 0.9);
+  close(window_.height, 1.2);
+  const door = openingFrom('door', onSide(3, 0.65, 2.1), onSide(3, 0.35, 0.02), corners, 1.5);
+  close(door.width, 0.9);
+  close(door.height, 2.1);
+  assert.equal(door.sill, 0);
+  assert.equal(openingFrom('door', onSide(0, 0.5, 0), onSide(1, 0.5, 2), corners, 1.5), null); // two walls
+  assert.equal(openingFrom('door', onSide(0, 0.5, 0), onSide(0, 0.52, 2), corners, 1.5), null); // too narrow
+});
+
+test('openings land on the walls, follow a turned room and are not doubled on a shared one', () => {
+  const inside = [[0, 0], [4, 0], [4, 3], [0, 3]];
+  const outline = wallLine(inside, 0.2);
+  const door = { type: 'door', wall: 1, along: 0.5, width: 0.9, height: 2.1, sill: 0 };
+  const moved = onWallLine([door], inside, outline);
+  assert.deepEqual(openingPoints(moved, outline)[0].at, [4.1, 1.5]);
+  const turned = quarterTurn(outline);
+  const [there] = openingPoints(moved, turned);
+  close(Math.hypot(there.at[0] - (turned[1][0] + turned[2][0]) / 2, there.at[1] - (turned[1][1] + turned[2][1]) / 2), 0, 0.01);
+
+  let building = b.emptyBuilding();
+  const level = building.levels[0].id;
+  building = b.importWalls(building, level, { walls: walls(outline).map(({ a, b: to, thickness }) => ({ a, b: to, thickness })), openings: [] });
+  building = b.addOpenings(building, level, openingPoints(moved, outline));
+  assert.equal(building.levels[0].openings.length, 1);
+  close(building.levels[0].openings[0].offset, 1.6);
+  assert.equal(b.addOpenings(building, level, openingPoints(moved, outline)), building);
+  assert.equal(b.addOpenings(building, level, [{ ...door, at: [20, 20] }]), building);
 });
