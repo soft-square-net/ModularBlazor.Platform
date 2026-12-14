@@ -125,6 +125,8 @@ export const XR_CSS = `${XR_PLAYER_CSS}
 .mud-xrp__row { display: flex; flex-wrap: wrap; gap: .25rem; }
 .mud-xrp__props .mud-xr__btn { border-color: var(--mud-palette-lines-default, #e0e0e0); }
 .mud-xrp__props .mud-xr__btn[data-act="plan:cadImport"] { background: var(--mud-xr-accent); color: #fff; }
+.mud-xrp__horizon { fill: none; stroke: #fff; stroke-opacity: .5; stroke-dasharray: 4 3; pointer-events: none; }
+.mud-xrp__trace { fill: none; stroke: #ffd54f; pointer-events: none; }
 .mud-xrp__note { margin: 0; font-size: 12px; }
 .mud-xrp__cad { fill: none; stroke: #78909c; pointer-events: none; }
 .mud-xrp__cad.is-wall { stroke: #263238; }

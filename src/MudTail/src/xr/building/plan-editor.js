@@ -1,13 +1,14 @@
 // MudTail XR: the 2D floor-plan editor. An SVG seen from above: trace a drawing, draw walls, put doors and windows on
-// them, name rooms, group them into apartments and furnish them. It never changes a building itself: every edit goes to onChange,
+// them, name rooms, group them into apartments and furnish them, and build a room from a 360° photo. It never changes a building itself: every edit goes to onChange,
 // and render() shows whatever comes back, so the Designer's undo works here too.
 
 import { button, esc, translator } from '../ui.js';
-import { distance, placedOpenings, projectOnSegment, samePoint, snapPoint, inFace, wallJoints, wallPieces } from './geometry.js';
+import { distance, placedOpenings, projectOnSegment, samePoint, snapPoint, inFace, polygonArea, wallJoints, wallPieces } from './geometry.js';
 import { UNIT_SIZES, drawingImage, layersOf, toPlan, unitOf, wallsFrom } from './cad.js';
 import { decodeDxf, parseDxf } from './dxf.js';
 import { CATALOG, CATEGORIES, MATERIALS, catalogItem, furnitureAt, partsOf, snapToWall } from './furniture.js';
 import * as model from './model.js';
+import { CAMERA_HEIGHT, ceilingHeight, floorPoint, middle, missingSides, moveTo, project, quarterTurn, snapOutline, straighten, wallLine } from './panorama.js';
 import { readUnderlay, isPdf } from './underlay.js';
 
 const TOOLS = [['select', 'Select', 'V'], ['wall', 'Wall', 'W'], ['door', 'Door', 'D'], ['window', 'Window', 'N'], ['furniture', 'Furniture', 'F'], ['scale', 'Set scale', 'K']];
@@ -49,17 +50,20 @@ export function createPlanEditor(container, deps) {
       <span class="mud-xr__spacer"></span>
       ${button('plan:fit', null, t('xr.plan.fit', {}, 'Fit'))}
       ${button('plan:drawing', 'upload', t('xr.plan.drawing', {}, 'Open drawing'))}
+      ${button('plan:photo', 'upload', t('xr.plan.photo', {}, 'Room from 360° photo'))}
     </div>
     <div class="mud-xrp__work">
       <svg class="mud-xrp__canvas" direction="ltr" role="application" tabindex="0" aria-label="${esc(t('xr.plan.label', {}, 'Floor plan. Choose a tool, then click to draw.'))}"></svg>
       <div class="mud-xrp__props" data-props></div>
     </div>
     <p class="mud-xrp__hint" data-hint></p>
-    <input type="file" data-drawing accept="image/*,application/pdf,.pdf,.dxf,.dwg" hidden>`;
+    <input type="file" data-drawing accept="image/*,application/pdf,.pdf,.dxf,.dwg" hidden>
+    <input type="file" data-photo accept="image/*" hidden>`;
   const svg = container.querySelector('.mud-xrp__canvas'); // the buttons have svg icons too
   const props = container.querySelector('[data-props]');
   const hint = container.querySelector('[data-hint]');
   const fileInput = container.querySelector('[data-drawing]');
+  const photoInput = container.querySelector('[data-photo]');
 
   let building = model.emptyBuilding();
   let levelId = building.levels[0].id;
@@ -73,6 +77,10 @@ export function createPlanEditor(container, deps) {
   let choice = CATALOG[0].id; // the piece the furniture tool places
   let turn = 0; // its rotation when no wall turns it
   let cad = null; // an opened CAD drawing waiting to be imported: { name, parsed, unit, layers, plan, found }
+  let photo = null; // a 360° photo whose corners are being clicked: { url, corners: [[u, v]], ceiling }
+  let placing = null; // a room waiting to be put on the plan: { outline, ceiling }
+  let cameraHeight = CAMERA_HEIGHT;
+  let square = true;
   let pdf = null; // { file, pages, page } of the last opened PDF
   let view = { x: -2, y: -2, perPixel: 0.02 }; // the plan point at the top left and metres per pixel
   let fitted = false;
@@ -116,6 +124,7 @@ export function createPlanEditor(container, deps) {
     const { width, height } = size();
     svg.setAttribute('viewBox', `${r(view.x)} ${r(view.y)} ${r(width * px)} ${r(height * px)}`);
     if (cad) { svg.innerHTML = grid(px) + cadPreview(px); return; }
+    if (photo) { svg.innerHTML = photoView(px); return; }
     const current = level();
     const parts = [];
 
@@ -178,6 +187,7 @@ export function createPlanEditor(container, deps) {
       parts.push(`<path class="mud-xrp__measure" stroke-width="${r(px * 2)}" d="M${scalePoints[0].join(' ')}L${end.join(' ')}"/>`);
       for (const p of [scalePoints[0], end]) parts.push(`<circle class="mud-xrp__snap" cx="${p[0]}" cy="${p[1]}" r="${r(px * 4)}" stroke-width="${r(px * 2)}"/>`);
     }
+    if (placing) parts.push(`<path class="mud-xrp__ghost" stroke-width="${thickness}" d="M${placing.outline.map((q) => q.join(' ')).join('L')}Z"/>`);
     svg.innerHTML = parts.join('');
     svg.dataset.tool = tool;
   }
@@ -288,6 +298,134 @@ export function createPlanEditor(container, deps) {
       : t('xr.plan.cadNoWalls', {}, 'The drawing is in place. Trace the walls over it.'));
   }
 
+  // ───────── a room from a 360° photo ─────────
+
+  // The photo is shown flat, one unit a degree: 360 across, 180 down.
+  const floorOf = () => photo.corners.map((c) => floorPoint(c, cameraHeight));
+
+  function photoView(px) {
+    const floor = floorOf();
+    const at = ([u, v]) => [r(u * 360), r(v * 180)];
+    /** A straight line of the room as it bends across the photo. */
+    const line = (a, b, ya, yb) => {
+      let d = '';
+      let last = null;
+      for (let i = 0; i <= 32; i++) {
+        const k = i / 32;
+        const [u, v] = project([a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k], ya + (yb - ya) * k, cameraHeight);
+        d += `${last === null || Math.abs(u - last) > 0.5 ? 'M' : 'L'}${at([u, v]).join(' ')}`;
+        last = u;
+      }
+      return d;
+    };
+    let d = '';
+    floor.forEach((a, i) => {
+      if (i < floor.length - 1) d += line(a, floor[i + 1], 0, 0);
+      else if (floor.length > 2) d += line(a, floor[0], 0, 0);
+      if (photo.ceiling) d += line(a, a, 0, photo.ceiling) + (floor.length > 2 ? line(a, floor[(i + 1) % floor.length], photo.ceiling, photo.ceiling) : '');
+    });
+    return `<image href="${esc(photo.url)}" x="0" y="0" width="360" height="180" preserveAspectRatio="none"/>
+      <path class="mud-xrp__horizon" stroke-width="${r(px)}" d="M0 90H360"/>
+      <path class="mud-xrp__trace" stroke-width="${r(px * 2)}" d="${d}"/>
+      ${photo.corners.map((c, i) => { const [x, y] = at(c); return `<circle class="mud-xrp__snap" cx="${x}" cy="${y}" r="${r(px * 5)}" stroke-width="${r(px * 2)}"/>${text([x, y + 14 * px], String(i + 1), px)}`; }).join('')}`;
+  }
+
+  function photoProps() {
+    const floor = floorOf();
+    let size = '';
+    if (floor.length > 2) {
+      const flat = straighten(floor, square);
+      const extent = (axis) => Math.max(...flat.map((q) => q[axis])) - Math.min(...flat.map((q) => q[axis]));
+      size = `${extent(0).toFixed(2)} × ${metres(extent(1))} · ${squareMetres(Math.abs(polygonArea(flat)))}`;
+    }
+    return `<h3>${esc(t('xr.plan.photoTitle', {}, '360° photo'))}</h3>
+      ${number(t('xr.plan.cameraHeight', {}, 'Camera height (m)'), 'photo.height', cameraHeight)}
+      <label class="mud-xrp__check"><input type="checkbox" data-plan="photo.square" ${square ? 'checked' : ''}> ${esc(t('xr.plan.square', {}, 'Square corners'))}</label>
+      <p class="mud-xrp__note">${esc(t('xr.plan.corners', { count: floor.length }, 'Floor corners: {count}'))}<br>${esc(size)}<br>${esc(photo.ceiling ? t('xr.plan.ceilingIs', { value: photo.ceiling.toFixed(2) }, 'Ceiling: {value} m') : t('xr.plan.ceilingAsk', {}, 'Ceiling: click above a corner (optional)'))}</p>
+      <div class="mud-xrp__row">${button('plan:photoPlace', null, t('xr.plan.place', {}, 'Make the room'), { extra: floor.length > 2 ? '' : 'disabled' })}${button('plan:photoBack', null, t('xr.plan.undoPoint', {}, 'Remove point'), { extra: floor.length ? '' : 'disabled' })}${button('plan:photoCancel', null, t('xr.plan.cadCancel', {}, 'Cancel'))}</div>`;
+  }
+
+  const placingProps = () => `<h3>${esc(t('xr.plan.placeTitle', {}, 'Place the room'))}</h3>
+    <div class="mud-xrp__row">${button('plan:turnRoom', null, t('xr.plan.turn', {}, 'Turn 90°'))}${button('plan:photoCancel', null, t('xr.plan.cadCancel', {}, 'Cancel'))}</div>`;
+
+  function endPhoto() {
+    if (photo) URL.revokeObjectURL(photo.url);
+    photo = null;
+    placing = null;
+  }
+
+  function closePhoto() {
+    endPhoto();
+    say('');
+    fit();
+    paint();
+  }
+
+  async function openPhoto(file) {
+    say(t('xr.reading', {}, 'Reading files…'));
+    const url = URL.createObjectURL(file);
+    try {
+      const image = new Image();
+      image.src = url;
+      await image.decode();
+      if (Math.abs(image.naturalWidth / image.naturalHeight - 2) > 0.15) throw new Error('not-360');
+      endPhoto();
+      cad = null;
+      selected = null;
+      chain = null;
+      photo = { url, corners: [], ceiling: null };
+      say('');
+      fit();
+      paint();
+    } catch (error) {
+      URL.revokeObjectURL(url);
+      console.warn('[MudTail XR]', error);
+      say(t('xr.plan.not360', { name: file.name }, '{name} is not a 360° photo (twice as wide as it is high).'), 'error');
+    }
+  }
+
+  function photoClick(p) {
+    const at = [p[0] / 360, p[1] / 180];
+    if (at.some((v) => v < 0 || v > 1)) return;
+    if (floorPoint(at, cameraHeight)) { photo.corners.push(at); say(''); }
+    else {
+      const ceiling = ceilingHeight(at, floorOf(), cameraHeight);
+      if (ceiling) { photo.ceiling = ceiling; say(''); }
+      else say(t('xr.plan.belowHorizon', {}, 'Click where a wall meets the floor, below the middle line.'), 'error');
+    }
+    paint();
+  }
+
+  const settled = (outline, p, free) => { const moved = moveTo(outline, p); return free ? moved : snapOutline(moved, level().walls); };
+
+  /** Adds the walls of a room, leaving out what is already there; an empty floor also takes its ceiling height. */
+  function addRoom(outline, ceiling) {
+    const current = level();
+    let next = model.importWalls(building, levelId, { walls: missingSides(outline, current.walls).map((side) => ({ ...side, thickness })), openings: [] });
+    if (ceiling && !current.walls.length) next = model.updateLevel(next, levelId, { height: ceiling });
+    endPhoto();
+    change(next);
+    setTool('select');
+    say(t('xr.plan.roomDone', {}, 'Room added. Add its doors and windows, and drag corners to correct it.'));
+  }
+
+  function makeRoom() {
+    const outline = wallLine(straighten(floorOf(), square), thickness);
+    const { ceiling } = photo;
+    if (!level().walls.length) { addRoom(outline, ceiling); fit(); draw(); return; }
+    endPhoto();
+    const box = model.buildingBounds(building);
+    placing = { outline: moveTo(outline, [box.max[0] + 3, middle([box.min, box.max])[1]]), ceiling };
+    say('');
+    fit();
+    paint();
+  }
+
+  function turnRoom() {
+    placing.outline = quarterTurn(placing.outline);
+    draw();
+  }
+
   function catalogue() {
     return CATEGORIES.map(([category, label]) => `<h3>${esc(t(`xr.furniture.category.${category}`, {}, label))}</h3><div class="mud-xrp__items">${CATALOG.filter((c) => c.category === category).map((c) => {
       const [width, depth] = c.size;
@@ -306,6 +444,10 @@ export function createPlanEditor(container, deps) {
     const placed = chosen();
     if (cad) {
       html = cadProps();
+    } else if (photo) {
+      html = photoProps();
+    } else if (placing) {
+      html = placingProps();
     } else if (placed || tool === 'furniture') {
       html = `${placed ? pieceProps(placed) : ''}${tool === 'furniture' ? catalogue() : ''}`;
     } else if (wall) {
@@ -340,7 +482,9 @@ export function createPlanEditor(container, deps) {
     props.innerHTML = html;
     props.scrollTop = scroll;
     if (focusKey) props.querySelector(`[data-plan="${focusKey}"]`)?.focus({ preventScroll: true });
-    hint.textContent = cad ? t('xr.plan.hint.cad', {}, 'Say which layers are walls, doors and windows, then import.') : {
+    hint.textContent = cad ? t('xr.plan.hint.cad', {}, 'Say which layers are walls, doors and windows, then import.')
+      : photo ? t('xr.plan.hint.photo', {}, 'Go round the room: click each corner where the walls meet the floor. Drag to look around, scroll to zoom.')
+      : placing ? t('xr.plan.hint.place', {}, 'Move the room and click to put it down. It lines up with the walls already there (Shift: place freely). R turns it.') : {
       select: t('xr.plan.hint.select', {}, 'Click a room, wall, door or window. Drag a corner to move it. Drag the background to pan, scroll to zoom.'),
       wall: t('xr.plan.hint.wall', {}, 'Click to place corners. Double-click or Esc ends the wall.'),
       door: t('xr.plan.hint.opening', {}, 'Click on a wall.'),
@@ -357,7 +501,9 @@ export function createPlanEditor(container, deps) {
     const u = level().underlay;
     const points = [];
     if (cad) points.push([0, 0], [cad.plan.width, cad.plan.depth]);
+    else if (photo) points.push([0, 0], [360, 180]);
     else {
+      if (placing) points.push(...placing.outline);
       if (box) points.push(box.min, box.max);
       if (u) points.push(u.position, [u.position[0] + u.width, u.position[1] + u.width * u.aspect]);
     }
@@ -373,6 +519,7 @@ export function createPlanEditor(container, deps) {
     if (next === 'scale' && !level().underlay) { say(t('xr.plan.noDrawing', {}, 'Open a drawing first.'), 'error'); return; }
     tool = next;
     cad = null;
+    endPhoto();
     chain = null;
     cursor = null;
     scalePoints = [];
@@ -406,7 +553,10 @@ export function createPlanEditor(container, deps) {
   on(svg, 'pointerdown', (e) => {
     svg.focus({ preventScroll: true });
     const p = planPoint(e);
-    if (e.button === 1 || e.button === 2 || (cad && e.button === 0)) drag = { type: 'pan', x: e.clientX, y: e.clientY };
+    if (photo || placing) {
+      if (e.button === 0) drag = { type: 'click', x: e.clientX, y: e.clientY };
+      else drag = { type: 'pan', x: e.clientX, y: e.clientY };
+    } else if (e.button === 1 || e.button === 2 || (cad && e.button === 0)) drag = { type: 'pan', x: e.clientX, y: e.clientY };
     else if (e.button !== 0) return;
     else if (tool === 'furniture' || tool === 'select') {
       const corner = tool === 'select' ? level().walls.flatMap((w) => [w.a, w.b]).find((c) => distance(c, p) <= view.perPixel * 9) : null;
@@ -436,6 +586,11 @@ export function createPlanEditor(container, deps) {
       drag.ly = e.clientY;
       drag.panned = true;
       draw();
+    } else if (placing) {
+      placing.outline = settled(placing.outline, planPoint(e), e.shiftKey);
+      draw();
+    } else if (photo) {
+      return;
     } else if (drag?.type === 'corner' && drag.moved) {
       const walls = model.levelOf(drag.start, levelId).walls.filter((w) => !samePoint(w.a, drag.from) && !samePoint(w.b, drag.from));
       const next = model.moveCorner(drag.start, levelId, drag.from, snapped(e, null, walls).point);
@@ -460,6 +615,12 @@ export function createPlanEditor(container, deps) {
     drag = null;
     if (!was || was.panned || cad) return;
     const p = planPoint(e);
+    if (photo || placing) {
+      if (was.type !== 'click') return;
+      if (photo) photoClick(p);
+      else addRoom(settled(placing.outline, p, e.shiftKey), placing.ceiling);
+      return;
+    }
     if (tool === 'select') {
       if (was.type === 'pan') { selected = was.hit ?? null; paint(); }
       return;
@@ -558,6 +719,7 @@ export function createPlanEditor(container, deps) {
 
   function goLevel(id) {
     cad = null;
+    endPhoto();
     levelId = id;
     selected = null;
     chain = null;
@@ -593,6 +755,11 @@ export function createPlanEditor(container, deps) {
     else if (act === 'drawing') { fileInput.value = ''; fileInput.click(); }
     else if (act === 'delete') remove();
     else if (act === 'turn') rotate();
+    else if (act === 'photo') { photoInput.value = ''; photoInput.click(); }
+    else if (act === 'photoBack') { photo.corners.pop(); paint(); }
+    else if (act === 'photoPlace') makeRoom();
+    else if (act === 'photoCancel') closePhoto();
+    else if (act === 'turnRoom') turnRoom();
     else if (act === 'cadImport') importCad();
     else if (act === 'cadCancel') closeCad();
     else if (act === 'duplicate') duplicate();
@@ -623,6 +790,8 @@ export function createPlanEditor(container, deps) {
     else if (key === 'scale') applyScale(amount);
     else if (key === 'page') { if (pdf) openDrawing(pdf.file, amount); }
     else if (key === 'wall.length') change(model.setWallLength(building, levelId, selected.id, amount));
+    else if (key === 'photo.height') { if (amount > 0.2) { cameraHeight = Math.min(10, amount); photo.ceiling = null; } paint(); }
+    else if (key === 'photo.square') { square = e.target.checked; paint(); }
     else if (what === 'cad') {
       if (name === 'unit') cad.unit = value;
       else cad.layers[Number(key.split('.')[2])].role = value;
@@ -644,6 +813,7 @@ export function createPlanEditor(container, deps) {
     }
   });
   on(fileInput, 'change', () => { if (fileInput.files[0]) openDrawing(fileInput.files[0]); });
+  on(photoInput, 'change', () => { if (photoInput.files[0]) openPhoto(photoInput.files[0]); });
   on(svg, 'dragover', (e) => e.preventDefault());
   on(svg, 'drop', (e) => { e.preventDefault(); if (e.dataTransfer.files[0]) openDrawing(e.dataTransfer.files[0]); });
 
@@ -655,6 +825,9 @@ export function createPlanEditor(container, deps) {
     else if (e.code === 'Delete' || e.code === 'Backspace') run = remove;
     else if (e.code === 'KeyR' && (tool === 'furniture' || selected?.type === 'furniture')) run = rotate;
     else if (e.code === 'Escape' && cad) run = closeCad;
+    else if (e.code === 'Escape' && (photo || placing)) run = closePhoto;
+    else if (photo && (e.code === 'Backspace' || e.code === 'Delete')) run = () => { photo.corners.pop(); paint(); };
+    else if (placing && e.code === 'KeyR') run = turnRoom;
     else if (e.code === 'Escape') run = () => { if (chain || scalePoints.length) { chain = null; scalePoints = []; } else selected = null; paint(); };
     if (!run) return;
     e.preventDefault();
@@ -681,6 +854,7 @@ export function createPlanEditor(container, deps) {
     setTool,
     dispose() {
       resizer.disconnect();
+      endPhoto();
       while (disposers.length) disposers.pop()();
       container.replaceChildren();
     },
