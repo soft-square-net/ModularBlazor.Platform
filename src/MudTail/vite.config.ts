@@ -22,6 +22,7 @@ const lib = path.resolve(root, 'src');
 //   xr-player -> dist/mudtail.xr.player.js  the same plugin without the Designer
 //   xr-embed -> dist/mudtail.xr.embed.js   the standalone player the Designer puts into exported pages
 //   richtext -> dist/mudtail.richtext.js  the RichText plugin: the WYSIWYG editor (ProseMirror inside)
+//   journal-entry-grid -> dist/mudtail.journal-entry-grid.js  the Journal Entry Grid plugin, styles included
 //   ads    -> dist/mudtail.ads.js       the Ads plugin (Google Ad Manager slots)
 //   ads-site -> dist/mudtail.ads.site.js  the Ads site edition: standalone, for server-rendered public pages
 //   (none) -> the demo/showcase app in demo/ (dev server, or `build:demo` into dist-demo/)
@@ -222,6 +223,21 @@ export default defineConfig(({ mode }) => {
     };
   }
 
+  if (mode === 'journal-entry-grid') {
+    // A plugin module: loadPlugin('./mudtail.journal-entry-grid.js'), or import 'mudtail/journal-entry-grid' in a bundler.
+    // Its stylesheet is inside it, and it imports nothing from MudTail.
+    return {
+      publicDir: false,
+      build: {
+        outDir: 'dist',
+        emptyOutDir: false,
+        sourcemap: true,
+        target: 'es2022',
+        lib: { entry: path.resolve(lib, 'journal-entry-grid/index.js'), formats: ['es'], fileName: () => 'mudtail.journal-entry-grid.js' },
+      },
+    };
+  }
+
   if (mode === 'ads' || mode === 'ads-site') {
     const site = mode === 'ads-site';
     // ads      -> dist/mudtail.ads.js       the plugin (loadPlugin / import 'mudtail/ads'); imports nothing from MudTail
@@ -285,6 +301,7 @@ export default defineConfig(({ mode }) => {
         { find: /^mudtail\/xr\/player$/, replacement: path.resolve(lib, 'xr/player-index.js') },
         { find: /^mudtail\/xr$/, replacement: path.resolve(lib, 'xr/index.js') },
         { find: /^mudtail\/richtext$/, replacement: path.resolve(lib, 'richtext/index.js') },
+        { find: /^mudtail\/journal-entry-grid$/, replacement: path.resolve(lib, 'journal-entry-grid/index.js') },
         { find: /^mudtail\/ads$/, replacement: path.resolve(lib, 'ads/index.js') },
         { find: /^mudtail\/video\/player$/, replacement: path.resolve(lib, 'video/player-index.js') },
         { find: /^mudtail\/video$/, replacement: path.resolve(lib, 'video/index.js') },

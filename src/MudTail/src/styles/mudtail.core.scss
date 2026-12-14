@@ -2,6 +2,7 @@
 // Not in it, each in its own pack (dist/packs/<name>.css):
 //   site          editorial, sports, gallery and the public-site shell (mud-site): the public layout loads it
 //   dock, tree, image-editor, explorer   the large components: the Blazor build loads each with its component
+//   journal-entry-grid   the accounting grid: its plugin file carries these styles itself
 // mudtail.scss is all of them together.
 
 @use "variables" as *;

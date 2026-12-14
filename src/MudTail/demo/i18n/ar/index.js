@@ -15,8 +15,9 @@ import designer from './designer.js';
 import windows from './windows.js';
 import lite from './lite.js';
 import xr from './xr.js';
+import journalEntryGrid from './journalEntryGrid.js';
 
-const parts = [shell, ide, components, forms, site, feedback, tree, statHero, imageEditor, plugins, countdown, designer, windows, lite, xr];
+const parts = [shell, ide, components, forms, site, feedback, tree, statHero, imageEditor, plugins, countdown, designer, windows, lite, xr, journalEntryGrid];
 
 export const messages = Object.assign({}, ...parts.map((p) => p.messages));
 export const patterns = parts.flatMap((p) => p.patterns ?? []);
