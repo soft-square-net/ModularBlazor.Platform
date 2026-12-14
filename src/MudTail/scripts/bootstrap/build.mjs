@@ -25,9 +25,13 @@ export const DEFAULT_OUT = path.join(PACKAGE_ROOT, 'dist', 'bootstrap');
 
 const posix = (p) => p.split(path.sep).join('/');
 
-/** The SCSS entry for a selection: the core, then each selected partial, in manifest order. */
+/**
+ * The SCSS entry for a selection: the core, then each selected partial, in manifest order. A partial's namespace is its
+ * whole path: sass's default is the file name, which a part's lite stylesheet and its pack may share.
+ */
 export function scssEntry(cssEntries) {
-  return [...CORE.css, ...cssEntries].map((entry) => `@use "${entry}";`).join('\n') + '\n';
+  const parts = cssEntries.map((entry) => `@use "${entry}" as ${entry.replaceAll('/', '-')};`);
+  return [...CORE.css.map((entry) => `@use "${entry}";`), ...parts].join('\n') + '\n';
 }
 
 /** The JS entry for a selection: the core's public exports, then each selected plugin's. Paths are relative to it. */

@@ -18,8 +18,7 @@
 // files. Lite plugins and packs are the same units as the lite build's, so a component added to the lite build needs
 // a line here too (the completeness test in manifest.test.mjs fails until it has one).
 //
-// Not in the manifest: the animator, video and ads plugins (separate builds), and the Journal Entry Grid, which is on
-// feat/mudtail-journal-entry-grid and not yet merged to main (add it once it is).
+// Not in the manifest: the animator, video and ads plugins (separate builds).
 
 export const CORE = {
   css: ['lite/mudtail.lite'],
@@ -101,6 +100,14 @@ export const COMPONENTS = [
     css: ['lite/plugins/lookups'], js: ['lite/plugins/lookups.js'],
     modules: ['components/MudAutocomplete.js'], requires: [],
     markers: { css: ['mud-lookup-picker'], js: ['mud-autocomplete-item'] },
+  },
+  {
+    id: 'journal-entry-grid', title: 'Journal entry grid (accounting debit and credit lines)',
+    css: ['lite/plugins/journal-entry-grid', 'packs/journal-entry-grid'], js: ['lite/plugins/journal-entry-grid.js'],
+    modules: ['journal-entry-grid/plugin-core.js', 'journal-entry-grid/grid.js', 'journal-entry-grid/model.js', 'journal-entry-grid/messages.js'],
+    requires: [],
+    markers: { css: ['mud-journal__lov'], js: ['mud-journal__lov'] },
+    note: 'Exports the plugin: install it with use(journalEntryGrid). The lite part and the pack hold the same rules, which sass emits once.',
   },
   {
     id: 'df-blocks', title: 'DynamicFields blocks (embed, factbox, correction)',

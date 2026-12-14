@@ -1,0 +1,5 @@
+{
+  "core-only": [],
+  "news-site": ["site", "tabs", "accordion", "drawers", "stat-hero"],
+  "admin-grid": ["datatable", "windows", "lookups"]
+}
