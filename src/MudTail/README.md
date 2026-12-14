@@ -1053,6 +1053,11 @@ The photo is only used for tracing and is not stored. `demo/xr/room360.svg` is a
 wall in 3D, open at the doors and windows you marked. It is off by default, because it stores those parts of the photo in
 the scene (and in exported players). Furniture standing against a wall shows flat in the picture.
 
+**Walls from a PDF.** After opening a PDF drawn by CAD software, "Find walls in this PDF" reads its lines and previews
+walls as for DXF. The sheet's own layers are used when the file kept them; otherwise lines are grouped by width and
+colour and the heaviest are taken as walls. The scale written on the sheet ("1:100") is picked up, else 1:100. Check
+both before importing. Scanned pages have no lines: trace those.
+
 **RoomPlan scans.** "Open drawing" also takes a RoomPlan `CapturedRoom` saved as JSON: walls, doors, windows and the
 furniture the catalogue has a match for, on a new floor unless the current one is empty. Apple does not document the
 file's layout and this has not been tried on a real export. RoomPlan measures wall faces, so the thickness is the
