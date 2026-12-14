@@ -249,8 +249,12 @@ theme as the modules:
   from .NET with `SetDataAsync`, row actions come back as `OnAction(action, key)`, and a row click as
   `OnRowClick(key)` (rows are clickable only when it has a handler). The action ids `edit` and `delete` are MudTail's
   own (its edit dialog and a delete in the browser) and never reach `OnAction`, so use other ids.
+- `MudTailJournalGrid` wraps the Journal Entry Grid: debit and credit lines, a list of accounts, totals, and a balance
+  before posting. Amounts are `decimal`. `OnSave` and `OnPost` get the entry; answer with `MarkSavedAsync`,
+  `MarkPostedAsync` (read-only from there) or `ShowMessageAsync`, and check the entry again on the server. Its code loads
+  with the first grid.
 
-Both live in `src/ModularBlazor.Abstractions/MudTail/` (namespace `soft.square.net.ModularBlazor.Abstractions.MudTail`),
+They live in `src/ModularBlazor.Abstractions/MudTail/` (namespace `soft.square.net.ModularBlazor.Abstractions.MudTail`),
 so client modules use the same table as the host's pages. A module calls the gateway with
 `IHttpClientFactory.CreateClient(HttpClientNames.WebApi)`, the host's HttpClient that carries the access token.
 - `/login` and `/authentication/{action}` use MudTail's paper, input control and button classes, without a layout.

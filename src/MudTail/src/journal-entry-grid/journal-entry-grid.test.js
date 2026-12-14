@@ -73,6 +73,16 @@ test('a locale brings its own separators', () => {
 
 // ───────── rows ─────────
 
+test('large amounts given as numbers keep their cents', () => {
+  for (const value of [999999.99, 1234567.89, 8388608.1, 25000000.55, 123456789012.34, 1000000000000.01]) {
+    const read = row({ debit: value });
+    assert.equal(read.debit, value);
+    assert.equal(read.invalid.debit, undefined);
+  }
+  assert.equal(row({ debit: 1234567.891 }).invalid.debit, 'decimals');
+  assert.equal(row({ debit: 1000000000000.005 }).invalid.debit, 'decimals');
+});
+
 test('a row gets every field, and an amount that cannot be used is kept, not rounded or dropped', () => {
   assert.deepEqual(row({}), {
     id: null, account: '', accountName: '', description: '', debit: null, credit: null, locked: false, invalid: {}, typed: {},

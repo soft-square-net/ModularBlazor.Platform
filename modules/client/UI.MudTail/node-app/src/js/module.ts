@@ -135,6 +135,25 @@ function besideModule(path: string): string | null {
   }
 }
 
+// ───────────── MudTail's own plugins, loaded on first use ─────────────
+
+/** The plugins this module ships: a chunk each, with a stylesheet pack (css/packs/) of the same name. */
+const PLUGINS: Record<string, () => Promise<{ default: { name: string } }>> = {
+  'journal-entry-grid': () => import('mudtail/journal-entry-grid'),
+};
+
+/**
+ * Installs one of MudTail's plugins unless it is there already; then create(name, …) builds its component. Safe to call
+ * from several components at once. The pack is unlayered like the rest of MudTail's styles; offline, where packs are not
+ * loaded, the plugin's own copy of the styles is used.
+ */
+async function ensurePlugin(name: string): Promise<void> {
+  const load = Object.hasOwn(PLUGINS, name) ? PLUGINS[name] : null;
+  if (!load) throw new Error(`UI.MudTail has no plugin "${name}". It has: ${Object.keys(PLUGINS).join(', ')}`);
+  const [plugin] = await Promise.all([load(), MudTail.loadPack(name)]);
+  if (!MudTail.hasPlugin(name)) await MudTail.loadPlugin(plugin.default);
+}
+
 export default function init(ctx: ModuleContext) {
   MudTail.setPackBase(besideModule('../css/packs/'));
   MudTail.setMonacoBase(besideModule('./monaco/'));
@@ -153,6 +172,8 @@ export default function init(ctx: ModuleContext) {
     mode: currentMode,
     setMode,
     watchMedia,
+    /** Installs a plugin this module ships ('journal-entry-grid') before the first create() of its component. */
+    ensurePlugin,
     dispose() {
       watchers.forEach((w) => w.dispose());
       watchers.clear();
