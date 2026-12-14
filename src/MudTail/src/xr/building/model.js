@@ -202,6 +202,20 @@ export function importWalls(building, levelId, { walls, openings }) {
   });
 }
 
+/** Adds doors and windows at plan points, on the walls there: [{ type, at, width, height, sill }]. One already there stays. */
+export function addOpenings(building, levelId, openings) {
+  return openings.reduce((next, { at, ...o }) => {
+    const level = levelOf(next, levelId);
+    const hit = level.walls.map((w) => ({ w, ...projectOnSegment(at, w.a, w.b) })).filter((h) => h.distance <= 0.1).sort((a, b) => a.distance - b.distance)[0];
+    if (!hit) return next;
+    const length = distance(hit.w.a, hit.w.b);
+    const width = Math.min(o.width, length);
+    const offset = Math.min(length - width / 2, Math.max(width / 2, hit.t * length));
+    if (level.openings.some((other) => other.wall === hit.w.id && Math.abs(other.offset - offset) < (other.width + width) / 2)) return next;
+    return editLevel(next, levelId, (l) => l.openings.push({ ...o, id: newId('o'), wall: hit.w.id, offset: Math.round(offset * 1000) / 1000, width }));
+  }, building);
+}
+
 export function updateOpening(building, levelId, openingId, patch) {
   return editLevel(building, levelId, (level) => Object.assign(level.openings.find((o) => o.id === openingId) ?? {}, patch));
 }

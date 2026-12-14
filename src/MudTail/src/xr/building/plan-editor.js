@@ -9,7 +9,7 @@ import { decodeDxf, parseDxf } from './dxf.js';
 import { CATALOG, CATEGORIES, MATERIALS, catalogItem, furnitureAt, partsOf, snapToWall } from './furniture.js';
 import * as model from './model.js';
 import { arSupported, requestArSession } from './measure.js';
-import { CAMERA_HEIGHT, ceilingHeight, floorPoint, middle, missingSides, moveTo, project, quarterTurn, snapOutline, straighten, wallLine } from './panorama.js';
+import { CAMERA_HEIGHT, ceilingHeight, floorPoint, middle, missingSides, moveTo, onWallLine, openingFrom, openingPoints, project, quarterTurn, snapOutline, straighten, wallLine, wallPoint } from './panorama.js';
 import { readUnderlay, isPdf } from './underlay.js';
 
 const TOOLS = [['select', 'Select', 'V'], ['wall', 'Wall', 'W'], ['door', 'Door', 'D'], ['window', 'Window', 'N'], ['furniture', 'Furniture', 'F'], ['scale', 'Set scale', 'K']];
@@ -87,8 +87,8 @@ export function createPlanEditor(container, deps) {
   let choice = CATALOG[0].id; // the piece the furniture tool places
   let turn = 0; // its rotation when no wall turns it
   let cad = null; // an opened CAD drawing waiting to be imported: { name, parsed, unit, layers, plan, found }
-  let photo = null; // a 360° photo whose corners are being clicked: { url, corners: [[u, v]], ceiling }
-  let placing = null; // a room waiting to be put on the plan: { outline, ceiling }
+  let photo = null; // a 360° photo being traced: { url, corners: [[u, v]], ceiling, marking: null | 'door' | 'window', openings: [{ type, a, b }], first }
+  let placing = null; // a room waiting to be put on the plan: { outline, ceiling, openings }
   let cameraHeight = CAMERA_HEIGHT;
   let square = true;
   let pdf = null; // { file, pages, page } of the last opened PDF
@@ -313,6 +313,9 @@ export function createPlanEditor(container, deps) {
   // The photo is shown flat, one unit a degree: 360 across, 180 down.
   const floorOf = () => photo.corners.map((c) => floorPoint(c, cameraHeight));
 
+  /** The doors and windows marked so far that sit on one wall of the outline as it is now. */
+  const openingsOf = (floor) => photo.openings.map((o) => openingFrom(o.type, o.a, o.b, floor, cameraHeight)).filter(Boolean);
+
   function photoView(px) {
     const floor = floorOf();
     const at = ([u, v]) => [r(u * 360), r(v * 180)];
@@ -334,9 +337,18 @@ export function createPlanEditor(container, deps) {
       else if (floor.length > 2) d += line(a, floor[0], 0, 0);
       if (photo.ceiling) d += line(a, a, 0, photo.ceiling) + (floor.length > 2 ? line(a, floor[(i + 1) % floor.length], photo.ceiling, photo.ceiling) : '');
     });
+    let holes = '';
+    for (const o of openingsOf(floor)) {
+      const [a, b] = [floor[o.wall], floor[(o.wall + 1) % floor.length]];
+      const half = o.width / 2 / Math.hypot(b[0] - a[0], b[1] - a[1]);
+      const [p, q] = [o.along - half, o.along + half].map((k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]);
+      holes += line(p, q, o.sill, o.sill) + line(q, q, o.sill, o.sill + o.height) + line(q, p, o.sill + o.height, o.sill + o.height) + line(p, p, o.sill + o.height, o.sill);
+    }
+    const first = photo.first ? `<circle class="mud-xrp__snap is-end" cx="${at(photo.first)[0]}" cy="${at(photo.first)[1]}" r="${r(px * 4)}" stroke-width="${r(px * 2)}"/>` : '';
     return `<image href="${esc(photo.url)}" x="0" y="0" width="360" height="180" preserveAspectRatio="none"/>
       <path class="mud-xrp__horizon" stroke-width="${r(px)}" d="M0 90H360"/>
       <path class="mud-xrp__trace" stroke-width="${r(px * 2)}" d="${d}"/>
+      <path class="mud-xrp__hole" stroke-width="${r(px * 2)}" d="${holes}"/>${first}
       ${photo.corners.map((c, i) => { const [x, y] = at(c); return `<circle class="mud-xrp__snap" cx="${x}" cy="${y}" r="${r(px * 5)}" stroke-width="${r(px * 2)}"/>${text([x, y + 14 * px], String(i + 1), px)}`; }).join('')}`;
   }
 
@@ -352,7 +364,9 @@ export function createPlanEditor(container, deps) {
       ${number(t('xr.plan.cameraHeight', {}, 'Camera height (m)'), 'photo.height', cameraHeight)}
       <label class="mud-xrp__check"><input type="checkbox" data-plan="photo.square" ${square ? 'checked' : ''}> ${esc(t('xr.plan.square', {}, 'Square corners'))}</label>
       <p class="mud-xrp__note">${esc(t('xr.plan.corners', { count: floor.length }, 'Floor corners: {count}'))}<br>${esc(size)}<br>${esc(photo.ceiling ? t('xr.plan.ceilingIs', { value: photo.ceiling.toFixed(2) }, 'Ceiling: {value} m') : t('xr.plan.ceilingAsk', {}, 'Ceiling: click above a corner (optional)'))}</p>
-      <div class="mud-xrp__row">${button('plan:photoPlace', null, t('xr.plan.place', {}, 'Make the room'), { extra: floor.length > 2 ? '' : 'disabled' })}${button('plan:photoBack', null, t('xr.plan.undoPoint', {}, 'Remove point'), { extra: floor.length ? '' : 'disabled' })}${button('plan:photoCancel', null, t('xr.plan.cadCancel', {}, 'Cancel'))}</div>`;
+      <p class="mud-xrp__note">${esc(t('xr.plan.marked', { count: openingsOf(floor).length }, 'Doors and windows: {count}'))}</p>
+      <div class="mud-xrp__row">${['door', 'window'].map((kind) => button(`plan:photo:${kind}`, null, kind === 'door' ? toolName('door', 'Door') : toolName('window', 'Window'), { extra: `aria-pressed="${photo.marking === kind}" ${floor.length > 2 ? '' : 'disabled'}` })).join('')}</div>
+      <div class="mud-xrp__row">${button('plan:photoPlace', null, t('xr.plan.place', {}, 'Make the room'), { extra: floor.length > 2 ? '' : 'disabled' })}${button('plan:photoBack', null, t('xr.plan.undoPoint', {}, 'Remove point'), { extra: floor.length || photo.first ? '' : 'disabled' })}${button('plan:photoCancel', null, t('xr.plan.cadCancel', {}, 'Cancel'))}</div>`;
   }
 
   const placingProps = () => `<h3>${esc(t('xr.plan.placeTitle', {}, 'Place the room'))}</h3>
@@ -383,7 +397,7 @@ export function createPlanEditor(container, deps) {
       cad = null;
       selected = null;
       chain = null;
-      photo = { url, corners: [], ceiling: null };
+      photo = { url, corners: [], ceiling: null, marking: null, openings: [], first: null };
       say('');
       fit();
       paint();
@@ -397,6 +411,7 @@ export function createPlanEditor(container, deps) {
   function photoClick(p) {
     const at = [p[0] / 360, p[1] / 180];
     if (at.some((v) => v < 0 || v > 1)) return;
+    if (photo.marking) { markOpening(at); return; }
     if (floorPoint(at, cameraHeight)) { photo.corners.push(at); say(''); }
     else {
       const ceiling = ceilingHeight(at, floorOf(), cameraHeight);
@@ -406,32 +421,60 @@ export function createPlanEditor(container, deps) {
     paint();
   }
 
+  /** Two clicks, on opposite corners of a door or window. */
+  function markOpening(at) {
+    const floor = floorOf();
+    say('');
+    if (!photo.first) {
+      if (wallPoint(at, floor, cameraHeight)) photo.first = at;
+    } else {
+      if (openingFrom(photo.marking, photo.first, at, floor, cameraHeight)) photo.openings.push({ type: photo.marking, a: photo.first, b: at });
+      else say(t('xr.plan.sameWall', {}, 'Click two opposite corners of one door or window, on the same wall.'), 'error');
+      photo.first = null;
+    }
+    paint();
+  }
+
+  function photoBack() {
+    if (photo.first) photo.first = null;
+    else if (photo.marking && photo.openings.length) photo.openings.pop();
+    else {
+      photo.corners.pop();
+      if (photo.corners.length < 3) photo.marking = null;
+    }
+    paint();
+  }
+
   const settled = (outline, p, free) => { const moved = moveTo(outline, p); return free ? moved : snapOutline(moved, level().walls); };
 
   /** Adds the walls of a room, leaving out what is already there; an empty floor also takes its ceiling height. */
-  function addRoom(outline, ceiling) {
+  function addRoom(outline, ceiling, openings = []) {
     const current = level();
     let next = model.importWalls(building, levelId, { walls: missingSides(outline, current.walls).map((side) => ({ ...side, thickness })), openings: [] });
     if (ceiling && !current.walls.length) next = model.updateLevel(next, levelId, { height: ceiling });
+    next = model.addOpenings(next, levelId, openingPoints(openings, outline));
     endPhoto();
     change(next);
     setTool('select');
-    say(t('xr.plan.roomDone', {}, 'Room added. Add its doors and windows, and drag corners to correct it.'));
+    say(openings.length ? t('xr.plan.roomMarked', {}, 'Room added with its doors and windows. Drag corners to correct it.')
+      : t('xr.plan.roomDone', {}, 'Room added. Add its doors and windows, and drag corners to correct it.'));
   }
 
   /** A room measured on the floor (its inside corners): added at once on an empty floor, else put on the plan. */
-  function roomFrom(corners, ceiling) {
-    const outline = wallLine(straighten(corners, square), thickness);
-    if (!level().walls.length) { addRoom(outline, ceiling); fit(); draw(); return; }
+  function roomFrom(corners, ceiling, marked = []) {
+    const inside = straighten(corners, square);
+    const outline = wallLine(inside, thickness);
+    const openings = onWallLine(marked, inside, outline);
+    if (!level().walls.length) { addRoom(outline, ceiling, openings); fit(); draw(); return; }
     endPhoto();
     const box = model.buildingBounds(building);
-    placing = { outline: moveTo(outline, [box.max[0] + 3, middle([box.min, box.max])[1]]), ceiling };
+    placing = { outline: moveTo(outline, [box.max[0] + 3, middle([box.min, box.max])[1]]), ceiling, openings };
     say('');
     fit();
     paint();
   }
 
-  const makeRoom = () => roomFrom(floorOf(), photo.ceiling);
+  const makeRoom = () => roomFrom(floorOf(), photo.ceiling, openingsOf(floorOf()));
 
   // ───────── measuring with AR ─────────
 
@@ -544,6 +587,7 @@ export function createPlanEditor(container, deps) {
     props.scrollTop = scroll;
     if (focusKey) props.querySelector(`[data-plan="${focusKey}"]`)?.focus({ preventScroll: true });
     hint.textContent = cad ? t('xr.plan.hint.cad', {}, 'Say which layers are walls, doors and windows, then import.')
+      : photo?.marking ? t('xr.plan.hint.opening', {}, 'Click two opposite corners of each door or window. Press the button again to go back to the floor corners.')
       : photo ? t('xr.plan.hint.photo', {}, 'Go round the room: click each corner where the walls meet the floor. Drag to look around, scroll to zoom.')
       : placing ? t('xr.plan.hint.place', {}, 'Move the room and click to put it down. It lines up with the walls already there (Shift: place freely). R turns it.') : {
       select: t('xr.plan.hint.select', {}, 'Click a room, wall, door or window. Drag a corner to move it. Drag the background to pan, scroll to zoom.'),
@@ -679,7 +723,7 @@ export function createPlanEditor(container, deps) {
     if (photo || placing) {
       if (was.type !== 'click') return;
       if (photo) photoClick(p);
-      else addRoom(settled(placing.outline, p, e.shiftKey), placing.ceiling);
+      else addRoom(settled(placing.outline, p, e.shiftKey), placing.ceiling, placing.openings);
       return;
     }
     if (tool === 'select') {
@@ -817,7 +861,8 @@ export function createPlanEditor(container, deps) {
     else if (act === 'delete') remove();
     else if (act === 'turn') rotate();
     else if (act === 'photo') { photoInput.value = ''; photoInput.click(); }
-    else if (act === 'photoBack') { photo.corners.pop(); paint(); }
+    else if (act === 'photoBack') photoBack();
+    else if (act.startsWith('photo:')) { const kind = act.slice(6); photo.marking = photo.marking === kind ? null : kind; photo.first = null; paint(); }
     else if (act === 'photoPlace') makeRoom();
     else if (act === 'photoCancel') closePhoto();
     else if (act === 'turnRoom') turnRoom();
@@ -894,7 +939,7 @@ export function createPlanEditor(container, deps) {
     else if (e.code === 'KeyR' && (tool === 'furniture' || selected?.type === 'furniture')) run = rotate;
     else if (e.code === 'Escape' && cad) run = closeCad;
     else if (e.code === 'Escape' && (photo || placing)) run = closePhoto;
-    else if (photo && (e.code === 'Backspace' || e.code === 'Delete')) run = () => { photo.corners.pop(); paint(); };
+    else if (photo && (e.code === 'Backspace' || e.code === 'Delete')) run = photoBack;
     else if (placing && e.code === 'KeyR') run = turnRoom;
     else if (e.code === 'Escape') run = () => { if (chain || scalePoints.length) { chain = null; scalePoints = []; } else selected = null; paint(); };
     if (!run) return;
