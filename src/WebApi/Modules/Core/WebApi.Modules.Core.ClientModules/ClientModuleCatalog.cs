@@ -137,14 +137,20 @@ internal sealed class ClientModuleCatalog
 
         return modules.Select(m =>
         {
-            var menu = m.Menu.Where(i => !hidden.Contains(i.Id)).ToList();
+            // A module whose menu names permissions, of which the caller holds none, shows nothing in the menu: its entries
+            // that name none go too, and so do its old single NavTitle/NavHref entries (they would take the menu's place).
+            var named = m.Menu.SelectMany(i => i.Permissions ?? []).ToList();
+            var noAccess = named.Count > 0 && !named.Any(permissions.Contains);
+            var menu = noAccess ? [] : m.Menu.Where(i => !hidden.Contains(i.Id)).ToList();
+            var nav = noAccess ? [] : m.Nav;
             // A studio block stays for a user without its permission: the studio shows its toolbox entry disabled with the
             // reason (the server refuses the save anyway) instead of hiding it.
             var contributions = m.Contributions.Where(c => c.Kind == "studio-block" || Allowed(c.Permissions)).ToList();
             var handlers = m.FileHandlers.Where(h => Allowed(h.Permissions)).ToList();
-            return menu.Count == m.Menu.Count && contributions.Count == m.Contributions.Count && handlers.Count == m.FileHandlers.Count
+            return menu.Count == m.Menu.Count && nav.Count == m.Nav.Count && contributions.Count == m.Contributions.Count
+                   && handlers.Count == m.FileHandlers.Count
                 ? m
-                : m with { Menu = menu, Contributions = contributions, FileHandlers = handlers };
+                : m with { Menu = menu, Nav = nav, Contributions = contributions, FileHandlers = handlers };
         }).ToList();
     }
 
