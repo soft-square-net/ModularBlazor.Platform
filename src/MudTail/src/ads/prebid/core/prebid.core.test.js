@@ -101,6 +101,22 @@ test('an ad unit uses the element id as code, the sizes at the width, the bidder
   assert.deepEqual(buildAdUnit(config.slots.get('in'), 'y', config.prebid, { width: 375 }).mediaTypes.banner.sizes, [[300, 250]]); // fluid dropped
 });
 
+test('a deal marked "send" goes on its server bidder only, for its slot types', () => {
+  const items = [
+    { bidder: 'fakessp', dealId: 'A', slotTypes: ['top-banner'], send: true },
+    { bidder: 'fakessp', dealId: 'B', slotTypes: ['top-banner'], send: true },
+    { bidder: 'fakessp', dealId: 'QUIET', slotTypes: ['top-banner'] },
+    { bidder: 'rubicon', dealId: 'BROWSER', slotTypes: ['top-banner'], send: true },
+    { bidder: 'fakessp', dealId: 'BROKEN', send: true },
+  ];
+  const { config } = parse({ ...CONFIG, prebid: { ...PREBID, deals: { enforceFloor: false, items } } });
+  const top = buildAdUnit(config.slots.get('top'), 'x', config.prebid, { width: 1200 });
+  assert.deepEqual(top.bids[0].ortb2Imp, { pmp: { private_auction: 0, deals: [{ id: 'A' }, { id: 'B' }] } });
+  assert.equal(top.bids[1].ortb2Imp, undefined); // a browser bidder
+  assert.equal(top.ortb2Imp.pmp, undefined); // never on the shared imp
+  assert.equal(buildAdUnit(config.slots.get('in'), 'y', config.prebid, { width: 375 }).bids[0].ortb2Imp, undefined); // another slot type
+});
+
 test('no unit when no bidder has params for the type, or no size fits', () => {
   const { config } = parse();
   assert.equal(buildAdUnit(config.slots.get('side'), 'z', config.prebid, { width: 1200 }), null);

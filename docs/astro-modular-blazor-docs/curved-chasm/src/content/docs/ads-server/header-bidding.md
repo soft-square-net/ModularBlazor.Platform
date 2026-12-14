@@ -24,7 +24,8 @@ real adapters, and the line items in a real GAM network.
 Host PBS-Go yourself, close to your readers (the design names a Gulf cloud region). Run two instances behind a load
 balancer, with monitoring. Display bids need no Prebid Cache; video and AMP (later phases) will.
 
-PBS reads its settings per auction as **stored requests** from the Ads Server:
+The page's auction sends Prebid Server everything it needs (bidders, their parameters, timeout, deals), so it uses no
+stored request today. The Ads Server also offers **stored requests** for requests that name one (AMP, a later phase):
 
 ```
 GET /api/ads/internal/pbs/stored?request-ids=["ads"]&imp-ids=["top-banner","in-article"]
@@ -38,7 +39,7 @@ The endpoint needs the host secret `Modules:Settings:ads:Ads:Pbs:Token`, sent as
 front of the endpoint that adds `X-Tenant` and `X-Pbs-Token`, and point PBS's HTTP stored-requests endpoint at it. The
 lab does exactly this with a YARP route; see [Local lab](/ads-server/local-lab/#prebid-server-and-the-fake-bidder).
 
-Set PBS's own timeout **200 to 300 ms below** the bidder timeout (step 3), so its answer arrives in time. Each SSP must
+The page gives PBS 80% of the bidder timeout (step 3) as `tmax`, so its answer arrives in time. Each SSP must
 agree to be called from your PBS; ask where its bidding endpoints are, because a bidder far from the Gulf adds a round
 trip to every auction.
 
@@ -51,7 +52,7 @@ Start with **three to five** bidders and later drop the ones that never win (see
 | Bidder code | Prebid's code for the bidder: lower-case letters and digits, such as `rubicon` or `ix` |
 | Called from | **Our Prebid Server** (the default choice) or **The browser** (for bidders that need it: cookie sync, or no server adapter) |
 | Enabled | Only enabled bidders reach the page config and PBS |
-| Send it the deals (imp.pmp) | **Added in G2.5.** PBS sends this bidder `imp.pmp.deals`. Off: most SSPs attach deals on their side |
+| Send it the deals (imp.pmp) | **Added in G2.5.** Server bidders only: the bidder gets its running SSP deal ids in `imp.pmp.deals`, and no other bidder sees them. Off: most SSPs attach deals on their side |
 | Parameters per slot type | For each slot type code, or `*` for all, the bidder's Prebid `params` as a JSON object (at most 4,000 characters) |
 
 At most 20 bidders. A **browser** bidder also needs its adapter in MudTail's Prebid build. The build ships no browser
@@ -67,7 +68,7 @@ rebuild `mudtail.prebid.js`. Server bidders need nothing in the browser.
 | Prebid Server address | — | An http(s) origin such as `https://pbs.example.com` |
 | Prebid account id | `ads` | The account PBS looks stored requests up by |
 | Bidder timeout (ms) | 800 | How long the browser waits for bids (100–5000) |
-| Prebid Server timeout (ms) | 550 | Must be below the bidder timeout; keep it 200–300 ms below |
+| Prebid Server timeout (ms) | 550 | Must be below the bidder timeout. Only the stored request carries it today: the page gives PBS 80% of the bidder timeout |
 | Failsafe (ms) | 3000 | After this GAM is called with whatever bids arrived, or none. Must be above the bidder timeout |
 | Country header | `CF-IPCountry` | The header your CDN sets to the viewer's country. The floors depend on it |
 | Analytics sample (% of page views) | 10 | How many page views report their auction (1–100) |

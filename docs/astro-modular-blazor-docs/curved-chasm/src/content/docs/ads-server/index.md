@@ -61,7 +61,6 @@ flowchart LR
   PLUG -- "when prebid is on" --> PBJS
   PBJS -- "/_ads/floors, currency, analytics<br/>(forwarded by Site)" --> SITE
   PBJS -- "server bidders" --> PBS
-  PBS -- "stored requests" --> ADS
   PBS --> SSP
   PBJS -- "browser bidders" --> SSP
 ```
@@ -74,7 +73,7 @@ flowchart LR
 4. With **header bidding** on, the plugin also loads a custom **Prebid.js** build. Prebid asks the bidders before GAM
    decides:
    - browser bidders directly;
-   - server bidders through **our Prebid Server**, which reads its stored requests from the Ads Server.
+   - server bidders through **our Prebid Server**; the browser sends it their parameters and deals.
 5. The winning bid reaches GAM as key-values (`hb_pb`, `hb_bidder`, …). The **Prebid line items** in GAM match them,
    so they compete with AdX and AdSense in GAM's auction.
 6. A sample of page views posts its auction results back. The **Measurement** tab turns them into a suggested floor

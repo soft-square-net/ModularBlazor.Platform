@@ -11,6 +11,16 @@ export function bannerSizes(slot, width) {
 }
 
 /**
+ * `imp.pmp` with this server bidder's deals for the slot type, or null. It goes on the bid, not the ad unit: Prebid's
+ * server adapter sends a bid's `ortb2Imp` as `imp.ext.prebid.imp.<bidder>`, and Prebid Server merges that into this
+ * bidder's imp only, so no bidder sees another's deal ids.
+ */
+function dealsFor(prebid, bidder, slotType) {
+  const deals = (prebid.sentDeals ?? []).filter((d) => d.bidder === bidder && d.slotTypes.includes(slotType)).map((d) => ({ id: d.dealId }));
+  return deals.length ? { private_auction: 0, deals } : null;
+}
+
+/**
  * The ad unit for one slot at this viewport width, or null when nothing can bid: no banner size here (e.g. a
  * mobile anchor on desktop) or no bidder has params for this slot type.
  * `maxHeight` is the mobile anchor's height limit.
@@ -21,7 +31,11 @@ export function buildAdUnit(slot, elementId, prebid, { width, maxHeight = Infini
   const bids = [];
   for (const bidder of prebid.bidders) {
     const params = bidder.params[slot.type];
-    if (params) bids.push({ bidder: bidder.code, params: { ...params } });
+    if (!params) continue;
+    const bid = { bidder: bidder.code, params: { ...params } };
+    const pmp = bidder.mode === 'server' ? dealsFor(prebid, bidder.code, slot.type) : null;
+    if (pmp) bid.ortb2Imp = { pmp };
+    bids.push(bid);
   }
   if (!bids.length) return null;
   return {
