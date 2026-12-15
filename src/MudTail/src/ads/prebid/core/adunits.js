@@ -70,16 +70,16 @@ const DAY = 30; // storage lifetime in days: never longer than the 30 days the d
 /**
  * `userSync.userIds` for the providers the Ads Server enabled (G2.5 H3), in Prebid's own shape. Only a configured
  * provider is initialised by Prebid's userId module, so no other source can reach a bidder (Prebid v11 has no separate
- * eids allow-list; a per-provider `bidders` list would only narrow it further). Prebid's tcfControl gates every module
- * on TCF purpose 1 and the provider's vendor before it reads or writes storage or adds an eid.
+ * eids allow-list; a per-provider `bidders` list would only narrow it further). ../prebid.js passes the providers on only
+ * with a personalised TCF decision (or outside GDPR); Prebid's tcfControl then also gates every module on TCF purpose 1
+ * and the provider's vendor before it reads or writes storage or adds an eid.
  */
 export function userIdConfigs(userIds) {
   const out = [];
   for (const { name, params } of userIds ?? []) {
     if (name === 'sharedid') out.push({ name: 'sharedId', storage: { type: 'cookie', name: '_sharedid', expires: DAY } });
     else if (name === 'id5') out.push({ name: 'id5Id', params: { partner: Number(params.partner) }, storage: { type: 'html5', name: 'id5id', expires: DAY, refreshInSeconds: 28800 } });
-    // UID2's client-side integration needs a reader identity (an email or phone from a sign-up) that does not exist
-    // yet: until a page supplies one through Prebid's UID2 API this entry is configured but does nothing.
+    // UID2 is not built here: it needs the reader's confirmed email hash, see buildPbjsConfig.
   }
   return out;
 }

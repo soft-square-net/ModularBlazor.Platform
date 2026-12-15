@@ -11,7 +11,8 @@ supported. **All are off by default**, and none runs before the reader consents.
 :::note[Added in G2.5]
 - The Ads Server's user ID settings are merged, and the page config sends them as `prebid.userIds`.
 - MudTail on the Platform's `main` reads them: SharedID and ID5 are configured from `prebid.userIds`, and a `uid2`
-  entry there is read like `prebid.uid2` (Platform PR #213). UID2 still runs only with the reader's confirmed sign-up.
+  entry there is read like `prebid.uid2` (Platform PR #213). All three need the same
+  [consent](#the-consent-rules), and UID2 also needs the reader's confirmed sign-up.
 - The newsletter sign-up pages (Module.Site) and the [Audience service](/modules/audience/) are merged. Audience sends
   its confirmation mail through the platform's [`ITransactionalMail`](/backend/mail/#one-message-to-one-address-itransactionalmail).
 :::
@@ -44,13 +45,15 @@ its parameters. The page config then lists only the enabled ones:
 
 ## The consent rules
 
-The browser runs a provider **only after the reader's TCF consent**:
+SharedID, ID5 and UID2 follow **the same rule**. Where GDPR applies, a provider runs only when:
 
-- consent to **storage** (TCF purpose 1), **and**
-- consent to **the provider's vendor**.
+- the reader's TCF decision is **personalised** (consent to purposes 1, 3 and 4, plus what Google needs to serve
+  personalised ads), **and**
+- the reader consents to **the provider's vendor** (Prebid's `tcfControl` module enforces this per module).
 
-Prebid's `tcfControl` module enforces this per module. Without consent nothing is loaded or stored. When the consent
-tool says GDPR does not apply, the modules run. IDs are kept in a cookie or local storage for **at most 30 days**.
+A reader who allows storage but refuses personalised ads still gets an auction, **without any user ID**, and the IDs
+kept from an earlier visit are deleted. When the consent tool says GDPR does not apply, or the page has no consent
+tool, the modules run. IDs are kept in a cookie or local storage for **at most 30 days**.
 Prebid only starts the modules that are configured, so no other ID source reaches a bidder. **No ID is ever made from
 an account, and a raw email is never sent.**
 

@@ -61,11 +61,40 @@ export function forgetUid2(storage) {
 }
 
 /**
- * Whether the UID2 may be used on this page view: the page config names a UID2 setup, the reader has an active record, and
- * the TCF decision (../core/consent.js) is personalised (purposes 1, 3 and 4 by consent) or there is no GDPR/CMP.
- * Nothing else makes an identifier: not npa, not limited, not an unanswered CMP.
+ * Whether user IDs (SharedID, ID5, UID2) may be used on this page view: the TCF decision (../core/consent.js) is
+ * personalised (purposes 1, 3 and 4 by consent) or there is no GDPR/CMP. Nothing else makes an identifier: not npa, not
+ * limited, not an unanswered CMP.
  */
-export function uid2Allowed(decision, uid2Config, storage) {
-  if (!uid2Config || !activeHash(storage)) return false;
+export function userIdsAllowed(decision) {
   return !decision || (decision.gdpr === false) || decision.mode === 'personalized' && decision.gdpr === true;
+}
+
+/** Whether the UID2 may be used: the page config names a UID2 setup, the reader has an active record, and userIdsAllowed. */
+export function uid2Allowed(decision, uid2Config, storage) {
+  return Boolean(uid2Config && activeHash(storage)) && userIdsAllowed(decision);
+}
+
+/** What Prebid keeps for the providers that need no sign-up, by provider name in prebid.userIds. */
+const STORED_IDS = {
+  sharedid: { cookies: ['_sharedid', '_sharedid_last', '_sharedid_cst'], keys: [] },
+  id5: { cookies: [], keys: ['id5id', 'id5id_exp', 'id5id_last', 'id5id_cst'] },
+};
+
+/**
+ * Consent no longer there: forgets what Prebid kept for the listed providers. Prebid puts a cookie on the widest domain
+ * it may, so a cookie is expired on the host and on each parent domain. Never throws.
+ */
+export function forgetUserIds(userIds, { storage, doc, hostname = '' }) {
+  const labels = hostname.split('.');
+  const domains = ['', ...labels.slice(0, -1).map((_, i) => `; domain=${labels.slice(i).join('.')}`)];
+  for (const { name } of userIds ?? []) {
+    for (const key of STORED_IDS[name]?.keys ?? []) {
+      try { storage?.removeItem(key); } catch { /* blocked storage holds nothing to clear */ }
+    }
+    for (const cookie of STORED_IDS[name]?.cookies ?? []) {
+      for (const domain of domains) {
+        try { doc.cookie = `${cookie}=; max-age=0; path=/${domain}`; } catch { /* cookies are blocked */ }
+      }
+    }
+  }
 }

@@ -1055,7 +1055,8 @@ Absent or `enabled: false` leaves the plugin exactly as above and loads no Prebi
   strings (`cattax`: a small integer) are kept; strings are cut at 200 characters, lists at 10 items, anything else is dropped.
 - User IDs (G2.5 H3): an optional `prebid.userIds` lists only the providers the admin enabled: `[{ "name": "sharedid" | "id5" | "uid2",
   "params": { … } }]` (`id5`: `partner`, a number; `uid2`: `serverPublicKey`, `subscriptionId`; params are public strings of
-  `A-Z a-z 0-9 + / = _ . : -`, at most 200). They become `userSync.userIds` (cookie or localStorage, at most 30 days, `enforceStorageType` on); Prebid only starts the modules
+  `A-Z a-z 0-9 + / = _ . : -`, at most 200). All three need a **personalised** TCF decision (purposes 1, 3 and 4), or no GDPR/CMP: with
+  `npa` none is configured, and what Prebid kept for them is deleted. They become `userSync.userIds` (cookie or localStorage, at most 30 days, `enforceStorageType` on); Prebid only starts the modules
   that are configured, so no other source reaches a bidder (Prebid 11 has no `eidsAllowList`). Prebid's `tcfControl` blocks each module
   until the visitor consented to storage (purpose 1) and to the provider's vendor; with a CMP that says GDPR does not apply
   they run. SharedID is first-party; ID5 and UID2 involve third parties, so the privacy policy must name them. No id is
