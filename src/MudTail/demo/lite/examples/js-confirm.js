@@ -1,5 +1,5 @@
 import 'mudtail/mudtail.lite.css';
-import 'mudtail/lite/plugins/dialogs.css'; // the dialog and the tooltip are styled here
+import 'mudtail/lite/plugins/dialogs.css'; // the dialog is styled here; the tooltip is in the core
 import { attachTooltip } from 'mudtail/lite';
 import { confirmDialog } from 'mudtail/lite/edit-form';
 
