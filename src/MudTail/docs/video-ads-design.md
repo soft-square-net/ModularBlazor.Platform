@@ -354,8 +354,8 @@ engagement. Safari plays only muted, inline, on-screen video, and Low Power Mode
 - **Per-viewer capping (decided) needs an identifier.** It uses a random first-party viewer key (§15.4), set only
   after consent for TCF purpose 1 (store/access on a device). Without it, capping falls back to the current page
   session, and network ads are non-personalised. **User ids (G2.5 H3, decided 2026-12-09, replacing the earlier rule that
-  no user id is ever sent):** SharedID, ID5 and UID2 may be sent to bidders only after TCF consent for storage
-  (purpose 1) *and* for the provider's vendor, enforced by Prebid's `tcfControl`; each provider has its own admin switch
+  no user id is ever sent):** SharedID, ID5 and UID2 may be sent to bidders only with a personalised TCF decision
+  (purposes 1, 3 and 4; or outside GDPR) *and* consent for the provider's vendor, the latter enforced by Prebid's `tcfControl`; each provider has its own admin switch
   and is off by default. A raw email is never sent: UID2 sends a hashed email to the UID2 operator and an opaque token to
   bidders. No id is set from account data (no user id, email or account id of ours is ever sent to a network). SharedID is
   first-party; ID5 (and The Trade Desk for UID2) are third parties, so the privacy policy must list them.

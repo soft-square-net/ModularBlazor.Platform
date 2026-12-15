@@ -7,7 +7,7 @@
 // page where it fails to load simply runs G1's path (the failsafe calls GAM without bids).
 
 import { buildPbjsConfig } from './core/adunits.js';
-import { AUDIENCE_KEY, activeHash, forgetUid2, uid2Allowed } from '../core/audience.js';
+import { AUDIENCE_KEY, activeHash, forgetUid2, forgetUserIds, uid2Allowed, userIdsAllowed } from '../core/audience.js';
 import { DESKTOP_MIN_WIDTH } from '../core/config.js';
 import { consentConfig } from './core/consent.js';
 import { createAnalytics } from './core/analytics.js';
@@ -49,7 +49,8 @@ function localStorageOf(win) {
 
 /** Removes the UID2 token Prebid stored, but keeps the reader's sign-up record (it may become usable after a consent change). */
 function forgetUid2Tokens(storage) {
-  const record = storage?.getItem?.(AUDIENCE_KEY);
+  let record = null;
+  try { record = storage?.getItem?.(AUDIENCE_KEY) ?? null; } catch { /* blocked */ }
   forgetUid2(storage);
   if (record != null) { try { storage.setItem(AUDIENCE_KEY, record); } catch { /* blocked */ } }
 }
@@ -80,8 +81,10 @@ export function createPrebid({ win = window, doc = document, src = PREBID_URL, p
         const storage = localStorageOf(win);
         const allowed = uid2Allowed(decision, prebid.uid2, storage);
         if (!allowed && prebid.uid2) forgetUid2Tokens(storage); // no consent (or an opt-out) now: no token kept from before
+        const idsAllowed = userIdsAllowed(decision); // SharedID and ID5: the same consent as UID2, without the sign-up
+        if (!idsAllowed) forgetUserIds(prebid.userIds, { storage, doc, hostname: win.location?.hostname });
         pbjs.setConfig(buildPbjsConfig(
-          prebid,
+          idsAllowed ? prebid : { ...prebid, userIds: [] },
           consentConfig(decision, { timeoutMs: prebid.timeoutMs, hasCmp: typeof win.__tcfapi === 'function' }),
           { deviceType: () => (win.innerWidth >= DESKTOP_MIN_WIDTH ? 'desktop' : 'mobile'), emailHash: allowed ? activeHash(storage) : null },
         ));

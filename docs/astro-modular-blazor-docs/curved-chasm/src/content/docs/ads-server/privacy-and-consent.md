@@ -24,7 +24,7 @@ Ads use the IAB **TCF v2** framework. A tenant picks its consent tool (CMP) on *
 | Slots | Keep their reserved space, empty | Filled, or collapsed when no ad comes |
 | GPT (Google, vendor 755) | Waits | Personalised ads with full consent; **non-personalised or Limited Ads** when that is all the consent allows |
 | Prebid auction | Not run | Run. With Limited Ads (no storage consent) the auction is **skipped**; otherwise Prebid's `tcfControl` enforces purposes and vendors **per bidder** |
-| User IDs (G2.5) | Nothing loaded or stored | Each provider runs only with **storage consent (purpose 1) and its vendor's consent** |
+| User IDs (G2.5) | Nothing loaded or stored | Each provider runs only with a **personalised TCF decision** (purposes 1, 3 and 4) **and its vendor's consent** |
 | UID2 from the sign-up | Nothing | Only with an active sign-up record **and** a personalised TCF decision |
 
 ## What is sent and kept

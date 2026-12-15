@@ -252,3 +252,56 @@ test('UID2: a pending sign-up, no record, or blocked storage give no ID and no f
     assert.equal((await configure(s, null)).userSync.userIds, undefined);
   }
 });
+
+// --- SharedID and ID5: the same consent gate as UID2 ---------------------------------------------------------
+
+const USER_IDS = [{ name: 'sharedid', params: {} }, { name: 'id5', params: { partner: '173' } }];
+const ID5_KEYS = ['id5id', 'id5id_exp', 'id5id_last', 'id5id_cst'];
+
+async function configureIds(decision, { userIds = USER_IDS, storage = storageWith({}) } = {}) {
+  const doc = fakeDoc(); const written = [];
+  Object.defineProperty(doc, 'cookie', { get: () => '', set: (v) => written.push(v) });
+  const win = { addEventListener() {}, localStorage: storage, location: { hostname: 'news.example.com' } };
+  const pb = createPrebid({ win, doc, src: `/i${Math.random()}.js`, prebid: { ...PREBID, userIds }, decision, send: () => true, random: () => 0 });
+  win.pbjs = fakePbjs();
+  const r = pb.request({ code: 'el' }, () => {});
+  win.pbjs.que.forEach((f) => f());
+  await r;
+  const config = win.pbjs.calls.find((c) => c[0] === 'setConfig')[1];
+  return { ids: config.userSync.userIds?.map((u) => u.name), cookies: written };
+}
+
+test('SharedID and ID5: configured with personalised consent, outside GDPR and with no CMP', async () => {
+  for (const decision of [{ gdpr: true, mode: 'personalized' }, { gdpr: false, mode: 'personalized' }, null]) {
+    const { ids, cookies } = await configureIds(decision);
+    assert.deepEqual(ids, ['sharedId', 'id5Id'], JSON.stringify(decision));
+    assert.deepEqual(cookies, []);
+  }
+});
+
+test('SharedID and ID5: nothing is configured without personalised consent', async () => {
+  for (const decision of [{ gdpr: true, mode: 'npa' }, { gdpr: true, mode: 'limited' }, { gdpr: null, mode: 'personalized' }]) {
+    assert.equal((await configureIds(decision)).ids, undefined, JSON.stringify(decision));
+  }
+});
+
+test('SharedID and ID5: without personalised consent the values kept from before are removed', async () => {
+  const s = storageWith({ ...Object.fromEntries(ID5_KEYS.map((k) => [k, 'x'])), other: 'keep' });
+  const { cookies } = await configureIds({ gdpr: true, mode: 'npa' }, { storage: s });
+  assert.deepEqual([...s.data.keys()], ['other']);
+  for (const name of ['_sharedid', '_sharedid_last', '_sharedid_cst']) {
+    for (const domain of ['', '; domain=news.example.com', '; domain=example.com']) {
+      assert.ok(cookies.includes(`${name}=; max-age=0; path=/${domain}`), `${name}${domain}`);
+    }
+  }
+});
+
+test('SharedID and ID5: only what the page config lists is removed, and blocked storage does not fail', async () => {
+  const s = storageWith({ id5id: 'x' });
+  await configureIds({ gdpr: true, mode: 'npa' }, { userIds: [{ name: 'sharedid', params: {} }], storage: s });
+  assert.equal(s.getItem('id5id'), 'x');
+  const id5Only = await configureIds({ gdpr: true, mode: 'npa' }, { userIds: [USER_IDS[1]], storage: s });
+  assert.deepEqual(id5Only.cookies, []);
+  const blocked = { getItem() { throw new Error('blocked'); }, setItem() { throw new Error('blocked'); }, removeItem() { throw new Error('blocked'); } };
+  assert.equal((await configureIds({ gdpr: true, mode: 'npa' }, { storage: blocked })).ids, undefined);
+});
