@@ -154,6 +154,11 @@ export default defineConfig({
 					items: [{ autogenerate: { directory: 'modules' } }],
 				},
 				{
+					label: 'Site Module',
+					translations: { ar: 'وحدة الموقع' },
+					items: [{ autogenerate: { directory: 'site-module' } }],
+				},
+				{
 					label: 'Ads Server',
 					translations: { ar: 'خادم الإعلانات' },
 					items: [{ autogenerate: { directory: 'ads-server' } }],
