@@ -3,11 +3,12 @@ import assert from 'node:assert/strict';
 import { validatePlugin } from '../core/plugin-tokens.js';
 import taskCalendar from './plugin.js';
 import {
-  normalizeItem, normalizeItems, coversDay, segmentOnDay, itemsOnDay, itemsByDay, layoutDay, shiftMinutes,
+  normalizeItem, normalizeItems, coversDay, segmentOnDay, itemsOnDay, itemsByDay, layoutDay, shiftMinutes, shiftPeriods,
   shiftConflicts, inDays, monthWeeks, weekDays, formatMinutes, normalizeUnits,
 } from './model.js';
 
 const shift = (over) => normalizeItem({ kind: 'shift', assignee: 'Layla', ...over }, 0);
+const group = (over) => normalizeItem({ kind: 'shift', ...over }, 0);
 
 test('a task with a date only is all day; a timed item keeps its minutes', () => {
   const pay = normalizeItem({ id: 'p', title: 'Payroll', start: '2026-12-20' });
@@ -35,8 +36,10 @@ test('a timed item without an end lasts an hour; an end before the start is cut 
   assert.equal(b.endMin, 12 * 60);
 });
 
-test('a night shift covers both days, with its part on each', () => {
+test('a flat shift is a group of one shift, so a night shift covers both days with its part on each', () => {
   const night = shift({ id: 'n', start: '2026-12-20T22:00', end: '2026-12-21T06:00' });
+  assert.equal(night.periods.length, 1);
+  assert.equal(night.periods[0].id, 'n');
   assert.equal(coversDay(night, '2026-12-20'), true);
   assert.equal(coversDay(night, '2026-12-21'), true);
   assert.equal(coversDay(night, '2026-12-22'), false);
@@ -45,7 +48,39 @@ test('a night shift covers both days, with its part on each', () => {
   assert.equal(segmentOnDay(night, '2026-12-22'), null);
 });
 
-test('itemsOnDay lists all-day first, then by start, shifts before tasks at the same time', () => {
+test('a shift group holds its shifts; the group spans from the first shift to the last', () => {
+  const morning = group({ id: 'morning', title: 'Morning', shifts: [
+    { id: 'm1', start: '2026-12-20T08:00', end: '2026-12-20T14:00', assignee: 'Layla' },
+    { id: 'm2', start: '2026-12-20T14:15', end: '2026-12-20T20:30', assignee: 'Dalia' },
+  ] });
+  assert.equal(morning.kind, 'shift');
+  assert.deepEqual(morning.periods.map((p) => p.id), ['m1', 'm2']);
+  assert.equal(morning.startMin, 8 * 60);
+  assert.equal(morning.endMin, 20 * 60 + 30);
+  assert.equal(morning.start, '2026-12-20T08:00');
+  assert.equal(morning.end, '2026-12-20T20:30');
+  assert.deepEqual(morning.periods.map((p) => p.assignee), ['Layla', 'Dalia']);
+});
+
+test('shifts in a group sort by start, default their title and person to the group, and keep units', () => {
+  const g = group({ id: 'g', title: 'Front desk', assignee: 'Omar', shifts: [
+    { id: 'late', start: '2026-12-20T14:00', end: '2026-12-20T22:00' },
+    { id: 'early', start: '2026-12-20T06:00', end: '2026-12-20T14:00', assignee: 'Layla', units: [{ id: 'till1', title: 'Till 1' }, { title: '' }] },
+  ] });
+  assert.deepEqual(g.periods.map((p) => p.id), ['early', 'late']);
+  assert.equal(g.periods[0].title, 'Front desk');
+  assert.equal(g.periods[1].assignee, 'Omar');
+  assert.deepEqual(g.periods[0].units.map((u) => u.title), ['Till 1']);
+});
+
+test('a group drops shifts with no valid time, and a group with no valid shift is dropped', () => {
+  const g = group({ id: 'g', title: 'Mixed', shifts: [{ start: 'nope' }, { start: '2026-12-20', end: '2026-12-21' }, { start: '2026-12-20T09:00', end: '2026-12-20T10:00' }] });
+  assert.equal(g.periods.length, 1);
+  assert.equal(group({ title: 'Empty', shifts: [] }), null);
+  assert.equal(group({ title: 'Bad', shifts: [{ start: 'x' }] }), null);
+});
+
+test('itemsOnDay lists all-day first, then by start, shift groups before tasks at the same time', () => {
   const items = normalizeItems([
     { id: 'late', kind: 'task', title: 'Late', start: '2026-12-20T15:00' },
     { id: 'pay', kind: 'task', title: 'Pay', start: '2026-12-20' },
@@ -56,7 +91,7 @@ test('itemsOnDay lists all-day first, then by start, shifts before tasks at the 
   assert.deepEqual(Object.keys(itemsByDay(items, ['2026-12-20', '2026-12-21'])), ['2026-12-20', '2026-12-21']);
 });
 
-test('layoutDay puts overlapping items in separate columns and gives them a shared width', () => {
+test('layoutDay puts overlapping groups in separate columns and gives them a shared width', () => {
   const items = normalizeItems([
     { id: 'a', kind: 'shift', start: '2026-12-20T08:00', end: '2026-12-20T12:00', assignee: 'A' },
     { id: 'b', kind: 'shift', start: '2026-12-20T10:00', end: '2026-12-20T14:00', assignee: 'B' },
@@ -75,7 +110,7 @@ test('layoutDay leaves all-day items out', () => {
   assert.deepEqual(layoutDay(items, '2026-12-20'), []);
 });
 
-test('shiftMinutes counts shift time only, split across the days in view', () => {
+test('shiftMinutes counts shift time only, across every shift in every group', () => {
   const items = normalizeItems([
     { kind: 'shift', start: '2026-12-20T22:00', end: '2026-12-21T06:00', assignee: 'L' },
     { kind: 'shift', start: '2026-12-20T06:00', end: '2026-12-20T14:00', assignee: 'O' },
@@ -83,6 +118,15 @@ test('shiftMinutes counts shift time only, split across the days in view', () =>
   ]);
   assert.equal(shiftMinutes(items, ['2026-12-20', '2026-12-21']), 120 + 480 + 360);
   assert.equal(shiftMinutes(items, ['2026-12-21']), 360);
+});
+
+test('a Morning group of 08:00–14:00 and 14:15–20:30 counts 375 + 360 minutes of shift time', () => {
+  const items = normalizeItems([{ id: 'morning', kind: 'shift', title: 'Morning', shifts: [
+    { id: 'm1', start: '2026-12-20T08:00', end: '2026-12-20T14:00', assignee: 'Layla' },
+    { id: 'm2', start: '2026-12-20T14:15', end: '2026-12-20T20:30', assignee: 'Dalia' },
+  ] }]);
+  assert.equal(shiftMinutes(items, ['2026-12-20']), 360 + 375);
+  assert.deepEqual(shiftPeriods(items).map((p) => p.id), ['m1', 'm2']);
 });
 
 test('shiftConflicts finds double-booked shifts for one person only; back-to-back is fine', () => {
@@ -94,6 +138,19 @@ test('shiftConflicts finds double-booked shifts for one person only; back-to-bac
     { id: '5', kind: 'task', start: '2026-12-20T09:00', end: '2026-12-20T10:00', assignee: 'Layla' },
   ]);
   assert.deepEqual(shiftConflicts(items), [{ a: '1', b: '2' }, { a: '2', b: '3' }]); // 1 ends where 3 starts: no clash
+});
+
+test('shiftConflicts compares shifts across groups, by shift id', () => {
+  const items = normalizeItems([
+    { id: 'morning', kind: 'shift', title: 'Morning', shifts: [
+      { id: 'm1', start: '2026-12-20T08:00', end: '2026-12-20T14:00', assignee: 'Layla' },
+      { id: 'm2', start: '2026-12-20T14:15', end: '2026-12-20T20:30', assignee: 'Dalia' },
+    ] },
+    { id: 'warehouse', kind: 'shift', title: 'Warehouse', shifts: [
+      { id: 'w1', start: '2026-12-20T18:00', end: '2026-12-20T22:00', assignee: 'Dalia' },
+    ] },
+  ]);
+  assert.deepEqual(shiftConflicts(items), [{ a: 'm2', b: 'w1' }]);
 });
 
 test('inDays keeps items that touch the range, including a night shift from the day before', () => {
@@ -123,14 +180,14 @@ test('the plugin definition is valid and its tokens use the tcal prefix', () => 
   assert.ok(Object.keys(def.tokens).every((k) => k.startsWith('tcal-')));
 });
 
-test('a shift keeps its units; units without a title are dropped, the rest get ids', () => {
-  const night = shift({ id: 'n', start: '2026-12-20T22:00', end: '2026-12-21T06:00', units: [
+test('units inside a shift: a unit without a title is dropped, the rest get ids', () => {
+  const night = group({ id: 'n', title: 'Night', shifts: [{ id: 's', start: '2026-12-20T22:00', end: '2026-12-21T06:00', units: [
     { id: 'gate', title: 'Main gate', assignee: 'Omar' }, { title: 'Patrol' }, { id: 'blank', title: '' }, null,
-  ] });
-  assert.deepEqual(night.units.map((u) => u.title), ['Main gate', 'Patrol']);
-  assert.equal(night.units[0].id, 'gate');
-  assert.equal(night.units[1].id, 'unit-1');
-  assert.equal(night.units[1].assignee, '');
+  ] }] });
+  assert.deepEqual(night.periods[0].units.map((u) => u.title), ['Main gate', 'Patrol']);
+  assert.equal(night.periods[0].units[0].id, 'gate');
+  assert.equal(night.periods[0].units[1].id, 'unit-1');
+  assert.equal(night.periods[0].units[1].assignee, '');
 });
 
 test('normalizeUnits accepts nothing useful and returns an empty list', () => {

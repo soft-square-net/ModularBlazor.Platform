@@ -4,7 +4,7 @@
 
 import {
   MINUTES_PER_DAY, addDays, addMonths, coversDay, formatMinutes, inDays, itemsByDay, layoutDay, monthWeeks, normalizeItems,
-  shiftConflicts, shiftMinutes, startOfMonth, toDate, toISO, toMonthISO, weekDays,
+  shiftConflicts, shiftMinutes, shiftPeriods, startOfMonth, toDate, toISO, toMonthISO, weekDays,
 } from './model.js';
 
 const NO_T = (key, params, fallback) => fallback;
@@ -20,14 +20,16 @@ let uid = 0;
 
 /**
  * options:
- *   items     [{ id, title, kind: 'task'|'shift', start, end, assignee, tone, notes }]; start/end 'YYYY-MM-DD' (all day for
- *             tasks) or 'YYYY-MM-DDTHH:MM'. A shift may end on a later day (night shifts).
+ *   items     tasks: [{ id, title, kind: 'task', start, end, assignee, tone, notes }], start/end 'YYYY-MM-DD' (all day) or
+ *             'YYYY-MM-DDTHH:MM'. Shift groups: [{ id, title, kind: 'shift', tone, notes, shifts: [{ id, start, end,
+ *             assignee, units: [{ id, title, assignee }] }] }], one group per period of a day (Morning, Night).
  *   view      'month' (default) or 'week'
  *   date      'YYYY-MM-DD': the day to show (default today)
  *   kinds     which kinds show: default ['task', 'shift']
  *   firstDay  0 (Sunday) … 6 (Saturday); default 0
  *   locale, dir, today   as in the date picker
- * Events: select { item }, unit { item, unit }, dayclick { date }, navigate { view, date, from, to }, filter { kinds }.
+ * Events: select { item, shift? } (a group, or one of its shifts), unit { item, shift, unit }, dayclick { date },
+ *         navigate { view, date, from, to }, view { view }, filter { kinds }.
  * Handle: setItems(list), getItems(), setView(v), goTo(day), today(), setFilter(kinds), conflicts(), dispose().
  */
 export function createTaskCalendar(host, options = {}, emit = () => {}, deps = {}) {
@@ -98,41 +100,85 @@ export function createTaskCalendar(host, options = {}, emit = () => {}, deps = {
 
   function renderSummary(r) {
     const shown = visibleItems();
-    const inView = shown.filter((i) => i.kind === 'shift' && inDays(i, r.from, r.to));
+    const groupsInView = shown.filter((i) => i.kind === 'shift' && inDays(i, r.from, r.to));
+    const shiftsInView = shiftPeriods(groupsInView).filter((s) => inDays(s, r.from, r.to));
     const minutes = shiftMinutes(shown, r.days);
     const hours = (minutes / 60).toFixed(minutes % 60 ? 1 : 0);
-    const conflicts = shiftConflicts(inView).length;
-    summaryEl.textContent = t('taskcal.summary', { shifts: inView.length, hours, conflicts }, `${inView.length} shifts, ${hours} h of shift time in view${conflicts ? `, ${conflicts} double-booked` : ''}.`);
+    const conflicts = shiftConflicts(groupsInView).length;
+    summaryEl.textContent = t('taskcal.summary', { shifts: shiftsInView.length, hours, conflicts }, `${shiftsInView.length} shifts, ${hours} h of shift time in view${conflicts ? `, ${conflicts} double-booked` : ''}.`);
   }
 
-  // An item is a button. A shift with units is a group: its header selects the shift and each unit is a button of its own.
+  /** The time of an item or shift on a day: '08:00 – 14:00'; '…' stands for a part that is on another day. */
+  function timeLabel(item, day) {
+    if (item.allDay) return t('taskcal.allDay', {}, 'All day');
+    const start = item.startDay === day ? formatMinutes(item.startMin) : '…';
+    const end = item.endDay === day ? formatMinutes(item.endMin) : '…';
+    return `${start} – ${end}`;
+  }
+
+  /** An element for an item on a day: a task is one button; a shift group is a container holding its shifts on that day. */
   function itemElement(item, day) {
-    const time = item.allDay
-      ? t('taskcal.allDay', {}, 'All day')
-      : `${formatMinutes(item.startDay === day ? item.startMin : 0)}${item.endDay !== item.startDay || item.endMin !== item.startMin ? ` – ${item.endDay === day ? formatMinutes(item.endMin) : '…'}` : ''}`;
-    const kind = item.kind === 'shift' ? t('taskcal.shift', {}, 'Shift') : t('taskcal.task', {}, 'Task');
-    const label = `${kind}: ${item.title}, ${time}${item.assignee ? `, ${item.assignee}` : ''}`;
-    const kindClass = `is-${item.kind}${item.tone ? ` tone-${esc(item.tone)}` : ''}`;
-    const head = document.createElement('button');
-    head.type = 'button';
-    head.innerHTML = `<span class="mud-tcal__time">${esc(time)}</span><span class="mud-tcal__name">${esc(item.title)}</span>${item.assignee ? `<span class="mud-tcal__who">${esc(item.assignee)}</span>` : ''}`;
-    head.addEventListener('click', (e) => { e.stopPropagation(); emit('select', { item: { ...item } }); });
-    if (!item.units?.length) {
-      head.className = `mud-tcal__item ${kindClass}`;
-      head.dataset.id = item.id;
-      head.setAttribute('aria-label', label);
-      return head;
-    }
+    return item.kind === 'shift' ? groupElement(item, day) : taskElement(item, day);
+  }
+
+  function taskElement(item, day) {
+    const time = timeLabel(item, day);
+    const label = `${t('taskcal.task', {}, 'Task')}: ${item.title}, ${time}${item.assignee ? `, ${item.assignee}` : ''}`;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `mud-tcal__item is-task${item.tone ? ` tone-${esc(item.tone)}` : ''}`;
+    btn.dataset.id = item.id;
+    btn.setAttribute('aria-label', label);
+    btn.innerHTML = `<span class="mud-tcal__time">${esc(time)}</span><span class="mud-tcal__name">${esc(item.title)}</span>${item.assignee ? `<span class="mud-tcal__who">${esc(item.assignee)}</span>` : ''}`;
+    btn.addEventListener('click', (e) => { e.stopPropagation(); emit('select', { item: { ...item } }); });
+    return btn;
+  }
+
+  /**
+   * A shift group on a day: a container titled with its period (Morning 08:00 – 20:30), listing the shifts of that
+   * day. Each shift is a row with its time and person; a shift's units are buttons inside its row.
+   */
+  function groupElement(item, day) {
+    const shifts = item.periods.filter((p) => coversDay(p, day));
+    const time = timeLabel(item, day);
     const group = document.createElement('div');
-    group.className = `mud-tcal__item mud-tcal__item--group ${kindClass}`;
+    group.className = `mud-tcal__item mud-tcal__item--group is-shift${item.tone ? ` tone-${esc(item.tone)}` : ''}`;
     group.dataset.id = item.id;
     group.setAttribute('role', 'group');
-    group.setAttribute('aria-label', label);
+    group.setAttribute('aria-label', `${t('taskcal.shiftGroup', {}, 'Shift group')}: ${item.title}, ${time}`);
+    const head = document.createElement('button');
+    head.type = 'button';
     head.className = 'mud-tcal__head';
+    head.innerHTML = `<span class="mud-tcal__time">${esc(time)}</span><span class="mud-tcal__name">${esc(item.title)}</span>`;
+    head.addEventListener('click', (e) => { e.stopPropagation(); emit('select', { item: { ...item } }); });
+    const list = document.createElement('ul');
+    list.className = 'mud-tcal__shifts';
+    list.setAttribute('aria-label', t('taskcal.shifts', {}, 'Shifts'));
+    for (const shift of shifts) {
+      const li = document.createElement('li');
+      li.className = 'mud-tcal__shift';
+      li.dataset.id = shift.id;
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'mud-tcal__row';
+      const shiftTime = timeLabel(shift, day);
+      row.setAttribute('aria-label', `${shiftTime}${shift.assignee ? `, ${shift.assignee}` : ''}`);
+      row.innerHTML = `<span class="mud-tcal__time">${esc(shiftTime)}</span>${shift.assignee ? `<span class="mud-tcal__who">${esc(shift.assignee)}</span>` : ''}`;
+      row.addEventListener('click', (e) => { e.stopPropagation(); emit('select', { item: { ...item }, shift: { ...shift } }); });
+      li.append(row);
+      if (shift.units.length) li.append(unitList(item, shift));
+      list.append(li);
+    }
+    group.append(head, list);
+    return group;
+  }
+
+  /** The units inside one shift: a button each, raising unit { item, shift, unit }. */
+  function unitList(item, shift) {
     const list = document.createElement('ul');
     list.className = 'mud-tcal__units';
     list.setAttribute('aria-label', t('taskcal.units', {}, 'Units'));
-    for (const unit of item.units) {
+    for (const unit of shift.units) {
       const li = document.createElement('li');
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -140,12 +186,11 @@ export function createTaskCalendar(host, options = {}, emit = () => {}, deps = {
       btn.dataset.unit = unit.id;
       btn.innerHTML = `<span class="mud-tcal__unit-name">${esc(unit.title)}</span>${unit.assignee ? `<span class="mud-tcal__who">${esc(unit.assignee)}</span>` : ''}`;
       btn.setAttribute('aria-label', `${unit.title}${unit.assignee ? `, ${unit.assignee}` : ''}`);
-      btn.addEventListener('click', (e) => { e.stopPropagation(); emit('unit', { item: { ...item }, unit: { ...unit } }); });
+      btn.addEventListener('click', (e) => { e.stopPropagation(); emit('unit', { item: { ...item }, shift: { ...shift }, unit: { ...unit } }); });
       li.append(btn);
       list.append(li);
     }
-    group.append(head, list);
-    return group;
+    return list;
   }
 
   function renderMonth(r) {

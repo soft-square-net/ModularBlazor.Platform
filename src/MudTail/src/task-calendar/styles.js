@@ -62,18 +62,17 @@ export const TASK_CALENDAR_CSS = `
 .mud-tcal__block:focus-visible { outline: 2px solid var(--mud-tcal-task); }
 .mud-tcal__block .mud-tcal__who { display: none; }
 .mud-tcal__today-mark { font-weight: 600; }
-.mud-tcal__item--group { display: flex; flex-direction: column; gap: .3rem; cursor: default; }
+
+/* A shift group: one container per day and period (Morning, Night) holding its shifts. */
+.mud-tcal__item--group { gap: .3rem; cursor: default; }
 .mud-tcal__head { display: flex; flex-direction: column; align-items: flex-start; gap: .05rem; inline-size: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: .75rem; text-align: start; cursor: pointer; }
 .mud-tcal__head:focus-visible { outline: 2px solid var(--mud-tcal-task); outline-offset: 2px; border-radius: 2px; }
-.mud-tcal__units { display: flex; flex-wrap: wrap; gap: .2rem; margin: 0; padding: 0; list-style: none; }
-.mud-tcal__unit { display: inline-flex; flex-direction: column; align-items: flex-start; max-inline-size: 100%; padding: .1rem .35rem; border: 1px solid var(--mud-tcal-border); border-radius: 4px; background: var(--mud-tcal-surface); color: inherit; font: inherit; font-size: .7rem; text-align: start; cursor: pointer; }
-.mud-tcal__unit:hover { border-color: var(--mud-tcal-shift); }
-.mud-tcal__unit:focus-visible { outline: 2px solid var(--mud-tcal-task); outline-offset: 1px; }
-.mud-tcal__unit-name { font-weight: 600; }
-.mud-tcal__item--group { display: flex; flex-direction: column; gap: .3rem; cursor: default; }
-.mud-tcal__head { display: flex; flex-direction: column; align-items: flex-start; gap: .05rem; inline-size: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: .75rem; text-align: start; cursor: pointer; }
-.mud-tcal__head:focus-visible { outline: 2px solid var(--mud-tcal-task); outline-offset: 2px; border-radius: 2px; }
-.mud-tcal__units { display: flex; flex-wrap: wrap; gap: .2rem; margin: 0; padding: 0; list-style: none; }
+.mud-tcal__shifts { display: flex; flex-direction: column; gap: .25rem; margin: 0; padding: 0; list-style: none; }
+.mud-tcal__shift { display: flex; flex-direction: column; gap: .2rem; }
+.mud-tcal__row { display: flex; flex-wrap: wrap; align-items: baseline; gap: .35rem; inline-size: 100%; padding: .15rem .3rem; border: 1px solid var(--mud-tcal-border); border-radius: 4px; background: var(--mud-tcal-surface); color: inherit; font: inherit; font-size: .72rem; text-align: start; cursor: pointer; }
+.mud-tcal__row:hover { border-color: var(--mud-tcal-shift); }
+.mud-tcal__row:focus-visible { outline: 2px solid var(--mud-tcal-task); outline-offset: 1px; }
+.mud-tcal__units { display: flex; flex-wrap: wrap; gap: .2rem; margin: 0; padding: 0 0 0 .6rem; list-style: none; }
 .mud-tcal__unit { display: inline-flex; flex-direction: column; align-items: flex-start; max-inline-size: 100%; padding: .1rem .35rem; border: 1px solid var(--mud-tcal-border); border-radius: 4px; background: var(--mud-tcal-surface); color: inherit; font: inherit; font-size: .7rem; text-align: start; cursor: pointer; }
 .mud-tcal__unit:hover { border-color: var(--mud-tcal-shift); }
 .mud-tcal__unit:focus-visible { outline: 2px solid var(--mud-tcal-task); outline-offset: 1px; }

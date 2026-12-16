@@ -13,5 +13,7 @@ export const TASK_CALENDAR_AR = {
   'taskcal.shift': 'وردية',
   'taskcal.task': 'مهمة',
   'taskcal.units': 'الوحدات',
+  'taskcal.shifts': 'الورديات',
+  'taskcal.shiftGroup': 'مجموعة ورديات',
   'taskcal.summary': '{shifts} وردية، {hours} ساعة من وقت الورديات في العرض.',
 };
