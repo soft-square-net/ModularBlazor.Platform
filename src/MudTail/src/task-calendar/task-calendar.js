@@ -27,7 +27,7 @@ let uid = 0;
  *   kinds     which kinds show: default ['task', 'shift']
  *   firstDay  0 (Sunday) … 6 (Saturday); default 0
  *   locale, dir, today   as in the date picker
- * Events: select { item }, dayclick { date }, navigate { view, date, from, to }, filter { kinds }.
+ * Events: select { item }, unit { item, unit }, dayclick { date }, navigate { view, date, from, to }, filter { kinds }.
  * Handle: setItems(list), getItems(), setView(v), goTo(day), today(), setFilter(kinds), conflicts(), dispose().
  */
 export function createTaskCalendar(host, options = {}, emit = () => {}, deps = {}) {
@@ -105,18 +105,47 @@ export function createTaskCalendar(host, options = {}, emit = () => {}, deps = {
     summaryEl.textContent = t('taskcal.summary', { shifts: inView.length, hours, conflicts }, `${inView.length} shifts, ${hours} h of shift time in view${conflicts ? `, ${conflicts} double-booked` : ''}.`);
   }
 
-  function itemButton(item, day) {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = `mud-tcal__item is-${item.kind}${item.tone ? ` tone-${esc(item.tone)}` : ''}`;
-    btn.dataset.id = item.id;
+  // An item is a button. A shift with units is a group: its header selects the shift and each unit is a button of its own.
+  function itemElement(item, day) {
     const time = item.allDay
       ? t('taskcal.allDay', {}, 'All day')
       : `${formatMinutes(item.startDay === day ? item.startMin : 0)}${item.endDay !== item.startDay || item.endMin !== item.startMin ? ` – ${item.endDay === day ? formatMinutes(item.endMin) : '…'}` : ''}`;
-    btn.innerHTML = `<span class="mud-tcal__time">${esc(time)}</span><span class="mud-tcal__name">${esc(item.title)}</span>${item.assignee ? `<span class="mud-tcal__who">${esc(item.assignee)}</span>` : ''}`;
-    btn.setAttribute('aria-label', `${item.kind === 'shift' ? t('taskcal.shift', {}, 'Shift') : t('taskcal.task', {}, 'Task')}: ${item.title}, ${time}${item.assignee ? `, ${item.assignee}` : ''}`);
-    btn.addEventListener('click', (e) => { e.stopPropagation(); emit('select', { item: { ...item } }); });
-    return btn;
+    const kind = item.kind === 'shift' ? t('taskcal.shift', {}, 'Shift') : t('taskcal.task', {}, 'Task');
+    const label = `${kind}: ${item.title}, ${time}${item.assignee ? `, ${item.assignee}` : ''}`;
+    const kindClass = `is-${item.kind}${item.tone ? ` tone-${esc(item.tone)}` : ''}`;
+    const head = document.createElement('button');
+    head.type = 'button';
+    head.innerHTML = `<span class="mud-tcal__time">${esc(time)}</span><span class="mud-tcal__name">${esc(item.title)}</span>${item.assignee ? `<span class="mud-tcal__who">${esc(item.assignee)}</span>` : ''}`;
+    head.addEventListener('click', (e) => { e.stopPropagation(); emit('select', { item: { ...item } }); });
+    if (!item.units?.length) {
+      head.className = `mud-tcal__item ${kindClass}`;
+      head.dataset.id = item.id;
+      head.setAttribute('aria-label', label);
+      return head;
+    }
+    const group = document.createElement('div');
+    group.className = `mud-tcal__item mud-tcal__item--group ${kindClass}`;
+    group.dataset.id = item.id;
+    group.setAttribute('role', 'group');
+    group.setAttribute('aria-label', label);
+    head.className = 'mud-tcal__head';
+    const list = document.createElement('ul');
+    list.className = 'mud-tcal__units';
+    list.setAttribute('aria-label', t('taskcal.units', {}, 'Units'));
+    for (const unit of item.units) {
+      const li = document.createElement('li');
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'mud-tcal__unit';
+      btn.dataset.unit = unit.id;
+      btn.innerHTML = `<span class="mud-tcal__unit-name">${esc(unit.title)}</span>${unit.assignee ? `<span class="mud-tcal__who">${esc(unit.assignee)}</span>` : ''}`;
+      btn.setAttribute('aria-label', `${unit.title}${unit.assignee ? `, ${unit.assignee}` : ''}`);
+      btn.addEventListener('click', (e) => { e.stopPropagation(); emit('unit', { item: { ...item }, unit: { ...unit } }); });
+      li.append(btn);
+      list.append(li);
+    }
+    group.append(head, list);
+    return group;
   }
 
   function renderMonth(r) {
@@ -156,7 +185,7 @@ export function createTaskCalendar(host, options = {}, emit = () => {}, deps = {
         cell.append(num);
         const list = document.createElement('div');
         list.className = 'mud-tcal__list';
-        for (const item of byDay[iso]) list.append(itemButton(item, iso));
+        for (const item of byDay[iso]) list.append(itemElement(item, iso));
         cell.append(list);
         row.append(cell);
       }
@@ -188,7 +217,7 @@ export function createTaskCalendar(host, options = {}, emit = () => {}, deps = {
       const holder = document.createElement('div');
       holder.className = 'mud-tcal__col';
       holder.dataset.day = c.day;
-      for (const item of c.allDay) holder.append(itemButton(item, c.day));
+      for (const item of c.allDay) holder.append(itemElement(item, c.day));
       allDay.append(holder);
     }
     const grid = document.createElement('div');
@@ -215,7 +244,7 @@ export function createTaskCalendar(host, options = {}, emit = () => {}, deps = {
         col.append(line);
       }
       for (const seg of c.timed) {
-        const btn = itemButton(seg.item, c.day);
+        const btn = itemElement(seg.item, c.day);
         btn.classList.add('mud-tcal__block');
         const cols_ = seg.columns;
         btn.style.top = `${(seg.startMin / MINUTES_PER_DAY) * 100}%`;

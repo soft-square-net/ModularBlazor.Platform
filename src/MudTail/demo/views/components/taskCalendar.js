@@ -16,12 +16,12 @@ const at = (offset, time) => `${day(offset)}T${time}`;
 
 /** Sample data: a week of shifts for a small team (one double-booking on purpose), plus tasks. */
 export const DEMO_ITEMS = [
-  { id: 's1', kind: 'shift', title: 'Front desk', assignee: 'Layla Hassan', start: at(-1, '08:00'), end: at(-1, '16:00'), tone: 'morning' },
-  { id: 's2', kind: 'shift', title: 'Night watch', assignee: 'Omar Adel', start: at(-1, '22:00'), end: at(0, '06:00') },
-  { id: 's3', kind: 'shift', title: 'Front desk', assignee: 'Layla Hassan', start: at(0, '08:00'), end: at(0, '16:00') },
-  { id: 's4', kind: 'shift', title: 'Warehouse', assignee: 'Sara Nabil', start: at(0, '12:00'), end: at(0, '20:00') },
+  { id: 's1', kind: 'shift', title: 'Front desk', assignee: 'Layla Hassan', start: at(-1, '08:00'), end: at(-1, '16:00'), tone: 'morning', units: [{ id: 'till1', title: 'Till 1', assignee: 'Layla Hassan' }, { id: 'till2', title: 'Till 2', assignee: 'Dalia Mostafa' }, { id: 'desk', title: 'Returns desk' }] },
+  { id: 's2', kind: 'shift', title: 'Night watch', assignee: 'Omar Adel', start: at(-1, '22:00'), end: at(0, '06:00'), units: [{ id: 'gate', title: 'Main gate', assignee: 'Omar Adel' }, { id: 'patrol', title: 'Patrol' }] },
+  { id: 's3', kind: 'shift', title: 'Front desk', assignee: 'Layla Hassan', start: at(0, '08:00'), end: at(0, '16:00'), units: [{ id: 'till1', title: 'Till 1', assignee: 'Layla Hassan' }, { id: 'till2', title: 'Till 2' }] },
+  { id: 's4', kind: 'shift', title: 'Warehouse', assignee: 'Sara Nabil', start: at(0, '12:00'), end: at(0, '20:00'), units: [{ id: 'dockA', title: 'Dock A', assignee: 'Sara Nabil' }, { id: 'dockB', title: 'Dock B', assignee: 'Karim Fathy' }] },
   { id: 's5', kind: 'shift', title: 'Night watch', assignee: 'Omar Adel', start: at(1, '22:00'), end: at(2, '06:00') },
-  { id: 's6', kind: 'shift', title: 'Front desk', assignee: 'Layla Hassan', start: at(1, '14:00'), end: at(1, '22:00') },
+  { id: 's6', kind: 'shift', title: 'Front desk', assignee: 'Layla Hassan', start: at(1, '14:00'), end: at(1, '22:00'), units: [{ id: 'till1', title: 'Till 1', assignee: 'Layla Hassan' }, { id: 'till2', title: 'Till 2' }, { id: 'desk', title: 'Returns desk' }] },
   { id: 's7', kind: 'shift', title: 'Front desk', assignee: 'Layla Hassan', start: at(1, '20:00'), end: at(1, '23:00') },
   { id: 's8', kind: 'shift', title: 'Warehouse', assignee: 'Karim Fathy', start: at(3, '08:00'), end: at(3, '16:00') },
   { id: 't1', kind: 'task', title: 'Stock count', start: at(0, '09:00'), end: at(0, '11:30'), assignee: 'Sara Nabil' },
@@ -45,6 +45,7 @@ function mountPlanner(el, view) {
   const status = note(t('demo.tcal.hint', {}, 'Click a day or an item. Double-booked shifts are counted in the summary line.'));
   const handle = createComponent('task-calendar', host, { items: DEMO_ITEMS, view }, {
     select: (e) => { status.textContent = t('demo.tcal.selected', { title: e.item.title, kind: e.item.kind }, 'Selected {kind}: {title}.'); },
+    unit: (e) => { status.textContent = t('demo.tcal.unit', { unit: e.unit.title, shift: e.item.title }, '{unit} in {shift}: assign or change the person here.'); },
     dayclick: (e) => { status.textContent = t('demo.tcal.day', { date: e.date }, 'Day {date}: add a task or shift here from your server.'); },
     navigate: (e) => { status.textContent = t('demo.tcal.nav', { from: e.from, to: e.to }, 'Showing {from} to {to}. Load the items for this range.'); },
   });
@@ -75,7 +76,7 @@ export const TASK_CALENDAR_PAGE = {
   id: 'task-calendar', label: 'Task calendar', icon: 'dashboard',
   render: () => componentPage({
     title: 'Task calendar', trail: ['Components', 'Plugins'], kinds: ['Plugin', 'JS', 'Shifts', 'Blazor'],
-    lead: 'A planning calendar for tasks and shifts, from the sample <code>task-calendar</code> plugin (<code>src/task-calendar</code>). Shifts show their time and person; a night shift runs over midnight and shows on both days. Overlapping items sit side by side in the week view, and the summary counts shift hours and double-booked people. The data is local here; your server supplies the items and receives the events.',
+    lead: 'A planning calendar for tasks and shifts, from the sample <code>task-calendar</code> plugin (<code>src/task-calendar</code>). Shifts show their time and person, and the units inside them (a till, a dock, a post), each with its own person; a night shift runs over midnight and shows on both days. Overlapping items sit side by side in the week view, and the summary counts shift hours and double-booked people. The data is local here; your server supplies the items and receives the events.',
     examples: [
       {
         title: 'Month',
@@ -87,6 +88,7 @@ export const TASK_CALENDAR_PAGE = {
           use(taskCalendar);
           const cal = createComponent('task-calendar', host, { items, view: 'month' }, {
             select: (e) => openItem(e.item),     // a shift or a task
+            unit: (e) => openUnit(e.item, e.unit),// a unit inside a shift
             dayclick: (e) => newItem(e.date),    // 'YYYY-MM-DD'
             navigate: (e) => load(e.from, e.to), // the range now in view
           });`,
@@ -114,6 +116,7 @@ export const TASK_CALENDAR_PAGE = {
         ['kind', '<code>\'shift\'</code> or <code>\'task\'</code> (default). Shifts are timed; tasks can be all day.'],
         ['start, end', '<code>\'YYYY-MM-DD\'</code> (all day) or <code>\'YYYY-MM-DDTHH:MM\'</code>. A timed item without an end lasts an hour; an end on a later day is allowed (night shifts).'],
         ['assignee, tone, notes', 'Who it is for (shown and used for double-booking checks), a colour name, a note.'],
+        ['units', '<code>[{ id, title, assignee }]</code>: the units inside a shift (a till, a dock, a post). Shown inside the shift; clicking one raises <code>unit</code>.'],
       ] },
       { title: 'Options', rows: [
         ['items', 'The list of items (see above).'],
@@ -123,6 +126,7 @@ export const TASK_CALENDAR_PAGE = {
       ] },
       { title: 'Events', rows: [
         ['select', '<code>{ item }</code>: an item was clicked.'],
+        ['unit', '<code>{ item, unit }</code>: a unit inside a shift was clicked.'],
         ['dayclick', '<code>{ date }</code>: an empty part of a day was clicked, or Enter on a focused day.'],
         ['navigate', '<code>{ view, date, from, to }</code>: the range in view changed.'],
         ['view, filter', '<code>{ view }</code> / <code>{ kinds }</code> when the view or the kind filter changes.'],

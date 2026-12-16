@@ -4,7 +4,7 @@ import { validatePlugin } from '../core/plugin-tokens.js';
 import taskCalendar from './plugin.js';
 import {
   normalizeItem, normalizeItems, coversDay, segmentOnDay, itemsOnDay, itemsByDay, layoutDay, shiftMinutes,
-  shiftConflicts, inDays, monthWeeks, weekDays, formatMinutes,
+  shiftConflicts, inDays, monthWeeks, weekDays, formatMinutes, normalizeUnits,
 } from './model.js';
 
 const shift = (over) => normalizeItem({ kind: 'shift', assignee: 'Layla', ...over }, 0);
@@ -121,4 +121,20 @@ test('the plugin definition is valid and its tokens use the tcal prefix', () => 
   assert.equal(def.name, 'task-calendar');
   assert.ok(Object.keys(def.components).includes('task-calendar'));
   assert.ok(Object.keys(def.tokens).every((k) => k.startsWith('tcal-')));
+});
+
+test('a shift keeps its units; units without a title are dropped, the rest get ids', () => {
+  const night = shift({ id: 'n', start: '2026-12-20T22:00', end: '2026-12-21T06:00', units: [
+    { id: 'gate', title: 'Main gate', assignee: 'Omar' }, { title: 'Patrol' }, { id: 'blank', title: '' }, null,
+  ] });
+  assert.deepEqual(night.units.map((u) => u.title), ['Main gate', 'Patrol']);
+  assert.equal(night.units[0].id, 'gate');
+  assert.equal(night.units[1].id, 'unit-1');
+  assert.equal(night.units[1].assignee, '');
+});
+
+test('normalizeUnits accepts nothing useful and returns an empty list', () => {
+  assert.deepEqual(normalizeUnits(undefined), []);
+  assert.deepEqual(normalizeUnits('till 1'), []);
+  assert.deepEqual(normalizeUnits([{ title: 'Till 1' }]).map((u) => u.title), ['Till 1']);
 });

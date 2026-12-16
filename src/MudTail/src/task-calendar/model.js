@@ -111,7 +111,18 @@ export function normalizeItem(raw = {}, index = 0) {
     assignee: raw.assignee ? String(raw.assignee) : '',
     tone: typeof raw.tone === 'string' ? raw.tone : '',
     notes: raw.notes ? String(raw.notes) : '',
+    units: normalizeUnits(raw.units),
   };
+}
+
+/**
+ * The units inside a shift (a till, a dock, a post): [{ id, title, assignee }]. Units without a title are dropped.
+ * Only shifts show them in the calendar, but any item may carry them.
+ */
+export function normalizeUnits(list) {
+  return (Array.isArray(list) ? list : [])
+    .map((u, i) => ({ id: String(u?.id ?? `unit-${i}`), title: String(u?.title ?? ''), assignee: u?.assignee ? String(u.assignee) : '' }))
+    .filter((u) => u.title);
 }
 
 /** The items as normalized objects; invalid ones are dropped. */

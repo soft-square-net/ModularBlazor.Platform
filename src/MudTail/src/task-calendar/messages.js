@@ -12,5 +12,6 @@ export const TASK_CALENDAR_AR = {
   'taskcal.allDay': 'طوال اليوم',
   'taskcal.shift': 'وردية',
   'taskcal.task': 'مهمة',
+  'taskcal.units': 'الوحدات',
   'taskcal.summary': '{shifts} وردية، {hours} ساعة من وقت الورديات في العرض.',
 };

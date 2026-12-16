@@ -3,6 +3,6 @@
 export { default } from './plugin.js';
 export { TASK_CALENDAR_VERSION } from './plugin-core.js';
 export {
-  KINDS, normalizeItem, normalizeItems, coversDay, segmentOnDay, itemsOnDay, itemsByDay, layoutDay, shiftMinutes,
+  KINDS, normalizeItem, normalizeItems, normalizeUnits, coversDay, segmentOnDay, itemsOnDay, itemsByDay, layoutDay, shiftMinutes,
   shiftConflicts, inDays, formatMinutes, monthWeeks, weekDays,
 } from './model.js';
