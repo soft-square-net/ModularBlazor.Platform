@@ -14,6 +14,7 @@ import { COUNTDOWN_PAGE } from './countdown.js';
 import { ANIMATOR_PAGE } from './animator.js';
 import { WINDOWS_PAGE } from './windows.js';
 import { KANBAN_PAGE } from './kanban.js';
+import { CALENDAR_PAGE } from './calendar.js';
 import { JOURNAL_ENTRY_GRID_PAGE } from './journalEntryGrid.js';
 import { ADS_PAGE } from './ads.js';
 import { VIDEO_PAGE } from './video.js';
@@ -23,7 +24,7 @@ import { LITE_PAGES } from './lite.js';
 
 export const COMPONENT_PAGES = [...CORE_PAGES.slice(0, 5), DATATABLE_PAGE, LOADING_PAGE, PROGRESS_PAGE, TREE_PAGE, EXPLORER_PAGE, IMAGE_EDITOR_PAGE, ...DESIGNER_PAGES, ...CORE_PAGES.slice(5, 6), WINDOWS_PAGE, ...CORE_PAGES.slice(6), ...EDITORIAL_PAGES];
 // Plugins ▸ the plugin system, then one page per sample plugin.
-export const PLUGIN_PAGES = [{ ...PLUGINS_PAGE, navLabel: 'Overview' }, COUNTDOWN_PAGE, KANBAN_PAGE, JOURNAL_ENTRY_GRID_PAGE, ANIMATOR_PAGE, VIDEO_PAGE, XR_PAGE, RICHTEXT_PAGE, ADS_PAGE];
+export const PLUGIN_PAGES = [{ ...PLUGINS_PAGE, navLabel: 'Overview' }, COUNTDOWN_PAGE, KANBAN_PAGE, CALENDAR_PAGE, JOURNAL_ENTRY_GRID_PAGE, ANIMATOR_PAGE, VIDEO_PAGE, XR_PAGE, RICHTEXT_PAGE, ADS_PAGE];
 // Forms ▸ Lookups goes right after the autocomplete it builds on.
 const FORM_PAGES = BASE_FORM_PAGES.flatMap((p) => (p.id === 'autocomplete' ? [p, LOOKUPS_PAGE] : [p]));
 export { FORM_PAGES };
