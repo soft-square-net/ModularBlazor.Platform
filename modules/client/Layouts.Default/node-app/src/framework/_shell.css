@@ -679,3 +679,163 @@
   .shell *::before,
   .shell *::after { transition: none !important; animation: none !important; }
 }
+
+/* ───────── drawer motion and depth ───────── */
+
+.shell {
+  --shell-ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --shell-nav-time: 0.3s;
+  --shell-shadow-ink: rgba(15, 23, 42, 0.14);
+  --shell-text-shadow: 0 1px 1px rgba(15, 23, 42, 0.12);
+  --shell-icon-shadow: drop-shadow(0 1px 1px rgba(15, 23, 42, 0.2));
+  interpolate-size: allow-keywords;
+}
+[data-theme="dark"] .shell {
+  --shell-shadow-ink: rgba(0, 0, 0, 0.5);
+  --shell-text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  --shell-icon-shadow: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.65));
+}
+
+.shell-drawer { box-shadow: 0 0 18px -6px var(--shell-shadow-ink); }
+
+@media (min-width: 1024px) {
+  .shell-drawer {
+    z-index: 1;
+    transition: inline-size var(--shell-nav-time) var(--shell-ease);
+  }
+  .shell-brand { transition: padding var(--shell-nav-time) var(--shell-ease); }
+  .shell-nav-list:not(.shell-nav-children) > .shell-nav-item > .shell-nav-link,
+  .shell-nav-list:not(.shell-nav-children) > .shell-nav-item > .shell-nav-row > .shell-nav-link {
+    transition: padding var(--shell-nav-time) var(--shell-ease),
+      background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+  }
+  /* The icons keep their column while the width changes: they slide to the rail's centre instead of jumping there. */
+  .shell[data-nav="mini"] .shell-nav-list:not(.shell-nav-children) > .shell-nav-item > .shell-nav-link,
+  .shell[data-nav="mini"] .shell-nav-list:not(.shell-nav-children) > .shell-nav-item > .shell-nav-row > .shell-nav-link {
+    justify-content: flex-start;
+    gap: 0;
+    padding-inline: calc((var(--shell-rail-w) - 1px - 1rem - 20px) / 2);
+  }
+  .shell[data-nav="mini"] .shell-brand:has(.shell-logo--letter) {
+    justify-content: flex-start;
+    padding-inline: calc((var(--shell-rail-w) - 1px - 32px) / 2);
+  }
+  /* Titles fade out before they leave the layout, and fade in after they come back. */
+  .shell-brand-name,
+  .shell-nav-list:not(.shell-nav-children) > .shell-nav-item .shell-nav-link > :is(.shell-nav-title, .shell-nav-caret, .shell-nav-external),
+  .shell-nav-list:not(.shell-nav-children) > .shell-nav-item > .shell-nav-row > .shell-nav-chevron {
+    transition: opacity 0.22s ease 0.06s, display var(--shell-nav-time) allow-discrete, transform 0.15s;
+  }
+  @starting-style {
+    .shell-brand-name,
+    .shell-nav-list:not(.shell-nav-children) > .shell-nav-item .shell-nav-link > :is(.shell-nav-title, .shell-nav-caret, .shell-nav-external),
+    .shell-nav-list:not(.shell-nav-children) > .shell-nav-item > .shell-nav-row > .shell-nav-chevron {
+      opacity: 0;
+    }
+  }
+  .shell[data-nav="mini"] .shell-brand-name,
+  .shell[data-nav="mini"] .shell-nav-list:not(.shell-nav-children) > .shell-nav-item > .shell-nav-link > :is(.shell-nav-title, .shell-nav-caret, .shell-nav-external),
+  .shell[data-nav="mini"] .shell-nav-list:not(.shell-nav-children) > .shell-nav-item > .shell-nav-row > .shell-nav-link > :is(.shell-nav-title, .shell-nav-caret, .shell-nav-external),
+  .shell[data-nav="mini"] .shell-nav-list:not(.shell-nav-children) > .shell-nav-item > .shell-nav-row > .shell-nav-chevron {
+    opacity: 0;
+    transition: opacity 0.1s ease, display 0.12s allow-discrete;
+  }
+
+  /* Groups open and close by height (browsers without interpolate-size just snap, as before). */
+  .shell:not([data-nav="mini"]) .shell-nav-children {
+    overflow: clip;
+    overflow-clip-margin: 6px;
+    block-size: auto;
+    transition: block-size 0.26s var(--shell-ease), opacity 0.2s ease, display 0.26s allow-discrete;
+  }
+  .shell:not([data-nav="mini"]) .shell-nav-children[hidden] { block-size: 0; opacity: 0; }
+  @starting-style {
+    .shell:not([data-nav="mini"]) .shell-nav-children:not([hidden]) { block-size: 0; opacity: 0; }
+  }
+
+  /* A rail flyout pops out of its icon. */
+  .shell[data-nav="mini"] .shell-nav-item--group > .shell-nav-children {
+    transition: opacity 0.18s ease, translate 0.22s var(--shell-ease);
+  }
+  @starting-style {
+    .shell[data-nav="mini"] .shell-nav-item--group > .shell-nav-children:not([hidden]) {
+      opacity: 0;
+      translate: calc(-8px * var(--shell-dir, 1)) 0;
+    }
+  }
+  [dir="rtl"] .shell { --shell-dir: -1; }
+}
+
+@media (max-width: 1023.98px) {
+  .shell-drawer { transition: transform 0.32s var(--shell-ease), visibility 0s linear 0.32s; }
+  .shell[data-nav-open="true"] .shell-drawer { transition: transform 0.32s var(--shell-ease); }
+}
+
+/* ───────── menu item shadows ───────── */
+
+.shell-brand-name,
+.shell-nav-title { text-shadow: var(--shell-text-shadow); }
+.shell-nav-title { padding-block: 1px; }
+.shell-drawer .shell-nav-link .shell-icon { filter: var(--shell-icon-shadow); transition: filter 0.18s ease; }
+.shell-logo--letter {
+  box-shadow: 0 4px 10px -2px rgba(var(--mud-palette-primary-rgb), 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+.shell-drawer .shell-nav-link:not(.shell-nav-heading):hover {
+  box-shadow: 0 3px 10px -4px var(--shell-shadow-ink), inset 0 0 0 1px rgba(var(--mud-palette-primary-rgb), 0.1);
+}
+.shell-drawer .shell-nav-link:not(.shell-nav-heading):hover .shell-icon {
+  filter: drop-shadow(0 2px 3px rgba(var(--mud-palette-primary-rgb), 0.45));
+}
+
+/* An open group's header is raised a little: it is selected, but it is not the current page. */
+.shell:not([data-nav="mini"]) .shell-drawer .shell-nav-item--group.open > .shell-nav-row > .shell-nav-link:not(.active) {
+  background: rgba(var(--mud-palette-primary-rgb), 0.05);
+  box-shadow: 0 2px 8px -4px var(--shell-shadow-ink), inset 0 0 0 1px var(--mud-palette-lines-default);
+}
+.shell[data-nav="mini"] .shell-drawer .shell-nav-item--group.open > .shell-nav-row > .shell-nav-link {
+  background: var(--shell-hover);
+  box-shadow: 0 4px 12px -4px rgba(var(--mud-palette-primary-rgb), 0.45), inset 0 0 0 1px rgba(var(--mud-palette-primary-rgb), 0.25);
+}
+
+/* The current page. */
+.shell-drawer .shell-nav-link.active,
+.shell-drawer .shell-nav-link.active:hover {
+  background: linear-gradient(180deg, rgba(var(--mud-palette-primary-rgb), 0.2), rgba(var(--mud-palette-primary-rgb), 0.12));
+  box-shadow: 0 6px 16px -6px rgba(var(--mud-palette-primary-rgb), 0.6),
+    inset 0 0 0 1px rgba(var(--mud-palette-primary-rgb), 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+.shell-drawer .shell-nav-link.active .shell-nav-title { text-shadow: 0 0 10px rgba(var(--mud-palette-primary-rgb), 0.45); }
+.shell-drawer .shell-nav-link.active .shell-icon,
+.shell-drawer .shell-nav-link.active:hover .shell-icon {
+  filter: drop-shadow(0 0 5px rgba(var(--mud-palette-primary-rgb), 0.65));
+}
+
+/* Pressed. */
+.shell-drawer .shell-nav-link:not(.shell-nav-heading):active {
+  box-shadow: inset 0 2px 5px var(--shell-shadow-ink);
+}
+.shell-nav-chevron:hover { box-shadow: 0 2px 7px -3px var(--shell-shadow-ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  .shell *,
+  .shell *::before,
+  .shell *::after { transition: none !important; animation: none !important; }
+}
+
+/* ───────── menu scrollbar: thin, rounded, no arrows, shown while the menu is hovered or has focus ───────── */
+
+.shell-drawer-scroll { --shell-thumb: transparent; }
+.shell-drawer:is(:hover, :focus-within) .shell-drawer-scroll { --shell-thumb: rgba(var(--mud-palette-primary-rgb), 0.28); }
+/* Chromium ignores ::-webkit-scrollbar once scrollbar-width or scrollbar-color is set, so those are Firefox's only. */
+@supports not selector(::-webkit-scrollbar) {
+  .shell-drawer-scroll { scrollbar-width: thin; scrollbar-color: var(--shell-thumb) transparent; }
+}
+.shell-drawer-scroll::-webkit-scrollbar { inline-size: 6px; width: 6px; }
+.shell-drawer-scroll::-webkit-scrollbar-button { display: none; }
+.shell-drawer-scroll::-webkit-scrollbar-track,
+.shell-drawer-scroll::-webkit-scrollbar-corner { background: transparent; }
+.shell-drawer-scroll::-webkit-scrollbar-thumb { background-color: var(--shell-thumb); border-radius: 999px; }
+.shell-drawer-scroll::-webkit-scrollbar-thumb:hover { background-color: rgba(var(--mud-palette-primary-rgb), 0.55); }
