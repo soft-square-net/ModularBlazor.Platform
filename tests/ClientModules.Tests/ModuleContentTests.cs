@@ -174,6 +174,9 @@ public sealed class ModuleContentTests : IDisposable
         builder.Services.AddSingleton<LocalClientModuleChanges>();
         builder.Services.AddSingleton<ITenantContext>(_ => throw new InvalidOperationException("not used"));
         builder.Services.AddSingleton<IAccessScopes>(_ => throw new InvalidOperationException("not used"));
+        builder.Services.AddSingleton(TimeProvider.System);
+        builder.Services.AddSingleton<IPermissionCatalog>(_ => throw new InvalidOperationException("not used"));
+        builder.Services.AddSingleton<ServerModulePermissions>();
         var app = builder.Build();
         app.UseRouting();
         app.UseAuthorization();

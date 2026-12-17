@@ -1,3 +1,10 @@
+using System.Reflection;
+using System.Security.Claims;
+using Microsoft.Extensions.FileProviders;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
+using soft.square.net.WebApi.Contracts.Security;
 using soft.square.net.WebApi.Modules.Core.ClientModules;
 
 namespace soft.square.net.ClientModules.Tests;
@@ -9,17 +16,29 @@ public sealed class ManifestPermissionTests
         new(id, id, "1.0.0", "dll", $"api/client-modules/files/{id}", "00", [], [], ClientModuleLoadStrategy.Lazy, false, false, false,
             null, [], [], null, [], [], [], [], menu, contributions ?? []);
 
+    /// <summary>A module that needs sign-in, as modules usually do.</summary>
+    private static ClientModuleDescriptor SignedIn(string id, params ClientModuleMenuItem[] menu) =>
+        Module(id, menu) with { RequiresAuth = true };
+
+    // No permissions: left out, as the inspector reads an attribute that doesn't name any.
     private static ClientModuleMenuItem Link(string id, string? parent = null, params string[] permissions) =>
-        new(id, "link", "main", id, Href: id, Parent: parent, Permissions: permissions);
+        new(id, "link", "main", id, Href: id, Parent: parent, Permissions: permissions.Length > 0 ? permissions : null);
 
     private static ClientModuleMenuItem Group(string id, string? parent = null, params string[] permissions) =>
-        new(id, "group", "main", id, Parent: parent, Permissions: permissions);
+        new(id, "group", "main", id, Parent: parent, Permissions: permissions.Length > 0 ? permissions : null);
 
     private static ClientModuleContribution Dock(string id, params string[] permissions) =>
         new(id, "dock", id, "Fixture.Dock", Permissions: permissions);
 
+    private static ModulePermissionSet Server(string id, params string[] permissions) =>
+        new(id, id, permissions.Select(p => new PermissionDefinition(p)).ToList());
+
     private static IReadOnlyList<string> MenuIds(IEnumerable<ClientModuleDescriptor> modules) =>
         modules.SelectMany(m => m.Menu).Select(i => i.Id).ToList();
+
+    /// <summary>The menu of a user who administers nothing and holds <paramref name="permissions"/>.</summary>
+    private static IReadOnlyList<string> Seen(List<ClientModuleDescriptor> modules, ModulePermissionSet[] servers, params string[] permissions) =>
+        MenuIds(ClientModuleCatalog.FilterByPermissions(modules, permissions.ToHashSet(), servers, ordinaryUser: true));
 
     [Fact]
     public void Entries_without_permissions_are_for_everyone()
@@ -120,5 +139,165 @@ public sealed class ManifestPermissionTests
         var anonymous = ClientModuleCatalog.FilterByPermissions(modules, new HashSet<string>())[0];
         anonymous.Contributions.Select(c => c.Id).ShouldBe(["ads:ad-slot"]); // the dock is still left out
         anonymous.Contributions.Single().Permissions.ShouldBe(["ads.place"]);
+    }
+
+    [Fact]
+    public void A_user_with_none_of_a_server_modules_permissions_sees_nothing_of_it_in_the_menu()
+    {
+        var modules = new List<ClientModuleDescriptor>
+        {
+            SignedIn("Module.Content", Group("content"), Link("content.list", "content"), Link("content.new", "content"))
+                with { Nav = [new ClientModuleNavItem("Content", "content")] },
+            SignedIn("Module.Help", Link("help.home"))   // no server module: for everyone
+        };
+        var servers = new[] { Server("content", "content.read", "content.write") };
+
+        var none = ClientModuleCatalog.FilterByPermissions(modules, new HashSet<string>(), servers, ordinaryUser: true);
+
+        MenuIds(none).ShouldBe(["help.home"]);
+        none[0].Nav.ShouldBeEmpty();
+        Seen(modules, servers, "content.write").Count.ShouldBe(4);
+    }
+
+    [Fact]
+    public void Any_permission_of_the_server_module_shows_the_entries_that_name_none()
+    {
+        var modules = new List<ClientModuleDescriptor>
+        {
+            SignedIn("Module.Storage", Link("storage.files"), Link("storage.restores", null, "storage.restores.manage"))
+        };
+        var servers = new[] { Server("storage", "storage.access", "storage.restores.manage") };
+
+        Seen(modules, servers, "storage.access").ShouldBe(["storage.files"]); // although the menu names another one
+        Seen(modules, servers).ShouldBeEmpty();
+        // An administrator with the same permission sees the same.
+        MenuIds(ClientModuleCatalog.FilterByPermissions(modules, new HashSet<string> { "storage.access" }, servers))
+            .ShouldBe(["storage.files"]);
+    }
+
+    [Fact]
+    public void Entries_declared_for_everyone_stay_with_their_groups()
+    {
+        var modules = new List<ClientModuleDescriptor>
+        {
+            SignedIn("Module.Shifts", Group("shifts"), Link("shifts.mine", "shifts") with { Permissions = [] },
+                Link("shifts.rota", "shifts"))
+        };
+        var servers = new[] { Server("shifts", "shifts.view", "shifts.manage") };
+
+        Seen(modules, servers).ShouldBe(["shifts", "shifts.mine"]);
+        Seen(modules, servers, "shifts.view").Count.ShouldBe(3);
+    }
+
+    [Fact]
+    public void Server_permissions_alone_hide_nothing_from_admins_or_from_a_public_module()
+    {
+        var modules = new List<ClientModuleDescriptor>
+        {
+            SignedIn("Module.Content", Link("content.list")),
+            Module("Module.Blog", [Link("blog.home")]),       // public
+            SignedIn("Module.Site", Link("site.home"))        // its server module declares none
+        };
+        var servers = new[] { Server("content", "content.read"), Server("blog", "blog.write"), Server("site") };
+
+        Seen(modules, servers).ShouldBe(["blog.home", "site.home"]);
+        ClientModuleCatalog.FilterByPermissions(modules, new HashSet<string>(), servers).ShouldBe(modules);
+    }
+
+    [Theory]
+    [InlineData("Module.Content", "content", true)]
+    [InlineData("Module.ContentDesigner", "contentdesigner", true)]
+    [InlineData("Module.ContentDesigner", "content", false)]
+    [InlineData("WebApi.Modules.Audience.Admin", "audience", true)]
+    [InlineData("ModularBlazor.Modules.Ads.Server.Admin", "ads", true)]
+    [InlineData("Module.NewsRoom", "news-room", true)]
+    public void A_client_module_goes_with_the_server_module_its_name_holds(string client, string server, bool expected) =>
+        ClientModuleCatalog.Serves(client, server).ShouldBe(expected);
+
+    [Theory]
+    [InlineData(false, null, null, false)]                       // anonymous
+    [InlineData(true, null, null, true)]
+    [InlineData(true, PlatformRoles.Admin, null, false)]         // platform admin
+    [InlineData(true, null, "access.grants.manage", false)]      // tenant admin
+    public void Only_signed_in_users_who_administer_nothing_are_held_to_server_permissions(
+        bool signedIn, string? role, string? permission, bool ordinary)
+    {
+        var claims = role is null ? Array.Empty<Claim>() : [new Claim(PlatformClaims.Role, role)];
+        var user = new ClaimsPrincipal(new ClaimsIdentity(claims, signedIn ? "test" : null));
+
+        ClientModuleCatalog.IsOrdinaryUser(user, permission is null ? new HashSet<string>() : [permission]).ShouldBe(ordinary);
+    }
+
+    [Fact]
+    public async Task An_installed_module_keeps_its_entries_for_everyone_for_a_user_with_no_rights_in_it()
+    {
+        var fixture = typeof(ManifestPermissionTests).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
+            .Single(a => a.Key == "FixtureModule").Value!;
+        var root = Path.Combine(Path.GetTempPath(), "client-module-manifest-" + Guid.NewGuid().ToString("N")[..8]);
+        try
+        {
+            var catalog = new ClientModuleCatalog(Options.Create(new ClientModulesOptions { Path = root }), new Environment(root),
+                NullLogger<ClientModuleCatalog>.Instance);
+            var upload = await catalog.UploadAsync("fixture.dll", new MemoryStream(File.ReadAllBytes(fixture)), "test", CancellationToken.None);
+            await catalog.InstallAsync(upload.Token, new InstallClientModule(new ClientModuleSettings
+            {
+                RequiresAuth = true, RoutePrefixes = ["fixture"]
+            }, Replace: true), "test", CancellationToken.None);
+
+            var user = new ClaimsPrincipal(new ClaimsIdentity([], "test"));
+            var servers = new[] { Server("fixture", "fixture.posts.read", "fixture.write") };
+            IReadOnlyList<string> Menu(params string[] permissions) =>
+                MenuIds(catalog.Manifest(user, null, permissions.ToHashSet(), servers).Modules);
+
+            Menu().ShouldBe(["Module.Fixture:everyone"]);
+            Menu("fixture.write").ShouldBe(["Module.Fixture:open", "Module.Fixture:everyone"], ignoreOrder: true);
+        }
+        finally
+        {
+            if (Directory.Exists(root)) Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task The_server_modules_permissions_are_read_at_most_every_half_minute_and_kept_when_a_read_fails()
+    {
+        var catalog = new FakeCatalog(Server("platform", "platform.tenants.manage"), Server("content", "content.read"));
+        var clock = new Clock();
+        var list = new ServerModulePermissions(catalog, clock, NullLogger<ServerModulePermissions>.Instance);
+
+        (await list.ListAsync(CancellationToken.None)).Select(s => s.ModuleId).ShouldBe(["content"]);
+        await list.ListAsync(CancellationToken.None);
+        catalog.Reads.ShouldBe(1);
+
+        clock.Now += TimeSpan.FromSeconds(31);
+        catalog.Fails = true;
+        (await list.ListAsync(CancellationToken.None)).Select(s => s.ModuleId).ShouldBe(["content"]);
+        catalog.Reads.ShouldBe(2);
+    }
+
+    private sealed class FakeCatalog(params ModulePermissionSet[] sets) : IPermissionCatalog
+    {
+        public int Reads { get; private set; }
+        public bool Fails { get; set; }
+
+        public Task<IReadOnlyList<ModulePermissionSet>> ListAsync(CancellationToken ct = default)
+        {
+            Reads++;
+            return Fails ? throw new IOException("the module store is locked") : Task.FromResult<IReadOnlyList<ModulePermissionSet>>(sets);
+        }
+    }
+
+    private sealed class Clock : TimeProvider
+    {
+        public DateTimeOffset Now { get; set; } = new(2026, 1, 1, 0, 0, 0, TimeSpan.Zero);
+        public override DateTimeOffset GetUtcNow() => Now;
+    }
+
+    private sealed class Environment(string root) : IHostEnvironment
+    {
+        public string EnvironmentName { get; set; } = "Production";
+        public string ApplicationName { get; set; } = "Tests";
+        public string ContentRootPath { get; set; } = root;
+        public IFileProvider ContentRootFileProvider { get; set; } = new NullFileProvider();
     }
 }

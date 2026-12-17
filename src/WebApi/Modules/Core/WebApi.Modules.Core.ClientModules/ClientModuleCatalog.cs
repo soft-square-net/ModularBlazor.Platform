@@ -81,7 +81,7 @@ internal sealed class ClientModuleCatalog
     public IReadOnlyList<ClientModuleRecord> Visible(ClaimsPrincipal user, string? tenant)
     {
         var records = List().Where(r => r.Enabled && r.Active is not null).ToDictionary(r => r.Id, StringComparer.OrdinalIgnoreCase);
-        var roles = user.FindAll(PlatformClaims.Role).Concat(user.FindAll(ClaimTypes.Role)).Select(c => c.Value).ToHashSet(StringComparer.Ordinal);
+        var roles = RolesOf(user);
         var signedIn = user.Identity?.IsAuthenticated == true;
 
         bool Allowed(ClientModuleRecord r)
@@ -108,21 +108,54 @@ internal sealed class ClientModuleCatalog
 
     /// <summary>
     /// The modules the caller may use, with only the menu entries and shell contributions their <paramref name="permissions"/>
-    /// allow (an entry that names permissions needs one of them). The ETag hashes the filtered list, so it changes when
-    /// the caller's permissions do.
+    /// allow (an entry that names permissions needs one of them). A signed-in user who administers nothing also gets no
+    /// menu of a module whose permissions they hold none of, per <paramref name="serverModules"/>. The ETag hashes the
+    /// filtered list, so it changes when the caller's permissions do.
     /// </summary>
-    public ClientModuleManifest Manifest(ClaimsPrincipal user, string? tenant, IReadOnlySet<string> permissions)
+    public ClientModuleManifest Manifest(ClaimsPrincipal user, string? tenant, IReadOnlySet<string> permissions,
+        IReadOnlyList<ModulePermissionSet>? serverModules = null)
     {
-        var modules = FilterByPermissions(Visible(user, tenant).Select(Describe).ToList(), permissions);
+        var modules = FilterByPermissions(Visible(user, tenant).Select(Describe).ToList(), permissions, serverModules,
+            IsOrdinaryUser(user, permissions));
         var etag = Convert.ToHexStringLower(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(modules, Json)))[..32];
         return new ClientModuleManifest(etag, modules);
     }
 
     /// <summary>
-    /// Leaves out the menu entries, contributions and file handlers whose permissions the caller holds none of, and every menu entry
-    /// inside a left-out group (of any module), so a hidden group's links do not surface at the top of the menu.
+    /// Signed in, and neither a platform admin (the role) nor a tenant admin (who grants permissions): a user whose menu
+    /// follows the server modules' permissions. Admins lose only what their entries name, as before.
     /// </summary>
-    internal static List<ClientModuleDescriptor> FilterByPermissions(List<ClientModuleDescriptor> modules, IReadOnlySet<string> permissions)
+    internal static bool IsOrdinaryUser(ClaimsPrincipal user, IReadOnlySet<string> permissions) =>
+        user.Identity?.IsAuthenticated == true
+        && !RolesOf(user).Contains(PlatformRoles.Admin) && !permissions.Contains(PlatformPermissions.GrantsManage);
+
+    private static HashSet<string> RolesOf(ClaimsPrincipal user) =>
+        user.FindAll(PlatformClaims.Role).Concat(user.FindAll(ClaimTypes.Role)).Select(c => c.Value).ToHashSet(StringComparer.Ordinal);
+
+    /// <summary>
+    /// Whether a client module's screens are a server module's: the server module's id is part of the client module's, as
+    /// the platform names them ("Module.Content" and "content", "ModularBlazor.Modules.Ads.Server.Admin" and "ads";
+    /// dashes and underscores don't count). A module named that way needs to declare nothing.
+    /// </summary>
+    internal static bool Serves(string clientModule, string serverModule)
+    {
+        static string Parts(string id) => $".{id.Replace("-", "").Replace("_", "")}.";
+        return Parts(clientModule).Contains(Parts(serverModule), StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
+    /// Leaves out what the caller's permissions don't open:
+    /// <list type="bullet">
+    /// <item>menu entries, contributions and file handlers naming permissions of which the caller holds none, and every
+    /// menu entry inside a left-out group (of any module), so a hidden group's links do not surface at the top;</item>
+    /// <item>a module's whole menu when the caller holds none of its permissions: those its menu names and those of its
+    /// server modules (<see cref="Serves"/>). Server permissions alone hide a menu only from an
+    /// <paramref name="ordinaryUser"/>, and never a public module's. Entries declared to need none
+    /// (<c>Permissions = []</c>) stay, with the groups over them.</item>
+    /// </list>
+    /// </summary>
+    internal static List<ClientModuleDescriptor> FilterByPermissions(List<ClientModuleDescriptor> modules, IReadOnlySet<string> permissions,
+        IReadOnlyList<ModulePermissionSet>? serverModules = null, bool ordinaryUser = false)
     {
         bool Allowed(IReadOnlyList<string>? needed) => needed is not { Count: > 0 } || needed.Any(permissions.Contains);
 
@@ -137,11 +170,16 @@ internal sealed class ClientModuleCatalog
 
         return modules.Select(m =>
         {
-            // A module whose menu names permissions, of which the caller holds none, shows nothing in the menu: its entries
-            // that name none go too, and so do its old single NavTitle/NavHref entries (they would take the menu's place).
+            // A module of whose permissions the caller holds none shows nothing in the menu: its entries that name none
+            // go too, and so do its old single NavTitle/NavHref entries (they would take the menu's place). A public
+            // module is for whoever gets it.
             var named = m.Menu.SelectMany(i => i.Permissions ?? []).ToList();
-            var noAccess = named.Count > 0 && !named.Any(permissions.Contains);
-            var menu = noAccess ? [] : m.Menu.Where(i => !hidden.Contains(i.Id)).ToList();
+            var declared = (serverModules ?? []).Where(s => Serves(m.Id, s.ModuleId))
+                .SelectMany(s => s.Permissions).Select(p => p.Name).ToList();
+            var gated = named.Count > 0 || (ordinaryUser && m.RequiresAuth && declared.Count > 0);
+            var noAccess = gated && !named.Concat(declared).Any(permissions.Contains);
+            var menu = m.Menu.Where(i => !hidden.Contains(i.Id)).ToList();
+            if (noAccess) menu = ForEveryone(menu);
             var nav = noAccess ? [] : m.Nav;
             // A studio block stays for a user without its permission: the studio shows its toolbox entry disabled with the
             // reason (the server refuses the save anyway) instead of hiding it.
@@ -152,6 +190,19 @@ internal sealed class ClientModuleCatalog
                 ? m
                 : m with { Menu = menu, Nav = nav, Contributions = contributions, FileHandlers = handlers };
         }).ToList();
+    }
+
+    /// <summary>The entries declared to need no permission (<c>Permissions = []</c>), with the groups over them.</summary>
+    private static List<ClientModuleMenuItem> ForEveryone(List<ClientModuleMenuItem> menu)
+    {
+        var keep = menu.Where(i => i.Permissions is { Count: 0 }).Select(i => i.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        for (var grew = keep.Count > 0; grew;)
+        {
+            grew = false;
+            foreach (var item in menu.Where(i => keep.Contains(i.Id)))
+                if (item.Parent is { } parent) grew |= keep.Add(parent);
+        }
+        return menu.Where(i => keep.Contains(i.Id)).ToList();
     }
 
     private ClientModuleDescriptor Describe(ClientModuleRecord r)

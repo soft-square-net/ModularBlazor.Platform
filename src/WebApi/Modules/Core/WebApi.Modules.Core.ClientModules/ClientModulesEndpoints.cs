@@ -53,11 +53,14 @@ public sealed class ClientModulesEndpoints : ICarterModule
 
     private static void MapClient(RouteGroupBuilder root)
     {
-        root.MapGet("/manifest", async (HttpContext http, ClientModuleCatalog catalog, ITenantContext tenant, IAccessScopes access, CancellationToken ct) =>
+        root.MapGet("/manifest", async (HttpContext http, ClientModuleCatalog catalog, ServerModulePermissions serverModules,
+                ITenantContext tenant, IAccessScopes access, CancellationToken ct) =>
             {
-                // Menu entries and shell contributions that name permissions go only to users holding one of them. The
-                // filtered list is what the ETag hashes, so a grant that starts or ends changes it.
-                var manifest = catalog.Manifest(http.User, tenant.TenantId, await PermissionsAsync(http, access, ct));
+                // Menu entries and shell contributions that name permissions go only to users holding one of them, and a
+                // module's whole menu only to those holding one of its permissions. The filtered list is what the ETag
+                // hashes, so a grant that starts or ends changes it.
+                var manifest = catalog.Manifest(http.User, tenant.TenantId, await PermissionsAsync(http, access, ct),
+                    await serverModules.ListAsync(ct));
                 var etag = $"\"{manifest.ETag}\"";
                 http.Response.Headers.ETag = etag;
                 http.Response.Headers.CacheControl = "private, no-cache"; // revalidate every time: a 304 is cheap

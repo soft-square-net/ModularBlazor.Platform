@@ -43,7 +43,8 @@ public static class MenuItemKinds
 /// <param name="Icon">An icon name for layouts that show icons.</param>
 /// <param name="Badge">An API url ("api/...") the host asks for the entry's badge (see <see cref="MenuBadge"/>).</param>
 /// <param name="BadgeRefresh">Seconds between two asks; 0: the default (60).</param>
-/// <param name="Permissions">The user needs any one of them to see the entry (none: everyone who gets the module).</param>
+/// <param name="Permissions">The user needs any one of them to see the entry (none: everyone who gets the module). The
+/// server's manifest has already applied it.</param>
 public sealed record MenuItem(
     string Id,
     string Kind,

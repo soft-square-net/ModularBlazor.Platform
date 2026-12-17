@@ -102,6 +102,9 @@ public sealed class MenuLinkAttribute(string id, string title, string href) : At
   /// <summary>
   /// Permissions (any one of them) the user needs to see the link, e.g. "content.posts.review". None: everyone who gets the
   /// module. The server leaves the entry out of the user's menu; the page's API still checks for itself.
+  /// <para>A signed-in member who holds none of the module's permissions (its host module's, and those its menu names)
+  /// gets none of its entries. For a page that is for everyone anyway (a self-service page), write
+  /// <c>Permissions = new string[0]</c>: written out as empty, the link stays.</para>
   /// </summary>
   public string[] Permissions { get; set; } = [];
 }
@@ -130,7 +133,10 @@ public sealed class MenuGroupAttribute(string id, string title) : Attribute
 
   public int BadgeRefresh { get; set; }
 
-  /// <summary>Permissions (any one of them) the user needs to see the group, like <see cref="MenuLinkAttribute.Permissions"/>.</summary>
+  /// <summary>
+  /// Permissions (any one of them) the user needs to see the group, like <see cref="MenuLinkAttribute.Permissions"/> (an
+  /// empty array written out: the group is for everyone; its links still follow their own).
+  /// </summary>
   public string[] Permissions { get; set; } = [];
 }
 

@@ -89,6 +89,17 @@ example.
   attributes keeps its `NavTitle` entry, as a link in `main`. Layouts show a zone with
   `<MenuZone Zone="@MenuZones.Main" />` or build their own from `IMenuService.Zone(...)`.
 
+  **Who sees an entry** is decided by the server, so the menus only list what a user can use; the pages and their APIs
+  still check for themselves. `Permissions = new[] { "content.publish" }` on an entry asks for any one of them. A
+  signed-in member who holds none of a module's permissions gets no menu from it at all: the permissions are those its
+  host module declares (`ModuleManifest.Permissions`) and those its entries name. The two are matched by name: the host
+  module's id is part of the client module's (`Module.Content` and `content`), so a module built from the template needs
+  to declare nothing. Platform admins and a tenant's admins (`access.grants.manage`) are not held to that: they lose
+  only what entries name. Nor are public modules (`RequiresAuth = false`) and modules without permissions. A page
+  for everyone who gets the module says `Permissions = new string[0]` and stays, with the group over it: a self-service
+  page such as *My shifts*, or one whose rights the module keeps in its own data (Organization's customer admins),
+  which the server cannot know.
+
   Administrators change the menus on the client's **Menus** page (`/menus`), kept by the WebApi's `menus` core module
   (`/api/menus`): hide, rename (per language), move to another menu or group and reorder any entry by its id, and add
   links and groups of their own, to pages of the app or to external `http(s)` addresses (opened in a new tab), for

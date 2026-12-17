@@ -8,6 +8,7 @@ using soft.square.net.ModularBlazor.Abstractions.Shell;
 [assembly: MenuLink("posts", "Posts", "fixture/posts", Permissions = new[] { "fixture.posts.read", "bad name!" })]
 [assembly: MenuLink("all-bad", "Hidden", "fixture/hidden", Permissions = new[] { "no spaces allowed" })]
 [assembly: MenuLink("open", "Open", "fixture")]
+[assembly: MenuLink("everyone", "Everyone", "fixture/everyone", Permissions = new string[0])] // written out as empty
 
 [assembly: HeaderAction("bell", "Notifications", typeof(soft.square.net.ClientModules.Fixture.Bell), Icon = "bell", Order = 10)]
 [assembly: Dock("chat", "Chat", typeof(soft.square.net.ClientModules.Fixture.Panels.Chat), Badge = "api/fixture/unread", BadgeRefresh = 5,
