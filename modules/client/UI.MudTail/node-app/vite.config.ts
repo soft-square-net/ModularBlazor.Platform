@@ -50,6 +50,13 @@ const tidy = {
       if (!existsSync(from)) throw new Error(`${file} is missing (${from}): build MudTail first (npm run build:mudtail).`);
       cpSync(from, resolve(outDir, 'js/plugins', file));
     }
+    // The video player's site edition (public pages: /_content/soft.square.net.UI.MudTail/js/plugins/mudtail.video.site.js)
+    // and the chunks it fetches for HLS and DASH sources.
+    const videoSite = resolve(mudtailDist, 'mudtail.video.site.js');
+    if (!existsSync(videoSite)) throw new Error(`mudtail.video.site.js is missing (${videoSite}): build MudTail first (npm run build:mudtail).`);
+    cpSync(videoSite, resolve(outDir, 'js/plugins/mudtail.video.site.js'));
+    for (const chunk of globSync('chunks/video-site-*.js', { cwd: mudtailDist }))
+      cpSync(resolve(mudtailDist, chunk), resolve(outDir, 'js/plugins', chunk));
   },
   generateBundle(_options, bundle) {
     for (const [file, output] of Object.entries(bundle)) {

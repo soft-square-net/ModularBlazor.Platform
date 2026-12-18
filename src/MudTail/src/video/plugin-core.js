@@ -2,6 +2,7 @@
 // player-plugin.js = player only, for public sites. Built against ctx.mudtail, so it works bundled or via loadPlugin.
 
 import { createVideoPlayer } from './player.js';
+import { playerOptions, removeFallback } from './options.js';
 import { AD_PLAN_TYPE, AD_PLAN_VERSION, DEFAULT_POLICY, resolvePlan } from './ad-schedule.js';
 
 export const VIDEO_VERSION = '1.0.0';
@@ -18,19 +19,15 @@ export function playerComponent(host, options, emit, ctx) {
 
 /**
  * data-mud="video": <div data-mud="video" data-src="…" data-poster="…" data-ad-plan-src="…" data-autoplay="muted"
- * data-report-url="…" data-title="…"></div>, or an inline <script type="application/json"> with the options.
+ * data-report-url="…" data-title="…"></div>, and/or an inline <script type="application/json"> with options over them.
  * The element gets the handle as el.mudVideo; events are raised as "video:<name>" DOM events.
  */
 export function videoBehavior(el, ctx) {
-  const d = el.dataset;
-  const inline = el.querySelector('script[type="application/json"]')?.textContent;
-  const options = inline ? JSON.parse(inline) : {
-    src: d.src, poster: d.poster, title: d.title, adPlanSrc: d.adPlanSrc, autoplay: d.autoplay || 'none',
-    reportUrl: d.reportUrl, videoId: d.videoId, consent: { ads: d.consentAds === 'true' },
-  };
+  const options = playerOptions(el);
   if (!options.src) { console.warn('[MudTail Video] data-mud="video" needs data-src', el); return null; }
   const emit = (name, payload) => el.dispatchEvent(new CustomEvent(`video:${name}`, { detail: payload, bubbles: true }));
   const handle = playerComponent(el, options, emit, ctx);
+  removeFallback(el);
   el.mudVideo = handle;
   const dispose = handle.dispose;
   handle.dispose = () => { delete el.mudVideo; dispose(); };

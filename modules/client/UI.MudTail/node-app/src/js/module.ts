@@ -137,10 +137,14 @@ function besideModule(path: string): string | null {
 
 // ───────────── MudTail's own plugins, loaded on first use ─────────────
 
-/** The plugins this module ships: a chunk each, with a stylesheet pack (css/packs/) of the same name. */
+/** The plugins this module ships: a chunk each, with a stylesheet pack (css/packs/) of the same name unless listed below. */
 const PLUGINS: Record<string, () => Promise<{ default: { name: string } }>> = {
   'journal-entry-grid': () => import('mudtail/journal-entry-grid'),
+  video: () => import('mudtail/video'),
 };
+
+/** Plugins that bring their styles themselves. */
+const NO_PACK = new Set(['video']);
 
 /**
  * Installs one of MudTail's plugins unless it is there already; then create(name, …) builds its component. Safe to call
@@ -150,7 +154,7 @@ const PLUGINS: Record<string, () => Promise<{ default: { name: string } }>> = {
 async function ensurePlugin(name: string): Promise<void> {
   const load = Object.hasOwn(PLUGINS, name) ? PLUGINS[name] : null;
   if (!load) throw new Error(`UI.MudTail has no plugin "${name}". It has: ${Object.keys(PLUGINS).join(', ')}`);
-  const [plugin] = await Promise.all([load(), MudTail.loadPack(name)]);
+  const [plugin] = await Promise.all([load(), NO_PACK.has(name) ? null : MudTail.loadPack(name)]);
   if (!MudTail.hasPlugin(name)) await MudTail.loadPlugin(plugin.default);
 }
 
@@ -172,7 +176,7 @@ export default function init(ctx: ModuleContext) {
     mode: currentMode,
     setMode,
     watchMedia,
-    /** Installs a plugin this module ships ('journal-entry-grid') before the first create() of its component. */
+    /** Installs a plugin this module ships ('journal-entry-grid', 'video') before the first create() of its component. */
     ensurePlugin,
     dispose() {
       watchers.forEach((w) => w.dispose());

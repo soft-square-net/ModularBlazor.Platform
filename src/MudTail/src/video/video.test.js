@@ -10,6 +10,7 @@ import { formatClock } from './player.js';
 import { emptyPlan, addBreak, updateBreak, removeBreak, addAd, updateAd, moveAd, validatePlan, createHistory, slotOf } from './editor/model.js';
 import { resolvePlan, DEFAULT_POLICY } from './ad-schedule.js';
 import { VIDEO_PLAYER_AR } from './messages.ar.js';
+import { playerOptions, removeFallback } from './options.js';
 
 test('the two editions are one plugin; the player edition has no editor', () => {
   assert.equal(player.name, 'video');
@@ -132,4 +133,22 @@ test('history: undo, redo and the dirty flag', () => {
   assert.equal(h.redo(), b);
   h.markSaved();
   assert.ok(!h.dirty);
+});
+
+test('player options: data attributes, with the inline JSON over them', () => {
+  const inline = { textContent: '{"adPlan":{"type":"mudtail-ad-plan","version":1,"breaks":[]},"title":"From JSON"}' };
+  const el = { dataset: { src: '/v.mp4', title: 'From data' }, querySelector: () => inline };
+  const options = playerOptions(el);
+  assert.equal(options.src, '/v.mp4');
+  assert.equal(options.title, 'From JSON');
+  assert.equal(options.autoplay, 'none');
+  assert.equal(options.consent.ads, false);
+  assert.equal(options.adPlan.type, 'mudtail-ad-plan');
+  assert.equal(playerOptions({ dataset: { src: '/v.mp4' }, querySelector: () => null }).adPlan, undefined);
+});
+
+test('the server-written fallback video is removed once the player is there', () => {
+  let removed = false;
+  removeFallback({ querySelector: (s) => (s.includes('data-mud-fallback') ? { remove: () => { removed = true; } } : null) });
+  assert.ok(removed);
 });
