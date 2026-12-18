@@ -43,7 +43,7 @@ A handler is one of your module's dialogs (`[ClientDialog]`) plus an assembly at
 | title | The menu label in English; the module's i18n files translate it (key = the title) |
 | dialog | One of the module's own dialogs, `{moduleId}/{name}`. It opens as a window unless the caller says otherwise |
 | `Verb` | `FileVerbs.View` (the default), `Edit` or `Describe` |
-| `MimeTypes` | `type/subtype` or `type/*`. A file matches when its MIME type **or** its extension matches |
+| `MimeTypes` | `type/subtype`, `type/*`, or `*/*` for a file of any type. A file matches when its MIME type **or** its extension matches |
 | `Extensions` | `.png` (the dot is added when missing), for files whose MIME type is unknown or generic |
 | `Permissions` | The user needs any one of them to be offered the handler. The server leaves it out of the user's catalog otherwise |
 | `Icon` | A Lucide icon name |

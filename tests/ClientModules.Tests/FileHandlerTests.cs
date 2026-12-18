@@ -26,7 +26,7 @@ public sealed class FileHandlerTests
     [Fact]
     public void The_inspector_reads_file_handlers_and_checks_them()
     {
-        Fixture.FileHandlers.Select(h => h.Id).ShouldBe(["Module.Fixture:edit-image", "Module.Fixture:view-any"], ignoreOrder: true);
+        Fixture.FileHandlers.Select(h => h.Id).ShouldBe(["Module.Fixture:edit-image", "Module.Fixture:view-any", "Module.Fixture:any-type"], ignoreOrder: true);
 
         var edit = Fixture.FileHandlers.Single(h => h.Id == "Module.Fixture:edit-image");
         edit.Title.ShouldBe("Edit image");
@@ -46,10 +46,29 @@ public sealed class FileHandlerTests
         view.Multiple.ShouldBeTrue();
 
         Fixture.Warnings.ShouldContain(w => w.StartsWith("FileHandler 'edit-image'") && w.Contains("'not a mime'"));
+        Fixture.Warnings.ShouldContain(w => w.StartsWith("FileHandler 'edit-image'") && w.Contains("'*/png'"));
         Fixture.Warnings.ShouldContain(w => w.StartsWith("FileHandler 'edit-image'") && w.Contains("'.a b'"));
         Fixture.Warnings.ShouldContain(w => w.StartsWith("FileHandler 'foreign'") && w.Contains("not one of the module's dialogs"));
         Fixture.Warnings.ShouldContain(w => w.StartsWith("FileHandler 'no-types'") && w.Contains("no MIME type"));
         Fixture.Warnings.ShouldContain(w => w.StartsWith("FileHandler 'bad-verb'") && w.Contains("'print'"));
+    }
+
+    [Theory]
+    [InlineData("image/png", "photo.png")]
+    [InlineData("application/pdf", "report.pdf")]
+    [InlineData("application/zip", "archive.zip")]
+    [InlineData("model/gltf-binary", "chair.glb")]
+    [InlineData("application/octet-stream", "no-extension")] // Storage's type for a file it was told none
+    public void A_handler_for_any_type_is_kept_and_takes_every_typed_file(string mime, string name)
+    {
+        var declared = Fixture.FileHandlers.Single(h => h.Id == "Module.Fixture:any-type");
+        declared.MimeTypes.ShouldBe(["*/*"]);
+        Fixture.Warnings.ShouldNotContain(w => w.StartsWith("FileHandler 'any-type'"));
+
+        // As the client reads it from the manifest.
+        var web = new JsonSerializerOptions(JsonSerializerDefaults.Web);
+        var handler = JsonSerializer.Deserialize<FileHandlerInfo>(JsonSerializer.Serialize(declared, web), web)!;
+        handler.Matches(mime, name).ShouldBeTrue();
     }
 
     [Fact]

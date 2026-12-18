@@ -620,7 +620,8 @@ internal static partial class ClientModuleInspector
 
     /// <summary>
     /// The module's file handlers, checked: a local id, a title, one of the module's own dialogs, a known verb, and at
-    /// least one MIME type ("type/subtype", "type/*") or extension (".png"). What does not fit is left out with a warning.
+    /// least one MIME type ("type/subtype", "type/*", "*/*") or extension (".png"). What does not fit is left out with a
+    /// warning. The types are those <c>FileHandlerInfo.Matches</c> (Share.All) takes.
     /// </summary>
     private static List<ClientModuleFileHandler> FileHandlers(string moduleId, IReadOnlyList<ContributionDeclaration> declarations,
         IReadOnlyList<ClientModuleDialog> dialogs, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> texts, List<string> warnings)
@@ -648,7 +649,7 @@ internal static partial class ClientModuleInspector
             foreach (var m in Strings(d.Named, "MimeTypes").Select(m => m.Trim().ToLowerInvariant()))
             {
                 if (MimePattern().IsMatch(m)) { if (!mimes.Contains(m)) mimes.Add(m); }
-                else warnings.Add($"FileHandler '{local}': '{m}' is not a MIME type like 'image/png' or 'image/*'; it is ignored.");
+                else warnings.Add($"FileHandler '{local}': '{m}' is not a MIME type like 'image/png', 'image/*' or '*/*'; it is ignored.");
             }
             var extensions = new List<string>();
             foreach (var e in Strings(d.Named, "Extensions").Select(e => e.Trim().ToLowerInvariant()))
@@ -673,8 +674,11 @@ internal static partial class ClientModuleInspector
         return items;
     }
 
-    /// <summary>"image/png", "image/*", "application/vnd.openxmlformats-officedocument.wordprocessingml.document".</summary>
-    [GeneratedRegex(@"^[a-z0-9][a-z0-9!#$&^_.+-]{0,62}/(\*|[a-z0-9][a-z0-9!#$&^_.+-]{0,126})$")]
+    /// <summary>
+    /// "image/png", "image/*", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", or "*/*" for
+    /// any type ("*/png" is nothing).
+    /// </summary>
+    [GeneratedRegex(@"^(\*/\*|[a-z0-9][a-z0-9!#$&^_.+-]{0,62}/(\*|[a-z0-9][a-z0-9!#$&^_.+-]{0,126}))$")]
     private static partial Regex MimePattern();
 
     /// <summary>".png", ".tar.gz" is not one (the last part is what is matched).</summary>
