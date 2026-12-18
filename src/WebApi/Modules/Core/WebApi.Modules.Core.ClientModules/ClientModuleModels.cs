@@ -37,7 +37,10 @@ public sealed record ClientModuleNavItem(string Title, string Href, int Order = 
 /// <param name="External">An absolute http(s) link. Modules cannot declare one; kept for links an admin adds.</param>
 /// <param name="Badge">An API url ("api/...") the client asks for the entry's badge.</param>
 /// <param name="BadgeRefresh">Seconds between two asks (15-3600); 0: the client's default.</param>
-/// <param name="Permissions">The user needs any one of them to see the entry; null: everyone who gets the module.</param>
+/// <param name="Permissions">
+/// The user needs any one of them to see the entry; null or empty: everyone who gets the module. A member who holds none
+/// of the module's permissions sees only the empty ones (declared <c>Permissions = []</c>, for everyone).
+/// </param>
 public sealed record ClientModuleMenuItem(
     string Id,
     string Kind,

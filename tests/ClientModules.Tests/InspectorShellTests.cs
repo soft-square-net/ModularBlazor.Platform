@@ -142,6 +142,9 @@ public sealed class InspectorShellTests
         // Every name invalid: hidden from everyone rather than shown to everyone.
         Fixture.Menu.Single(m => m.Id == "Module.Fixture:all-bad").Permissions.ShouldBe([ClientModuleInspector.InvalidPermission]);
         Fixture.Menu.Single(m => m.Id == "Module.Fixture:open").Permissions.ShouldBeNull();
+
+        // Permissions written out as empty is not the same as left out: the entry is for everyone who gets the module.
+        Fixture.Menu.Single(m => m.Id == "Module.Fixture:everyone").Permissions.ShouldNotBeNull().ShouldBeEmpty();
     }
 
     [Fact]

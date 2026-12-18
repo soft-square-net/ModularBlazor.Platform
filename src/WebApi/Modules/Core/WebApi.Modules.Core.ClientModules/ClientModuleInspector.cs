@@ -409,9 +409,13 @@ internal static partial class ClientModuleInspector
             var refresh = badge is null ? 0 : d.Named.GetValueOrDefault("BadgeRefresh") as int? ?? 0;
             if (refresh != 0) refresh = Math.Clamp(refresh, 15, 3600);
 
+            // Permissions = [] as written (not the same as left out): the entry is for everyone who gets the module.
+            var permissions = d.Named.GetValueOrDefault("Permissions") is string[] { Length: 0 }
+                ? [] : Permissions(what, local, d.Named, warnings);
+
             items.Add(new ClientModuleMenuItem($"{moduleId}:{local}", group ? "group" : "link", zone, title, href, parent, Named("Icon"),
                 d.Named.GetValueOrDefault("Order") as int? ?? 100, Translations(title, texts), Badge: badge, BadgeRefresh: refresh,
-                Permissions: Permissions(what, local, d.Named, warnings)));
+                Permissions: permissions));
         }
 
         // A parent of the module's own that it does not declare: shown at the zone's top level instead.
