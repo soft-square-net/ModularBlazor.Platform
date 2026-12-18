@@ -26,6 +26,10 @@ using soft.square.net.ModularBlazor.Abstractions.Shell;
 [assembly: DockPanel("tools", "Tools", typeof(soft.square.net.ClientModules.Fixture.Bell), ForStudio = "fixture-studio", Area = "top")]
 [assembly: DockPanel("nostudio", "No studio", typeof(soft.square.net.ClientModules.Fixture.Bell))]
 
+// A section of the account page (ProfileSectionAttribute).
+[assembly: ProfileSection("my-fixture", "My fixture", typeof(soft.square.net.ClientModules.Fixture.Bell), Order = 3,
+    Permissions = new[] { "fixture.profile" })]
+
 // Studio blocks (StudioBlockContributionAttribute): a toolbox entry and a Properties editor for a block template.
 [assembly: StudioBlockContribution("fixture-block", "Fixture block", typeof(soft.square.net.ClientModules.Fixture.Bell), Studio = "fixture-studio",
     Icon = "megaphone", Permissions = new[] { "fixture.place" }, Order = 7)]

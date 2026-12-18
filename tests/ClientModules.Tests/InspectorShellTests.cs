@@ -18,7 +18,7 @@ public sealed class InspectorShellTests
     [Fact]
     public void Reads_header_actions_docks_and_context_panels()
     {
-        Fixture.Contributions.Where(c => c.Kind is not ("dock-panel" or "studio-block")).Select(c => c.Id)
+        Fixture.Contributions.Where(c => c.Kind is not ("dock-panel" or "studio-block" or "profile-section")).Select(c => c.Id)
             .ShouldBe(["Module.Fixture:bell", "Module.Fixture:chat", "Module.Fixture:comments"], ignoreOrder: true);
 
         var bell = Fixture.Contributions.Single(c => c.Id == "Module.Fixture:bell");
@@ -63,6 +63,19 @@ public sealed class InspectorShellTests
         var tools = Fixture.Contributions.Single(c => c.Id == "Module.Fixture:tools");
         tools.Area.ShouldBe("right");
         Fixture.Warnings.ShouldContain(w => w.StartsWith("DockPanel 'tools'") && w.Contains("'top'"));
+    }
+
+    [Fact]
+    public void Reads_profile_sections()
+    {
+        var section = Fixture.Contributions.Single(c => c.Kind == "profile-section");
+
+        section.Id.ShouldBe("Module.Fixture:my-fixture");
+        section.Title.ShouldBe("My fixture");
+        section.Component.ShouldBe("soft.square.net.ClientModules.Fixture.Bell");
+        section.Order.ShouldBe(3);
+        section.Permissions.ShouldBe(["fixture.profile"]);
+        section.Badge.ShouldBeNull();
     }
 
     [Fact]

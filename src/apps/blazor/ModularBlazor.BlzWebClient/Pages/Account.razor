@@ -2,6 +2,9 @@
 @using Microsoft.AspNetCore.Components.WebAssembly.Authentication
 @using Microsoft.Extensions.Configuration
 @using soft.square.net.ModularBlazor.Abstractions.Auth
+@using soft.square.net.ModularBlazor.Abstractions.Shell
+@using soft.square.net.ModularBlazor.BlzWebClient.Components
+@using soft.square.net.Share.All
 @inject AccountApi Api
 @inject ICurrentUserService Users
 @inject IIdentitySwitch Acting
@@ -9,6 +12,7 @@
 @inject NavigationManager Navigation
 @inject IConfiguration Configuration
 @inject IStringLocalizer<App> L
+@inject IShellContributions Shell
 @implements IDisposable
 
 @*
@@ -121,6 +125,12 @@
 
   @if (_account is not null)
   {
+    @* The modules' own sections ([assembly: ProfileSection]); the server has left out those the user may not see. *@
+    @foreach (var section in Shell.Of(ShellContributionKinds.ProfileSection))
+    {
+      <ProfileSectionHost @key="section.Id" Contribution="section" UserId="@_account.UserId" ReadOnly="ReadOnly" />
+    }
+
     <section class="mud-paper mud-elevation-1 blz-card">
       <h2 class="mud-typography mud-typography-h6">@L["Security and mail"]</h2>
       <div class="blz-row-actions">
@@ -158,10 +168,17 @@
   protected override async Task OnInitializedAsync()
   {
     Acting.Changed += OnActingChanged;
+    Shell.Changed += OnSectionsChanged;
     await LoadAsync();
   }
 
-  public void Dispose() => Acting.Changed -= OnActingChanged;
+  public void Dispose()
+  {
+    Acting.Changed -= OnActingChanged;
+    Shell.Changed -= OnSectionsChanged;
+  }
+
+  private void OnSectionsChanged() => _ = InvokeAsync(StateHasChanged);
 
   private void OnActingChanged() => _ = InvokeAsync(async () => { await LoadAsync(); StateHasChanged(); });
 

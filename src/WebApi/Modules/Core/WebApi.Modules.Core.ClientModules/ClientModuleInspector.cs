@@ -108,6 +108,7 @@ internal static partial class ClientModuleInspector
         [ShellNamespace + "ContextPanelAttribute"] = "context-panel",
         [ShellNamespace + "DockPanelAttribute"] = "dock-panel",
         [ShellNamespace + "StudioBlockContributionAttribute"] = "studio-block",
+        [ShellNamespace + "ProfileSectionAttribute"] = "profile-section",
     };
 
     /// <summary>
@@ -483,7 +484,7 @@ internal static partial class ClientModuleInspector
         var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var d in declarations)
         {
-            var what = d.Kind switch { "header-action" => "HeaderAction", "dock" => "Dock", "dock-panel" => "DockPanel", "studio-block" => "StudioBlockContribution", _ => "ContextPanel" };
+            var what = d.Kind switch { "header-action" => "HeaderAction", "dock" => "Dock", "dock-panel" => "DockPanel", "studio-block" => "StudioBlockContribution", "profile-section" => "ProfileSection", _ => "ContextPanel" };
             var local = d.Arguments.ElementAtOrDefault(0)?.Trim() ?? "";
             var title = d.Arguments.ElementAtOrDefault(1)?.Trim() ?? "";
             var component = d.Arguments.ElementAtOrDefault(2)?.Split(',', 2)[0].Trim() ?? "";
@@ -494,7 +495,7 @@ internal static partial class ClientModuleInspector
             if (!ids.Add(local)) { warnings.Add($"{what} '{local}': another contribution of the module has this id; left out."); continue; }
             if (!types.Contains(component)) { warnings.Add($"{what} '{local}': its component '{component}' is not a type of the module's own assembly; left out."); continue; }
 
-            var badge = d.Kind is "header-action" or "dock-panel" or "studio-block" ? null : BadgeUrl(what, local, Named("Badge"), warnings);
+            var badge = d.Kind is "header-action" or "dock-panel" or "studio-block" or "profile-section" ? null : BadgeUrl(what, local, Named("Badge"), warnings);
             var refresh = badge is null ? 0 : d.Named.GetValueOrDefault("BadgeRefresh") as int? ?? 0;
             if (refresh != 0) refresh = Math.Clamp(refresh, 15, 3600);
 

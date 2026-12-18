@@ -166,6 +166,20 @@ The component may take the context the layout hands it:
 
 Each one renders inside an error boundary: a failing contribution shows as unavailable and leaves the shell working.
 
+### Profile sections
+
+A module can also add a section to the **My account** page (`/account`), for what it keeps about the signed-in user.
+Layouts have no part in it: the host's page lists the sections below the account's own fields.
+
+```csharp title="Module.Organization/AssemblyInfo.cs"
+[assembly: ProfileSection("units", "Job and units", typeof(MyUnits), Order = 20, Permissions = new[] { "org.read" })]
+```
+
+The page shows the title and puts the component in a card; the module is downloaded when the page shows it. The section
+owns its data, its API and its Save button. `Context.ContextKey` is `ProfileContext.User` and `Context.ContextValue` the
+id of the user whose profile it shows. While acting as another member the page disables the section's form controls; the
+section's API must still refuse the writes.
+
 ### Context panels and the page context
 
 A context panel lets a module add to another module's pages without referencing it. It shows when its route matches
