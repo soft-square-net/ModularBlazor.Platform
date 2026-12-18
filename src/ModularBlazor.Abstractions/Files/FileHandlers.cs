@@ -27,7 +27,10 @@ public sealed class FileHandlerAttribute(string id, string title, string dialog)
     /// <summary>One of <see cref="FileVerbs"/> (<c>view</c> by default).</summary>
     public string Verb { get; set; } = FileVerbs.View;
 
-    /// <summary>"type/subtype" or "type/*". A file matches when its MIME type or its extension matches.</summary>
+    /// <summary>
+    /// "type/subtype", "type/*", or "*/*" for a file of any type. A file matches when its MIME type or its extension
+    /// matches.
+    /// </summary>
     public string[] MimeTypes { get; set; } = [];
 
     /// <summary>".png" (the dot is added when missing). Used when a file's MIME type is unknown or generic.</summary>

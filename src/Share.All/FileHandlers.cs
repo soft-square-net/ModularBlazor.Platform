@@ -33,7 +33,7 @@ public static class FileVerbs
 /// <param name="Title">The English label ("Edit image"); <see cref="Titles"/> holds the other languages.</param>
 /// <param name="Dialog">The dialog that opens the file, "{moduleId}/{name}" (one of the module's own [ClientDialog]s).</param>
 /// <param name="Verb">One of <see cref="FileVerbs"/>.</param>
-/// <param name="MimeTypes">"type/subtype" or "type/*" (lower case). With <see cref="Extensions"/>, a file matches either.</param>
+/// <param name="MimeTypes">"type/subtype", "type/*" or "*/*" (lower case). With <see cref="Extensions"/>, a file matches either.</param>
 /// <param name="Extensions">".png" (lower case, with the dot).</param>
 /// <param name="Permissions">The user needs any one of them to be offered the handler; null: everyone who gets the module.</param>
 /// <param name="Icon">An icon name (Lucide).</param>
@@ -71,8 +71,8 @@ public sealed record FileHandlerInfo(
 
     /// <summary>
     /// Whether the handler takes a file of this MIME type or name: its MIME type matches one of <see cref="MimeTypes"/>
-    /// ("image/png", or "image/*" for any image), or its name ends with one of <see cref="Extensions"/>. A handler with
-    /// neither takes no file.
+    /// ("image/png", "image/*" for any image, or "*/*" for any type), or its name ends with one of
+    /// <see cref="Extensions"/>. A handler with neither takes no file.
     /// </summary>
     public bool Matches(string? mimeType, string? fileName)
     {
