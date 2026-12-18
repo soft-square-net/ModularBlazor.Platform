@@ -110,12 +110,16 @@ const editor = createComponent('video-ad-editor', host, {
 
 ## Blazor
 
-لا يوجد مكون Razor. يخدم المضيف الملف المبني ومجلد `chunks/` بنفسه (`UI.MudTail` لا يشحنه)، ثم يحمل الإضافة وينشئ
-المكون:
+يوجد أيضاً بناء ثالث `mudtail.video.site.js` (`mudtail/video/site`) للصفحات التي يكتبها الخادم دون Blazor ودون أنماط
+MudTail: يضاف كسكربت module فيحوّل كل عنصر `data-mud="video"` في الصفحة إلى المشغّل، وخياراته من خصائص data ومن
+`<script type="application/json">` بداخله، ثم يزيل `<video data-mud-fallback>` الذي كتبه الخادم للقراء دون سكربتات.
+
+لا يوجد مكون Razor. تشحن `UI.MudTail` الإضافة (المشغّل والمحرّر، تُجلب عند أول استخدام) وبناء الموقع على
+`/_content/soft.square.net.UI.MudTail/js/plugins/mudtail.video.site.js`. حمّل الإضافة ثم أنشئ المكون:
 
 ```csharp
 var mud = await JS.InvokeAsync<IJSObjectReference>("moduleHost.get", "UI.MudTail");
-await mud.InvokeAsync<JsonElement>("loadPlugin", "./_content/MyCompany.Plugins/mudtail.video.player.js");
+await mud.InvokeVoidAsync("ensurePlugin", "video");
 player = await mud.InvokeAsync<IJSObjectReference>("create", "video-player", host,
     new { src = Video.Url, autoplay = "muted" }, DotNetObjectReference.Create(this));   // OnMudEvent
 ```

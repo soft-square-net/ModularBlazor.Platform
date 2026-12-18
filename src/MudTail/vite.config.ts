@@ -25,6 +25,7 @@ const lib = path.resolve(root, 'src');
 //   journal-entry-grid -> dist/mudtail.journal-entry-grid.js  the Journal Entry Grid plugin, styles included
 //   ads    -> dist/mudtail.ads.js       the Ads plugin (Google Ad Manager slots)
 //   ads-site -> dist/mudtail.ads.site.js  the Ads site edition: standalone, for server-rendered public pages
+//   video-site -> dist/mudtail.video.site.js  the video player, standalone, for server-rendered public pages
 //   (none) -> the demo/showcase app in demo/ (dev server, or `build:demo` into dist-demo/)
 
 // The Blazor build serves Monaco's stylesheet as the 'monaco' pack and its workers from dist/monaco/, so the stylesheets
@@ -138,6 +139,26 @@ export default defineConfig(({ mode }) => {
           fileName: () => (playerOnly ? 'mudtail.animator.player.js' : 'mudtail.animator.js'),
         },
         rolldownOptions: { external: [/^gsap$/] },
+      },
+    };
+  }
+
+  if (mode === 'video-site') {
+    // video-site -> dist/mudtail.video.site.js  the standalone player for server-rendered pages: no MudTail runtime
+    //               (UI.MudTail serves it, with the hls.js and dash.js chunks, from js/plugins/)
+    return {
+      publicDir: false,
+      build: {
+        outDir: 'dist',
+        emptyOutDir: false,
+        sourcemap: true,
+        target: 'es2022',
+        lib: {
+          entry: path.resolve(lib, 'video/site.js'),
+          formats: ['es'],
+          fileName: () => 'mudtail.video.site.js',
+        },
+        rolldownOptions: { output: { minify: true, chunkFileNames: 'chunks/video-site-[name]-[hash].js' } },
       },
     };
   }

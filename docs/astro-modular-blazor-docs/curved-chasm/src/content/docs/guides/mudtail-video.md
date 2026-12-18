@@ -16,6 +16,11 @@ video. MudTail does not decide which ad to show: it plays the plan it is given.
 | `mudtail/video/player` | `mudtail.video.player.js` | The player, for public pages |
 | `mudtail/video` | `mudtail.video.js` | The player and the editor, for admin pages |
 
+A third build, `mudtail.video.site.js` (`mudtail/video/site`), is for server-written pages with no Blazor and no
+MudTail stylesheet: added as a module script, it turns every `data-mud="video"` element on the page into the player,
+with the element's data attributes and its inline `<script type="application/json">` as options, and removes a
+`<video data-mud-fallback>` the server wrote inside for readers without scripts.
+
 Both register the plugin `video`, so install one per page. hls.js is fetched only for `.m3u8` sources (where Media
 Source Extensions are missing, native HLS is used) and dash.js only for `.mpd` sources.
 
@@ -109,12 +114,13 @@ non-skippable and pod-length limits). `save` returns the problems.
 
 ## Blazor
 
-There is no Razor component. The host serves the built file and its `chunks/` itself (`UI.MudTail` does not ship it),
-then loads the plugin and creates the component:
+There is no Razor component. `UI.MudTail` ships the plugin (the player and the editor, fetched on first use), and the
+site build at `/_content/soft.square.net.UI.MudTail/js/plugins/mudtail.video.site.js`. Load the plugin, then create the
+component:
 
 ```csharp
 var mud = await JS.InvokeAsync<IJSObjectReference>("moduleHost.get", "UI.MudTail");
-await mud.InvokeAsync<JsonElement>("loadPlugin", "./_content/MyCompany.Plugins/mudtail.video.player.js");
+await mud.InvokeVoidAsync("ensurePlugin", "video");
 player = await mud.InvokeAsync<IJSObjectReference>("create", "video-player", host,
     new { src = Video.Url, autoplay = "muted" }, DotNetObjectReference.Create(this));   // OnMudEvent
 ```
