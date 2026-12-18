@@ -6,6 +6,8 @@
     <p class="mud-typography mud-typography-body1">@Html.Raw(L["Signed in as <strong>{0}</strong> ({1}).", System.Net.WebUtility.HtmlEncode(User.FindFirstValue("name") ?? ""), System.Net.WebUtility.HtmlEncode(User.FindFirstValue("email") ?? "")].Value)</p>
     <div class="id-stack">
         <a class="mud-button-root mud-button-outlined mud-button-primary mud-button-medium id-block" href="/Account/Invitations">@L["Pending invitations"]</a>
+        <a class="mud-button-root mud-button-outlined mud-button-primary mud-button-medium id-block" href="/Account/TwoFactor">@L["Two-step sign-in"]</a>
+        <a class="mud-button-root mud-button-outlined mud-button-primary mud-button-medium id-block" href="/Account/Sessions">@L["Signed-in devices"]</a>
         <a class="mud-button-root mud-button-filled mud-button-primary mud-button-medium id-block" href="/Account/Logout">@L["Sign out"]</a>
     </div>
 }

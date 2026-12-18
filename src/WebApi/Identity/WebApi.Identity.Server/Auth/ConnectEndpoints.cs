@@ -112,7 +112,14 @@ public static class ConnectEndpoints
 
         var amr = TokenIssuer.ReadAmr(result.Principal!);
         if (await issuer.CheckAsync(user, tenantId, amr, ct) is { } refusal)
-            return Forbid(refusal.Error, refusal.Description);
+        {
+            // The person can fix an MFA refusal here: set up two-step sign-in, or sign in again with it.
+            if (refusal.Mfa == MfaStep.None || request.HasPromptValue(PromptValues.None))
+                return Forbid(refusal.Error, refusal.Description);
+            if (refusal.Mfa == MfaStep.SignIn) return LoginAgain(refusal.Description);
+            var back = context.Request.PathBase + context.Request.Path + QueryString.Create(ParametersOf(context.Request));
+            return Results.Redirect("/Account/TwoFactor?required=true&returnUrl=" + Uri.EscapeDataString(back));
+        }
 
         if (request.GetScopes().Contains(IdentityClaims.ElsaViewScope) && request.GetScopes().Contains(IdentityClaims.ApiScope))
             return Forbid(Errors.InvalidScope, $"'{IdentityClaims.ElsaViewScope}' and '{IdentityClaims.ApiScope}' are never in one token.");

@@ -45,7 +45,13 @@ public static class IdentityClaims
 }
 
 /// <summary>Why a token for a user and tenant is refused.</summary>
-public sealed record IssueRefusal(string Error, string Description);
+public sealed record IssueRefusal(string Error, string Description)
+{
+    /// <summary>What a person at a browser can do about it, when the refusal is the tenant's MFA policy.</summary>
+    public MfaStep Mfa { get; init; }
+}
+
+public enum MfaStep { None, Enrol, SignIn }
 
 /// <summary>
 /// Builds the principal behind every user token (authorization code and refresh) and enforces the tenant rules:
@@ -80,11 +86,10 @@ public sealed class TokenIssuer(IdentityDb db, UserManager<ApplicationUser> user
         var tenant = await db.Tenants.AsNoTracking().FirstOrDefaultAsync(t => t.TenantId == tenantId, ct);
         if (tenant?.RequireMfa == true)
         {
-            // Policy hook: enrolment and the two-factor sign-in step come later; the flag is enforced now.
             if (!await users.GetTwoFactorEnabledAsync(user))
-                return new(Errors.AccessDenied, $"mfa_required: Tenant '{tenantId}' requires multi-factor authentication and this account has no MFA enrolled. Enrol MFA, then sign in again.");
+                return new(Errors.AccessDenied, $"mfa_required: Tenant '{tenantId}' requires multi-factor authentication and this account has no MFA enrolled. Enrol MFA, then sign in again.") { Mfa = MfaStep.Enrol };
             if (!amr.Contains("mfa"))
-                return new(Errors.AccessDenied, $"mfa_required: Tenant '{tenantId}' requires multi-factor authentication. Sign in again with your second factor.");
+                return new(Errors.AccessDenied, $"mfa_required: Tenant '{tenantId}' requires multi-factor authentication. Sign in again with your second factor.") { Mfa = MfaStep.SignIn };
         }
 
         return null;

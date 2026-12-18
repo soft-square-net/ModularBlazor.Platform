@@ -127,6 +127,7 @@ builder.Services.AddOpenIddict()
 builder.Services.AddScoped<TokenIssuer>();
 builder.Services.AddScoped<TenantAuthorizations>();
 builder.Services.AddScoped<SessionEnds>();
+builder.Services.AddScoped<OwnSessions>();
 builder.Services.AddScoped<soft.square.net.WebApi.Identity.Server.Admin.PlatformAdmin>();
 builder.Services.AddLoginTime(); // login_at in the login cookie: lets an admin end one browser's sign-in (SessionEnds)
 builder.Services.AddMembershipAdmin();

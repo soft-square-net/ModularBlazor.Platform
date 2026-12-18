@@ -22,10 +22,9 @@ public sealed class LoginModel(SignInManager<ApplicationUser> signIn, IStringLoc
         if (result.Succeeded)
             return LocalRedirect(Url.IsLocalUrl(ReturnUrl) ? ReturnUrl! : "/");
 
-        // TODO(MFA): the second-factor step (authenticator app / WebAuthn) and enrolment UI come later; a tenant with
-        // RequireMfa already refuses tokens to accounts that did not sign in with MFA.
+        if (result.RequiresTwoFactor)
+            return RedirectToPage("/Account/LoginTwoFactor", new { returnUrl = ReturnUrl, rememberMe = RememberMe });
         Error = result.IsLockedOut ? texts["The account is locked. Try again in a few minutes."]
-              : result.RequiresTwoFactor ? texts["This account uses two-factor sign-in, which this page does not support yet."]
               : result.IsNotAllowed ? texts["This account may not sign in yet (email not confirmed?)."]
               : texts["Invalid email or password."];
         return Page();

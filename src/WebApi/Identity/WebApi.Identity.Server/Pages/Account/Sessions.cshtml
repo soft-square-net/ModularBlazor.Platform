@@ -1,0 +1,43 @@
+@page
+@model SessionsModel
+@{ ViewData["Title"] = L["Signed-in devices"].Value; }
+@if (Model.SignedOutOthers)
+{
+    <p class="mud-typography mud-typography-body2" role="status">@L["Every other sign-in was ended."]</p>
+}
+@if (Model.Sessions.Count == 0)
+{
+    <p class="mud-typography mud-typography-body2 id-muted">@L["No application is signed in with this account now."]</p>
+}
+@foreach (var session in Model.Sessions)
+{
+    var current = session.LoginAt is not null && session.LoginAt == Model.CurrentLogin;
+    <div class="id-session">
+        <strong class="mud-typography mud-typography-body2"><bdi>@string.Join(", ", session.Applications)</bdi></strong>
+        @if (session.Tenants.Count > 0)
+        {
+            <span class="mud-typography mud-typography-body2"><bdi>@string.Join(", ", session.Tenants)</bdi></span>
+        }
+        <span class="mud-typography mud-typography-caption id-muted">@L["Signed in {0} (UTC), last used {1} (UTC)", session.SignedInAt?.ToString("yyyy-MM-dd HH:mm") ?? "?", session.LastUsedAt?.ToString("yyyy-MM-dd HH:mm") ?? "?"]</span>
+        @if (current)
+        {
+            <span class="mud-typography mud-typography-caption">@L["This browser"]</span>
+        }
+        else
+        {
+            <form method="post" asp-page-handler="End">
+                <input type="hidden" asp-for="ReturnUrl" />
+                <input type="hidden" name="key" value="@session.Key" />
+                <button type="submit" class="mud-button-root mud-button-text mud-button-primary mud-button-small">@L["Sign out this device"]</button>
+            </form>
+        }
+    </div>
+}
+<form method="post" asp-page-handler="EndAll" class="id-stack">
+    <input type="hidden" asp-for="ReturnUrl" />
+    <button type="submit" class="mud-button-root mud-button-outlined mud-button-primary mud-button-medium id-block">@L["Sign out everywhere else"]</button>
+</form>
+@if (Model.Back is not null)
+{
+    <div class="id-stack"><a class="mud-button-root mud-button-text mud-button-primary mud-button-medium id-block" href="@Model.Back">@L["Back"]</a></div>
+}

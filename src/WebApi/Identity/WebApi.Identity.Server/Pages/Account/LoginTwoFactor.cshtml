@@ -1,0 +1,24 @@
+@page
+@model LoginTwoFactorModel
+@{ ViewData["Title"] = L["Two-step sign-in"].Value; }
+<form method="post" class="id-form">
+    <input type="hidden" asp-for="ReturnUrl" />
+    <input type="hidden" asp-for="RememberMe" />
+    <input type="hidden" asp-for="Recovery" />
+    @if (Model.Error is not null) { <p class="mud-typography mud-typography-body2 id-error" role="alert">@Model.Error</p> }
+
+    <div class="mud-input-control">
+        <label class="mud-input-label" asp-for="Code">@(Model.Recovery ? L["Recovery code"] : L["Code from your authenticator app"])</label>
+        <div class="mud-input-wrapper">
+            <input asp-for="Code" class="mud-input-slot" dir="ltr" autocomplete="one-time-code" inputmode="@(Model.Recovery ? "text" : "numeric")" autofocus required />
+        </div>
+    </div>
+
+    <button type="submit" class="mud-button-root mud-button-filled mud-button-primary mud-button-large id-block">@L["Verify"]</button>
+    <div class="id-stack">
+        <a class="mud-button-root mud-button-text mud-button-primary mud-button-medium id-block"
+           asp-page="/Account/LoginTwoFactor" asp-route-returnUrl="@Model.ReturnUrl" asp-route-rememberMe="@Model.RememberMe" asp-route-recovery="@(!Model.Recovery)">
+            @(Model.Recovery ? L["Use your authenticator app"] : L["Use a recovery code"])
+        </a>
+    </div>
+</form>

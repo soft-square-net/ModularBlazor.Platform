@@ -475,5 +475,7 @@
   "Change picture": "تغيير الصورة",
   "Remove picture": "إزالة الصورة",
   "JPEG, PNG or WebP, at most 2 MB. Members of your organisations can see it.": "JPEG أو PNG أو WebP، بحد أقصى 2 ميغابايت. يمكن لأعضاء مؤسساتك رؤيتها.",
-  "That picture can't be used: choose a JPEG, PNG or WebP of at most 2 MB.": "لا يمكن استخدام هذه الصورة: اختر صورة JPEG أو PNG أو WebP بحد أقصى 2 ميغابايت."
+  "That picture can't be used: choose a JPEG, PNG or WebP of at most 2 MB.": "لا يمكن استخدام هذه الصورة: اختر صورة JPEG أو PNG أو WebP بحد أقصى 2 ميغابايت.",
+  "Two-step sign-in": "تسجيل الدخول بخطوتين",
+  "Signed-in devices": "الأجهزة المسجّلة الدخول"
 }

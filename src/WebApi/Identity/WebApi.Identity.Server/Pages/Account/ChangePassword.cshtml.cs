@@ -75,11 +75,6 @@ public sealed class ChangePasswordModel(UserManager<ApplicationUser> users, Sign
     {
         Response.Headers.CacheControl = "no-store";
         Email = user.Email;
-        Back = Url.IsLocalUrl(ReturnUrl) || IsAppUrl(ReturnUrl) ? ReturnUrl : null;
+        Back = ReturnLinks.Safe(Url, options.Value, ReturnUrl);
     }
-
-    private bool IsAppUrl(string? url) =>
-        Uri.TryCreate(url, UriKind.Absolute, out var target)
-        && options.Value.BlazorClient.RedirectUris.Any(r => Uri.TryCreate(r, UriKind.Absolute, out var app)
-            && string.Equals(app.GetLeftPart(UriPartial.Authority), target.GetLeftPart(UriPartial.Authority), StringComparison.OrdinalIgnoreCase));
 }

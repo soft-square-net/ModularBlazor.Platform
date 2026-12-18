@@ -123,6 +123,19 @@ public sealed partial class PlatformAdmin(
     public async Task<AccountChanged> SignOutEverywhereAsync(string userId, CancellationToken ct) =>
         new(userId, "signed-out", await EndEverywhereAsync(await FindAsync(userId), ct));
 
+    /// <summary>
+    /// For a person who lost their authenticator and recovery codes: two-step sign-in off, a new key, every session
+    /// ended. They set it up again after signing in.
+    /// </summary>
+    public async Task<AccountChanged> ResetTwoFactorAsync(string userId, CancellationToken ct)
+    {
+        var user = await FindAsync(userId);
+        await users.SetTwoFactorEnabledAsync(user, false);
+        await users.ResetAuthenticatorKeyAsync(user);
+        await users.GenerateNewTwoFactorRecoveryCodesAsync(user, 0);
+        return new AccountChanged(userId, "two-factor-reset", await EndEverywhereAsync(user, ct));
+    }
+
     /// <summary>Grants or takes the platform-admin role; sessions are renewed so tokens carry the change.</summary>
     public async Task<AccountChanged> SetRolesAsync(string userId, AccountRolesInput input, CancellationToken ct)
     {

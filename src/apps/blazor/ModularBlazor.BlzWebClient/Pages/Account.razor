@@ -169,6 +169,8 @@
         @if (Acting.Current is null && ChangePasswordUrl is { } url)
         {
           <a class="mud-button-root mud-button-outlined mud-button-primary mud-button-medium" href="@url">@L["Change password"]</a>
+          <a class="mud-button-root mud-button-outlined mud-button-primary mud-button-medium" href="@IdentityPage("TwoFactor")">@L["Two-step sign-in"]</a>
+          <a class="mud-button-root mud-button-outlined mud-button-primary mud-button-medium" href="@IdentityPage("Sessions")">@L["Signed-in devices"]</a>
         }
         <a class="mud-button-root mud-button-text mud-button-primary mud-button-medium" href="mail/preferences">@L["Mail choices"]</a>
       </div>
@@ -194,9 +196,12 @@
 
   private bool ReadOnly => Acting.Current is not null;
 
-  private string? ChangePasswordUrl =>
+  private string? ChangePasswordUrl => IdentityPage("ChangePassword");
+
+  /// <summary>An account page of the identity service, which comes back here.</summary>
+  private string? IdentityPage(string page) =>
       Configuration["Oidc:Authority"] is { Length: > 0 } authority
-        ? $"{authority.TrimEnd('/')}/Account/ChangePassword?returnUrl={Uri.EscapeDataString(Navigation.ToAbsoluteUri("account").AbsoluteUri)}&ui_locales={Uri.EscapeDataString(Locales.Culture)}"
+        ? $"{authority.TrimEnd('/')}/Account/{page}?returnUrl={Uri.EscapeDataString(Navigation.ToAbsoluteUri("account").AbsoluteUri)}&ui_locales={Uri.EscapeDataString(Locales.Culture)}"
         : null;
 
   protected override async Task OnInitializedAsync()

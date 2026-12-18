@@ -42,6 +42,11 @@
         .id-row { display: flex; align-items: center; justify-content: space-between; margin: 4px 0 16px; }
         .id-toggle { background: transparent; border: 0; cursor: pointer; color: var(--mud-palette-text-secondary); font: inherit; font-size: .8125rem; }
         .id-tenant { justify-content: space-between; text-align: start; }
+        .id-qr { display: flex; justify-content: center; margin: 8px 0; }
+        .id-qr svg { max-width: 220px; height: auto; background: #fff; padding: 8px; border-radius: 8px; }
+        .id-key { text-align: center; font-size: 1rem; word-spacing: .25em; margin: 0 0 16px; }
+        .id-codes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; list-style: none; padding: 0; text-align: center; }
+        .id-session { display: grid; gap: 4px; padding: 10px 0; border-bottom: 1px solid var(--mud-palette-lines-default, #8884); }
     </style>
     @* Dark mode follows the system, like MudTail's own theme (data-theme on <html>). *@
     <script>if (matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.setAttribute('data-theme', 'dark');</script>

@@ -114,6 +114,7 @@ public static class ServiceAdminEndpoints
         platform.MapGet("/accounts/{userId}", (string userId, PlatformAdmin p, CancellationToken ct) => p.GetAccountAsync(userId, ct));
         platform.MapPost("/accounts/{userId}/lock", (string userId, PlatformAdmin p, CancellationToken ct) => p.LockAsync(userId, ct));
         platform.MapPost("/accounts/{userId}/unlock", (string userId, PlatformAdmin p, CancellationToken ct) => p.UnlockAsync(userId, ct));
+        platform.MapPost("/accounts/{userId}/reset-two-factor", (string userId, PlatformAdmin p, CancellationToken ct) => p.ResetTwoFactorAsync(userId, ct));
         platform.MapPost("/accounts/{userId}/sign-out", (string userId, PlatformAdmin p, CancellationToken ct) => p.SignOutEverywhereAsync(userId, ct));
         platform.MapPost("/accounts/{userId}/set-password-link", async (string userId, HttpContext http, [FromServices] SetPasswordLinks links,
             [FromServices] IdentityMail mail, CancellationToken ct) =>
