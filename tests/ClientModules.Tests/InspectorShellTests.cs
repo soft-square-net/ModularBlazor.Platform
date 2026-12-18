@@ -126,6 +126,14 @@ public sealed class InspectorShellTests
     }
 
     [Fact]
+    public void A_dialog_title_carries_the_translations_of_the_module()
+    {
+        // The fixture's i18n/ar.json: what another module shows of the dialog before this one is downloaded.
+        Fixture.Dialogs.Single(d => d.Id == "Module.Fixture/pick-file").Titles.ShouldNotBeNull()["ar"].ShouldBe("اختر ملفًا");
+        Fixture.Dialogs.Single(d => d.Id == "Module.Fixture/confirm").Titles.ShouldBeNull();
+    }
+
+    [Fact]
     public void Context_panels_keep_valid_routes_and_keys_only()
     {
         var comments = Fixture.Contributions.Single(c => c.Id == "Module.Fixture:comments");

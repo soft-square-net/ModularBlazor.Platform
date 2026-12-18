@@ -153,7 +153,10 @@ public static class DockPanelAreas
 /// module can find it by what it provides (<see cref="Provides"/>, e.g. "picker:asset") before it is downloaded.
 /// </summary>
 /// <param name="Id">"{module id}/{name}", e.g. "Module.Storage/pick-asset".</param>
-/// <param name="Title">Its default title (English).</param>
+/// <param name="Title">
+/// Its default title, the English text; <see cref="Titles"/> holds the other languages. IModuleDialogs.FindProviders
+/// gives it in the user's language.
+/// </param>
 /// <param name="Provides">Capabilities, "{kind}:{name}" in lower case: "picker:asset", "picker:term".</param>
 /// <param name="Permissions">
 /// A user needs any one of them to be offered the dialog by capability (FindProviders); null: everyone who gets the
@@ -162,9 +165,24 @@ public static class DockPanelAreas
 public sealed record ModuleDialogInfo(string Id, string? Title = null, IReadOnlyList<string>? Provides = null,
     IReadOnlyList<string>? Permissions = null)
 {
+    /// <summary>The title in other languages (culture → text), read from the module's i18n files when it is uploaded.</summary>
+    public IReadOnlyDictionary<string, string>? Titles { get; init; }
+
     /// <summary>The module that provides it: the part of <see cref="Id"/> before '/'.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
     public string ModuleId => Id.Split('/', 2)[0];
+
+    /// <summary>The title in the current UI culture (ar-EG, then ar), else <see cref="Title"/>.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string? LocalTitle => TitleIn(System.Globalization.CultureInfo.CurrentUICulture);
+
+    public string? TitleIn(System.Globalization.CultureInfo culture)
+    {
+        if (Titles is { Count: > 0 })
+            for (var c = culture; !string.IsNullOrEmpty(c.Name); c = c.Parent)
+                if (Titles.TryGetValue(c.Name, out var title) && !string.IsNullOrWhiteSpace(title)) return title;
+        return Title;
+    }
 
     public bool HasCapability(string capability) => Provides is { Count: > 0 } p && p.Contains(capability, StringComparer.OrdinalIgnoreCase);
 }

@@ -911,6 +911,15 @@
             "items": {
               "type": "string"
             }
+          },
+          "titles": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": {
+              "type": "string"
+            }
           }
         }
       },

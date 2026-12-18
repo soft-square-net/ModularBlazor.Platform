@@ -38,7 +38,7 @@ public interface IModuleDialogs
     /// e.g. <see cref="PickerCapabilities.Asset"/>), in module id order, followed by the host's own dialogs that provide it
     /// (a fallback any module replaces by providing the capability). A dialog with
     /// <see cref="ClientDialogAttribute.Permissions"/> the user holds none of is left out. Read from the catalog: no
-    /// module is loaded.
+    /// module is loaded, and each title is already in the user's language (from the module's i18n files).
     /// </summary>
     IReadOnlyList<ModuleDialogInfo> FindProviders(string capability) => [];
 
