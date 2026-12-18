@@ -97,8 +97,12 @@ example.
   to declare nothing. Platform admins and a tenant's admins (`access.grants.manage`) are not held to that: they lose
   only what entries name. Nor are public modules (`RequiresAuth = false`) and modules without permissions. A page
   for everyone who gets the module says `Permissions = new string[0]` and stays, with the group over it: a self-service
-  page such as *My shifts*, or one whose rights the module keeps in its own data (Organization's customer admins),
-  which the server cannot know.
+  page such as *My shifts*.
+
+  A module whose rights live in its own data rather than in grants (Organization's customer admins and the people of
+  an org) answers for itself: it declares `new ModuleProvider(ProviderContracts.ModuleAccess, key)` in its manifest and
+  registers an `IModuleAccessCheck`. The server asks it, as the caller, only when that caller would otherwise lose the
+  module's menu; "yes" (or no answer within 5 seconds) keeps the menu.
 
   Administrators change the menus on the client's **Menus** page (`/menus`), kept by the WebApi's `menus` core module
   (`/api/menus`): hide, rename (per language), move to another menu or group and reorder any entry by its id, and add

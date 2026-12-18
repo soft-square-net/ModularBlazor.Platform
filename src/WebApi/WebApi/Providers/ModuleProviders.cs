@@ -8,6 +8,7 @@ using Microsoft.Extensions.Options;
 using soft.square.net.WebApi.Contracts.Keywords;
 using soft.square.net.WebApi.Contracts.Providers;
 using soft.square.net.WebApi.Contracts.Publishing;
+using soft.square.net.WebApi.Contracts.Security;
 using soft.square.net.WebApi.Contracts.Tenancy;
 using soft.square.net.WebApi.Contracts.Trends;
 using soft.square.net.WebApi.Lookups;
@@ -139,8 +140,21 @@ internal sealed class ModuleProviders(
             : new ProviderAnswer<TResult>(provider.ModuleId, provider.Key) { Problem = "There is no tenant to ask for." };
     }
 
+    /// <summary>
+    /// Asks one declared provider whether or not the request has a tenant: for a contract whose answer needs none (a
+    /// module's access check reads the module's own data, which a central service keeps across tenants).
+    /// </summary>
+    public Task<ProviderAnswer<TResult>> AskWithOrWithoutTenantAsync<TProvider, TRequest, TResult>(
+        ProviderContract<TProvider, TRequest, TResult> contract, DeclaredProvider provider, TRequest request, TimeSpan timeout,
+        CancellationToken ct)
+        where TProvider : class where TRequest : class where TResult : class
+    {
+        if (!contract.IsValid(request)) throw new ArgumentException($"The {contract.Name} request is not valid.", nameof(request));
+        return AskAsync(contract, provider, tenantContext.Tenant, request, timeout, ct);
+    }
+
     private async Task<ProviderAnswer<TResult>> AskAsync<TProvider, TRequest, TResult>(
-        ProviderContract<TProvider, TRequest, TResult> contract, DeclaredProvider provider, TenantInfo tenant, TRequest request,
+        ProviderContract<TProvider, TRequest, TResult> contract, DeclaredProvider provider, TenantInfo? tenant, TRequest request,
         TimeSpan timeout, CancellationToken ct)
         where TProvider : class where TRequest : class where TResult : class
     {
@@ -181,11 +195,11 @@ internal sealed class ModuleProviders(
 
     private async Task<(TResult? Result, string? Problem)> LocalAsync<TProvider, TRequest, TResult>(
         ProviderContract<TProvider, TRequest, TResult> contract, IServiceProvider module, DeclaredProvider declared,
-        TenantInfo tenant, TRequest request, CancellationToken ct)
+        TenantInfo? tenant, TRequest request, CancellationToken ct)
         where TProvider : class where TRequest : class where TResult : class
     {
         // The module's database must be migrated for the tenant before it is read.
-        if (hostScope.GetService<ModuleTenantInitializer>() is { } initializer)
+        if (tenant is not null && hostScope.GetService<ModuleTenantInitializer>() is { } initializer)
             await initializer.ReadyAsync(declared.ModuleId, tenant).WaitAsync(ct);
 
         IServiceProvider services;
@@ -197,7 +211,7 @@ internal sealed class ModuleProviders(
         }
         else
         {
-            var scope = module.CreateTenantScope(tenant);
+            var scope = tenant is null ? module.CreateAsyncScope() : module.CreateTenantScope(tenant);
             (services, owner) = (scope.ServiceProvider, scope);
         }
         await using (owner)
@@ -216,7 +230,7 @@ internal sealed class ModuleProviders(
     }
 
     private async Task<(TResult? Result, string? Problem)> RemoteAsync<TProvider, TRequest, TResult>(
-        ProviderContract<TProvider, TRequest, TResult> contract, DeclaredProvider declared, TenantInfo tenant, TRequest request, CancellationToken ct)
+        ProviderContract<TProvider, TRequest, TResult> contract, DeclaredProvider declared, TenantInfo? tenant, TRequest request, CancellationToken ct)
         where TProvider : class where TRequest : class where TResult : class
     {
         var baseUrl = options.Value.RemoteBaseUrl is { Length: > 0 } own ? own : configuration["Lookups:RemoteBaseUrl"];
@@ -234,7 +248,7 @@ internal sealed class ModuleProviders(
             Content = JsonContent.Create(request, options: ProviderContract.Json)
         };
         message.Headers.TryAddWithoutValidation("Authorization", authorization);
-        message.Headers.TryAddWithoutValidation(TenancyNames.Header, tenant.Id);
+        if (tenant is not null) message.Headers.TryAddWithoutValidation(TenancyNames.Header, tenant.Id);
         // The other pool answers in the caller's language: its problems (a ProviderProblemException's message) are shown.
         if (CultureInfo.CurrentUICulture.Name is { Length: > 0 } culture)
             message.Headers.AcceptLanguage.Add(new StringWithQualityHeaderValue(culture));
@@ -320,4 +334,58 @@ internal sealed class TrendSources(ModuleProviders providers) : ITrendSources
 {
     public Task<IReadOnlyList<ProviderAnswer<IReadOnlyList<Trend>>>> TrendsAsync(TrendRequest request, CancellationToken ct = default) =>
         providers.AskAllAsync(ProviderContract.TrendSource, request, ct);
+}
+
+/// <summary>
+/// The active modules that declare an access check. Menus ask often (every signed-in user, at load and now and then), and
+/// reading the catalog takes the module store's lock, so it is read at most every half minute.
+/// </summary>
+internal sealed class ModuleAccessDirectory(IProviderDirectory directory, TimeProvider clock, ILogger<ModuleAccessDirectory> log)
+{
+    private static readonly TimeSpan Refresh = TimeSpan.FromSeconds(30);
+
+    private readonly SemaphoreSlim _gate = new(1, 1);
+    private volatile Snapshot _last = new([], DateTimeOffset.MinValue);
+
+    public async Task<IReadOnlyList<DeclaredProvider>> ListAsync(CancellationToken ct)
+    {
+        if (Fresh(_last)) return _last.Providers;
+        await _gate.WaitAsync(ct);
+        try
+        {
+            if (Fresh(_last)) return _last.Providers;
+            try
+            {
+                _last = new(await directory.ListAsync(ProviderContracts.ModuleAccess, ct), clock.GetUtcNow());
+            }
+            catch (Exception e) when (e is not OperationCanceledException)
+            {
+                // Keep the last list and read again next time.
+                log.LogWarning(e, "The modules' access checks could not be listed");
+            }
+            return _last.Providers;
+        }
+        finally { _gate.Release(); }
+    }
+
+    private bool Fresh(Snapshot last) => clock.GetUtcNow() - last.ReadAt < Refresh;
+
+    private sealed record Snapshot(IReadOnlyList<DeclaredProvider> Providers, DateTimeOffset ReadAt);
+}
+
+internal sealed class ModuleAccessChecks(ModuleProviders providers, ModuleAccessDirectory directory, IOptions<ProviderOptions> options)
+    : IModuleAccessChecks
+{
+    /// <summary>A menu waits for these, so they get less time than a publish check.</summary>
+    private static readonly TimeSpan Patience = TimeSpan.FromSeconds(5);
+
+    public async Task<IReadOnlyList<ProviderAnswer<ModuleAccessResult>>> AskAsync(IReadOnlyCollection<string> moduleIds, CancellationToken ct = default)
+    {
+        if (moduleIds.Count == 0) return [];
+        var wanted = moduleIds.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var timeout = options.Value.Timeout < Patience ? options.Value.Timeout : Patience;
+        return await Task.WhenAll((await directory.ListAsync(ct))
+            .Where(p => wanted.Contains(p.ModuleId))
+            .Select(p => providers.AskWithOrWithoutTenantAsync(ProviderContract.ModuleAccess, p, new ModuleAccessRequest(), timeout, ct)));
+    }
 }

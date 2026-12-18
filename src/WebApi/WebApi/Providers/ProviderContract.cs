@@ -3,6 +3,8 @@ using soft.square.net.WebApi.Contracts.Keywords;
 using soft.square.net.WebApi.Contracts.Packs;
 using soft.square.net.WebApi.Contracts.Providers;
 using soft.square.net.WebApi.Contracts.Publishing;
+using soft.square.net.WebApi.Contracts.Security;
+using soft.square.net.WebApi.Contracts.Tenancy;
 using soft.square.net.WebApi.Contracts.Trends;
 using soft.square.net.WebApi.Packs;
 
@@ -46,8 +48,15 @@ internal abstract class ProviderContract
         ProviderContracts.ConfigurationPack, p => p.Key, r => r.IsValid(), PackOperation.RunAsync,
         (result, request) => result.Answers(request) ? result : null, request => request.FromOutside());
 
+    /// <summary>Whether the caller has rights a module keeps in its own data: asked when the host builds menus.</summary>
+    public static readonly ProviderContract<IModuleAccessCheck, ModuleAccessRequest, ModuleAccessResult> ModuleAccess = new(
+        ProviderContracts.ModuleAccess, p => p.Key, _ => true,
+        (p, r, ct) => p.CheckAsync(r, ct),
+        (result, _) => result);
+
     public static IReadOnlyDictionary<string, ProviderContract> All { get; } =
-        new ProviderContract[] { PublishCheck, KeywordSuggester, TrendSource, ConfigurationPack }.ToDictionary(c => c.Name, StringComparer.Ordinal);
+        new ProviderContract[] { PublishCheck, KeywordSuggester, TrendSource, ConfigurationPack, ModuleAccess }
+            .ToDictionary(c => c.Name, StringComparer.Ordinal);
 }
 
 /// <param name="clean">The answer as the caller gets it; null when it is malformed.</param>
@@ -112,18 +121,29 @@ internal sealed class ProviderContract<TProvider, TRequest, TResult>(
 /// <summary>
 /// <c>POST /api/{prefix}/providers/{contract}/{key}</c>, mapped by the host into the module's own route group for the
 /// providers its manifest declares, so the gateway routes it to the pool that runs the module. A signed-in caller of the
-/// tenant is required; the provider checks the rest (that the caller may read the post, <c>ai.use</c>, ...).
+/// tenant is required (an access check, which menus ask for users who may have none, needs only a signed-in caller); the
+/// provider checks the rest (that the caller may read the post, <c>ai.use</c>, ...).
 /// </summary>
 internal static class ProviderEndpoints
 {
     public static void Map(IEndpointRouteBuilder group, IReadOnlyList<ModuleProvider> declared)
     {
         var served = declared.Select(p => (p.Contract, p.Key)).ToHashSet();
+        Task<IResult> Serve(string contract, string key, HttpContext http, CancellationToken ct) =>
+            served.Contains((contract, key)) && ProviderContract.All.TryGetValue(contract, out var definition)
+                ? definition.ServeAsync(http, key, ct)
+                : Task.FromResult(Results.Problem($"This module provides no {contract} '{key}'.", statusCode: StatusCodes.Status404NotFound));
+
         group.MapPost("/providers/{contract}/{key}", (string contract, string key, HttpContext http, CancellationToken ct) =>
-                served.Contains((contract, key)) && ProviderContract.All.TryGetValue(contract, out var definition)
-                    ? definition.ServeAsync(http, key, ct)
-                    : Task.FromResult(Results.Problem($"This module provides no {contract} '{key}'.", statusCode: StatusCodes.Status404NotFound)))
+                Serve(contract, key, http, ct))
             .RequireAuthorization()
             .ExcludeFromDescription();
+        // The literal segment wins over {contract}: this route alone runs without a tenant.
+        if (declared.Any(p => p.Contract == ProviderContracts.ModuleAccess))
+            group.MapPost($"/providers/{ProviderContracts.ModuleAccess}/{{key}}", (string key, HttpContext http, CancellationToken ct) =>
+                    Serve(ProviderContracts.ModuleAccess, key, http, ct))
+                .TenantOptional()
+                .RequireAuthorization()
+                .ExcludeFromDescription();
     }
 }

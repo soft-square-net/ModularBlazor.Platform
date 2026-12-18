@@ -109,14 +109,15 @@ internal sealed class ClientModuleCatalog
     /// <summary>
     /// The modules the caller may use, with only the menu entries and shell contributions their <paramref name="permissions"/>
     /// allow (an entry that names permissions needs one of them). A signed-in user who administers nothing also gets no
-    /// menu of a module whose permissions they hold none of, per <paramref name="serverModules"/>. The ETag hashes the
-    /// filtered list, so it changes when the caller's permissions do.
+    /// menu of a module whose permissions they hold none of, per <paramref name="serverModules"/>, unless the module says
+    /// its own data gives them rights (<paramref name="ownRights"/>). The ETag hashes the filtered list, so it changes when
+    /// the caller's rights do.
     /// </summary>
     public ClientModuleManifest Manifest(ClaimsPrincipal user, string? tenant, IReadOnlySet<string> permissions,
-        IReadOnlyList<ModulePermissionSet>? serverModules = null)
+        IReadOnlyList<ModulePermissionSet>? serverModules = null, IReadOnlySet<string>? ownRights = null)
     {
         var modules = FilterByPermissions(Visible(user, tenant).Select(Describe).ToList(), permissions, serverModules,
-            IsOrdinaryUser(user, permissions));
+            IsOrdinaryUser(user, permissions), ownRights);
         var etag = Convert.ToHexStringLower(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(modules, Json)))[..32];
         return new ClientModuleManifest(etag, modules);
     }
@@ -150,12 +151,13 @@ internal sealed class ClientModuleCatalog
     /// menu entry inside a left-out group (of any module), so a hidden group's links do not surface at the top;</item>
     /// <item>a module's whole menu when the caller holds none of its permissions: those its menu names and those of its
     /// server modules (<see cref="Serves"/>). Server permissions alone hide a menu only from an
-    /// <paramref name="ordinaryUser"/>, and never a public module's. Entries declared to need none
+    /// <paramref name="ordinaryUser"/>, and never a public module's, and not one of the server modules in
+    /// <paramref name="ownRights"/> (their data gives the caller rights). Entries declared to need none
     /// (<c>Permissions = []</c>) stay, with the groups over them.</item>
     /// </list>
     /// </summary>
     internal static List<ClientModuleDescriptor> FilterByPermissions(List<ClientModuleDescriptor> modules, IReadOnlySet<string> permissions,
-        IReadOnlyList<ModulePermissionSet>? serverModules = null, bool ordinaryUser = false)
+        IReadOnlyList<ModulePermissionSet>? serverModules = null, bool ordinaryUser = false, IReadOnlySet<string>? ownRights = null)
     {
         bool Allowed(IReadOnlyList<string>? needed) => needed is not { Count: > 0 } || needed.Any(permissions.Contains);
 
@@ -174,10 +176,11 @@ internal sealed class ClientModuleCatalog
             // go too, and so do its old single NavTitle/NavHref entries (they would take the menu's place). A public
             // module is for whoever gets it.
             var named = m.Menu.SelectMany(i => i.Permissions ?? []).ToList();
-            var declared = (serverModules ?? []).Where(s => Serves(m.Id, s.ModuleId))
-                .SelectMany(s => s.Permissions).Select(p => p.Name).ToList();
+            var served = (serverModules ?? []).Where(s => Serves(m.Id, s.ModuleId)).ToList();
+            var declared = served.SelectMany(s => s.Permissions).Select(p => p.Name).ToList();
             var gated = named.Count > 0 || (ordinaryUser && m.RequiresAuth && declared.Count > 0);
-            var noAccess = gated && !named.Concat(declared).Any(permissions.Contains);
+            var noAccess = gated && !named.Concat(declared).Any(permissions.Contains)
+                && !served.Any(s => ownRights?.Contains(s.ModuleId) == true);
             var menu = m.Menu.Where(i => !hidden.Contains(i.Id)).ToList();
             if (noAccess) menu = ForEveryone(menu);
             var nav = noAccess ? [] : m.Nav;

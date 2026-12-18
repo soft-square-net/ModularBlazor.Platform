@@ -32,7 +32,10 @@ public static partial class ProviderContracts
     /// <summary><see cref="Packs.IConfigurationPackContributor"/>: a module's part of configuration packs.</summary>
     public const string ConfigurationPack = "configuration-pack";
 
-    public static IReadOnlyList<string> All { get; } = [PublishCheck, KeywordSuggester, TrendSource, ConfigurationPack];
+    /// <summary><see cref="Security.IModuleAccessCheck"/>: whether the caller has rights a module keeps in its own data.</summary>
+    public const string ModuleAccess = "module-access";
+
+    public static IReadOnlyList<string> All { get; } = [PublishCheck, KeywordSuggester, TrendSource, ConfigurationPack, ModuleAccess];
 
     public const int MaxKeyLength = 64;
 

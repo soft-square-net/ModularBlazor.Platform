@@ -1,7 +1,9 @@
 using System.Globalization;
 using System.Net;
 using System.Text.Json;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -9,6 +11,7 @@ using Microsoft.Extensions.Options;
 using soft.square.net.WebApi.Contracts.Keywords;
 using soft.square.net.WebApi.Contracts.Providers;
 using soft.square.net.WebApi.Contracts.Publishing;
+using soft.square.net.WebApi.Contracts.Security;
 using soft.square.net.WebApi.Contracts.Tenancy;
 using soft.square.net.WebApi.Contracts.Trends;
 using soft.square.net.WebApi.Modularity;
@@ -402,6 +405,84 @@ public sealed class ModuleProviderTests
         var content = new ByteArrayContent(output.ToArray());
         if (http.Response.ContentType is { } type) content.Headers.ContentType = System.Net.Http.Headers.MediaTypeHeaderValue.Parse(type);
         return new HttpResponseMessage((HttpStatusCode)http.Response.StatusCode) { Content = content };
+    }
+
+    private IModuleAccessChecks Access(TenantInfo? tenant = null) => new ModuleAccessChecks(Providers(tenant),
+        new ModuleAccessDirectory(_directory, TimeProvider.System, NullLogger<ModuleAccessDirectory>.Instance), Options.Create(_options));
+
+    [Fact]
+    public async Task An_access_check_is_asked_of_the_named_modules_that_declare_one_with_or_without_a_tenant()
+    {
+        _directory.Add(ProviderContracts.ModuleAccess, "organization", "organization");
+        _directory.Add(ProviderContracts.ModuleAccess, "other", "other");
+        var tenants = new List<string?>();
+        Load("organization", s => s.AddScoped<IModuleAccessCheck>(sp =>
+            new FakeAccess("organization", () => tenants.Add(sp.GetRequiredService<ITenantContext>().Tenant?.Id))));
+
+        var none = await Access().AskAsync(["organization", "files"]);
+        var acme = await Access(Acme).AskAsync(["organization"]);
+
+        none.ShouldHaveSingleItem().Result.ShouldBe(new ModuleAccessResult(true));
+        acme.ShouldHaveSingleItem().Answered.ShouldBeTrue();
+        tenants.ShouldBe([null, "acme"]);
+    }
+
+    [Fact]
+    public async Task An_access_check_that_fails_has_no_answer()
+    {
+        _directory.Add(ProviderContracts.ModuleAccess, "organization", "organization");
+        Load("organization", s => s.AddScoped<IModuleAccessCheck>(_ => new FakeAccess("organization", () => throw new IOException("down"))));
+
+        (await Access(Acme).AskAsync(["organization"])).ShouldHaveSingleItem().Answered.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task Over_http_an_access_check_carries_the_callers_token_and_no_tenant_the_request_has_not()
+    {
+        _options.RemoteBaseUrl = "http://pools.internal/";
+        _directory.Add(ProviderContracts.ModuleAccess, "organization", "organization");
+        _http.Serve = _ => Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new StringContent("{\"hasAccess\":false}", System.Text.Encoding.UTF8, "application/json")
+        });
+
+        var answers = await Access().AskAsync(["organization"]);
+
+        answers.ShouldHaveSingleItem().Result.ShouldBe(new ModuleAccessResult(false));
+        var sent = _http.Sent.ShouldHaveSingleItem();
+        sent.RequestUri!.ToString().ShouldBe("http://pools.internal/api/organization/providers/module-access/organization");
+        sent.Headers.Authorization!.ToString().ShouldBe("Bearer caller-token");
+        sent.Headers.Contains(TenancyNames.Header).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Only_the_access_check_route_of_a_module_runs_without_a_tenant()
+    {
+        var builder = WebApplication.CreateBuilder();
+        builder.Services.AddAuthorization();
+        var app = builder.Build();
+
+        ProviderEndpoints.Map(app.MapGroup("/api/organization"),
+            [new ModuleProvider(ProviderContracts.ModuleAccess, "organization"), new ModuleProvider(ProviderContracts.PublishCheck, "org")]);
+
+        var routes = ((IEndpointRouteBuilder)app).DataSources.SelectMany(d => d.Endpoints).OfType<RouteEndpoint>()
+            .ToDictionary(e => e.RoutePattern.RawText!, e => e.Metadata.GetMetadata<TenantOptionalMetadata>() is not null);
+        routes.ShouldBe(new Dictionary<string, bool>
+        {
+            ["/api/organization/providers/{contract}/{key}"] = false,
+            ["/api/organization/providers/module-access/{key}"] = true
+        }, ignoreOrder: true);
+    }
+
+    private sealed class FakeAccess(string key, Action asked) : IModuleAccessCheck
+    {
+        public string Key => key;
+
+        public Task<ModuleAccessResult> CheckAsync(ModuleAccessRequest request, CancellationToken ct = default)
+        {
+            asked();
+            return Task.FromResult(new ModuleAccessResult(true));
+        }
     }
 
     private sealed class FakeDirectory : IProviderDirectory
