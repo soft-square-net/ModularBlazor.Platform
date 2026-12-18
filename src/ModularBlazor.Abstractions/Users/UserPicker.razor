@@ -46,6 +46,7 @@
       var chosen = Selected.Any(s => s.UserId == person.UserId);
       <label class="mud-lookup-picker__row @(chosen ? "selected" : "")" @key="person.UserId">
         <input type="@(Multiple ? "checkbox" : "radio")" name="@_group" checked="@chosen" @onchange="() => ToggleAsync(person)" />
+        <UserAvatar UserId="@person.UserId" Name="@person.DisplayName" Version="@person.AvatarVersion" />
         <span class="mud-lookup-picker__text"><bdi>@person.DisplayName</bdi></span>
         @if (person.Email is { } email)
         {

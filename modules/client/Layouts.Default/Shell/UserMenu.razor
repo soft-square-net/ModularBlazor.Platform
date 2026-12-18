@@ -1,4 +1,7 @@
+@using Microsoft.Extensions.DependencyInjection
+@using soft.square.net.ModularBlazor.Abstractions.Users
 @implements IDisposable
+@inject IServiceProvider Services
 @inject ICurrentUserService Users
 @inject IAuthenticationService Auth
 @inject IStringLocalizer<DefaultLayout> L
@@ -16,14 +19,14 @@ else
   <div class="shell-dropdown @(Open ? "open" : null)" @onkeydown="OnKeyDown">
     <button type="button" class="shell-avatar-button" aria-haspopup="true" aria-expanded="@(Open ? "true" : "false")"
             aria-controls="shell-user-menu" @onclick="() => OpenChanged.InvokeAsync(!Open)" title="@_user.Name">
-      <span class="shell-avatar" aria-hidden="true">@Initials(_user.Name)</span>
+      <span class="shell-avatar" aria-hidden="true">@Face</span>
       <span class="sr-only">@L["Account"]</span>
     </button>
     @if (Open)
     {
       <div id="shell-user-menu" class="shell-menu shell-menu--end" aria-label="@L["Account"]">
         <div class="shell-menu-header">
-          <span class="shell-avatar" aria-hidden="true">@Initials(_user.Name)</span>
+          <span class="shell-avatar" aria-hidden="true">@Face</span>
           <div>
             <div class="shell-menu-name">@_user.Name</div>
             @if (_user.Roles.Count > 0)
@@ -53,14 +56,38 @@ else
 
   protected override async Task OnInitializedAsync()
   {
+    _avatars = Services.GetService<IUserAvatars>();
+    if (_avatars is not null) _avatars.Changed += OnChanged;
     Users.Changed += OnChanged;
     _user = await Users.GetUserInfoAsync();
+    await LoadPictureAsync();
   }
+
+  private IUserAvatars? _avatars;
+  private string? _picture;
+
+  private async Task LoadPictureAsync() =>
+    _picture = _user is null || _avatars is null ? null : await _avatars.GetOwnAsync();
+
+  // The picture, or the initials when there is none.
+  private RenderFragment Face => builder =>
+  {
+    if (_picture is null)
+    {
+      builder.AddContent(0, Initials(_user?.Name ?? ""));
+      return;
+    }
+    builder.OpenElement(1, "img");
+    builder.AddAttribute(2, "src", _picture);
+    builder.AddAttribute(3, "alt", "");
+    builder.CloseElement();
+  };
 
   // Never block on the async user lookup (.Result freezes WebAssembly): hop onto the renderer and await it there.
   private void OnChanged() => _ = InvokeAsync(async () =>
   {
     _user = await Users.GetUserInfoAsync();
+    await LoadPictureAsync();
     StateHasChanged();
   });
 
@@ -89,5 +116,9 @@ else
     };
   }
 
-  public void Dispose() => Users.Changed -= OnChanged;
+  public void Dispose()
+  {
+    Users.Changed -= OnChanged;
+    if (_avatars is not null) _avatars.Changed -= OnChanged;
+  }
 }

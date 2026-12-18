@@ -13,7 +13,7 @@ public sealed class AccountApi(IHttpClientFactory httpClients)
 {
   private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
-  public sealed record Account(string UserId, string? Email, string? DisplayName, string? Language);
+  public sealed record Account(string UserId, string? Email, string? DisplayName, string? Language, string? AvatarVersion = null);
 
   public sealed record Member(string Tenant, string TenantName, string? DisplayName, string? EffectiveName, string? JobTitle,
       string? PhoneNumber, bool SharePhone, bool CanEditName, bool IsTenantAdmin = false);

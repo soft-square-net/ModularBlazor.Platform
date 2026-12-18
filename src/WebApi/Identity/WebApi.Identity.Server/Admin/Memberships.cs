@@ -42,7 +42,10 @@ public sealed record MemberStatusChanged(string UserId, string Tenant, string St
 public sealed record MemberRemoved(string UserId, string Tenant, bool Removed, int RevokedAuthorizations);
 
 /// <summary>A member as the other members of the tenant see them.</summary>
-public sealed record MemberName(string UserId, string DisplayName);
+public sealed record MemberName(string UserId, string DisplayName)
+{
+    public string? AvatarVersion { get; init; }
+}
 
 /// <summary>
 /// A search of a tenant's members for a user picker: by text (<see cref="Q"/>) a page at a time, or the members with
@@ -62,7 +65,10 @@ public sealed record MemberSearchInput(string? Q = null, int Skip = 0, int Take 
 
 /// <summary>One member found: their name as members see it, the email when it was asked for, and the membership status.</summary>
 /// <param name="Status">"Active", or "Suspended" for a member who joined and was suspended since.</param>
-public sealed record MemberSearchItem(string UserId, string DisplayName, string? Email, string Status);
+public sealed record MemberSearchItem(string UserId, string DisplayName, string? Email, string Status)
+{
+    public string? AvatarVersion { get; init; }
+}
 
 /// <param name="HasMore">More members after this page (read as take + 1 rows, no count).</param>
 public sealed record MemberSearchPage(IReadOnlyList<MemberSearchItem> Items, bool HasMore);
@@ -128,7 +134,7 @@ public sealed class Memberships(IdentityDb db, UserManager<ApplicationUser> user
         var names = new List<MemberName>();
         foreach (var row in rows)
         {
-            if (NameOf(row) is { } name) names.Add(new MemberName(row.Membership.UserId, name));
+            if (NameOf(row) is { } name) names.Add(new MemberName(row.Membership.UserId, name) { AvatarVersion = row.User.AvatarVersion });
         }
         return names;
     }
@@ -178,7 +184,7 @@ public sealed class Memberships(IdentityDb db, UserManager<ApplicationUser> user
             var email = includeEmails ? Clean(row.User.Email) : null;
             var name = NameOf(row) ?? email;
             if (name is null) continue;
-            items.Add(new MemberSearchItem(row.Membership.UserId, name, email, row.Membership.Status.ToString()));
+            items.Add(new MemberSearchItem(row.Membership.UserId, name, email, row.Membership.Status.ToString()) { AvatarVersion = row.User.AvatarVersion });
         }
         return new MemberSearchPage(items, hasMore);
     }

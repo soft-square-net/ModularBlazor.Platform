@@ -371,6 +371,10 @@ namespace soft.square.net.WebApi.Identity.Server.Data.Migrations
                     b.Property<int>("AccessFailedCount")
                         .HasColumnType("integer");
 
+                    b.Property<string>("AvatarVersion")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
                     b.Property<string>("ConcurrencyStamp")
                         .IsConcurrencyToken()
                         .HasColumnType("text");
@@ -592,6 +596,20 @@ namespace soft.square.net.WebApi.Identity.Server.Data.Migrations
                     b.ToTable("Tenants", "identity");
                 });
 
+            modelBuilder.Entity("soft.square.net.WebApi.Identity.Server.Data.UserAvatar", b =>
+                {
+                    b.Property<string>("UserId")
+                        .HasColumnType("text");
+
+                    b.Property<byte[]>("Image")
+                        .IsRequired()
+                        .HasColumnType("bytea");
+
+                    b.HasKey("UserId");
+
+                    b.ToTable("UserAvatars", "identity");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -683,6 +701,15 @@ namespace soft.square.net.WebApi.Identity.Server.Data.Migrations
                     b.HasOne("soft.square.net.WebApi.Identity.Server.Data.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("soft.square.net.WebApi.Identity.Server.Data.UserAvatar", b =>
+                {
+                    b.HasOne("soft.square.net.WebApi.Identity.Server.Data.ApplicationUser", null)
+                        .WithOne()
+                        .HasForeignKey("soft.square.net.WebApi.Identity.Server.Data.UserAvatar", "UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

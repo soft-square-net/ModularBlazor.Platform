@@ -97,7 +97,7 @@ internal sealed class IdentityServiceUserSearch(IHttpClientFactory clients, IHtt
             .Where(i => !string.IsNullOrWhiteSpace(i.UserId) && !string.IsNullOrWhiteSpace(i.DisplayName)
                 && (ids is null || ids.Contains(i.UserId, StringComparer.Ordinal)))
             .Select(i => new UserSummary(i.UserId!, i.DisplayName!.Trim(), emails && !string.IsNullOrWhiteSpace(i.Email) ? i.Email.Trim() : null,
-                string.Equals(i.Status, UserStatuses.Suspended, StringComparison.OrdinalIgnoreCase) ? UserStatuses.Suspended : UserStatuses.Active))
+                string.Equals(i.Status, UserStatuses.Suspended, StringComparison.OrdinalIgnoreCase) ? UserStatuses.Suspended : UserStatuses.Active) { AvatarVersion = i.AvatarVersion })
             .ToList();
         return new UserSearchPage(items, output?.HasMore == true, emails);
     }
@@ -106,7 +106,7 @@ internal sealed class IdentityServiceUserSearch(IHttpClientFactory clients, IHtt
 
     private sealed record Output(List<OutputItem>? Items, bool HasMore);
 
-    private sealed record OutputItem(string? UserId, string? DisplayName, string? Email, string? Status);
+    private sealed record OutputItem(string? UserId, string? DisplayName, string? Email, string? Status, string? AvatarVersion);
 }
 
 /// <summary>Where the identity service is reached: <c>Auth:UserNames:BaseUrl</c> (an internal address), else <c>Auth:Authority</c>.</summary>

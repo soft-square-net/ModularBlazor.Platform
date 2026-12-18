@@ -238,10 +238,12 @@ for the WebApi (audience `modular-webapi`); the user is always the token's `sub`
 
 | Method and path | What it does |
 | --- | --- |
-| `GET /api/account/me` | `{userId, email, displayName, language}` |
+| `GET /api/account/me` | `{userId, email, displayName, language, avatarVersion}` |
 | `PUT /api/account/me` `{"displayName?","language?"}` | The account's name and language (`ar`, `en`: `Localization:Cultures`). `null` leaves a value |
 | `GET /api/account/me/tenants/{tenant}` | `{tenant, tenantName, displayName, effectiveName, jobTitle, phoneNumber, sharePhone, canEditName}` |
 | `PUT /api/account/me/tenants/{tenant}` `{"displayName?","phoneNumber?","sharePhone?"}` | The name used in this tenant and the phone number. `null` leaves a value, `""` clears it |
+| `GET`, `PUT`, `DELETE /api/account/me/avatar` | The account's picture. `PUT` takes the picture as the body (JPEG, PNG or WebP, at most 2 MB) |
+| `GET /api/tenants/{tenant}/avatars/{userId}?v=` | A joined member's picture, for the tenant's active members (token for that tenant) |
 
 - A tenant's routes need a token for **that** tenant and an `Active` membership.
 - `GET` also says `isTenantAdmin`. Tenant roles are not in the token, so the host asks this to link **Members** for a
@@ -250,6 +252,9 @@ for the WebApi (audience `modular-webapi`); the user is always the token's `sub`
   phone number the member doesn't share is hidden.
 - **Phone:** per tenant, private unless the member shares it. A shared one is in the member list of the membership and
   service admin APIs (`phone`). No list for ordinary members shows it yet.
+- **Picture:** one per account, in this service's database. It is cut to the middle square, at most 256 pixels, and
+  written again as WebP, so none of the file's metadata is kept. Never public: apps fetch it with a token. Member names
+  and searches carry `avatarVersion`, which changes with the picture.
 - **Names switch** (`profile-policy`): when off, the member can't change the tenant's name for them. They can still
   change their account's name; a tenant with the switch off that was showing it keeps the old one as its own.
 - A new name reaches tokens at the next refresh.

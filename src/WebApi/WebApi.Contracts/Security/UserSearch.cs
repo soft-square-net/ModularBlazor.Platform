@@ -24,7 +24,11 @@ public sealed record UserSearchRequest(string? Q = null, int Skip = 0, int Take 
 /// <summary>A member of the tenant as the user picker shows them.</summary>
 /// <param name="Email">Only for callers who hold <see cref="UserPermissions.EmailRead"/>; otherwise null.</param>
 /// <param name="Status"><see cref="UserStatuses.Active"/> or <see cref="UserStatuses.Suspended"/> (joined, then suspended).</param>
-public sealed record UserSummary(string UserId, string DisplayName, string? Email, string Status);
+public sealed record UserSummary(string UserId, string DisplayName, string? Email, string Status)
+{
+    /// <summary>Changes with their picture; null without one.</summary>
+    public string? AvatarVersion { get; init; }
+}
 
 public static class UserStatuses
 {
