@@ -179,6 +179,8 @@ A tenant admin sees only that tenant's members, never the user's other tenants.
 | `POST …/members/{userId}/suspend` | Sets `Suspended` and **revokes that tenant's refresh tokens and codes** |
 | `POST …/members/{userId}/activate` | Sets a suspended member back to `Active` (an invited user has to accept) |
 | `DELETE …/members/{userId}` | Removes the membership and the tenant profile, and **revokes that tenant's refresh tokens and codes** |
+| `PUT …/members/{userId}` `{"displayName?","jobTitle?"}` | A member's name and job title in this tenant (`null` leaves a value, `""` clears it). The account itself stays the user's |
+| `GET`, `PUT …/profile-policy` `{"allowSelfNameEdit"}` | Whether members may change their own names (on by default); see [My account](#my-account) |
 | `PUT /api/admin/tenants/{tenant}` | Sets the tenant display name and `RequireMfa` (platform admin only) |
 
 Revocation works through the tenant-bound authorizations: OpenIddict refuses every refresh token of a revoked
@@ -228,6 +230,30 @@ nothing is queued, `emailQueued` is false and the sign-in page shows no "Forgot 
   (`ForgotPassword`, `Identity:ForgotPasswordLinkLifetime`, default 1 hour) and may replace a password, since it only
   ever goes to the account's own address. Asking for one signs no one out; setting the password ends it (and every
   earlier one) and marks the address confirmed.
+
+## My account
+
+The self-service API behind the app's **My account** page (`/account` in the Blazor host). It takes a user's token
+for the WebApi (audience `modular-webapi`); the user is always the token's `sub`.
+
+| Method and path | What it does |
+| --- | --- |
+| `GET /api/account/me` | `{userId, email, displayName, language}` |
+| `PUT /api/account/me` `{"displayName?","language?"}` | The account's name and language (`ar`, `en`: `Localization:Cultures`). `null` leaves a value |
+| `GET /api/account/me/tenants/{tenant}` | `{tenant, tenantName, displayName, effectiveName, jobTitle, phoneNumber, sharePhone, canEditName}` |
+| `PUT /api/account/me/tenants/{tenant}` `{"displayName?","phoneNumber?","sharePhone?"}` | The name used in this tenant and the phone number. `null` leaves a value, `""` clears it |
+
+- A tenant's routes need a token for **that** tenant and an `Active` membership.
+- **While acting as another member** ([impersonation](#impersonation)) reads work, every write is refused (403), and a
+  phone number the member doesn't share is hidden.
+- **Phone:** per tenant, private unless the member shares it. A shared one is in the member list of the membership and
+  service admin APIs (`phone`). No list for ordinary members shows it yet.
+- **Names switch** (`profile-policy`): when off, the member can't change the tenant's name for them. They can still
+  change their account's name; a tenant with the switch off that was showing it keeps the old one as its own.
+- A new name reaches tokens at the next refresh.
+- **Password:** not in the API. `/Account/ChangePassword` (this service's own sign-in cookie) asks for the current
+  one; a wrong one counts towards the lockout. `?returnUrl=` leads back only to the Blazor client's origins. Sessions
+  elsewhere at this service end at their next security-stamp check; apps' refresh tokens are not revoked.
 
 ## Service admin API
 
@@ -356,8 +382,9 @@ Development value is in `appsettings.Development.json`; elsewhere it comes from 
   - the ASP.NET Core Identity tables;
   - the OpenIddict tables (applications, authorizations, scopes, tokens);
   - `TenantMemberships` (UserId, TenantId, Status, Role, InvitedBy, InvitedAt, JoinedAt);
-  - `TenantProfiles` (UserId, TenantId, DisplayName, JobTitle);
-  - `Tenants` (TenantId, DisplayName, RequireMfa).
+  - `TenantProfiles` (UserId, TenantId, DisplayName, JobTitle, PhoneNumber, SharePhone);
+  - `Tenants` (TenantId, DisplayName, RequireMfa, AllowSelfNameEdit);
+  - `AspNetUsers` also holds the account's `DisplayName` and `Language`.
 - **Npgsql only.** `WebApi.Data`'s engine abstraction is built for per-tenant module databases: it references
   `WebApi.Contracts`, all four EF providers and per-engine migration assemblies. This service has one database of its
   own, so it uses `UseNpgsql` directly. Supporting another engine means one migration set per engine, like the

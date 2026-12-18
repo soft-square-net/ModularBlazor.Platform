@@ -6,6 +6,7 @@ using System.Net.Http.Json;
 using System.Security.Claims;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using identity::soft.square.net.WebApi.Identity.Server.Account;
 using identity::soft.square.net.WebApi.Identity.Server.Admin;
 using identity::soft.square.net.WebApi.Identity.Server.Auth;
 using identity::soft.square.net.WebApi.Identity.Server.Data;
@@ -33,15 +34,14 @@ using SetPasswordModel = identity::soft.square.net.WebApi.Identity.Server.Pages.
 namespace soft.square.net.WebApi.Tests.Security;
 
 /// <summary>
-/// Set-password links of the identity service: an invitation that creates an account answers with one, an admin can ask
-/// for a fresh one (Administration > Members, "New set-password link"), and /Account/SetPassword sets the password once.
-/// The host runs the service's own admin routes and Razor pages; tokens for the admins come from a password grant this
-/// test host adds (the real service has none).
+/// The identity service's own admin and account routes and Razor pages on a test host (SQLite, ephemeral keys), with
+/// the tokens of a password grant the host adds (the real service has none). Seeded: a platform admin and "boss", the
+/// tenant admin of acme.
 /// </summary>
-public class SetPasswordLinkTests : IAsyncLifetime
+public abstract class IdentityHostTest : IAsyncLifetime
 {
     private const string MembersSecret = "members-test-secret";
-    private const string ImpersonationSecret = "impersonation-test-secret";
+    protected const string ImpersonationSecret = "impersonation-test-secret";
     private const string AdminSecret = "admin-test-secret";
     protected const string Password = "Pa55word!";
     protected const string NewPassword = "N3w-Passw0rd!";
@@ -108,6 +108,7 @@ public class SetPasswordLinkTests : IAsyncLifetime
         builder.Services.AddMembershipAdmin();
         builder.Services.AddServiceAdmin();
         builder.Services.AddImpersonation(builder.Configuration);
+        builder.Services.AddAccountSelfService();
         builder.Services.AddSingleton(TimeProvider.System);
         builder.Services.AddIdentityLocalization(builder.Configuration);
         builder.Services.AddRazorPages().AddApplicationPart(typeof(SetPasswordModel).Assembly);
@@ -121,6 +122,8 @@ public class SetPasswordLinkTests : IAsyncLifetime
         _app.MapPost("/connect/token", TokenAsync);
         _app.MapMembershipAdmin();
         _app.MapServiceAdmin();
+        _app.MapImpersonation();
+        _app.MapAccountSelfService();
         _app.MapRazorPages();
 
         await SeedAsync();
@@ -203,7 +206,7 @@ public class SetPasswordLinkTests : IAsyncLifetime
         return JsonDocument.Parse(text).RootElement.GetProperty("access_token").GetString()!;
     }
 
-    private async Task<string> AdminClientTokenAsync()
+    protected async Task<string> AdminClientTokenAsync()
     {
         using var response = await _http.PostAsync("connect/token", new FormUrlEncodedContent(new Dictionary<string, string>
         {
@@ -269,6 +272,16 @@ public class SetPasswordLinkTests : IAsyncLifetime
         return await _http.SendAsync(request, Ct);
     }
 
+}
+
+/// <summary>
+/// Set-password links of the identity service: an invitation that creates an account answers with one, an admin can ask
+/// for a fresh one (Administration > Members, "New set-password link"), and /Account/SetPassword sets the password once.
+/// The host runs the service's own admin routes and Razor pages; tokens for the admins come from a password grant this
+/// test host adds (the real service has none).
+/// </summary>
+public class SetPasswordLinkTests : IdentityHostTest
+{
     // ------------------------------------------------------------------------------------------------ tests
 
     [Fact]

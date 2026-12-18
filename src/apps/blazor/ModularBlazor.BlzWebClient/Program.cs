@@ -37,6 +37,9 @@ builder.Services.AddWebApiClient(gateway);
 builder.Services.AddScoped<HostModulesApi>();
 builder.Services.AddScoped<PacksApi>();
 builder.Services.AddScoped<MailApi>();
+// The signed-in user's own account (identity service), and the language kept on it.
+builder.Services.AddScoped<AccountApi>();
+builder.Services.AddScoped<AccountLanguageSync>();
 // Live: ILiveChannel on the gateway's live hub (hubs/live), connected while the user is signed in.
 builder.Services.AddLiveChannel(gateway);
 
@@ -123,6 +126,9 @@ await host.Services.GetRequiredService<BrandingService>().InitializeAsync();
 
 // The language, before the first render: the saved choice or the default (MudTail is active by now, so it follows).
 await host.Services.GetRequiredService<LocaleService>().InitializeAsync();
+
+// The language saved on the account wins once the user is known (never blocks the first render).
+host.Services.GetRequiredService<AccountLanguageSync>().Start();
 
 // Live updates: connect now if the user is signed in, and follow sign-in and sign-out (never blocks the first render).
 await host.Services.StartLiveChannelAsync();

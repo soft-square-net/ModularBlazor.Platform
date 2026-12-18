@@ -17,6 +17,8 @@
     POST   api/admin/tenants/{tenant}/members/{userId}/suspend  (also ends the member's sessions in that tenant)
     POST   api/admin/tenants/{tenant}/members/{userId}/activate (not for a pending invitation)
     DELETE api/admin/tenants/{tenant}/members/{userId}          (also ends the member's sessions in that tenant)
+    PUT    api/admin/tenants/{tenant}/members/{userId}          { displayName, jobTitle } in this tenant ("" clears)
+    GET/PUT api/admin/tenants/{tenant}/profile-policy           { allowSelfNameEdit } (members changing their own names)
   The tenant list comes from the Tenancy core module through the gateway (GET api/tenancy/tenants). The identity
   service allows platform-admin, or an active tenant-admin member whose token is for the same tenant.
 *@
@@ -62,6 +64,41 @@
   @if (_error is not null)
   {
     <p class="mud-typography mud-typography-body2 adm-error" role="alert">@_error</p>
+  }
+
+  @if (_allowSelfNameEdit is { } allow)
+  {
+    <label class="adm-row-actions">
+      <input type="checkbox" checked="@allow" disabled="@_busy" @onchange="SetPolicyAsync" />
+      <span class="mud-typography mud-typography-body2">@L["Members may change their own names (on My account)"]</span>
+    </label>
+  }
+
+  @if (_edit is not null)
+  {
+    <section class="mud-paper mud-elevation-2 adm-card-section">
+      <h2 class="mud-typography mud-typography-h6">@L["Name and job title of {0}", _edit.Who]</h2>
+      <form class="adm-form" @onsubmit="SaveEditAsync" @onsubmit:preventDefault>
+        <div class="adm-grid">
+          <div class="mud-input-control">
+            <label class="mud-input-label" for="adm-edit-name">@L["Display name in this tenant"]</label>
+            <div class="mud-input-wrapper">
+              <input id="adm-edit-name" class="mud-input-slot" maxlength="100" @bind="_edit.DisplayName" />
+            </div>
+          </div>
+          <div class="mud-input-control">
+            <label class="mud-input-label" for="adm-edit-title">@L["Job title"]</label>
+            <div class="mud-input-wrapper">
+              <input id="adm-edit-title" class="mud-input-slot" maxlength="100" @bind="_edit.JobTitle" />
+            </div>
+          </div>
+        </div>
+        <div class="adm-row-actions">
+          <button type="submit" class="mud-button-root mud-button-filled mud-button-primary mud-button-medium" disabled="@_busy">@L["Save"]</button>
+          <button type="button" class="mud-button-root mud-button-text mud-button-surface mud-button-medium" @onclick="() => _edit = null">@L["Cancel"]</button>
+        </div>
+      </form>
+    </section>
   }
 
   @if (_link is not null)
@@ -129,7 +166,8 @@
 @code {
   /// <summary>The identity service's MemberView.</summary>
   private sealed record Member(string UserId, string? Email, string? DisplayName, string Status, string Role,
-      string? InvitedBy, DateTimeOffset InvitedAt, DateTimeOffset? JoinedAt, bool HasPassword = true);
+      string? InvitedBy, DateTimeOffset InvitedAt, DateTimeOffset? JoinedAt, bool HasPassword = true,
+      string? JobTitle = null, string? Phone = null);
 
   /// <summary>The identity service's SetPasswordLink, and MemberInvited (which carries one for a new account).</summary>
   private sealed record SetPasswordLink(string Url, DateTimeOffset ExpiresAt, bool EmailQueued = false);
@@ -148,12 +186,24 @@
     public string Role { get; set; } = "member";
   }
 
+  private sealed class EditForm
+  {
+    public string UserId { get; set; } = "";
+    public string Who { get; set; } = "";
+    public string? DisplayName { get; set; }
+    public string? JobTitle { get; set; }
+  }
+
+  private sealed record ProfilePolicy(bool AllowSelfNameEdit);
+
   private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
   private IReadOnlyList<object> Columns =>
   [
     new { key = "email", title = L["Email"].Value },
     new { key = "name", title = L["Display name"].Value },
+    new { key = "jobTitle", title = L["Job title"].Value },
+    new { key = "phone", title = L["Phone number"].Value },
     new { key = "role", title = L["Role"].Value, type = "enum", options = new[] { L["member"].Value, L["tenant-admin"].Value } },
     new { key = "status", title = L["Status"].Value, type = "enum", options = new[] { L["Active"].Value, L["Invited"].Value, L["Suspended"].Value } },
     new { key = "password", title = L["Password"].Value, type = "enum", options = new[] { L["Set"].Value, L["Not set"].Value } },
@@ -164,6 +214,7 @@
   // Not "edit"/"delete": MudTail reserves those ids for its own edit dialog.
   private IReadOnlyList<object> RowActions =>
   [
+    new { id = "profile", label = L["Name and job title"].Value },
     new { id = "link", label = L["New set-password link"].Value },
     new { id = "suspend", label = L["Suspend"].Value },
     new { id = "activate", label = L["Activate"].Value },
@@ -175,6 +226,8 @@
   private List<Member> _members = [];
   private string? _tenant;
   private InviteForm? _invite;
+  private EditForm? _edit;
+  private bool? _allowSelfNameEdit; // null: not loaded (or a server without the setting)
   private ShownLink? _link;
   private bool _busy;
   private string? _error;
@@ -199,6 +252,7 @@
   {
     _tenant = e.Value?.ToString();
     _invite = null;
+    _edit = null;
     _link = null;
     await LoadMembersAsync();
   }
@@ -212,8 +266,41 @@
       await EnsureSuccessAsync(response);
       _members = (await response.Content.ReadFromJsonAsync<List<Member>>(Json) ?? [])
           .OrderBy(m => m.Email, StringComparer.OrdinalIgnoreCase).ToList();
+
+      using var policy = await Identity.GetAsync(PolicyUrl);
+      _allowSelfNameEdit = policy.IsSuccessStatusCode ? (await policy.Content.ReadFromJsonAsync<ProfilePolicy>(Json))?.AllowSelfNameEdit : null;
     });
     if (_table is not null) await _table.SetDataAsync(_members.Select(ToRow).ToList());
+  }
+
+  private string PolicyUrl => $"api/admin/tenants/{Uri.EscapeDataString(_tenant ?? "")}/profile-policy";
+
+  private async Task SetPolicyAsync(ChangeEventArgs e)
+  {
+    var allow = e.Value is true;
+    var ok = await RunAsync(async () =>
+    {
+      using var response = await Identity.PutAsJsonAsync(PolicyUrl, new ProfilePolicy(allow), Json);
+      await EnsureSuccessAsync(response);
+      _allowSelfNameEdit = allow;
+      await MudTail.ToastAsync(L["Saved."], "success");
+    });
+    if (!ok) await LoadMembersAsync();
+  }
+
+  private async Task SaveEditAsync()
+  {
+    if (_edit is null) return;
+    var edit = _edit;
+    var ok = await RunAsync(async () =>
+    {
+      using var response = await Identity.PutAsJsonAsync($"{MembersUrl}/{Uri.EscapeDataString(edit.UserId)}",
+          new { displayName = edit.DisplayName ?? "", jobTitle = edit.JobTitle ?? "" }, Json);
+      await EnsureSuccessAsync(response);
+      _edit = null;
+      await MudTail.ToastAsync(L["Saved."], "success");
+    });
+    if (ok) await LoadMembersAsync();
   }
 
   private object ToRow(Member m) => new
@@ -221,6 +308,8 @@
     id = m.UserId,
     email = m.Email ?? m.UserId,
     name = m.DisplayName ?? "-",
+    jobTitle = m.JobTitle ?? "-",
+    phone = m.Phone ?? "-",
     role = L[m.Role].Value,
     status = L[m.Status].Value,
     password = m.HasPassword ? L["Set"].Value : L["Not set"].Value,
@@ -257,6 +346,13 @@
     if (e.Action == "link" && member.HasPassword)
     {
       await MudTail.ToastAsync(L["{0} has a password already; a set-password link is only for an account that never set one.", who], "info");
+      return;
+    }
+
+    if (e.Action == "profile")
+    {
+      _edit = new() { UserId = member.UserId, Who = who, DisplayName = member.DisplayName, JobTitle = member.JobTitle };
+      StateHasChanged();
       return;
     }
 

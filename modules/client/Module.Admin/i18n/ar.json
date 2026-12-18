@@ -49,5 +49,13 @@
   "409: the account belongs to other tenants as well (or holds a platform role); a platform admin can issue its link.": "409: الحساب ينتمي إلى مستأجرين آخرين أيضًا (أو يحمل دورًا على مستوى المنصة)؛ يمكن لمسؤول المنصة إصدار رابطه.",
   "The link was emailed to {0}. You can also give it to them yourself. It works once, until {1}; a new link replaces it.": "أُرسل الرابط بالبريد إلى {0}. يمكنك أيضًا إعطاؤه له بنفسك. يعمل مرة واحدة حتى {1}، ويحل محله أي رابط أحدث.",
   "The identity service sends no email (no mail server is set up): give this link to the person yourself. It works once, until {0}; a new link replaces it.": "لا ترسل خدمة الهوية بريدًا (لم يُضبط خادم بريد): أعطِ هذا الرابط للشخص بنفسك. يعمل مرة واحدة حتى {0}، ويحل محله أي رابط أحدث.",
-  "{0} is invited to {1} and gets an email. They join when they accept the invitation.": "تمت دعوة {0} إلى {1} وسيصله بريد بذلك. ينضم عند قبول الدعوة."
+  "{0} is invited to {1} and gets an email. They join when they accept the invitation.": "تمت دعوة {0} إلى {1} وسيصله بريد بذلك. ينضم عند قبول الدعوة.",
+  "Members may change their own names (on My account)": "يمكن للأعضاء تغيير أسمائهم (من صفحة حسابي)",
+  "Name and job title of {0}": "الاسم والمسمى الوظيفي لـ {0}",
+  "Name and job title": "الاسم والمسمى الوظيفي",
+  "Job title": "المسمى الوظيفي",
+  "Phone number": "رقم الهاتف",
+  "Saved.": "تم الحفظ.",
+  "Save": "حفظ",
+  "Cancel": "إلغاء"
 }

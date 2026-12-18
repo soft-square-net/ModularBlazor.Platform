@@ -385,6 +385,10 @@ namespace soft.square.net.WebApi.Identity.Server.Data.Migrations
                     b.Property<bool>("EmailConfirmed")
                         .HasColumnType("boolean");
 
+                    b.Property<string>("Language")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("boolean");
 
@@ -554,6 +558,13 @@ namespace soft.square.net.WebApi.Identity.Server.Data.Migrations
                     b.Property<string>("JobTitle")
                         .HasColumnType("text");
 
+                    b.Property<string>("PhoneNumber")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<bool>("SharePhone")
+                        .HasColumnType("boolean");
+
                     b.HasKey("UserId", "TenantId");
 
                     b.ToTable("TenantProfiles", "identity");
@@ -564,6 +575,9 @@ namespace soft.square.net.WebApi.Identity.Server.Data.Migrations
                     b.Property<string>("TenantId")
                         .HasMaxLength(64)
                         .HasColumnType("character varying(64)");
+
+                    b.Property<bool>("AllowSelfNameEdit")
+                        .HasColumnType("boolean");
 
                     b.Property<string>("DisplayName")
                         .IsRequired()

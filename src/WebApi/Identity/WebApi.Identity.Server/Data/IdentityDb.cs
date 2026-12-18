@@ -8,6 +8,8 @@ namespace soft.square.net.WebApi.Identity.Server.Data;
 public sealed class ApplicationUser : IdentityUser
 {
     public string? DisplayName { get; set; }
+    /// <summary>The language the user chose ("ar", "en"); null until they choose one.</summary>
+    public string? Language { get; set; }
 }
 
 public enum MembershipStatus { Invited = 0, Active = 1, Suspended = 2 }
@@ -43,6 +45,10 @@ public sealed class TenantProfile
     public string TenantId { get; set; } = "";
     public string? DisplayName { get; set; }
     public string? JobTitle { get; set; }
+    /// <summary>The member's own phone number in this tenant.</summary>
+    public string? PhoneNumber { get; set; }
+    /// <summary>Whether others in the tenant may see <see cref="PhoneNumber"/>. Off until the member turns it on.</summary>
+    public bool SharePhone { get; set; }
 }
 
 /// <summary>
@@ -55,6 +61,8 @@ public sealed class TenantSettings
     public string DisplayName { get; set; } = "";
     /// <summary>Tokens for this tenant are only issued to users who signed in with MFA.</summary>
     public bool RequireMfa { get; set; }
+    /// <summary>Whether members may change their own display name (on unless a tenant admin turns it off).</summary>
+    public bool AllowSelfNameEdit { get; set; } = true;
 }
 
 public sealed class IdentityDb(DbContextOptions<IdentityDb> options) : IdentityDbContext<ApplicationUser>(options)
@@ -71,6 +79,8 @@ public sealed class IdentityDb(DbContextOptions<IdentityDb> options) : IdentityD
         base.OnModelCreating(builder);
         builder.HasDefaultSchema(Schema);
         builder.UseOpenIddict();
+
+        builder.Entity<ApplicationUser>().Property(u => u.Language).HasMaxLength(16);
 
         builder.Entity<TenantMembership>(e =>
         {
@@ -89,6 +99,7 @@ public sealed class IdentityDb(DbContextOptions<IdentityDb> options) : IdentityD
             e.ToTable("TenantProfiles");
             e.HasKey(p => new { p.UserId, p.TenantId });
             e.Property(p => p.TenantId).HasMaxLength(64);
+            e.Property(p => p.PhoneNumber).HasMaxLength(32);
             e.HasOne<ApplicationUser>().WithMany().HasForeignKey(p => p.UserId).OnDelete(DeleteBehavior.Cascade);
         });
 

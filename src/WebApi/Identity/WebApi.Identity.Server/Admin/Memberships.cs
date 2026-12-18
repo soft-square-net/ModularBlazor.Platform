@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using soft.square.net.WebApi.Identity.Server.Account;
 using soft.square.net.WebApi.Identity.Server.Auth;
 using soft.square.net.WebApi.Identity.Server.Data;
 
@@ -28,7 +29,8 @@ public sealed record MemberDetails(
     DateTimeOffset? JoinedAt,
     bool LockedOut,
     bool TwoFactorEnabled,
-    bool HasPassword);
+    bool HasPassword,
+    string? Phone = null);
 
 /// <param name="SetPasswordLink">For a new account: the one-time link where its user sets a password.</param>
 /// <param name="EmailQueued">
@@ -249,8 +251,8 @@ public sealed class Memberships(IdentityDb db, UserManager<ApplicationUser> user
         {
             var profile = await db.TenantProfiles.FirstOrDefaultAsync(p => p.UserId == userId && p.TenantId == tenant, ct);
             if (profile is null) db.TenantProfiles.Add(profile = new TenantProfile { UserId = userId, TenantId = tenant });
-            if (input.DisplayName is not null) profile.DisplayName = Clean(input.DisplayName);
-            if (input.JobTitle is not null) profile.JobTitle = Clean(input.JobTitle);
+            if (input.DisplayName is not null) profile.DisplayName = ProfileRules.Name(input.DisplayName);
+            if (input.JobTitle is not null) profile.JobTitle = ProfileRules.JobTitle(input.JobTitle);
         }
         await db.SaveChangesAsync(ct);
         return (await GetAsync(tenant, userId, ct))!;
@@ -304,7 +306,9 @@ public sealed class Memberships(IdentityDb db, UserManager<ApplicationUser> user
     private static MemberDetails ToDetails(Row x) => new(
         x.Membership.UserId, x.User.Email, x.User.EmailConfirmed, x.User.DisplayName, x.Profile?.DisplayName, x.Profile?.JobTitle,
         x.Membership.Status.ToString(), x.Membership.Role, x.Membership.InvitedBy, x.Membership.InvitedAt, x.Membership.JoinedAt,
-        x.User.LockoutEnd is { } end && end > DateTimeOffset.UtcNow, x.User.TwoFactorEnabled, x.User.PasswordHash is not null);
+        x.User.LockoutEnd is { } end && end > DateTimeOffset.UtcNow, x.User.TwoFactorEnabled, x.User.PasswordHash is not null,
+        // Only what the member chose to share: nobody else reads a private number.
+        x.Profile is { SharePhone: true } ? x.Profile.PhoneNumber : null);
 
     private static string? Clean(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
 }

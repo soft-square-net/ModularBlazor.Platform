@@ -69,5 +69,10 @@
   "Back to sign in": "العودة إلى تسجيل الدخول",
   "If an account uses {0}, a link to choose a new password is on its way. Check your inbox (and the spam folder).": "إذا كان هناك حساب يستخدم {0} فإن رابط اختيار كلمة مرور جديدة في الطريق إليه. تحقق من بريدك الوارد (ومجلد الرسائل غير المرغوب فيها).",
   "Enter the email address of your account. We will send you a link to choose a new password.": "أدخل البريد الإلكتروني لحسابك وسنرسل إليك رابطًا لاختيار كلمة مرور جديدة.",
-  "Send the link": "إرسال الرابط"
+  "Send the link": "إرسال الرابط",
+  "Change password": "تغيير كلمة المرور",
+  "Your password was changed.": "تم تغيير كلمة المرور.",
+  "Current password": "كلمة المرور الحالية",
+  "Enter your current password.": "أدخل كلمة المرور الحالية.",
+  "The current password is not right.": "كلمة المرور الحالية غير صحيحة."
 }
