@@ -16,7 +16,7 @@ public sealed class AccountApi(IHttpClientFactory httpClients)
   public sealed record Account(string UserId, string? Email, string? DisplayName, string? Language);
 
   public sealed record Member(string Tenant, string TenantName, string? DisplayName, string? EffectiveName, string? JobTitle,
-      string? PhoneNumber, bool SharePhone, bool CanEditName);
+      string? PhoneNumber, bool SharePhone, bool CanEditName, bool IsTenantAdmin = false);
 
   public Task<Account> GetAsync() => SendAsync<Account>(HttpMethod.Get, "", null);
 

@@ -17,9 +17,12 @@
     <nav class="adm-nav">
       <NavLink href="admin" Match="NavLinkMatch.All">@L["Overview"]</NavLink>
       <NavLink href="admin/members">@L["Members"]</NavLink>
-      <NavLink href="tenants">@L["Tenants"]</NavLink>
-      <NavLink href="client-modules">@L["Client modules"]</NavLink>
-      <NavLink href="host-modules">@L["Host modules"]</NavLink>
+      @if (_user?.IsInRole("platform-admin") == true)
+      {
+        <NavLink href="tenants">@L["Tenants"]</NavLink>
+        <NavLink href="client-modules">@L["Client modules"]</NavLink>
+        <NavLink href="host-modules">@L["Host modules"]</NavLink>
+      }
     </nav>
     <div class="adm-user">
       @if (_user is not null)

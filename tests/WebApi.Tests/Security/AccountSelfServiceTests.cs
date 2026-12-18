@@ -162,6 +162,9 @@ public sealed class AccountSelfServiceTests : IdentityHostTest
         var mona = await OwnTokenAsync("mona", "acme");
         var boss = await OwnTokenAsync("boss", "acme");
         var url = $"api/admin/tenants/acme/members/{id}";
+        // What an app asks to know whether to show the members page: the token itself names no tenant role.
+        (await SendAsync(HttpMethod.Get, boss, Acme)).Body.GetProperty("isTenantAdmin").GetBoolean().ShouldBeTrue();
+        (await SendAsync(HttpMethod.Get, mona, Acme)).Body.GetProperty("isTenantAdmin").GetBoolean().ShouldBeFalse();
 
         var (status, row) = await SendAsync(HttpMethod.Put, boss, url, new { displayName = "Mona (News)", jobTitle = "Editor" });
 

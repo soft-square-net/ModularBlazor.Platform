@@ -244,6 +244,8 @@ for the WebApi (audience `modular-webapi`); the user is always the token's `sub`
 | `PUT /api/account/me/tenants/{tenant}` `{"displayName?","phoneNumber?","sharePhone?"}` | The name used in this tenant and the phone number. `null` leaves a value, `""` clears it |
 
 - A tenant's routes need a token for **that** tenant and an `Active` membership.
+- `GET` also says `isTenantAdmin`. Tenant roles are not in the token, so the host asks this to link **Members** for a
+  tenant admin; the admin API still checks every call.
 - **While acting as another member** ([impersonation](#impersonation)) reads work, every write is refused (403), and a
   phone number the member doesn't share is hidden.
 - **Phone:** per tenant, private unless the member shares it. A shared one is in the member list of the membership and

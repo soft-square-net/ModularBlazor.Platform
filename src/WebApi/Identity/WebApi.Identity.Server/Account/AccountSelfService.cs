@@ -25,8 +25,10 @@ public sealed record AccountProfileInput(string? DisplayName, string? Language);
 /// <param name="JobTitle">Set by a tenant admin.</param>
 /// <param name="PhoneNumber">Null while acting as the member, unless they share it.</param>
 /// <param name="CanEditName">False when the tenant turned self-editing of names off.</param>
+/// <param name="IsTenantAdmin">The membership manages the tenant's members. Tenant roles are not in the token, so an app
+/// asks here what to show; the admin API still checks every call itself.</param>
 public sealed record MemberProfile(string Tenant, string TenantName, string? DisplayName, string? EffectiveName, string? JobTitle,
-    string? PhoneNumber, bool SharePhone, bool CanEditName);
+    string? PhoneNumber, bool SharePhone, bool CanEditName, bool IsTenantAdmin);
 
 /// <summary>null leaves a value as it is, "" clears it (a cleared name falls back to the account's).</summary>
 public sealed record MemberProfileSelfInput(string? DisplayName, string? PhoneNumber, bool? SharePhone);
@@ -151,14 +153,18 @@ public static class AccountSelfService
         if (!await IsOwnTenantAsync(caller, tenant, members, ct)) return NotYourTenant;
         var settings = await db.Tenants.AsNoTracking().FirstOrDefaultAsync(t => t.TenantId == tenant, ct);
         var profile = await db.TenantProfiles.AsNoTracking().FirstOrDefaultAsync(p => p.UserId == user.Id && p.TenantId == tenant, ct);
-        return Results.Ok(View(tenant, user, settings, profile, IsActing(caller)));
+        return Results.Ok(View(tenant, user, settings, profile, IsActing(caller), await IsTenantAdminAsync(db, tenant, user.Id, ct)));
     }
 
-    private static MemberProfile View(string tenant, ApplicationUser user, TenantSettings? settings, TenantProfile? profile, bool acting) =>
+    private static Task<bool> IsTenantAdminAsync(IdentityDb db, string tenant, string userId, CancellationToken ct) =>
+        db.TenantMemberships.AnyAsync(m => m.UserId == userId && m.TenantId == tenant && m.Role == MembershipRoles.Admin, ct);
+
+    private static MemberProfile View(string tenant, ApplicationUser user, TenantSettings? settings, TenantProfile? profile, bool acting,
+        bool admin) =>
         new(tenant, settings?.DisplayName is { Length: > 0 } tenantName ? tenantName : tenant, profile?.DisplayName,
             profile?.DisplayName ?? user.DisplayName, profile?.JobTitle,
             acting && profile is not { SharePhone: true } ? null : profile?.PhoneNumber, profile?.SharePhone ?? false,
-            settings?.AllowSelfNameEdit ?? true);
+            settings?.AllowSelfNameEdit ?? true, admin);
 
     private static async Task<IResult> PutMemberAsync(string tenant, MemberProfileSelfInput input, ClaimsPrincipal caller,
         UserManager<ApplicationUser> users, Memberships members, IdentityDb db, CancellationToken ct)
@@ -185,6 +191,6 @@ public static class AccountSelfService
         if (input.SharePhone is { } share) profile.SharePhone = share;
 
         await db.SaveChangesAsync(ct);
-        return Results.Ok(View(tenant, user, settings, profile, acting: false));
+        return Results.Ok(View(tenant, user, settings, profile, acting: false, await IsTenantAdminAsync(db, tenant, user.Id, ct)));
     }
 }

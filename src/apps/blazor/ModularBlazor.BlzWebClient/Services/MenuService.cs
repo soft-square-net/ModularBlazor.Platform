@@ -41,6 +41,9 @@ public sealed class MenuService : IMenuService, IDisposable
   /// <summary>The signed-in user's account (Pages/Account.razor), in the user menu once the user's permissions are known.</summary>
   public const string AccountPage = "account";
 
+  /// <summary>Module.Admin's members page, linked here for tenant admins (the module's own menu is the platform admins').</summary>
+  public const string MembersPage = "admin/members";
+
   /// <summary>The "My work" page (Pages/MyWork.razor).</summary>
   public const string WorkPage = "my-work";
 
@@ -52,10 +55,13 @@ public sealed class MenuService : IMenuService, IDisposable
 
   private readonly IUserPermissions? _permissions;
   private readonly ShellHome? _home;
+  private readonly TenantAdminStatus? _tenantAdmin;
 
   public MenuService(ModuleManager modules, MenuCustomizations customizations, MenuBadgeService badges, IUserPermissions? permissions = null,
-      ShellHome? home = null)
+      ShellHome? home = null, TenantAdminStatus? tenantAdmin = null)
   {
+    _tenantAdmin = tenantAdmin;
+    if (tenantAdmin is not null) tenantAdmin.Changed += OnCatalogChanged;
     _permissions = permissions;
     _home = home;
     if (permissions is not null) permissions.Changed += OnCatalogChanged;
@@ -94,6 +100,7 @@ public sealed class MenuService : IMenuService, IDisposable
     _modules.Changed -= OnCatalogChanged;
     _customizations.Changed -= OnCatalogChanged;
     if (_permissions is not null) _permissions.Changed -= OnCatalogChanged;
+    if (_tenantAdmin is not null) _tenantAdmin.Changed -= OnCatalogChanged;
   }
 
   /// <summary>Every entry the catalog brings, ids unique (the first one wins), then the administrators' changes.</summary>
@@ -128,6 +135,12 @@ public sealed class MenuService : IMenuService, IDisposable
       var page = ModuleManager.HostNavItem("Menus", AdminPage, 912);
       items.Add(new MenuItem($"host:{AdminPage}", MenuItemKinds.Link, MenuZones.Secondary, page.Title, page.Href, Icon: "menu", Order: page.Order,
           Titles: page.Titles));
+    }
+    if (_tenantAdmin?.IsTenantAdmin == true && _modules.Catalog.Any(d => d.Id == "Module.Admin"))
+    {
+      var page = ModuleManager.HostNavItem("Members", MembersPage, 910);
+      items.Add(new MenuItem($"host:{MembersPage}", MenuItemKinds.Link, MenuZones.Secondary, page.Title, page.Href, Icon: "shield",
+          Order: page.Order, Titles: page.Titles));
     }
     if (_permissions?.Has(TenantAdminPermission) == true)
     {

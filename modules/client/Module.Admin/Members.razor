@@ -19,7 +19,8 @@
     DELETE api/admin/tenants/{tenant}/members/{userId}          (also ends the member's sessions in that tenant)
     PUT    api/admin/tenants/{tenant}/members/{userId}          { displayName, jobTitle } in this tenant ("" clears)
     GET/PUT api/admin/tenants/{tenant}/profile-policy           { allowSelfNameEdit } (members changing their own names)
-  The tenant list comes from the Tenancy core module through the gateway (GET api/tenancy/tenants). The identity
+  A platform admin picks from the tenant list of the Tenancy core module, through the gateway (GET api/tenancy/tenants);
+  anyone else sees the token's tenant only, which is all they may ask for. The identity
   service allows platform-admin, or an active tenant-admin member whose token is for the same tenant.
 *@
 
@@ -44,7 +45,7 @@
             }
             @foreach (var t in _tenants)
             {
-              <option value="@t.Id">@t.Id (@t.Name)</option>
+              <option value="@t.Id">@(t.Name == t.Id ? t.Id : $"{t.Id} ({t.Name})")</option>
             }
           </select>
         </div>
@@ -242,7 +243,11 @@
     var user = await Users.GetUserInfoAsync();
     await RunAsync(async () =>
     {
-      _tenants = await Gateway.GetFromJsonAsync<List<Tenant>>("api/tenancy/tenants", Json) ?? [];
+      // Only a platform admin may list tenants; a tenant admin manages the one their token is for.
+      if (user?.IsInRole("platform-admin") == true)
+        _tenants = await Gateway.GetFromJsonAsync<List<Tenant>>("api/tenancy/tenants", Json) ?? [];
+      else if (user?.Tenant is { } current)
+        _tenants = [new Tenant(current, current)];
       _tenant = user?.Tenant is { } own && _tenants.Any(t => t.Id == own) ? own : _tenants.FirstOrDefault()?.Id;
     });
     await LoadMembersAsync();
