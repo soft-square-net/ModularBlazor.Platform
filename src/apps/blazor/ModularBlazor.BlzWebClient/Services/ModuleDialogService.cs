@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Routing;
+using Microsoft.Extensions.Localization;
 using soft.square.net.ModularBlazor.Abstractions;
 using soft.square.net.ModularBlazor.Abstractions.Shell;
 using soft.square.net.ModularBlazor.BlzWebClient.Components;
@@ -21,15 +22,17 @@ public sealed class ModuleDialogService : IModuleDialogs, IDisposable
     private readonly ModuleManager _modules;
     private readonly ActiveModuleService _active;
     private readonly NavigationManager _navigation;
+    private readonly IStringLocalizerFactory _texts;
     private readonly IUserPermissions? _permissions;
     private readonly List<OpenDialog> _open = [];
 
     public ModuleDialogService(ModuleManager modules, ActiveModuleService active, NavigationManager navigation,
-        IUserPermissions? permissions = null)
+        IStringLocalizerFactory texts, IUserPermissions? permissions = null)
     {
         _modules = modules;
         _active = active;
         _navigation = navigation;
+        _texts = texts;
         _permissions = permissions;
         // The page that opened a dialog is gone: its caller gets "canceled".
         _navigation.LocationChanged += CancelAllOnNavigation;
@@ -78,7 +81,9 @@ public sealed class ModuleDialogService : IModuleDialogs, IDisposable
     /// </summary>
     public IReadOnlyList<ModuleDialogInfo> FindProviders(string capability) =>
         DialogProviders.Order(capability, _modules.Catalog.SelectMany(m => m.Dialogs),
-            HostDialogs.Select(h => new ModuleDialogInfo(h.Key, h.Value.Info.Title, h.Value.Info.Provides)), _permissions);
+            // The host's own titles are in its language files, as when such a dialog is open.
+            HostDialogs.Select(h => new ModuleDialogInfo(h.Key, _texts.Create(h.Value.Component)[h.Value.Info.Title!], h.Value.Info.Provides)),
+            _permissions);
 
     public string? FindProvider(string capability) => FindProviders(capability).FirstOrDefault()?.Id;
 

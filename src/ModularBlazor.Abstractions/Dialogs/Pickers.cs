@@ -113,7 +113,8 @@ public static class PickerDialogExtensions
 
 /// <summary>
 /// How a host orders the dialogs that provide a capability (<see cref="IModuleDialogs.FindProviders"/>): the modules'
-/// dialogs the user may be offered, in module id order, then the host's own, which are fallbacks.
+/// dialogs the user may be offered, in module id order, then the host's own, which are fallbacks. Each one's
+/// <see cref="ModuleDialogInfo.Title"/> comes back in the user's language (the current UI culture).
 /// </summary>
 public static class DialogProviders
 {
@@ -134,7 +135,8 @@ public static class DialogProviders
         var host = hostDialogs
             .Where(d => d.HasCapability(capability))
             .OrderBy(d => d.Id, StringComparer.OrdinalIgnoreCase);
-        return modules.Concat(host).ToList();
+        // Callers show Title as it is (a button, a menu), before the module and its language files are loaded.
+        return modules.Concat(host).Select(d => d with { Title = d.LocalTitle }).ToList();
     }
 
     private static bool MayOffer(ModuleDialogInfo dialog, Shell.IUserPermissions? permissions) =>

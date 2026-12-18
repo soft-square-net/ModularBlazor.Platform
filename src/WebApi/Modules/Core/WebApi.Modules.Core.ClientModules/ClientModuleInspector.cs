@@ -255,7 +255,7 @@ internal static partial class ClientModuleInspector
 
         var menu = Menu(id, primary.Info.Menu, detected.RoutePrefixes, primary.Info.Texts, warnings);
         var contributions = Contributions(id, primary.Info.Contributions, primary.Info.Types, primary.Info.Texts, warnings);
-        var dialogs = Dialogs(id, primary.Info.Dialogs, warnings);
+        var dialogs = Dialogs(id, primary.Info.Dialogs, primary.Info.Texts, warnings);
         var handlers = FileHandlers(id, primary.Info.FileHandlers, dialogs, primary.Info.Texts, warnings);
 
         var ordered = new List<PackageFile> { primary.File };
@@ -588,7 +588,8 @@ internal static partial class ClientModuleInspector
     /// The module's dialogs and what they provide. The id must be "{module id}/{name}" (the client refuses others too);
     /// a capability must be "{kind}:{name}" in lower case. What does not fit is left out with a warning.
     /// </summary>
-    private static List<ClientModuleDialog> Dialogs(string moduleId, IReadOnlyList<DialogDeclaration> declarations, List<string> warnings)
+    private static List<ClientModuleDialog> Dialogs(string moduleId, IReadOnlyList<DialogDeclaration> declarations,
+        IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> texts, List<string> warnings)
     {
         var items = new List<ClientModuleDialog>();
         var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -611,7 +612,7 @@ internal static partial class ClientModuleInspector
             }
             var title = d.Named.GetValueOrDefault("Title") is string { Length: > 0 } t ? t.Trim() : null;
             items.Add(new ClientModuleDialog(id, title, provides.Count == 0 ? null : provides,
-                Permissions("ClientDialog", id, d.Named, warnings)));
+                Permissions("ClientDialog", id, d.Named, warnings)) { Titles = title is null ? null : Translations(title, texts) });
         }
         return items;
     }
@@ -703,7 +704,7 @@ internal static partial class ClientModuleInspector
 
     // ---------------------------------------------------------------- translations
 
-    /// <summary>The menu title in every language the module translates it into (culture → text).</summary>
+    /// <summary>A title (menu, contribution, dialog, handler) in every language the module translates it into (culture → text).</summary>
     private static Dictionary<string, string>? Translations(string title, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> texts)
     {
         var titles = texts

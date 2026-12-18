@@ -166,6 +166,10 @@ The catalog reads `Provides` from the module's metadata on upload (each value `"
 are dropped with a warning), so `FindProvider` and `FindProviders` (all of them, in module id order) work before the
 module is downloaded. A module listed by an older server has no capability list and is found by id only.
 
+Each result's `Title` is in the user's language, so a caller can show it on a button or in a menu as it is. Write the
+`[ClientDialog]` title in English and translate it in the module's `i18n/{culture}.json`, with the English text as the
+key. The catalog reads those files on upload too: upload a module installed before the platform read them again.
+
 With `Permissions`, a dialog is offered only to users who hold at least one of the listed permissions:
 
 ```razor

@@ -93,7 +93,11 @@ public sealed record ClientModuleContribution(
 /// <summary>A dialog the module provides ([ClientDialog]): its id, default title and capabilities ("picker:asset").</summary>
 /// <param name="Permissions">A user needs any one of them to be offered it by capability; null: everyone who gets the module.</param>
 public sealed record ClientModuleDialog(string Id, string? Title = null, IReadOnlyList<string>? Provides = null,
-    IReadOnlyList<string>? Permissions = null);
+    IReadOnlyList<string>? Permissions = null)
+{
+    /// <summary>The title in other languages (culture → text), from the module's i18n files.</summary>
+    public IReadOnlyDictionary<string, string>? Titles { get; init; }
+}
 
 /// <summary>
 /// A file handler the module declares ([assembly: FileHandler]): the File Browser's "Open with" entry for some file types,

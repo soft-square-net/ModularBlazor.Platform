@@ -1,5 +1,8 @@
+using System.Globalization;
+using System.Text.Json;
 using soft.square.net.ModularBlazor.Abstractions;
 using soft.square.net.Share.All;
+using soft.square.net.WebApi.Modules.Core.ClientModules;
 
 namespace soft.square.net.ClientModules.Tests;
 
@@ -118,6 +121,30 @@ public sealed class PickerTests
             .ShouldHaveSingleItem().Id.ShouldBe("platform/pick-user");
         DialogProviders.Order(PickerCapabilities.User, modules, [HostPicker], null)
             .ShouldHaveSingleItem().Id.ShouldBe("platform/pick-user");
+    }
+
+    [Fact]
+    public void A_provider_comes_with_its_title_in_the_users_language()
+    {
+        // As the client reads what the server inspected: Storage shows the title on a button before Media is loaded.
+        var web = new JsonSerializerOptions(JsonSerializerDefaults.Web);
+        var inspected = new ClientModuleDialog("Module.Media/search", "Search", ["storage:search"])
+        {
+            Titles = new Dictionary<string, string> { ["ar"] = "بحث" }
+        };
+        var read = JsonSerializer.Deserialize<ModuleDialogInfo>(JsonSerializer.Serialize(inspected, web), web)!;
+
+        TitleIn("ar-EG").ShouldBe("بحث");
+        TitleIn("en-US").ShouldBe("Search");
+        TitleIn("fr").ShouldBe("Search"); // not translated: the English text
+
+        string? TitleIn(string culture)
+        {
+            var previous = CultureInfo.CurrentUICulture;
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(culture);
+            try { return DialogProviders.Order("storage:search", [read], [], null).ShouldHaveSingleItem().Title; }
+            finally { CultureInfo.CurrentUICulture = previous; }
+        }
     }
 
     [Fact]
