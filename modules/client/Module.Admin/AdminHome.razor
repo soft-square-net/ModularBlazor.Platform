@@ -23,7 +23,7 @@
   </header>
 
   <div class="adm-cards">
-    @foreach (var area in Areas)
+    @foreach (var area in Areas.Where(a => _user?.IsInRole("platform-admin") == true || a.Href == "admin/members"))
     {
       <a class="mud-paper mud-elevation-1 adm-card" href="@area.Href">
         <h2 class="mud-typography mud-typography-h6">@area.Title</h2>

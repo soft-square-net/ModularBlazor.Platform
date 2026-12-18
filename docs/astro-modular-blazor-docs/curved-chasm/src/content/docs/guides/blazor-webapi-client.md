@@ -173,7 +173,7 @@ build and publish output (`BuildCoreClientModules` in `src/WebApi/WebApi/WebApi.
 | --- | --- | --- |
 | `Layouts.Default` | `.dll` | Startup, for everyone: the default layout (the MudTail runtime and theme are UI.MudTail's since 2.0; see [Layouts](/guides/layouts/)) |
 | `Module.Tenants` | folder: `.dll` + `soft.square.net.WebApi.Modules.Core.Tenancy.Client.dll` | Lazy, `/tenants`, `platform-admin` only |
-| `Module.Admin` | `.dll` | Lazy, `/admin`, `platform-admin` only; pulls in `Layouts.Admin` |
+| `Module.Admin` | `.dll` | Lazy, `/admin`, signed-in users (menu: `platform-admin`); pulls in `Layouts.Admin` |
 | `Layouts.Admin` | `.dll` | With `Module.Admin` (its dependency): the `admin` layout |
 
 `Module.Dashboard` (`.dll`, `/dashboard`) and `Module.Reports` (`.nupkg`, `/reports`) used to ship here too; they are
@@ -273,7 +273,7 @@ so client modules use the same table as the host's pages. A module calls the gat
 | --- | --- |
 | `/` | The client modules in a MudTail table: kind, strategy, access, routes, state. Row actions: open, load, reload, unload (startup modules stay loaded) |
 | `/client-modules` | `platform-admin` only. The client module catalog on the WebApi: upload and install a `.dll`, `.nupkg` or `.zip`, edit settings, switch or delete versions, enable, disable, delete (see [Client module management](#client-module-management)) |
-| `/admin`, `/admin/members` | `Module.Admin`, `platform-admin` only, in the `admin` layout: the administration overview, and the members of a tenant (see [Administration](#administration)) |
+| `/admin`, `/admin/members` | `Module.Admin`, for platform admins (Members also for tenant admins), in the `admin` layout: the administration overview, and the members of a tenant (see [Administration](#administration)) |
 | `/host-modules` | `platform-admin` only. The WebApi host modules, from the gateway or from one pool (`/pools/{pool}/…`): pool facts, upload and install a package, then activate, deactivate, unload, uninstall and edit settings |
 | `/login` | Sign in (optional tenant), or continue and sign out when already signed in |
 | `/tenants` | `Module.Tenants`, `platform-admin` only. The tenants with their current plan, last day, days left and "needs attention" (ending within 7, 30 or 90 days). Create a tenant (this also creates its database), and per row: subscriptions, edit (name, hosts), activate, suspend, repair database. A row click opens the tenant |
@@ -295,8 +295,12 @@ who cancelled it and why. A new period starts by default on the day after the la
 
 ## Administration
 
-`Module.Admin` (menu **Administration**) and its layout `Layouts.Admin` are the admin area. Both are for
-`platform-admin`: the access token carries platform roles only, so a tenant admin has no role the manifest could match.
+`Module.Admin` (menu **Administration**) and its layout `Layouts.Admin` are the admin area. Every signed-in user gets
+the module, because the access token carries platform roles only and no role could name a tenant admin. Its menu group
+is for `platform-admin`. A tenant admin gets a **Members** link from the host, which asks the identity service
+(`isTenantAdmin` on `GET /api/account/me/tenants/{tenant}`), and sees the members of their own tenant only. The identity
+service checks every call. An installation that already has the module keeps its stored settings: clear
+**Required role** and **Available to roles** of `Module.Admin` on the Client modules page to open it.
 
 - `/admin` is the overview: who is signed in, and cards for Members, Tenants, Client modules and Host modules. The
   `admin` layout's top bar links the same pages; Tenants and the module pages keep the default layout.

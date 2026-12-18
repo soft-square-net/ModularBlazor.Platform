@@ -46,7 +46,7 @@ src/WebApi                              the server: WebApi host, contracts, data
 src/Aspire/Hybird                       Aspire lab: gateway, WebApi pools, identity, client, PostgreSQL, Redis, RabbitMQ
 modules/client/Layouts.Default          startup   - sidebar layout, MudTail runtime   [LayoutKey("default")]
 modules/client/Layouts.Admin            lazy      - admin top-bar layout (dependency of Module.Admin) [LayoutKey("admin")]
-modules/client/Module.Admin             lazy      - /admin, /admin/members (role: platform-admin)
+modules/client/Module.Admin             lazy      - /admin, /admin/members (menu: platform-admin; tenant admins get Members)
 modules/client/Module.Tenants           lazy      - tenant management, with the Tenancy API client
 ```
 
