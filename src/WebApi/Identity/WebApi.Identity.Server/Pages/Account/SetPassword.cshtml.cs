@@ -73,6 +73,8 @@ public sealed class SetPasswordModel(UserManager<ApplicationUser> users, SignInM
 
         // The link is spent (the password changed the security stamp). Sign in, unless an admin locked the account.
         if (await users.IsLockedOutAsync(user)) return RedirectToPage("/Account/Login");
+        // With two-step sign-in on, a link to the address is not enough: sign in with the new password and a code.
+        if (await users.GetTwoFactorEnabledAsync(user)) return RedirectToPage("/Account/Login");
         await signIn.SignInAsync(user, isPersistent: false);
         var pending = await db.TenantMemberships.AnyAsync(m => m.UserId == user.Id && m.Status == MembershipStatus.Invited, ct);
         return pending ? RedirectToPage("/Account/Invitations") : LocalRedirect("/");

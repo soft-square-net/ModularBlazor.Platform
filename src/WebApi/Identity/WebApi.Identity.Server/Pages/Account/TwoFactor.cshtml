@@ -1,0 +1,59 @@
+@page
+@model TwoFactorModel
+@{ ViewData["Title"] = L["Two-step sign-in"].Value; }
+@if (Model.Error is not null) { <p class="mud-typography mud-typography-body2 id-error" role="alert">@Model.Error</p> }
+
+@if (Model.NewCodes.Count > 0)
+{
+    <p class="mud-typography mud-typography-body2" role="status">@L["Save these recovery codes now. Each one signs you in once if you lose your phone, and they are not shown again."]</p>
+    <ul class="id-codes" dir="ltr">
+        @foreach (var code in Model.NewCodes) { <li><code>@code</code></li> }
+    </ul>
+    <div class="id-stack">
+        <a class="mud-button-root mud-button-filled mud-button-primary mud-button-medium id-block"
+           href="@(Model.Back ?? Url.Page("/Account/TwoFactor"))">@L["I have saved them"]</a>
+    </div>
+}
+else if (Model.Enabled)
+{
+    <p class="mud-typography mud-typography-body2" role="status">@L["Two-step sign-in is on. Recovery codes left: {0}.", Model.CodesLeft]</p>
+    <form method="post" class="id-form">
+        <input type="hidden" asp-for="ReturnUrl" />
+        <div class="mud-input-control">
+            <label class="mud-input-label" asp-for="Password">@L["Current password"]</label>
+            <div class="mud-input-wrapper"><input asp-for="Password" class="mud-input-slot" type="password" autocomplete="current-password" required /></div>
+        </div>
+        <div class="id-stack">
+            <button type="submit" asp-page-handler="Codes" class="mud-button-root mud-button-outlined mud-button-primary mud-button-medium id-block">@L["New recovery codes"]</button>
+            <button type="submit" asp-page-handler="Disable" class="mud-button-root mud-button-text mud-button-primary mud-button-medium id-block">@L["Turn off two-step sign-in"]</button>
+        </div>
+    </form>
+}
+else
+{
+    @if (Model.Required)
+    {
+        <p class="mud-typography mud-typography-body2" role="status">@L["The organisation you are signing in to requires two-step sign-in. Set it up to continue."]</p>
+    }
+    <p class="mud-typography mud-typography-body2">@L["Scan this code with an authenticator app, then enter the code the app shows."]</p>
+    <div class="id-qr" role="img" aria-label="@L["QR code for your authenticator app"]">@Html.Raw(Model.QrSvg)</div>
+    <p class="mud-typography mud-typography-body2 id-muted">@L["Cannot scan? Enter this key in the app:"]</p>
+    <p class="id-key"><code dir="ltr">@Model.SharedKey</code></p>
+    <form method="post" class="id-form">
+        <input type="hidden" asp-for="ReturnUrl" />
+        <input type="hidden" asp-for="Required" />
+        <div class="mud-input-control">
+            <label class="mud-input-label" asp-for="Code">@L["Code from your authenticator app"]</label>
+            <div class="mud-input-wrapper"><input asp-for="Code" class="mud-input-slot" dir="ltr" inputmode="numeric" autocomplete="one-time-code" required /></div>
+        </div>
+        <div class="mud-input-control">
+            <label class="mud-input-label" asp-for="Password">@L["Current password"]</label>
+            <div class="mud-input-wrapper"><input asp-for="Password" class="mud-input-slot" type="password" autocomplete="current-password" required /></div>
+        </div>
+        <button type="submit" asp-page-handler="Enable" class="mud-button-root mud-button-filled mud-button-primary mud-button-large id-block">@L["Turn on two-step sign-in"]</button>
+    </form>
+}
+@if (Model.Back is not null && Model.NewCodes.Count == 0 && !Model.Required)
+{
+    <div class="id-stack"><a class="mud-button-root mud-button-text mud-button-primary mud-button-medium id-block" href="@Model.Back">@L["Back"]</a></div>
+}

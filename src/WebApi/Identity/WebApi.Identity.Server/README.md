@@ -159,9 +159,22 @@ The ids must match the WebApi tenant directory (`acme`, `globex`).
 - `RequireMfa`: a token for this tenant is only issued when the account has MFA enabled **and** this sign-in used it
   (`amr` contains `mfa`). Otherwise issuing (and refreshing) is refused, with
   `error=access_denied` and `error_description=mfa_required: Tenant 'globex' requires multi-factor authentication …`.
-- This is the hook and the flag only. MFA enrolment and the second-factor login step aren't built yet (TODO in
-  `Pages/Account/Login.cshtml.cs`).
+- At `/connect/authorize` such a refusal is something the person can fix: without two-step sign-in they are sent to
+  `/Account/TwoFactor` to set it up, and without `amr: mfa` they sign in again. A silent request (`prompt=none`) and a
+  token refresh are refused.
 - A platform admin sets it with `PUT /api/admin/tenants/{tenant}` and the body `{"displayName":"…","requireMfa":true}`.
+
+## Two-step sign-in and signed-in devices
+
+These are pages of this service, on its own sign-in cookie, so they are always the person's own.
+
+- `/Account/TwoFactor`: an authenticator app (TOTP). Turning it on needs the password and a code from the app, and shows
+  10 one-time recovery codes. New codes and turning it off need the password.
+- A sign-in with it on asks for a code (or a recovery code) after the password; the tokens then carry `amr: mfa`. Wrong
+  codes count towards the lockout. A set-password link does not sign such an account in.
+- Lost the app and the codes: a platform admin resets it (`POST /api/service/platform/accounts/{userId}/reset-two-factor`).
+- `/Account/Sessions`: the person's live sign-ins, one per browser, in every tenant; end one, or all the others.
+- Not built: passkeys / security keys (WebAuthn), and "remember this browser" (every new sign-in asks for a code).
 
 ## Membership admin API
 
@@ -319,6 +332,7 @@ What only platform admins manage; the module checks `platform.tenants.manage` fi
 | `GET …/accounts/{userId}` | One account |
 | `POST …/accounts/{userId}/lock` / `unlock` | Lockout without end, then every session ends (all tenants and `*`) / clears it |
 | `POST …/accounts/{userId}/sign-out` | Revokes every authorization and token, ends all logins, renews the security stamp |
+| `POST …/accounts/{userId}/reset-two-factor` | Turns two-step sign-in off (new authenticator key, no recovery codes), then every session ends |
 | `PUT …/accounts/{userId}/roles` `{"platformAdmin"}` | Grants or takes the `platform-admin` role, then renews the sessions |
 | `GET …/applications`, `GET …/applications/{clientId}` | Clients with grant types, scopes, URIs, secret and rotation state, live tokens |
 | `POST …/applications` | Creates a UI-managed client (secret returned once for a confidential one) |

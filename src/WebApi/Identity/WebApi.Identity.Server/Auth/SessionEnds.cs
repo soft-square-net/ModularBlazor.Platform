@@ -33,9 +33,15 @@ public static class LoginTime
             var refreshing = o.OnRefreshingPrincipal;
             o.OnRefreshingPrincipal = context =>
             {
-                if (context.CurrentPrincipal?.FindFirst(Claim) is { } login && context.NewPrincipal?.Identity is ClaimsIdentity identity
-                    && !identity.HasClaim(c => c.Type == Claim))
-                    identity.AddClaim(new Claim(Claim, login.Value));
+                if (context.NewPrincipal?.Identity is ClaimsIdentity identity)
+                {
+                    if (context.CurrentPrincipal?.FindFirst(Claim) is { } login && !identity.HasClaim(c => c.Type == Claim))
+                        identity.AddClaim(new Claim(Claim, login.Value));
+                    // How they signed in (a two-step sign-in stays one).
+                    foreach (var amr in context.CurrentPrincipal?.FindAll(IdentityClaims.Amr) ?? [])
+                        if (!identity.HasClaim(IdentityClaims.Amr, amr.Value))
+                            identity.AddClaim(new Claim(IdentityClaims.Amr, amr.Value));
+                }
                 return refreshing?.Invoke(context) ?? Task.CompletedTask;
             };
         });
