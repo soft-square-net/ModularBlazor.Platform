@@ -123,6 +123,20 @@ public sealed class StudioBlockContributionAttribute(string templateId, string t
 }
 
 /// <summary>
+/// A section a module adds to the "My account" page, below the account's own fields, so a module can show what it keeps
+/// about the signed-in user without the host or another module referencing it:
+/// <c>[assembly: ProfileSection("units", "Job and units", typeof(MyUnits), Order = 20, Permissions = new[] { "org.read" })]</c>.
+/// <para>
+/// The page shows the title and puts the component in a card; the module is loaded when the page shows it. The section
+/// owns its data, its API and its Save button. It may take <c>[Parameter] ContributionContext Context</c>, whose
+/// <see cref="ProfileContext.User"/> value says whose profile it shows. While acting as another member the page disables
+/// the section's form controls; its API must still refuse the writes itself.
+/// </para>
+/// </summary>
+[AttributeUsage(AttributeTargets.Assembly, AllowMultiple = true)]
+public sealed class ProfileSectionAttribute(string id, string title, Type component) : ShellContributionAttribute(id, title, component);
+
+/// <summary>
 /// What a layout offers, read from its metadata when the module is uploaded, so the catalog can warn about a module
 /// that fills a place no installed layout has. Put it next to [LayoutKey]:
 /// <c>@attribute [LayoutInfo(LayoutRoles.App, Zones = new[] { "main", "secondary", "user" }, Contributions = new[] { "header-action", "dock" })]</c>.

@@ -54,3 +54,10 @@ public static class LayoutSections
 /// <param name="ContextKey">The page-context key that made a context panel show (null: it showed for the route).</param>
 /// <param name="ContextValue">That key's value, e.g. the id of the post the page has selected.</param>
 public sealed record ContributionContext(string ContributionId, string? ContextKey = null, string? ContextValue = null);
+
+/// <summary>The context a profile section is given (<see cref="ProfileSectionAttribute"/>).</summary>
+public static class ProfileContext
+{
+  /// <summary>Whose profile the section shows: the value is that user's id (the token's "sub").</summary>
+  public const string User = "profile.user";
+}

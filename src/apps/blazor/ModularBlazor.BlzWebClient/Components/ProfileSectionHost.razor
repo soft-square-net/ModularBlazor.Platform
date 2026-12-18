@@ -1,0 +1,94 @@
+@using soft.square.net.ModularBlazor.Abstractions.Shell
+@using soft.square.net.Share.All
+@implements IDisposable
+@inject ModuleManager Modules
+@inject IShellContributions Shell
+@inject IStringLocalizer<App> L
+
+@* One module section of the account page: loads its module, renders its component, and keeps its failures to itself. *@
+
+<section class="mud-paper mud-elevation-1 blz-card" data-contribution="@Contribution.Id">
+  <h2 class="mud-typography mud-typography-h6">@Contribution.LocalTitle</h2>
+  @if (_type is not null)
+  {
+    <ErrorBoundary @ref="_boundary">
+      <ChildContent>
+        <fieldset disabled="@ReadOnly" style="border:0;padding:0;margin:0">
+          <DynamicComponent Type="_type" Parameters="Parameters()" />
+        </fieldset>
+      </ChildContent>
+      <ErrorContent Context="error">
+        <p class="mud-typography mud-typography-body2 blz-error" role="alert">@L["This section failed: {0}", error.Message]</p>
+        <button type="button" class="mud-button-root mud-button-text mud-button-medium" @onclick="() => _boundary?.Recover()">@L["Try again"]</button>
+      </ErrorContent>
+    </ErrorBoundary>
+  }
+  else if (_loading)
+  {
+    <div class="route-loading" role="status"><span class="spinner"></span> @L["Loading…"]</div>
+  }
+  else
+  {
+    <p class="mud-typography mud-typography-body2" role="status">@L["This section is not available."]</p>
+  }
+</section>
+
+@code {
+  [Parameter, EditorRequired] public ShellContribution Contribution { get; set; } = default!;
+
+  /// <summary>Whose profile it is (the token's "sub").</summary>
+  [Parameter, EditorRequired] public string UserId { get; set; } = "";
+
+  [Parameter] public bool ReadOnly { get; set; }
+
+  private Type? _type;
+  private bool _takesContext;
+  private bool _loading = true;
+  private ErrorBoundary? _boundary;
+  private readonly CancellationTokenSource _gone = new();
+
+  protected override async Task OnInitializedAsync()
+  {
+    Modules.Changed += OnModulesChanged;
+    Type? type;
+    try
+    {
+      type = await Shell.ResolveAsync(Contribution, _gone.Token);
+    }
+    catch (OperationCanceledException)
+    {
+      return;
+    }
+    _loading = false;
+    SetType(type);
+  }
+
+  private void SetType(Type? type)
+  {
+    _type = type;
+    _takesContext = type?.GetProperty("Context") is { } p && p.IsDefined(typeof(ParameterAttribute), true)
+        && p.PropertyType.IsAssignableFrom(typeof(ContributionContext));
+  }
+
+  private Dictionary<string, object?> Parameters() => _takesContext
+      ? new() { ["Context"] = new ContributionContext(Contribution.Id, ProfileContext.User, UserId) }
+      : [];
+
+  // A module unloaded or replaced: drop its type, so nothing pins its load context.
+  private void OnModulesChanged() => _ = InvokeAsync(() =>
+  {
+    if (_loading) return;
+    var type = Modules.IsLoaded(Contribution.ModuleId) ? Modules.FindModuleType(Contribution.ModuleId, Contribution.Component) : null;
+    if (ReferenceEquals(type, _type)) return;
+    SetType(type is not null && typeof(IComponent).IsAssignableFrom(type) ? type : null);
+    _boundary?.Recover();
+    StateHasChanged();
+  });
+
+  public void Dispose()
+  {
+    Modules.Changed -= OnModulesChanged;
+    _gone.Cancel();
+    _type = null;
+  }
+}

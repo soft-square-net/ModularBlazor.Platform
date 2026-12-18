@@ -27,7 +27,13 @@ public static class ShellContributionKinds
     /// </summary>
     public const string StudioBlock = "studio-block";
 
-    public static readonly IReadOnlyList<string> All = [HeaderAction, Dock, ContextPanel, DockPanel, StudioBlock];
+    /// <summary>
+    /// A section a module adds to the account page (<c>[assembly: ProfileSection]</c>): its own data about the signed-in
+    /// user, saved through its own API. Layouts do not show it; the host's <c>/account</c> page does.
+    /// </summary>
+    public const string ProfileSection = "profile-section";
+
+    public static readonly IReadOnlyList<string> All = [HeaderAction, Dock, ContextPanel, DockPanel, StudioBlock, ProfileSection];
 }
 
 /// <summary>

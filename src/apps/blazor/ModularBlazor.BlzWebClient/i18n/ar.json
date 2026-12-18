@@ -467,5 +467,8 @@
   "This change isn't allowed for your account.": "هذا التغيير غير مسموح لحسابك.",
   "Your account can't be shown: the server has no profile for this sign-in.": "لا يمكن عرض حسابك: لا يملك الخادم ملفًا لهذا الدخول.",
   "The change could not be saved ({0}).": "تعذر حفظ التغيير ({0}).",
-  "Email": "البريد الإلكتروني"
+  "Email": "البريد الإلكتروني",
+  "Loading…": "جارٍ التحميل…",
+  "This section is not available.": "هذا القسم غير متاح.",
+  "This section failed: {0}": "تعذّر عرض هذا القسم: {0}"
 }
