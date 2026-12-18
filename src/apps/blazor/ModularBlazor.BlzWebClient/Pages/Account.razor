@@ -1,0 +1,242 @@
+@page "/account"
+@using Microsoft.AspNetCore.Components.WebAssembly.Authentication
+@using Microsoft.Extensions.Configuration
+@using soft.square.net.ModularBlazor.Abstractions.Auth
+@inject AccountApi Api
+@inject ICurrentUserService Users
+@inject IIdentitySwitch Acting
+@inject MudTailRuntime MudTail
+@inject NavigationManager Navigation
+@inject IConfiguration Configuration
+@inject IStringLocalizer<App> L
+@implements IDisposable
+
+@*
+  "My account": the signed-in user's own profile on the identity service (AccountApi): their name and language, and in
+  the token's tenant the name used there, the phone number and whether others see it. The job title is read only (a
+  tenant administrator sets it). The password is changed on the identity service's own page, never here. While acting as
+  another member everything is read only (the server refuses writes).
+*@
+
+<PageTitle>@L["My account"]</PageTitle>
+
+<div class="mud-container blz-page">
+  <header class="blz-page-header">
+    <div>
+      <h1 class="mud-typography mud-typography-h4">@L["My account"]</h1>
+      <p class="mud-typography mud-typography-body1">@L["Your name, language, phone number and password."]</p>
+    </div>
+  </header>
+
+  @if (Acting.Current is not null)
+  {
+    <p class="mud-typography mud-typography-body2" role="status">@L["While acting as another member, their profile can't be changed."]</p>
+  }
+  @if (_error is not null)
+  {
+    <p class="mud-typography mud-typography-body2 blz-error" role="alert">@_error</p>
+  }
+
+  @if (_account is not null)
+  {
+    <section class="mud-paper mud-elevation-1 blz-card">
+      <h2 class="mud-typography mud-typography-h6">@L["Account"]</h2>
+      <form @onsubmit="SaveAccountAsync" @onsubmit:preventDefault>
+        <fieldset disabled="@ReadOnly" style="border:0;padding:0;margin:0">
+          <div class="mud-input-control">
+            <label class="mud-input-label" for="account-email">@L["Email"]</label>
+            <div class="mud-input-wrapper">
+              <input id="account-email" class="mud-input-slot" dir="ltr" value="@_account.Email" readonly />
+            </div>
+          </div>
+          <div class="mud-input-control">
+            <label class="mud-input-label" for="account-name">@L["Display name"]</label>
+            <div class="mud-input-wrapper">
+              <input id="account-name" class="mud-input-slot" maxlength="100" autocomplete="name" @bind="_name" />
+            </div>
+            <div class="mud-input-helper-text">@L["The same in every organisation, unless one has its own name for you."]</div>
+          </div>
+          <div class="mud-input-control">
+            <label class="mud-input-label" for="account-language">@L["Language"]</label>
+            <div class="mud-input-wrapper mud-input-wrapper--select">
+              <select id="account-language" class="mud-input-slot" @bind="_language">
+                @foreach (var locale in Locales.Available)
+                {
+                  <option value="@locale.Culture">@locale.NativeName</option>
+                }
+              </select>
+            </div>
+          </div>
+          <div class="blz-row-actions">
+            <button type="submit" class="mud-button-root mud-button-filled mud-button-primary mud-button-medium" disabled="@_busy">@L["Save"]</button>
+          </div>
+        </fieldset>
+      </form>
+    </section>
+  }
+
+  @if (_member is not null)
+  {
+    <section class="mud-paper mud-elevation-1 blz-card">
+      <h2 class="mud-typography mud-typography-h6">@L["In {0}", _member.TenantName]</h2>
+      <form @onsubmit="SaveMemberAsync" @onsubmit:preventDefault>
+        <fieldset disabled="@ReadOnly" style="border:0;padding:0;margin:0">
+          <div class="mud-input-control">
+            <label class="mud-input-label" for="member-name">@L["Name used here"]</label>
+            <div class="mud-input-wrapper">
+              <input id="member-name" class="mud-input-slot" maxlength="100" @bind="_memberName" disabled="@(!_member.CanEditName)" />
+            </div>
+            <div class="mud-input-helper-text">
+              @(_member.CanEditName
+                ? L["Leave empty to use your account's name."]
+                : L["This organisation manages its members' names. Ask an administrator."])
+            </div>
+          </div>
+          @if (!string.IsNullOrEmpty(_member.JobTitle))
+          {
+            <div class="mud-input-control">
+              <label class="mud-input-label" for="member-title">@L["Job title"]</label>
+              <div class="mud-input-wrapper">
+                <input id="member-title" class="mud-input-slot" value="@_member.JobTitle" readonly />
+              </div>
+            </div>
+          }
+          <div class="mud-input-control">
+            <label class="mud-input-label" for="member-phone">@L["Phone number"]</label>
+            <div class="mud-input-wrapper">
+              <input id="member-phone" type="tel" class="mud-input-slot" dir="ltr" maxlength="32" autocomplete="tel" @bind="_phone" />
+            </div>
+          </div>
+          <label class="blz-check">
+            <input type="checkbox" @bind="_share" />
+            <span>@L["Let others in this organisation see my phone number"]</span>
+          </label>
+          <div class="blz-row-actions">
+            <button type="submit" class="mud-button-root mud-button-filled mud-button-primary mud-button-medium" disabled="@_busy">@L["Save"]</button>
+          </div>
+        </fieldset>
+      </form>
+    </section>
+  }
+
+  @if (_account is not null)
+  {
+    <section class="mud-paper mud-elevation-1 blz-card">
+      <h2 class="mud-typography mud-typography-h6">@L["Security and mail"]</h2>
+      <div class="blz-row-actions">
+        @* The identity service's page uses its own sign-in, the person's: not offered while acting as someone else. *@
+        @if (Acting.Current is null && ChangePasswordUrl is { } url)
+        {
+          <a class="mud-button-root mud-button-outlined mud-button-primary mud-button-medium" href="@url">@L["Change password"]</a>
+        }
+        <a class="mud-button-root mud-button-text mud-button-primary mud-button-medium" href="mail/preferences">@L["Mail choices"]</a>
+      </div>
+    </section>
+  }
+</div>
+
+@code {
+  [Inject] private soft.square.net.ModularBlazor.Abstractions.Localization.ILocaleService Locales { get; set; } = default!;
+
+  private AccountApi.Account? _account;
+  private AccountApi.Member? _member;
+  private string _name = "";
+  private string _language = "";
+  private string _memberName = "";
+  private string _phone = "";
+  private bool _share;
+  private string? _error;
+  private bool _busy;
+
+  private bool ReadOnly => Acting.Current is not null;
+
+  private string? ChangePasswordUrl =>
+      Configuration["Oidc:Authority"] is { Length: > 0 } authority
+        ? $"{authority.TrimEnd('/')}/Account/ChangePassword?returnUrl={Uri.EscapeDataString(Navigation.ToAbsoluteUri("account").AbsoluteUri)}&ui_locales={Uri.EscapeDataString(Locales.Culture)}"
+        : null;
+
+  protected override async Task OnInitializedAsync()
+  {
+    Acting.Changed += OnActingChanged;
+    await LoadAsync();
+  }
+
+  public void Dispose() => Acting.Changed -= OnActingChanged;
+
+  private void OnActingChanged() => _ = InvokeAsync(async () => { await LoadAsync(); StateHasChanged(); });
+
+  private Task LoadAsync() => RunAsync(async () =>
+  {
+    Show(await Api.GetAsync());
+    var tenant = (await Users.GetUserInfoAsync())?.Tenant;
+    if (string.IsNullOrEmpty(tenant)) _member = null;
+    else Show(await Api.GetMemberAsync(tenant));
+  });
+
+  private void Show(AccountApi.Account account)
+  {
+    _account = account;
+    _name = account.DisplayName ?? "";
+    _language = account.Language ?? Locales.Culture;
+  }
+
+  private void Show(AccountApi.Member member)
+  {
+    _member = member;
+    _memberName = member.DisplayName ?? "";
+    _phone = member.PhoneNumber ?? "";
+    _share = member.SharePhone;
+  }
+
+  private Task SaveAccountAsync() => RunAsync(async () =>
+  {
+    if (_account is null) return;
+    // An account that never had a name may save its language without one.
+    var name = _name.Length == 0 && _account.DisplayName is null ? null : _name;
+    Show(await Api.SaveAsync(name, _language));
+    if (_member is not null) Show(await Api.GetMemberAsync(_member.Tenant));
+    // Switching the language renders the app again, so the toast comes first.
+    await MudTail.ToastAsync(L["Saved. Other screens show a new name within a few minutes, or after you sign in again."], "success");
+    await Locales.SetCultureAsync(_language);
+  });
+
+  private Task SaveMemberAsync() => RunAsync(async () =>
+  {
+    if (_member is null) return;
+    Show(await Api.SaveMemberAsync(_member.Tenant, _member.CanEditName ? _memberName : null, _phone, _share));
+    await MudTail.ToastAsync(L["Saved."], "success");
+  });
+
+  private async Task RunAsync(Func<Task> work)
+  {
+    if (_busy) return;
+    (_busy, _error) = (true, null);
+    try
+    {
+      await work();
+    }
+    catch (AccessTokenNotAvailableException ex)
+    {
+      ex.Redirect();
+    }
+    catch (AccountApiException ex)
+    {
+      _error = ex switch
+      {
+        { Field: "displayName" } => L["That name can't be used: write at most 100 characters, without '@'."],
+        { Field: "phoneNumber" } => L["Write the phone number with digits, spaces and + - ( ) . only."],
+        { Status: System.Net.HttpStatusCode.Forbidden } => L["This change isn't allowed for your account."],
+        { Status: System.Net.HttpStatusCode.NotFound } => L["Your account can't be shown: the server has no profile for this sign-in."],
+        _ => L["The change could not be saved ({0}).", ex.Message]
+      };
+    }
+    catch (Exception ex)
+    {
+      _error = ex.Message;
+    }
+    finally
+    {
+      _busy = false;
+    }
+  }
+}

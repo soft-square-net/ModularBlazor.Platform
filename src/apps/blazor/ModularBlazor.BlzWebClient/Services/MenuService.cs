@@ -38,6 +38,9 @@ public sealed class MenuService : IMenuService, IDisposable
   /// <summary>Each member's mail choices (Pages/MailPreferences.razor), in the user menu once the user's permissions are known.</summary>
   public const string MailPreferencesPage = "mail/preferences";
 
+  /// <summary>The signed-in user's account (Pages/Account.razor), in the user menu once the user's permissions are known.</summary>
+  public const string AccountPage = "account";
+
   /// <summary>The "My work" page (Pages/MyWork.razor).</summary>
   public const string WorkPage = "my-work";
 
@@ -140,6 +143,9 @@ public sealed class MenuService : IMenuService, IDisposable
     }
     if (_permissions?.IsLoaded == true)
     {
+      var account = ModuleManager.HostNavItem("My account", AccountPage, 40);
+      items.Add(new MenuItem("host:account", MenuItemKinds.Link, MenuZones.User, account.Title, account.Href, Icon: "user", Order: account.Order,
+          Titles: account.Titles));
       var page = ModuleManager.HostNavItem("Mail choices", MailPreferencesPage, 50);
       items.Add(new MenuItem("host:mail-preferences", MenuItemKinds.Link, MenuZones.User, page.Title, page.Href, Icon: "mail", Order: page.Order,
           Titles: page.Titles));

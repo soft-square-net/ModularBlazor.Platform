@@ -13,7 +13,14 @@ namespace soft.square.net.WebApi.Identity.Server.Admin;
 
 /// <param name="HasPassword">False for an invited account that never set one (it can get a set-password link).</param>
 public sealed record MemberView(string UserId, string? Email, string? DisplayName, string Status, string Role,
-    string? InvitedBy, DateTimeOffset InvitedAt, DateTimeOffset? JoinedAt, bool HasPassword);
+    string? InvitedBy, DateTimeOffset InvitedAt, DateTimeOffset? JoinedAt, bool HasPassword,
+    string? JobTitle = null, string? Phone = null, string? AccountName = null);
+
+/// <summary>A tenant admin's change to a member: null leaves a value as it is, "" clears it.</summary>
+public sealed record MemberProfileInput(string? DisplayName, string? JobTitle);
+
+/// <summary>What the tenant lets its members change about themselves.</summary>
+public sealed record ProfilePolicy(bool AllowSelfNameEdit);
 public sealed record TenantSettingsInput(string? DisplayName, bool RequireMfa);
 
 public sealed record MemberNamesInput(IReadOnlyList<string>? Ids)
@@ -47,6 +54,9 @@ public static class MembershipAdminEndpoints
         tenants.MapPost("/members/{userId}/activate", (string tenant, string userId, ClaimsPrincipal caller, IdentityDb db, Memberships members,
             CancellationToken ct) => SetStatusAsync(tenant, userId, MembershipStatus.Active, caller, db, members, ct));
         tenants.MapDelete("/members/{userId}", RemoveAsync);
+        tenants.MapPut("/members/{userId}", UpdateProfileAsync);
+        tenants.MapGet("/profile-policy", GetProfilePolicyAsync);
+        tenants.MapPut("/profile-policy", PutProfilePolicyAsync);
         tenants.MapPost("/members/{userId}/set-password-link", SetPasswordLinkAsync);
         // Tenant security policy: platform role only.
         tenants.MapPut("/", PutTenantAsync);
@@ -113,8 +123,40 @@ public static class MembershipAdminEndpoints
     private static async Task<IResult> ListAsync(string tenant, ClaimsPrincipal caller, IdentityDb db, Memberships members, CancellationToken ct)
     {
         if (!await CanAdministerAsync(caller, tenant, db, ct)) return Denied;
-        return Results.Ok((await members.ListAsync(tenant, null, ct)).Select(m => new MemberView(m.UserId, m.Email, m.DisplayName,
-            m.Status, m.Role, m.InvitedBy, m.InvitedAt, m.JoinedAt, m.HasPassword)));
+        return Results.Ok((await members.ListAsync(tenant, null, ct)).Select(View));
+    }
+
+    private static MemberView View(MemberDetails m) => new(m.UserId, m.Email, m.DisplayName, m.Status, m.Role, m.InvitedBy,
+        m.InvitedAt, m.JoinedAt, m.HasPassword, m.JobTitle, m.Phone, m.AccountName);
+
+    /// <summary>A member's name and job title in this tenant (the tenant profile; the account itself stays the user's).</summary>
+    private static async Task<IResult> UpdateProfileAsync(string tenant, string userId, MemberProfileInput input, ClaimsPrincipal caller,
+        IdentityDb db, Memberships members, CancellationToken ct)
+    {
+        if (!await CanAdministerAsync(caller, tenant, db, ct)) return Denied;
+        try { return Results.Ok(View(await members.UpdateAsync(tenant, userId, new UpdateMember(null, input.DisplayName, input.JobTitle), ct))); }
+        catch (MembershipException e) { return e.ToResult(); }
+    }
+
+    private static async Task<IResult> GetProfilePolicyAsync(string tenant, ClaimsPrincipal caller, IdentityDb db, CancellationToken ct)
+    {
+        if (!await CanAdministerAsync(caller, tenant, db, ct)) return Denied;
+        var allow = await db.Tenants.AsNoTracking().Where(t => t.TenantId == tenant).Select(t => (bool?)t.AllowSelfNameEdit).FirstOrDefaultAsync(ct);
+        return Results.Ok(new ProfilePolicy(allow ?? true));
+    }
+
+    private static async Task<IResult> PutProfilePolicyAsync(string tenant, ProfilePolicy input, ClaimsPrincipal caller, IdentityDb db, CancellationToken ct)
+    {
+        if (!await CanAdministerAsync(caller, tenant, db, ct)) return Denied;
+        var settings = await db.Tenants.FirstOrDefaultAsync(t => t.TenantId == tenant, ct);
+        if (settings is null)
+        {
+            if (!IsPlatformAdmin(caller)) return Results.Problem($"Tenant '{tenant}' is not known to the identity service.", statusCode: StatusCodes.Status404NotFound);
+            db.Tenants.Add(settings = new TenantSettings { TenantId = tenant, DisplayName = tenant });
+        }
+        settings.AllowSelfNameEdit = input.AllowSelfNameEdit;
+        await db.SaveChangesAsync(ct);
+        return Results.Ok(new ProfilePolicy(settings.AllowSelfNameEdit));
     }
 
     /// <summary>

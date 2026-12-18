@@ -33,9 +33,7 @@ public sealed class SetPasswordModel(UserManager<ApplicationUser> users, SignInM
     public List<string> Errors { get; } = [];
 
     /// <summary>The password rules, shown under the field.</summary>
-    public string Hint => users.Options.Password is { RequireDigit: true, RequireLowercase: true, RequireUppercase: true, RequireNonAlphanumeric: true } p
-        ? texts["At least {0} characters, with an uppercase and a lowercase letter, a digit and a symbol.", p.RequiredLength]
-        : texts["At least {0} characters.", users.Options.Password.RequiredLength];
+    public string Hint => PasswordTexts.Hint(users.Options.Password, texts);
 
     public async Task<IActionResult> OnGetAsync()
     {
@@ -62,7 +60,7 @@ public sealed class SetPasswordModel(UserManager<ApplicationUser> users, SignInM
         if (!result.Succeeded)
         {
             if (result.Errors.Any(e => e.Code == nameof(IdentityErrorDescriber.InvalidToken))) Invalid = texts[ExpiredText];
-            else Errors.AddRange(result.Errors.Select(Describe));
+            else Errors.AddRange(result.Errors.Select(e => PasswordTexts.Describe(e, users.Options.Password, texts)));
             return Page();
         }
 
@@ -119,21 +117,5 @@ public sealed class SetPasswordModel(UserManager<ApplicationUser> users, SignInM
     {
         Response.Headers["Referrer-Policy"] = "no-referrer";
         Response.Headers.CacheControl = "no-store";
-    }
-
-    /// <summary>Identity's password rules in the page's language; anything else as Identity says it.</summary>
-    private string Describe(IdentityError error)
-    {
-        var options = users.Options.Password;
-        return error.Code switch
-        {
-            nameof(IdentityErrorDescriber.PasswordTooShort) => texts["Use at least {0} characters.", options.RequiredLength],
-            nameof(IdentityErrorDescriber.PasswordRequiresNonAlphanumeric) => texts["Use at least one symbol (such as ! or #)."],
-            nameof(IdentityErrorDescriber.PasswordRequiresDigit) => texts["Use at least one digit (0-9)."],
-            nameof(IdentityErrorDescriber.PasswordRequiresLower) => texts["Use at least one lowercase letter (a-z)."],
-            nameof(IdentityErrorDescriber.PasswordRequiresUpper) => texts["Use at least one uppercase letter (A-Z)."],
-            nameof(IdentityErrorDescriber.PasswordRequiresUniqueChars) => texts["Use at least {0} different characters.", options.RequiredUniqueChars],
-            _ => error.Description,
-        };
     }
 }
