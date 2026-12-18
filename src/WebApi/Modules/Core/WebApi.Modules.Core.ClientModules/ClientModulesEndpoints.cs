@@ -1,8 +1,10 @@
 using System.Net.ServerSentEvents;
 using System.Runtime.CompilerServices;
+using System.Security.Claims;
 using Carter;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Net.Http.Headers;
 using soft.square.net.WebApi.Contracts.Security;
@@ -51,16 +53,34 @@ public sealed class ClientModulesEndpoints : ICarterModule
         }
     }
 
+    /// <summary>
+    /// Of the server modules whose menus the caller would lose for holding none of their permissions, those whose own data
+    /// gives them rights (<see cref="IModuleAccessCheck"/>). A check that does not answer counts as rights: hiding a menu
+    /// only tidies it, and a user with rights must not lose it because a service was slow or down.
+    /// </summary>
+    internal static async Task<IReadOnlySet<string>> OwnRightsAsync(ClaimsPrincipal user, IReadOnlySet<string> permissions,
+        IReadOnlyList<ModulePermissionSet> serverModules, IModuleAccessChecks? checks, CancellationToken ct)
+    {
+        var allowed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        if (checks is null || !ClientModuleCatalog.IsOrdinaryUser(user, permissions)) return allowed;
+        var lacking = serverModules.Where(m => !m.Permissions.Any(p => permissions.Contains(p.Name))).Select(m => m.ModuleId).ToList();
+        if (lacking.Count == 0) return allowed;
+        allowed.UnionWith((await checks.AskAsync(lacking, ct)).Where(a => a.Result?.HasAccess ?? true).Select(a => a.Module));
+        return allowed;
+    }
+
     private static void MapClient(RouteGroupBuilder root)
     {
         root.MapGet("/manifest", async (HttpContext http, ClientModuleCatalog catalog, ServerModulePermissions serverModules,
-                ITenantContext tenant, IAccessScopes access, CancellationToken ct) =>
+                ITenantContext tenant, IAccessScopes access, [FromServices] IModuleAccessChecks? checks, CancellationToken ct) =>
             {
                 // Menu entries and shell contributions that name permissions go only to users holding one of them, and a
-                // module's whole menu only to those holding one of its permissions. The filtered list is what the ETag
-                // hashes, so a grant that starts or ends changes it.
-                var manifest = catalog.Manifest(http.User, tenant.TenantId, await PermissionsAsync(http, access, ct),
-                    await serverModules.ListAsync(ct));
+                // module's whole menu only to those holding one of its permissions or whom its own data gives rights. The
+                // filtered list is what the ETag hashes, so a grant that starts or ends changes it.
+                var permissions = await PermissionsAsync(http, access, ct);
+                var modules = await serverModules.ListAsync(ct);
+                var manifest = catalog.Manifest(http.User, tenant.TenantId, permissions, modules,
+                    await OwnRightsAsync(http.User, permissions, modules, checks, ct));
                 var etag = $"\"{manifest.ETag}\"";
                 http.Response.Headers.ETag = etag;
                 http.Response.Headers.CacheControl = "private, no-cache"; // revalidate every time: a 304 is cheap

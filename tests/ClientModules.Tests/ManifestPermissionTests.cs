@@ -4,6 +4,7 @@ using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
+using soft.square.net.WebApi.Contracts.Providers;
 using soft.square.net.WebApi.Contracts.Security;
 using soft.square.net.WebApi.Modules.Core.ClientModules;
 
@@ -273,6 +274,56 @@ public sealed class ManifestPermissionTests
         catalog.Fails = true;
         (await list.ListAsync(CancellationToken.None)).Select(s => s.ModuleId).ShouldBe(["content"]);
         catalog.Reads.ShouldBe(2);
+    }
+
+    [Fact]
+    public void A_module_whose_own_data_gives_the_user_rights_keeps_its_menu()
+    {
+        var modules = new List<ClientModuleDescriptor>
+        {
+            SignedIn("Module.Organization", Group("organization"), Link("orgs", "organization"),
+                Link("seeds", "organization", "org.seeds.manage")),
+            SignedIn("Module.Content", Link("content.list"))
+        };
+        var servers = new[] { Server("organization", "org.read", "org.seeds.manage"), Server("content", "content.read") };
+
+        var customerAdmin = ClientModuleCatalog.FilterByPermissions(modules, new HashSet<string>(), servers, ordinaryUser: true,
+            ownRights: new HashSet<string> { "organization" });
+
+        MenuIds(customerAdmin).ShouldBe(["organization", "orgs"]); // an entry that names a permission still needs it
+        Seen(modules, servers).ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task A_module_is_asked_only_about_a_user_who_would_lose_its_menu_and_no_answer_counts_as_rights()
+    {
+        var servers = new[] { Server("organization", "org.read"), Server("shifts", "shifts.view"), Server("storage", "storage.access") };
+        var checks = new FakeChecks(
+            new ProviderAnswer<ModuleAccessResult>("organization", "organization") { Result = new(false) },
+            new ProviderAnswer<ModuleAccessResult>("shifts", "shifts") { Problem = "It did not answer within 5 seconds." },
+            new ProviderAnswer<ModuleAccessResult>("storage", "storage") { Result = new(true) });
+        var user = new ClaimsPrincipal(new ClaimsIdentity([], "test"));
+        Task<IReadOnlySet<string>> Ask(ClaimsPrincipal who, params string[] permissions) =>
+            ClientModulesEndpoints.OwnRightsAsync(who, permissions.ToHashSet(), servers, checks, CancellationToken.None);
+
+        (await Ask(user, "storage.access")).ShouldBe(["shifts"]); // organization said no
+        checks.Asked.ShouldBe(["organization", "shifts"]);        // the caller holds one of storage's permissions
+
+        checks.Asked.Clear();
+        (await Ask(user, PlatformPermissions.GrantsManage)).ShouldBeEmpty(); // a tenant admin
+        (await Ask(new ClaimsPrincipal(new ClaimsIdentity()))).ShouldBeEmpty(); // nobody signed in
+        checks.Asked.ShouldBeEmpty();
+    }
+
+    private sealed class FakeChecks(params ProviderAnswer<ModuleAccessResult>[] answers) : IModuleAccessChecks
+    {
+        public List<string> Asked { get; } = [];
+
+        public Task<IReadOnlyList<ProviderAnswer<ModuleAccessResult>>> AskAsync(IReadOnlyCollection<string> moduleIds, CancellationToken ct = default)
+        {
+            Asked.AddRange(moduleIds);
+            return Task.FromResult<IReadOnlyList<ProviderAnswer<ModuleAccessResult>>>([.. answers.Where(a => moduleIds.Contains(a.Module))]);
+        }
     }
 
     private sealed class FakeCatalog(params ModulePermissionSet[] sets) : IPermissionCatalog

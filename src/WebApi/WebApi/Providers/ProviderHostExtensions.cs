@@ -1,7 +1,9 @@
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using soft.square.net.WebApi.Contracts.Cdn;
 using soft.square.net.WebApi.Contracts.Indexing;
 using soft.square.net.WebApi.Contracts.Keywords;
 using soft.square.net.WebApi.Contracts.Publishing;
+using soft.square.net.WebApi.Contracts.Security;
 using soft.square.net.WebApi.Contracts.Trends;
 using soft.square.net.WebApi.Modularity;
 
@@ -16,8 +18,8 @@ internal sealed class EnvironmentIndexing(IConfiguration configuration, IHostEnv
 public static class ProviderHostExtensions
 {
     /// <summary>
-    /// Contracts that modules provide to each other: publish checks, keyword suggesters and trend sources (declared in
-    /// manifests, asked in process or over <c>Providers:RemoteBaseUrl</c>), CDN purgers (a loaded module's, or none),
+    /// Contracts that modules provide to each other: publish checks, keyword suggesters, trend sources and access checks
+    /// (declared in manifests, asked in process or over <c>Providers:RemoteBaseUrl</c>), CDN purgers (a loaded module's, or none),
     /// and the environment's indexable flag.
     /// </summary>
     public static IServiceCollection AddPlatformProviders(this IServiceCollection services, IConfiguration configuration)
@@ -33,6 +35,10 @@ public static class ProviderHostExtensions
         services.AddScoped<IPublishChecks, PublishChecks>();
         services.AddScoped<IKeywordSuggesters, KeywordSuggesters>();
         services.AddScoped<ITrendSources, TrendSources>();
+
+        services.TryAddSingleton(TimeProvider.System);
+        services.AddSingleton<ModuleAccessDirectory>();
+        services.AddScoped<IModuleAccessChecks, ModuleAccessChecks>();
 
         services.AddSingleton<CdnPurgers>();
         services.AddSingleton<IModuleLifecycleObserver>(sp => sp.GetRequiredService<CdnPurgers>());
