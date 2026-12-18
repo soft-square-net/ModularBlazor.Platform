@@ -1,7 +1,11 @@
 namespace soft.square.net.WebApi.Contracts.Security;
 
 /// <summary>A person's name as others in the tenant see it. Nothing else about them.</summary>
-public sealed record UserDisplayName(string UserId, string DisplayName);
+public sealed record UserDisplayName(string UserId, string DisplayName)
+{
+    /// <summary>Changes with their picture; null without one (the identity service serves it, see IUserAvatars).</summary>
+    public string? AvatarVersion { get; init; }
+}
 
 /// <summary>The body of <c>POST /api/identity/users/names</c>.</summary>
 public sealed record UserNamesRequest(IReadOnlyList<string> Ids);

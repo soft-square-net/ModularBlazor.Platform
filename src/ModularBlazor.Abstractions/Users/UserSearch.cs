@@ -27,6 +27,9 @@ public sealed record UserItem(string UserId, string DisplayName, string? Email =
     public const string Active = "Active";
     public const string Suspended = "Suspended";
 
+    /// <summary>Changes with their picture; null without one (<see cref="IUserAvatars"/>).</summary>
+    public string? AvatarVersion { get; init; }
+
     public bool IsSuspended => string.Equals(Status, Suspended, StringComparison.OrdinalIgnoreCase);
 }
 

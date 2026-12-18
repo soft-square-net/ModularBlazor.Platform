@@ -14,7 +14,7 @@ namespace soft.square.net.WebApi.Identity.Server.Account;
 
 /// <summary>The signed-in user's account, the same in every tenant.</summary>
 /// <param name="Language">The language they chose, or null.</param>
-public sealed record AccountProfile(string UserId, string? Email, string? DisplayName, string? Language);
+public sealed record AccountProfile(string UserId, string? Email, string? DisplayName, string? Language, string? AvatarVersion);
 
 /// <summary>null leaves a value as it is.</summary>
 public sealed record AccountProfileInput(string? DisplayName, string? Language);
@@ -67,22 +67,22 @@ public static class AccountSelfService
         me.MapPut("/tenants/{tenant}", PutMemberAsync);
     }
 
-    private static bool IsActing(ClaimsPrincipal caller) => caller.FindFirst(ImpersonationNames.ActorClaim) is not null;
+    internal static bool IsActing(ClaimsPrincipal caller) => caller.FindFirst(ImpersonationNames.ActorClaim) is not null;
 
-    private static IResult ActingRefused => Results.Problem("While acting as another member, their profile can't be changed.",
+    internal static IResult ActingRefused => Results.Problem("While acting as another member, their profile can't be changed.",
         statusCode: StatusCodes.Status403Forbidden);
 
     /// <summary>The caller's account, while it may still be used.</summary>
-    private static async Task<ApplicationUser?> UserAsync(ClaimsPrincipal caller, UserManager<ApplicationUser> users) =>
+    internal static async Task<ApplicationUser?> UserAsync(ClaimsPrincipal caller, UserManager<ApplicationUser> users) =>
         caller.GetClaim(Claims.Subject) is { } sub && await users.FindByIdAsync(sub) is { } user && !await users.IsLockedOutAsync(user)
             ? user : null;
 
-    private static IResult NoAccount => Results.Problem("No account for this token.", statusCode: StatusCodes.Status404NotFound);
+    internal static IResult NoAccount => Results.Problem("No account for this token.", statusCode: StatusCodes.Status404NotFound);
 
     private static async Task<IResult> GetAsync(ClaimsPrincipal caller, UserManager<ApplicationUser> users) =>
         await UserAsync(caller, users) is { } user ? Results.Ok(View(user)) : NoAccount;
 
-    private static AccountProfile View(ApplicationUser user) => new(user.Id, user.Email, user.DisplayName, user.Language);
+    internal static AccountProfile View(ApplicationUser user) => new(user.Id, user.Email, user.DisplayName, user.Language, user.AvatarVersion);
 
     private static async Task<IResult> PutAsync(AccountProfileInput input, ClaimsPrincipal caller, UserManager<ApplicationUser> users,
         IdentityDb db, IOptions<RequestLocalizationOptions> localization, CancellationToken ct)

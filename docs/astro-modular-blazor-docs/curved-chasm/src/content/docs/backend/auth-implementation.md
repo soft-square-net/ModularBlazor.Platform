@@ -342,6 +342,9 @@ mail choices. The language is saved on the account and follows the user to anoth
 
 - The data belongs to the identity service (`/api/account/me`); the route table is in its README.
 - A phone number is private unless the user shares it.
+- A user can set a picture, one per account. Members of their organisations see it in the user picker. Modules show one
+  with `<UserAvatar UserId Name Version />` (`Abstractions.Users`), passing the `AvatarVersion` that member search and
+  names return.
 - A tenant admin edits a member's name and job title on **Members**, and can switch off members changing their own
   names (on by default).
 - While acting as another member the profile is read only.

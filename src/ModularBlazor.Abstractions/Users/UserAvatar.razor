@@ -1,0 +1,52 @@
+@namespace soft.square.net.ModularBlazor.Abstractions.Users
+@using Microsoft.Extensions.DependencyInjection
+@inject IServiceProvider Services
+
+@* A member's picture, or their initials. Decorative: show the name beside it. *@
+
+<span class="@($"mud-user-avatar {Class}")" aria-hidden="true">
+  @if (_picture is not null)
+  {
+    <img src="@_picture" alt="" />
+  }
+  else
+  {
+    @Initials(Name)
+  }
+</span>
+
+@code {
+  [Parameter, EditorRequired] public string UserId { get; set; } = "";
+  [Parameter] public string Name { get; set; } = "";
+  /// <summary>The member's avatar version; null shows the initials.</summary>
+  [Parameter] public string? Version { get; set; }
+  [Parameter] public string? Class { get; set; }
+
+  private string? _picture;
+  private (string, string?) _shown;
+
+  protected override async Task OnParametersSetAsync()
+  {
+    var wanted = (UserId, Version);
+    if (wanted == _shown) return;
+    _shown = wanted;
+    _picture = null;
+    if (Version is null || Services.GetService<IUserAvatars>() is not { } avatars) return;
+    var picture = await avatars.GetAsync(UserId, Version);
+    if (_shown == wanted) _picture = picture;
+  }
+
+  /// <summary>
+  /// The first letters of the first and last words that start with a letter: "Erin Editor (Acme)" is "EE", never "E(".
+  /// </summary>
+  public static string Initials(string name)
+  {
+    var words = name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Where(w => char.IsLetter(w[0])).ToArray();
+    return words.Length switch
+    {
+      0 => "?",
+      1 => words[0][..1].ToUpperInvariant(),
+      _ => (words[0][..1] + words[^1][..1]).ToUpperInvariant(),
+    };
+  }
+}

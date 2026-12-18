@@ -124,6 +124,8 @@ public abstract class IdentityHostTest : IAsyncLifetime
         _app.MapServiceAdmin();
         _app.MapImpersonation();
         _app.MapAccountSelfService();
+        _app.MapAvatars();
+        _app.MapMemberNames();
         _app.MapRazorPages();
 
         await SeedAsync();

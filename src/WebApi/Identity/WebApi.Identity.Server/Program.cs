@@ -173,6 +173,7 @@ app.MapMembershipAdmin();
 app.MapMemberNames();
 app.MapMemberSearch();
 app.MapAccountSelfService();
+app.MapAvatars();
 app.MapServiceAdmin();
 app.MapImpersonation();
 app.MapRazorPages();

@@ -1,11 +1,14 @@
 @page "/account"
+@using Microsoft.AspNetCore.Components.Forms
 @using Microsoft.AspNetCore.Components.WebAssembly.Authentication
 @using Microsoft.Extensions.Configuration
 @using soft.square.net.ModularBlazor.Abstractions.Auth
 @using soft.square.net.ModularBlazor.Abstractions.Shell
+@using soft.square.net.ModularBlazor.Abstractions.Users
 @using soft.square.net.ModularBlazor.BlzWebClient.Components
 @using soft.square.net.Share.All
 @inject AccountApi Api
+@inject UserAvatarService Avatars
 @inject ICurrentUserService Users
 @inject IIdentitySwitch Acting
 @inject MudTailRuntime MudTail
@@ -45,6 +48,34 @@
   {
     <section class="mud-paper mud-elevation-1 blz-card">
       <h2 class="mud-typography mud-typography-h6">@L["Account"]</h2>
+      <div class="blz-avatar-edit">
+        <span class="mud-user-avatar blz-avatar-large" aria-hidden="true">
+          @if (_picture is not null)
+          {
+            <img src="@_picture" alt="" />
+          }
+          else
+          {
+            @UserAvatar.Initials(_account.DisplayName ?? "")
+          }
+        </span>
+        @if (!ReadOnly)
+        {
+          <div>
+            <div class="blz-row-actions">
+              <label class="mud-button-root mud-button-outlined mud-button-primary mud-button-medium blz-file">
+                @L["Change picture"]
+                <InputFile OnChange="SetPictureAsync" accept="image/jpeg,image/png,image/webp" disabled="@_busy" />
+              </label>
+              @if (_picture is not null)
+              {
+                <button type="button" class="mud-button-root mud-button-text mud-button-primary mud-button-medium" disabled="@_busy" @onclick="RemovePictureAsync">@L["Remove picture"]</button>
+              }
+            </div>
+            <div class="mud-input-helper-text">@L["JPEG, PNG or WebP, at most 2 MB. Members of your organisations can see it."]</div>
+          </div>
+        }
+      </div>
       <form @onsubmit="SaveAccountAsync" @onsubmit:preventDefault>
         <fieldset disabled="@ReadOnly" style="border:0;padding:0;margin:0">
           <div class="mud-input-control">
@@ -157,6 +188,9 @@
   private bool _share;
   private string? _error;
   private bool _busy;
+  private string? _picture;
+
+  private const long MaxPictureBytes = 2 * 1024 * 1024;
 
   private bool ReadOnly => Acting.Current is not null;
 
@@ -185,6 +219,7 @@
   private Task LoadAsync() => RunAsync(async () =>
   {
     Show(await Api.GetAsync());
+    _picture = await Avatars.GetOwnAsync();
     var tenant = (await Users.GetUserInfoAsync())?.Tenant;
     if (string.IsNullOrEmpty(tenant)) _member = null;
     else Show(await Api.GetMemberAsync(tenant));
@@ -215,6 +250,21 @@
     // Switching the language renders the app again, so the toast comes first.
     await MudTail.ToastAsync(L["Saved. Other screens show a new name within a few minutes, or after you sign in again."], "success");
     await Locales.SetCultureAsync(_language);
+  });
+
+  private Task SetPictureAsync(InputFileChangeEventArgs e) => RunAsync(async () =>
+  {
+    var refused = L["That picture can't be used: choose a JPEG, PNG or WebP of at most 2 MB."];
+    if (e.File.Size > MaxPictureBytes) { _error = refused; return; }
+    await using var file = e.File.OpenReadStream(MaxPictureBytes);
+    if (!await Avatars.SetOwnAsync(file, e.File.ContentType)) { _error = refused; return; }
+    _picture = await Avatars.GetOwnAsync();
+  });
+
+  private Task RemovePictureAsync() => RunAsync(async () =>
+  {
+    if (!await Avatars.RemoveOwnAsync()) { _error = L["This change isn't allowed for your account."]; return; }
+    _picture = null;
   });
 
   private Task SaveMemberAsync() => RunAsync(async () =>

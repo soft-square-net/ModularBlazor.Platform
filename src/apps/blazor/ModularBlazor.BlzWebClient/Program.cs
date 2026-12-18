@@ -39,6 +39,9 @@ builder.Services.AddScoped<PacksApi>();
 builder.Services.AddScoped<MailApi>();
 // The signed-in user's own account (identity service), and the language kept on it.
 builder.Services.AddScoped<AccountApi>();
+// Profile pictures, kept by the identity service.
+builder.Services.AddScoped<UserAvatarService>();
+builder.Services.AddScoped<soft.square.net.ModularBlazor.Abstractions.Users.IUserAvatars>(sp => sp.GetRequiredService<UserAvatarService>());
 builder.Services.AddScoped<AccountLanguageSync>();
 builder.Services.AddScoped<TenantAdminStatus>();
 // Live: ILiveChannel on the gateway's live hub (hubs/live), connected while the user is signed in.

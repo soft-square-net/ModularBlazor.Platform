@@ -103,7 +103,8 @@ internal sealed class UserSearchService : IUserSearchService, IDisposable
         string.IsNullOrWhiteSpace(s.UserId) || string.IsNullOrWhiteSpace(s.DisplayName)
             ? null
             : new UserItem(s.UserId, s.DisplayName, string.IsNullOrWhiteSpace(s.Email) ? null : s.Email,
-                string.Equals(s.Status, UserItem.Suspended, StringComparison.OrdinalIgnoreCase) ? UserItem.Suspended : UserItem.Active);
+                string.Equals(s.Status, UserItem.Suspended, StringComparison.OrdinalIgnoreCase) ? UserItem.Suspended : UserItem.Active)
+            { AvatarVersion = s.AvatarVersion };
 
     private async Task<string?> OwnerAsync()
     {
@@ -130,5 +131,5 @@ internal sealed class UserSearchService : IUserSearchService, IDisposable
 
     private sealed record Page(List<Summary> Items, bool HasMore, bool EmailsIncluded);
 
-    private sealed record Summary(string? UserId, string? DisplayName, string? Email, string? Status);
+    private sealed record Summary(string? UserId, string? DisplayName, string? Email, string? Status, string? AvatarVersion);
 }

@@ -10,6 +10,15 @@ public sealed class ApplicationUser : IdentityUser
     public string? DisplayName { get; set; }
     /// <summary>The language the user chose ("ar", "en"); null until they choose one.</summary>
     public string? Language { get; set; }
+    /// <summary>Changes with every new picture (<see cref="UserAvatar"/>); null without one.</summary>
+    public string? AvatarVersion { get; set; }
+}
+
+/// <summary>The account's picture, apart from the account so reading users never loads it.</summary>
+public sealed class UserAvatar
+{
+    public string UserId { get; set; } = "";
+    public byte[] Image { get; set; } = [];
 }
 
 public enum MembershipStatus { Invited = 0, Active = 1, Suspended = 2 }
@@ -73,6 +82,7 @@ public sealed class IdentityDb(DbContextOptions<IdentityDb> options) : IdentityD
     public DbSet<TenantProfile> TenantProfiles => Set<TenantProfile>();
     public DbSet<TenantSettings> Tenants => Set<TenantSettings>();
     public DbSet<MailOutboxMessage> MailOutbox => Set<MailOutboxMessage>();
+    public DbSet<UserAvatar> UserAvatars => Set<UserAvatar>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -103,6 +113,13 @@ public sealed class IdentityDb(DbContextOptions<IdentityDb> options) : IdentityD
             e.HasOne<ApplicationUser>().WithMany().HasForeignKey(p => p.UserId).OnDelete(DeleteBehavior.Cascade);
         });
 
+        builder.Entity<ApplicationUser>().Property(u => u.AvatarVersion).HasMaxLength(32);
+        builder.Entity<UserAvatar>(e =>
+        {
+            e.ToTable("UserAvatars");
+            e.HasKey(a => a.UserId);
+            e.HasOne<ApplicationUser>().WithOne().HasForeignKey<UserAvatar>(a => a.UserId).OnDelete(DeleteBehavior.Cascade);
+        });
         builder.Entity<TenantSettings>(e =>
         {
             e.ToTable("Tenants");
