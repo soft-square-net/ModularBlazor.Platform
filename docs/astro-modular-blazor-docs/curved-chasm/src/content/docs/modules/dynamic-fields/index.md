@@ -13,6 +13,13 @@ The module now also owns **displays**: templates that show a field's content, re
 [Displays](/modules/dynamic-fields/displays/) and [Page formats](/modules/content-designer/formats/).
 :::
 
+## Values and rules
+
+- [Field rules](/modules/dynamic-fields/field-rules/): calculated values, show and lock conditions, validation, checks
+  against another value and rules about files.
+- [Image, video, term and date values](/modules/dynamic-fields/value-fields/): the image field, video ad breaks,
+  vocabulary terms, defaults and date formats, previews, value widths and the Recipe starter.
+
 ## Recommendation
 
 Use [JSON Schema Draft 2020-12](https://json-schema.org/specification) as the data-validation language, wrapped in a platform-owned versioned JSON package that carries form identity and display metadata. Reuse components through pinned, tenant-local versions and compile them into a self-contained schema at publish/export time. Avoid a proprietary tree-only validator and avoid arbitrary remote `$ref` resolution. JSON Schema supports modular schemas through `$defs` and `$ref`; the platform should constrain those features for safe, reproducible forms. [JSON Schema composition](https://json-schema.org/understanding-json-schema/structuring)
@@ -30,7 +37,7 @@ A Post node carries separate `content` and `style` objects. Dynamic Fields valid
 ## Suggested page structure
 
 - [Definition model and nested field types](/modules/dynamic-fields/definition-model/) covers the authoring model, reusable components, and stable field identity.
-- [Conditional visibility](/modules/dynamic-fields/conditional-visibility/) covers fields shown or required based on other values or trusted record/form state.
+- [Conditional visibility](/modules/dynamic-fields/conditional-visibility/) is the original design for conditions; what was built is [Field rules](/modules/dynamic-fields/field-rules/).
 - [Composition, validation, and safety rules](/modules/dynamic-fields/composition-validation/) covers reference pinning, nesting limits, validation semantics, and security.
 - [JSON package, APIs, and module integration](/modules/dynamic-fields/json-and-integration/) covers import/export, lifecycle, permissions, and consuming-module patterns.
 
@@ -53,7 +60,7 @@ flowchart LR
 > [`ModularBlazor.Module.DynamicFields`](https://github.com/soft-square-net/ModularBlazor.Module.DynamicFields)
 > (branch `master`), in the [Clean Architecture layers](/backend/module-template-clean-architecture/), with a client
 > module in Arabic and English. It took a simpler shape than the strategy pages below, which stay as the design
-> background: export/import packages and conditional visibility are not built.
+> background: export/import packages are not built. Conditions are built as [field rules](/modules/dynamic-fields/field-rules/).
 
 The module's id, route prefix and database schema are `dynamicfields`; its permissions are `dynamicfields.read`,
 `dynamicfields.manage`, `dynamicfields.displays` and `dynamicfields.displays.draft` ([details](/modules/dynamic-fields/permissions/)).
@@ -98,6 +105,7 @@ invalidation event yet.
 | `post.video` | VideoObject | `videos` |
 | `post.reportage` | ReportageNewsArticle | `reportage` |
 | `post.photo-story` | Article | `photo-stories` |
+| `post.recipe` | Recipe | `recipes` |
 | `post.other` | Article | `posts` |
 
 A tenant installs the starter fields before these kinds exist. A starter whose prefix is already taken is installed as

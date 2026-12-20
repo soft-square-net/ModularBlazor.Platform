@@ -160,6 +160,26 @@ For mixed stories, each child node names its own `schemaId` (for example a parag
 
 Do not store video files or image binaries in the Contents relational database. A later Media module can own upload, scanning, transformations, storage, and retention; Contents owns the editorial association to those assets.
 
+## Files, alt text and file rules
+
+- **A required alt text** is checked at publish and schedule, whether the field marks it required or a "required when"
+  rule does (such as "when the image is set"). The post's own text or Media's text in the post's language satisfies it.
+  When Media cannot be asked nothing is refused, and the publishing clock does not check again
+  (the repository's `docs/pinned-files.md`).
+- **File rules** (extensions, size, image width and height): Dynamic Fields cannot read Storage, so Content's checks
+  send it the name, size and dimensions of each file whose value has such a rule. Content reads them as the person
+  acting, then with its service client; where there is no caller, the service client needs `storage.read`. A file that
+  neither can read is logged and skipped, so no rule applies to it.
+
+## Values and styles the field dropped
+
+A post or a content can hold a value or a style that its field version no longer defines. DynamicFields' edit dialog
+does not show it. Content's pages keep it on save, and DynamicFields reports it as `unknown-value` or `unknown-style`, so
+review and publishing are refused until it is removed. Both pages list these under **Values the field no longer has** and
+**Styles the field no longer has**, where whoever may edit the values removes one, after a question that shows what it
+holds. The API still takes values and style as a whole: `PUT /posts/{id}/root` and `PUT /contents/{id}` remove whatever
+is left out. The check of this behaviour was in component tests, not against a running DynamicFields.
+
 ## Invariants
 
 1. A press and category must exist and be active in the current tenant; the category's press ID must match the Post's press ID. An optional Keyword mapping is additional metadata, not a substitute for this check.
@@ -208,6 +228,12 @@ Do not store video files or image binaries in the Contents relational database. 
 
 The response is `PublishedPost`: `id`, `publicId`, `permalink`, `postKind`, `pressId`, `categoryId`, `title`, `body`, `publishedAt`, `schemaId`, `schemaVersion`, `document`, `urlPrefix` and `canonicalPath` (from the live addresses).
 
+- **Field value rules apply** to the public JSON as they do to the page. A value hidden by a show-when rule is left out
+  (with its file's `$assets` pin), and a calculated value is computed, on the root and every nested content, in the
+  language served. List summaries follow the same rules. The stored document does not change. When DynamicFields does
+  not answer, `GET /public/{publicId}` and a `found` address answer **503** rather than serve the stored values, so a
+  host needs `Content:Render:Service*` for anonymous reads of posts that have a kind. Copies made earlier (search
+  documents, exports, concept-list rows) keep hidden values until they are rebuilt or the post is published again.
 - **`?culture=`** serves a translation along the culture chain. A kind without a `body` value in its root can still have its plain body translated: the translation `$root.body`, entered in the post page's **Body in {language}** box. Without one, the body as written.
 - **Resolve by address.** `GET /public/resolve?prefix=&slug=&culture=` answers `found`, `moved` (a redirect to the post's current address) or `gone`; a public site turns these into 200, 301 and 410. A live address always wins: another post cannot take it while this post's live version has it.
 - **Published list.** `GET /public?page=&pageSize=&prefix=` lists the published posts with their addresses and languages, for a sitemap.

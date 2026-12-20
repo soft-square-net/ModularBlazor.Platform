@@ -72,6 +72,7 @@ A new Lite part needs a line there; a test checks this.
 
 ## Limits
 
-- **Not selectable:** the Animator, video, XR, ads and maps plugins, which are separate builds.
+- **Not selectable:** the Animator, video, XR, ads and maps plugins, which are separate builds, and the
+  [calendar](/guides/mudtail-calendar/) and [task calendar](/guides/mudtail-task-calendar/), which are not in the manifest yet.
 - The core script always contains a few utility selectors such as `mud-appbar`, `mud-toolbar`, `mud-drawer` and
   `mud-tabs`. Only an unselected part's **stylesheet** is guaranteed to be absent.

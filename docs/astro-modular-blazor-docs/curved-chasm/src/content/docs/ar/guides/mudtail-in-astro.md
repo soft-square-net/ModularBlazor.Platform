@@ -33,12 +33,18 @@ npm install ../../src/MudTail      # from the Astro project; adjust the relative
 | `mudtail` | وحدة ES؛ تحل `gsap` و`lucide` من اعتمادياتها. استخدمها في Astro. |
 | `mudtail/mudtail.css` | أنماط المكونات ومتغيرات `--mud-palette-*`، الفاتحة والداكنة |
 | `mudtail/tailwind.css` | إعداد Tailwind v4 يربط المتغيرات بالأصناف المساعدة |
-| `mudtail/mudtail.lite.css` و`mudtail/lite` | بناء النواة فقط، مع إضافات تختارها. في فرعين ولم يدمج بعد: انظر [MudTail Lite](/ar/guides/mudtail-lite/) |
+| `mudtail/mudtail.lite.css` و`mudtail/lite` | بناء النواة فقط، مع إضافات تختارها. انظر [MudTail Lite](/ar/guides/mudtail-lite/) |
 | `mudtail/blazor` | وحدة تشغيل بيني مستقلة لـ `IJSRuntime`. لا حاجة إليها في Astro. |
 | `mudtail/video` و`mudtail/video/player` | مشغل الفيديو مع الإعلانات ومحرره: انظر [مشغل الفيديو](/ar/guides/mudtail-video/) |
+| `mudtail/video/site` | المشغل للصفحات التي يكتبها الخادم، دون بيئة تشغيل MudTail |
+| `mudtail/animator` و`mudtail/animator/player` | إضافة Animator Studio، والتشغيل فقط |
+| `mudtail/ads` و`mudtail/ads/site` | خانات الإعلانات والموافقة: انظر [دمج خادم الإعلانات في الموقع](/ar/ads-server/site-integration/) |
 | `mudtail/richtext` | إضافة محرر النصوص المنسقة: انظر [محرر النصوص](/ar/guides/mudtail-richtext/) |
 | `mudtail/xr` و`mudtail/xr/player` | مشاهد ثلاثية الأبعاد وواقع افتراضي ومعزز: انظر [XR](/ar/guides/mudtail-xr/) |
 | `mudtail/journal-entry-grid` | شبكة مدين ودائن: انظر [شبكة قيود اليومية](/ar/guides/mudtail-journal-grid/) |
+
+إضافتا [التقويم](/ar/guides/mudtail-calendar/) و[تقويم المهام](/ar/guides/mudtail-task-calendar/) ليس لهما تصدير في
+الحزمة بعد.
 
 ## تحميل الأنماط
 

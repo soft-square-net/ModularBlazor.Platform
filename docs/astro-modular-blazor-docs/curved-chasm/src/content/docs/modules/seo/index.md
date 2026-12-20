@@ -15,6 +15,11 @@ description: The SEO runtime module (Module.Seo). The tenant's SEO policy and pu
 - **The checks** on a post's rendered page: `POST /api/seo/check` for the editors' panel, and a **publish check** that
   Content asks before a version goes live. A blocking finding stops publishing unless someone with
   `content.publish-override` publishes anyway, with a reason.
+  The checks read values as the field's [value rules](/modules/dynamic-fields/) leave them: a hidden value counts as
+  missing and a calculated one as present, in each language. The panel's search and social previews apply the same
+  show-when rules and formulas (not yet the kind's sharing defaults). The panel's client module is two assemblies,
+  `soft.square.net.Module.Seo.dll` and `soft.square.net.DynamicFields.Rendering.dll`, uploaded together as a .zip; with
+  the first alone the previews show stored values.
 - **Links**: `Seo.Linking` adds keyword links to a rendered body; the link graph, **cornerstones** and the
   `seo.related` display node.
 - **Suggestions**: keyword suggestions from cheap sources (text match, used together, section), link suggestions and the
@@ -55,6 +60,8 @@ feeds, `llms.txt`, Site and Content reading these answers) come next.
   `sameAs` in a language, for the JSON-LD `publisher`), `robots.txt` by crawler group, and `.well-known/tdmrep.json` (the
   W3C TDM reservation, `1` while AI training is blocked). All follow the host's indexable flag: off, `robots.txt`
   disallows everything and every head is `noindex`.
+- **News sitemap**: `site.newsSitemapLeaveOutKinds` (default none) keeps posts of the chosen kinds out of
+  `/sitemap-news.xml`. They stay indexable and in the other sitemaps and feeds. Set it per kind on **Site and crawlers**.
 - Screens: **Site and crawlers**, **Redirects**, and the profile changes, in Arabic and English.
 
 ## JSON-LD in the page's head

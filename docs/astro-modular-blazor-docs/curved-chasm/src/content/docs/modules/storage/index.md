@@ -423,6 +423,8 @@ Commands that work today:
   (right to left in a right-to-left language) and uploads it like any file, so the folder's access list, quotas, versions
   and virus check apply; a taken name gets a number. It then opens in the office editor. Offered for the types the editor
   reports, where you may add files (not in the recycle bin or Shared with me).
+- The quota strip names the tenant and you in the reader's language ("The tenant", "You"); unit and person names show as
+  stored. Byte sizes read in order on right-to-left pages. The server's quota refusal messages stay English.
 - Download, and image previews through short-lived inline links; thumbnails in the large icon views.
 - **Address bar**: type a path to go there (PR #5). It is split on `\` or `/` and walked folder by folder; names match
   without case, by their shown (localized) or real name. A path starts at a top place: Files, Users (a home shows as
@@ -449,6 +451,13 @@ the id does not. Pending or infected files cannot be chosen.
 | --- | --- | --- |
 | `Module.Storage/pick-files` | `{ multiple?, accept?, folderId?, publicOnly? }` | `{ ids, files: [{ id, name, size, contentType, version, folderId, publicUrl }] }` |
 | `Module.Storage/pick-folder` | `{ folderId?, rights?: "create" \| "read" }` | `{ id, name, path: [{ id, name }], publicFolder }` |
+
+`pick-files` (also **Browse folders…** in Media's picker) holds the Files page itself, so it has the same navigation,
+views, upload and commands, as the user's rights allow. The selection is the choice (**Choose**, or opening a file that
+can be chosen). Files the caller does not accept, unscanned or withdrawn files and, with `publicOnly`, files outside
+public folders are faded and say why. In multiple mode, choices made in one folder stay while you browse others.
+Parameters and result did not change. Windows and dialogs opened from inside the picker show above it, which relies on
+the host's `.module-windows` and `.module-dialog` class names; windows already open do not cover it.
 
 ## Install and activation
 
@@ -534,6 +543,10 @@ charged to the quota, in that person's name: a shared version names whoever save
 history. With several Collabora instances, route by `WOPISrc` so a file reaches one instance. The read-only types and the
 macro and template variants were not tried with sample files.
 
+**When the editor does not load.** With no `Frame_Ready` within 45 seconds, or no `Document_Loaded` within 2 minutes
+after it, the window offers **Retry** and **Download**; a `Failed` status shows them at once. A late answer still opens
+the document. A session that cannot be opened offers Retry, Download and Close.
+
 - `GET /office/capabilities` lists the extensions; `POST /items/{id}/office-session { hostOrigin, language }` returns
   the editor's page and a WOPI access token, which the page posts as a form into a frame (never in a URL).
 - Every WOPI call (`/wopi/{tenant}/files/{id}`…) checks Collabora's proof-key signature, the token (one file, one
@@ -579,7 +592,7 @@ three):
 | Extension | How a module provides it | What the explorer does |
 | --- | --- | --- |
 | File command | A dialog with `Provides = ["storage:file-action"]` | A menu command on files the user can read, opened with `{ ids, folderId }`; a result refreshes the folder |
-| After upload | A dialog with `Provides = ["storage:after-upload"]` | After an upload, a banner offers it for the uploaded files; never opened by itself |
+| After upload | A dialog with `Provides = ["storage:after-upload"]` | After an upload, a banner offers it for the uploaded files; never opened by itself. A File Browser that reads file handlers offers another module's **Describe** handler instead, never Storage's own **Withdraw…** |
 | Details rows | A lookup named `file-details` (key = file id) | Rows `[{ label, value }]` in the details pane, in the user's language |
 
 ## Known issues

@@ -20,6 +20,8 @@ All requests and responses on this page are **built from the source code** (rout
 | List the newest published posts in a language | [`GET /api/content/public/lists/{language}`](#1-newest-posts-in-a-language) | Anonymous |
 | List the posts of a section | [`GET /api/content/public/lists/{language}/terms/{term}`](#2-posts-of-a-section) | Anonymous |
 | List the posts with a tag | [`GET /api/content/public/lists/{language}/concepts/{concept}`](#3-posts-with-a-tag) | Anonymous |
+| List an author's posts | [`GET /api/content/public/lists/{language}/authors/{author}`](#authors-and-post-kinds) | Anonymous |
+| List the posts of one post kind | [`GET /api/content/public/lists/{language}?kind={key}`](#authors-and-post-kinds) | Anonymous |
 | Get list items as ready HTML cards | [`?display=card`](#4-list-items-as-html-cards) | Anonymous |
 | Get one post as a list card | [`?post={publicId}`](#5-one-post-as-a-list-item) | Anonymous |
 | Walk all published posts and their addresses | [`GET /api/content/public`](#6-all-published-posts-and-their-addresses) | Anonymous |
@@ -193,6 +195,45 @@ curl -H "X-Tenant: acme" \
   "device": "default",
   "amp": false
 }
+```
+
+### Authors and post kinds
+
+`GET /api/content/public/lists/{language}/authors/{author}` lists a published author's posts, newest first, with `author`
+filled in. `{author}` is the author's address or one of their names; `404` when there is no such author. It takes the same
+`page`, `pageSize`, `display`, `heading` and `device` as the other lists.
+
+```bash
+curl -H "X-Tenant: acme" \
+  "https://api.example.com/api/content/public/lists/en/authors/mona-adel?pageSize=10"
+```
+
+```json
+{
+  "language": "en", "page": 1, "pageSize": 10, "total": 3,
+  "author": {
+    "id": "mona-adel", "name": "Mona Adel", "slug": "mona-adel", "description": "Transport reporter.",
+    "type": "Person", "sameAs": ["https://example.org/mona"], "image": null,
+    "links": [ { "label": "Website", "url": "https://example.org/mona" } ]
+  },
+  "items": []
+}
+```
+
+The author records themselves are at `GET /api/content/public/authors/{language}` (all) and
+`GET /api/content/public/authors/{language}/{slug}` (an array with one, `404` when unpublished or unknown). Each has
+`slug`, `language`, `name`, `bio`, `photoUrl` and `links`.
+
+On the all-posts route, `?kind={key}` narrows the list to one post kind. `GET /api/content/public/kinds` lists the kinds that
+have a list page:
+
+```bash
+curl -H "X-Tenant: acme" "https://api.example.com/api/content/public/kinds"
+curl -H "X-Tenant: acme" "https://api.example.com/api/content/public/lists/en?kind=post.recipe"
+```
+
+```json
+[ { "key": "post.recipe", "urlPrefix": "recipes", "names": { "en": "Recipes", "ar": "وصفات" } } ]
 ```
 
 ### 4. List items as HTML cards
@@ -486,6 +527,8 @@ On a site host, Module.Site answers `GET` and `HEAD`, anonymously, with HTML (in
 | Home, page 2 | `GET /en/?page=2` (`?page=1` answers 301 to `/en/`) |
 | Section | `GET /en/politics` (a term id answers 301 to its slug) |
 | Tag | `GET /en/tags/cairo-metro` (the `/tags` prefix comes from Module.Seo) |
+| Author | `GET /en/authors/mona-adel` (another of the author's names answers 301) |
+| Post kind | `GET /en/recipes` (the kind's URL prefix; needs a list page) |
 | Post | `GET /en/articles/metro-line-opens` |
 | Post in another language | `GET /en/articles/metro-line-opens?lang=ar` answers 301 to the Arabic address |
 | Post in a reader format | `GET /en/articles/metro-line-opens?format=full-skim` (`noindex`; `204` when the kind has no such display; `404` when the site does not allow the key; `format=full` answers 301) |
@@ -505,7 +548,7 @@ ETag: "3F2A..."
 <!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"> ...
 ```
 
-Other answers: `301` for moved posts, `410` for posts taken down, `404` for unknown addresses or a page past the last, `503` with `Retry-After: 30` when Content or Content Designer cannot answer. There is no search results page, author page or date archive route in Module.Site.
+Other answers: `301` for moved posts, `410` for posts taken down, `404` for unknown addresses or a page past the last, `503` with `Retry-After: 30` when Content or Content Designer cannot answer. There is no search results page or date archive route in Module.Site.
 
 ### 13. Feeds, sitemaps, robots.txt, llms.txt
 
@@ -942,7 +985,8 @@ Inside Module.Site, all reads of published posts go through `ISiteSource` (`UseC
 | `GetViewAsync(publicId, culture, view, ct)` | `SiteDesignPage?`: `Html`, `PerView` |
 | `GetFormatAsync(publicId, culture, format, ct)` | `string?` (HTML) |
 | `ListPublishedAsync(page, pageSize, ct)` | `SiteListPage`: `Total`, `Items` |
-| `ListAsync(query, ct)` | `SiteList?`: `Language`, `Page`, `PageSize`, `Total`, `Subject`, `Items`, `Pages` |
+| `ListAsync(query, ct)` | `SiteList?`: `Language`, `Page`, `PageSize`, `Total`, `Subject`, `Items`, `Pages`. `SiteListKind` is `All`, `Term`, `Concept`, `Author` or `PostKind` |
+| `ListKindsAsync(ct)` | The post kinds with a list page: `SitePostKind` (`Key`, `UrlPrefix`, `Names`) |
 
 ```csharp
 public sealed class LatestPolitics(ISiteSource source)
@@ -1133,7 +1177,7 @@ Checked in the source of Content, Site, Search, Readers, Module.Readers, Seo and
 - **No GraphQL** endpoint.
 - **No OData** endpoint, and no `$filter` or `$orderby` anywhere.
 - **No gRPC** service for posts.
-- **No free-form filtering or sorting on Content's public API.** No sort parameter, no date range, no author filter. Date, kind, category and language filters exist in the signed-in [lookup](#22-lookups); kind and category in [Search](#14-full-text-and-hybrid-search); author lists in [Readers](#28-readers-public-api).
+- **No free-form filtering or sorting on Content's public API.** No sort parameter and no date range; the only narrowing is by section, tag, [author or post kind](#authors-and-post-kinds). Date, kind, category and language filters exist in the signed-in [lookup](#22-lookups); kind and category in [Search](#14-full-text-and-hybrid-search); author lists also in [Readers](#28-readers-public-api).
 - **No "get by slug only" route.** A slug needs its prefix: see [example 8](#8-a-post-by-address-slug).
 - **No JSON on the site host.** Module.Site's post and list routes return HTML.
 - **No search page on the site.** Search is an API of Module.Search (permission needed) or of Readers (public).

@@ -101,6 +101,21 @@ Work goes to the people **on duty** in the target unit:
 4. At **handover**, `WorkInShift` gives a content whose assignee's shift ended to someone on a running shift. A review
    is handed back by Content (after `ReviewHandoverGrace`) and assigned again by the workflow.
 
+**What counts as open work.** A work item counts for its assignee while it has not been removed
+(`*.work-item-removed.v1`), its type is work and its state is not closed. Each item counts as one.
+
+- Each module's declared **closed states** (the same list [My work](/backend/my-work/) uses) are read from the host's
+  work-item type catalog, so an answered Elsa decision or a done Media reminder stops counting.
+- `NewsRoom:ClosedWorkItemStates` adds `module:state` values on top (default
+  `content:accepted,newsroom:Published,newsroom:Killed`): a tenant pipeline's final stages, a module that declares none,
+  or one in another pool. Without the catalog it is used alone.
+- `NewsRoom:NotWorkItemTypes` lists `module:type` values that never count (default `impersonation:notice`; empty:
+  every type counts).
+- A post's review counts for its reviewer while the post is in review.
+
+An installed NewsRoom may need an upgrade or reinstall to receive the removal events. This was not run against a live
+host.
+
 **The workload read model.** Events have no versions and may arrive late, twice or in any order, so each change is
 applied with the time it happened. A shift whose end never arrives stops counting `NewsRoom:StaleAttendanceHours` after
 its planned end.

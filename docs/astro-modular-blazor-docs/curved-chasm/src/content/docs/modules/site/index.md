@@ -1,11 +1,11 @@
 ---
 title: Site
-description: The Site runtime module, a tenant's public website. Server-rendered home, section, tag and post pages in language folders, AMP pages, redirects and takedowns, crawl files, ads and newsletter pages, read from anonymous routes.
+description: The Site runtime module, a tenant's public website. Server-rendered home, section, tag, author, post-kind and post pages in language folders, AMP pages, redirects and takedowns, crawl files, ads and newsletter pages, read from anonymous routes.
 ---
 
 > **Status: implemented** in the repository
 > [`ModularBlazor.Module.Site`](https://github.com/soft-square-net/ModularBlazor.Module.Site) (wave 6 B2, PR #1, with
-> the gateway rules corrected in PR #2), extended up to PR #21; it needs Platform 1.0.0-preview.20 or later. Not checked: AMP validity, and the migrations on
+> the gateway rules corrected in PR #2), extended up to PR #29; it needs Platform 1.0.0-preview.20 or later. Not checked: AMP validity, and the migrations on
 > SQL Server, MySQL and Oracle (PostgreSQL ran live).
 
 **Site** is the public website of a tenant, as a runtime module. Its pages are plain HTML rendered on the server: no
@@ -29,6 +29,8 @@ Paths as a reader sees them on the site's host name:
 | `/{language}/` | The language's home page: Content's latest posts |
 | `/{language}/{term-slug}` | A section page. A term asked by id gets a 301 to its slug; a section or tag with no posts is a 404 |
 | `/{language}/tags/{slug}` | A tag page (the prefix is Module.Seo's `tagPrefix`) |
+| `/{language}/authors/{address}` | An [author's page](/site-module/how-it-works/#author-and-post-kind-pages): photo, biography, links and posts |
+| `/{language}/{urlPrefix}` | A post kind's page, for a content type with a list page |
 | `/{language}/{prefix}/{slug}` | The published post. 301 when the address moved, 410 when it was taken down, 404 otherwise |
 | `/amp/{language}/{prefix}/{slug}` | The AMP page when Seo's `amp` is on, else 301 to the post. The old `/amp/{publicId}/{slug}` gets a 301 |
 | `/robots.txt`, `/sitemap*.xml`, `/.well-known/tdmrep.json`, `/llms.txt`, feeds (`feed.xml`, `atom.xml`) | Forwarded to Module.Seo; without it, a plain sitemap and robots.txt, and 404 for the rest |
@@ -75,6 +77,16 @@ plugin to every post page (never to AMP pages), widens the Content-Security-Poli
 turns ads off for every tenant. The post's tags (the tag pages its keyword links point to; at most 10, each cut to 40
 characters) go with the request. [Ad slot markers](/modules/content-designer/ad-slots/) in a designed page are replaced
 by the accepted slots and removed otherwise. Details: [Site and MudTail](/ads-server/site-integration/).
+
+## Widgets, templates and video
+
+- With the [Widgets](/modules/widgets/) module, the home, section, tag and post pages show boxes (a sidebar and lists).
+  Designed posts fill their `widget-area` blocks. `Site:Widgets:Enabled=false` turns them off.
+- With the [SiteTemplates](/modules/site-templates/) module, the home, section and tag pages are laid out as rows of regions.
+  `Site:Templates:Enabled=false` turns that off.
+- A post page whose display shows a video "as video-player" loads MudTail's [video player](/guides/mudtail-video/).
+
+Without either module the pages are built in, as before. Details: [How it works](/site-module/how-it-works/).
 
 ## Newsletter sign-up
 
@@ -140,6 +152,7 @@ and the lower order wins even over a route that names a host. With positive orde
 | `Site:StampCheckSeconds` | `2` | How often each replica looks for a publication change |
 | `Site:BrowserCacheSeconds` | `0` | `0`: browsers and CDNs check every time (ETag, 304) |
 | `Site:Ads:Enabled` | `true` | `false`: no ads on any tenant's pages (`/ads.txt` is still served). See [Site and MudTail](/ads-server/site-integration/#site-settings) |
+| `Site:Widgets:Enabled`, `Site:Templates:Enabled` | `true` | `false`: no widgets, or no page templates, on any tenant's pages |
 | `Site:Ads:PluginUrl`, `Site:Ads:ForwardHeaders` | see the Ads Server docs | The ads plugin's path, and the country headers forwarded with header-bidding calls |
 | `Site:Audience:Enabled` | `false` | Serve the newsletter pages and calls |
 | `Site:Audience:ClientIpHeader` | `X-Client-IP` | The header that carries the reader's address to Audience; the same name as `Audience:ClientIpHeader` |

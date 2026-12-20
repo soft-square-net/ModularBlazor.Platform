@@ -83,6 +83,7 @@ const grid = createComponent('journal-entry-grid', host, {
 
 ومع MudTail Lite استخدم `journalEntryGrid` من `mudtail/lite/journal-entry-grid` وملف الأنماط
 `mudtail/lite/plugins/journal-entry-grid.css`.
+وتضمن [أداة التجميع](/ar/guides/mudtail-bootstrapper/) الشبكة بالمعرف `journal-entry-grid`.
 
 ## المفاتيح
 
@@ -111,6 +112,5 @@ const grid = createComponent('journal-entry-grid', host, {
 - لم تختبر بقارئ شاشة حقيقي، ولم يقس التباين.
 - لم يجرب جزء Lite ولا ملف الإضافة المبني في صفحة. وجرب مكون Blazor في تطبيق WebAssembly صغير، لا في تطبيق المضيف
   الكامل.
-- لا يستطيع [أداة التجميع](/ar/guides/mudtail-bootstrapper/) تضمين الشبكة بعد.
 
 صفحة العرض هي **Components ▸ Plugins ▸ Journal Entry Grid** (نفذ `npm run dev` في `src/MudTail`).

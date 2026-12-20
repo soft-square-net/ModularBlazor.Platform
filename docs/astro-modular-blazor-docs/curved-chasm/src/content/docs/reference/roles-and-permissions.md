@@ -82,8 +82,14 @@ These are the jobs [tutorial 1](/tutorials/newsroom-setup/) sets up. "Standing" 
 
 ## Which screen needs what
 
+The side menu leaves out a module of whose permissions a user holds none (platform and tenant admins excepted). A few
+entries are for everyone, and Organization answers from its own data. See
+[Who sees an entry](/guides/menus/#who-sees-an-entry).
+
 | Screen | Needs |
 | --- | --- |
+| **My account** (`/account`) | signed in; read only while acting as another member. See [Account and profile](/guides/account-and-profile/) |
+| **Members** (`/admin/members`) | `platform-admin`, or an active `tenant-admin` membership (own tenant only) |
 | **My work** (`/my-work`) | signed in to the tenant; lists items assigned to you, to a shift you hold an active grant from, or to a unit you are a current member of |
 | **My proposals** (`/newsroom/proposals`) | `newsroom.propose` (the menu entry is hidden without it) |
 | **Moderation queue and board** | `newsroom.moderate` on the unit |
@@ -93,7 +99,7 @@ These are the jobs [tutorial 1](/tutorials/newsroom-setup/) sets up. "Standing" 
 | **Content item page** | whoever may see the content; editing values needs `dynamicfields.read` too |
 | **Studio** (`/contentdesigner/studio/{postId}`) | `contentdesigner.read` to open; `contentdesigner.arrange` on the post's unit to change the design; `contentdesigner.publish` there to publish. A post in no unit also needs one of `newsroom.moderate`, `content.accept`, `content.publish` |
 | **Shifts** pages | `shifts.view` to read; `shifts.manage` on the unit to plan; any rota member for **My shifts** |
-| **Organization** pages | `org.read`; `org.units.manage`, `org.members.manage`, `org.seeds.manage` to change |
+| **Organization** pages | `org.read`; `org.units.manage`, `org.members.manage`, `org.seeds.manage`, `org.links.manage` to change |
 | **Fields** (`/dynamicfields`) | `dynamicfields.read`; `dynamicfields.manage` to build and publish |
 | **Readers export and settings** | `readers.read`; `readers.admin` (tenant-wide) to export again, resync and edit settings; `readers.breaking.send` (tenant-wide) to send breaking news |
 | **Decision task** (from My work) | being its assignee, or holding its role on a running shift of its unit now; never `workflow.run`. See [Decision tasks](/backend/decision-tasks/) |
@@ -115,6 +121,7 @@ These are the jobs [tutorial 1](/tutorials/newsroom-setup/) sets up. "Standing" 
 | | `org.units.manage` | Add, change and move units |
 | | `org.members.manage` | Persons and memberships |
 | | `org.seeds.manage` | Tenant seeds |
+| | `org.links.manage` | Tenant links of a unit |
 | Shifts | `shifts.view` | Read shifts, rotas, roles and templates |
 | | `shifts.manage` | Plan, publish, check out and delete a unit's shifts; roles and templates; attendance thresholds |
 | Content | `content.author` | Create posts and contents, edit and submit your own |

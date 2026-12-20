@@ -159,6 +159,11 @@ export default defineConfig({
 					items: [{ autogenerate: { directory: 'site-module' } }],
 				},
 				{
+					label: 'ERP',
+					translations: { ar: 'تخطيط موارد المؤسسة' },
+					items: [{ autogenerate: { directory: 'erp' } }],
+				},
+				{
 					label: 'Ads Server',
 					translations: { ar: 'خادم الإعلانات' },
 					items: [{ autogenerate: { directory: 'ads-server' } }],

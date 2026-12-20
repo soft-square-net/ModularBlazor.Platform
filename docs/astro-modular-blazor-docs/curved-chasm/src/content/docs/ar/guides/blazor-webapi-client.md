@@ -241,6 +241,9 @@ sequenceDiagram
   وللقوائم التي تكبر، أعطه `ServerData` بدلا من استدعاء `SetDataAsync`: يستلم `DataTableQuery` (البحث والمرشحات والترتيب
   والصفحة) لكل صفحة، ويعيد `DataTablePage` فيها الصفوف والعدد الكلي. و`query.ToQueryString()` هو ما تربطه نقطة نهاية لها
   `[AsParameters] PaginationFilter`. واستدع `ReloadAsync` بعد كل تغيير.
+  والاستعلام الأحدث يلغي الأقدم. وإذا رمى `ServerData` استثناء يعرض الجدول أن البيانات تعذر تحميلها ويتيح المحاولة
+  من جديد، ويذهب الاستثناء إلى وحدة تحكم المتصفح. واستدعاء `SetDataAsync` على جدول كهذا يرمي
+  `InvalidOperationException`.
 - يغلف `MudTailJournalGrid` شبكة قيود اليومية: سطور مدينة ودائنة، وقائمة حسابات، ومجاميع، وتوازن قبل الترحيل. المبالغ
   من النوع `decimal`. يستلم `OnSave` و`OnPost` القيد، فأجب بـ `MarkSavedAsync` أو `MarkPostedAsync` (يصبح بعدها للقراءة
   فقط) أو `ShowMessageAsync`، وتحقق من القيد مرة أخرى على الخادم. وتحمل شيفرتها مع أول شبكة.

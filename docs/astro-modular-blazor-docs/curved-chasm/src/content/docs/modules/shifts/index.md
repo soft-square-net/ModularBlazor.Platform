@@ -129,6 +129,10 @@ and resolved to the unit's scopes. The pages also follow the unit topic when Org
 | `/shifts/templates`, `/shifts/roles`, `/shifts/attendance` | Templates, role definitions, unit thresholds |
 | `/shifts/sections`, `/shifts/sections/move` | Moved sections (read only); resync, export, links and move |
 
+**Menu.** A user who holds no `shifts.*` permission sees only **My shifts** in the Shifts menu, because checking in
+there is what starts a shift's rights. Platform and tenant admins see the whole menu. See
+[Who sees an entry](/guides/menus/#who-sees-an-entry).
+
 ## Known limits
 
 - Category scopes (`category:{c}`) are still written next to the unit scopes; only `section:{int}` was dropped, and

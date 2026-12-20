@@ -75,3 +75,8 @@ public sealed class MyWorkHandler(MyWorkDbContext db) : IIntegrationEventHandler
 
 تقرأ الوحدة الأساسية [`mywork`](/ar/backend/my-work/) هذا العقد: تحتفظ بقائمة كل شخص عبر الوحدات. وتعلن الوحدة في بيانها
 صفحات أنواعها وحالاتها المغلقة، وتنشر `work-item-removed` عند حذف عنصر أو أرشفته.
+
+ويقرأ [عبء العمل](/ar/modules/newsroom/) في NewsRoom الحالات المغلقة المعلنة نفسها ليحسب العمل المفتوح فقط. والعنصر الذي
+لا يحتاج عملا، مثل `impersonation:notice`، يستبعده الإعداد `NewsRoom:NotWorkItemTypes`، فالعقد نفسه ليس فيه علامة
+"ليس عملا". ومراجعة المنشور في Content عنصر عمل أيضا (`content:post-review:{postId}`، وحالاته المغلقة `done` و`returned`
+و`handed-back`).

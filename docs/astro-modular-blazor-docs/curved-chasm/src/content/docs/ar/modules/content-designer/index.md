@@ -10,7 +10,8 @@ description: وحدة التشغيل ContentDesigner. ترتب منشورا من
 > (E1، #13)، و**النشر يتبع مشروع غرفة الأخبار** والمنصة preview.8 (6c، #14 و#15)، و**الاستوديو بالعربية** (#16)،
 > و**عناوين الموقع العام وصور الاستوديو وحدث نشر التصميم** (الموجة 6 B3، #17)، وتحرير قيم المحتوى (بمحرر نص منسق)،
 > و[مكتبة القوالب](/ar/modules/content-designer/templates/)، و[العروض المستقلة](/ar/modules/content-designer/views/)،
-> و[الاستوديو الجديد](/ar/modules/content-designer/studio/)، و[مساحات الإعلانات](/ar/modules/content-designer/ad-slots/) (حتى PR #129).
+> و[الاستوديو الجديد](/ar/modules/content-designer/studio/)، و[مساحات الإعلانات](/ar/modules/content-designer/ad-slots/)، وشاشات
+> التصميم v1 وكتلة منطقة الودجات و[قواعد الحقول](/ar/modules/content-designer/field-values/) (حتى PR #165).
 
 **ContentDesigner** مصمم منشورات غرفة الأخبار. يفتح منشورا من **نوع** معروف مع [المحتويات](/ar/modules/contents/) التي تعمل
 عليها وحداته، ويرتبها في أربعة **عروض**: الهاتف واللوحي والحاسوب وAMP. يفحص كل عرض مقابل مخطط النوع في DynamicFields،
@@ -39,6 +40,9 @@ description: وحدة التشغيل ContentDesigner. ترتب منشورا من
   حول الترحيل `PostKindsAsFieldKeys` الأسماء القديمة إلى مفاتيح.
 - **الفحوص** قبل كل نشر: وجود الأجزاء، والقيم المطلوبة في كل عرض، وقواعد AMP، وتحقق DynamicFields وJSON-LD. الأخطاء تمنع
   النشر.
+
+تتبع القيم قواعد حقولها، وتبقى القيم والأنماط التي لم يعد الحقل يعرفها حتى تزال: انظر
+[قيم الحقول في الاستوديو والصفحات](/ar/modules/content-designer/field-values/).
 
 ## الحقوق تتبع الوحدة والمناوبة
 

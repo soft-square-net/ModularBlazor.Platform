@@ -1,6 +1,6 @@
 ---
 title: How it works
-description: "The life of a request in Module.Site, from URL to HTML: routing, sources, caching, SEO, formats, device views, AMP, ads, widgets and newsletter pages."
+description: "The life of a request in Module.Site, from URL to HTML: routing, sources, caching, SEO, formats, device views, AMP, ads, widgets, page templates, author and post-kind pages, video and newsletter pages."
 sidebar:
   order: 2
 ---
@@ -43,11 +43,11 @@ flowchart TD
   I -->|yes| I1["Module.Seo's file<br/>or Site's plain sitemap, robots.txt"]
   I -->|no| J{"starts with /amp/?"}
   J -->|yes| J1["AMP page<br/>or 301 while AMP is off"]
-  J -->|no| K{"home, section or<br/>tag path?"}
+  J -->|no| K{"home, section, tag<br/>or author path?"}
   K -->|yes| K1["list page<br/>with ?page="]
   K -->|no| L{"?format= present?"}
   L -->|yes| L1["format variant, noindex"]
-  L -->|no| M["ask Content to resolve the address"]
+  L -->|no| M["ask Content to resolve the address<br/>(a post-kind prefix with a slash<br/>is tried when no post is there)"]
   M -->|found| N["render the post page"]
   M -->|moved| O["301"]
   M -->|gone| P["410"]
@@ -59,8 +59,13 @@ Details that matter:
 - **One spelling per page.** The language folder is lower case, the home page is `/{language}/` with its slash, every
   other page has no trailing slash. Other spellings get a 301. `?page=1` gets a 301 to the page without it.
 - **What counts as a list page.** After a known language: one segment is the home page, two segments are a section
+  (`/{language}/{term-slug}`), `/{language}{tagPrefix}/{slug}` is a tag page and `/{language}/authors/{address}` is an
+  [author's page](#author-and-post-kind-pages). Anything longer is a post address. Because the author rule comes first, a
+  post address prefix named `authors` would be shadowed by it.
   (`/{language}/{term-slug}`), and `/{language}{tagPrefix}/{slug}` is a tag page. Anything longer is a post address.
 - **A section or tag with no posts is a 404**, and so is a `?page=` past the last page. A term asked by its id is a 301 to its slug.
+- **A [post kind's page](#author-and-post-kind-pages)** (`/{language}/{urlPrefix}`) is only looked for when no section, tag or
+  author page with posts answers at that address.
 - **`/` never depends on the reader's IP or browser.** It goes to `?lang=` if that is a site language, else the language
   whose own host the request came on, else the first language of the site.
 - **A source that cannot answer makes a 503** with `Retry-After: 30` and `Cache-Control: no-store`. It is never turned into a 404 or into the default template.
@@ -78,6 +83,7 @@ How the answers of an upstream are read:
 | Content | 404 with `application/problem+json` | (a plain 404 is a failure: Content is required) | 503 to the reader |
 | ContentDesigner render | 404 or 401: no design, use the default template | same | 503 to the reader |
 | Module.Seo | problem 404 | plain 404 or 401: Site's own settings and files | last known settings, asked again after 10 seconds |
+| SiteTemplates module | problem 404: no template for this kind of page | plain 404 or 401 | built-in layout (fails open), the last answer is used, asked again after 10 seconds |
 | Ads Server | problem 404: no ads on this page | plain 404 or 401 | page without ads (fails open), asked again after 10 seconds |
 | Widgets module | problem 404: no widgets | plain 404 or 401 | page without widgets (fails open), asked again after 10 seconds |
 | Audience service | (its own answers are passed on) | plain 404 or 401: 404 | 503 |
@@ -103,7 +109,8 @@ flowchart TD
   J --> K["visible breadcrumbs<br/>(not on AMP)"]
   K --> L["noindex + staging ribbon<br/>if the site is not indexable"]
   L --> M["reader-formats script<br/>(if on, not on AMP)"]
-  M --> N["widget markers and after-body list<br/>(designed pages)"]
+  M --> V["video player script<br/>(if a video asks, not on AMP)"]
+  V --> N["widget markers and after-body list<br/>(designed pages)"]
   N --> O["display ads last<br/>(not on AMP)"]
   O --> P["SiteResponse 200<br/>then ETag or 304"]
 ```
@@ -118,7 +125,7 @@ stamp retires every answer filed under the old one at once.
 
 ```mermaid
 sequenceDiagram
-  participant C as Content, ContentDesigner,<br/>Widgets or Readers
+  participant C as Content, ContentDesigner,<br/>Widgets, SiteTemplates or Readers
   participant B as Event bus
   participant R1 as Site replica 1
   participant DB as Tenant database
@@ -140,17 +147,20 @@ The subscribed events are:
 | `content.post-unpublished.v1` | New stamp. The post is recorded as gone (used for the old AMP addresses `/amp/{publicId}/{slug}`) |
 | `contentdesigner.design-*.v1` | New stamp |
 | `widgets.changed.v1` | New stamp |
+| `sitetemplates.changed.v1` | New stamp, so a saved template shows at once |
 | `readers.site-settings-changed.v1` | If it carries newer `formats`: they are stored and the stamp is renewed |
 
 What is cached under what:
 
 - **Under the stamp:** address resolutions (including "not found"), posts, designed views (each device view is its own
-  entry), format variants, lists, the plain sitemap's pages, widgets, format settings, Seo head values and Seo crawl files.
+  entry), format variants, lists, the plain sitemap's pages, widgets, page templates, post kinds, format settings, Seo head values and Seo crawl files.
 - **Under Seo's settings `version` only:** manual redirects and the publication profile.
 - **Under neither:** Seo's settings themselves and the Ads Server's answers. They refresh when `Site:CacheSeconds` passes,
   so switching ads off for a post can take that long to show.
 - **Not cached:** failures and everything from the Audience service.
 - **If the stamp cannot be read**, the stamped cache is bypassed.
+- **Post kinds raise no event.** A change of a kind's list page, name or prefix shows after `Site:CacheSeconds`.
+- Requests that find the stamp due for a re-read share one database read per tenant.
 
 **Toward browsers and CDNs**, `PublicResult` sets `Cache-Control`:
 
@@ -174,6 +184,8 @@ Without it, `Site:Languages` and `Site:DefaultCulture` decide the languages, AMP
 - A site is **indexable only if the host allows it** (the platform's `IEnvironmentIndexing`) **and Seo does**. Otherwise every
   answer has `X-Robots-Tag: noindex`, web pages show a "staging" ribbon and the plain `robots.txt` is `Disallow: /`.
 - List pages get title and description from Seo's `head.json`, or Site writes its own. Each page of a list is its own canonical.
+  Author pages are the exception: Module.Seo has no head values for authors, so Site writes `{name} – {site name}`
+  and uses the biography as the description.
 - Post pages get one JSON-LD script in the head, with the article, the breadcrumb trail (Home, section, post) and the
   publisher. Values a design already has are not replaced.
 - The plain sitemap holds 500 posts per file. With more, `/sitemap.xml` is an index of `/sitemap-{n}.xml`.
@@ -216,11 +228,48 @@ If there is no answer, ad markers in the design are removed and the page is othe
 
 ## Widgets
 
-For home, section, tag and post pages, `SiteWidgets` asks the Widgets module for finished HTML fragments per area.
+For home, section, tag and post pages (not author or post-kind pages), `SiteWidgets` asks the
+[Widgets module](/modules/widgets/) for finished HTML fragments per area.
 Unsafe fragments (scripts, frames, forms, event handlers and similar, or over 20,000 characters) are dropped by Site.
 Site's own pages show a sidebar column. A designed post keeps its layout: empty `mud-widget-area` blocks in the design are
 filled, and without an after-body marker the `post.after-body` list is added before `</body>`, unless the page already
 lists related posts.
+
+## Author and post-kind pages
+
+| | Author page | Post-kind page |
+| --- | --- | --- |
+| Address | `/{language}/authors/{address}` | `/{language}/{urlPrefix}` (the prefix may hold a slash) |
+| Comes from | Content, `/api/content/public/lists/{language}/authors/{slug}` | Content, `/api/content/public/kinds` and `/api/content/public/lists/{language}?kind={key}` |
+| Shows | Photo, name, biography and links of a published author, then their posts | The kind's name in the language, else English, else its key, then its posts |
+| With no posts | The page stands | 404 |
+| Widgets, feeds, template | None | None |
+
+An author found by another of their names answers 301 to the record's own address. With a Content that has no `kinds`
+endpoint, there are no post-kind pages and the site is as before. To make bylines link to author pages, set
+`Content:Render:AuthorUrlTemplate` in Module.Content to `https://{your-site}/{language}/authors/{slug}`.
+
+## Page templates
+
+With the [SiteTemplates module](/modules/site-templates/) active for the tenant, the home, section and tag pages are laid out
+as rows of regions. Site asks `GET /api/sitetemplates/public/page?kind={home|section|tag}&lang=` once per page, then asks
+Content for each fixed list (together, not one after another).
+
+- A template needs exactly one `main` region. Its `limit` and `display` override `Site:ListPageSize` and `Site:ListDisplay`.
+- A post shows once: a fixed list skips what an earlier region showed, and on page 1 the main list drops what was shown above it.
+- Page 2 and later keep only the main list and the sidebar areas.
+- A region with nothing to show (a list that fails or is empty, a section or concept that is gone) is left out, and the rest
+  of its row takes the space.
+- A Widgets area shows only where the template places it.
+- Without the module or without a template for the page, the built-in layout is used. Regions are rows of 12 columns from
+  48rem up and stack below that.
+
+## Video player
+
+A post's web page (not AMP) whose HTML holds `data-mud="video"` (a video shown "as video-player" by DynamicFields) gets
+MudTail's player script, `/_content/soft.square.net.UI.MudTail/js/plugins/mudtail.video.site.js`, in its head. The default
+template's policy is then the one that allows `'self'` scripts and `https:` media. Without the script (an older host) the
+browser's own player stays.
 
 ## Audience (newsletter pages)
 

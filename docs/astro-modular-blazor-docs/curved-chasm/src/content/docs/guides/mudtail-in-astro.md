@@ -33,12 +33,18 @@ The package exports:
 | `mudtail` | ES module; `gsap` and `lucide` resolved from its dependencies. Use this in Astro. |
 | `mudtail/mudtail.css` | Component styles and the `--mud-palette-*` tokens, light and dark |
 | `mudtail/tailwind.css` | Tailwind v4 preset that maps the tokens to utilities |
-| `mudtail/mudtail.lite.css`, `mudtail/lite` | The core-only build, with plugins you add. On branches, not merged yet: see [MudTail Lite](/guides/mudtail-lite/) |
+| `mudtail/mudtail.lite.css`, `mudtail/lite` | The core-only build, with plugins you add. See [MudTail Lite](/guides/mudtail-lite/) |
 | `mudtail/blazor` | Self-contained interop module for `IJSRuntime`. Not needed in Astro. |
 | `mudtail/video`, `mudtail/video/player` | Video player with ads and its editor: see [Video player](/guides/mudtail-video/) |
+| `mudtail/video/site` | The player for server-written pages, without the MudTail runtime |
+| `mudtail/animator`, `mudtail/animator/player` | The Animator Studio plugin, and playback only |
+| `mudtail/ads`, `mudtail/ads/site` | Ad slots and consent: see [Ads Server site integration](/ads-server/site-integration/) |
 | `mudtail/richtext` | Rich text editor plugin: see [Rich text editor](/guides/mudtail-richtext/) |
 | `mudtail/xr`, `mudtail/xr/player` | 3D, VR and AR scenes: see [XR](/guides/mudtail-xr/) |
 | `mudtail/journal-entry-grid` | Debit and credit grid: see [Journal Entry Grid](/guides/mudtail-journal-grid/) |
+
+The [Calendar](/guides/mudtail-calendar/) and [Task calendar](/guides/mudtail-task-calendar/) plugins have no package
+export yet.
 
 ## Load the styles
 

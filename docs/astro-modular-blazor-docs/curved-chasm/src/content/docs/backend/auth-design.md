@@ -8,7 +8,7 @@ sidebar:
 :::caution[Status]
 Final, agreed with the user. Items marked *(assumed)* were recommended and never contested, but not explicitly
 confirmed. **This page is the design decision.** Implementation has started: the host side of steps 1, 2 and 4 and the
-tenant middleware are on `main`, and the identity service is on a branch. See
+tenant middleware are on `main`, and so is the identity service. See
 [Authentication: implementation](/backend/auth-implementation/) and [Tenancy and tenant data](/backend/tenancy-data/).
 
 **Updated for Shifts v2 (2026-11):** shift sections are now [Organization](/modules/organization/) units, shift

@@ -3,10 +3,10 @@ title: Media
 description: The Media runtime module makes Storage files findable. It keeps descriptions, alt text, captions, credits and keywords per file, in Arabic and English, and searches them. Each file's access follows Storage.
 ---
 
-> **Status: phase M1 implemented** in the repository
-> [`ModularBlazor.Module.Media`](https://github.com/soft-square-net/ModularBlazor.Module.Media) (`main`, `4d9cfca`).
-> M1 is the Describe dialog, bulk keywords, details rows, history, the search API and events. Search in the explorer, a
-> Media page and the `pick-asset` dialog come next ([Roadmap](#roadmap)).
+> **Status: implemented** in the repository
+> [`ModularBlazor.Module.Media`](https://github.com/soft-square-net/ModularBlazor.Module.Media) (`main`): M1, the Media
+> page, search in the explorer and `pick-asset` (M2), Suggest with AI (M3), file rights (MD1b) and takedown (MD3b). The
+> repository's README, `docs/rights.md` and `docs/takedown.md` describe the newer parts ([Roadmap](#roadmap)).
 
 **Media** makes [Storage](/modules/storage/) files findable. For each file it keeps a description, alt text, a caption
 and a credit, in Arabic (the default) and English. Its keywords are always [Keywords](/modules/keyword/) concepts, never
@@ -47,7 +47,9 @@ keywords. Keyword names are copied from Keywords when they are set.
 
 ## In the Files explorer
 
-Media fills three of Storage's explorer contribution points:
+Media fills these Storage explorer contribution points. It also adds **Search descriptions and keywords** above the
+explorer (`storage:search`), and registers **Describe** as a file handler for any file (several at once), for users
+with `media.access`.
 
 - **`storage:file-action`:** the dialog `Module.Media/describe` appears as **Describe…** on selected files.
   - With one file, it edits the texts (Arabic and English tabs; alt text for images and videos) and the keywords.
@@ -58,6 +60,13 @@ Media fills three of Storage's explorer contribution points:
   never blocked.
 - **`file-details` lookup:** the details pane shows the description, alt text, caption, credit and keywords, in the
   user's language (falling back to the other one).
+
+## The Media page and picker
+
+The **Media** page (`/media`) searches with filters, including rights state and licence, and shows thumbnails. A file
+without a picture (document, video, sound, other) shows an icon for its kind and its extension. The same cards are used
+by `Module.Media/pick-asset`, which provides `picker:asset` and takes the same parameters as Storage's `pick-files`;
+its **Browse folders…** opens [Storage's picker](/modules/storage/#pickers-for-other-modules).
 
 ## Events
 
@@ -71,6 +80,7 @@ Media fills three of Storage's explorer contribution points:
 | Phase | What |
 | --- | --- |
 | M1 (done) | Media items, the Describe dialog, bulk keywords, details rows, history, search API, events |
-| M2 | Search and filters in the explorer and a Media page; `Module.Media/pick-asset`; feeding search |
-| M3 | AI suggestions for keywords and descriptions; the user applies them, and nothing is saved on its own |
+| M2 (done) | Search and filters in the explorer and a Media page; `Module.Media/pick-asset`. Feeding Module.Search waits for that module |
+| M3 (done) | AI suggestions for texts and keywords; the user applies them, and nothing is saved on its own |
+| MD1b, MD3b (done) | Rights per file (`media.rights`); withdrawal and expiry warnings (`media.takedown`) |
 | M4 | Content and ContentDesigner: pick-asset offers the post's keywords; media gives defaults a block may override |

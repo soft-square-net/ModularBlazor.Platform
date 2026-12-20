@@ -5,7 +5,7 @@ sidebar:
   order: 3
 ---
 
-This page lists every type declared under `src/` at commit `78cfc20`, except EF Core migrations, model snapshots and
+This page lists every type declared under `src/` at commit `29f3b4f`, except EF Core migrations, model snapshots and
 source-generated code (the other halves of `partial` regex classes). Paths are relative to the repository root. All
 namespaces start with `soft.square.net.WebApi.Modules.Site`.
 
@@ -49,8 +49,8 @@ Project `src/WebApi.Modules.Site.UseCases`.
 #### `SiteOptions`
 `src/WebApi.Modules.Site.UseCases/SiteOptions.cs` · sealed class
 
-The module's settings, bound from section `Site`. Holds the top-level keys and the nested `Formats`, `Ads`, `Widgets`
-and `Audience` option objects. Read through `IOptionsMonitor<SiteOptions>` almost everywhere. See
+The module's settings, bound from section `Site`. Holds the top-level keys and the nested `Formats`, `Ads`, `Widgets`,
+`Templates` and `Audience` option objects. Read through `IOptionsMonitor<SiteOptions>` almost everywhere. See
 [Using the module](/site-module/using/#configuration) for every key.
 
 ### Ads
@@ -172,8 +172,9 @@ Same file · sealed class, singleton
 
 One replica's memory cache of upstream answers. `StampAsync(tenant, stamps)` reads the stamp at most every
 `StampCheckSeconds` and returns null if it cannot. `GetAsync(key, size, read, ct, keep)` returns a live entry or makes
-one shared call for concurrent requests of the same key. Failures are not kept. Used by `CachingSiteSource`,
-`SiteSeoReader`, `SiteAds`, `SiteWidgets` and `SiteFormatsReader`.
+one shared call for concurrent requests of the same key. Requests that find a tenant's stamp due for a re-read share one
+read. Failures are not kept. Used by `CachingSiteSource`,
+`SiteSeoReader`, `SiteAds`, `SiteWidgets`, `SiteTemplates` and `SiteFormatsReader`.
 
 It contains the private record `Entry` (cached value and its expiry time).
 
@@ -181,7 +182,8 @@ It contains the private record `Entry` (cached value and its expiry time).
 `src/WebApi.Modules.Site.UseCases/Caching/CachingSiteSource.cs` · sealed class, scoped
 
 Decorator of `ISiteSource`. Builds keys from tenant, stamp, kind of read, language and address, and serves through
-`SiteCache`. This is what `ISiteSource` resolves to in the container.
+`SiteCache`. This is what `ISiteSource` resolves to in the container. The post kinds (`ListKindsAsync`) are cached too;
+no event drops them.
 
 ### Events
 
@@ -189,7 +191,7 @@ Decorator of `ISiteSource`. Builds keys from tenant, stamp, kind of read, langua
 `src/WebApi.Modules.Site.UseCases/Events/PublicationEvents.cs` · static class
 
 The integration event patterns. `All` goes into the module manifest, `Publication` is what `PublicationChangedHandler`
-handles, plus the constants `Designs`, `ReadersSite`, `WidgetsChanged`. Used by `SiteModule` and `ServiceConfigs`.
+handles, plus the constants `Designs`, `ReadersSite`, `WidgetsChanged`, `TemplatesChanged`. Used by `SiteModule` and `ServiceConfigs`.
 
 #### `ISiteState`
 Same file · interface, extends `ICacheStamps`
@@ -294,7 +296,8 @@ One answer: `Status`, `ContentType`, `Body`, `Caching`, `Location`, `ContentSecu
 #### `SitePages`
 Same file · sealed class, scoped
 
-The heart of the module: decides what each address answers. Public members: `GetAsync(request)`, `SectionTerm(categoryId)`,
+The heart of the module: decides what each address answers, including author and post-kind pages, and arranges a page's
+template rows (each fixed list asked together, no post shown twice). Public members: `GetAsync(request)`, `SectionTerm(categoryId)`,
 `AdsTxtPaths`, `AppLinkPaths`, `MaxPage` (10,000). Its private methods cover host redirects, crawl files, list pages, posts,
 format variants, AMP, post rendering, breadcrumbs, app-link files, `ads.txt`, newsletter pages and the 404, 410 and 503 pages.
 Called only by `PublicPage`.
@@ -335,8 +338,8 @@ Matches and renders the newsletter pages, including their inline script and CSS.
 #### `DefaultTemplate`
 `src/WebApi.Modules.Site.UseCases/Pages/DefaultTemplate.cs` · sealed partial class, singleton
 
-The HTML Site writes itself: `Post(...)` for a post without a design (web or AMP), `List(model)` for home, section and tag
-pages, `Message(...)` for 404, 410 and 503 pages, `TitleOf(post)`, and the policies `PageCsp`, `AmpCsp`, `ListCsp`. Called by `SitePages`.
+The HTML Site writes itself: `Post(...)` for a post without a design (web or AMP), `List(model)` for home, section, tag,
+author and post-kind pages (with a template's rows when `Layout` is set), `Message(...)` for 404, 410 and 503 pages, `TitleOf(post)`, and the policies `PageCsp`, `AmpCsp`, `ListCsp`. Called by `SitePages`.
 
 #### `Alternate`
 Same file · sealed record
@@ -351,7 +354,19 @@ A feed of a list page: `Type`, `Title`, `Href`, with constants `Rss` and `Atom`.
 #### `ListPageModel`
 Same file · sealed class
 
-Everything `DefaultTemplate.List` needs: head values, items, paging, breadcrumbs, alternates, feeds, JSON-LD, widgets and the sidebar area. Built by `SitePages`.
+Everything `DefaultTemplate.List` needs: head values, items, paging, breadcrumbs, alternates, feeds, JSON-LD, widgets, the
+sidebar area, an author's `Photo` and `Links`, and `Layout` (the arranged template). Built by `SitePages`.
+
+#### `LayoutCell`
+Same file · sealed record
+
+One region of a template row with the posts it shows: `Region`, `Items`.
+
+#### `VideoScript`
+`src/WebApi.Modules.Site.UseCases/Pages/VideoScript.cs` · static class
+
+MudTail's video player on a post page: `Needed(html)` looks for `data-mud="video"`, `Inject(html)` adds the module script
+named by `Url` to the head. Called by `SitePages`, not for AMP.
 
 #### `DeviceViews`
 `src/WebApi.Modules.Site.UseCases/Pages/DeviceViews.cs` · static class
@@ -503,7 +518,8 @@ language, hosts, AMP, tag prefix, indexable, `llms.txt`. `Of`, `Plain`, `Languag
 `src/WebApi.Modules.Site.UseCases/Sources/ISiteSource.cs` · interface
 
 Everything the site reads about posts: `ResolveAsync`, `GetPostAsync`, `GetViewAsync`, `GetFormatAsync`, `ListPublishedAsync`,
-`ListAsync`. Implemented by `ContentSiteSource` and decorated by `CachingSiteSource`; called by `SitePages`.
+`ListAsync`, `ListKindsAsync`. Implemented by `ContentSiteSource` and decorated by `CachingSiteSource`; called by `SitePages`
+and `SiteTemplates`.
 
 #### `IAppLinkFiles`
 `src/WebApi.Modules.Site.UseCases/Sources/IAppLinkFiles.cs` · interface
@@ -559,7 +575,12 @@ One page of all published posts for the sitemap: `Total`, `Items`.
 #### `SiteListKind`
 Same file · enum
 
-Which posts a public list holds: `All`, `Term` (a section), `Concept` (a tag).
+Which posts a public list holds: `All`, `Term` (a section), `Concept` (a tag), `Author`, `PostKind`.
+
+#### `SitePostKind`
+Same file · sealed record
+
+A post kind with a public list page: `Key`, `UrlPrefix`, `Names`, and `NameIn(language)` (the language, else English, else the key).
 
 #### `SiteListQuery`
 Same file · sealed record
@@ -569,7 +590,12 @@ A request for a page of a list: `Language`, `Kind`, `Subject`, `Page`, `PageSize
 #### `SiteSubject`
 Same file · sealed record
 
-The term or concept a list is about: `Id`, `Name`, `Slug`, `Description`, `Type`, `SameAs`.
+The term, concept or author a list is about: `Id`, `Name`, `Slug`, `Description`, `Type`, `SameAs`, `Image`, `Links`.
+
+#### `SiteProfileLink`
+Same file · sealed record
+
+A link an author page shows: `Label`, `Url`.
 
 #### `SiteListEntry`
 Same file · sealed record
@@ -585,6 +611,52 @@ A page of a list: `Language`, `Page`, `PageSize`, `Total`, `Subject`, `Items`, a
 Same file · sealed class, exception
 
 An upstream could not answer. It never means "not found". `SitePages` turns it into a 503, and the fail-open readers catch it.
+
+### Templates
+
+#### `ISiteTemplatesSource`
+`src/WebApi.Modules.Site.UseCases/Templates/ISiteTemplatesSource.cs` · interface
+
+`GetPageAsync(kind, language)`: the SiteTemplates module's template of a page, `PageLayout.None` when it has none, null when
+the module is not active. Implemented by `SiteTemplatesSiteSource`.
+
+#### `TemplateKinds`
+Same file · static class
+
+The page kinds with templates: `home`, `section`, `tag`.
+
+#### `RegionTypes`
+Same file · static class
+
+`main`, `posts`, `widgets`, `text`.
+
+#### `LayoutRegion`
+Same file · sealed record
+
+One region: `Type`, `Width` (twelfths), `Display`, `Limit`, `Source`, `Value`, `Area`, `Title`, `Text`.
+
+#### `PageLayout`
+Same file · sealed record
+
+A template as rows of regions. `Parse(json)` drops unknown regions, bounds the numbers (`MaxRegions` 12, `MaxPosts` 20,
+width 1 to 12) and returns `None` unless there is exactly one `main` region. Also `IsEmpty`, `Main`.
+
+#### `TemplatesOptions`
+Same file · sealed class
+
+`Site:Templates:*`: one property, `Enabled`.
+
+#### `TemplatesMemory`
+`src/WebApi.Modules.Site.UseCases/Templates/SiteTemplates.cs` · sealed class, singleton
+
+Per replica: the last answer for each tenant, page kind and language (up to 10,000) and until when a failing call is not
+repeated (10 seconds).
+
+#### `SiteTemplates`
+Same file · sealed class, scoped
+
+The templates behind the stamped cache, failing open. `PageAsync(kind, language)` returns the template or null;
+`ListAsync(source, query)` returns a fixed list, or null so that its region is left out. Called by `SitePages`.
 
 ### Widgets
 
@@ -693,7 +765,7 @@ Implements `ISiteSource` over `/api/content/public/...` and `/api/contentdesigne
 models in `SiteModels.cs` and decides what is "not found" and what is a failure.
 
 It contains the private wire records that deserialize Content's JSON, each with only the fields Site reads: `PostWire` (a
-post), `ResolvedWire` (the answer of `resolve`), `AddressWire` (culture and path), `SubjectWire` (a term or concept),
+post), `ResolvedWire` (the answer of `resolve`), `AddressWire` (culture and path), `SubjectWire` (a term, concept or author), `LinkWire` (an author's link), `KindWire` (a post kind),
 `ListItemWire` and `ListWire` (a page of a public list), `ItemWire` and `PageWire` (a page of all published posts).
 
 #### `AdsSiteSource`
@@ -716,6 +788,11 @@ Implements `IAppLinkFiles` over `{Site:ReadersApiUrl}/.well-known/{file}`, sendi
 
 Implements `ISiteSeo` over `/api/seo/site/...`. Contains the private wire records `SettingsWire`, `RedirectsWire`, `ProfileWire`
 and `HeadWire` for `settings.json`, `redirects.json`, `profile.json` and `head.json`.
+
+#### `SiteTemplatesSiteSource`
+`src/WebApi.Modules.Site.Infrastructure/Http/SiteTemplatesSiteSource.cs` · sealed class, scoped
+
+Implements `ISiteTemplatesSource` over `/api/sitetemplates/public/page`.
 
 #### `WidgetsSiteSource`
 `src/WebApi.Modules.Site.Infrastructure/Http/WidgetsSiteSource.cs` · sealed class, scoped

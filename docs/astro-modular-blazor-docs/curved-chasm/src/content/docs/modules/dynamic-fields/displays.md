@@ -64,13 +64,21 @@ carry style `tokens` and an `if` condition.
 | Text | `heading`, `text`, `badge` |
 | RichText | `rich` (sanitized markup), `excerpt` |
 | Integer, Decimal | `number`, `rating` |
-| Date, DateTime | `date` (`short`, `long`, `relative`) |
+| Date, DateTime | `date` (`short`, `long`, `relative`, `formatted`) |
 | Boolean | `badge`, shown only when yes |
-| Asset | `image`, `video`, `audio`, `download` |
+| Asset | `image`, `video`, `video-player` (see [Video field](/modules/dynamic-fields/value-fields/#video-field-and-ad-breaks)), `audio`, `download` |
 | Keyword, Term | `tags`, `chips` (linked) |
 | Url | `link`, `embed` |
 | Choice, Lookup | `text`, `badge` |
 | User | `byline` (names resolved by the host) |
+
+**`formatted`** takes a **Pattern** box for a .NET date pattern such as `dddd d MMMM yyyy hh:mm tt`, written in the
+page's language like `short` and `long`. An empty or broken pattern gives `MM/dd/yyyy hh:mm tt` (`MM/dd/yyyy` for a
+date). It is newer than the released `DynamicFields.Rendering` 1.0.0-preview.17: Content, ContentDesigner and SEO show
+it only after a new release of the package and a version bump.
+
+A value hidden by a [field rule](/modules/dynamic-fields/field-rules/) is not shown by any display, and a calculated one
+is computed again.
 
 Conditions: `has-value`, `equals`, `not`, `all`, `any`. There is no device condition, because devices have their own
 trees. A device without its own tree uses the nearest one: AMP → Mobile → Default, Tablet → Desktop → Default.
@@ -172,8 +180,12 @@ A display's **origin** is derived: `starter` (installed by the starter library),
 
 ## Editing
 
-- **The field builder's Displays tab:** the field's displays, an outline of the tree and a property grid, a device
-  switcher, a live preview in each device and language, draft, publish and revisions.
+- **The field builder's Displays tab** is a docked designer: **Displays** and **Outline** at the start, the live
+  **Preview** above **Problems** in the middle, **Properties**, **Details** and a one-click **Toolbox** at the end, and
+  Save, Publish, revisions and the device choice in a bar above. A host without dock panels stacks the same parts.
+  The preview is a design canvas: drag Toolbox items and nodes to place, move and nest them, select by click,
+  double-click a text to edit it, Delete, Ctrl+D, Alt+arrows, undo and redo. Widths and spacing stay in Properties
+  (no resize handles). Saving and publishing from this layout, and narrow screens, were not checked in a running app.
 - **ContentDesigner's studio:** an **edit display** mode on a placement's canvas; it saves to the display's draft.
 - **Content's post page:** a body outline (fold, drag, nest, "Add" offering only the fields each level allows) and a
   tray of shared contents not in the body yet.

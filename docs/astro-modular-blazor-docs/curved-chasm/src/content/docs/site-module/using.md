@@ -15,7 +15,9 @@ sidebar:
 | A tenant database (PostgreSQL, SQL Server, MySQL or Oracle) | For the module's three tables. The repository's notes say only PostgreSQL ran live |
 
 Optional, each on its own: ContentDesigner (designed post pages), Module.Storage (public images of designs), Module.Seo,
-the Ads Server, the Widgets module, the Audience service, Module.Readers and the Readers service.
+the Ads Server, the [Widgets](/modules/widgets/) module, the [SiteTemplates](/modules/site-templates/) module, the Audience
+service, Module.Readers and the Readers service. Author pages and post-kind pages need a Module.Content that serves author
+lists and `/api/content/public/kinds`.
 
 ## Permissions
 
@@ -77,7 +79,7 @@ declared as default settings in `SiteModule`; the others have their default in t
 
 | Key | Default | Manifest | Meaning |
 | --- | --- | --- | --- |
-| `Site:ApiBaseUrl` | empty | yes | **Required.** Absolute `http(s)` address of the gateway, used to call Content, ContentDesigner, Seo, the Ads Server, Widgets and Audience. Must not be a site host name |
+| `Site:ApiBaseUrl` | empty | yes | **Required.** Absolute `http(s)` address of the gateway, used to call Content, ContentDesigner, Seo, the Ads Server, Widgets, SiteTemplates and Audience. Must not be a site host name |
 | `Site:PublicBaseUrl` | empty | yes | The site's absolute address for the plain sitemap and `robots.txt`, and for absolute links when Seo names no host. `{tenant}` is replaced by the tenant id. Empty: the request's host if it is one of the tenant's hosts, else the tenant's first host |
 | `Site:DefaultCulture` | `en` | yes | Default language without Seo (moved to the front of `Site:Languages` when it is one of them), language of error pages when nothing else says, and a hint for the language of a post that names none |
 | `Site:Languages` | `en,ar` | yes | Language folders, comma separated, for a tenant without Module.Seo or whose Seo profile names no language |
@@ -116,6 +118,12 @@ one anonymous beacon per view, only with consent.
 | --- | --- | --- | --- |
 | `Site:Widgets:Enabled` | `true` | yes | `false`: no tenant's pages show widgets |
 
+### Page templates
+
+| Key | Default | Manifest | Meaning |
+| --- | --- | --- | --- |
+| `Site:Templates:Enabled` | `true` | yes | `false`: every page keeps the built-in layout, whatever the SiteTemplates module says |
+
 ### Ads
 
 | Key | Default | Manifest | Meaning |
@@ -143,6 +151,8 @@ As a reader sees them on the site's host name. All are `GET` and `HEAD` unless s
 | `/{language}/` | Home page. `?page=2` and on |
 | `/{language}/{term-slug}` | Section page. `?page=2` and on |
 | `/{language}/tags/{slug}` | Tag page. The `/tags` part is Seo's `tagPrefix` |
+| `/{language}/authors/{address}` | [Author page](/site-module/how-it-works/#author-and-post-kind-pages). `?page=2` and on. 404 for an unknown or unpublished author |
+| `/{language}/{urlPrefix}` | Post-kind page, for a content type with a list page. `?page=2` and on. 404 with no posts |
 | `/{language}/{prefix}/{slug}` | A published post. 301 if moved, 410 if taken down |
 | `/{language}/{prefix}/{slug}?format={key}` | The post in a reader format, `noindex`. 204 if the post has no such display, 404 if the key is not allowed |
 | `/amp/{language}/{prefix}/{slug}` | AMP page while Seo's `amp` is on, else 301 to the post |
@@ -170,7 +180,10 @@ Site has no admin pages of its own. Day-to-day changes are made elsewhere:
 | Change languages, hosts, AMP, indexing, redirects, feeds, `llms.txt` | Module.Seo |
 | Give a tenant a domain | Tenants page, **Hosts** |
 | Turn ads on, edit `ads.txt` | The [Ads Server](/ads-server/) |
-| Add sidebar or after-post boxes | The Widgets module |
+| Add sidebar or after-post boxes | The [Widgets](/modules/widgets/) module |
+| Lay out the home, section and tag pages | [SiteTemplates](/modules/site-templates/) |
+| Give a post kind its own page | Module.Content, content types: turn on the kind's list page |
+| Show author pages | Module.Content, Authors: publish the author. Set `Content:Render:AuthorUrlTemplate` so bylines link here |
 | Choose the reader-format mode of a tenant | Module.Readers (Site settings, "Reader formats", per the README) |
 | Tune caching, list size, timeouts | Host Modules page, the settings above |
 
@@ -201,6 +214,14 @@ render cache as well. If `Site:BrowserCacheSeconds` is above 0, browsers and CDN
 
 **A section or tag is a 404.** It has no published posts in that language, or its slug is `newsletter`: the newsletter
 paths are matched before list pages even while Audience is off.
+
+**An author or post-kind page is a 404.** The author is not published under Content's Authors, or the kind has no list page
+or no posts in that language, or Content has no `kinds` endpoint yet. A section or tag page with posts at the same address
+wins over a kind's page.
+
+**A template does not show.** Check `Site:Templates:Enabled`, that SiteTemplates is active for the tenant and has a template
+for that kind of page (`home`, `section`, `tag`). A warning `SiteTemplates could not answer for a ... page` means the call
+failed. A template without exactly one main region counts as no template.
 
 **A language folder is a 404.** The language is not one of the site's languages: Seo's profile languages, or `Site:Languages` without Seo.
 

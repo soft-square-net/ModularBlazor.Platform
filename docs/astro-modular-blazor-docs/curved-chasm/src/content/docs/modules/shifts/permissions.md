@@ -28,6 +28,9 @@ No permission is on the rota routes: `GET /mine` (My shifts), `POST /shifts/{id}
 `/members/{userId}/check-in`, `/members/{userId}/check-out` and `PUT /shifts/{id}/handover`. The handlers decide: a
 member checks themself in and out; the shift's lead or a manager of its unit may check a member in.
 
+In the menu, **My shifts** is declared for everyone (`Permissions = new string[0]`); the rest of the Shifts menu is
+hidden from a user who holds neither permission, unless they are a platform or tenant admin.
+
 ## Default shift roles
 
 Seeded once per tenant (when it has no role definitions), then ordinary rows an admin may change. The permission names

@@ -116,6 +116,9 @@ The canonical resource is `/api/content/posts`. `/api/content/articles` and `/ap
 | `GET /posts?view=Mine\|Queue\|Review\|Desk` | signed in | Each view is filtered by the caller's scopes |
 | `GET /posts/{id}` | owner, assignee or a scope that sees it | Otherwise 404 |
 | `GET /kinds` | signed in | The tenant's post kinds (DynamicFields root post fields) with URL prefixes |
+| `PUT /kinds/{kind}/url-pattern`, `PUT /kinds/{kind}/settings` | `content.manage`, tenant-wide | [Content types](/modules/contents/#content-types) |
+| `GET /kinds/settings` | signed in | |
+| `GET`, `POST /authors`, `PUT /authors/{id}` | `content.manage`, tenant-wide | [Authors](/modules/contents/#authors) |
 | `POST /posts` | `content.author` | Body `NewPost`: `categoryId`, `categoryIds`, `title`, `body`, `postKind`, optional `document` and `idempotencyKey` (a repeat by the same user gets the post made first) |
 | `PUT /posts/{id}/root` | depends on state | The values of the post's kind root |
 | `PUT /posts/{id}/categories` | as an edit | `{ version, primaryCategoryId, categoryIds }` |
@@ -136,6 +139,9 @@ The canonical resource is `/api/content/posts`. `/api/content/articles` and `/ap
 | `GET /public/{publicId}?culture=` | **anonymous** | Published snapshot only; tenant from host name or `X-Tenant` |
 | `GET /public/resolve?prefix=&slug=&culture=` | **anonymous** | `found` (with the snapshot), `moved` (with `location`) or `gone`; 404 when no post ever had the address |
 | `GET /public?page=&pageSize=&prefix=` | **anonymous** | The published posts with an address, for a sitemap |
+| `GET /public/kinds` | **anonymous** | The kinds with a list page |
+| `GET /public/authors/{language}[/{slug}]` | **anonymous** | Published author records |
+| `GET /public/lists/{language}[...]` | **anonymous** | Published lists, see [Public addresses](/modules/contents/#public-addresses-lists-and-going-offline) |
 
 Errors are problem details: 403 for a missing right, 404 for a Post the caller may not see, 409 for a stale `version`, a concurrent change or a domain rule, 422 when DynamicFields refuses the content, 503 when DynamicFields or Organization cannot be reached.
 

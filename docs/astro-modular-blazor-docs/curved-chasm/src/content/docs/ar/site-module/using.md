@@ -15,7 +15,8 @@ sidebar:
 | قاعدة بيانات للمستاجر (PostgreSQL او SQL Server او MySQL او Oracle) | لجداول الوحدة الثلاثة. ملاحظات المستودع تقول ان PostgreSQL وحدها جربت حية |
 
 اختياري، كل منها وحده: ContentDesigner (صفحات منشورات مصممة) وModule.Storage (الصور العامة في التصاميم) وModule.Seo وAds Server
-ووحدة Widgets وخدمة Audience وModule.Readers وخدمة Readers.
+ووحدة [Widgets](/ar/modules/widgets/) ووحدة [SiteTemplates](/ar/modules/site-templates/) وخدمة Audience وModule.Readers وخدمة Readers. وتحتاج صفحات
+المؤلفين وانواع المنشورات الى Module.Content تقدم قوائم المؤلفين و`/api/content/public/kinds`.
 
 ## الصلاحيات
 
@@ -76,7 +77,7 @@ foreach (var path in new[] { "/api/storage/public/{**catch-all}", "/api/storage/
 
 | المفتاح | الافتراضي | في البيان | المعنى |
 | --- | --- | --- | --- |
-| `Site:ApiBaseUrl` | فارغ | نعم | **مطلوب.** عنوان `http(s)` مطلق للبوابة، يستخدم لاستدعاء Content وContentDesigner وSeo وAds Server وWidgets وAudience. لا يجوز ان يكون اسم مضيف موقع |
+| `Site:ApiBaseUrl` | فارغ | نعم | **مطلوب.** عنوان `http(s)` مطلق للبوابة، يستخدم لاستدعاء Content وContentDesigner وSeo وAds Server وWidgets وSiteTemplates وAudience. لا يجوز ان يكون اسم مضيف موقع |
 | `Site:PublicBaseUrl` | فارغ | نعم | العنوان المطلق للموقع ل sitemap البسيط و`robots.txt`، وللروابط المطلقة حين لا يسمي Seo مضيفا. يستبدل `{tenant}` بمعرف المستاجر. فارغ: مضيف الطلب ان كان من مضيفي المستاجر، والا اول مضيف للمستاجر |
 | `Site:DefaultCulture` | `en` | نعم | اللغة الافتراضية دون Seo (تقدم الى اول `Site:Languages` ان كانت منها)، ولغة صفحات الخطا حين لا يقول غيرها، وتلميح للغة منشور لا يسمي لغته |
 | `Site:Languages` | `en,ar` | نعم | مجلدات اللغات، مفصولة بفواصل، لمستاجر بلا Module.Seo او لا يسمي ملف Seo له اي لغة |
@@ -114,6 +115,12 @@ foreach (var path in new[] { "/api/storage/public/{**catch-all}", "/api/storage/
 | --- | --- | --- | --- |
 | `Site:Widgets:Enabled` | `true` | نعم | `false`: لا مربعات في صفحات اي مستاجر |
 
+### قوالب الصفحات
+
+| المفتاح | الافتراضي | في البيان | المعنى |
+| --- | --- | --- | --- |
+| `Site:Templates:Enabled` | `true` | نعم | `false`: تبقى كل صفحة على التخطيط المدمج، مهما قالت وحدة SiteTemplates |
+
 ### الاعلانات
 
 | المفتاح | الافتراضي | في البيان | المعنى |
@@ -141,6 +148,8 @@ foreach (var path in new[] { "/api/storage/public/{**catch-all}", "/api/storage/
 | `/{language}/` | الصفحة الرئيسية. `?page=2` وما بعده |
 | `/{language}/{term-slug}` | صفحة قسم. `?page=2` وما بعده |
 | `/{language}/tags/{slug}` | صفحة وسم. الجزء `/tags` هو `tagPrefix` من Seo |
+| `/{language}/authors/{address}` | [صفحة مؤلف](/ar/site-module/how-it-works/#صفحات-المؤلفين-وانواع-المنشورات). `?page=2` وما بعده. 404 لمؤلف مجهول او غير منشور |
+| `/{language}/{urlPrefix}` | صفحة نوع منشور، لنوع محتوى له صفحة قائمة. `?page=2` وما بعده. 404 بلا منشورات |
 | `/{language}/{prefix}/{slug}` | منشور منشور. 301 ان انتقل، 410 ان سحب |
 | `/{language}/{prefix}/{slug}?format={key}` | المنشور بشكل قراءة، `noindex`. 204 ان لم يكن للمنشور هذا العرض، 404 ان كان المفتاح غير مسموح |
 | `/amp/{language}/{prefix}/{slug}` | صفحة AMP ما دام `amp` في Seo مفعلا، والا 301 الى المنشور |
@@ -168,7 +177,10 @@ foreach (var path in new[] { "/api/storage/public/{**catch-all}", "/api/storage/
 | تغير اللغات او المضيفين او AMP او الفهرسة او التحويلات او الخلاصات او `llms.txt` | Module.Seo |
 | تعطي مستاجرا نطاقا | صفحة Tenants، حقل **Hosts** |
 | تفعل الاعلانات او تعدل `ads.txt` | [Ads Server](/ar/ads-server/) |
-| تضيف مربعات في الشريط الجانبي او بعد المنشور | وحدة Widgets |
+| تضيف مربعات في الشريط الجانبي او بعد المنشور | وحدة [Widgets](/ar/modules/widgets/) |
+| تخطط الصفحة الرئيسية وصفحات الاقسام والوسوم | [SiteTemplates](/ar/modules/site-templates/) |
+| تعطي نوع منشور صفحة خاصة | Module.Content، انواع المحتوى: فعل صفحة قائمة النوع |
+| تعرض صفحات المؤلفين | Module.Content، المؤلفون: انشر المؤلف. واضبط `Content:Render:AuthorUrlTemplate` لتشير اسطر الكتاب اليها |
 | تختار نمط اشكال القراءة لمستاجر | Module.Readers (Site settings ثم "Reader formats"، بحسب README) |
 | تضبط التخزين المؤقت او حجم القوائم او المهل | صفحة Host Modules، الاعدادات اعلاه |
 
@@ -196,6 +208,13 @@ foreach (var path in new[] { "/api/storage/public/{**catch-all}", "/api/storage/
 
 **قسم او وسم يجيب 404.** لا منشورات منشورة له بتلك اللغة، او اسمه في العنوان `newsletter`: مسارات النشرة تطابق قبل صفحات القوائم حتى
 وAudience مغلق.
+
+**صفحة مؤلف او نوع منشور تجيب 404.** المؤلف غير منشور في مؤلفي Content، او ليس للنوع صفحة قائمة او منشورات بتلك اللغة،
+او Content بلا مسار `kinds` بعد. وصفحة القسم او الوسم التي لها منشورات في العنوان نفسه تغلب صفحة النوع.
+
+**القالب لا يظهر.** تحقق من `Site:Templates:Enabled`، ومن ان SiteTemplates مفعلة للمستاجر ولها قالب لذلك النوع (`home` او
+`section` او `tag`). التحذير `SiteTemplates could not answer for a ... page` يعني ان الاستدعاء فشل. والقالب بلا منطقة main
+واحدة بالضبط يعد كانه غير موجود.
 
 **مجلد لغة يجيب 404.** اللغة ليست من لغات الموقع: لغات ملف Seo، او `Site:Languages` دون Seo.
 

@@ -259,6 +259,9 @@ theme as the modules:
   For lists that grow, give it `ServerData` instead of calling `SetDataAsync`: it gets a `DataTableQuery` (search, filters,
   order, page) for each page and returns a `DataTablePage` with the rows and the total. `query.ToQueryString()` is what an
   endpoint with `[AsParameters] PaginationFilter` binds. Call `ReloadAsync` after a change.
+  A newer query cancels the older one. If `ServerData` throws, the table says the data could not be loaded and offers
+  to try again; the exception goes to the browser console. On such a table `SetDataAsync` throws
+  `InvalidOperationException`.
 - `MudTailJournalGrid` wraps the Journal Entry Grid: debit and credit lines, a list of accounts, totals, and a balance
   before posting. Amounts are `decimal`. `OnSave` and `OnPost` get the entry; answer with `MarkSavedAsync`,
   `MarkPostedAsync` (read-only from there) or `ShowMessageAsync`, and check the entry again on the server. Its code loads

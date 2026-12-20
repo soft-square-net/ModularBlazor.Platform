@@ -172,13 +172,16 @@ A module can also add a section to the **My account** page (`/account`), for wha
 Layouts have no part in it: the host's page lists the sections below the account's own fields.
 
 ```csharp title="Module.Organization/AssemblyInfo.cs"
-[assembly: ProfileSection("units", "Job and units", typeof(MyUnits), Order = 20, Permissions = new[] { "org.read" })]
+[assembly: ProfileSection("job", "Job and units", typeof(JobAndUnits), Order = 20)]
 ```
 
 The page shows the title and puts the component in a card; the module is downloaded when the page shows it. The section
 owns its data, its API and its Save button. `Context.ContextKey` is `ProfileContext.User` and `Context.ContextValue` the
 id of the user whose profile it shows. While acting as another member the page disables the section's form controls; the
 section's API must still refuse the writes.
+
+`Permissions` works as on the other contributions (leave it out for everyone who gets the module). `ProfileSection`
+needs Platform packages `1.0.0-preview.41` or later. The page itself is in [Account and profile](/guides/account-and-profile/).
 
 ### Context panels and the page context
 
@@ -234,7 +237,8 @@ colours) is kept in the browser too and wins over the brand.
 WebApi filters the module manifest by the caller's grants, so the client never receives an entry the user may not see,
 and the manifest's ETag changes when a grant does.
 The exception is a [studio block](/guides/studio-panels/#blocks-problems-and-design-reads), which stays in the manifest so
-the studio can show it disabled.
+the studio can show it disabled. A module's menu as a whole is also hidden from users with none of its permissions; see
+[Who sees an entry](/guides/menus/#who-sees-an-entry).
 
 For a page's own buttons, inject `IUserPermissions`:
 
@@ -252,7 +256,7 @@ signed out, so treat everything as not granted. It only shapes the UI: the API c
 
 ## The Default layout
 
-Layouts.Default 2.0 is the shell of the signed-in app:
+Layouts.Default (version 2.2.0) is the shell of the signed-in app:
 
 - **Navigation drawer** with the `main` and `secondary` menu zones. Below 1024 px it is an overlay; from 1024 to
   1279 px it starts as an icon rail, with flyouts for groups; from 1280 px it is expanded unless the user minimised it.
@@ -265,6 +269,12 @@ Layouts.Default 2.0 is the shell of the signed-in app:
 
 Everything uses inline-start and inline-end, so the shell mirrors in Arabic. The drawer mode, open groups, pinned dock
 and density are saved per browser.
+
+Since 2.2.0 the side menu is animated: the drawer slides between full width and the icon rail, groups open and close by
+height and rail flyouts fade in. Items have shadows, a lift on hover and a glow on the current page, and the menu's
+scrollbar is thin and shows while the menu is hovered or focused. Animations are off under `prefers-reduced-motion`;
+browsers without `interpolate-size` open groups without the height animation. It was checked in an Arabic desktop layout,
+not in the overlay drawer below 1024 px, left-to-right, Firefox or Safari.
 
 ## The Public layout
 
@@ -283,5 +293,7 @@ resolve against that URL.
 
 When the catalog has no served copy of a file (for example a package uploaded before the files were extracted), the
 host hands the code to the browser from the package it downloaded, in memory. A script's chunks are linked from memory
-as well, so code-split modules such as UI.MudTail still work; MudTail's component stylesheets are not loaded in that
-mode.
+as well, so code-split modules such as UI.MudTail still work. A chunk behind `import()` is linked when that `import()`
+runs, so it may import back the chunk that loads it (Monaco's language chunks do); chunks that import each other
+statically cannot be loaded this way. In this mode MudTail's component stylesheets are not loaded, and Monaco's workers
+do not start, so an editor opened offline edits and colours text but does not validate it.
