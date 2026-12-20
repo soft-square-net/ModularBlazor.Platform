@@ -60,6 +60,7 @@ dist/                 build output (git-ignored)
 | `dist/mudtail.xr.embed.js` | The standalone player that "Export player" puts inside its one HTML file |
 | `dist/mudtail.richtext.js` | The RichText plugin (`mudtail/richtext`, or `loadPlugin`): the WYSIWYG editor with ProseMirror inside; see [Rich text](#rich-text-mudrichtext-area-and-pack-richtext) |
 | `dist/mudtail.journal-entry-grid.js` | The Journal Entry Grid plugin (`mudtail/journal-entry-grid`, or `loadPlugin`), styles included; see [Journal Entry Grid](#journal-entry-grid-plugin) |
+| `dist/mudtail.calendar.js`, `dist/mudtail.task-calendar.js` | The calendar plugins (`mudtail/calendar`, `mudtail/task-calendar`, or `loadPlugin`), styles included; see [Calendars](#calendars-plugins) |
 | `dist/mudtail.ads.js` | The Ads plugin (`mudtail/ads`, or `loadPlugin`): Google Ad Manager slots; see [Ads](#ads-google-ad-manager) |
 | `dist/mudtail.ads.site.js` | The Ads site edition: standalone, minified, for server-rendered pages without MudTail (UI.MudTail serves it from `js/plugins/`) |
 | `dist/mudtail.prebid.js` | The custom Prebid.js build the ads plugin loads when its config has `prebid.enabled` (`npm run build:prebid`) |
@@ -93,6 +94,7 @@ A part's stylesheet is `mudtail/lite/plugins/<name>.css`, or the pack `mudtail/p
 | `accordion` | `MudAccordion` | `accordion` |
 | `datatable` | `MudDataTable` and the query helpers | `datatable`; to add, edit or delete rows also `edit-form`, `dialogs`, `loading` |
 | `dialogs` | `MudDialog` | `dialogs` |
+| `calendar` | `calendar` (install it with `use`) | `calendar` |
 | `drawers` | `MudDrawer` | `drawers` |
 | `edit-form` | `MudEditForm`, `openEditDialog`, `confirmDialog`, `validateField` | `edit-form`, `dialogs`, `loading` |
 | `journal-entry-grid` | `journalEntryGrid` (install it with `use`) | `journal-entry-grid` |
@@ -101,6 +103,7 @@ A part's stylesheet is `mudtail/lite/plugins/<name>.css`, or the pack `mudtail/p
 | `progress` | `MudProgressLinear`, `MudProgressCircular` | `progress` |
 | `stat-hero` | `createStatCard` | `stat-hero` |
 | `tabs` | `MudTabs` | `tabs` |
+| `task-calendar` | `taskCalendar` (install it with `use`) | `task-calendar` |
 | `windows` | `openWindow`, `MudWindow`, `MudWindowManager` | `windows` |
 | `designer` | `MudCanvas` | pack `designer`, with pack `editorial` for the pages it shows |
 | `dock` | `MudDock` | pack `dock` |
@@ -839,6 +842,23 @@ const grid = createComponent('journal-entry-grid', host, { accounts: [{ code: '1
   serves it itself.
 
 The demo's Components ▸ Plugins ▸ Rich text editor page shows it live, with an Arabic example and the HTML it writes.
+
+### Calendars (plugins)
+
+Two opt-in plugins, built and shipped like the Journal Entry Grid: `calendar` (`src/calendar/`, a month view to pick a
+date or a date range) and `task-calendar` (`src/task-calendar/`, month and week views of tasks and shifts).
+
+```js
+import { use, createComponent } from 'mudtail';
+import calendar from 'mudtail/calendar';   // or loadPlugin('./mudtail.calendar.js')
+
+use(calendar);
+createComponent('calendar', host, { mode: 'range' }, { change: (e) => console.log(e.start, e.end) });
+```
+
+In Blazor use `MudTailCalendar` and `MudTailTaskCalendar` (ModularBlazor.Abstractions); UI.MudTail ships both plugins
+and loads each with its first component. The options, events and methods are in the docs guides "Calendar" and
+"Task calendar".
 
 ### Windows (core)
 

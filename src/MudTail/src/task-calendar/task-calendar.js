@@ -105,7 +105,12 @@ export function createTaskCalendar(host, options = {}, emit = () => {}, deps = {
     const minutes = shiftMinutes(shown, r.days);
     const hours = (minutes / 60).toFixed(minutes % 60 ? 1 : 0);
     const conflicts = shiftConflicts(groupsInView).length;
-    summaryEl.textContent = t('taskcal.summary', { shifts: shiftsInView.length, hours, conflicts }, `${shiftsInView.length} shifts, ${hours} h of shift time in view${conflicts ? `, ${conflicts} double-booked` : ''}.`);
+    // A text of its own when there are double bookings, so every language has a place for the count.
+    const params = { shifts: shiftsInView.length, hours, conflicts };
+    const text = `${params.shifts} shifts, ${hours} h of shift time in view`;
+    summaryEl.textContent = conflicts
+      ? t('taskcal.summaryConflicts', params, `${text}, ${conflicts} double-booked.`)
+      : t('taskcal.summary', params, `${text}.`);
   }
 
   /** The time of an item or shift on a day: '08:00 – 14:00'; '…' stands for a part that is on another day. */

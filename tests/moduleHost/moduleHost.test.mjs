@@ -104,6 +104,19 @@ async function scenarios(mudtailSpec) {
       return drawn;
     });
 
+    result.calendars = await attempt(async () => {
+      const drawn = [];
+      for (const [name, part] of [['calendar', '.mud-calendar__grid td'], ['task-calendar', '.mud-tcal__month']]) {
+        await api.ensurePlugin(name);
+        const el = document.body.appendChild(document.createElement('div'));
+        const calendar = await api.create(name, el, {});
+        drawn.push(!!el.querySelector(part));
+        calendar.dispose();
+        el.remove();
+      }
+      return drawn.every(Boolean);
+    });
+
     // The code editor, then a language of each kind: their chunks import the runtime chunk back.
     const el = document.body.appendChild(document.createElement('div'));
     el.style.cssText = 'width:600px;height:300px';
@@ -209,10 +222,11 @@ test('UI.MudTail activates from memory', { skip }, () => {
 });
 
 test("UI.MudTail's components load on first use from memory", { skip }, () => {
-  const { areas = {}, languages = {}, journalGrid } = ran('mudtail');
+  const { areas = {}, languages = {}, journalGrid, calendars } = ran('mudtail');
   assert.ok(Object.keys(areas).length >= 7, 'areas');
   for (const [area, r] of Object.entries(areas)) assert.ok(r.ok > 0, `load('${area}'): ${r.error}`);
   assert.deepEqual(journalGrid, { ok: true });
+  assert.deepEqual(calendars, { ok: true });
   assert.ok(Object.keys(languages).length > 0, 'languages');
   for (const [language, r] of Object.entries(languages)) assert.equal(r.ok, true, `the code editor colours ${language}: ${r.error ?? 'it does not'}`);
 });

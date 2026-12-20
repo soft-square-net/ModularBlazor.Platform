@@ -51,7 +51,7 @@ the plugin system.
 | `loading` | `progress` |
 | `edit-form` | `dialogs`, `loading` |
 | `datatable` | `edit-form`, `dialogs`, `loading` |
-| `lookups`, `stat-hero`, `tree`, `dock`, `richtext`, `monaco`, `designer`, `journal-entry-grid` | none |
+| `lookups`, `stat-hero`, `tree`, `dock`, `richtext`, `monaco`, `designer`, `journal-entry-grid`, `calendar`, `task-calendar` | none |
 | `explorer` | `tree` |
 | `image-editor` | `loading`, `progress` |
 | `appbar`, `df-blocks`, `site` | none; stylesheet only |

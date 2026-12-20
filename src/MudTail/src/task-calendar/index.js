@@ -1,4 +1,4 @@
-// The task calendar without the DOM: its plugin definition (the default export) and the rules, for servers and tools.
+// The package entry 'mudtail/task-calendar' (dist/mudtail.task-calendar.js): the plugin (the default export) and the rules, for servers and tools.
 
 export { default } from './plugin.js';
 export { TASK_CALENDAR_VERSION } from './plugin-core.js';

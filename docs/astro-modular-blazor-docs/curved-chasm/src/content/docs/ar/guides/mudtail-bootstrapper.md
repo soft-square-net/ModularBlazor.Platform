@@ -51,7 +51,7 @@ initTheme();
 | `loading` | `progress` |
 | `edit-form` | `dialogs` و`loading` |
 | `datatable` | `edit-form` و`dialogs` و`loading` |
-| `lookups` و`stat-hero` و`tree` و`dock` و`richtext` و`monaco` و`designer` و`journal-entry-grid` | لا شيء |
+| `lookups` و`stat-hero` و`tree` و`dock` و`richtext` و`monaco` و`designer` و`journal-entry-grid` و`calendar` و`task-calendar` | لا شيء |
 | `explorer` | `tree` |
 | `image-editor` | `loading` و`progress` |
 | `appbar` و`df-blocks` و`site` | لا شيء؛ أنماط فقط |

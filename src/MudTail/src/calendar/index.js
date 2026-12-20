@@ -1,4 +1,4 @@
-// The calendar without the DOM: its plugin definition (the default export) and the pure rules, for servers and tools.
+// The package entry 'mudtail/calendar' (dist/mudtail.calendar.js): the plugin (the default export) and the pure rules, for servers and tools.
 
 export { default } from './plugin.js';
 export { CALENDAR_VERSION } from './plugin-core.js';

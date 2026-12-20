@@ -1,0 +1,192 @@
+@namespace soft.square.net.ModularBlazor.Abstractions.MudTail
+@using System.Text.Json
+@using Microsoft.JSInterop
+@inherits MudTailPluginComponent
+
+@*
+  MudTail's Task Calendar: a planning board of tasks and shift groups in a month or a week view, with filters and a
+  double-booking count. The page owns the data; the calendar shows it and raises events. The plugin's code and styles
+  load with the first calendar on a page.
+
+  <MudTailTaskCalendar Items="_items" OnSelect="Open" OnDayClick="AddOn" OnNavigate="LoadAsync" />
+*@
+
+<div @ref="Host" class="mud-tail-task-calendar" @attributes="AdditionalAttributes"></div>
+@if (Unavailable)
+{
+  <p class="mud-typography mud-typography-body2" style="color: var(--mud-palette-error)">
+    The task calendar needs MudTail from the UI.MudTail module, which is not active or too old. Check the module catalog and the browser console.
+  </p>
+}
+
+@code {
+  /// <summary>The tasks and shift groups. A list with other content replaces what is shown. Ids must be unique.</summary>
+  [Parameter] public IReadOnlyList<CalendarItem> Items { get; set; } = [];
+
+  [Parameter] public TaskCalendarView View { get; set; } = TaskCalendarView.Month;
+
+  /// <summary>Raised when the user switches between month and week.</summary>
+  [Parameter] public EventCallback<TaskCalendarView> ViewChanged { get; set; }
+
+  /// <summary>The day in view (its month or week); default today. Changing it moves the calendar there.</summary>
+  [Parameter] public DateOnly? Date { get; set; }
+
+  /// <summary>The filter. Changing it, or the user's toggle, decides which kinds show.</summary>
+  [Parameter] public bool ShowTasks { get; set; } = true;
+  [Parameter] public EventCallback<bool> ShowTasksChanged { get; set; }
+  [Parameter] public bool ShowShifts { get; set; } = true;
+  [Parameter] public EventCallback<bool> ShowShiftsChanged { get; set; }
+
+  /// <summary>Read when the calendar is created.</summary>
+  [Parameter] public DayOfWeek FirstDay { get; set; } = DayOfWeek.Sunday;
+
+  /// <summary>Formats names (BCP 47); default the page's language. Read when created.</summary>
+  [Parameter] public string? Locale { get; set; }
+
+  /// <summary>"ltr" or "rtl"; default the page's direction. Read when created.</summary>
+  [Parameter] public string? Dir { get; set; }
+
+  /// <summary>The day to mark as today; default the browser's. Read when created.</summary>
+  [Parameter] public DateOnly? Today { get; set; }
+
+  /// <summary>A task, a shift group or one of its shifts was chosen.</summary>
+  [Parameter] public EventCallback<TaskCalendarSelection> OnSelect { get; set; }
+
+  /// <summary>A unit of a shift was chosen.</summary>
+  [Parameter] public EventCallback<TaskCalendarSelection> OnUnitSelect { get; set; }
+
+  /// <summary>An empty part of a day was clicked, or Enter pressed on it.</summary>
+  [Parameter] public EventCallback<DateOnly> OnDayClick { get; set; }
+
+  /// <summary>Other days are in view (Previous, Next, Today, the arrow keys, or <see cref="Date"/>).</summary>
+  [Parameter] public EventCallback<TaskCalendarRange> OnNavigate { get; set; }
+
+  private protected override string Plugin => "task-calendar";
+
+  private string _sentItems = "[]";
+  private IReadOnlyList<CalendarItem> _shown = []; // the items the calendar has, to answer events with
+  private TaskCalendarView _seenView, _shownView;
+  private DateOnly? _seenDate;
+  private (bool Tasks, bool Shifts) _seenKinds, _shownKinds;
+
+  private static string ViewName(TaskCalendarView view) => view == TaskCalendarView.Week ? "week" : "month";
+
+  private static string[] Kinds((bool Tasks, bool Shifts) k) =>
+    [.. new[] { (k.Tasks, "task"), (k.Shifts, "shift") }.Where(x => x.Item1).Select(x => x.Item2)];
+
+  private protected override Dictionary<string, object?> Options()
+  {
+    var items = TaskCalendarJson.Items(Items);
+    _sentItems = JsonSerializer.Serialize(items);
+    _shown = [.. Items];
+    _seenView = _shownView = View;
+    _seenDate = Date;
+    _seenKinds = _shownKinds = (ShowTasks, ShowShifts);
+    var options = new Dictionary<string, object?>
+    {
+      ["items"] = items,
+      ["view"] = ViewName(View),
+      ["kinds"] = Kinds(_shownKinds),
+      ["firstDay"] = (int)FirstDay,
+    };
+    if (Date is { } date) options["date"] = Day(date);
+    if (Locale is not null) options["locale"] = Locale;
+    if (Dir is not null) options["dir"] = Dir;
+    if (Today is { } today) options["today"] = Day(today);
+    return options;
+  }
+
+  private protected override async Task PushChangesAsync()
+  {
+    // Compared as sent, so a list changed in place or built anew on every render is judged by its content.
+    var items = TaskCalendarJson.Items(Items);
+    var json = JsonSerializer.Serialize(items);
+    if (json != _sentItems)
+    {
+      _sentItems = json;
+      _shown = [.. Items];
+      await Handle!.InvokeVoidAsync("setItems", (object)items);
+    }
+    if (View != _seenView)
+    {
+      _seenView = View;
+      if (View != _shownView)
+      {
+        _shownView = View;
+        await Handle!.InvokeVoidAsync("setView", ViewName(View));
+      }
+    }
+    if ((ShowTasks, ShowShifts) != _seenKinds)
+    {
+      _seenKinds = (ShowTasks, ShowShifts);
+      if (_seenKinds != _shownKinds)
+      {
+        _shownKinds = _seenKinds;
+        await Handle!.InvokeVoidAsync("setFilter", (object)Kinds(_shownKinds));
+      }
+    }
+    if (Date != _seenDate)
+    {
+      _seenDate = Date;
+      if (Date is { } date) await Handle!.InvokeVoidAsync("goTo", Day(date));
+    }
+  }
+
+  private protected override async Task OnEventAsync(string name, JsonElement payload)
+  {
+    switch (name)
+    {
+      case "select" when Selection(payload) is { } selection:
+        await OnSelect.InvokeAsync(selection);
+        break;
+      case "unit" when Selection(payload) is { } selection:
+        await OnUnitSelect.InvokeAsync(selection);
+        break;
+      case "dayclick" when DayOf(payload, "date") is { } day:
+        await OnDayClick.InvokeAsync(day);
+        break;
+      case "navigate" when DayOf(payload, "date") is { } date && DayOf(payload, "from") is { } from && DayOf(payload, "to") is { } to:
+        var view = Text(payload, "view") == "week" ? TaskCalendarView.Week : TaskCalendarView.Month;
+        await OnNavigate.InvokeAsync(new TaskCalendarRange(view, date, from, to));
+        break;
+      case "view":
+        _shownView = Text(payload, "view") == "week" ? TaskCalendarView.Week : TaskCalendarView.Month;
+        await ViewChanged.InvokeAsync(_shownView);
+        break;
+      case "filter" when payload.TryGetProperty("kinds", out var kinds):
+        var list = kinds.EnumerateArray().Select(k => k.GetString()).ToList();
+        var before = _shownKinds;
+        _shownKinds = (list.Contains("task"), list.Contains("shift"));
+        if (before.Tasks != _shownKinds.Tasks) await ShowTasksChanged.InvokeAsync(_shownKinds.Tasks);
+        if (before.Shifts != _shownKinds.Shifts) await ShowShiftsChanged.InvokeAsync(_shownKinds.Shifts);
+        break;
+    }
+  }
+
+  // Events name things by id; the page gets back its own objects.
+  private TaskCalendarSelection? Selection(JsonElement payload)
+  {
+    if (!payload.TryGetProperty("item", out var i) || _shown.FirstOrDefault(x => x.Id == Text(i, "id")) is not { } item) return null;
+    var shift = payload.TryGetProperty("shift", out var s) ? (item as CalendarShiftGroup)?.Shifts.FirstOrDefault(x => x.Id == Text(s, "id")) : null;
+    var unit = payload.TryGetProperty("unit", out var u) ? shift?.Units.FirstOrDefault(x => x.Id == Text(u, "id")) : null;
+    return new TaskCalendarSelection(item, shift, unit);
+  }
+
+  /// <summary>Moves to the month or week of a day.</summary>
+  public async Task GoToAsync(DateOnly day)
+  {
+    if (Handle is not null) await Handle.InvokeVoidAsync("goTo", Day(day));
+  }
+
+  /// <summary>Moves to today.</summary>
+  public async Task TodayAsync()
+  {
+    if (Handle is not null) await Handle.InvokeVoidAsync("today");
+  }
+
+  /// <summary>Puts the keyboard focus on the current day.</summary>
+  public async Task FocusAsync()
+  {
+    if (Handle is not null) await Handle.InvokeVoidAsync("focus");
+  }
+}

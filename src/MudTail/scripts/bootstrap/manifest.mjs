@@ -109,6 +109,22 @@ export const COMPONENTS = [
     markers: { css: ['mud-journal__lov'], js: ['mud-journal__lov'] },
     note: 'Exports the plugin: install it with use(journalEntryGrid). The lite part and the pack hold the same rules, which sass emits once.',
   },
+ {
+    id: 'calendar', title: 'Calendar (pick a date or a date range)',
+    css: ['lite/plugins/calendar', 'packs/calendar'], js: ['lite/plugins/calendar.js'],
+    modules: ['calendar/plugin-core.js', 'calendar/calendar.js', 'calendar/model.js', 'calendar/messages.js'],
+    requires: [],
+    markers: { css: ['mud-calendar__grid'], js: ['mud-calendar__grid'] },
+    note: 'Exports the plugin: install it with use(calendar).',
+  },
+  {
+    id: 'task-calendar', title: 'Task calendar (tasks and shifts, month and week)',
+    css: ['lite/plugins/task-calendar', 'packs/task-calendar'], js: ['lite/plugins/task-calendar.js'],
+    modules: ['task-calendar/plugin-core.js', 'task-calendar/task-calendar.js', 'task-calendar/model.js', 'task-calendar/messages.js'],
+    requires: [],
+    markers: { css: ['mud-tcal__timegrid'], js: ['mud-tcal__timegrid'] },
+    note: 'Exports the plugin: install it with use(taskCalendar).',
+  },
   {
     id: 'df-blocks', title: 'DynamicFields blocks (embed, factbox, correction)',
     css: ['lite/plugins/df-blocks'], js: [],
