@@ -8,16 +8,37 @@ sidebar:
 إضافة `calendar` (المجلد `src/MudTail/src/calendar/`) عرض شهري لاختيار تاريخ واحد أو مدة بين تاريخين. ولتخطيط المهام
 والورديات انظر [تقويم المهام](/ar/guides/mudtail-task-calendar/).
 
-:::note
-تستخدم الإضافة من مصدرها. ليس لها ملف مبني ولا تصدير في الحزمة بعد، ولا تشحنها `UI.MudTail`، ولا يوجد لها مكون
-Razor، ولا تستطيع [أداة التجميع](/ar/guides/mudtail-bootstrapper/) تضمينها.
-:::
+## Blazor
 
-## الاستخدام
+تشحن `UI.MudTail` الإضافة وتحملها مع أول تقويم. والمكون في
+`soft.square.net.ModularBlazor.Abstractions.MudTail`.
+
+```razor
+<MudTailCalendar @bind-Value="_day" FirstDay="DayOfWeek.Saturday" />
+<MudTailCalendar Mode="CalendarMode.Range" @bind-Range="_stay" />
+
+@code {
+    private DateOnly? _day = DateOnly.FromDateTime(DateTime.Today);
+    private CalendarRange? _stay;   // Start and End; End is null while the range is being picked
+}
+```
+
+| المعامل | المعنى |
+| --- | --- |
+| `Mode` | `CalendarMode.Single` (الافتراضي) أو `Range` |
+| `Value` و`ValueChanged` | اليوم، في وضع التاريخ الواحد |
+| `Range` و`RangeChanged` | المدة، في وضع المدة |
+| `Month` و`FirstDay` و`Locale` و`Dir` و`Today` | كالخيارات أدناه |
+| `OnNavigate` | عرض شهر آخر، ويعطى أول يوم فيه |
+
+تقرأ `Mode` و`Month` و`FirstDay` و`Locale` و`Dir` و`Today` عند إنشاء التقويم، ولتغييرها أعطه `@key`. **الدوال:**
+`GoToAsync(day)` و`TodayAsync` و`FocusAsync`. وإذا غابت `UI.MudTail` أو كانت أقدم عرض المكون رسالة بذلك.
+
+## JavaScript
 
 ```js
 import { use, createComponent } from 'mudtail';
-import calendar from './calendar/plugin.js';   // src/MudTail/src/calendar/plugin.js; adjust the path
+import calendar from 'mudtail/calendar';   // or loadPlugin('./mudtail.calendar.js')
 
 use(calendar);
 const cal = createComponent('calendar', host,
@@ -48,6 +69,9 @@ const cal = createComponent('calendar', host,
 
 تتبع التسميات (بالعربية والإنجليزية) لغة MudTail، أما `locale` فينسق الأسماء والأرقام فقط. وتأتي الألوان من متغيرات
 `--mud-palette-*`، فيتبع الوضع الداكن الصفحة.
+
+مع MudTail Lite استعمل `calendar` من `mudtail/lite/calendar` وورقة الأنماط `mudtail/lite/plugins/calendar.css`.
+وتضمنه [أداة التجميع](/ar/guides/mudtail-bootstrapper/) باسم `calendar`.
 
 ## المفاتيح
 

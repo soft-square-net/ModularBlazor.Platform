@@ -1,19 +1,6 @@
-// MudTail Calendar: tokens and styles. The plugin injects the CSS inside @layer components. Colours are the theme's
-// palette, so the calendar follows light and dark mode with the page; logical properties keep RTL working unchanged.
+// Calendar (src/calendar/). Colours come from the plugin's tokens (--mud-calendar-*), which follow the palette, so light
+// and dark mode follow the page; logical properties keep right-to-left layouts correct.
 
-export const CALENDAR_TOKENS = {
-  'calendar-surface': 'var(--mud-palette-surface)',
-  'calendar-text': 'var(--mud-palette-text-primary)',
-  'calendar-muted': 'var(--mud-palette-text-secondary)',
-  'calendar-border': 'var(--mud-palette-lines-default)',
-  'calendar-accent': 'var(--mud-palette-primary)',
-  'calendar-accent-text': 'var(--mud-palette-primary-text, #fff)',
-  'calendar-range': 'color-mix(in oklab, var(--mud-palette-primary) 16%, transparent)',
-  'calendar-hover': 'color-mix(in oklab, var(--mud-palette-text-primary) 8%, transparent)',
-  'calendar-radius': { light: 'var(--mud-default-borderradius, 8px)', dark: 'var(--mud-default-borderradius, 8px)', tailwind: 'radius' },
-};
-
-export const CALENDAR_CSS = `
 .mud-calendar { display: flex; flex-direction: column; gap: .75rem; inline-size: 100%; max-inline-size: 22rem; padding: .75rem; background: var(--mud-calendar-surface); color: var(--mud-calendar-text); border: 1px solid var(--mud-calendar-border); border-radius: var(--mud-calendar-radius); font-size: .875rem; }
 .mud-calendar__bar { display: flex; align-items: center; gap: .5rem; }
 .mud-calendar__title { flex: 1; font-weight: 600; text-align: center; }
@@ -35,4 +22,3 @@ export const CALENDAR_CSS = `
 .mud-calendar__cell.is-selected { background: var(--mud-calendar-accent); color: var(--mud-calendar-accent-text); }
 .mud-calendar__cell.is-selected .mud-calendar__day { box-shadow: none; }
 .mud-calendar__status { min-block-size: 1.25rem; margin: 0; color: var(--mud-calendar-muted); font-size: .8125rem; }
-`;

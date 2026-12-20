@@ -266,6 +266,8 @@ theme as the modules:
   before posting. Amounts are `decimal`. `OnSave` and `OnPost` get the entry; answer with `MarkSavedAsync`,
   `MarkPostedAsync` (read-only from there) or `ShowMessageAsync`, and check the entry again on the server. Its code loads
   with the first grid.
+- `MudTailCalendar` picks a date or a date range, and `MudTailTaskCalendar` is a planning board of tasks and shifts.
+  See [Calendar](/guides/mudtail-calendar/) and [Task calendar](/guides/mudtail-task-calendar/).
 
 They live in `src/ModularBlazor.Abstractions/MudTail/` (namespace `soft.square.net.ModularBlazor.Abstractions.MudTail`),
 so client modules use the same table as the host's pages. A module calls the gateway with

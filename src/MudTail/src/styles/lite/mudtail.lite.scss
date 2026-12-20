@@ -7,7 +7,7 @@
 //   @use "plugins/datatable";      // data table (.mud-datatable)
 //
 // Plugins: datatable, dialogs, windows, drawers, tabs, appbar, accordion, loading, progress, edit-form, stat-hero,
-// lookups, df-blocks, journal-entry-grid. The packs (site, dock, tree, explorer, image-editor, monaco, richtext, designer, editorial) are
+// lookups, df-blocks, journal-entry-grid, calendar, task-calendar. The packs (site, dock, tree, explorer, image-editor, monaco, richtext, designer, editorial) are
 // not part of the lite build either: each is already its own file in dist/packs/, linked only where it is used.
 // A plugin's file uses the theme tokens, so it needs mudtail.lite.css on the page too.
 
@@ -40,3 +40,5 @@
 // @use "plugins/lookups";
 // @use "plugins/df-blocks";
 // @use "plugins/journal-entry-grid";
+// @use "plugins/calendar";
+// @use "plugins/task-calendar";

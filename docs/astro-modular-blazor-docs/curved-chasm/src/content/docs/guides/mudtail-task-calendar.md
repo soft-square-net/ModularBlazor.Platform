@@ -9,17 +9,53 @@ The `task-calendar` plugin (`src/MudTail/src/task-calendar/`) is a planning cale
 separate from the date-picking [Calendar](/guides/mudtail-calendar/). Your code owns the data: the plugin shows the
 items you give it and raises events.
 
-:::note
-The plugin is used from its source. It has no built file or package export yet, `UI.MudTail` does not ship it, there
-is no Razor component, and the [Bootstrapper](/guides/mudtail-bootstrapper/) cannot include it. It is not connected to
-the [Shifts module](/modules/shifts/).
-:::
+## Blazor
 
-## Use it
+`UI.MudTail` ships the plugin and loads it with the first calendar. The component is in
+`soft.square.net.ModularBlazor.Abstractions.MudTail`.
+
+```razor
+<MudTailTaskCalendar Items="_items" View="TaskCalendarView.Week"
+                     OnSelect="Open" OnDayClick="AddOn" OnNavigate="LoadAsync" />
+
+@code {
+    private IReadOnlyList<CalendarItem> _items =
+    [
+        new CalendarTask { Id = "t1", Title = "Stock count", Start = new(2026, 12, 20, 9, 0, 0), Assignee = "Sara" },
+        new CalendarShiftGroup
+        {
+            Id = "night", Title = "Night",
+            Shifts = [new() { Id = "n1", Start = new(2026, 12, 20, 22, 0, 0), End = new(2026, 12, 21, 6, 0, 0),
+                              Assignee = "Omar", Units = [new("gate", "Main gate", "Omar")] }],
+        },
+    ];
+
+    private void Open(TaskCalendarSelection s) { /* s.Item, s.Shift: your own objects */ }
+    private void AddOn(DateOnly day) { }
+    private async Task LoadAsync(TaskCalendarRange range) => _items = await Plan.LoadAsync(range.From, range.To); // your service
+}
+```
+
+| Parameter | Meaning |
+| --- | --- |
+| `Items` | `CalendarTask` and `CalendarShiftGroup` objects, with unique `Id`s |
+| `View`, `ViewChanged` | `TaskCalendarView.Month` (default) or `Week` |
+| `Date` | The day to show; changing it moves the calendar there |
+| `ShowTasks`, `ShowShifts` (and `…Changed`) | The filters |
+| `FirstDay`, `Locale`, `Dir`, `Today` | Read when the calendar is created |
+| `OnSelect`, `OnUnitSelect` | A `TaskCalendarSelection` (`Item`, `Shift`, `Unit`) |
+| `OnDayClick` | The `DateOnly` of the day |
+| `OnNavigate` | A `TaskCalendarRange` (`View`, `Date`, `From`, `To`) |
+
+`OnNavigate` is not raised when the calendar is first drawn, so load the first items yourself. It is not raised for a
+month/week switch either (that raises `ViewChanged`). Times are local, with no time zone. **Methods:** `GoToAsync(day)`,
+`TodayAsync`, `FocusAsync`.
+
+## JavaScript
 
 ```js
 import { use, createComponent } from 'mudtail';
-import taskCalendar from './task-calendar/plugin.js';   // src/MudTail/src/task-calendar/plugin.js; adjust the path
+import taskCalendar from 'mudtail/task-calendar';   // or loadPlugin('./mudtail.task-calendar.js')
 
 use(taskCalendar);
 const cal = createComponent('task-calendar', host, {
@@ -37,6 +73,9 @@ const cal = createComponent('task-calendar', host, {
   navigate: (e) => load(e.from, e.to),          // then cal.setItems(list)
 });
 ```
+
+With MudTail Lite, use `taskCalendar` from `mudtail/lite/task-calendar` and the stylesheet `mudtail/lite/plugins/task-calendar.css`. The
+[Bootstrapper](/guides/mudtail-bootstrapper/) includes it as `task-calendar`.
 
 ## Items
 
@@ -56,8 +95,8 @@ Times are local strings: `YYYY-MM-DD` (all day) or `YYYY-MM-DDTHH:MM`. An item w
 - **Week:** a 24-hour grid with overlapping items side by side, and all-day tasks in a strip on top.
 
 The toolbar has Previous, Today, Next, a Month/Week switch and **Tasks** and **Shifts** filters. A summary line gives
-the shifts and shift hours in view. In English it also counts **double bookings**: pairs of overlapping shifts with the
-same `assignee`. The Arabic summary does not show that count yet. Tasks never count.
+the shifts and shift hours in view. It also counts **double bookings**: pairs of overlapping shifts with the
+same `assignee`. Tasks never count.
 
 ## Options, events and methods
 

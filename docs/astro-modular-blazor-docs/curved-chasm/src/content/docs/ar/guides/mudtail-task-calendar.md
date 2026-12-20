@@ -9,17 +9,52 @@ sidebar:
 [التقويم](/ar/guides/mudtail-calendar/) الخاص باختيار التاريخ. البيانات ملك شيفرتك: تعرض الإضافة العناصر التي تعطيها
 لها وتطلق الأحداث.
 
-:::note
-تستخدم الإضافة من مصدرها. ليس لها ملف مبني ولا تصدير في الحزمة بعد، ولا تشحنها `UI.MudTail`، ولا يوجد لها مكون
-Razor، ولا تستطيع [أداة التجميع](/ar/guides/mudtail-bootstrapper/) تضمينها. وهي غير مربوطة
-بـ[وحدة الورديات](/ar/modules/shifts/).
-:::
+## Blazor
 
-## الاستخدام
+تشحن `UI.MudTail` الإضافة وتحملها مع أول تقويم. والمكون في
+`soft.square.net.ModularBlazor.Abstractions.MudTail`.
+
+```razor
+<MudTailTaskCalendar Items="_items" View="TaskCalendarView.Week"
+                     OnSelect="Open" OnDayClick="AddOn" OnNavigate="LoadAsync" />
+
+@code {
+    private IReadOnlyList<CalendarItem> _items =
+    [
+        new CalendarTask { Id = "t1", Title = "Stock count", Start = new(2026, 12, 20, 9, 0, 0), Assignee = "Sara" },
+        new CalendarShiftGroup
+        {
+            Id = "night", Title = "Night",
+            Shifts = [new() { Id = "n1", Start = new(2026, 12, 20, 22, 0, 0), End = new(2026, 12, 21, 6, 0, 0),
+                              Assignee = "Omar", Units = [new("gate", "Main gate", "Omar")] }],
+        },
+    ];
+
+    private void Open(TaskCalendarSelection s) { /* s.Item, s.Shift: your own objects */ }
+    private void AddOn(DateOnly day) { }
+    private async Task LoadAsync(TaskCalendarRange range) => _items = await Plan.LoadAsync(range.From, range.To); // your service
+}
+```
+
+| المعامل | المعنى |
+| --- | --- |
+| `Items` | كائنات `CalendarTask` و`CalendarShiftGroup` بمعرفات `Id` فريدة |
+| `View` و`ViewChanged` | `TaskCalendarView.Month` (الافتراضي) أو `Week` |
+| `Date` | اليوم المعروض، وتغييره ينقل التقويم إليه |
+| `ShowTasks` و`ShowShifts` (ومعهما `…Changed`) | المرشحات |
+| `FirstDay` و`Locale` و`Dir` و`Today` | تقرأ عند إنشاء التقويم |
+| `OnSelect` و`OnUnitSelect` | `TaskCalendarSelection` (وفيه `Item` و`Shift` و`Unit`) |
+| `OnDayClick` | تاريخ اليوم `DateOnly` |
+| `OnNavigate` | `TaskCalendarRange` (وفيه `View` و`Date` و`From` و`To`) |
+
+لا يطلق `OnNavigate` عند رسم التقويم أول مرة، فحمل العناصر الأولى بنفسك. ولا يطلق كذلك عند التبديل بين الشهر والأسبوع
+(يطلق حينها `ViewChanged`). الأوقات محلية دون منطقة زمنية. **الدوال:** `GoToAsync(day)` و`TodayAsync` و`FocusAsync`.
+
+## JavaScript
 
 ```js
 import { use, createComponent } from 'mudtail';
-import taskCalendar from './task-calendar/plugin.js';   // src/MudTail/src/task-calendar/plugin.js; adjust the path
+import taskCalendar from 'mudtail/task-calendar';   // or loadPlugin('./mudtail.task-calendar.js')
 
 use(taskCalendar);
 const cal = createComponent('task-calendar', host, {
@@ -38,6 +73,9 @@ const cal = createComponent('task-calendar', host, {
 });
 ```
 
+مع MudTail Lite استعمل `taskCalendar` من `mudtail/lite/task-calendar` وورقة الأنماط `mudtail/lite/plugins/task-calendar.css`.
+وتضمنه [أداة التجميع](/ar/guides/mudtail-bootstrapper/) باسم `task-calendar`.
+
 ## العناصر
 
 الأوقات نصوص محلية: `YYYY-MM-DD` (طوال اليوم) أو `YYYY-MM-DDTHH:MM`. ويسقط العنصر الذي ليست له بداية صحيحة.
@@ -55,8 +93,8 @@ const cal = createComponent('task-calendar', host, {
 - **الأسبوع:** شبكة من 24 ساعة تتجاور فيها العناصر المتداخلة، ومهام اليوم الكامل في شريط أعلاها.
 
 يضم شريط الأدوات السابق واليوم والتالي، ومبدل شهر/أسبوع، ومرشحي **المهام** و**الورديات**. ويعطي سطر الملخص عدد
-الورديات المعروضة وساعاتها. وبالإنجليزية يعد أيضا **تعارضات الحجز**: أزواج الورديات المتداخلة لصاحب `assignee` نفسه،
-ولا يظهر هذا العدد في الملخص العربي بعد. والمهام لا تحسب.
+الورديات المعروضة وساعاتها. ويعد أيضا **تعارضات الحجز**: أزواج الورديات المتداخلة لصاحب `assignee` نفسه.
+والمهام لا تحسب.
 
 ## الخيارات والأحداث والدوال
 

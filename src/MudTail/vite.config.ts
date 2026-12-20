@@ -23,6 +23,8 @@ const lib = path.resolve(root, 'src');
 //   xr-embed -> dist/mudtail.xr.embed.js   the standalone player the Designer puts into exported pages
 //   richtext -> dist/mudtail.richtext.js  the RichText plugin: the WYSIWYG editor (ProseMirror inside)
 //   journal-entry-grid -> dist/mudtail.journal-entry-grid.js  the Journal Entry Grid plugin, styles included
+//   calendar -> dist/mudtail.calendar.js            the Calendar plugin (a date or a date range), styles included
+//   task-calendar -> dist/mudtail.task-calendar.js  the Task Calendar plugin (tasks and shifts), styles included
 //   ads    -> dist/mudtail.ads.js       the Ads plugin (Google Ad Manager slots)
 //   ads-site -> dist/mudtail.ads.site.js  the Ads site edition: standalone, for server-rendered public pages
 //   video-site -> dist/mudtail.video.site.js  the video player, standalone, for server-rendered public pages
@@ -259,6 +261,20 @@ export default defineConfig(({ mode }) => {
     };
   }
 
+  if (mode === 'calendar' || mode === 'task-calendar') {
+    // Plugin modules like the Journal Entry Grid's: stylesheet inside, nothing imported from MudTail.
+    return {
+      publicDir: false,
+      build: {
+        outDir: 'dist',
+        emptyOutDir: false,
+        sourcemap: true,
+        target: 'es2022',
+        lib: { entry: path.resolve(lib, `${mode}/index.js`), formats: ['es'], fileName: () => `mudtail.${mode}.js` },
+      },
+    };
+  }
+
   if (mode === 'ads' || mode === 'ads-site') {
     const site = mode === 'ads-site';
     // ads      -> dist/mudtail.ads.js       the plugin (loadPlugin / import 'mudtail/ads'); imports nothing from MudTail
@@ -323,6 +339,8 @@ export default defineConfig(({ mode }) => {
         { find: /^mudtail\/xr$/, replacement: path.resolve(lib, 'xr/index.js') },
         { find: /^mudtail\/richtext$/, replacement: path.resolve(lib, 'richtext/index.js') },
         { find: /^mudtail\/journal-entry-grid$/, replacement: path.resolve(lib, 'journal-entry-grid/index.js') },
+        { find: /^mudtail\/calendar$/, replacement: path.resolve(lib, 'calendar/index.js') },
+        { find: /^mudtail\/task-calendar$/, replacement: path.resolve(lib, 'task-calendar/index.js') },
         { find: /^mudtail\/ads$/, replacement: path.resolve(lib, 'ads/index.js') },
         { find: /^mudtail\/video\/player$/, replacement: path.resolve(lib, 'video/player-index.js') },
         { find: /^mudtail\/video$/, replacement: path.resolve(lib, 'video/index.js') },

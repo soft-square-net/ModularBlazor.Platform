@@ -8,16 +8,38 @@ sidebar:
 The `calendar` plugin (`src/MudTail/src/calendar/`) is a month view for picking a single date or a date range. For a
 planning board of tasks and shifts, see [Task calendar](/guides/mudtail-task-calendar/).
 
-:::note
-The plugin is used from its source. It has no built file or package export yet, `UI.MudTail` does not ship it, there
-is no Razor component, and the [Bootstrapper](/guides/mudtail-bootstrapper/) cannot include it.
-:::
+## Blazor
 
-## Use it
+`UI.MudTail` ships the plugin and loads it with the first calendar. The component is in
+`soft.square.net.ModularBlazor.Abstractions.MudTail`.
+
+```razor
+<MudTailCalendar @bind-Value="_day" FirstDay="DayOfWeek.Saturday" />
+<MudTailCalendar Mode="CalendarMode.Range" @bind-Range="_stay" />
+
+@code {
+    private DateOnly? _day = DateOnly.FromDateTime(DateTime.Today);
+    private CalendarRange? _stay;   // Start and End; End is null while the range is being picked
+}
+```
+
+| Parameter | Meaning |
+| --- | --- |
+| `Mode` | `CalendarMode.Single` (default) or `Range` |
+| `Value`, `ValueChanged` | The day, in single mode |
+| `Range`, `RangeChanged` | The range, in range mode |
+| `Month`, `FirstDay`, `Locale`, `Dir`, `Today` | As the options below |
+| `OnNavigate` | Another month is shown; gets its first day |
+
+`Mode`, `Month`, `FirstDay`, `Locale`, `Dir` and `Today` are read when the calendar is created: give it an `@key` to
+change them. **Methods:** `GoToAsync(day)`, `TodayAsync`, `FocusAsync`. With a missing or older `UI.MudTail`, the
+component shows a message.
+
+## JavaScript
 
 ```js
 import { use, createComponent } from 'mudtail';
-import calendar from './calendar/plugin.js';   // src/MudTail/src/calendar/plugin.js; adjust the path
+import calendar from 'mudtail/calendar';   // or loadPlugin('./mudtail.calendar.js')
 
 use(calendar);
 const cal = createComponent('calendar', host,
@@ -48,6 +70,9 @@ Dates are `YYYY-MM-DD` strings for local days, so no time zone shifts them.
 
 The labels (English and Arabic) follow the MudTail language; `locale` only formats names and digits. Colours come from
 the `--mud-palette-*` tokens, so dark mode follows the page.
+
+With MudTail Lite, use `calendar` from `mudtail/lite/calendar` and the stylesheet `mudtail/lite/plugins/calendar.css`. The
+[Bootstrapper](/guides/mudtail-bootstrapper/) includes it as `calendar`.
 
 ## Keys
 

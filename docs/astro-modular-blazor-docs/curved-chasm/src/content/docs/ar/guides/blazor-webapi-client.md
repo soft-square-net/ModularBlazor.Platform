@@ -247,6 +247,8 @@ sequenceDiagram
 - يغلف `MudTailJournalGrid` شبكة قيود اليومية: سطور مدينة ودائنة، وقائمة حسابات، ومجاميع، وتوازن قبل الترحيل. المبالغ
   من النوع `decimal`. يستلم `OnSave` و`OnPost` القيد، فأجب بـ `MarkSavedAsync` أو `MarkPostedAsync` (يصبح بعدها للقراءة
   فقط) أو `ShowMessageAsync`، وتحقق من القيد مرة أخرى على الخادم. وتحمل شيفرتها مع أول شبكة.
+- يختار `MudTailCalendar` تاريخا أو مدة، و`MudTailTaskCalendar` لوحة لتخطيط المهام والورديات. انظر
+  [التقويم](/ar/guides/mudtail-calendar/) و[تقويم المهام](/ar/guides/mudtail-task-calendar/).
 
 كلها في `src/ModularBlazor.Abstractions/MudTail/` (فضاء الأسماء `soft.square.net.ModularBlazor.Abstractions.MudTail`)،
 فتستخدم وحدات العميل الجدول نفسه الذي تستخدمه صفحات المضيف. وتستدعي الوحدة البوابة عبر

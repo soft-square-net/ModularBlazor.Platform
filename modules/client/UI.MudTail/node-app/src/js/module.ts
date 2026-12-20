@@ -139,6 +139,8 @@ function besideModule(path: string): string | null {
 
 /** The plugins this module ships: a chunk each, with a stylesheet pack (css/packs/) of the same name unless listed below. */
 const PLUGINS: Record<string, () => Promise<{ default: { name: string } }>> = {
+  calendar: () => import('mudtail/calendar'),
+  'task-calendar': () => import('mudtail/task-calendar'),
   'journal-entry-grid': () => import('mudtail/journal-entry-grid'),
   video: () => import('mudtail/video'),
 };
@@ -176,7 +178,7 @@ export default function init(ctx: ModuleContext) {
     mode: currentMode,
     setMode,
     watchMedia,
-    /** Installs a plugin this module ships ('journal-entry-grid', 'video') before the first create() of its component. */
+    /** Installs a plugin this module ships ('calendar', 'task-calendar', 'journal-entry-grid', 'video') before the first create() of its component. */
     ensurePlugin,
     dispose() {
       watchers.forEach((w) => w.dispose());

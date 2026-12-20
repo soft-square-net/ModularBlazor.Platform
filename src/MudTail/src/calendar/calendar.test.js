@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { validatePlugin } from '../core/plugin-tokens.js';
-import calendar from './plugin.js';
+import { calendar } from './plugin-core.js';
 import {
   toDate, toISO, toMonthISO, addMonths, startOfWeek, endOfWeek, monthGrid, moveFocus, applySelection,
   inSelection, rangeDays, selectionFromValue, orderRange, EMPTY_SELECTION,

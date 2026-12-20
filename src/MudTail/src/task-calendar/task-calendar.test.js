@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { validatePlugin } from '../core/plugin-tokens.js';
-import taskCalendar from './plugin.js';
+import { taskCalendar } from './plugin-core.js';
 import {
   normalizeItem, normalizeItems, coversDay, segmentOnDay, itemsOnDay, itemsByDay, layoutDay, shiftMinutes, shiftPeriods,
   shiftConflicts, inDays, monthWeeks, weekDays, formatMinutes, normalizeUnits,

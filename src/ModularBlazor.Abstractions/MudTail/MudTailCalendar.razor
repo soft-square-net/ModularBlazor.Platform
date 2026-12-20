@@ -1,0 +1,123 @@
+@namespace soft.square.net.ModularBlazor.Abstractions.MudTail
+@using System.Globalization
+@using System.Text.Json
+@using Microsoft.JSInterop
+@inherits MudTailPluginComponent
+
+@*
+  MudTail's Calendar: a month view to pick a date or a date range, with full keyboard use. The plugin's code and styles
+  load with the first calendar on a page.
+
+  <MudTailCalendar @bind-Value="_day" />
+  <MudTailCalendar Mode="CalendarMode.Range" @bind-Range="_stay" FirstDay="DayOfWeek.Saturday" />
+*@
+
+<div @ref="Host" class="mud-tail-calendar" @attributes="AdditionalAttributes"></div>
+@if (Unavailable)
+{
+  <p class="mud-typography mud-typography-body2" style="color: var(--mud-palette-error)">
+    The calendar needs MudTail from the UI.MudTail module, which is not active or too old. Check the module catalog and the browser console.
+  </p>
+}
+
+@code {
+  /// <summary>Read when the calendar is created: give it an @key to change it.</summary>
+  [Parameter] public CalendarMode Mode { get; set; } = CalendarMode.Single;
+
+  /// <summary>The picked day, in single mode.</summary>
+  [Parameter] public DateOnly? Value { get; set; }
+  [Parameter] public EventCallback<DateOnly?> ValueChanged { get; set; }
+
+  /// <summary>The picked range, in range mode. Raised after the first pick too, with no end.</summary>
+  [Parameter] public CalendarRange? Range { get; set; }
+  [Parameter] public EventCallback<CalendarRange?> RangeChanged { get; set; }
+
+  /// <summary>Any day of the month to show first when nothing is picked. Read when the calendar is created.</summary>
+  [Parameter] public DateOnly? Month { get; set; }
+
+  /// <summary>Read when the calendar is created.</summary>
+  [Parameter] public DayOfWeek FirstDay { get; set; } = DayOfWeek.Sunday;
+
+  /// <summary>Formats names and digits (BCP 47, such as "ar-EG"); default the page's language. Read when created.</summary>
+  [Parameter] public string? Locale { get; set; }
+
+  /// <summary>"ltr" or "rtl"; default the page's direction. Read when created.</summary>
+  [Parameter] public string? Dir { get; set; }
+
+  /// <summary>The day to mark as today; default the browser's. Read when created.</summary>
+  [Parameter] public DateOnly? Today { get; set; }
+
+  /// <summary>The calendar shows another month; the argument is its first day.</summary>
+  [Parameter] public EventCallback<DateOnly> OnNavigate { get; set; }
+
+  private protected override string Plugin => "calendar";
+
+  private (DateOnly? Start, DateOnly? End) _seen; // the parameters as last applied
+  private (DateOnly? Start, DateOnly? End) _shown; // what the calendar has
+
+  private (DateOnly? Start, DateOnly? End) Wanted =>
+    Mode == CalendarMode.Range ? (Range?.Start, Range?.End) : (Value, Value);
+
+  private object? JsValue((DateOnly? Start, DateOnly? End) v) => Mode == CalendarMode.Range
+    ? new Dictionary<string, object?> { ["start"] = Day(v.Start), ["end"] = Day(v.End) }
+    : Day(v.Start);
+
+  private protected override Dictionary<string, object?> Options()
+  {
+    _seen = _shown = Wanted;
+    var options = new Dictionary<string, object?>
+    {
+      ["mode"] = Mode == CalendarMode.Range ? "range" : "single",
+      ["value"] = JsValue(_shown),
+      ["firstDay"] = (int)FirstDay,
+    };
+    if (Month is { } month) options["month"] = Day(month);
+    if (Locale is not null) options["locale"] = Locale;
+    if (Dir is not null) options["dir"] = Dir;
+    if (Today is { } today) options["today"] = Day(today);
+    return options;
+  }
+
+  private protected override async Task PushChangesAsync()
+  {
+    var wanted = Wanted;
+    if (wanted == _seen) return; // unchanged parameters keep what the user picked
+    _seen = wanted;
+    if (wanted == _shown) return;
+    _shown = wanted;
+    await Handle!.InvokeVoidAsync("setValue", JsValue(wanted));
+  }
+
+  private protected override async Task OnEventAsync(string name, JsonElement payload)
+  {
+    if (name == "change")
+    {
+      _shown = (DayOf(payload, "start"), DayOf(payload, "end"));
+      if (Mode == CalendarMode.Range) await RangeChanged.InvokeAsync(new CalendarRange(_shown.Start, _shown.End));
+      else await ValueChanged.InvokeAsync(_shown.Start);
+    }
+    else if (name == "navigate"
+             && DateOnly.TryParseExact(Text(payload, "month"), "yyyy-MM", CultureInfo.InvariantCulture, DateTimeStyles.None, out var month))
+    {
+      await OnNavigate.InvokeAsync(month);
+    }
+  }
+
+  /// <summary>Shows the month of a day and moves the keyboard position there, without picking it.</summary>
+  public async Task GoToAsync(DateOnly day)
+  {
+    if (Handle is not null) await Handle.InvokeVoidAsync("goTo", Day(day));
+  }
+
+  /// <summary>Shows the current month.</summary>
+  public async Task TodayAsync()
+  {
+    if (Handle is not null) await Handle.InvokeVoidAsync("today");
+  }
+
+  /// <summary>Puts the keyboard focus on the calendar's day.</summary>
+  public async Task FocusAsync()
+  {
+    if (Handle is not null) await Handle.InvokeVoidAsync("focus");
+  }
+}
