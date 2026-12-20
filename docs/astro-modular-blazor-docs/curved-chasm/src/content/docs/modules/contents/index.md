@@ -61,7 +61,10 @@ The code (repository `ModularBlazor.Module.Content`, module `content`) already h
 - **A versioned Post document.** `SchemaId` and `SchemaVersion` identify the field contract. `DocumentJson` holds a `PostDocument` with separate `content` and `style` JSON objects and a tree of nested `PostNode` children (see [Post document](/modules/contents/posts/#post-document-implemented)). A new post gets a root of its kind, with `headline` taken from the title; its values are edited with `PUT /posts/{id}/root`.
 - **A published snapshot.** Publishing copies the title, body and document into `PublishedTitle`, `PublishedBody` and `PublishedDocumentJson`. Anonymous readers get only that snapshot from `GET /api/content/public/{publicId}`.
 - **The newsroom workflow**, its permissions and the `Content:Newsroom:WorkflowOwnsAssignment` setting. See [Workflow and module integrations](/modules/contents/workflow-and-integrations/#serviceapi-boundary).
-- **The pages.** **Contents Management** (`/contents`) lists posts and contents ("Assigned to me" or "All I can see"). The **post page** offers only the buttons the server says the caller may use (`actions`), including **New content** (a block the post's kind allows, created attached to the post), **Unschedule**, **Unpublish…** and **Body in {language}**. The **content item page** (`contents/items/{id}`, a stable address other modules link to) shows one item's values, review note, history, pipeline steps and assignment. A refused save reopens the dialog with what was typed.
+- **The pages.** **Contents Management** (`/contents`) lists posts and contents ("Assigned to me" or "All I can see"). The **post page** offers only the buttons the server says the caller may use (`actions`), including **New content** (a block the post's kind allows, created attached to the post), **Unschedule**, **Unpublish…** and **Body in {language}**. The **content item page** (`contents/items/{id}`, a stable address other modules link to) shows one item's values, review note, history, pipeline steps and assignment. A refused save reopens the dialog with what was typed. A content item opened from a post shows **Back to the post**
+  (otherwise it goes back to the post the content was written for).
+- **Content types and authors.** **Content types** (`/contents/types`), **Authors** (`/contents/authors`) and **Post
+  kinds & addresses** (`/contents/kinds`); see [Content types](#content-types) and [Authors](#authors).
 - **My work.** The manifest declares the work-item type `content` (page `contents/items/{id}`, closed state `accepted`), and archiving or deleting a content publishes `content.work-item-removed.v1`. See [My work](/backend/my-work/).
 - **Going live.** Published addresses with redirects and "gone", a published list for sitemaps, unpublish and takedown, and the publication events. See [Public permalink](/modules/contents/posts/#public-permalink).
 - **Live updates and a lookup.** The post topic is declared with `LiveTopic.AnyOf("post", ...)` (author plus every permission that can see a post), and the `content.categories` [lookup](/backend/lookups/) lists a press's categories in Arabic and English.
@@ -142,9 +145,11 @@ All public reads are anonymous and return published data only. The tenant comes 
 | --- | --- |
 | `GET /public/resolve?prefix=&slug=&culture=` | What is at an address: `found` (with the published post), `moved` (a permanent redirect to `location`) or `gone`; 404 when no post ever had it |
 | `GET /public?page=&pageSize=&prefix=` | The published posts that have an address, oldest first, with every language's path (for a sitemap) |
-| `GET /public/lists/{language}[/terms/{term}\|/concepts/{concept}]?page=&display=` | A public list, newest first: all posts in a language, or those about a Taxonomies term or a Keywords concept. Each item has its title, summary, lead image, dates, its address in every language, `noindex`, and whether its canonical is elsewhere. With `display=card\|teaser\|list-item`, each item's HTML in that list display |
+| `GET /public/lists/{language}[/terms/{term}\|/concepts/{concept}]?page=&display=` | A public list, newest first: all posts in a language (`?kind={key}`: those of one kind), or those about a Taxonomies term, a Keywords concept or an author (`/authors/{slug}`). Each item has its title, summary, lead image, dates, its address in every language, `noindex`, and whether its canonical is elsewhere. With `display=card\|teaser\|list-item`, each item's HTML in that list display |
 | `GET /public/{publicId}?culture=` | The published snapshot |
 
+- **Unknown terms and concepts answer 404**, also on a host without Taxonomies or Keywords; a 401, 403 or server error
+  from them is a 503. An anonymous request where Content has no service client stays 503.
 - **Redirects.** An address a post gave up answers `moved`, straight to its current address. A live address always
   wins: a new post can take an old one, and the earlier post's redirect from it ends.
 - **The list index** (`post_listings`) is kept in the same save as each change of what readers get. A backfill lists
@@ -153,6 +158,39 @@ All public reads are anonymous and return published data only. The tenant comes 
   `unpublished` or `takedown`). Every address answers `gone` and the public read 404. The working version stays; a
   post that was Published, Approved or Scheduled goes to `AwaitingDeskReapproval`. Publishing again brings the
   addresses back.
+
+### Content types
+
+The **Content types** page (`/contents/types`) holds a few settings per post kind; the fields themselves are made in
+Dynamic Fields. Links to other modules' pages (workflows, designer templates, SEO) show only while their menu entry does.
+
+| Setting | Meaning |
+| --- | --- |
+| `listPage` | The site lists the kind's posts at `/{language}/{urlPrefix}`. Off by default |
+| `names` | The kind's name by language (`ar`, `en`, `en-gb`, ...) |
+| `urlPrefix` | Copied from the field when the settings are saved; save again after changing the field's prefix |
+| `pressIds` | The presses that offer the kind. Empty: every press |
+
+`GET /kinds/settings` is for signed-in callers; `PUT /kinds/{kind}/settings` needs `content.manage` for the whole tenant;
+`GET /public/kinds` (anonymous) returns the kinds with a list page. A new post is refused when its press does not offer
+the kind, or when its root schema is another field's; existing posts stay as they are (`legacy.basic` still passes).
+[Site](/modules/site/) and [SEO](/modules/seo/) use these settings for list pages and the news sitemap.
+
+### Authors
+
+An **author record** is what readers see of an author. It is published content, not a user profile, so a guest writer
+can have one. `/contents/authors` (`content.manage`, tenant-wide) edits the name and biography per language, a photo
+address, links, the address (`slug`, made from the name) and whether it is published.
+
+| Route (under `/api/content`) | Answer |
+| --- | --- |
+| `GET`, `POST /authors`, `PUT /authors/{id}` | Manage the records (`content.manage`) |
+| `GET /public/authors/{language}[/{slug}]` | Anonymous; published records only |
+| `GET /public/lists/{language}/authors/{slug}` | The published author's posts, newest first, with their name, biography, photo and links; 404 for an unknown or unpublished author |
+
+A post belongs to an author by its bylines (values whose schema.org property is `author`): a text byline matches any of
+the record's names or its slug, a member byline the record's linked user (`userId`, set through the API only). The photo
+is an address, not a Storage picker.
 
 ### Rendering a post's page
 
@@ -168,6 +206,8 @@ Contents renders a post as a whole HTML document through DynamicFields' displays
 - `display` defaults to `full`; `device` is `default`, `mobile`, `tablet`, `desktop` or `amp`.
 - **AMP** follows the tenant's Module.Seo publication profile (`GET /api/seo/site/settings.json`, kept 60 seconds).
   Without Module.Seo, AMP is off.
+- **Term names follow the page's language:** a term is named by its linked Keywords concept's name in that language when
+  there is one, else by its own name. Content Designer's designed and preview pages still show the term's own name.
 - **Anonymous renders** call DynamicFields, Keywords and Taxonomies with Contents' own service client
   (`Content:Render:ServiceClientId` and secret); grant it the read permissions in each tenant. Without one, a cached
   page is served, else 503.
@@ -212,6 +252,12 @@ values ("Fill in the values" on the post page); nothing is migrated automaticall
 - **Guards.** An action that moves a content to a review or accepted stage first runs DynamicFields `validate-node`;
   approve, schedule and publish run `validate` on the post. A refusal is **422** with `problems`
   (`[{ path, message, nodeId }]`), recorded in its own save as a feed row and a `content.validation-failed.v1` event.
+  File rules and required alt texts are covered in [Posts](/modules/contents/posts/#files-alt-text-and-file-rules).
+- **A post's review is a work item too.** While a post is in review its reviewer holds
+  `content:post-review:{postId}` (state `in-review`, page `contents/posts/{id}`). It closes as `done`, `returned` or
+  `handed-back`, so [My work](/backend/my-work/) and NewsRoom's [workload](/modules/newsroom/workflows-and-assignment/)
+  count a review only while it is open. A later review of the same post reuses the item. Posts already in review when
+  this version was installed send nothing until their review changes.
 - **Events** (source `content`, written to the outbox in the same save): `content.post-created.v1`,
   `post-categories-changed`, `post-unit-changed`, `validation-failed`, `work-item-assigned`,
   `work-item-state-changed`, and one event per feed type (`content-created`, `content-changed`, ...,

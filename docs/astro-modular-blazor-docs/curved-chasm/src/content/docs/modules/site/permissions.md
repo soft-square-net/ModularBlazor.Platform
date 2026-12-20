@@ -6,7 +6,7 @@ sidebar:
 ---
 
 :::note[Source]
-Read from `ModularBlazor.Module.Site` `main` (`60c4ee5`): `SiteModule.cs`, `PublicPage.cs` and the README.
+Read from `ModularBlazor.Module.Site` `main` (`29f3b4f`): `SiteModule.cs`, `PublicPage.cs` and the README.
 :::
 
 ## Permissions
@@ -22,7 +22,10 @@ Site reads only published data, through anonymous routes, sending the tenant in 
 | Module | Route | Rights |
 | --- | --- | --- |
 | Content | `/api/content/public`, `/public/{publicId}`, `/public/resolve` | anonymous |
+| Content | `/api/content/public/lists/...`, `/public/kinds` | anonymous |
 | ContentDesigner | `/api/contentdesigner/render/{publicId}` (and `/amp`) | anonymous; JSON-LD needs ContentDesigner's **service client** to hold `dynamicfields.read` in the tenant |
+| [Widgets](/modules/widgets/) | `/api/widgets/public/page` | anonymous |
+| [SiteTemplates](/modules/site-templates/) | `/api/sitetemplates/public/page` | anonymous |
 
 ## Roles
 

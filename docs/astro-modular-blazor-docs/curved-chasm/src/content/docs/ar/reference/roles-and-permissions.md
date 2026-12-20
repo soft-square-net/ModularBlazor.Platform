@@ -81,8 +81,13 @@ flowchart LR
 
 ## أي شاشة تحتاج ماذا
 
+تحذف القائمة الجانبية كل وحدة لا يملك المستخدم أيا من صلاحياتها (ما عدا مسؤولي المنصة والمستأجرين). وبعض المداخل للجميع،
+ويجيب الهيكل التنظيمي من بياناته. انظر [من يرى المدخل](/ar/guides/menus/#من-يرى-المدخل).
+
 | الشاشة | تحتاج |
 | --- | --- |
+| **حسابي** (`/account`) | تسجيل الدخول؛ للقراءة فقط أثناء التصرف باسم عضو آخر. انظر [الحساب والملف الشخصي](/ar/guides/account-and-profile/) |
+| **الأعضاء** (`/admin/members`) | `platform-admin`، أو عضوية `tenant-admin` نشطة (مستأجره فقط) |
 | **عملي** (`/my-work`) | تسجيل الدخول إلى المستأجر؛ تسرد العناصر المسندة إليك، أو إلى مناوبة تملك منها منحة نشطة، أو إلى وحدة أنت عضو حالي فيها |
 | **مقترحاتي** (`/newsroom/proposals`) | `newsroom.propose` (يخفى المدخل من القائمة بدونها) |
 | **قائمة الإشراف ولوحته** | `newsroom.moderate` على الوحدة |
@@ -92,7 +97,7 @@ flowchart LR
 | **صفحة عنصر المحتوى** | من يجوز له رؤية المحتوى؛ وتحرير القيم يحتاج `dynamicfields.read` أيضا |
 | **الاستوديو** (`/contentdesigner/studio/{postId}`) | `contentdesigner.read` للفتح؛ و`contentdesigner.arrange` على وحدة المنشور لتغيير التصميم؛ و`contentdesigner.publish` هناك للنشر. والمنشور بلا وحدة يحتاج أيضا إحدى `newsroom.moderate` و`content.accept` و`content.publish` |
 | صفحات **المناوبات** | `shifts.view` للقراءة؛ و`shifts.manage` على الوحدة للتخطيط؛ وأي عضو في الجدول لصفحة **مناوباتي** |
-| صفحات **الهيكل التنظيمي** | `org.read`؛ و`org.units.manage` و`org.members.manage` و`org.seeds.manage` للتغيير |
+| صفحات **الهيكل التنظيمي** | `org.read`؛ و`org.units.manage` و`org.members.manage` و`org.seeds.manage` و`org.links.manage` للتغيير |
 | **الحقول** (`/dynamicfields`) | `dynamicfields.read`؛ و`dynamicfields.manage` للبناء والنشر |
 | **تصدير Readers وإعداداته** | `readers.read`؛ و`readers.admin` (على مستوى المستأجر) لإعادة التصدير والمزامنة وتحرير الإعدادات؛ و`readers.breaking.send` (على مستوى المستأجر) لإرسال الخبر العاجل |
 | **مهمة القرار** (من عملي) | أن تكون المسند إليه، أو صاحب دورها في مناوبة جارية لوحدتها الآن؛ لا `workflow.run` أبدًا. انظر [مهام القرار](/ar/backend/decision-tasks/) |
@@ -113,6 +118,7 @@ flowchart LR
 | | `org.units.manage` | إضافة الوحدات وتغييرها ونقلها |
 | | `org.members.manage` | الأشخاص والعضويات |
 | | `org.seeds.manage` | بذور المستأجر |
+| | `org.links.manage` | روابط المستأجرين لوحدة |
 | المناوبات | `shifts.view` | قراءة المناوبات والجداول والأدوار والقوالب |
 | | `shifts.manage` | تخطيط مناوبات الوحدة ونشرها وتسجيل الانصراف منها وحذفها؛ والأدوار والقوالب؛ وعتبات الحضور |
 | المحتوى | `content.author` | إنشاء المنشورات والمحتويات، وتحرير ما يخصك وإرساله |

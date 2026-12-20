@@ -56,7 +56,7 @@ GET /api/ads/public/page?post={publicId}&section={termId}&lang=ar     (with X-Te
 | Save refused about timeouts | PBS's timeout must be below the bidder timeout, and the bidder timeout below the failsafe | Keep PBS 200–300 ms below the bidder timeout |
 | `ad:auction` with `failsafe` on every page | Prebid did not load or bidders never answered | Check `mudtail.prebid.js` loads, and the bidders' timeouts |
 | A browser bidder never bids | Its adapter is not in the Prebid build | Add it to `BROWSER_BIDDERS` and rebuild `mudtail.prebid.js` |
-| Server bidders never bid | PBS cannot read its stored requests | Check the host secret `…Ads__Pbs__Token`, the proxy that adds `X-Tenant` and `X-Pbs-Token`, and PBS's stored-request endpoint. The internal route answers 404 without the secret |
+| Server bidders never bid | The auction does not include them, or does not reach Prebid Server. The page sends the bidders and their parameters itself and reads no stored request | Give the bidder parameters for the slot type (or `*`); check the **Prebid Server address**, that the page's Content Security Policy allows it, that PBS has the bidder's adapter enabled, and the reader's consent |
 | Every viewer gets the default tier's floors | The CDN's country header does not reach the Ads Server | Set **Country header**, and make sure it is in `Site:Ads:ForwardHeaders` |
 | Many bids "below floor" | Floors too high for the demand | See Measurement; lower one step at a time |
 | Wins in Prebid but GAM serves others | Missing or wrong Prebid line items | Compare GAM with the **GAM line items** plan |

@@ -71,9 +71,14 @@ if (ModuleDialogs.IsAvailable("Module.Taxonomies/pick-terms"))
 {
     var result = await ModuleDialogs.ShowAsync("Module.Taxonomies/pick-terms",
         new { multiple = true, selected = new[] { "3" }, scheme = "news-sections" });
-    // result.Data: { ids: ["3"], terms: [{ id, name, path, scheme, conceptId }] }
+    // result.Data: { ids: ["3"], items: [{ id, text, detail }], terms: [{ id, name, path, scheme, conceptId }] }
 }
 ```
+
+The dialog shows a vocabulary as a tree: expand or collapse a branch or all of it, search (ignoring case, accents and
+Arabic letter forms) with the broader terms kept above each match, choose one or several (chosen terms show as chips),
+and use it with the keyboard; it is mirrored in Arabic. `scheme` limits it to one vocabulary. A term returned by the
+API (`TermRefDto`) also carries `language`, the scheme's, so a caller knows which language the name is in.
 
 Keep the id and the name or path: they are a snapshot for display, the id is the link.
 

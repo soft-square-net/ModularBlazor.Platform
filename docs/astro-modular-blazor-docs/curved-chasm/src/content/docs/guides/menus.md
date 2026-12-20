@@ -41,7 +41,7 @@ Another module joins that group by its full id, `{moduleId}:{id}`:
 | `Parent` | yes | yes | A group's id in this module, or `{moduleId}:{id}` in another |
 | `Icon`, `Order` | yes | yes | `Order` sorts within the parent (default 100) |
 | `Badge`, `BadgeRefresh` | yes | yes | See [Badges](#badges) |
-| `Permissions` | yes | yes | The user needs any one of them to see the entry (none: everyone who gets the module) |
+| `Permissions` | yes | yes | The user needs any one of them to see the entry. See [Who sees an entry](#who-sees-an-entry) |
 
 Rules:
 
@@ -51,11 +51,47 @@ Rules:
   deleted, no longer for their roles or tenant.
 - **Placement.** A child shows in its parent's zone. If the parent's module is not there, the child goes to the top
   of its own zone. A group with nothing in it and no `Href` is hidden.
-- **Permissions.** The WebApi leaves out of the user's manifest every entry whose `Permissions` they hold none of, so
-  the client never receives it. A grant that changes it changes the manifest's ETag.
 - **Old modules.** A module without menu attributes keeps its `NavTitle` entry, as a link in `main`.
 - **Titles** are English in code and translated at upload from the module's `i18n/{culture}.json` (see
   [Languages](/guides/i18n/)).
+
+## Who sees an entry
+
+The server decides, so the menus only list what a user can use. The WebApi leaves what the user may not see out of
+their manifest, so the client never receives it; a change of rights changes the manifest's ETag. Hiding changes only
+what is shown: pages and APIs keep their own checks. Two rules apply.
+
+1. **The entry's own `Permissions`.** An entry that names permissions needs one of them. A hidden group hides the
+   entries inside it.
+2. **The module as a whole.** A signed-in user who holds none of a module's permissions gets no menu entry from it at
+   all: no link, group or old `NavTitle` entry. A module's permissions are those its host module declares
+   (`ModuleManifest.Permissions`) and those its menu entries name. The two modules are matched by name
+   (`Module.Content` and `content`), so a module built from the template declares nothing extra.
+
+The second rule does not count host permissions for platform admins, tenant admins (`access.grants.manage`), public
+modules (`RequiresAuth = false`) or modules without permissions. Someone who holds any of the module's permissions gets
+its menu, even if no entry names that permission. Rights that last only for a shift bring the entries at check-in (the
+client checks again at most once a minute).
+
+**A page for everyone** who gets the module, such as *My shifts*, writes an empty array. It stays, with the group over
+it. Leaving `Permissions` out is not the same.
+
+```csharp
+[assembly: MenuLink("mine", "My shifts", "shifts/mine", Parent = "shifts", Permissions = new string[0])]
+```
+
+**A module whose rights live in its own data** rather than in tenant grants (Organization's customer admins and the
+people of an org) answers for itself. It declares the `module-access` provider contract in its manifest and registers
+an `IModuleAccessCheck` (`WebApi.Contracts/Security`):
+
+```csharp
+Providers = [new ModuleProvider(ProviderContracts.ModuleAccess, "organization")],
+```
+
+The server asks it, as the caller, only when that user would otherwise lose the module's menu. "Yes", or no answer
+within 5 seconds, keeps the menu. The module must declare permissions, or it is never asked. This needs a host on
+Platform `1.0.0-preview.40` or later: an older host rejects a module that declares `module-access`, so upgrade the host
+first.
 
 ## Showing a zone in a layout
 

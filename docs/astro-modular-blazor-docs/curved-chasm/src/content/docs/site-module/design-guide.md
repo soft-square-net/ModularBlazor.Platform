@@ -15,8 +15,9 @@ Paths that start with `src/` or `tests/` are in the `ModularBlazor.Module.Site` 
 
 | What you see | HTML from | CSS from |
 | --- | --- | --- |
-| Home, section and tag pages: header, heading, grid, pager | `DefaultTemplate.List` in `src/WebApi.Modules.Site.UseCases/Pages/DefaultTemplate.cs` | The constants `Css` and `ListCss` in the same file, inline |
+| Home, section, tag, author and post-kind pages: header, heading, grid, pager | `DefaultTemplate.List` in `src/WebApi.Modules.Site.UseCases/Pages/DefaultTemplate.cs` | The constants `Css` and `ListCss` in the same file, inline |
 | Each card inside those lists | Content, which renders the post kind's **list display** (`Site:ListDisplay`, `card` by default) through DynamicFields | The page's inline CSS (`ListCss` styles `.site-list`); the display writes markup only |
+| Rows of a page laid out by a [SiteTemplates](/modules/site-templates/) template | `DefaultTemplate.List` (the arranged branch), for home, section and tag pages | `Css`, `ListCss` and `LayoutCss`, plus `WidgetCss` when a widgets region shows |
 | A post **with** a published Content Designer design | `GET /api/contentdesigner/render/{publicId}` (Module.ContentDesigner) | `ContentDesigner:Stylesheets`, MudTail's core and editorial stylesheets by default |
 | A post **with** a published design that has a `format` | Content's render of that `full-*` display, served through Content Designer's render route | As rendered |
 | A post **without** a published design | `DefaultTemplate.Post` | `Css`, plus `WidgetCss` when the page has widgets |
@@ -58,7 +59,9 @@ A renderer that fails never falls back to the default template. If you see the p
 | Which list display the site uses | No | `Site:ListDisplay` on the Host Modules page |
 | Posts per list page | No | `Site:ListPageSize` |
 | Reader formats offered | No | Site settings in Module.Readers, or `Site:Formats:*` |
-| Which widgets show in which areas | No | Module.Widgets |
+| Which widgets show in which areas | No | [Widgets](/modules/widgets/) |
+| Rows, fixed lists and text blocks on the home, section and tag pages | No | [SiteTemplates](/modules/site-templates/) (`sitetemplates.manage`) |
+| A page for a post kind (`/{language}/{urlPrefix}`) | No | Module.Content, the content type's list page |
 | Stylesheets of designed pages | No | `ContentDesigner:Stylesheets` |
 | Brand colors and font of designed AMP pages | No | The tenant's branding |
 | Site name, page titles and descriptions of list pages | No | Module.Seo's settings (the tenant name is used without it) |
@@ -122,7 +125,7 @@ html.Append("<header class=\"site-head\"><a class=\"site-name\" href=\"").Append
 1. Add `public string Tagline { get; init; } = "";` to `SiteText` and fill it in **both** the `English` and `Arabic` instances. (`var text = SiteText.For(page.Culture);` is already there, just above.)
 2. Add a `.site-tagline{...}` rule to `ListCss`.
 3. HTML-encode every value with `Encode`. Nothing in this template is trusted markup except what Content already rendered.
-4. Run the tests and refresh the six golden files.
+4. Run the tests and refresh the eight golden files.
 
 Post pages have no header: they start with the breadcrumbs (added by `PageInjection`) and, when undesigned, the language switcher. A header there means editing `DefaultTemplate.Post` for undesigned posts, and the designs or templates for designed ones.
 
@@ -165,7 +168,7 @@ When Content returns an item without HTML, `DefaultTemplate.List` falls back to 
 
 Before writing code, check whether it needs to be one. An "About us" page can simply be a published post of a kind whose URL prefix is, say, `pages`: it is served at `/en/pages/about` with no change at all.
 
-If it really is a new kind of URL, routing is in `SitePages.AnswerAsync`. Order matters: **any two-segment path `/{language}/{something}` is already a section page**, so a new two-segment route must be matched before the list-page block.
+If it really is a new kind of URL, routing is in `SitePages.AnswerAsync`. Order matters: **any two-segment path `/{language}/{something}` is already a section page** (or, with no posts there, a post kind's page), so a new two-segment route must be matched before the list-page block.
 
 A sketch for a `/{language}/colophon` page:
 
@@ -251,6 +254,8 @@ Useful test classes, under `tests/WebApi.Modules.Site.UnitTests/Pages/`:
 | Formats | `FormatPageTests` |
 | Ads placement | `AdsInjectionTests`, `AdsMarkersTests`, `AdsTagsTests` |
 | Widgets | `WidgetsTests` |
+| Template layout | `TemplateTests` |
+| Video player script | `VideoScriptTests` |
 | Breadcrumbs, `noindex` | `BreadcrumbAndIndexingTests` |
 
 ```bash
@@ -259,7 +264,9 @@ dotnet test tests/WebApi.Modules.Site.UnitTests --filter "FullyQualifiedName~Lis
 
 ### Golden files
 
-The home, section and tag pages in English and Arabic are compared with six files in `tests/WebApi.Modules.Site.UnitTests/Golden/` (`home.en.html`, `home.ar.html`, `section.*.html`, `tag.*.html`). After an intended change, regenerate them and **read the diff**:
+The home, section and tag pages in English and Arabic, and a home page laid out by a template, are compared with eight files
+in `tests/WebApi.Modules.Site.UnitTests/Golden/` (`home.en.html`, `home.ar.html`, `section.*.html`, `tag.*.html`,
+`home-template.*.html`). After an intended change, regenerate them and **read the diff**:
 
 ```bash
 UPDATE_GOLDEN=1 dotnet test tests/WebApi.Modules.Site.UnitTests --filter "FullyQualifiedName~ListPageTests"

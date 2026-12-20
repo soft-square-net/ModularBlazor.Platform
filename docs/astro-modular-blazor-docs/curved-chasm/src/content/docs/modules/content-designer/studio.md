@@ -10,9 +10,21 @@ The new Studio lives next to the classic one, at `/contentdesigner/studio-new/{p
 The interface is Arabic and right to left by default, and English follows the user's UI language.
 
 :::note[Status]
-Read from the module's `main` (up to PR #129). A further visual redesign (icon-only toolbars, translated post text in
-the Studio, language buttons on the canvas) is **not on `main`** yet, so this page does not describe it.
+Read from the module's `main` (up to PR #165).
 :::
+
+## The design v1 screens
+
+The new Studio follows one design with two screens, **Designer** and **Writer**, switched in the title bar, which also
+shows the post's title and kind, whether it is published and saved, and the live state. Someone who has only the Writer
+workspace sees no switch, and the choice is remembered. The classic Studio is not restyled.
+
+- Toolbars show icons only, each named by its tooltip.
+- **ع** and **EN** buttons switch the canvas between Arabic and English. The other language shows the post's translation,
+  and text typed there goes to that translation; values that are not text are saved to the content itself.
+- One button fills the window and goes full screen (Ctrl+Shift+F).
+- In Properties, **This view** or **All views** says where a change applies. **All views** changes every view that has its
+  own design; linked views follow, and none is forked.
 
 ## Turn it on
 
@@ -52,7 +64,6 @@ only when that module is installed.
 
 | Workspace | Open | Folded |
 | --- | --- | --- |
-| Writer | Canvas, Tasks, Contents, Ready to send, Properties, AI, SEO, Activity | History, Workflow |
 | Editor | Canvas, Contents, Structure, Problems, Workflow, Activity, Properties, AI, SEO, History | Templates, Blocks palette (Toolbox), Ad slots |
 | Designer | Canvas, Output, All views, Structure, Toolbox, Templates, Problems, JSON-LD, Formats, Properties, Ad slots, History | Contents, AI, SEO, Workflow, Activity |
 | Admin | Canvas, Output, All views, Contents, Structure, Toolbox, Templates, Problems, Workflow, Activity, JSON-LD, Formats, Properties, History, AI, SEO, Ad slots, Layout manager | none |
@@ -60,23 +71,47 @@ only when that module is installed.
 A pane you have no right to is not offered at all: the Toolbox needs `structure`; Output, JSON-LD and Formats need
 `source`; All views needs `views`; the Layout manager needs `layouts.manage`.
 
-## The Writer workspace
+## The Writer screen
 
-A focused canvas for people who write and do not lay out:
+The Writer has no dock. It is a screen of its own: a rail, the same canvas as the writing page, and one side column for
+the chosen tab. A tab shows only when your rights and the tenant's Layout manager offer its pane.
 
-- a **task rail**: headline and summary, body, media, SEO basics, ready to send. Each step is to do, done, needs
-  attention or optional; a click selects the part or opens the pane;
-- **Ready to send**: the same findings as the Problems pane, errors first (they block publishing) and warnings after,
-  with a **Fix** link where a finding points at a part;
-- **Add block** under the canvas, which places one of the post's own contents that the view does not show yet;
-- a **format bar** over selected text (bold, italic, headings, lists apply in place; **Link** opens the editor). What it
-  offers follows Content's rich-text right for that content;
-- layout and ad slots are shown read only when you lack `contentdesigner.structure`.
+| Tab | Holds |
+| --- | --- |
+| **Write** | **Ready to send** (steps to do, and problems with **Fix** links), the selected part's properties, and a card that opens the AI assistant |
+| **Add** | The post's own blocks that the view does not show yet |
+| **Media** | The post's contents |
+| **AI**, **SEO** | The panels of those modules, when installed |
+| **Notes** | Activity, history and workflow |
+
+A format bar appears over selected text (bold, italic, link, heading, list, as the value's rich-text right allows).
+Without `contentdesigner.structure` the layout and ad slots are read only.
+
+One top bar holds the views, undo, redo, check, save and publish, and a menu with view options, full screen, Ctrl+K, the
+workspaces and the classic Studio. A writer without the publish right sees no Publish button. The Writer has no dock
+layout, so named layouts and Reset layout are not offered there.
+
+### Send to desk
+
+**Send to desk** is Content's own submit (`POST /api/content/posts/{id}/submit`). It shows only when Content allows it,
+saves unsaved changes first (nothing is sent if the save is refused) and shows a refusal in Content's words. The title
+bar says whether the post is being written or is at the desk. Errors in Ready to send do not block sending. A post owned
+by a running workflow is refused while the tenant's workflow commands are on.
+
+The AI card only opens the assistant: a card that suggests text on its own is not built.
+
+## Widgets
+
+With the [Widgets module](https://github.com/soft-square-net/ModularBlazor.Module.Widgets), holders of `widgets.place`
+get a **Widget area** block in the Toolbox (area `post.sidebar` or `post.after-body`) and a **Widgets** pane, where a
+post can hide an area or single widgets and insert an area block. The list of the site's widgets also needs
+`widgets.read`. The page gets only the marker where widgets go; AMP pages get it only for `post.after-body`. If Widgets
+does not answer, the pane says so and designing continues. The pane was tested against a mocked Widgets API.
 
 ## Toolbar, search and shortcuts
 
-The toolbar is grouped: Navigate, Edit, Insert, View, Check, Publish, Window. Labels show from 1280 px; groups that do
-not fit fold into a **More commands** menu. A command you may not use is left out.
+The toolbar is grouped: Navigate, Edit, Insert (with **Block** and **Ad slot**, which open those panes), View, Check
+(with a problem count), Publish, Window. A command you may not use is left out.
 
 | Key | Does |
 | --- | --- |
@@ -116,6 +151,7 @@ The new Studio says whether the post does not exist (404) or you may not see it 
 
 ## See also
 
+- [Field values in the Studio and on pages](/modules/content-designer/field-values/)
 - [Views and pages per device](/modules/content-designer/views/)
 - [Template library](/modules/content-designer/templates/)
 - [Ad slots in designs](/modules/content-designer/ad-slots/)

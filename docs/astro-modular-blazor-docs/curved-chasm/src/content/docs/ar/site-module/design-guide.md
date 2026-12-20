@@ -15,8 +15,9 @@ sidebar:
 
 | ما تراه | HTML من | CSS من |
 | --- | --- | --- |
-| الرئيسية وصفحات الاقسام والوسوم: الترويسة والعنوان والشبكة والترقيم | `DefaultTemplate.List` في `src/WebApi.Modules.Site.UseCases/Pages/DefaultTemplate.cs` | الثابتان `Css` و `ListCss` في الملف نفسه، مضمنين في الصفحة |
+| الرئيسية وصفحات الاقسام والوسوم والمؤلفين وانواع المنشورات: الترويسة والعنوان والشبكة والترقيم | `DefaultTemplate.List` في `src/WebApi.Modules.Site.UseCases/Pages/DefaultTemplate.cs` | الثابتان `Css` و `ListCss` في الملف نفسه، مضمنين في الصفحة |
 | كل بطاقة داخل هذه القوائم | Content، الذي يرسم **عرض القائمة** لنوع المنشور (`Site:ListDisplay`، وافتراضيا `card`) عبر DynamicFields | CSS الصفحة (`ListCss` ينسق `.site-list`)؛ العرض يكتب الترميز فقط |
+| صفوف صفحة يخططها قالب [SiteTemplates](/ar/modules/site-templates/) | `DefaultTemplate.List` (فرع الترتيب)، للرئيسية والاقسام والوسوم | `Css` و`ListCss` و`LayoutCss`، ومعها `WidgetCss` حين تظهر منطقة مربعات |
 | منشور **له** تصميم منشور في Content Designer | `GET /api/contentdesigner/render/{publicId}` (Module.ContentDesigner) | `ContentDesigner:Stylesheets`، وافتراضيا ملفا MudTail الاساسي والتحريري |
 | منشور **له** تصميم منشور فيه `format` | رسم Content لذلك العرض `full-*`، ويقدم عبر مسار الرسم في Content Designer | كما رسم |
 | منشور **بلا** تصميم منشور | `DefaultTemplate.Post` | `Css`، ومعه `WidgetCss` اذا كان في الصفحة ودجات |
@@ -58,7 +59,9 @@ flowchart TD
 | اي عرض قائمة يستخدمه الموقع | لا | `Site:ListDisplay` في صفحة Host Modules |
 | عدد المنشورات في صفحة القائمة | لا | `Site:ListPageSize` |
 | صيغ القراءة المتاحة | لا | اعدادات الموقع في Module.Readers، او `Site:Formats:*` |
-| اي الودجات تظهر في اي المناطق | لا | Module.Widgets |
+| اي الودجات تظهر في اي المناطق | لا | [Widgets](/ar/modules/widgets/) |
+| الصفوف والقوائم الثابتة وكتل النص في الرئيسية والاقسام والوسوم | لا | [SiteTemplates](/ar/modules/site-templates/) (`sitetemplates.manage`) |
+| صفحة لنوع منشور (`/{language}/{urlPrefix}`) | لا | Module.Content، صفحة قائمة نوع المحتوى |
 | اوراق الانماط للصفحات المصممة | لا | `ContentDesigner:Stylesheets` |
 | الوان وخط صفحات AMP المصممة | لا | هوية المستأجر (branding) |
 | اسم الموقع وعناوين واوصاف صفحات القوائم | لا | اعدادات Module.Seo (ومن دونها يستخدم اسم المستأجر) |
@@ -122,7 +125,7 @@ html.Append("<header class=\"site-head\"><a class=\"site-name\" href=\"").Append
 1. اضف `public string Tagline { get; init; } = "";` الى `SiteText` واملأها في النسختين `English` و `Arabic` **معا**. (السطر `var text = SiteText.For(page.Culture);` موجود بالفعل فوق هذا مباشرة.)
 2. اضف قاعدة `.site-tagline{...}` الى `ListCss`.
 3. رمز كل قيمة بـ `Encode`. لا شيء في هذا القالب ترميز موثوق الا ما رسمه Content من قبل.
-4. شغل الاختبارات وحدث الملفات المرجعية الستة.
+4. شغل الاختبارات وحدث الملفات المرجعية الثمانية.
 
 صفحات المنشورات بلا ترويسة: تبدأ بمسار التنقل (يضيفه `PageInjection`)، وفي غير المصممة بمبدل اللغة. ترويسة هناك تعني تعديل `DefaultTemplate.Post` للمنشورات غير المصممة، وتعديل التصاميم او القوالب للمصممة.
 
@@ -165,7 +168,7 @@ if (summary is not null) html.Append("<p class=\"summary\">").Append(Encode(summ
 
 قبل كتابة الكود تأكد انها تحتاج ان تكون نوعا جديدا. صفحة "من نحن" قد تكون ببساطة منشورا من نوع بادئة رابطه `pages` مثلا: يقدم على `/en/pages/about` بلا اي تغيير.
 
-اذا كانت فعلا نوعا جديدا من الروابط، فالتوجيه في `SitePages.AnswerAsync`. الترتيب مهم: **اي مسار من جزئين `/{language}/{something}` هو صفحة قسم بالفعل**، فأي مسار جديد من جزئين يجب ان يطابق قبل كتلة صفحات القوائم.
+اذا كانت فعلا نوعا جديدا من الروابط، فالتوجيه في `SitePages.AnswerAsync`. الترتيب مهم: **اي مسار من جزئين `/{language}/{something}` هو صفحة قسم بالفعل** (او صفحة نوع منشور ان لم يكن هناك منشورات)، فأي مسار جديد من جزئين يجب ان يطابق قبل كتلة صفحات القوائم.
 
 هيكل لصفحة `/{language}/colophon`:
 
@@ -251,6 +254,8 @@ dotnet test tests/WebApi.Modules.Site.UnitTests
 | الصيغ | `FormatPageTests` |
 | مواضع الاعلانات | `AdsInjectionTests` و `AdsMarkersTests` و `AdsTagsTests` |
 | الودجات | `WidgetsTests` |
+| تخطيط القوالب | `TemplateTests` |
+| سكربت مشغل الفيديو | `VideoScriptTests` |
 | مسار التنقل و `noindex` | `BreadcrumbAndIndexingTests` |
 
 ```bash
@@ -259,7 +264,9 @@ dotnet test tests/WebApi.Modules.Site.UnitTests --filter "FullyQualifiedName~Lis
 
 ### الملفات المرجعية (golden files)
 
-الرئيسية وصفحة القسم وصفحة الوسم بالانجليزية والعربية تقارن بستة ملفات في `tests/WebApi.Modules.Site.UnitTests/Golden/` (`home.en.html` و `home.ar.html` و `section.*.html` و `tag.*.html`). بعد تغيير مقصود، اعد توليدها و**اقرأ الفرق**:
+الرئيسية وصفحة القسم وصفحة الوسم بالانجليزية والعربية، وصفحة رئيسية يخططها قالب، تقارن بثمانية ملفات في
+`tests/WebApi.Modules.Site.UnitTests/Golden/` (`home.en.html` و `home.ar.html` و `section.*.html` و `tag.*.html` و
+`home-template.*.html`). بعد تغيير مقصود، اعد توليدها و**اقرأ الفرق**:
 
 ```bash
 UPDATE_GOLDEN=1 dotnet test tests/WebApi.Modules.Site.UnitTests --filter "FullyQualifiedName~ListPageTests"

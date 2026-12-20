@@ -253,8 +253,22 @@ by itself: they keep working until you switch them.
 - **Refresh** checks everything again.
 - **Switching tenant:** the authorize request again with the other tenant and `prompt=none`; no password, a new token
   pair bound to that tenant.
-- **Tenant security policy:** per-tenant `RequireMfa` refuses tokens unless the sign-in used MFA. The flag works; MFA
-  enrolment and the second-factor step aren't built yet.
+- **Tenant security policy:** per-tenant `RequireMfa` refuses tokens unless the sign-in used MFA. At
+  `/connect/authorize` a person without two-step sign-in is sent to `/Account/TwoFactor` to set it up, and one who
+  signed in without it is sent to sign in again; a silent request (`prompt=none`) and a token refresh are refused.
+
+### Two-step sign-in and signed-in devices
+
+Pages of the identity service, on its own sign-in cookie:
+
+- `/Account/TwoFactor`: an authenticator app (TOTP) with 10 one-time recovery codes. Turning it on or off and making
+  new codes ask for the password. A sign-in then asks for a code, the tokens carry `amr: mfa`, wrong codes count towards
+  the lockout, and a set-password link does not sign the account in.
+- `/Account/Sessions`: the person's live sign-ins, one per browser, in every tenant; end one, or all the others.
+- Lost app and codes: a platform admin calls `POST /api/service/platform/accounts/{userId}/reset-two-factor`.
+
+Passkeys (WebAuthn) and "remember this browser" are not built. No database migration was needed, and no tenant's
+`RequireMfa` was changed.
 
 ### Membership admin API
 
@@ -336,7 +350,7 @@ The Scalar client registration must include the exact root and pool redirect URI
 
 ## My account (user profile)
 
-Every signed-in user has a **My account** page (`/account`, in the user menu): display name, language, the name and
+The user guide is [Account and profile](/guides/account-and-profile/). Every signed-in user has a **My account** page (`/account`, in the user menu): display name, language, the name and
 phone number used in the current tenant, a link to change the password (a page of the identity service) and to the
 mail choices. The language is saved on the account and follows the user to another browser.
 
@@ -348,11 +362,13 @@ mail choices. The language is saved on the account and follows the user to anoth
 - A tenant admin edits a member's name and job title on **Members**, and can switch off members changing their own
   names (on by default).
 - While acting as another member the profile is read only.
+- Modules add sections to the page with `[assembly: ProfileSection]` ([Layouts](/guides/layouts/#profile-sections)).
+- Passwords, two-step sign-in and signed-in devices are pages of the identity service (above).
 
-Upgrading: the identity service applies the `UserProfile` migration at start. Existing tenants keep self-editing on.
+Upgrading: the identity service applies the `UserProfile` and `Avatars` migrations at start. Existing tenants keep self-editing on.
 
 ## Not built yet
 
 - Per-request tenant-membership validation in WebApi, with revocation propagated from the identity service.
-- Shift grant templates and Elsa workflow integration; MFA enrolment; production signing-key management and rotation.
+- Shift grant templates and Elsa workflow integration; passkeys (WebAuthn); production signing-key management and rotation.
 - Gateway-side JWT checks are not required for correctness because each WebApi pool validates tokens. Add gateway checks only as an additional edge control, and keep authorization enforcement in the destination API.

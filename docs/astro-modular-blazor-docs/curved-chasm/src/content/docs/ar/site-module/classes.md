@@ -5,7 +5,7 @@ sidebar:
   order: 3
 ---
 
-تسرد هذه الصفحة كل نوع معرف تحت `src/` عند الالتزام `78cfc20`، عدا ترحيلات EF Core ولقطات النموذج والشيفرة المولدة (الانصاف
+تسرد هذه الصفحة كل نوع معرف تحت `src/` عند الالتزام `29f3b4f`، عدا ترحيلات EF Core ولقطات النموذج والشيفرة المولدة (الانصاف
 الاخرى من اصناف regex ذات `partial`). المسارات نسبة الى جذر المستودع. كل فضاءات الاسماء تبدا ب
 `soft.square.net.WebApi.Modules.Site`.
 
@@ -51,6 +51,7 @@ sidebar:
 اعدادات الوحدة، تربط من القسم `Site`. فيه مفاتيح المستوى الاول وكائنات الخيارات المتداخلة `Formats` و`Ads` و`Widgets` و
 `Audience`. يقرا عبر `IOptionsMonitor<SiteOptions>` في كل مكان تقريبا. انظر
 [استخدام الوحدة](/ar/site-module/using/#الاعدادات) لكل مفتاح.
+ومنها ايضا `Templates`.
 
 ### Ads
 
@@ -175,12 +176,14 @@ Ads Server خلف التخزين المؤقت، ويفشل مفتوحا. `PageAs
 الفشل لا يخزن. يستخدمها `CachingSiteSource` و`SiteSeoReader` و`SiteAds` و`SiteWidgets` و`SiteFormatsReader`.
 
 فيها السجل الخاص `Entry` (القيمة المخزنة ووقت انتهائها).
+والطلبات التي تجد ختم المستاجر مستحق القراءة تتشارك قراءة واحدة، ويستخدمها ايضا `SiteTemplates`.
 
 #### `CachingSiteSource`
 `src/WebApi.Modules.Site.UseCases/Caching/CachingSiteSource.cs` · صنف مختوم، scoped
 
 مزخرف (decorator) ل `ISiteSource`. يبني المفاتيح من المستاجر والختم ونوع القراءة واللغة والعنوان، ويقدم عبر `SiteCache`. هذا
 ما تحل اليه `ISiteSource` في الحاوية.
+وتخزن ايضا انواع المنشورات (`ListKindsAsync`)، ولا حدث يسقطها.
 
 ### Events
 
@@ -189,6 +192,7 @@ Ads Server خلف التخزين المؤقت، ويفشل مفتوحا. `PageAs
 
 انماط احداث التكامل. `All` تدخل في بيان الوحدة، و`Publication` ما يعالجه `PublicationChangedHandler`، مع الثوابت `Designs` و
 `ReadersSite` و`WidgetsChanged`. يستخدمه `SiteModule` و`ServiceConfigs`.
+ومن ثوابتها ايضا `TemplatesChanged`.
 
 #### `ISiteState`
 الملف نفسه · واجهة، توسع `ICacheStamps`
@@ -295,6 +299,7 @@ Ads Server خلف التخزين المؤقت، ويفشل مفتوحا. `PageAs
 قلب الوحدة: يقرر ما يجيب به كل عنوان. الاعضاء العامة: `GetAsync(request)` و`SectionTerm(categoryId)` و`AdsTxtPaths` و
 `AppLinkPaths` و`MaxPage` (10,000). دواله الخاصة تغطي تحويلات المضيف وملفات الزحف وصفحات القوائم والمنشورات ونسخ الاشكال وAMP
 ورسم المنشور ومسار التنقل وملفات ربط التطبيقات و`ads.txt` وصفحات النشرة وصفحات 404 و410 و503. يستدعيه `PublicPage` وحده.
+ويجيب ايضا صفحات المؤلفين وانواع المنشورات، ويرتب صفوف القالب (تطلب القوائم الثابتة معا، ولا يظهر منشور مرتين).
 
 #### `AdsInjection`
 `src/WebApi.Modules.Site.UseCases/Pages/AdsInjection.cs` · صنف جزئي ساكن
@@ -335,6 +340,7 @@ Ads Server خلف التخزين المؤقت، ويفشل مفتوحا. `PageAs
 
 ال HTML الذي تكتبه Site بنفسها: `Post(...)` لمنشور بلا تصميم (ويب او AMP)، و`List(model)` لصفحات الرئيسية والاقسام والوسوم، و
 `Message(...)` لصفحات 404 و410 و503، و`TitleOf(post)`، والسياسات `PageCsp` و`AmpCsp` و`ListCsp`. يستدعيه `SitePages`.
+ويرسم `List` ايضا صفحات المؤلفين وانواع المنشورات، وصفوف القالب حين تضبط `Layout`.
 
 #### `Alternate`
 الملف نفسه · سجل مختوم
@@ -351,6 +357,18 @@ Ads Server خلف التخزين المؤقت، ويفشل مفتوحا. `PageAs
 
 كل ما يحتاجه `DefaultTemplate.List`: قيم الراس والعناصر والترقيم ومسار التنقل والنسخ اللغوية والخلاصات وJSON-LD والمربعات
 ومنطقة الشريط الجانبي. يبنيه `SitePages`.
+وفيه ايضا `Photo` و`Links` للمؤلف و`Layout` (القالب المرتب).
+
+#### `LayoutCell`
+الملف نفسه · سجل مختوم
+
+منطقة من صف القالب مع منشوراتها: `Region` و`Items`.
+
+#### `VideoScript`
+`src/WebApi.Modules.Site.UseCases/Pages/VideoScript.cs` · صنف ساكن
+
+مشغل الفيديو من MudTail في صفحة المنشور: `Needed(html)` يبحث عن `data-mud="video"`، و`Inject(html)` يضيف سكربت الوحدة المسمى
+في `Url` الى الراس. يستدعيه `SitePages`، ليس في AMP.
 
 #### `DeviceViews`
 `src/WebApi.Modules.Site.UseCases/Pages/DeviceViews.cs` · صنف ساكن
@@ -504,6 +522,7 @@ Module.Seo خلف التخزين المؤقت، مع بدائل: `SettingsAsync`
 
 كل ما يقراه الموقع عن المنشورات: `ResolveAsync` و`GetPostAsync` و`GetViewAsync` و`GetFormatAsync` و`ListPublishedAsync` و`ListAsync`.
 ينفذها `ContentSiteSource` ويزخرفها `CachingSiteSource` ويستدعيها `SitePages`.
+وفيها ايضا `ListKindsAsync`، ويستدعيها `SiteTemplates`.
 
 #### `IAppLinkFiles`
 `src/WebApi.Modules.Site.UseCases/Sources/IAppLinkFiles.cs` · واجهة
@@ -560,6 +579,12 @@ Module.Seo خلف التخزين المؤقت، مع بدائل: `SettingsAsync`
 الملف نفسه · تعداد
 
 اي منشورات في قائمة عامة: `All` و`Term` (قسم) و`Concept` (وسم).
+ومنها ايضا `Author` و`PostKind`.
+
+#### `SitePostKind`
+الملف نفسه · سجل مختوم
+
+نوع منشور له صفحة قائمة عامة: `Key` و`UrlPrefix` و`Names` و`NameIn(language)` (اللغة، والا الانجليزية، والا المفتاح).
 
 #### `SiteListQuery`
 الملف نفسه · سجل مختوم
@@ -570,6 +595,12 @@ Module.Seo خلف التخزين المؤقت، مع بدائل: `SettingsAsync`
 الملف نفسه · سجل مختوم
 
 المصطلح او المفهوم الذي تدور عنه القائمة: `Id` و`Name` و`Slug` و`Description` و`Type` و`SameAs`.
+وقد تكون عن مؤلف، وفيها ايضا `Image` و`Links`.
+
+#### `SiteProfileLink`
+الملف نفسه · سجل مختوم
+
+رابط تعرضه صفحة المؤلف: `Label` و`Url`.
 
 #### `SiteListEntry`
 الملف نفسه · سجل مختوم
@@ -585,6 +616,51 @@ Module.Seo خلف التخزين المؤقت، مع بدائل: `SettingsAsync`
 الملف نفسه · صنف مختوم، استثناء
 
 تعذر على مصدر ان يجيب. لا يعني ابدا "غير موجود". يحوله `SitePages` الى 503، ويلتقطه القراء الذين يفشلون مفتوحين.
+
+### Templates
+
+#### `ISiteTemplatesSource`
+`src/WebApi.Modules.Site.UseCases/Templates/ISiteTemplatesSource.cs` · واجهة
+
+`GetPageAsync(kind, language)`: قالب الصفحة من وحدة SiteTemplates، و`PageLayout.None` ان لم يكن لها قالب، وnull ان لم تكن
+الوحدة مفعلة. ينفذها `SiteTemplatesSiteSource`.
+
+#### `TemplateKinds`
+الملف نفسه · صنف ساكن
+
+انواع الصفحات ذات القوالب: `home` و`section` و`tag`.
+
+#### `RegionTypes`
+الملف نفسه · صنف ساكن
+
+`main` و`posts` و`widgets` و`text`.
+
+#### `LayoutRegion`
+الملف نفسه · سجل مختوم
+
+منطقة واحدة: `Type` و`Width` (من اثني عشر) و`Display` و`Limit` و`Source` و`Value` و`Area` و`Title` و`Text`.
+
+#### `PageLayout`
+الملف نفسه · سجل مختوم
+
+القالب صفوفا من المناطق. `Parse(json)` يسقط المناطق المجهولة ويحصر الاعداد (`MaxRegions` 12 و`MaxPosts` 20 والعرض 1 الى 12)
+ويرجع `None` ما لم تكن هناك منطقة `main` واحدة بالضبط. وفيه `IsEmpty` و`Main`.
+
+#### `TemplatesOptions`
+الملف نفسه · صنف مختوم
+
+`Site:Templates:*`: خاصية واحدة `Enabled`.
+
+#### `TemplatesMemory`
+`src/WebApi.Modules.Site.UseCases/Templates/SiteTemplates.cs` · صنف مختوم، singleton
+
+لكل نسخة: اخر جواب لكل مستاجر ونوع صفحة ولغة (حتى 10,000)، ومتى يعاد سؤال فاشل (10 ثوان).
+
+#### `SiteTemplates`
+الملف نفسه · صنف مختوم، scoped
+
+القوالب خلف التخزين المختوم، وتفشل مفتوحة. `PageAsync(kind, language)` ترجع القالب او null، و`ListAsync(source, query)` ترجع قائمة
+ثابتة او null فتحذف منطقتها. يستدعيه `SitePages`.
 
 ### Widgets
 
@@ -696,6 +772,7 @@ Module.Seo خلف التخزين المؤقت، مع بدائل: `SettingsAsync`
 فيه السجلات الخاصة التي تفك تسلسل JSON من Content، وكل منها بالحقول التي تقراها Site فقط: `PostWire` (منشور) و`ResolvedWire`
 (جواب `resolve`) و`AddressWire` (اللغة والمسار) و`SubjectWire` (مصطلح او مفهوم) و`ListItemWire` و`ListWire` (صفحة من قائمة عامة) و
 `ItemWire` و`PageWire` (صفحة من كل المنشورات).
+ومن سجلاته ايضا `LinkWire` (رابط مؤلف) و`KindWire` (نوع منشور).
 
 #### `AdsSiteSource`
 `src/WebApi.Modules.Site.Infrastructure/Http/AdsSiteSource.cs` · صنف مختوم، scoped
@@ -717,6 +794,11 @@ Module.Seo خلف التخزين المؤقت، مع بدائل: `SettingsAsync`
 
 ينفذ `ISiteSeo` فوق `/api/seo/site/...`. فيه السجلات الخاصة `SettingsWire` و`RedirectsWire` و`ProfileWire` و`HeadWire` للملفات
 `settings.json` و`redirects.json` و`profile.json` و`head.json`.
+
+#### `SiteTemplatesSiteSource`
+`src/WebApi.Modules.Site.Infrastructure/Http/SiteTemplatesSiteSource.cs` · صنف مختوم، scoped
+
+ينفذ `ISiteTemplatesSource` فوق `/api/sitetemplates/public/page`.
 
 #### `WidgetsSiteSource`
 `src/WebApi.Modules.Site.Infrastructure/Http/WidgetsSiteSource.cs` · صنف مختوم، scoped

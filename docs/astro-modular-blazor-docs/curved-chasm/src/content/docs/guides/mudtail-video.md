@@ -136,5 +136,6 @@ Call `await player.InvokeVoidAsync("dispose")` when the page goes.
 
 - Not built: VAST, VMAP and IMA, timeline thumbnails, a quality menu, Razor components.
 - Checked in Chromium only. Safari, iOS and Firefox are untested.
+- Neither the loading through `UI.MudTail` nor the site build has been tried inside a running host.
 - The Arabic ad labels still need review by an Arabic editor.
 - The [Ads Server](/ads-server/) does not serve video ad plans yet.

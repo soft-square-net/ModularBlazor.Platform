@@ -7,7 +7,8 @@ sidebar:
 
 The second copy of the [Arabic demo](/demo/), with its own data and ports, built from the current `main` of the
 Platform and the modules. It is in [ModularBlazor.Samples](https://github.com/soft-square-net/ModularBlazor.Samples),
-folder `demo/arabic-newsroom`, on the branch `claude/arabic-demo` (**not merged into `main`** when this was written).
+folder `demo/arabic-newsroom`, on the `main` branch. Some later additions are only on
+[another branch](#only-on-the-branch-claudedemo-central-archive).
 
 :::caution[Development only]
 Accounts and secrets are made on your machine at the first start. Keep the demo on your own machine.
@@ -22,12 +23,12 @@ stops and lists what is missing:
 `Module.Organization`, `Module.Shifts`, `Module.DynamicFields`, `Module.Keywords`, `Module.Taxonomies`,
 `Module.Content`, `Module.NewsRoom`, `Module.Storage`, `Module.Media`, `Module.Archiving`, `Module.Seo`,
 `Module.ContentDesigner`, `Module.Site`, `Module.Elsa`, `Module.Search`, `Module.Ai`, `Module.Readers`,
-`Module.Impersonation`, `Module.Audience`, `Module.GeoIP` and `Modules.Ads.Server`.
+`Module.Impersonation`, `Module.Audience`, `Module.GeoIP`, `Module.Widgets` and `Modules.Ads.Server`.
 
 ## Run it
 
 ```powershell
-git -C ModularBlazor.Samples switch claude/arabic-demo
+git -C ModularBlazor.Samples switch main
 cd ModularBlazor.Samples\demo\arabic-newsroom
 powershell -ExecutionPolicy Bypass -File .\demo.ps1 start -ReposRoot <folder with Platform, Readers and the modules>
 powershell -ExecutionPolicy Bypass -File .\demo.ps1 console
@@ -55,6 +56,9 @@ deployment id is `arabicdemo2`.
 ## What it adds
 
 - **More modules:** the Ads Server, GeoIP (without a database, so addresses are unknown) and the Audience admin pages.
+- **Widgets:** the [Widgets module](https://github.com/soft-square-net/ModularBlazor.Module.Widgets) and the Studio's
+  **Widgets** pane. The tenant administrator gets `widgets.read`, `widgets.manage` and `widgets.place`; the designer gets
+  `widgets.read` and `widgets.place`. This addition has not been run on a fresh demo.
 - **New Content Designer Studio**, turned on for the tenant, with the public stories' layouts saved as templates with
   Arabic names.
 - **Publishing dashboard as the home page:** the script sets [`Shell:HomePage`](/guides/menus/#the-home-page) to
@@ -70,6 +74,24 @@ deployment id is `arabicdemo2`.
 - **Extra deposit hosts:** a deposit of a file on a tenant's own S3 bucket is refused unless Storage knows the host.
   List such hosts in `.data\exchange-hosts.txt`, one a line (not in Git), then restart. They are passed as
   `Storage:Exchange:AllowedHosts`.
+
+## Only on the branch `claude/demo-central-archive`
+
+These are **not on `main`**. That branch in turn does not have the Widgets addition above, so no single branch has
+everything.
+
+```powershell
+git -C ModularBlazor.Samples switch claude/demo-central-archive
+```
+
+- **Collabora Online:** Office documents from the Files explorer open in an editor (Collabora CODE, a container on
+  `http://localhost:9980`; see [Storage's office editor](/modules/storage/#office-editor-collabora-over-wopi)). Set
+  `DEMO_OFFICE=off` to leave it out. CODE is the development build: production needs a Collabora Online subscription.
+- **Folder storage connection:** a Storage connection named `folder`, in `.data\folder-storage`, or in the folder or
+  network share given in `DEMO_STORAGE_FOLDER`. A network share was not tried.
+- **Web reader:** `http://alfajr.localhost:5280/reader/` shows the latest posts, sections and a post page, in Arabic or
+  English, from the public [Readers service](/modules/readers/) only. It has no search; paging ("More") and several block
+  types were not checked. The demo console links to it.
 
 ## Not verified
 

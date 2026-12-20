@@ -18,7 +18,8 @@ sidebar:
 | الصفحة المصممة للمنشور | ContentDesigner، `/api/contentdesigner/render` | لا. دون تصميم تستخدم Site قالبها الافتراضي |
 | اعدادات الموقع والتحويلات اليدوية وقيم الراس وملفات الزحف والخلاصات | Module.Seo، `/api/seo/site` | لا. لدى Site بدائل بسيطة |
 | الاعلانات و`ads.txt` | Ads Server، `/api/ads/public` | لا. تقدم الصفحات دون اعلانات |
-| مربعات الشريط الجانبي وما بعد النص | وحدة Widgets، `/api/widgets/public` | لا. تقدم الصفحات دون مربعات |
+| مربعات الشريط الجانبي وما بعد النص | [وحدة Widgets](/ar/modules/widgets/)، `/api/widgets/public` | لا. تقدم الصفحات دون مربعات |
+| تخطيط الصفحة الرئيسية وصفحات الاقسام والوسوم | [وحدة SiteTemplates](/ar/modules/site-templates/)، `/api/sitetemplates/public/page` | لا. تبقى الصفحات على تخطيطها المدمج |
 | صفحات الاشتراك في النشرة البريدية | خدمة Audience، `/api/audience/public` | لا. مغلقة افتراضيا |
 | اشكال القراءة المسموح بها للمستاجر | Module.Readers، عبر حدث تكامل | لا. تطبق اعدادات `Site:Formats:*` |
 | ملفات ربط التطبيقات لاندرويد وابل | خدمة Readers، `Site:ReadersApiUrl` | لا. تجيب 404 |
@@ -48,6 +49,6 @@ sidebar:
 - `WebApi.Modules.Site.Web`: البيان (manifest) وتسجيل الخدمات ونقاط النهاية المجهولة. هذا هو التجميع الذي تحمله المنصة.
 
 :::note[المصدر]
-كتبت هذه الصفحات من `ModularBlazor.Module.Site` فرع `main` عند الالتزام `78cfc20` (15-12-2026) بقراءة الشيفرة. لم تشغل
+كتبت هذه الصفحات من `ModularBlazor.Module.Site` فرع `main` عند الالتزام `29f3b4f` (طلب الدمج 29، 20-12-2026) بقراءة الشيفرة. لم تشغل
 الوحدة اثناء كتابتها.
 :::

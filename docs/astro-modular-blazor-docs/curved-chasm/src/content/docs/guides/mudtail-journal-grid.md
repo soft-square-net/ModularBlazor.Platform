@@ -81,7 +81,8 @@ Options: `accounts`, `rows`, `decimals` (0 to 8, default 2), `pageSize` (1 to 10
 `setReadOnly`, `setAccounts`, `validate`, `totals`, `setMessage`, `dispose`. Other events: `change`, `navigate`.
 
 With MudTail Lite, use `journalEntryGrid` from `mudtail/lite/journal-entry-grid` and the stylesheet
-`mudtail/lite/plugins/journal-entry-grid.css`.
+`mudtail/lite/plugins/journal-entry-grid.css`. The [Bootstrapper](/guides/mudtail-bootstrapper/) includes the grid as
+`journal-entry-grid`.
 
 ## Keys
 
@@ -111,6 +112,5 @@ and `totals` exported by `mudtail/journal-entry-grid`.
 - Not tested with a real screen reader, and contrast was not measured.
 - The Lite part and the built plugin file were not tried in a page. The Blazor component was tried in a small
   WebAssembly app, not in the full host app.
-- The [Bootstrapper](/guides/mudtail-bootstrapper/) cannot include the grid yet.
 
 The demo page is **Components ▸ Plugins ▸ Journal Entry Grid** (`npm run dev` in `src/MudTail`).

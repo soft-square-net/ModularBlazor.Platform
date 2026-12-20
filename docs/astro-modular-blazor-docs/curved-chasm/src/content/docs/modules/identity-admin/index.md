@@ -4,8 +4,13 @@ description: The identity-admin runtime module. It is a gateway that lets tenant
 ---
 
 > **Status:** phases 1–3 are done on branch `feat/identity-admin` of the repository `ModularBlazor.Module.Admin.OpenIddict`
-> (module `identity-admin` 1.0.0). It needs the identity service's **service admin API**, which is on the Platform branch
-> `feat/identity-service-admin`. That branch is not in a platform release yet.
+> (module `identity-admin` 1.0.0). It needs the identity service's **service admin API**, which is now on the Platform's
+> `main`.
+
+The Platform also has a smaller [Members page](/guides/account-and-profile/#members-the-tenant-admins-page) in
+`Module.Admin` for tenant admins, and users manage their own [account](/guides/account-and-profile/). Neither needs this
+module. A user who lost their two-step sign-in is reset with the identity service's `reset-two-factor` route, which this
+module's pages do not call.
 
 **Identity admin** manages a tenant's people and their access. **It owns no data.**
 
@@ -64,8 +69,8 @@ Dependencies:
   identity service's service admin API does.
 - Every call names the acting user in `X-Acting-User`.
 
-The identity service side is documented in `src/WebApi/Identity/WebApi.Identity.Server/README.md` on
-`feat/identity-service-admin`, sections "Service admin API", "Sessions" and "Platform admin API".
+The identity service side is documented in the Platform's `src/WebApi/Identity/WebApi.Identity.Server/README.md`,
+sections "Service admin API", "Sessions" and "Platform admin API".
 
 ## Permissions and access model
 
@@ -237,8 +242,7 @@ platform pages.
 
 ## Install and activation
 
-1. **Platform.** The identity service must have the service admin API: Platform branch `feat/identity-service-admin`,
-   until it is released.
+1. **Platform.** The identity service must have the service admin API, as on the current Platform `main`.
 2. **Server part.** Zip the build output of `WebApi.Modules.IdentityAdmin` (`bin/<Configuration>/net10.0`). Upload it on
    the **Host Modules** page, activate it, and set `IdentityAdmin:ClientSecret` as a host override.
 3. **Client parts.** Upload them on the **Client Modules** page, the API client first:
@@ -255,7 +259,7 @@ OpenAPI document again with `src/WebApi/scripts/Export-ModuleOpenApi.ps1` from a
 ## Developing with the playground
 
 ```bash
-dotnet run --project playground --launch-profile dev -p:PlatformRoot=<a Platform checkout on feat/identity-service-admin>/
+dotnet run --project playground --launch-profile dev -p:PlatformRoot=<a Platform checkout>/
 ```
 
 The playground runs PostgreSQL (with pgAdmin), the identity service on port 5090, one WebApi on 5080 and the Blazor
@@ -288,9 +292,9 @@ The passwords are in the identity service's `appsettings.Development.json`. Data
 
 ## Known issues
 
-- **Unreleased platform dependency.** The service admin API, the `identity.admin` scope and the `webapi-identity-admin`
-  client exist only on Platform `feat/identity-service-admin`. With an identity service built from another branch, the
-  module can not get its token, and its calls fail.
+- **Older identity services.** The module needs the service admin API, the `identity.admin` scope and the
+  `webapi-identity-admin` client. With an identity service that lacks them it can not get its token, and its calls fail.
+  The module has not been re-run against the current `main`.
 - **Revoking takes effect slowly.** Ending a session or suspending a member stops token renewal at once, but access
   tokens already issued stay valid for up to 10 minutes.
 - **Old module leftovers.** `playground/.data` may still contain the client parts of the old `AdminOpeniddict` module

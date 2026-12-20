@@ -1,6 +1,6 @@
 ---
 title: Organization permissions, roles and scopes
-description: Organization's four permissions, the default positions (unit admin, manager) that turn into standing grants on unit scopes, how the central service authorizes from its own data, its connector client, and what other modules need from it.
+description: Organization's permissions, the default positions (unit admin, manager) that turn into standing grants on unit scopes, how the central service authorizes from its own data, its connector client, and what other modules need from it.
 sidebar:
   label: Permissions, roles and scopes
 ---
@@ -26,6 +26,7 @@ Organization works in two places, with two kinds of authorization:
 | `org.units.manage` | Create, edit, move and remove the units of a subtree | **Unit admins and managers** on `unit:{id}` | Central unit routes (from positions); in other modules: Content lets a unit's manager force a content's lock and set the section's processing time |
 | `org.members.manage` | Add, change and end memberships of a subtree; persons | **Unit admins** | Central persons and memberships routes |
 | `org.seeds.manage` | Edit the tenant seeds owned by the units of a subtree | **Unit admins** | Central seed routes |
+| `org.links.manage` | Request, accept, decline, change and revoke the tenant links of the units of a subtree | **Unit admins** (org admins always may) | Central tenant link routes |
 
 The local unit routes (`GET /units`, `/units/{id}`, `/ancestors`, `/categories`) need only a signed-in caller of the
 tenant.
@@ -42,6 +43,9 @@ tenant.
 
 Tokens are trusted only from `Organization:TrustedIssuers`.
 
+`GET /api/organization/me/memberships` needs only a signed-in caller and returns their own current memberships. The
+menu is not tied to grants: see [Menu and My account](/modules/organization/#menu-and-my-account).
+
 ## Positions (roles)
 
 A position names permissions from the platform catalog. A membership with a position gives its person those permissions
@@ -50,7 +54,7 @@ on the membership unit's scope (which covers the subtree): on the central servic
 
 | Position key | Name (en / ar) | Permissions (defaults of a new org) |
 | --- | --- | --- |
-| `unit-admin` | Unit admin / مسؤول الوحدة | `org.read`, `org.units.manage`, `org.members.manage`, `org.seeds.manage`. A tenant seed's admins get it on the seed's root unit |
+| `unit-admin` | Unit admin / مسؤول الوحدة | `org.read`, `org.units.manage`, `org.members.manage`, `org.seeds.manage`, `org.links.manage`. A tenant seed's admins get it on the seed's root unit |
 | `manager` | Manager / مدير | `org.read`, `org.units.manage`, `shifts.manage` |
 
 Other positions (`editor-in-chief`, `planning-desk`, …) are tenant data: see [tutorial 1](/tutorials/newsroom-setup/).

@@ -11,7 +11,8 @@ description: The ContentDesigner runtime module. It arranges a post of a kind in
 > PRs #14 and #15), the **Arabic studio** (PR #16), and **public site addresses, studio images and the
 > design-published event** (wave 6 B3, PR #17), editing content values (with a rich text editor), the
 > [template library](/modules/content-designer/templates/), [independent views](/modules/content-designer/views/), the
-> [new Studio](/modules/content-designer/studio/) and [ad slots](/modules/content-designer/ad-slots/) (up to PR #129).
+> [new Studio](/modules/content-designer/studio/) and [ad slots](/modules/content-designer/ad-slots/), its design v1
+> screens, the widget-area block and [field rules](/modules/content-designer/field-values/) (up to PR #165).
 
 **ContentDesigner** is the newsroom's post designer. It opens a post of a known **kind** with the
 [contents](/modules/contents/) its units work on, and arranges them in four **views**: Mobile, Tablet, Desktop and AMP.
@@ -55,6 +56,9 @@ checked against.
 
 A post made before Contents gave new posts a root of their kind has a `legacy.basic` root. The check reports one clear
 error for it: fill in the kind's values in Contents Management first.
+
+Values follow their field's rules, and values or styles a field no longer has are kept until removed: see
+[Field values in the Studio and on pages](/modules/content-designer/field-values/).
 
 ## Rights follow the unit and the shift
 

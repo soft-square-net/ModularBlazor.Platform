@@ -20,8 +20,8 @@ description: The Organization runtime module. One central service holds customer
 [Shifts](/modules/shifts/) and the [NewsRoom](/modules/newsroom/) module **require** it. Contents and the
 ContentDesigner use it when it is there.
 
-The module's id is `organization`. Its permissions are `org.read`, `org.units.manage`, `org.members.manage` and
-`org.seeds.manage`.
+The module's id is `organization`. Its permissions are `org.read`, `org.units.manage`, `org.members.manage`,
+`org.seeds.manage` and `org.links.manage`.
 
 ## Two modes
 
@@ -54,7 +54,7 @@ flowchart LR
 | Section categories | A Section holds at least one **Taxonomies term id** (`"42"`), or `*` alone, meaning every category. A Section serves a post when it lists the id **or the term** of one of the post's categories (a Content category points to a term). Ids saved before terms (old Content category ids) keep matching, with no data migration. A parent's `CategoriesOf` is the union of its Sections, or `["*"]` if any of them holds it (`UnitCategories` in Contracts) |
 | Persons | Identity issuer and subject, with an optional employee profile |
 | Memberships | A person in a unit, with an optional position and dates; one primary per person. Times are stored in UTC |
-| Positions | Definitions with permissions. Seeded: `unit-admin` (`org.read`, `org.units.manage`, `org.members.manage`, `org.seeds.manage`) and `manager` (`org.read`, `org.units.manage`, `shifts.manage`) |
+| Positions | Definitions with permissions. Seeded: `unit-admin` (`org.read`, `org.units.manage`, `org.members.manage`, `org.seeds.manage`, `org.links.manage`) and `manager` (`org.read`, `org.units.manage`, `shifts.manage`) |
 | Tenant seeds | A unit that gets its own tenant in a deployment. Each edit is a new version; the connector reports its status per version |
 | Tenant links | A skeleton only. A future Webhooks module will act on them |
 
@@ -157,6 +157,26 @@ links.
 
 The pages show buttons from the token's `platform-admin` role, so a platform admin in a foreign tenant sees buttons
 the API refuses.
+
+## Menu and My account
+
+**Menu.** Organization's rights live in its own data, not in tenant grants, so its menu links name no permissions and
+the server module answers the host's [module-access check](/guides/menus/#who-sees-an-entry). A user with no Organization
+grant still gets the menu when:
+
+- in **Central** mode, they are a platform admin, or administer or belong to an org;
+- in **Connector** mode, the central service lists an org for them. If it cannot be asked, the menu stays.
+
+Others do not see it. This needs a host on Platform `1.0.0-preview.40` or later; upgrade the host before the module.
+
+**My account.** The module adds a **Job and units** section to the [account page](/guides/account-and-profile/): the
+signed-in user's current places (org, unit, position, job title), from `GET /api/organization/me/memberships`. It is read
+only; administrators keep these on **People**. It needs Platform `1.0.0-preview.41` or later.
+
+**Names and job titles.** The user's account owns the display name: **People**, the people search results and
+`local/units/{id}/members` show it for members of the current tenant, and the stored person name is used for everyone
+else (saving a member on People refreshes it). Searching by name still matches the stored copy. Organization owns the job
+title; where it has none, the account section shows the account's.
 
 ## Developing and releasing
 

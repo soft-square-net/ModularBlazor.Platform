@@ -37,6 +37,10 @@ One host can run the archive tenant and the publications side by side: a tenant 
    (every linked publication). It can be narrowed later, never widened.
 5. Originals follow the licence: the owner's own and open ones download at once; anything else is [requested](/modules/archiving/requests/).
 
+In Files, the **Central archive** place offers Open, Download and Use in a post for every file this publication may
+download: its own deposits, files with open originals, and those it has a running grant for. Others show a lock and
+**Request access…**.
+
 ## Rights
 
 | Right | Who |

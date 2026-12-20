@@ -16,6 +16,8 @@ description: وحدة التشغيل Site، الموقع العام للمستأ
 | `/{language}/` | الصفحة الرئيسية للغة |
 | `/{language}/{term-slug}` | صفحة قسم |
 | `/{language}/tags/{slug}` | صفحة وسم |
+| `/{language}/authors/{address}` | [صفحة مؤلف](/ar/site-module/how-it-works/#صفحات-المؤلفين-وانواع-المنشورات): الصورة والسيرة والروابط والمنشورات |
+| `/{language}/{urlPrefix}` | صفحة نوع منشور، لنوع محتوى له صفحة قائمة |
 | `/{language}/{prefix}/{slug}` | المنشور. 301 حين انتقل العنوان، و410 حين سحب، وإلا 404 |
 | `/amp/{language}/{prefix}/{slug}` | صفحة AMP حين يكون مفعلا في Module.Seo، وإلا 301 إلى المنشور |
 | `?format={key}` | [تنسيق قارئ](/modules/content-designer/formats/). تنسيق مسموح لا يملكه المنشور يجيب 204، وغير المعروف 404 |
@@ -40,6 +42,16 @@ description: وحدة التشغيل Site، الموقع العام للمستأ
 AMP). وترسل وسوم المنشور (10 على الأكثر، كل منها حتى 40 حرفا) مع الطلب. وعلامات
 [مساحات الإعلانات](/ar/modules/content-designer/ad-slots/) في الصفحة المصممة تستبدل بالمواضع المقبولة وتحذف غيرها.
 وإن تعذر خادم الإعلانات قدمت الصفحة دون إعلانات.
+
+## المربعات والقوالب والفيديو
+
+- مع [وحدة Widgets](/ar/modules/widgets/) تعرض صفحات الرئيسية والاقسام والوسوم والمنشورات مربعات (شريط جانبي وقوائم).
+  والمنشورات المصممة تملا كتل `widget-area`. يوقفها `Site:Widgets:Enabled=false`.
+- مع [وحدة SiteTemplates](/ar/modules/site-templates/) تخطط الرئيسية وصفحات الاقسام والوسوم في صفوف من المناطق. يوقفها
+  `Site:Templates:Enabled=false`.
+- صفحة المنشور التي يعرض تصميمها فيديو "as video-player" تحمل [مشغل الفيديو](/ar/guides/mudtail-video/) من MudTail.
+
+بلا الوحدتين تبقى الصفحات مدمجة كما كانت. التفاصيل: [كيف تعمل](/ar/site-module/how-it-works/).
 
 <span id="newsletter-sign-up"></span>
 

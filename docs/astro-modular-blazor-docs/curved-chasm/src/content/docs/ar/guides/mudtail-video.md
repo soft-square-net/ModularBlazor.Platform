@@ -135,5 +135,6 @@ player = await mud.InvokeAsync<IJSObjectReference>("create", "video-player", hos
 
 - غير مبني بعد: VAST وVMAP وIMA، والصور المصغرة على الخط الزمني، وقائمة الجودة، ومكونات Razor.
 - فحص في Chromium فقط. ولم يختبر على Safari ولا iOS ولا Firefox.
+- لم يجرب التحميل عبر `UI.MudTail` ولا بناء الموقع داخل مضيف يعمل.
 - نصوص الإعلانات العربية ما زالت بحاجة إلى مراجعة محرر عربي.
 - لا يقدم [خادم الإعلانات](/ar/ads-server/) خطط إعلانات الفيديو بعد.

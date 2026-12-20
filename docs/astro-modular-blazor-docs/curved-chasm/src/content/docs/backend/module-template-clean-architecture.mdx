@@ -310,6 +310,31 @@ Keep the Notes example as a reference while you add your own feature, then delet
 
 </Steps>
 
+## ERP modules
+
+ERP modules are named `ModularBlazor.Module.ERP.<Name>`. From a checkout of the template repository:
+
+```powershell
+./scripts/New-ErpModule.ps1 -Name Finance -Output ../ModularBlazor.Module.ERP.Finance
+```
+
+`-Name` is PascalCase; `-Output` defaults to a folder of the full name in the current directory and must be empty or not
+exist. The script runs `platform-module-ca` from the checkout in a private template hive, so your installed templates are
+not touched, and renames the result:
+
+| What | Becomes |
+| --- | --- |
+| Projects, assemblies, namespaces | `ModularBlazor.Module.ERP.Finance.{Core,UseCases,Infrastructure,Web,Client,Admin}` (`Admin` is the Blazor client module) |
+| Module id, routes, permissions, events | `erp-finance` |
+| Database schema and table prefix | `erp_finance` |
+
+An ERP module also gets:
+
+- A reference from Core to [`ModularBlazor.Module.ERP.BuildingBlocks`](/erp/building-blocks/) 0.1.0, with the matching
+  source mapping in `NuGet.Config`.
+- Integration tests that also run on PostgreSQL 17 in a container, with the schema built by the module's migrations. They
+  check that no model change lacks a migration and that a stale edit is refused. They **need Docker**.
+
 ## See also
 
 - [Create a module, A to Z](/backend/create-a-module/): every part of a module, built by hand.

@@ -20,6 +20,8 @@ sidebar:
 | اسرد احدث المنشورات بلغة | [`GET /api/content/public/lists/{language}`](#1-احدث-المنشورات-بلغة) | مجهول |
 | اسرد منشورات قسم | [`GET /api/content/public/lists/{language}/terms/{term}`](#2-منشورات-قسم) | مجهول |
 | اسرد منشورات وسم | [`GET /api/content/public/lists/{language}/concepts/{concept}`](#3-منشورات-وسم) | مجهول |
+| اسرد منشورات مؤلف | [`GET /api/content/public/lists/{language}/authors/{author}`](#المؤلفون-وانواع-المنشورات) | مجهول |
+| اسرد منشورات نوع واحد | [`GET /api/content/public/lists/{language}?kind={key}`](#المؤلفون-وانواع-المنشورات) | مجهول |
 | احصل على عناصر القائمة بطاقات HTML جاهزة | [`?display=card`](#4-عناصر-القائمة-بطاقات-html) | مجهول |
 | احصل على منشور واحد كبطاقة قائمة | [`?post={publicId}`](#5-منشور-واحد-كعنصر-قائمة) | مجهول |
 | امر على كل المنشورات وعناوينها | [`GET /api/content/public`](#6-كل-المنشورات-وعناوينها) | مجهول |
@@ -193,6 +195,43 @@ curl -H "X-Tenant: acme" \
   "device": "default",
   "amp": false
 }
+```
+
+### المؤلفون وانواع المنشورات
+
+`GET /api/content/public/lists/{language}/authors/{author}` يسرد منشورات مؤلف منشور، الاحدث اولا، مع ملء `author`. و
+`{author}` عنوان المؤلف او احد اسمائه، و`404` ان لم يوجد. وياخذ `page` و`pageSize` و`display` و`heading` و`device` كبقية القوائم.
+
+```bash
+curl -H "X-Tenant: acme" \
+  "https://api.example.com/api/content/public/lists/en/authors/mona-adel?pageSize=10"
+```
+
+```json
+{
+  "language": "en", "page": 1, "pageSize": 10, "total": 3,
+  "author": {
+    "id": "mona-adel", "name": "Mona Adel", "slug": "mona-adel", "description": "Transport reporter.",
+    "type": "Person", "sameAs": ["https://example.org/mona"], "image": null,
+    "links": [ { "label": "Website", "url": "https://example.org/mona" } ]
+  },
+  "items": []
+}
+```
+
+سجلات المؤلفين نفسها في `GET /api/content/public/authors/{language}` (الكل) و
+`GET /api/content/public/authors/{language}/{slug}` (مصفوفة فيها واحد، و`404` لغير المنشور او المجهول). لكل سجل `slug` و
+`language` و`name` و`bio` و`photoUrl` و`links`.
+
+على مسار كل المنشورات يضيق `?kind={key}` القائمة الى نوع واحد. و`GET /api/content/public/kinds` يسرد الانواع التي لها صفحة قائمة.
+
+```bash
+curl -H "X-Tenant: acme" "https://api.example.com/api/content/public/kinds"
+curl -H "X-Tenant: acme" "https://api.example.com/api/content/public/lists/en?kind=post.recipe"
+```
+
+```json
+[ { "key": "post.recipe", "urlPrefix": "recipes", "names": { "en": "Recipes", "ar": "وصفات" } } ]
 ```
 
 ### 4. عناصر القائمة بطاقات HTML
@@ -486,6 +525,8 @@ curl -H "X-Tenant: acme" \
 | الرئيسية، الصفحة 2 | `GET /en/?page=2` (و `?page=1` يجيب 301 الى `/en/`) |
 | قسم | `GET /en/politics` (معرف المصطلح يجيب 301 الى ال slug) |
 | وسم | `GET /en/tags/cairo-metro` (البادئة `/tags` تأتي من Module.Seo) |
+| مؤلف | `GET /en/authors/mona-adel` (اسم اخر للمؤلف يجيب 301) |
+| نوع منشور | `GET /en/recipes` (بادئة النوع، ويلزم ان تكون له صفحة قائمة) |
 | منشور | `GET /en/articles/metro-line-opens` |
 | منشور بلغة اخرى | `GET /en/articles/metro-line-opens?lang=ar` يجيب 301 الى العنوان العربي |
 | منشور بصيغة قراءة | `GET /en/articles/metro-line-opens?format=full-skim` (`noindex`؛ `204` اذا لم يكن للنوع هذا العرض؛ `404` اذا كان الموقع لا يسمح بالمفتاح؛ `format=full` يجيب 301) |
@@ -505,7 +546,7 @@ ETag: "3F2A..."
 <!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"> ...
 ```
 
-اجابات اخرى: `301` للمنشورات المنقولة، `410` للمنشورات المسحوبة، `404` لعنوان مجهول او صفحة بعد الاخيرة، `503` مع `Retry-After: 30` عندما لا يجيب Content او Content Designer. لا يوجد في Module.Site مسار لصفحة نتائج بحث ولا صفحة كاتب ولا ارشيف بالتاريخ.
+اجابات اخرى: `301` للمنشورات المنقولة، `410` للمنشورات المسحوبة، `404` لعنوان مجهول او صفحة بعد الاخيرة، `503` مع `Retry-After: 30` عندما لا يجيب Content او Content Designer. لا يوجد في Module.Site مسار لصفحة نتائج بحث ولا ارشيف بالتاريخ.
 
 ### 13. الخلاصات وخرائط الموقع و robots.txt و llms.txt
 
@@ -942,7 +983,8 @@ public sealed class PostWentLiveHandler : IIntegrationEventHandler
 | `GetViewAsync(publicId, culture, view, ct)` | `SiteDesignPage?`: `Html` و `PerView` |
 | `GetFormatAsync(publicId, culture, format, ct)` | `string?` (HTML) |
 | `ListPublishedAsync(page, pageSize, ct)` | `SiteListPage`: `Total` و `Items` |
-| `ListAsync(query, ct)` | `SiteList?`: `Language` و `Page` و `PageSize` و `Total` و `Subject` و `Items` و `Pages` |
+| `ListAsync(query, ct)` | `SiteList?`: `Language` و `Page` و `PageSize` و `Total` و `Subject` و `Items` و `Pages`. و`SiteListKind` هو `All` او `Term` او `Concept` او `Author` او `PostKind` |
+| `ListKindsAsync(ct)` | انواع المنشورات ذات صفحات القوائم: `SitePostKind` (`Key` و`UrlPrefix` و`Names`) |
 
 ```csharp
 public sealed class LatestPolitics(ISiteSource source)
@@ -1133,7 +1175,7 @@ for (const post of items) console.log(post.title, post.permalink);
 - **لا يوجد GraphQL.**
 - **لا يوجد OData**، ولا `$filter` ولا `$orderby` في اي مكان.
 - **لا توجد خدمة gRPC** للمنشورات.
-- **لا فلترة حرة ولا ترتيب في API العام لـ Content.** لا معامل ترتيب ولا مجال تاريخ ولا فلتر كاتب. فلاتر التاريخ والنوع والتصنيف واللغة موجودة في [القائمة المرجعية](#22-القوائم-المرجعية-lookups) بعد تسجيل الدخول؛ النوع والتصنيف في [البحث](#14-بحث-نصي-وهجين)؛ وقوائم الكتاب في [Readers](#28-api-العام-لـ-readers).
+- **لا فلترة حرة ولا ترتيب في API العام لـ Content.** لا معامل ترتيب ولا مجال تاريخ، والتضييق بالقسم او الوسم او [المؤلف او نوع المنشور](#المؤلفون-وانواع-المنشورات) فقط. فلاتر التاريخ والنوع والتصنيف واللغة موجودة في [القائمة المرجعية](#22-القوائم-المرجعية-lookups) بعد تسجيل الدخول؛ النوع والتصنيف في [البحث](#14-بحث-نصي-وهجين)؛ وقوائم الكتاب ايضا في [Readers](#28-api-العام-لـ-readers).
 - **لا يوجد مسار "اجلب بال slug فقط".** ال slug يحتاج بادئته: انظر [المثال 8](#8-منشور-بالعنوان-slug).
 - **لا يوجد JSON على نطاق الموقع.** مسارات المنشورات والقوائم في Module.Site تعيد HTML.
 - **لا توجد صفحة بحث في الموقع.** البحث API في Module.Search (بصلاحية) او في Readers (عام).

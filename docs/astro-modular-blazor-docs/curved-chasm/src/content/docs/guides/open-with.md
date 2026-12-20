@@ -53,6 +53,9 @@ A handler is one of your module's dialogs (`[ClientDialog]`) plus an assembly at
 The server checks each handler when the module is uploaded. A handler whose dialog is not one of the module's own,
 with an unknown verb, or with no valid MIME type and no extension is left out, and the upload shows a warning.
 
+Handlers are read when a package is uploaded, and an unchanged package is not read again. After updating a host to one
+that accepts `*/*`, upload the packages that declare it (Media and Storage) again, or ship their next build.
+
 ## The dialog
 
 The dialog receives `FileHandlerParameters` and reads the file through the API of its source, which checks the user's

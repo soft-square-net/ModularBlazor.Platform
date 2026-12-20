@@ -62,7 +62,8 @@ through the **Module SDK**. [Repositories and packages](/backend/repositories/) 
 the CI workflow; this step only creates the files. Copy `global.json`, `NuGet.Config`, `Directory.Build.props` and
 `.github/workflows/build.yml` from `ModularBlazor.Module.Content`. Or skip the manual steps: the
 [Clean Architecture module template](/backend/module-template-clean-architecture/) (`dotnet new platform-module-ca`)
-generates all of it, with an example feature. By hand:
+generates all of it, with an example feature. For an ERP module, use
+[`New-ErpModule.ps1`](/backend/module-template-clean-architecture/#erp-modules) instead. By hand:
 
 ```bash
 mkdir ModularBlazor.Module.Notes && cd ModularBlazor.Module.Notes

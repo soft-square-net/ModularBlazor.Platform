@@ -307,6 +307,30 @@ dotnet test
 
 </Steps>
 
+## وحدات ERP
+
+تسمى وحدات ERP ‏`ModularBlazor.Module.ERP.<Name>`. من نسخة من مستودع القالب:
+
+```powershell
+./scripts/New-ErpModule.ps1 -Name Finance -Output ../ModularBlazor.Module.ERP.Finance
+```
+
+`-Name` بصيغة PascalCase، و`-Output` افتراضه مجلد بالاسم الكامل في المجلد الحالي، ويجب أن يكون فارغا أو غير موجود. يشغل
+السكربت `platform-module-ca` من النسخة المحلية في مخزن قوالب خاص، فلا تمس قوالبك المثبتة، ثم يعيد تسمية الناتج:
+
+| ماذا | يصبح |
+| --- | --- |
+| المشاريع والمجمعات ونطاقات الأسماء | `ModularBlazor.Module.ERP.Finance.{Core,UseCases,Infrastructure,Web,Client,Admin}` (و`Admin` وحدة Blazor للعميل) |
+| معرف الوحدة والمسارات والصلاحيات والأحداث | `erp-finance` |
+| مخطط قاعدة البيانات وبادئة الجداول | `erp_finance` |
+
+وتحصل وحدة ERP أيضا على:
+
+- إشارة من Core إلى [`ModularBlazor.Module.ERP.BuildingBlocks`](/ar/erp/building-blocks/) بالإصدار 0.1.0، مع ربط المصدر
+  المقابل في `NuGet.Config`.
+- اختبارات تكامل تعمل أيضا على PostgreSQL 17 في حاوية، ويبنى المخطط بترحيلات الوحدة. وتتحقق من عدم وجود تغيير في النموذج
+  دون ترحيل، ومن رفض التعديل القديم. وهي **تحتاج إلى Docker**.
+
 ## انظر أيضا
 
 - [إنشاء وحدة من الألف إلى الياء](/ar/backend/create-a-module/): كل أجزاء الوحدة، مبنية يدويا.

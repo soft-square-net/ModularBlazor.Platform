@@ -19,7 +19,8 @@ HTTP APIs, with the tenant in the `X-Tenant` header, then assembles the answer:
 | The designed page of a post | ContentDesigner, `/api/contentdesigner/render` | No. Without a design, Site uses its own default template |
 | Site settings, manual redirects, head values, crawl files and feeds | Module.Seo, `/api/seo/site` | No. Site has plain fallbacks |
 | Display ads and `ads.txt` | Ads Server, `/api/ads/public` | No. Pages are served without ads |
-| Sidebar and after-body boxes | Widgets module, `/api/widgets/public` | No. Pages are served without widgets |
+| Sidebar and after-body boxes | [Widgets module](/modules/widgets/), `/api/widgets/public` | No. Pages are served without widgets |
+| Layout of the home, section and tag pages | [SiteTemplates module](/modules/site-templates/), `/api/sitetemplates/public/page` | No. Pages keep the built-in layout |
 | Newsletter sign-up pages | Audience service, `/api/audience/public` | No. Off by default |
 | Which reader formats a tenant allows | Module.Readers, by integration event | No. `Site:Formats:*` settings apply |
 | App-link files for Android and Apple | The Readers service, `Site:ReadersApiUrl` | No. They answer 404 |
@@ -49,6 +50,6 @@ The code is in four projects, in Clean Architecture order:
 - `WebApi.Modules.Site.Web`: the manifest, service registration and the anonymous endpoints. This is the assembly the platform loads.
 
 :::note[Source]
-These pages were written from `ModularBlazor.Module.Site` `main` at commit `78cfc20` (2026-12-15), by reading the code.
+These pages were written from `ModularBlazor.Module.Site` `main` at commit `29f3b4f` (pull request 29, 2026-12-20), by reading the code.
 The module was not run while writing them.
 :::
