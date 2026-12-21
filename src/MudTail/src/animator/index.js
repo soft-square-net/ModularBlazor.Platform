@@ -18,3 +18,4 @@ export { createPlayer } from './player.js';
 export { scenePluginNames } from './plugin-needs.js';
 export { layerSlideIndex, slideSummaries, fallbackHtml, resolveDirection } from './slider.js';
 export { createStudio } from './studio/Studio.js';
+export { SLIDER_TYPE, SLIDER_VERSION, createSlider, createSlide, validateSlider, resolveSlides, sliderToScene } from './slider-doc.js';
