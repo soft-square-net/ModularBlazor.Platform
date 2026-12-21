@@ -3,17 +3,19 @@
 // modules: everything comes from the plugin context, so the same code works bundled or through loadPlugin.
 
 import { createJournalGrid } from './grid.js';
-import { JOURNAL_AR } from './messages.js';
+import { createLinesGrid } from './lines-grid.js';
+import { JOURNAL_AR, LINES_AR } from './messages.js';
 import { validateEntry, totals, parseAmount, normalizeRow } from './model.js';
+import { normalizeColumns, normalizeLine, validateDocument, documentTotals } from './lines-model.js';
 
-export const JOURNAL_VERSION = '1.0.0';
+export const JOURNAL_VERSION = '1.1.0';
 
 const normalized = (rows, options) => (rows ?? []).map((row) => normalizeRow(row, options));
 
 export const journalEntryGrid = {
   name: 'journal-entry-grid',
   version: JOURNAL_VERSION,
-  description: 'Journal entry form for accounting: a keyboard-driven block of debit and credit lines with an account list, checks and a balance.',
+  description: 'Journal entry form for accounting (debit and credit lines with an account list, checks and a balance) and the document lines grid for invoices, bills and orders (columns the page defines, exact sums).',
   requires: { mudtail: '^0.1.0' },
   // The sizes a theme may change. Colours come straight from the palette, so the grid follows the theme and dark mode.
   tokens: {
@@ -30,8 +32,8 @@ export const journalEntryGrid = {
     'journal-balanced': '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
     'journal-unbalanced': '<path d="M12 3 2 20h20z"/><path d="M12 10v4"/><path d="M12 17h.01"/>',
   },
-  messages: { ar: JOURNAL_AR },
-  components: { 'journal-entry-grid': createJournalGrid },
+  messages: { ar: { ...JOURNAL_AR, ...LINES_AR } },
+  components: { 'journal-entry-grid': createJournalGrid, 'document-lines-grid': createLinesGrid },
   setup: (ctx) => ({
     version: JOURNAL_VERSION,
     create: (host, options = {}, onEvent = null) => ctx.handle(createJournalGrid(host, options ?? {}, ctx.emitter(onEvent), ctx)),
@@ -39,5 +41,14 @@ export const journalEntryGrid = {
     validate: (rows, options = {}) => validateEntry(normalized(rows, options), { posting: true, ...options }),
     totals: (rows, options = {}) => totals(normalized(rows, options), options),
     parseAmount,
+    /** The document lines grid's checks on plain lines: { valid, errors, totals, canPost }. options: { columns, lists, decimals, posting }. */
+    validateLines: (rows, options = {}) => {
+      const columns = normalizeColumns(options.columns, options);
+      return validateDocument((rows ?? []).map((row) => normalizeLine(row, columns)), columns, { posting: true, ...options });
+    },
+    totalLines: (rows, options = {}) => {
+      const columns = normalizeColumns(options.columns, options);
+      return documentTotals((rows ?? []).map((row) => normalizeLine(row, columns)), columns, options);
+    },
   }),
 };

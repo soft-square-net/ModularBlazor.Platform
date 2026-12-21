@@ -104,7 +104,7 @@ export const COMPONENTS = [
   {
     id: 'journal-entry-grid', title: 'Journal entry grid (accounting debit and credit lines)',
     css: ['lite/plugins/journal-entry-grid', 'packs/journal-entry-grid'], js: ['lite/plugins/journal-entry-grid.js'],
-    modules: ['journal-entry-grid/plugin-core.js', 'journal-entry-grid/grid.js', 'journal-entry-grid/model.js', 'journal-entry-grid/messages.js'],
+    modules: ['journal-entry-grid/plugin-core.js', 'journal-entry-grid/grid.js', 'journal-entry-grid/lines-grid.js', 'journal-entry-grid/lines-model.js', 'journal-entry-grid/lov.js', 'journal-entry-grid/model.js', 'journal-entry-grid/messages.js'],
     requires: [],
     markers: { css: ['mud-journal__lov'], js: ['mud-journal__lov'] },
     note: 'Exports the plugin: install it with use(journalEntryGrid). The lite part and the pack hold the same rules, which sass emits once.',

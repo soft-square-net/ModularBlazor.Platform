@@ -107,6 +107,24 @@ const grid = createComponent('journal-entry-grid', host, {
 وتعمل القواعد نفسها دون شبكة: `getPlugin('journal-entry-grid').validate(rows, { accounts })`، أو `validateEntry`
 و`totals` المصدرتان من `mudtail/journal-entry-grid`.
 
+## بنود المستند
+
+الإضافة نفسها تبني بنود الفاتورة أو فاتورة المورد أو أمر الشراء أو حركة المخزون: `<MudTailLinesGrid>` في Blazor، أو
+`createComponent('document-lines-grid', …)`. لها مفاتيح شبكة القيود نفسها (Tab وEnter وF9 وInsert وCtrl+S) وفحوصها
+وحالتا السطر المقفل والقراءة فقط. أما الأعمدة فتحددها الصفحة: `Text` و`Code` (قائمة، F9) و`Number` و`Amount` و`Percent`
+و`Total` المحسوب.
+
+```razor
+<MudTailLinesGrid Columns="_columns" Lists="_lists" Rows="_invoice.Lines" OnSave="SaveAsync" OnPost="PostAsync" />
+```
+
+- العمود الذي له `Role` يدخل في الحساب: الصافي = الكمية × السعر بعد الخصم، والضريبة = الصافي × `rate` لكود الضريبة،
+  وكل منهما يُقرَّب إلى منازل العملة **لكل سطر**، فيطابق مجموع الأسطر إجمالي المستند. الحساب بأعداد صحيحة وليس double.
+- القيم **نصوص** بنقطة عشرية (`"450.00"`)؛ اقرأ القيمة بـ `line.Decimal("price")`. الصافي والضريبة والإجمالي تأتي مع كل
+  سطر، و`Totals` فيه مجاميع المستند.
+- اختيار الصنف (بكتابة رمزه أو بـ F9) يملأ الأعمدة المذكورة في `Fill` إن كانت فارغة.
+- حسابات الشبكة تساعد من يكتب فقط. **الخادم يعيد الحساب والفحص.**
+
 ## الحدود
 
 - لم تختبر بقارئ شاشة حقيقي، ولم يقس التباين.

@@ -113,3 +113,47 @@ export const JOURNAL_AR = {
   'journal.lov.ok': 'موافق',
   'journal.lov.cancel': 'إلغاء',
 };
+
+// ───────── the Document Lines Grid (lines-grid.js). The toolbar, line and lookup texts are the journal grid's. ─────────
+
+export const LINES_EN = {
+  'lines.label': 'Document lines',
+  'lines.name': 'Name',
+  'lines.lookup': 'List',
+  'lines.net': 'Net',
+  'lines.tax': 'Tax',
+  'lines.total': 'Total',
+  'lines.empty': 'There is nothing to save yet.',
+  'lines.error.percent': 'A percentage is between 0 and 100.',
+  'lines.error.required': 'This field is required.',
+  'lines.error.codeUnknown': 'This code is not in the list. Press F9 to choose one.',
+  'lines.readOnly': 'This document is read-only.',
+  'lines.notSaved': 'Not saved.',
+  'lines.notPosted': 'Not posted.',
+  'lines.lov.title': 'List',
+  'lines.lov.find': 'Find by code or name',
+  'lines.lov.none': 'Nothing matches.',
+  'lines.lov.count': { one: '{count} entry', other: '{count} entries' },
+};
+
+export const LINES_AR = {
+  'lines.label': 'بنود المستند',
+  'lines.name': 'الاسم',
+  'lines.lookup': 'القائمة',
+  'lines.net': 'الصافي',
+  'lines.tax': 'الضريبة',
+  'lines.total': 'الإجمالي',
+  'lines.empty': 'لا يوجد ما يُحفظ بعد.',
+  'lines.error.percent': 'النسبة بين 0 و100.',
+  'lines.error.required': 'هذا الحقل مطلوب.',
+  'lines.error.codeUnknown': 'الرمز غير موجود في القائمة. اضغط F9 للاختيار.',
+  'lines.readOnly': 'هذا المستند للقراءة فقط.',
+  'lines.notSaved': 'لم يُحفظ المستند.',
+  'lines.notPosted': 'لم يُرحَّل المستند.',
+  'lines.lov.title': 'القائمة',
+  'lines.lov.find': 'ابحث بالرمز أو الاسم',
+  'lines.lov.none': 'لا توجد نتائج مطابقة.',
+  'lines.lov.count': {
+    zero: 'لا نتائج', one: 'نتيجة واحدة', two: 'نتيجتان', few: '{count} نتائج', many: '{count} نتيجة', other: '{count} نتيجة',
+  },
+};

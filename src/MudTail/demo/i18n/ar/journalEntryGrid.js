@@ -10,6 +10,9 @@ export default {
     'demo.je.invalid': 'invalid: عدد المشكلات {count}، والفرق {amount}.',
     'demo.je.readOnly': 'اجعله للقراءة فقط',
     'demo.je.editable': 'اسمح بالتعديل مجددًا',
+    'demo.lines.hint': 'اكتب SRV-1 في عمود الصنف أو اضغط F9، ثم الكمية. الصافي والضريبة والإجمالي تُحسب لك.',
+    'demo.lines.save': 'save: عدد الأسطر المرسلة إلى خادمك {count}.',
+    'demo.lines.post': 'post: ‏الإجمالي {amount}.',
 
     'An entry to finish': 'قيد يحتاج إلى إكمال',
     'Type a code or press F9 for the list, Tab to the next field, Enter to go down. A row with both a debit and a credit, or an amount without an account, is marked as you type. <strong>Save</strong> takes an entry that does not balance yet; <strong>Post</strong> does not.':

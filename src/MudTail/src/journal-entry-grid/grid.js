@@ -12,15 +12,15 @@
 // "Debit, Line 3". It takes nothing from MudTail's modules: texts, icons and number formats come from the context.
 
 import {
-  FIELDS, normalizeRow, isBlank, parseAmount, separatorsFor, findAccount, filterAccounts,
+  FIELDS, normalizeRow, isBlank, parseAmount, separatorsFor, findAccount,
   validateRow, validateEntry, totals, commandFor, targetRow,
 } from './model.js';
+import { openLov as openListOfValues } from './lov.js';
 import { JOURNAL_EN } from './messages.js';
 
 const AMOUNTS = new Set(['debit', 'credit']);
 const COLUMNS = { line: 'line', account: 'account', name: 'accountName', description: 'description', debit: 'debit', credit: 'credit' };
 const DEFAULT_PAGE = 8;
-const LOV_PAGE = 8;
 let instances = 0;
 
 const create = (tag, className, attributes = {}) => {
@@ -47,7 +47,7 @@ export function createJournalGrid(host, options, emit, ctx) {
   let separators;
   let rows = []; // [{ data, tr, inputs, errors, found, … }]
   let wasBalanced = false;
-  let lov = null; // the open list of accounts: { dialog, row }
+  let lov = null; // the open list of accounts: { row, handle }
   let els;
 
   const root = create('section', 'mud-journal');
@@ -462,96 +462,25 @@ export function createJournalGrid(host, options, emit, ctx) {
 
   function openLov(row) {
     closeLov(false);
-    const dialog = create('dialog', 'mud-journal__lov', { 'aria-labelledby': `${uid}-lov-title` });
-    const label = escapeHtml(tr('lov.find'));
-    dialog.innerHTML = `
-      <h2 class="mud-journal__lov-title" id="${uid}-lov-title">${escapeHtml(tr('lov.title'))}</h2>
-      <input type="text" class="mud-journal__lov-find" role="combobox" autocomplete="off" spellcheck="false" aria-expanded="true"
-        aria-autocomplete="list" aria-controls="${uid}-lov-list" aria-label="${label}" placeholder="${label}">
-      <ul class="mud-journal__lov-list" role="listbox" id="${uid}-lov-list" aria-label="${escapeHtml(tr('lov.title'))}"></ul>
-      <p class="mud-journal__lov-count" role="status"></p>
-      <div class="mud-journal__lov-actions"></div>`;
-    const find = dialog.querySelector('input');
-    const list = dialog.querySelector('ul');
-    const count = dialog.querySelector('.mud-journal__lov-count');
-    let matches = [];
-    let active = 0;
-
-    const mark = (index) => {
-      active = Math.max(0, Math.min(index, matches.length - 1));
-      [...list.children].forEach((li, i) => li.setAttribute('aria-selected', String(i === active)));
-      const chosen = list.children[active];
-      if (chosen) {
-        find.setAttribute('aria-activedescendant', chosen.id);
-        chosen.scrollIntoView({ block: 'nearest' });
-      } else {
-        find.removeAttribute('aria-activedescendant');
-      }
+    lov = {
+      row,
+      handle: openListOfValues({
+        root, uid, mudtail, text: tr, items: accounts, typed: row.data.account,
+        onClose: (refocus) => {
+          lov = null;
+          if (refocus) focusCell(rows.indexOf(row), 'account');
+        },
+        onChoose: (account) => {
+          row.inputs.account.value = account.code; // it has the focus, so showRow leaves its text alone
+          setField(row, 'account', String(account.code));
+          showProblem();
+        },
+      }),
     };
-    const search = () => {
-      matches = filterAccounts(accounts, find.value);
-      list.replaceChildren(...matches.map((account, i) => {
-        const li = create('li', 'mud-journal__lov-option', { role: 'option', id: `${uid}-lov-${i}` });
-        const code = create('span', 'mud-journal__lov-code', { dir: 'ltr' });
-        code.textContent = account.code;
-        const name = create('span', 'mud-journal__lov-name');
-        name.textContent = account.name;
-        li.append(code, ' ', name);
-        return li;
-      }));
-      count.textContent = matches.length ? tr('lov.count', { count: matches.length }) : tr('lov.none');
-      mark(0);
-    };
-    const choose = () => {
-      const account = matches[active];
-      if (!account) return;
-      closeLov(true);
-      row.inputs.account.value = account.code; // it has the focus, so showRow leaves its text alone
-      setField(row, 'account', String(account.code));
-      showProblem();
-    };
-    const button = (key, variant, onClick) => mudtail.createMudButton({ variant, size: 'small', text: escapeHtml(tr(key)), onClick });
-    dialog.querySelector('.mud-journal__lov-actions').append(
-      button('lov.cancel', 'text', () => closeLov(true)),
-      button('lov.ok', 'filled', choose),
-    );
-
-    find.addEventListener('input', search);
-    list.addEventListener('mousedown', (e) => e.preventDefault()); // the find field keeps the focus
-    list.addEventListener('click', (e) => {
-      const index = [...list.children].indexOf(e.target.closest('li'));
-      if (index >= 0) mark(index);
-    });
-    list.addEventListener('dblclick', (e) => { if (e.target.closest('li')) choose(); });
-    dialog.addEventListener('cancel', (e) => { e.preventDefault(); closeLov(true); });
-    dialog.addEventListener('keydown', (e) => {
-      e.stopPropagation(); // these are not the grid's keys
-      const command = commandFor(e);
-      if (command === 'save') e.preventDefault(); // not the browser's "save page"
-      if (e.target !== find) return;
-      const to = { up: active - 1, down: active + 1, pageUp: active - LOV_PAGE, pageDown: active + LOV_PAGE }[command];
-      if (to !== undefined) { e.preventDefault(); mark(to); }
-      if (command === 'enter') { e.preventDefault(); choose(); }
-    });
-
-    const account = findAccount(accounts, row.data.account);
-    find.value = account ? '' : row.data.account; // a code that is not in the list starts the search
-    lov = { dialog, row };
-    root.appendChild(dialog);
-    dialog.showModal();
-    search();
-    if (account) mark(matches.indexOf(account));
-    find.focus();
-    find.select();
   }
 
   function closeLov(refocus) {
-    if (!lov) return;
-    const { dialog, row } = lov;
-    lov = null;
-    dialog.close();
-    dialog.remove();
-    if (refocus) focusCell(rows.indexOf(row), 'account');
+    lov?.handle.close(refocus);
   }
 
   // ───────── events ─────────
