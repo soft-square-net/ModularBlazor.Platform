@@ -196,6 +196,18 @@ export const ADS_PAGE = {
         language: 'JSON',
       },
       {
+        title: 'House ads (sponsorship and own campaigns)',
+        description: 'With a <code>house</code> block in the page config, the first slot starts one batched call to the Ads Server (400 ms). Slots it answers with <code>sponsor</code> or <code>house</code> are drawn by the plugin itself, an image or a native card, with no GPT, no Prebid and no wait for consent; <code>bid</code>, an error or a timeout carry on through GPT as in the examples above. <code>shown</code> is counted when half of the slot has been in view, <code>click</code> on each click, both with a beacon to <code>eventsUrl</code>. Links open in a new tab with <code>rel="sponsored noopener"</code>. This page has no Ads Server, so the block is not in its config; the Playground lab shows it end to end.',
+        code: `{ "house": { "url": "/_ads/house", "eventsUrl": "/_ads/house-events" } }
+
+          // POST /_ads/house   { "section": "sports", "lang": "ar", "post": "p1", "auction": false, "device": "desktop",
+          //                      "slots": [ { "code": "top", "type": "top-banner", "width": 728, "height": 90 } ] }
+          // reply              { "slots": { "top": { "outcome": "sponsor", "creative": { "id": 7, "kind": "image", "width": 728, "height": 90,
+          //                      "alt": "…", "title": "…", "sponsor": "…", "image": "/_ads/media/7", "click": "https://…" } } } }
+          // POST /_ads/house-events   { "events": [ { "type": "shown" | "click", "creative": 7, "slot": "top" } ] }`,
+        language: 'JSON',
+      },
+      {
         title: 'Plugin API',
         description: '<code>getPlugin(\'ads\')</code>: <code>configure(config)</code> after a Blazor route change, <code>slots()</code>, <code>attach(el)</code>, and the DOM-free <code>parseConfig</code> and <code>consentDecision</code>.',
         mount: (el) => {
