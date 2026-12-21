@@ -38,6 +38,12 @@ export const ANIMATOR_PLAYER_CSS = `
 .mud-anim-dots { display: flex; flex: 1; justify-content: center; gap: .4rem; }
 .mud-anim-dot { inline-size: .65rem; block-size: .65rem; border-radius: 999px; border: 0; padding: 0; background: var(--mud-palette-lines-default); cursor: pointer; transition: inline-size .25s, background .25s; }
 .mud-anim-dot[aria-selected="true"] { inline-size: 1.6rem; background: var(--mud-palette-primary); }
+.mud-anim-dot:focus-visible, .mud-anim-ctl:focus-visible { outline: 2px solid var(--mud-palette-primary); outline-offset: 2px; }
+.mud-anim-sr { position: absolute; inline-size: 1px; block-size: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.mud-anim-rtl .mud-anim-ctl[data-act="prev"], .mud-anim-rtl .mud-anim-ctl[data-act="next"] { scale: -1 1; }
+.mud-anim-fallback { margin: 0; padding-inline-start: 1.25rem; }
+.mud-anim-fallback img { max-inline-size: 100%; block-size: auto; }
+@media (prefers-reduced-motion: reduce) { .mud-anim-dot { transition: none; } }
 @media (prefers-reduced-motion: reduce) { .mud-anim-caret::after { animation: none; } }
 
 `;

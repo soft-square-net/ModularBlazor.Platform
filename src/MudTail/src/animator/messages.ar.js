@@ -6,6 +6,7 @@ export const ANIMATOR_AR = Object.fromEntries(Object.entries({
   // player
   'player.role': 'رسوم متحركة', 'player.prev': 'الشريحة السابقة', 'player.next': 'الشريحة التالية', 'player.playPause': 'تشغيل أو إيقاف مؤقت',
   'player.position': 'الموضع', 'player.restart': 'إعادة التشغيل',
+  'player.carousel': 'شريط شرائح', 'player.slideOf': 'الشريحة {n} من {count}: {name}', 'player.pauseAuto': 'إيقاف التقليب التلقائي مؤقتًا', 'player.playAuto': 'استئناف التقليب التلقائي',
   // top bar
   sceneName: 'اسم المشهد', unsaved: 'تغييرات غير محفوظة', open: 'مشهد جديد أو فتح مشهد…', import: 'استيراد ملف مشهد…', save: 'حفظ (Ctrl+S)',
   export: 'تصدير وتضمين…', undo: 'تراجع (Ctrl+Z)', redo: 'إعادة (Ctrl+Y)', views: 'طرق العرض', toStart: 'إلى البداية', play: 'تشغيل (مسافة)', pause: 'إيقاف مؤقت (مسافة)',

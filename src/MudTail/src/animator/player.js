@@ -7,6 +7,7 @@ import { normalizeScene, pickView, getView, sortedLabels, findLayer } from './sc
 import { renderScene, fitStage } from './render.js';
 import { buildTimeline } from './timeline.js';
 import { isSafeUrl } from './sanitize.js';
+import { layerSlideIndex, resolveDirection } from './slider.js';
 
 const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -22,6 +23,11 @@ export function createPlayer(host, sceneInput, options = {}, emit = () => {}, de
   const t = deps.t ?? ((k, p, d) => d ?? k);
   let scene = normalizeScene(sceneInput);
   const opts = { view: 'auto', fit: null, trigger: null, autoplay: null, controls: null, loop: null, speed: null, devtools: false, reducedMotion: 'respect', height: 'auto', ...options };
+
+  // Server-rendered / no-JS markup inside the host (see fallbackHtml): kept aside while the player runs, put back if it
+  // cannot start or is disposed.
+  const fallback = [...host.querySelectorAll(':scope > .mud-anim-fallback')];
+  const restoreFallback = () => { if (fallback.length) host.replaceChildren(...fallback); };
 
   host.classList.add('mud-anim-player');
   const frame = document.createElement('div');
@@ -48,6 +54,41 @@ export function createPlayer(host, sceneInput, options = {}, emit = () => {}, de
   const trigger = () => opts.trigger ?? settings().trigger ?? 'load';
   const showControls = () => opts.controls ?? settings().controls ?? false;
   const reduce = () => opts.reducedMotion !== 'ignore' && reducedMotion();
+  // Reading direction: options.direction, else settings.direction, else the page ('auto'). In right-to-left the arrow keys,
+  // swipes and the prev / next buttons mirror: "next" is to the left.
+  const direction = () => resolveDirection(opts.direction ?? settings().direction ?? 'auto', getComputedStyle(host).direction);
+  const isRtl = () => direction() === 'rtl';
+  const slideCount = () => sortedLabels(scene).length;
+  const slideName = (i) => sortedLabels(scene)[i]?.name ?? '';
+
+  // Screen-reader announcement of the current slide (polite; silent while the slider advances itself).
+  const live = document.createElement('div');
+  live.className = 'mud-anim-sr';
+  live.setAttribute('aria-live', 'polite');
+  live.setAttribute('aria-atomic', 'true');
+  frame.appendChild(live);
+  const announce = (i) => { live.textContent = t('animator.player.slideOf', { n: i + 1, count: slideCount(), name: slideName(i) }, `${i + 1} / ${slideCount()}: ${slideName(i)}`); };
+
+  // Auto-advance holds: the viewer paused it, or the pointer / focus is inside.
+  const holds = { user: false, pointer: false, focus: false };
+  const held = () => holds.user || holds.pointer || holds.focus;
+
+  // Images of slides after the next one wait (no src) until the viewer gets close: only the first slides load at once.
+  function loadSlideImages(upTo) {
+    if (!rendered) return;
+    for (const n of rendered.nodes.values()) {
+      const img = n.img;
+      if (img && !img.getAttribute('src') && img.dataset.src && layerSlideIndex(scene, n.layer) <= upTo) img.src = img.dataset.src;
+    }
+  }
+  function deferImages() {
+    if (mode() !== 'slides') return;
+    for (const n of rendered.nodes.values()) {
+      const img = n.img;
+      const src = img?.getAttribute('src');
+      if (src && layerSlideIndex(scene, n.layer) > 1) { img.dataset.src = src; img.removeAttribute('src'); }
+    }
+  }
 
   // ───── layout ─────
   const chooseView = () => {
@@ -68,6 +109,7 @@ export function createPlayer(host, sceneInput, options = {}, emit = () => {}, de
     teardown();
     rendered = renderScene(stage, scene, view.id, { gsap, getIconSvg: deps.getIconSvg, studio: false });
     for (const n of rendered.nodes.values()) n.el.dataset.flipId = n.layer.id;
+    deferImages();
     sizeFrame();
     built = buildTimeline(gsap, scene, rendered, { plugins, studio: false, scope: stage });
     for (const w of built.warnings) console.warn('[MudTail Animator]', w);
@@ -186,14 +228,27 @@ export function createPlayer(host, sceneInput, options = {}, emit = () => {}, de
   function startAutoAdvance() {
     autoAdvance = (settings().slideHold ?? 0) > 0;
     lifetime.push(() => { autoAdvance = false; autoCall?.kill(); });
+    if (!autoAdvance) return;
+    // Pointer or keyboard focus inside the slider holds it; leaving lets it go on. The pause button holds it for good.
+    const on = (key, value) => () => { holds[key] = value; if (value) autoCall?.kill(); else resumeAuto(); };
+    const handlers = [['mouseenter', on('pointer', true)], ['mouseleave', on('pointer', false)], ['focusin', on('focus', true)], ['focusout', on('focus', false)]];
+    for (const [ev, fn] of handlers) host.addEventListener(ev, fn);
+    lifetime.push(() => { for (const [ev, fn] of handlers) host.removeEventListener(ev, fn); });
+  }
+
+  // After a hold ends: if no slide is playing, go on to the next one after the usual wait.
+  function resumeAuto() {
+    if (!autoAdvance || disposed || held() || navTween?.isActive?.()) return;
+    autoCall?.kill();
+    autoCall = gsap.delayedCall(settings().slideHold, () => { if (!held()) api.next(); });
   }
 
   function playSlide(tl, from, to) {
     navTween = tl.tweenFromTo(from, to, {
       onComplete: () => {
-        if (!autoAdvance || disposed) return;
+        if (!autoAdvance || disposed || held()) return;
         autoCall?.kill();
-        autoCall = gsap.delayedCall(settings().slideHold, () => api.next());
+        autoCall = gsap.delayedCall(settings().slideHold, () => { if (!held()) api.next(); });
       },
     });
   }
@@ -215,6 +270,8 @@ export function createPlayer(host, sceneInput, options = {}, emit = () => {}, de
       navTween = tl.tweenFromTo(tl.time(), target.time, { duration: 0.6, ease: 'power2.inOut', onComplete: () => playSlide(tl, target.time, end) });
     }
     slide = i;
+    loadSlideImages(i + 1);
+    if (!instant) announce(i);
     updateDots();
     emit('slide', { index: i, label: target.name, count });
   }
@@ -228,11 +285,16 @@ export function createPlayer(host, sceneInput, options = {}, emit = () => {}, de
     const icon = (name, fallback) => deps.getIconSvg?.(name, 18) ?? fallback;
     controls = document.createElement('div');
     controls.className = 'mud-anim-controls';
+    controls.dir = direction(); // buttons and dots follow the reading direction; the prev / next arrows are mirrored by CSS
     if (mode() === 'slides') {
       const labels = sortedLabels(scene);
+      const auto = (settings().slideHold ?? 0) > 0 && !reduce();
+      // WCAG 2.2.2: anything that moves by itself needs a pause button.
+      const pause = auto ? `<button type="button" class="mud-anim-ctl" data-act="autoplay" aria-pressed="false" aria-label="${esc(t('animator.player.pauseAuto', {}, 'Pause automatic slides'))}">${icon('anim-pause', '❚❚')}</button>` : '';
       controls.innerHTML = `
         <button type="button" class="mud-anim-ctl" data-act="prev" aria-label="${esc(t('animator.player.prev', {}, 'Previous slide'))}">${icon('anim-prev', '‹')}</button>
-        <div class="mud-anim-dots" role="tablist">${labels.map((l, i) => `<button type="button" class="mud-anim-dot" role="tab" data-slide="${i}" aria-label="${esc(l.name)}"></button>`).join('')}</div>
+        <div class="mud-anim-dots">${labels.map((l, i) => `<button type="button" class="mud-anim-dot" data-slide="${i}" aria-label="${esc(l.name)}" aria-current="false"></button>`).join('')}</div>
+        ${pause}
         <button type="button" class="mud-anim-ctl" data-act="next" aria-label="${esc(t('animator.player.next', {}, 'Next slide'))}">${icon('anim-next', '›')}</button>`;
     } else {
       controls.innerHTML = `
@@ -258,6 +320,14 @@ export function createPlayer(host, sceneInput, options = {}, emit = () => {}, de
       if (b.dataset.slide) goTo(+b.dataset.slide);
       else if (b.dataset.act === 'prev') api.prev();
       else if (b.dataset.act === 'next') api.next();
+      else if (b.dataset.act === 'autoplay') {
+        holds.user = !holds.user;
+        b.setAttribute('aria-pressed', String(holds.user));
+        b.innerHTML = holds.user ? icon('anim-play', '▶') : icon('anim-pause', '❚❚');
+        b.setAttribute('aria-label', holds.user ? t('animator.player.playAuto', {}, 'Resume automatic slides') : t('animator.player.pauseAuto', {}, 'Pause automatic slides'));
+        live.setAttribute('aria-live', holds.user ? 'polite' : 'off');
+        if (holds.user) autoCall?.kill(); else resumeAuto();
+      }
       else if (b.dataset.act === 'toggle') api.toggle();
       else if (b.dataset.act === 'restart') api.restart();
     });
@@ -266,7 +336,10 @@ export function createPlayer(host, sceneInput, options = {}, emit = () => {}, de
   }
 
   function updateDots() {
-    controls?.querySelectorAll('.mud-anim-dot').forEach((d, i) => d.setAttribute('aria-selected', String(i === slide)));
+    controls?.querySelectorAll('.mud-anim-dot').forEach((d, i) => {
+      d.setAttribute('aria-selected', String(i === slide)); // styling hook
+      d.setAttribute('aria-current', i === slide ? 'true' : 'false');
+    });
   }
 
   function wireSlideNavigation() {
@@ -276,14 +349,17 @@ export function createPlayer(host, sceneInput, options = {}, emit = () => {}, de
       const go = (dir) => { if (lock) return; lock = true; dir > 0 ? api.next() : api.prev(); gsap.delayedCall(0.7, () => { lock = false; }); };
       const obs = plugins.Observer.create({
         target: frame, type: 'wheel,touch,pointer', tolerance: 40, preventDefault: false, wheelSpeed: -1, dragMinimum: 6,
-        onLeft: () => go(1), onRight: () => go(-1),
+        // Swiping toward the reading direction's end is "next": left in LTR, right in RTL.
+        onLeft: () => go(isRtl() ? -1 : 1), onRight: () => go(isRtl() ? 1 : -1),
         onUp: (self) => { if (self.event?.type === 'wheel') go(1); }, onDown: (self) => { if (self.event?.type === 'wheel') go(-1); },
       });
       lifetime.push(() => obs.kill());
     }
     const keys = (e) => {
-      if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); api.next(); }
-      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); api.prev(); }
+      const forward = isRtl() ? 'ArrowLeft' : 'ArrowRight';
+      const back = isRtl() ? 'ArrowRight' : 'ArrowLeft';
+      if (e.key === forward || e.key === 'PageDown') { e.preventDefault(); api.next(); }
+      else if (e.key === back || e.key === 'PageUp') { e.preventDefault(); api.prev(); }
       else if (e.key === 'Home') { e.preventDefault(); goTo(0); }
       else if (e.key === 'End') { e.preventDefault(); goTo(sortedLabels(scene).length - 1); }
     };
@@ -295,7 +371,10 @@ export function createPlayer(host, sceneInput, options = {}, emit = () => {}, de
   function start() {
     while (lifetime.length) { try { lifetime.pop()(); } catch (e) { console.warn(e); } }
     view = chooseView();
+    host.classList.toggle('mud-anim-rtl', isRtl());
+    frame.setAttribute('aria-roledescription', mode() === 'slides' ? t('animator.player.carousel', {}, 'carousel') : t('animator.player.role', {}, 'animation'));
     frame.setAttribute('aria-label', opts.label || scene.name);
+    live.setAttribute('aria-live', (settings().slideHold ?? 0) > 0 && !holds.user ? 'off' : 'polite');
     build();
     buildControls();
     wireSlideNavigation();
@@ -362,12 +441,13 @@ export function createPlayer(host, sceneInput, options = {}, emit = () => {}, de
       while (lifetime.length) { try { lifetime.pop()(); } catch { /* ignore */ } }
       teardown();
       controls?.remove();
-      host.classList.remove('mud-anim-player');
+      host.classList.remove('mud-anim-player', 'mud-anim-rtl');
       host.replaceChildren();
+      restoreFallback();
     },
   };
 
-  try { start(); } catch (e) { emit('error', { message: e.message }); throw e; }
+  try { start(); } catch (e) { emit('error', { message: e.message }); restoreFallback(); throw e; }
   return api;
 }
 

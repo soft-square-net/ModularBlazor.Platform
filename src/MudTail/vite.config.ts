@@ -358,6 +358,7 @@ export default defineConfig(({ mode }) => {
           site: path.resolve(root, 'demo/site.html'), // public-site showcase
           news: path.resolve(root, 'demo/news.html'), // news home page (MudTail components, Arabic RTL)
           animator: path.resolve(root, 'demo/animator.html'), // GSAP Animator Studio (full screen)
+          slider: path.resolve(root, 'demo/slider.html'), // Page slider: RTL, accessibility and no-JS check page
           video: path.resolve(root, 'demo/video.html'), // video player with ads + the ad-break editor
           xr: path.resolve(root, 'demo/xr.html'), // XR scene player and Designer
           'lite-frame': path.resolve(root, 'demo/lite-frame.html'), // one live example of the MudTail Lite tutorial
