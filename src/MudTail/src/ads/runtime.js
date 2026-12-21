@@ -18,6 +18,7 @@
 //   ad:rendered   an ad is shown (detail.size = [w, h]; detail.house = true for a house ad, with detail.creative = its id)
 //   ad:empty      no ad (detail.reason: 'no-fill' | 'unavailable'): the slot collapses
 //   ad:closed     the visitor closed the mobile anchor
+//   ad:refresh    (G3d, only with a valid `refresh` block) the slot was refreshed (detail.count = refreshes so far)
 
 import { parseAdsConfig, adLabel } from './core/config.js';
 import { sizeMapping, allSizes, reserveHeight, anchorApplies, anchorMaxHeight, lazyLoadOptions } from './core/layout.js';
@@ -26,6 +27,8 @@ import { createPrebid, PREBID_URL } from './prebid/prebid.js';
 import { buildAdUnit } from './prebid/core/adunits.js';
 import { runAuction } from './prebid/core/auction.js';
 import { auctionAllowed } from './prebid/core/consent.js';
+import { staleKeys } from './prebid/core/targeting.js';
+import { createRefreshController, createVisibility } from './refresh.js';
 import { waitForConsent } from './consent.js';
 import { createHouseClient, createHouseEvents, mountHouse, watchShown, HOUSE_TIMEOUT_MS } from './house.js';
 import { ADS_EN, ADS_AR } from './messages.js';
@@ -37,9 +40,9 @@ let counter = 0;
  * options:
  *   config     the page config (object or JSON text); omitted → read from <script id="mud-ads-config"> on first use
  *   translate  (key) → text or undefined: extra texts for languages other than English and Arabic (MudTail's t())
- *   gptUrl, prebidUrl, consentTimeout, houseTimeout   for tests and special hosts
+ *   gptUrl, prebidUrl, consentTimeout, houseTimeout, now   for tests and special hosts
  */
-export function createAdsRuntime({ win = window, doc = document, config = null, translate = null, gptUrl = GPT_URL, prebidUrl: initialPrebidUrl = PREBID_URL, consentTimeout = 4000, houseTimeout = HOUSE_TIMEOUT_MS } = {}) {
+export function createAdsRuntime({ win = window, doc = document, config = null, translate = null, gptUrl = GPT_URL, prebidUrl: initialPrebidUrl = PREBID_URL, consentTimeout = 4000, houseTimeout = HOUSE_TIMEOUT_MS, now = () => Date.now() } = {}) {
   let current = null; // parsed config
   let prebidUrl = initialPrebidUrl; // where the custom Prebid build loads from (setPrebidUrl)
   let prebidService = null; // the Prebid service once prepared (null = G1's path)
@@ -55,14 +58,16 @@ export function createAdsRuntime({ win = window, doc = document, config = null, 
   const gpt = createGptService({
     win,
     onSlotEvent: (elementId, name, event) => {
+      if (name === 'viewable') { active.get(elementId)?.refresh?.viewable(); return; }
       if (name !== 'requested') prebidService?.slotRendered(elementId, { isBackfill: event?.isBackfill === true, isEmpty: name === 'empty' });
       const entry = active.get(elementId);
       if (!entry || entry.disposed) return;
-      if (name === 'requested') { entry.state('requested'); entry.emit('requested'); return; }
-      if (name === 'empty') { entry.state('empty'); entry.emit('empty', { reason: 'no-fill' }); return; }
+      if (name === 'requested') { entry.refresh?.loading(); entry.state('requested'); entry.emit('requested'); return; }
+      if (name === 'empty') { entry.state('empty'); entry.emit('empty', { reason: 'no-fill' }); entry.refresh?.rendered(true); return; }
       entry.state('rendered');
       entry.rendered?.(); // GPT replaces the container's children when it renders: the close button goes in after
       entry.emit('rendered', { size: Array.isArray(event.size) ? event.size : null, creativeId: event.creativeId ?? null, lineItemId: event.lineItemId ?? null });
+      if (entry.refresh) entry.refresh.rendered(false); else startRefresh(entry);
     },
   });
 
@@ -128,6 +133,32 @@ export function createAdsRuntime({ win = window, doc = document, config = null, 
     return ADS_EN[key];
   }
 
+  /** Whether an auction (or, on a plain GPT page, an ad request) is still allowed: the consent answer read again. No answer in time = no. */
+  function consentStillAllowed() {
+    let timer = null;
+    const none = new Promise((resolve) => { timer = win.setTimeout(() => resolve(null), 1500); });
+    return Promise.race([waitForConsent({ win, expectCmp: false, timeout: 0 }), none]).then((decision) => { win.clearTimeout(timer); return decision !== null && auctionAllowed(decision); }, () => { win.clearTimeout(timer); return false; });
+  }
+
+  /**
+   * G3d: after a normal bid slot first renders, a controller refreshes it by the rules in refresh.js. Only for a slot the server marked `refresh: true` (a refreshable type, no direct deal). Never for a closed one, or one the house path (sponsor, house) filled: those never get here.
+   */
+  function startRefresh(entry) {
+    const cfg = entry.cfg;
+    if (!cfg?.refresh || entry.disposed || !entry.doRefresh || entry.slotConfig.refresh !== true) return;
+    if (entry.element.dataset.state === 'closed' || !entry.gptSlot) return;
+    entry.refresh = createRefreshController({
+      seconds: cfg.refresh.seconds,
+      max: cfg.refresh.max,
+      clock: { setTimeout: win.setTimeout.bind(win), clearTimeout: win.clearTimeout.bind(win), now },
+      visibility: createVisibility({ win, doc, element: entry.element }),
+      consentAllowed: consentStillAllowed,
+      refresh: () => { if (entry.disposed || entry.element.dataset.state === 'closed') throw new Error('slot is gone'); return entry.doRefresh(); },
+      onRefresh: (count) => entry.emit('refresh', { count }),
+    });
+    entry.refresh.start();
+  }
+
   /**
    * With Prebid on, GPT does not fetch the ad by itself (disableInitialLoad). When the slot comes near the viewport
    * (the lazy margins, like GPT's own lazy loading) the auction runs, then the slot is refreshed: with the bids'
@@ -159,6 +190,21 @@ export function createAdsRuntime({ win = window, doc = document, config = null, 
       });
     };
     const entryDone = () => el.dataset.state === 'closed';
+    // G3d: a refresh is a new auction for this ad unit without the house bidder (no house bid is handed over, so house counts
+    // stay one per slot per page view), after the last round's key-values are cleared from the slot
+    entry.doRefresh = async () => {
+      gpt.clearPrebidTargeting(entry.gptSlot, staleKeys);
+      const next = buildAdUnit(slot, el.id, cfg.prebid, { width: win.innerWidth, ...limits, house: null });
+      const result = await runAuction({
+        request: next ? (done) => prebid.request(next, done, { slotType: slot.type, isLive: () => !entry.disposed && !entryDone(), houseBid: null }) : null,
+        failsafeMs: cfg.prebid.failsafeMs,
+        setTimer: win.setTimeout.bind(win),
+        clearTimer: win.clearTimeout.bind(win),
+      });
+      if (entry.disposed || entryDone()) throw new Error('slot is gone');
+      entry.emit('auction', { status: result.status, ms: result.ms });
+      gpt.refresh(entry.gptSlot);
+    };
     entry.stopWatching = watchNearViewport(el, cfg, run);
   }
 
@@ -199,6 +245,10 @@ export function createAdsRuntime({ win = window, doc = document, config = null, 
       disposed: false,
       gptSlot: null,
       close: null,
+      cfg,
+      slotConfig: slot,
+      refresh: null,
+      doRefresh: null,
       state(value) { el.dataset.state = value; },
       emit(name, extra = {}) {
         el.dispatchEvent(new CustomEvent(`ad:${name}`, { bubbles: true, detail: { id: slot.id, type: slot.type, adUnit: slot.adUnit, ...extra } }));
@@ -221,6 +271,7 @@ export function createAdsRuntime({ win = window, doc = document, config = null, 
           button.textContent = '×';
           button.addEventListener('click', () => {
             entry.state('closed');
+            entry.refresh?.dispose();
             gpt.destroy(entry.gptSlot);
             entry.gptSlot = null;
             entry.stopHouse?.();
@@ -242,6 +293,7 @@ export function createAdsRuntime({ win = window, doc = document, config = null, 
               entry.gptSlot = gptSlot;
               if (!gptSlot) { entry.state('failed'); entry.emit('empty', { reason: 'unavailable' }); return; }
               if (prebid) serveWithPrebid(entry, slot, prebid, cfg, isAnchor ? { maxHeight: anchorMaxHeight(height) } : {}, lang);
+              else entry.doRefresh = () => { gpt.refresh(entry.gptSlot); }; // plain GPT: the same rules, no auction
             });
           },
           () => {
@@ -295,6 +347,7 @@ export function createAdsRuntime({ win = window, doc = document, config = null, 
       dispose() {
         if (entry.disposed) return;
         entry.disposed = true;
+        entry.refresh?.dispose();
         entry.stopWatching?.();
         entry.stopHouse?.();
         gpt.destroy(entry.gptSlot);

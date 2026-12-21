@@ -1170,6 +1170,35 @@ width is ignored; sponsor and house slots never reach Prebid. Prebid's price flo
 - Not covered by tests: delivery through real GAM line items and Prebid's universal creative. The Ads Server's line items for
   `hb_bidder=house` are its own change.
 
+#### Ad refresh (G3d)
+
+Reloads an ad in the same slot so one page view can earn more than one impression. **Off by default**: it runs only when the page config has a
+valid `refresh` block, which the Ads Server writes only when the admin switched it on.
+
+```json
+"refresh": { "seconds": 60, "max": 3 }
+```
+
+`seconds` must be 30 to 300 and `max` 1 to 5 (whole numbers). Anything else (or no block) means refresh is off; the plugin clamps nothing.
+Only slots whose own config has `"refresh": true` refresh: the Ads Server sets it on refreshable slot types that no direct deal holds.
+
+Rules fixed in code (`src/ads/refresh.js`), one controller per slot, started when the slot's first normal bid ad has rendered:
+
+1. The waiting time counts only while at least half of the slot is in view, the tab is visible and the window is focused. It pauses otherwise and
+   resumes with the time left (it does not restart). Without `IntersectionObserver` nothing refreshes.
+2. The previous ad must have rendered (not empty) and been viewable (GPT `impressionViewable` after its last load).
+3. At most `max` refreshes per slot per page view, and only for slots marked `refresh: true`.
+4. Only normal `bid` outcomes: sponsor and house slots, direct-deal slots, closed or collapsed slots and empty slots never refresh.
+5. Each refresh first reads the consent decision again: if an auction is no longer allowed (or the CMP does not answer in 1.5 s) the slot stops for
+   good. Then the last round's `hb_*` key-values are cleared (`staleKeys`), a new Prebid auction runs for the ad unit **without the house bidder**
+   (house counts stay one per slot per page view), and the slot is requested again. On a page without Prebid only the request is repeated, under
+   the same rules. Any failure stops that slot.
+6. `ad:refresh` (detail: `{ id, type, adUnit, count }`) fires on the element after each refresh; `dispose()` clears every timer and observer.
+
+**Warning:** refresh must be declared to Google before it is switched on. Careless refresh (short intervals, ads not in view, refreshed AdSense
+backfill) is an ad-policy risk for the AdX account. Real viewability and Google's response cannot be verified without a real account.
+Tests: `src/ads/refresh.test.js` (controller, config) and `src/ads/runtime.refresh.test.js` (wiring), all with fake clocks.
+
 ## 3D, VR and AR (XR)
 
 A plugin with two components: `xr-player` shows a scene (glTF/GLB, OBJ and STL models, pictures, 360° panoramas, text,
