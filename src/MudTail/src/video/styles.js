@@ -30,6 +30,9 @@ export const VIDEO_PLAYER_CSS = `
 .mud-video__creative { inline-size: 100%; block-size: 100%; object-fit: contain; border: 0; background: #000; }
 .mud-video__creative--html { background: #fff; }
 .mud-video__ad-bar { position: absolute; inset-inline: 0; inset-block-end: 0; display: flex; align-items: flex-end; gap: .5rem; padding: .75rem; pointer-events: none; }
+.mud-video__ad-bar[hidden] { display: none; }
+.mud-video__ima { position: absolute; inset: 0; direction: ltr; }
+.mud-video__creative--note { display: grid; place-items: center; color: #fff; font-size: 1.1rem; }
 .mud-video__ad-bar > * { pointer-events: auto; }
 .mud-video__ad-badge { background: var(--mud-video-ad-badge-bg); color: var(--mud-video-ad-badge-fg); font-weight: 600; padding: .2rem .55rem; border-radius: 4px; font-variant-numeric: tabular-nums; }
 .mud-video__ad-visit { margin-inline-end: auto; background: rgba(255,255,255,.92); color: #111; border: 0; border-radius: 4px; padding: .35rem .7rem; cursor: pointer; font: inherit; }
@@ -126,6 +129,7 @@ export const VIDEO_EDITOR_CSS = `
 .mud-vedit__section + .mud-vedit__section { margin-block-start: 1rem; padding-block-start: .75rem; border-block-start: 1px solid var(--mud-palette-lines-default); }
 .mud-vedit__section h3 { margin: 0 0 .5rem; font-size: 14px; }
 .mud-vedit__field { display: flex; flex-direction: column; gap: .2rem; margin-block-end: .5rem; }
+.mud-vedit__check { display: flex; align-items: center; gap: .4rem; margin-block-end: .5rem; }
 .mud-vedit__field > span { color: var(--mud-palette-text-secondary); font-size: 12px; }
 .mud-vedit__row { display: flex; gap: .4rem; align-items: center; margin-block-end: .5rem; }
 .mud-vedit__row select { flex: 1; }

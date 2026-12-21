@@ -9,6 +9,7 @@ export const VIDEO_PLAYER_AR = {
   'video.ad.label': 'إعلان', 'video.ad.ofCount': '{label} {n} من {count} · {time}', 'video.ad.single': '{label} · {time}',
   'video.ad.skip': 'تخطي الإعلان', 'video.ad.skipIn': 'تخطٍ خلال {n}', 'video.ad.visit': 'زيارة المعلن',
   'video.ad.close': 'إغلاق الإعلان', 'video.ad.sponsored': 'برعاية', 'video.ad.region': 'إعلان',
+  'video.ad.networkPreview': 'يظهر هنا إعلان من Google',
   'video.ad.announce': 'إعلان، {n} ثانية',
 };
 
@@ -20,7 +21,8 @@ export const VIDEO_EDITOR_AR = Object.fromEntries(Object.entries({
   'slot.pre': 'قبل الفيديو', 'slot.mid': 'أثناء الفيديو', 'slot.post': 'بعد الفيديو', 'slot.overlay': 'فوق الفيديو',
   id: 'المعرّف', offset: 'الوقت (د:ث أو ثوانٍ أو ٪)', duration: 'مدة الظهور (ث)', place: 'الموضع', size: 'الحجم',
   seekTo: 'انتقال', deleteBreak: 'حذف الفاصل', pod: 'الإعلانات في هذا الفاصل', addAd: '+ إضافة إعلان',
-  'type.image': 'صورة', 'type.gif': 'GIF', 'type.video': 'فيديو', 'type.html': 'بطاقة HTML',
+  'type.image': 'صورة', 'type.gif': 'GIF', 'type.video': 'فيديو', 'type.html': 'بطاقة HTML', 'type.ima': 'إعلان Google (IMA)', tagUrl: 'رابط وسم VAST',
+  fallbackOnly: 'يُعرض فقط إذا لم يظهر الإعلان السابق',
   moveUp: 'تحريك لأعلى', moveDown: 'تحريك لأسفل', removeAd: 'إزالة الإعلان', html: 'HTML (معزول)', src: 'رابط المصدر',
   pick: 'اختيار من المكتبة…', alt: 'النص البديل (مطلوب)', poster: 'إطار ثابت (لتقليل الحركة)', adDuration: 'المدة (ث)',
   skip: 'قابل للتخطي', skipPolicy: 'إعداد الموقع', skipCustom: 'بعد…', skipNever: 'غير قابل للتخطي', skipAfter: 'التخطي بعد (ث)',

@@ -61,7 +61,7 @@ Its events bubble from the element as `video:ad`, `video:ended` and so on.
 | `autoplay` | `'none'` (default), `'muted'` (starts when half on screen, pauses when scrolled away), `'sound'` |
 | `lazy` | Default `true`: the source is attached when the player nears the viewport |
 | `poster`, `title`, `captions`, `loop`, `startAt`, `controls` | Captions are WebVTT tracks |
-| `reportUrl`, `videoId`, `consent`, `tracking` | Reporting and ad beacons. Nothing is sent until `consent.ads` is true; `tracking: false` turns both off |
+| `reportUrl`, `videoId`, `consent`, `tracking` | Reporting and ad beacons. Nothing is sent until `consent.ads` is true; `tracking: false` turns both off. Google ads need `consent.ads` too |
 | `policy` | In the player only `minGap` and `seek` are taken from here; the other rules come from the plan |
 
 **Methods:** `play`, `pause`, `toggle`, `seek`, `mute`, `skipAd`, `playBreak({ ads })`, `setConsent`, `setSource`,
@@ -87,12 +87,36 @@ Its events bubble from the element as `video:ad`, `video:ended` and so on.
 ```
 
 - `offset` is `start`, `end`, seconds, `mm:ss`, `hh:mm:ss` or `NN%`. A live stream cannot have a post-roll.
-- Ad `type` is `image`, `gif`, `video` or `html` (shown in a sandboxed iframe). Overlays cannot be video.
+- Ad `type` is `image`, `gif`, `video`, `html` (shown in a sandboxed iframe) or `ima` (see below). Overlays cannot be
+  `video` or `ima`.
 - `skipAfter: null` makes an ad non-skippable. `startAt` / `endAt` set a flight; ads sharing a `slot` rotate by
   `weight`.
 - The values in `policy` above are the defaults, in seconds. `seek` (`last`, `all`, `none`) says what plays after a
   jump over mid-rolls.
 - A creative that fails or does not load in time is skipped, so a broken ad does not block the video.
+- `fallbackOnly: true` makes an ad play only when the ad before it could not be shown.
+
+### Google ads (IMA)
+
+```js
+{ id: 'pre', offset: 'start', ads: [
+  { id: 'g', type: 'ima', tagUrl: 'https://pubads.g.doubleclick.net/gampad/ads?iu=/1234/video&output=vast&…&correlator=[CACHEBUSTING]' },
+  { id: 'house', type: 'image', fallbackOnly: true, src: '/ads/house.webp', alt: 'Subscribe', duration: 5 },
+] }
+```
+
+An `ima` ad asks Google Ad Manager, or any network that gives a VAST tag URL, for the ad, and plays the answer with
+Google's IMA SDK. One tag may answer with several ads.
+
+- **Consent:** without `consent.ads` nothing is loaded from Google, and the fallback plays.
+- **Loading:** the SDK comes from `imasdk.googleapis.com`, only for a plan with an `ima` ad, as the player nears the
+  screen. The page's Content-Security-Policy must allow Google's ad scripts, frames, images and media.
+- **Look:** IMA draws its own countdown and skip button. `skipAfter`, `clickUrl` and `label` have no effect, and
+  neither do the plan's limits on pod length and non-skippable ads: set those in Ad Manager.
+- **Failure:** no ad, an ad blocker or no answer within 8 seconds (`timeout`, in milliseconds) moves on to the
+  fallback, then to the video.
+- **Preview:** the editor's preview shows a placeholder and never asks Google for an ad.
+- A tag must return one break. VMAP, which places its own breaks, is not supported.
 
 ## Editor
 
@@ -129,13 +153,15 @@ Call `await player.InvokeVoidAsync("dispose")` when the page goes.
 
 ## Try it
 
-`npm run dev` in `src/MudTail`, then `/video.html` (`?kind=hls`, `dash` or `mp4`; `?tab=editor`), or
+`npm run dev` in `src/MudTail`, then `/video.html` (`?kind=hls`, `dash` or `mp4`; `?ads=google` for Google's
+test ads; `?tab=editor`), or
 **Components ▸ Plugins ▸ Video & ads** in the demo.
 
 ## Limits
 
-- Not built: VAST, VMAP and IMA, timeline thumbnails, a quality menu, Razor components.
+- Not built: VMAP, header bidding for video (Prebid), Google ads in live streams, timeline thumbnails, a quality menu, Razor components.
 - Checked in Chromium only. Safari, iOS and Firefox are untested.
+- Google ads were tried with Google's public test tags only, not with a real Ad Manager network.
 - Neither the loading through `UI.MudTail` nor the site build has been tried inside a running host.
 - The Arabic ad labels still need review by an Arabic editor.
 - The [Ads Server](/ads-server/) does not serve video ad plans yet.

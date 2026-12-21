@@ -2,7 +2,7 @@
 import { use, hasPlugin, createComponent, createMudButton } from 'mudtail';
 import video from 'mudtail/video';
 import { componentPage } from './page.js';
-import { SOURCES, AD_VIDEO, adImage, samplePlan } from '../../video/sample.js';
+import { SOURCES, AD_VIDEO, adImage, samplePlan, googlePlan } from '../../video/sample.js';
 
 const ensure = () => { if (!hasPlugin('video')) use(video); };
 
@@ -76,6 +76,19 @@ export const VIDEO_PAGE = {
             src: 'https://cdn.example.com/v/123/manifest.mpd',
             adPlan: { breaks: [{ id: 'pre', offset: 'start', ads: [
               { id: 'v', type: 'video', sources: [{ src: '/ads/spot.mp4', type: 'video/mp4' }], skipAfter: 2, clickUrl: 'https://advertiser.example/' },
+            ] }] },
+          });`,
+      },
+      {
+        title: 'Google video ads (IMA)',
+        description: 'An ad of type <code>ima</code> asks Google Ad Manager (or any VAST tag) for the ad. Google\'s IMA SDK is fetched from Google only for a plan with such an ad, as the player nears the screen, and only with <code>consent.ads</code>; it draws its own countdown and skip button. An ad marked <code>fallbackOnly</code> plays when the ad before it could not be shown: no fill, an ad blocker, no consent or no answer within 8 s. This player contacts Google for its public <em>test</em> ads: one before the video, and at 0:20 a tag with no ad, so our own ad stands in.',
+        mount: mountPlayer({ src: SOURCES.hls, title: 'Sample stream with Google test ads', adPlan: googlePlan(), consent: { ads: true } }),
+        code: `createComponent('video-player', host, {
+            src: 'https://cdn.example.com/v/123/master.m3u8',
+            consent: { ads: cmpAllowsAds },   // without it Google is never contacted, and the fallback plays
+            adPlan: { breaks: [{ id: 'pre', offset: 'start', ads: [
+              { id: 'g', type: 'ima', tagUrl: 'https://pubads.g.doubleclick.net/gampad/ads?iu=/1234/video&output=vast&…&correlator=[CACHEBUSTING]' },
+              { id: 'house', type: 'image', fallbackOnly: true, src: '/ads/house.webp', alt: 'Subscribe', duration: 5 },
             ] }] },
           });`,
       },
@@ -158,7 +171,7 @@ export const VIDEO_PAGE = {
         ['adPlan | adPlanSrc', 'The ad plan, or a URL that returns it (204/404 = no ads).'],
         ['autoplay', '<code>\'none\'</code> (default), <code>\'muted\'</code> (starts muted when half on screen, pauses when scrolled away), <code>\'sound\'</code>.'],
         ['poster, title, captions, loop, startAt, controls', 'Captions are WebVTT tracks <code>{ src, srclang, label, default }</code>, drawn in MudTail\'s caption box.'],
-        ['reportUrl, consent, tracking, videoId', 'Batched first-party reporting and ad beacons, only with <code>consent.ads</code>; <code>tracking: false</code> turns both off (previews).'],
+        ['reportUrl, consent, tracking, videoId', 'Batched first-party reporting and ad beacons, only with <code>consent.ads</code>, which Google ads need too; <code>tracking: false</code> turns them off and shows a placeholder for Google ads (previews).'],
         ['policy', 'Overrides the plan\'s policy: <code>minGap</code> (120 s), <code>skipAfter</code> (5 s), <code>maxNonSkippable</code> (30 s), <code>maxPodLength</code> (90 s), <code>seek</code> (<code>last</code> | <code>all</code> | <code>none</code>).'],
       ] },
       { title: 'Player methods and events', rows: [
@@ -175,7 +188,7 @@ export const VIDEO_PAGE = {
       { title: 'Ad plan', rows: [
         ['type, version, policy', '<code>mudtail-ad-plan</code>, <code>1</code>; the Ads Server writes its settings into <code>policy</code>.'],
         ['breaks[]', '<code>id</code>, <code>offset</code> (<code>start</code>, <code>end</code>, seconds, <code>m:ss</code>, <code>NN%</code>), <code>kind</code> (<code>linear</code> | <code>overlay</code>), overlays: <code>duration</code>, <code>place</code>, <code>size</code>.'],
-        ['ads[]', '<code>type</code> (image, gif, video, html), <code>src</code> / <code>sources</code> / <code>html</code>, <code>alt</code>, <code>duration</code>, <code>skipAfter</code> (null = not skippable), <code>clickUrl</code>, <code>label</code>, <code>advertiser</code>, <code>tracking</code>, <code>slot</code> + <code>weight</code> (rotation), <code>startAt</code> / <code>endAt</code> (flight).'],
+        ['ads[]', '<code>type</code> (image, gif, video, html, ima), <code>src</code> / <code>sources</code> / <code>html</code> / <code>tagUrl</code> (ima), <code>fallbackOnly</code> (plays only if the ad before it could not be shown), <code>alt</code>, <code>duration</code>, <code>skipAfter</code> (null = not skippable), <code>clickUrl</code>, <code>label</code>, <code>advertiser</code>, <code>tracking</code>, <code>slot</code> + <code>weight</code> (rotation), <code>startAt</code> / <code>endAt</code> (flight).'],
       ] },
     ],
   }),

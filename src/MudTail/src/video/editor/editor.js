@@ -170,6 +170,20 @@ export function createVideoAdEditor(host, options = {}, emit = () => {}, deps = 
     return `<select data-f="${name}">${values.map((v) => `<option value="${esc(v)}"${String(v) === String(value) ? ' selected' : ''}>${esc(labels[v] ?? v)}</option>`).join('')}</select>`;
   }
 
+  /** The fields of an ad we show ourselves; a Google ad has only its tag (Google decides the rest). */
+  function ownAdFields(a, slot, skipMode) {
+    return `${field(L('src', a.type === 'html' ? 'or URL' : 'Source URL'), input('a.src', a.type === 'video' ? (a.sources?.[0]?.src ?? a.src ?? '') : (a.src ?? ''), 'url'))}
+      ${options.mediaPicker ? `<button type="button" class="mud-vedit__btn" data-act="pick">${esc(L('pick', 'Pick from library…'))}</button>` : ''}
+      ${a.type === 'image' || a.type === 'gif' ? field(L('alt', 'Alt text (required)'), input('a.alt', a.alt ?? '')) : ''}
+      ${a.type === 'gif' ? field(L('poster', 'Still frame (reduced motion)'), input('a.poster', a.poster ?? '', 'url')) : ''}
+      ${a.type !== 'video' ? field(L('adDuration', 'Duration (s)'), input('a.duration', a.duration ?? 5, 'number', 'min="1" step="1"')) : ''}
+      ${slot !== 'overlay' ? field(L('skip', 'Skippable'), select('a.skipMode', skipMode, ['policy', 'custom', 'never'], { policy: L('skipPolicy', 'Site setting'), custom: L('skipCustom', 'After…'), never: L('skipNever', 'Not skippable') }))
+        + (skipMode === 'custom' ? field(L('skipAfter', 'Skip after (s)'), input('a.skipAfter', a.skipAfter ?? 5, 'number', 'min="0" step="1"')) : '') : ''}
+      ${field(L('clickUrl', 'Click-through URL'), input('a.clickUrl', a.clickUrl ?? '', 'url'))}
+      ${field(L('advertiser', 'Advertiser'), input('a.advertiser', a.advertiser ?? ''))}
+      ${field(L('label', 'Label (blank: "Ad")'), input('a.label', a.label ?? ''))}`;
+  }
+
   function renderInspector() {
     const b = plan().breaks.find((x) => x.id === selected);
     if (!b) {
@@ -190,21 +204,13 @@ export function createVideoAdEditor(host, options = {}, emit = () => {}, deps = 
     b.ads.forEach((a, i) => {
       const skipMode = Object.prototype.hasOwnProperty.call(a, 'skipAfter') ? (a.skipAfter == null ? 'never' : 'custom') : 'policy';
       html += `<li class="mud-vedit__ad" data-i="${i}">
-        <div class="mud-vedit__row">${select('a.type', a.type, AD_TYPES, { image: L('type.image', 'Image'), gif: L('type.gif', 'GIF'), video: L('type.video', 'Video'), html: L('type.html', 'HTML card') })}
+        <div class="mud-vedit__row">${select('a.type', a.type, AD_TYPES, { image: L('type.image', 'Image'), gif: L('type.gif', 'GIF'), video: L('type.video', 'Video'), html: L('type.html', 'HTML card'), ima: L('type.ima', 'Google ad (IMA)') })}
           <button type="button" class="mud-vedit__icon" data-act="up" aria-label="${esc(L('moveUp', 'Move up'))}">↑</button>
           <button type="button" class="mud-vedit__icon" data-act="down" aria-label="${esc(L('moveDown', 'Move down'))}">↓</button>
           <button type="button" class="mud-vedit__icon" data-act="removeAd" aria-label="${esc(L('removeAd', 'Remove ad'))}">×</button></div>
         ${a.type === 'html' ? field(L('html', 'HTML (sandboxed)'), `<textarea data-f="a.html" rows="3">${esc(a.html ?? '')}</textarea>`) : ''}
-        ${field(L('src', a.type === 'html' ? 'or URL' : 'Source URL'), input('a.src', a.type === 'video' ? (a.sources?.[0]?.src ?? a.src ?? '') : (a.src ?? ''), 'url'))}
-        ${options.mediaPicker ? `<button type="button" class="mud-vedit__btn" data-act="pick">${esc(L('pick', 'Pick from library…'))}</button>` : ''}
-        ${a.type === 'image' || a.type === 'gif' ? field(L('alt', 'Alt text (required)'), input('a.alt', a.alt ?? '')) : ''}
-        ${a.type === 'gif' ? field(L('poster', 'Still frame (reduced motion)'), input('a.poster', a.poster ?? '', 'url')) : ''}
-        ${a.type !== 'video' ? field(L('adDuration', 'Duration (s)'), input('a.duration', a.duration ?? 5, 'number', 'min="1" step="1"')) : ''}
-        ${slot !== 'overlay' ? field(L('skip', 'Skippable'), select('a.skipMode', skipMode, ['policy', 'custom', 'never'], { policy: L('skipPolicy', 'Site setting'), custom: L('skipCustom', 'After…'), never: L('skipNever', 'Not skippable') }))
-          + (skipMode === 'custom' ? field(L('skipAfter', 'Skip after (s)'), input('a.skipAfter', a.skipAfter ?? 5, 'number', 'min="0" step="1"')) : '') : ''}
-        ${field(L('clickUrl', 'Click-through URL'), input('a.clickUrl', a.clickUrl ?? '', 'url'))}
-        ${field(L('advertiser', 'Advertiser'), input('a.advertiser', a.advertiser ?? ''))}
-        ${field(L('label', 'Label (blank: "Ad")'), input('a.label', a.label ?? ''))}
+        ${i > 0 && slot !== 'overlay' ? `<label class="mud-vedit__check"><input data-f="a.fallbackOnly" type="checkbox"${a.fallbackOnly ? ' checked' : ''}><span>${esc(L('fallbackOnly', 'Only if the ad before it could not be shown'))}</span></label>` : ''}
+        ${a.type === 'ima' ? field(L('tagUrl', 'VAST tag URL'), input('a.tagUrl', a.tagUrl ?? '', 'url')) : ownAdFields(a, slot, skipMode)}
       </li>`;
     });
     html += `</ol><button type="button" class="mud-vedit__btn" data-act="addAd">${esc(L('addAd', '+ Add ad'))}</button></div>`;
@@ -242,9 +248,13 @@ export function createVideoAdEditor(host, options = {}, emit = () => {}, deps = 
     const a = b.ads[i];
     const key = f.slice(2);
     let patch;
-    if (key === 'type') patch = v === 'video' ? { type: v, sources: a.src ? [{ src: a.src }] : [], src: undefined, alt: undefined, duration: undefined } : { type: v, duration: a.duration ?? 5, sources: undefined };
+    if (key === 'type') patch = v === 'video' ? { type: v, sources: a.src ? [{ src: a.src }] : [], src: undefined, alt: undefined, duration: undefined, tagUrl: undefined }
+      // A Google ad keeps only its id and its place in the pod: a click URL or skip time of ours would mean nothing there.
+      : v === 'ima' ? { ...Object.fromEntries(Object.keys(a).map((k) => [k, undefined])), id: a.id, type: v, ...(a.fallbackOnly ? { fallbackOnly: true } : {}) }
+      : { tagUrl: undefined, type: v, duration: a.duration ?? 5, sources: undefined };
     else if (key === 'src') patch = a.type === 'video' ? { sources: v ? [{ src: v }] : [] } : { src: v || undefined };
     else if (key === 'duration' || key === 'skipAfter') patch = { [key]: Number(v) };
+    else if (key === 'fallbackOnly') patch = { fallbackOnly: e.target.checked || undefined };
     else if (key === 'skipMode') patch = { skipAfter: v === 'policy' ? undefined : v === 'never' ? null : (a.skipAfter ?? 5) };
     else patch = { [key]: v || undefined };
     tryCommit(() => updateAd(plan(), b.id, i, patch));
