@@ -14,6 +14,7 @@ every layout and module shares, so a layout only adds its own shell on top.
 
 | MudTail's `dist/monaco/` | `../wwwroot/js/monaco/` | Monaco's web workers (editor, JSON, CSS, HTML), copied as they are. `module.ts` points MudTail at them (`setMonacoBase`) |
 | MudTail's `dist/mudtail.ads.site.js` | `../wwwroot/js/plugins/mudtail.ads.site.js` | The Ads site edition, copied as it is: server-rendered public pages (Module.Site) load it from `/_content/soft.square.net.UI.MudTail/js/plugins/mudtail.ads.site.js`, without the rest of the runtime |
+| MudTail's `dist/mudtail.slider.site.js` + `dist/chunks/slider-site-*.js` | `../wwwroot/js/plugins/mudtail.slider.site.js` + `js/plugins/chunks/` | The page slider's site edition and the GSAP chunks it fetches on first use, copied as they are, for the same server-rendered public pages |
 
 The build empties `wwwroot/js/chunks`, `wwwroot/js/monaco` and `wwwroot/js/plugins` first, since the chunk names carry hashes and old ones would be embedded in the
 package.
