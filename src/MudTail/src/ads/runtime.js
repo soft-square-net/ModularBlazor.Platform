@@ -49,6 +49,8 @@ export function createAdsRuntime({ win = window, doc = document, config = null, 
   const houseClient = createHouseClient({ win, timeoutMs: houseTimeout });
   const houseEvents = createHouseEvents({ win });
   const shownSlots = new Set(); // slot codes already counted `shown` in this page view
+  const houseBids = new Map(); // ad unit code (element id) → { slotId, creativeId }: house bids put into an auction this page view
+  const houseResolved = new Set(); // slot ids already counted `won` or `lost` in this page view
 
   const gpt = createGptService({
     win,
@@ -70,6 +72,8 @@ export function createAdsRuntime({ win = window, doc = document, config = null, 
     current = parsed;
     houseClient.reset(); // a new config is a new page view: one batched house call, `shown` counted again
     shownSlots.clear();
+    houseBids.clear();
+    houseResolved.clear();
     if (ready) gpt.setPageTargeting(parsed.targeting);
     return { enabled: parsed.enabled, errors };
   }
@@ -88,7 +92,7 @@ export function createAdsRuntime({ win = window, doc = document, config = null, 
         .then((decision) => loadGpt({ win, doc, src: gptUrl }).then(() => {
           // Prebid only when the config asks for it and consent allows an auction; otherwise nothing of it is loaded.
           const prebid = cfg.prebid && auctionAllowed(decision)
-            ? createPrebid({ win, doc, src: prebidUrl, prebid: cfg.prebid, decision })
+            ? createPrebid({ win, doc, src: prebidUrl, prebid: cfg.prebid, decision, house: Boolean(cfg.house), onHouseResult: (type, code) => houseResult(cfg, type, code) })
             : null;
           prebidService = prebid;
           gpt.start(cfg, decision, lazyLoadOptions(cfg), { prebid: Boolean(prebid) });
@@ -104,6 +108,20 @@ export function createAdsRuntime({ win = window, doc = document, config = null, 
     return ready;
   }
 
+  /** The house bid's auction result (G3c): `won` or `lost`, once per slot per page view. `shown` and `click` happen inside Prebid's creative, not here. */
+  function houseResult(cfg, type, code) {
+    const info = houseBids.get(code);
+    if (!info || houseResolved.has(info.slotId)) return;
+    houseResolved.add(info.slotId);
+    houseEvents.send(cfg, type, info.creativeId, info.slotId);
+  }
+
+  /** A picture path becomes an absolute address on an https page: the creative is drawn inside GAM's frame, where `/x` would point at GAM. */
+  function absoluteImage(image) {
+    const origin = win.location?.origin;
+    return typeof image === 'string' && image.startsWith('/') && typeof origin === 'string' && origin.startsWith('https://') ? `${origin}${image}` : image;
+  }
+
   function text(key, lang) {
     const base = String(lang || 'en').toLowerCase().split('-')[0];
     if (base !== 'en') return texts[base]?.[key] ?? translate?.(key) ?? ADS_EN[key];
@@ -116,15 +134,21 @@ export function createAdsRuntime({ win = window, doc = document, config = null, 
    * key-values, or without them when Prebid is late (failsafe), fails or has no unit for this slot. The page is
    * never blocked and the ad is always requested.
    */
-  function serveWithPrebid(entry, slot, prebid, cfg, limits) {
+  function serveWithPrebid(entry, slot, prebid, cfg, limits, lang) {
     const el = entry.element;
-    const unit = buildAdUnit(slot, el.id, cfg.prebid, { width: win.innerWidth, ...limits });
+    // G3c: a CPM house campaign the Ads Server priced for this slot competes as the `house` bidder
+    const bid = cfg.house ? houseClient.bidFor(slot.id) : null;
+    const unit = buildAdUnit(slot, el.id, cfg.prebid, { width: win.innerWidth, ...limits, house: bid });
+    const houseBid = bid && unit?.bids.some((b) => b.bidder === 'house')
+      ? { cpm: bid.cpm, currency: bid.currency, creative: { ...bid.creative, image: absoluteImage(bid.creative.image) }, label: text('ads.sponsored', lang) }
+      : null;
+    if (houseBid) houseBids.set(el.id, { slotId: slot.id, creativeId: bid.creative.id });
     let over = false;
     const run = () => {
       if (entry.disposed || over) return;
       over = true;
       runAuction({
-        request: unit ? (done) => prebid.request(unit, done, { slotType: slot.type, isLive: () => !entry.disposed && !entryDone() }) : null,
+        request: unit ? (done) => prebid.request(unit, done, { slotType: slot.type, isLive: () => !entry.disposed && !entryDone(), houseBid }) : null,
         failsafeMs: cfg.prebid.failsafeMs,
         setTimer: win.setTimeout.bind(win),
         clearTimer: win.clearTimeout.bind(win),
@@ -217,7 +241,7 @@ export function createAdsRuntime({ win = window, doc = document, config = null, 
               if (entry.disposed) { gpt.destroy(gptSlot); return; }
               entry.gptSlot = gptSlot;
               if (!gptSlot) { entry.state('failed'); entry.emit('empty', { reason: 'unavailable' }); return; }
-              if (prebid) serveWithPrebid(entry, slot, prebid, cfg, isAnchor ? { maxHeight: anchorMaxHeight(height) } : {});
+              if (prebid) serveWithPrebid(entry, slot, prebid, cfg, isAnchor ? { maxHeight: anchorMaxHeight(height) } : {}, lang);
             });
           },
           () => {
