@@ -4,6 +4,10 @@
 // defines the slot from the page config. dispose() destroys the GPT slot and puts the element back as it was (a
 // Blazor route change, or the element leaving the page).
 //
+// House ads (G3b): when the page config has a `house` block, the first thing a slot does is ask the Ads Server (one batched
+// call per page view, 400 ms) whether a sponsorship or one of our own campaigns fills it. If so, house.js draws it:
+// no GPT, no Prebid, no consent wait. Any other answer, an error or a timeout carries on exactly as below.
+//
 // The element itself is GPT's container (it gets an id when it has none) and the label is its ::before, so the
 // behaviour adds no child of its own, except the mobile anchor's close button.
 //
@@ -11,7 +15,7 @@
 //   ad:requested  GPT asked for an ad (with lazy loading, when the slot came near the viewport)
 //   ad:auction    Prebid only: the auction is over (detail.status: 'bids' | 'failsafe' | 'error' | 'skipped', detail.ms); the
 //                 slot is requested right after
-//   ad:rendered   an ad is shown (detail.size = [w, h])
+//   ad:rendered   an ad is shown (detail.size = [w, h]; detail.house = true for a house ad, with detail.creative = its id)
 //   ad:empty      no ad (detail.reason: 'no-fill' | 'unavailable'): the slot collapses
 //   ad:closed     the visitor closed the mobile anchor
 
@@ -23,6 +27,7 @@ import { buildAdUnit } from './prebid/core/adunits.js';
 import { runAuction } from './prebid/core/auction.js';
 import { auctionAllowed } from './prebid/core/consent.js';
 import { waitForConsent } from './consent.js';
+import { createHouseClient, createHouseEvents, mountHouse, watchShown, HOUSE_TIMEOUT_MS } from './house.js';
 import { ADS_EN, ADS_AR } from './messages.js';
 
 const CONFIG_ID = 'mud-ads-config';
@@ -32,15 +37,18 @@ let counter = 0;
  * options:
  *   config     the page config (object or JSON text); omitted → read from <script id="mud-ads-config"> on first use
  *   translate  (key) → text or undefined: extra texts for languages other than English and Arabic (MudTail's t())
- *   gptUrl, prebidUrl, consentTimeout   for tests and special hosts
+ *   gptUrl, prebidUrl, consentTimeout, houseTimeout   for tests and special hosts
  */
-export function createAdsRuntime({ win = window, doc = document, config = null, translate = null, gptUrl = GPT_URL, prebidUrl: initialPrebidUrl = PREBID_URL, consentTimeout = 4000 } = {}) {
+export function createAdsRuntime({ win = window, doc = document, config = null, translate = null, gptUrl = GPT_URL, prebidUrl: initialPrebidUrl = PREBID_URL, consentTimeout = 4000, houseTimeout = HOUSE_TIMEOUT_MS } = {}) {
   let current = null; // parsed config
   let prebidUrl = initialPrebidUrl; // where the custom Prebid build loads from (setPrebidUrl)
   let prebidService = null; // the Prebid service once prepared (null = G1's path)
   let ready = null; // Promise<{ prebid }>: consent + GPT + page setup (prebid: the service, or null = G1's path)
   const active = new Map(); // elementId -> entry
   const texts = { en: ADS_EN, ar: ADS_AR };
+  const houseClient = createHouseClient({ win, timeoutMs: houseTimeout });
+  const houseEvents = createHouseEvents({ win });
+  const shownSlots = new Set(); // slot codes already counted `shown` in this page view
 
   const gpt = createGptService({
     win,
@@ -60,6 +68,8 @@ export function createAdsRuntime({ win = window, doc = document, config = null, 
     const { config: parsed, errors } = parseAdsConfig(input);
     if (errors.length) console.warn('[MudTail Ads] config problems:', errors);
     current = parsed;
+    houseClient.reset(); // a new config is a new page view: one batched house call, `shown` counted again
+    shownSlots.clear();
     if (ready) gpt.setPageTargeting(parsed.targeting);
     return { enabled: parsed.enabled, errors };
   }
@@ -189,6 +199,7 @@ export function createAdsRuntime({ win = window, doc = document, config = null, 
             entry.state('closed');
             gpt.destroy(entry.gptSlot);
             entry.gptSlot = null;
+            entry.stopHouse?.();
             entry.emit('closed');
           });
           el.appendChild(button);
@@ -196,24 +207,61 @@ export function createAdsRuntime({ win = window, doc = document, config = null, 
         };
       }
       active.set(el.id, entry);
-      const mapping = isAnchor ? sizeMapping(slot, { maxHeight: anchorMaxHeight(height) }) : sizeMapping(slot);
-      const sizes = isAnchor ? allSizes(slot).filter((s) => s !== 'fluid' && s[1] <= anchorMaxHeight(height)) : allSizes(slot);
-      prepare(cfg).then(
-        ({ prebid }) => {
+      const serveGpt = () => {
+        const mapping = isAnchor ? sizeMapping(slot, { maxHeight: anchorMaxHeight(height) }) : sizeMapping(slot);
+        const sizes = isAnchor ? allSizes(slot).filter((s) => s !== 'fluid' && s[1] <= anchorMaxHeight(height)) : allSizes(slot);
+        prepare(cfg).then(
+          ({ prebid }) => {
+            if (entry.disposed || el.dataset.state === 'closed') return;
+            gpt.define({ elementId: el.id, adUnit: slot.adUnit, sizes, mapping, targeting: slot.targeting }, (gptSlot) => {
+              if (entry.disposed) { gpt.destroy(gptSlot); return; }
+              entry.gptSlot = gptSlot;
+              if (!gptSlot) { entry.state('failed'); entry.emit('empty', { reason: 'unavailable' }); return; }
+              if (prebid) serveWithPrebid(entry, slot, prebid, cfg, isAnchor ? { maxHeight: anchorMaxHeight(height) } : {});
+            });
+          },
+          () => {
+            if (entry.disposed) return;
+            entry.state('failed'); // gpt.js blocked or offline: give the room back to the article
+            entry.emit('empty', { reason: 'unavailable' });
+          },
+        );
+      };
+      const serveHouse = (result) => {
+        if (entry.disposed || el.dataset.state === 'closed') return;
+        const creative = result.creative;
+        const fail = () => {
           if (entry.disposed || el.dataset.state === 'closed') return;
-          gpt.define({ elementId: el.id, adUnit: slot.adUnit, sizes, mapping, targeting: slot.targeting }, (gptSlot) => {
-            if (entry.disposed) { gpt.destroy(gptSlot); return; }
-            entry.gptSlot = gptSlot;
-            if (!gptSlot) { entry.state('failed'); entry.emit('empty', { reason: 'unavailable' }); return; }
-            if (prebid) serveWithPrebid(entry, slot, prebid, cfg, isAnchor ? { maxHeight: anchorMaxHeight(height) } : {});
+          entry.stopHouse?.();
+          entry.state('failed'); // the picture would not load: give the room back, like an empty GPT slot
+          entry.emit('empty', { reason: 'unavailable', house: true });
+        };
+        const ready = () => {
+          if (entry.disposed || el.dataset.state === 'closed' || el.dataset.state === 'rendered') return;
+          entry.state('rendered');
+          entry.rendered?.();
+          entry.emit('rendered', { size: creative.width && creative.height ? [creative.width, creative.height] : null, creativeId: creative.id, house: true, outcome: result.outcome });
+          // `shown`: once per slot per page view, when half of it is in view (on render without an IntersectionObserver)
+          entry.stopWatching = watchShown(win, el, () => {
+            if (entry.disposed || shownSlots.has(slot.id)) return;
+            shownSlots.add(slot.id);
+            houseEvents.send(cfg, 'shown', creative.id, slot.id);
           });
-        },
-        () => {
-          if (entry.disposed) return;
-          entry.state('failed'); // gpt.js blocked or offline: give the room back to the article
-          entry.emit('empty', { reason: 'unavailable' });
-        },
-      );
+        };
+        const mounted = mountHouse(doc, el, creative, {
+          sponsoredLabel: text('ads.sponsored', lang),
+          onReady: ready,
+          onFail: fail,
+          onClick: () => houseEvents.send(cfg, 'click', creative.id, slot.id),
+        });
+        entry.stopHouse = () => { entry.stopWatching?.(); entry.stopWatching = null; mounted.dispose(); entry.stopHouse = null; };
+      };
+      if (cfg.house) {
+        houseClient.request(cfg, slot, { lang }).then((result) => {
+          if (entry.disposed || el.dataset.state === 'closed') return;
+          if (result) serveHouse(result); else serveGpt();
+        });
+      } else serveGpt();
     }
 
     return {
@@ -224,6 +272,7 @@ export function createAdsRuntime({ win = window, doc = document, config = null, 
         if (entry.disposed) return;
         entry.disposed = true;
         entry.stopWatching?.();
+        entry.stopHouse?.();
         gpt.destroy(entry.gptSlot);
         if (active.get(el.id) === entry) active.delete(el.id);
         entry.close?.remove();

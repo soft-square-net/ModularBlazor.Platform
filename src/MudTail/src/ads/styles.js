@@ -29,6 +29,27 @@ export const ADS_CSS = `
 .mud-ad[data-state="empty"], .mud-ad[data-state="failed"], .mud-ad[data-state="off"], .mud-ad[data-state="closed"] {
   display: none !important;
 }
+/* House ads (G3b): the creative the plugin draws itself, an image or a native card. Logical properties only. */
+.mud-ad__house { display: block; color: var(--mud-ad-house-color, CanvasText); text-decoration: none; max-inline-size: 100%; }
+.mud-ad__house:focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
+.mud-ad__house-image { display: block; margin-inline: auto; max-inline-size: 100%; block-size: auto; }
+.mud-ad__house--native {
+  display: flex;
+  align-items: center;
+  gap: var(--mud-ad-house-gap, 0.75rem);
+  box-sizing: border-box;
+  max-inline-size: var(--mud-ad-house-card-width, 36rem);
+  margin-inline: auto;
+  padding: var(--mud-ad-house-padding, 0.5rem);
+  text-align: start;
+  border: 1px solid var(--mud-ad-house-border, GrayText);
+  border-radius: var(--mud-ad-house-radius, 0.5rem);
+  background: var(--mud-ad-house-bg, Canvas);
+}
+.mud-ad__house--native .mud-ad__house-image { flex: 0 0 auto; margin-inline: 0; max-inline-size: 40%; border-radius: calc(var(--mud-ad-house-radius, 0.5rem) / 2); }
+.mud-ad__house-body { display: grid; gap: 0.25rem; min-inline-size: 0; }
+.mud-ad__house-title { font: 600 0.9375rem/1.35 system-ui, sans-serif; overflow-wrap: anywhere; }
+.mud-ad__sponsor { font: 500 0.75rem/1.2 system-ui, sans-serif; color: var(--mud-ad-label-color, GrayText); }
 /* The room in the first paint (A2-5): Site writes --mud-ad-reserve-m (phones) and --mud-ad-reserve-d (768px and up) on a slot the
    design placed, with data-ad-reserve="m|d|md" for the device classes that have any. The behaviour then sets --mud-ad-reserve itself. */
 .mud-ad[data-ad-reserve] {

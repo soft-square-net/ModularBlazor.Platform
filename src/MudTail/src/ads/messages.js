@@ -4,9 +4,11 @@
 export const ADS_EN = Object.freeze({
   'ads.label': 'Advertisement',
   'ads.close': 'Close ad',
+  'ads.sponsored': 'Sponsored by',
 });
 
 export const ADS_AR = Object.freeze({
   'ads.label': 'إعلان',
   'ads.close': 'إغلاق الإعلان',
+  'ads.sponsored': 'برعاية',
 });

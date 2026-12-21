@@ -876,6 +876,10 @@ video views, display is likely the larger revenue source, so it comes first in t
 - **Policies:** Better Ads Standards (no pop-ups, no countdown prestitials, sticky ads under 30 % of the screen,
   mobile ad density under 30 %); Google's placement rules (ads must not look like content or navigation, nor sit
   where they invite accidental clicks).
+- **House ads in the browser (G3b):** with a `house` block in the page config the plugin asks the Ads Server once per page
+  view (batched, 400 ms) which slots a sponsorship or house campaign fills, draws those itself (`ads/house.js`: image or native
+  card, no GPT, no Prebid, no consent wait), and counts `shown` (half in view) and `click` with a beacon; the click link goes
+  straight to the advertiser. Details and the `auction` consent flag: README, "House ads (G3b)".
 - **Where it lives:** MudTail `ads` plugin (one `ad-slot` component for every slot type, configured by data); named
   slot positions as contribution points in the site layouts; slot types, section rules and reports in the Ads
   Server. AMP pages get display slots through `amp-ad` with RTC to our PBS (G5).

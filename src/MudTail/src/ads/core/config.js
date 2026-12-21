@@ -256,6 +256,27 @@ export function parsePrebidConfig(raw, errors = []) {
   };
 }
 
+/** A same-site path (`/x`, not `//host`) or an https address: where the house endpoints may be. Anything else is refused. */
+function houseAddress(v) {
+  if (typeof v !== 'string') return null;
+  const text = v.trim();
+  if (/^\/(?![/\\])/.test(text)) return isUrl(text) ? text : null;
+  return /^https:\/\//i.test(text) && isUrl(text) ? text : null;
+}
+
+/**
+ * The optional `house` block (G3b): `{ url, eventsUrl }`, the Ads Server's house-ads decision call and its counting
+ * call, both through the site. Both are needed (an ad that cannot be counted is not shown). Absent or invalid → null:
+ * the feature is off and every slot goes through GPT as before (a note in `errors` when the block was there but bad).
+ */
+export function parseHouse(raw, errors = []) {
+  if (raw == null) return null;
+  const url = isObject(raw) ? houseAddress(raw.url) : null;
+  const eventsUrl = isObject(raw) ? houseAddress(raw.eventsUrl) : null;
+  if (!url || !eventsUrl) { errors.push('house: url and eventsUrl must each be a /path or an https address, house ads stay off'); return null; }
+  return { url, eventsUrl };
+}
+
 /**
  * Reads the page config (JSON text or object). Never throws for a bad slot: the slot is dropped and the reason is
  * in `errors`, so one broken slot does not take the page's other ads with it. Throws AdsConfigError only when the
@@ -304,6 +325,8 @@ export function parseAdsConfig(input) {
     slots,
     // null = G1 behaviour; Prebid's code is only loaded when this is set (see ./prebid/)
     prebid: parsePrebidConfig(raw.prebid, errors),
+    // null = no house ads (G3b): { url, eventsUrl }
+    house: parseHouse(raw.house, errors),
   };
   return { config, errors };
 }

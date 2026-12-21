@@ -1105,6 +1105,39 @@ Absent or `enabled: false` leaves the plugin exactly as above and loads no Prebi
   The opt-out pages delete the record and the stored token (`forgetUid2`). The Prebid build now includes `userId` and `uid2IdSystem`
   (282 kB; rebuilt with `npm run build:prebid`). Not covered by tests: the real UID2 operator and a real Prebid auction.
 
+#### House ads (G3b)
+
+An optional `house` block in the page config lets the Ads Server fill a slot with a booked sponsorship or one of our own
+campaigns, with no GPT, no Prebid and no consent wait: `"house": { "url": "/_ads/house", "eventsUrl": "/_ads/house-events" }`
+(each a `/path` on the site or an `https://` address; both are needed, otherwise the block is ignored with a note in
+`errors` and nothing changes). Without it the plugin behaves exactly as above.
+
+- **One decision call per page view.** The first slot to attach starts a `POST house.url` with `{ section, lang, post, auction,
+  device: "mobile" | "desktop", slots: [{ code, type, width?, height? }] }` (at most 20 slots; `width`/`height` are the largest fixed
+  size the slot may serve at the current screen width). Slots that attach in the same tick join that call; a slot attaching later
+  makes its own call. The reply `{ slots: { <code>: { outcome: "sponsor" | "house" | "bid", creative? } } }` is checked: a creative is
+  `{ id, kind: "image" | "native", width, height, alt, title, sponsor, image, click }`.
+- **`sponsor` and `house`** slots are drawn by `ads/house.js`: the picture (an `<img>` with `alt` and the reserved size), or a native
+  card (picture, title, «برعاية» / "Sponsored by" and the sponsor's name). All text is set with `textContent` and attributes, never HTML.
+  A picture is used only when its address starts with `/` (a path on the site, not `//host`) or `https://`; the link only when it is
+  `https://`, and opens in a new tab with `rel="sponsored noopener"`. A creative that breaks these rules counts as `bid`. The label,
+  the reserved room, `data-state` (`loading` then `rendered`, or `failed` when the picture will not load), the mobile anchor's close
+  button, RTL mirroring and `dispose()` work as for GPT slots; `ad:rendered` carries `detail.house = true`, `detail.creativeId` and
+  `detail.outcome`. House slots are never refreshed.
+- **`bid`, an error, a non-2xx reply, no answer within 400 ms, or no `house` block** continue as before (consent, GPT, Prebid). After one
+  failed call the rest of that page view skips the call, so a broken endpoint costs one wait, not one per slot. A slot waits for the house
+  answer before GPT is loaded, so a page whose slots all go to bidding pays at most that round trip.
+- **Consent.** House ads never wait for the consent dialog, and the call carries no viewer id (no cookies, `credentials: "omit"`).
+  `auction` tells the server whether consent already allows an auction, read without waiting (`peekAuction`): no CMP on the page and none
+  in the config → `true` (the same answer the GPT path gets); a CMP that answers `getTCData` at once with a final decision → that
+  decision (`false` for Limited Ads); anything else (CMP still loading, dialog open, no answer yet, an error) → `false`. `false` never
+  claims a consent the visitor has not given; the server then lets a matching house campaign fill the slot.
+- **Counting.** `POST house.eventsUrl` with `{ events: [{ type: "shown" | "click", creative, slot }] }` through `navigator.sendBeacon`
+  (fetch with `keepalive` when the beacon is missing or refuses). `shown` is sent once per slot per page view when at least half of the
+  slot has been in view (`IntersectionObserver`, threshold 0.5; without it, when the ad renders) and only after the picture has loaded;
+  `click` on each click of the link (a middle click too). Nothing that identifies the viewer is sent. A new `configure()` starts a new page
+  view (the batch and the `shown` counts start over), as for a Blazor route change.
+
 ## 3D, VR and AR (XR)
 
 A plugin with two components: `xr-player` shows a scene (glTF/GLB, OBJ and STL models, pictures, 360° panoramas, text,
