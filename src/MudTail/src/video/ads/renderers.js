@@ -3,6 +3,7 @@
 // `ready` rejects on a load error or timeout, so the runner can count the ad as failed and move on.
 
 import { isSafeUrl } from './tracking.js';
+import { ima } from './ima.js';
 
 export const MEDIA_TIMEOUT = 5000;
 
@@ -125,13 +126,13 @@ function html(ad, mount, signal) {
   };
 }
 
-export const RENDERERS = { image: still, gif, video, html };
+export const RENDERERS = { image: still, gif, video, html, ima };
 
-/** Renders one creative. Unknown types (vast, ima: later milestones) reject, so the runner skips them. */
+/** Renders one creative. Unknown types reject, so the runner skips them. */
 export function renderAd(ad, mount, signal, env = {}) {
   const r = RENDERERS[ad?.type];
   if (!r) {
-    return { ready: Promise.reject(Object.assign(new Error(`ad type "${ad?.type}" is not supported yet`), { code: 200 })), done: new Promise(() => {}), duration: 0, time: 0, pause() {}, resume() {}, dispose() {} };
+    return { ready: Promise.reject(Object.assign(new Error(`ad type "${ad?.type}" is not supported`), { code: 200 })), done: new Promise(() => {}), duration: 0, time: 0, pause() {}, resume() {}, dispose() {} };
   }
   return r(ad, mount, signal, env);
 }

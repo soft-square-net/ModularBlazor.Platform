@@ -5,7 +5,7 @@ import { AD_PLAN_TYPE, AD_PLAN_VERSION, DEFAULT_POLICY, parseOffset, resolvePlan
 import { isSafeUrl } from '../ads/tracking.js';
 import { skipOffset } from '../ads/runner.js';
 
-export const AD_TYPES = Object.freeze(['image', 'gif', 'video', 'html']);
+export const AD_TYPES = Object.freeze(['image', 'gif', 'video', 'html', 'ima']);
 export const OVERLAY_PLACES = Object.freeze(['bottom', 'top', 'start', 'end', 'corner-end']);
 export const OVERLAY_SIZES = Object.freeze(['banner', 'square']);
 
@@ -115,15 +115,17 @@ export function validatePlan(plan, duration = NaN, policy = {}) {
     b.ads.forEach((a, i) => {
       const at = (m) => problems.push({ breakId: b.id, adIndex: i, message: `break "${b.id}", ad ${i + 1}: ${m}` });
       if (!AD_TYPES.includes(a.type)) at(`type "${a.type}" is not supported (${AD_TYPES.join(', ')})`);
-      const hasSource = a.type === 'video' ? (a.sources?.length || a.src) : a.type === 'html' ? (a.html || a.src) : a.src;
+      const hasSource = a.type === 'video' ? (a.sources?.length || a.src) : a.type === 'html' ? (a.html || a.src) : a.type === 'ima' ? a.tagUrl : a.src;
       if (!hasSource) at('it has no source');
       if ((a.type === 'image' || a.type === 'gif') && !String(a.alt ?? '').trim()) at('alt text is required for images and GIFs');
       if (a.clickUrl && !isSafeUrl(a.clickUrl)) at('the click URL must be http or https');
+      if (a.type === 'ima' && a.tagUrl && !isSafeUrl(a.tagUrl)) at('the tag URL must be http or https');
+      if (a.fallbackOnly && i === 0) at('a fallback ad needs an ad before it');
       const len = Number(a.duration ?? 0);
-      if (a.type !== 'video' && !(len > 0)) at('it needs a duration in seconds');
+      if (a.type !== 'video' && a.type !== 'ima' && !(len > 0)) at('it needs a duration in seconds');
       if (skipOffset(a, pol) === null && len > pol.maxNonSkippable) at(`a non-skippable ad can be at most ${pol.maxNonSkippable} s`);
-      if (b.kind === 'overlay' && a.type === 'video') at('overlays show images, GIFs or HTML, not video');
-      pod += len;
+      if (b.kind === 'overlay' && (a.type === 'video' || a.type === 'ima')) at('overlays show images, GIFs or HTML, not video');
+      if (!a.fallbackOnly) pod += len;
     });
     if (b.kind !== 'overlay' && pod > pol.maxPodLength) problems.push({ breakId: b.id, message: `break "${b.id}": its ads add up to ${pod} s, more than the ${pol.maxPodLength} s pod limit` });
   }

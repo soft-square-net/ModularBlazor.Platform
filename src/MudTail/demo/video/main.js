@@ -1,13 +1,13 @@
 // MudTail Video demo: the player with a sample ad plan (pre-roll pod, two mid-rolls, an overlay, a post-roll), and
 // the ad-break editor, created the way a Blazor page would (createComponent / create()).
-//   ?src=<video url> plays another video;  ?tab=editor opens the editor.
+//   ?src=<video url> plays another video;  ?tab=editor opens the editor;  ?ads=google plays Google's sample ads (IMA).
 import '../i18n/index.js'; // first: sets the language (and direction) before anything renders
 import '../../src/styles/mudtail.scss';
 import '../styles/demo.css';
 import { initTheme, use, createComponent } from 'mudtail';
 import video from 'mudtail/video';
 import { languageButton } from '../i18n/index.js';
-import { SOURCES, AD_VIDEO, adImage, samplePlan } from './sample.js';
+import { SOURCES, AD_VIDEO, adImage, samplePlan, googlePlan } from './sample.js';
 
 initTheme();
 use(video);
@@ -16,7 +16,8 @@ const params = new URLSearchParams(location.search);
 const SRC = params.get('src') || SOURCES[params.get('kind') ?? 'hls'] || SOURCES.hls;
 const POSTER = undefined;
 const img = adImage;
-const plan = samplePlan();
+const GOOGLE = params.get('ads') === 'google';
+const plan = GOOGLE ? googlePlan() : samplePlan();
 
 const root = document.getElementById('root');
 root.innerHTML = `
@@ -31,12 +32,12 @@ root.innerHTML = `
   </header>
   <main data-pane="player" class="mx-auto p-4" style="max-width:960px">
     <div data-host="player"></div>
-    <p class="mt-3 text-sm" style="color:var(--mud-palette-text-secondary)" data-i18n>A pre-roll pod (skippable after 3 s, then a non-skippable ad), an overlay at 0:25, a video ad at 0:45, an HTML card halfway and a post-roll. Events are logged below; nothing is sent anywhere (no reportUrl, no consent).</p>
+    <p class="mt-3 text-sm" style="color:var(--mud-palette-text-secondary)" data-i18n>${GOOGLE ? 'Google\'s public test ads, played by its IMA SDK: a skippable ad first, and at 0:20 a tag with no ad, so our own ad stands in. Events are logged below.' : 'A pre-roll pod (skippable after 3 s, then a non-skippable ad), an overlay at 0:25, a video ad at 0:45, an HTML card halfway and a post-roll. Events are logged below; nothing is sent anywhere (no reportUrl, no consent).'}</p>
     <div class="flex gap-2 my-2">
       <button type="button" class="mud-vedit__btn" data-act="break" data-i18n>Play a break now (live "Go to break")</button>
       <button type="button" class="mud-vedit__btn" data-act="clear" data-i18n>Clear log</button>
       <span class="flex-1"></span>
-      <a class="mud-vedit__btn" href="?kind=hls">HLS</a><a class="mud-vedit__btn" href="?kind=dash">DASH</a><a class="mud-vedit__btn" href="?kind=mp4">MP4 (10 s)</a>
+      <a class="mud-vedit__btn" href="?kind=hls">HLS</a><a class="mud-vedit__btn" href="?kind=dash">DASH</a><a class="mud-vedit__btn" href="?kind=mp4">MP4 (10 s)</a><a class="mud-vedit__btn" href="?ads=google">Google ads</a>
     </div>
     <ol data-log class="text-xs font-mono" style="max-height:220px;overflow:auto;color:var(--mud-palette-text-secondary)"></ol>
   </main>
@@ -51,7 +52,7 @@ const write = (name, payload) => {
 };
 
 const player = createComponent('video-player', root.querySelector('[data-host="player"]'), {
-  src: SRC, poster: POSTER, title: 'Sample stream', adPlan: plan, autoplay: 'none',
+  src: SRC, poster: POSTER, title: 'Sample stream', adPlan: plan, autoplay: 'none', consent: { ads: GOOGLE && !params.has('noconsent') },
 }, { ad: (p) => write('ad', p), ready: (p) => write('ready', p), play: (p) => write('play', p), pause: (p) => write('pause', p), ended: (p) => write('ended', p), error: (p) => write('error', p) });
 
 let editor = null;

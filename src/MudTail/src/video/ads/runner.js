@@ -32,22 +32,27 @@ function rotate(ads, random) {
 
 /**
  * Which ads of a break actually play, under the policy: out-of-flight ads are dropped, alternatives rotated,
- * non-skippable ads longer than maxNonSkippable refused, and the pod cut once it reaches maxPodLength.
+ * non-skippable ads longer than maxNonSkippable refused, and the pod cut once it reaches maxPodLength. An ad marked
+ * `fallbackOnly` stands in for the ad before it, so it adds nothing to the pod's length; when that ad was dropped,
+ * the fallback takes its place.
  * Pure (dates and randomness injectable), so it is unit-tested. → { play: [{ ad, skipAfter }], dropped: [{ ad, reason }] }
  */
 export function planPod(ads, policy = DEFAULT_POLICY, { now = Date.now(), random = Math.random } = {}) {
   const play = [];
   const dropped = [];
   let total = 0;
-  for (const ad of rotate(ads ?? [], random)) {
-    if (!ad) continue;
+  let hasPrimary = false; // the last ad that is not a fallback made it into the pod
+  for (const entry of rotate(ads ?? [], random)) {
+    if (!entry) continue;
+    const ad = entry.fallbackOnly && !hasPrimary ? { ...entry, fallbackOnly: false } : entry;
+    if (!ad.fallbackOnly) hasPrimary = false;
     if (ad.startAt && Date.parse(ad.startAt) > now) { dropped.push({ ad, reason: 'flight' }); continue; }
     if (ad.endAt && Date.parse(ad.endAt) < now) { dropped.push({ ad, reason: 'flight' }); continue; }
     const skipAfter = skipOffset(ad, policy);
     const length = Number(ad.duration ?? 0);
     if (skipAfter === null && length > (policy.maxNonSkippable ?? Infinity)) { dropped.push({ ad, reason: 'nonSkippableTooLong' }); continue; }
-    if (play.length && total + length > (policy.maxPodLength ?? Infinity)) { dropped.push({ ad, reason: 'podLength' }); continue; }
-    total += length;
+    if (!ad.fallbackOnly && play.length && total + length > (policy.maxPodLength ?? Infinity)) { dropped.push({ ad, reason: 'podLength' }); continue; }
+    if (!ad.fallbackOnly) { total += length; hasPrimary = true; }
     play.push({ ad, skipAfter });
   }
   return { play, dropped };
@@ -56,8 +61,9 @@ export function planPod(ads, policy = DEFAULT_POLICY, { now = Date.now(), random
 const fmt = (s) => { const v = Math.max(0, Math.ceil(s)); return `${Math.floor(v / 60)}:${String(v % 60).padStart(2, '0')}`; };
 
 /**
- * Plays a linear break in `layer`. env: { policy, t, track(event, info), emit(name, payload), muted(), visible(),
- * focusInside(), announce(text) }. Returns a controller: { done (Promise → { skipped, errors }), pause, resume, skip,
+ * Plays a linear break in `layer`. A `fallbackOnly` ad plays only when the ad before it could not be shown.
+ * env: { policy, t, track(event, info), emit(name, payload), muted(), focusInside(), announce(text),
+ * network() → { consent, preview, autoplayed, lang } for ad-network ads, onPauseChange() }. Returns a controller: { done (Promise → { skipped, errors }), pause, resume, skip,
  * setMuted, get paused, get index, dispose }.
  */
 export function runLinearBreak(brk, layer, env) {
@@ -67,6 +73,9 @@ export function runLinearBreak(brk, layer, env) {
   let current = null;
   let paused = false;
   let index = -1;
+  let shown = false; // the last ad reached its first frame
+  let number = 0; // the ad's number for the viewer; a fallback keeps the number of the ad it replaces
+  const total = Math.max(1, play.filter((p) => !p.ad.fallbackOnly).length);
   let skippedAny = false;
   const errors = [];
   let skipNow = null;
@@ -106,8 +115,8 @@ export function runLinearBreak(brk, layer, env) {
   const updateBar = (ad, skipAfter) => {
     const left = Math.max(0, (current?.duration || 0) - (current?.time || 0));
     const label = ad?.label ?? t('video.ad.label', {}, 'Ad');
-    badge.textContent = play.length > 1
-      ? t('video.ad.ofCount', { label, n: index + 1, count: play.length, time: fmt(left) }, '{label} {n} of {count} · {time}')
+    badge.textContent = total > 1
+      ? t('video.ad.ofCount', { label, n: number, count: total, time: fmt(left) }, '{label} {n} of {count} · {time}')
       : t('video.ad.single', { label, time: fmt(left) }, '{label} · {time}');
     if (skipAfter === null) { skip.hidden = true; return; }
     skip.hidden = false;
@@ -123,6 +132,8 @@ export function runLinearBreak(brk, layer, env) {
   };
 
   const playOne = async ({ ad, skipAfter }) => {
+    shown = false;
+    skip.setAttribute('aria-disabled', 'true');
     stage.replaceChildren();
     const mount = document.createElement('div');
     mount.className = 'mud-video__ad-mount';
@@ -130,20 +141,26 @@ export function runLinearBreak(brk, layer, env) {
     visit.hidden = !(ad.clickUrl && isSafeUrl(ad.clickUrl));
     visit.onclick = () => click(ad);
     mount.onclick = (e) => { if (e.target === mount || e.target.classList.contains('mud-video__creative')) click(ad); };
-    current = renderAd(ad, mount, abort.signal, { muted: env.muted?.() ?? true, onQuartile: (q) => report(q, ad) });
+    current = renderAd(ad, mount, abort.signal, {
+      t, ...env.network?.(), muted: env.muted?.() ?? true, onQuartile: (q) => report(q, ad), onEvent: (name) => report(name, ad),
+      // An ad network's own controls pause and resume too (IMA pauses an ad when it is clicked).
+      onPaused: (p) => { if (p === paused) return; paused = p; report(p ? 'pause' : 'resume', ad); env.onPauseChange?.(); },
+    });
+    bar.hidden = !!current.ownUi;
     let skipped = false;
     const skipped$ = new Promise((resolve) => { skipNow = () => { skipped = true; resolve(); }; });
     skip.onclick = () => { if (skip.getAttribute('aria-disabled') !== 'false') return; skipNow(); };
     try {
       await current.ready;
+      shown = true;
       if (paused) current.pause();
       report('impression', ad);
       report('start', ad);
       env.announce?.(t('video.ad.announce', { n: Math.round(current.duration || 0) }, 'Advertisement, {n} seconds'));
       tick = setInterval(() => updateBar(ad, skipAfter), 250);
       updateBar(ad, skipAfter);
-      await Promise.race([current.done, skipped$, new Promise((_, rej) => abort.signal.addEventListener('abort', () => rej(new Error('aborted')), { once: true }))]);
-      if (skipped) { skippedAny = true; report('skip', ad); }
+      const end = await Promise.race([current.done, skipped$, new Promise((_, rej) => abort.signal.addEventListener('abort', () => rej(new Error('aborted')), { once: true }))]);
+      if (skipped || end?.skipped) { skippedAny = true; report('skip', ad); }
       else report('complete', ad);
     } catch (e) {
       if (abort.signal.aborted) throw e;
@@ -160,7 +177,12 @@ export function runLinearBreak(brk, layer, env) {
     emit('ad', { event: 'breakStart', breakId: brk.id, position: brk.position, count: play.length });
     track('breakStart', { brk });
     try {
-      for (index = 0; index < play.length; index++) await playOne(play[index]);
+      for (index = 0; index < play.length; index++) {
+        const { ad } = play[index];
+        if (ad.fallbackOnly && shown) continue;
+        if (!ad.fallbackOnly) number++;
+        await playOne(play[index]);
+      }
     } catch { /* aborted (disposed) */ }
     emit('ad', { event: 'breakEnd', breakId: brk.id, position: brk.position, skipped: skippedAny, errors: errors.length });
     track('breakEnd', { brk });
@@ -177,7 +199,7 @@ export function runLinearBreak(brk, layer, env) {
     get paused() { return paused; },
     pause() { if (paused) return; paused = true; current?.pause(); if (current) report('pause', play[index]?.ad); },
     resume() { if (!paused) return; paused = false; current?.resume(); if (current) report('resume', play[index]?.ad); },
-    skip() { if (skip.getAttribute('aria-disabled') === 'false') skipNow?.(); },
+    skip() { if (current?.skip) current.skip(); else if (skip.getAttribute('aria-disabled') === 'false') skipNow?.(); },
     setMuted(m) { current?.setMuted?.(m); if (current) report(m ? 'mute' : 'unmute', play[index]?.ad); },
     dispose() { abort.abort(); clearInterval(tick); },
   };
@@ -192,7 +214,7 @@ export function runLinearBreak(brk, layer, env) {
 export function showOverlay(brk, host, env) {
   const { policy = DEFAULT_POLICY, t, track, emit } = env;
   const { play } = planPod(brk.ads, policy);
-  const ad = play.map((p) => p.ad).find((a) => a.type !== 'video') ?? null;
+  const ad = play.map((p) => p.ad).find((a) => a.type !== 'video' && a.type !== 'ima') ?? null;
   if (!ad) { env.onClosed?.(); return { hide() {}, dispose() {} }; }
   const abort = new AbortController();
   const box = document.createElement('div');

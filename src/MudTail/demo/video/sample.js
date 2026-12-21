@@ -35,3 +35,18 @@ export function samplePlan() {
     ],
   };
 }
+
+/** Google's public IMA sample tags (test ads, no revenue): https://developers.google.com/interactive-media-ads/docs/sdks/html5/client-side/tags */
+const googleTag = (unit, more = '') => `https://pubads.g.doubleclick.net/gampad/ads?iu=/21775744923/external/${unit}&sz=640x480&gdfp_req=1&output=vast&unviewed_position_start=1&env=vp&impl=s&correlator=[CACHEBUSTING]${more}`;
+
+/** A skippable Google pre-roll, and a break at 0:20 whose tag has no ad, so our own ad stands in. */
+export function googlePlan() {
+  const house = (id) => ({ id, type: 'image', fallbackOnly: true, src: adImage('sponsor-wide.svg'), alt: 'Our own ad, shown because Google had none', duration: 5 });
+  return {
+    type: 'mudtail-ad-plan', version: 1, policy: { minGap: 0 },
+    breaks: [
+      { id: 'pre', offset: 'start', ads: [{ id: 'google', type: 'ima', tagUrl: googleTag('single_preroll_skippable') }, house('house1')] },
+      { id: 'nofill', offset: 20, ads: [{ id: 'empty', type: 'ima', tagUrl: googleTag('mudtail_demo_no_such_unit') }, house('house2')] },
+    ],
+  };
+}

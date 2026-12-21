@@ -9,8 +9,9 @@
 //   adPlan | adPlanSrc   the ad plan (object) or a URL that serves it (the Ads Server's plan endpoint)
 //   autoplay     'none' (default) | 'muted' (lazy: starts muted once half the player is on screen) | 'sound'
 //   lazy         true (default): the source is attached only when the player nears the viewport
-//   reportUrl, consent: { ads }   first-party reporting and the consent gate (see ads/tracking.js)
-//   tracking     false in previews: no beacons, no reports
+//   reportUrl, consent: { ads }   first-party reporting and the consent gate (see ads/tracking.js); ad-network ads
+//                (type 'ima') also play only with consent.ads
+//   tracking     false in previews: no beacons, no reports, a placeholder instead of ad-network ads
 //   policy       overrides the plan's policy block (the editor's preview uses this)
 //   loop, controls (default true), startAt (seconds)
 // Events (emit): ready, play, pause, ended, error, ad ({ event, breakId, adId, … }), state.
@@ -18,6 +19,7 @@
 import { createScheduler } from './ad-schedule.js';
 import { attachSource, pickSource } from './sources.js';
 import { createTracker } from './ads/tracking.js';
+import { loadIma } from './ads/ima.js';
 import { runLinearBreak, showOverlay } from './ads/runner.js';
 
 const ICONS = {
@@ -130,6 +132,8 @@ export function createVideoPlayer(host, options = {}, emit = () => {}, deps = {}
     track: (event, info) => tracker.track(event, info),
     muted: () => video.muted,
     focusInside: () => root.contains(document.activeElement),
+    network: () => ({ consent: !!consent.ads, preview: opts.tracking === false, autoplayed: autoStarted && !userActed, lang: root.closest('[lang]')?.lang || undefined }),
+    onPauseChange: () => syncPlayButton(),
   };
 
   // ───── ad plan ─────
@@ -177,10 +181,19 @@ export function createVideoPlayer(host, options = {}, emit = () => {}, deps = {}
     return adQueue;
   }
 
+  /** Google's SDK takes seconds on a first visit, so it is fetched before the break, once an ad needs it and may use it. */
+  function warmUpNetwork() {
+    if (!sourceAttached || !consent.ads || opts.tracking === false) return;
+    planReady.then(() => {
+      if (!disposed && sched?.breaks.some((b) => b.ads?.some((a) => a.type === 'ima'))) loadIma().catch(() => {}); // the break reports it
+    });
+  }
+
   // ───── playback ─────
   async function ensureSource() {
     if (sourceAttached) return;
     sourceAttached = true;
+    warmUpNetwork();
     const source = pickSource(opts.src, (type) => video.canPlayType(type) !== '');
     if (!source) { emit('error', { code: 'source', message: 'no source' }); return; }
     try {
@@ -399,7 +412,7 @@ export function createVideoPlayer(host, options = {}, emit = () => {}, deps = {}
     skipAd: () => ad?.skip(),
     /** Plays a linear break now (the live operator's "Go to break", or the editor's preview of one break). */
     playBreak: (brk) => playBreaks([{ position: 'mid', kind: 'linear', at: video.currentTime, ...brk, id: brk.id ?? `adhoc-${Date.now()}` }]),
-    setConsent: (c) => { consent = { ...consent, ...c }; tracker.setConsent(consent); },
+    setConsent: (c) => { consent = { ...consent, ...c }; tracker.setConsent(consent); warmUpNetwork(); },
     async setSource({ src, adPlan = null, adPlanSrc = null, poster } = {}) {
       ad?.dispose(); ad = null;
       for (const h of overlayHandles.values()) h.hide();

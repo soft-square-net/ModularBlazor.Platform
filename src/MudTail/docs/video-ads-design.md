@@ -446,7 +446,14 @@ The `video` plugin exists in `src/video/`, in two editions built like the Animat
 - **Demo:** `demo/video.html` (`npm run dev`, then `/video.html`; `?kind=hls|dash|mp4`, `?tab=editor`).
 - **Tests:** `node --test src/video/*.test.js`: 27 pass (scheduler, live cues, pod planning, macros, sources, the
   editor model and validation, the two editions).
-- **Not yet:** VAST/VMAP and IMA (M3), timeline thumbnails (need CORS on the media host), quality menu (the adapters
+- **Google ads, G4's player half (2026-12-21):** ad type `ima` (`ads/ima.js`) plays a VAST tag through Google's IMA SDK,
+  with consent only. The SDK is fetched as the player nears the screen: on a first visit it took about 6 s here, most
+  of the 8 s limit. `fallbackOnly` ads stand in for no fill, a blocker, no consent or a late answer, so an `auction`
+  break is an `ima` ad followed by the house ad (§15.2, step 4). Previews show a placeholder, never an ad request.
+  Seen in Chromium with Google's public test tags: impression, quartiles, click-pause, resume, skip and no fill.
+  **Still open in G4:** Prebid video (`buildVideoUrl`), the Ads Server's plan endpoint that marks the breaks and
+  builds the tag, GAM video units, and passing the CMP's answer to the player on published pages.
+- **Not yet:** VMAP, timeline thumbnails (need CORS on the media host), quality menu (the adapters
   expose `levels`), the Blazor Razor wrappers, Prebid video, SIMID/OMID, and anything server-side (the Ads Server's
   plan endpoint and event ingest are in its own repository). Checked in the in-app browser (Chromium) only: Safari,
   iOS and Firefox are untested, and the Arabic ad labels still need an Arabic editor's review.

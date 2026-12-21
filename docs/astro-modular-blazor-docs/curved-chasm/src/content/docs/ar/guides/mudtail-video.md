@@ -90,6 +90,26 @@ const player = createComponent('video-player', document.querySelector('#player')
   وسطية.
 - يتخطى الإعلان الذي يفشل أو لا يحمل في الوقت المحدد، فلا يعطل إعلان معيب الفيديو.
 
+### إعلانات Google (IMA)
+
+```js
+{ id: 'pre', offset: 'start', ads: [
+  { id: 'g', type: 'ima', tagUrl: 'https://pubads.g.doubleclick.net/gampad/ads?iu=/1234/video&output=vast&…&correlator=[CACHEBUSTING]' },
+  { id: 'house', type: 'image', fallbackOnly: true, src: '/ads/house.webp', alt: 'اشترك', duration: 5 },
+] }
+```
+
+يطلب الإعلان من نوع `ima` إعلاناً من Google Ad Manager، أو من أي شبكة تعطي رابط وسم VAST، ويشغّله بمكتبة IMA من Google.
+أما `fallbackOnly: true` فيجعل الإعلان يُعرض فقط إذا تعذر عرض الإعلان الذي قبله.
+
+- **الموافقة:** دون `consent.ads` لا يُحمّل شيء من Google، ويُعرض الإعلان البديل.
+- **التحميل:** تأتي المكتبة من `imasdk.googleapis.com`، فقط لخطة فيها إعلان `ima` وعند اقتراب المشغّل من الشاشة. ويجب أن
+  تسمح سياسة أمان المحتوى (CSP) في الصفحة بسكربتات إعلانات Google وإطاراتها وصورها ووسائطها.
+- **المظهر:** ترسم IMA العد التنازلي وزر التخطي، فلا أثر لـ`skipAfter` و`clickUrl` و`label` ولا لحدود الخطة: اضبطها في
+  Ad Manager.
+- **الفشل:** عند عدم وجود إعلان، أو وجود مانع إعلانات، أو تأخر الرد أكثر من 8 ثوانٍ، ينتقل المشغّل إلى الإعلان البديل ثم الفيديو.
+- **المعاينة:** تعرض معاينة المحرّر نصاً بديلاً ولا تطلب إعلاناً من Google أبداً.
+
 ## المحرر
 
 ```js
@@ -133,8 +153,9 @@ player = await mud.InvokeAsync<IJSObjectReference>("create", "video-player", hos
 
 ## الحدود
 
-- غير مبني بعد: VAST وVMAP وIMA، والصور المصغرة على الخط الزمني، وقائمة الجودة، ومكونات Razor.
+- غير مبني بعد: VMAP، والمزايدة المسبقة للفيديو (Prebid)، وإعلانات Google في البث المباشر، والصور المصغرة على الخط الزمني، وقائمة الجودة، ومكونات Razor.
 - فحص في Chromium فقط. ولم يختبر على Safari ولا iOS ولا Firefox.
+- جُربت إعلانات Google بوسوم Google التجريبية العامة فقط، لا بشبكة Ad Manager حقيقية.
 - لم يجرب التحميل عبر `UI.MudTail` ولا بناء الموقع داخل مضيف يعمل.
 - نصوص الإعلانات العربية ما زالت بحاجة إلى مراجعة محرر عربي.
 - لا يقدم [خادم الإعلانات](/ar/ads-server/) خطط إعلانات الفيديو بعد.
