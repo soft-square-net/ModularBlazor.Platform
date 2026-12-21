@@ -1063,7 +1063,7 @@ Absent or `enabled: false` leaves the plugin exactly as above and loads no Prebi
 - The custom Prebid build `dist/mudtail.prebid.js` (a classic script; UI.MudTail serves it next to the ads script) loads
   lazily after GPT is up. `npm run build:prebid` builds it from the Prebid.js release pinned in
   `src/ads/prebid/build.config.mjs` (modules: consentManagementTcf, tcfControl, priceFloors, currency, gptPreAuction,
-  prebidServerBidAdapter, userId, sharedIdSystem, id5IdSystem, uid2IdSystem, plus the browser bidders listed there or in `PREBID_BIDDERS`); `build:ads` runs it. The first
+  prebidServerBidAdapter, userId, sharedIdSystem, id5IdSystem, uid2IdSystem, houseBidAdapter (ours, see G3c), plus the browser bidders listed there or in `PREBID_BIDDERS`); `build:ads` runs it. The first
   run installs Prebid.js into `node_modules/.cache/mudtail-prebid` (a few minutes, Node 24+).
 - GPT's initial load and its own lazy loading are off. When a slot comes within the lazy margin of the viewport (the same
   `fetchMarginPercent`, times `mobileScaling` on phones) the auction runs, Prebid sets `hb_pb`, `hb_bidder`, `hb_pb_<bidder>`
@@ -1103,7 +1103,7 @@ Absent or `enabled: false` leaves the plugin exactly as above and loads no Prebi
   configured and a token kept from an earlier visit is deleted (the sign-up record stays, as consent may come back). No auction ever
   waits for the ID; the email never leaves the browser, no server of ours receives the hash; bidders see the UID2 token, not the email.
   The opt-out pages delete the record and the stored token (`forgetUid2`). The Prebid build now includes `userId` and `uid2IdSystem`
-  (282 kB; rebuilt with `npm run build:prebid`). Not covered by tests: the real UID2 operator and a real Prebid auction.
+  (rebuilt with `npm run build:prebid`; 307 kB since the `house` bidder). Not covered by tests: the real UID2 operator and a real Prebid auction.
 
 #### House ads (G3b)
 
@@ -1137,6 +1137,38 @@ campaigns, with no GPT, no Prebid and no consent wait: `"house": { "url": "/_ads
   slot has been in view (`IntersectionObserver`, threshold 0.5; without it, when the ad renders) and only after the picture has loaded;
   `click` on each click of the link (a middle click too). Nothing that identifies the viewer is sent. A new `configure()` starts a new page
   view (the batch and the `shown` counts start over), as for a Blazor route change.
+
+#### House campaigns in the auction (G3c)
+
+A `bid` slot of the house reply may carry `bid: { cpm, currency: "USD", creative }` (an eligible CPM campaign; the creative has the shape
+of a sponsor creative, with a width and height). When that happens **and** the page config has a `house` block **and** Prebid is in use
+(the page config has `prebid.enabled` and consent allows an auction, the same rule as before), the plugin adds the bidder `house`
+(`params: {}`) to that slot's Prebid ad unit, so the campaign competes on price with the other bidders and, through GAM, with AdX.
+A `bid` without a usable price (zero, not USD, over 1000), without a creative or whose size is not one of the slot's sizes at that
+width is ignored; sponsor and house slots never reach Prebid. Prebid's price floors and currency conversion apply to it as to any bidder.
+
+- **No network call.** `src/ads/prebid/house/houseBidAdapter.js` is a Prebid 11 module (`registerBidder`, code `house`, banner). Prebid has no
+  runtime adapter registration, and `bidderFactory` always makes an HTTP request, so the module swaps the `ajax` its `callBids` receives for a local
+  one that answers with the request's own data: the bid is read from `window.__mudtailHouseBids[adUnitCode]`, put there by the plugin just
+  before `requestBids`. Validation, floors, currency, events and targeting stay Prebid's own. TCF vendor enforcement would drop a bidder with no
+  Global Vendor List id, so the consent config lists `house` in `vendorExceptions` (it is first party and sends nothing).
+- **Fixed markup.** The bid's `ad` is built by `buildHouseAd` (`house/houseBid.js`) from one template: every text and address is escaped,
+  the picture must be a `/` path (made absolute on https pages, since the ad is drawn inside GAM's frame) or an https address, the click
+  https only, the link opens in a new tab with `rel="sponsored noopener"`; native creatives become the same card. No script, no advertiser HTML.
+  The bid has `netRevenue: true`, `ttl: 300` and `meta.advertiserDomains` from the click address.
+- **Build.** `LOCAL_FILES` / `LOCAL_MODULES` in `src/ads/prebid/build.config.mjs` list our own Prebid files. `npm run build:prebid` copies
+  them into the cached Prebid tree (`modules/houseBidAdapter.js`, `libraries/mudtailHouse/houseBid.js`) before the gulp build and adds
+  `houseBidAdapter` to the module list. The pure part (`houseBid.js`) is tested in node; the adapter itself is not, only the built file was run
+  in a real browser against Prebid 11.55.0 (a bid of 2.5 USD came back with targeting `hb_bidder=house`, `hb_pb=2.50`).
+- **Counting.** `POST house.eventsUrl` also takes `won` and `lost` (same body shape: `{ type, creative, slot }`), once per slot per page view:
+  `won` on Prebid's `bidWon` for bidder `house`; `lost` on `auctionEnd` when the house bid took part and is not the highest bid of its ad
+  unit (or was dropped by a floor). When the house bid is the highest at `auctionEnd`, GAM still chooses between it and AdX, so nothing is sent
+  then. **Documented limitation:** when GAM delivers a house bid, the ad is drawn by Prebid's universal creative inside GAM's frame, so `shown`
+  and `click` happen there and the page does not count them. In G3c `shown` for GAM-delivered house bids is approximated by `won`; a house bid
+  that loses in GAM after having been the Prebid winner is neither `won` nor `lost`. `shown` and `click` are still counted by the page for ads it
+  draws itself (the G3b path).
+- Not covered by tests: delivery through real GAM line items and Prebid's universal creative. The Ads Server's line items for
+  `hb_bidder=house` are its own change.
 
 ## 3D, VR and AR (XR)
 

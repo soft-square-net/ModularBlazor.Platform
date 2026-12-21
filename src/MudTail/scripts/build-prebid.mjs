@@ -4,6 +4,8 @@
 //   npm run build:prebid                          modules from src/ads/prebid/build.config.mjs
 //   PREBID_BIDDERS=rubiconBidAdapter npm run build:prebid   extra browser bidders for this build
 //
+// Our own modules (LOCAL_MODULES in build.config.mjs, today the `house` bidder) are copied into the Prebid tree before the build.
+//
 // Prebid is not a dependency of MudTail: its release is installed once into node_modules/.cache/mudtail-prebid
 // (about 400 packages, a few minutes) and its own gulp build produces the file. Needs Node >= 24.
 
@@ -13,7 +15,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const { PREBID_VERSION, CORE_MODULES, BROWSER_BIDDERS } = await import(pathToFileURL(path.join(root, 'src/ads/prebid/build.config.mjs')).href);
+const { PREBID_VERSION, CORE_MODULES, BROWSER_BIDDERS, LOCAL_FILES, LOCAL_MODULES } = await import(pathToFileURL(path.join(root, 'src/ads/prebid/build.config.mjs')).href);
 
 const cache = path.join(root, 'node_modules/.cache/mudtail-prebid');
 const prebidDir = path.join(cache, 'node_modules/prebid.js');
@@ -39,7 +41,13 @@ if (!readFileSync(path.join(prebidDir, 'node_modules/typescript/package.json'), 
 }
 
 const extra = (process.env.PREBID_BIDDERS ?? '').split(',').map((s) => s.trim()).filter(Boolean);
-const modules = [...new Set([...CORE_MODULES, ...BROWSER_BIDDERS, ...extra])];
+const modules = [...new Set([...CORE_MODULES, ...LOCAL_MODULES, ...BROWSER_BIDDERS, ...extra])];
+// Our own modules (the `house` bidder) go into Prebid's tree first: gulp finds them like any module of its own
+for (const { from, to } of LOCAL_FILES) {
+  const target = path.join(prebidDir, to);
+  mkdirSync(path.dirname(target), { recursive: true });
+  copyFileSync(path.join(root, 'src/ads/prebid', from), target);
+}
 console.log(`Prebid.js ${PREBID_VERSION}: ${modules.join(', ')}`);
 run(process.execPath, [path.join(prebidDir, 'node_modules/gulp/bin/gulp.js'), 'build', `--modules=${modules.join(',')}`], prebidDir);
 

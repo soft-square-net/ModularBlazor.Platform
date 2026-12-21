@@ -4,6 +4,7 @@
 
 import { sizesAt } from '../../core/layout.js';
 import { UID2_STORAGE } from '../../core/audience.js';
+import { HOUSE_BIDDER } from '../house/houseBid.js';
 
 /** The banner sizes Prebid may ask for at this width (no "fluid": Prebid has no such size). */
 export function bannerSizes(slot, width) {
@@ -25,7 +26,7 @@ function dealsFor(prebid, bidder, slotType) {
  * mobile anchor on desktop) or no bidder has params for this slot type.
  * `maxHeight` is the mobile anchor's height limit.
  */
-export function buildAdUnit(slot, elementId, prebid, { width, maxHeight = Infinity } = {}) {
+export function buildAdUnit(slot, elementId, prebid, { width, maxHeight = Infinity, house = null } = {}) {
   const sizes = bannerSizes(slot, width).filter((s) => s[1] <= maxHeight);
   if (!sizes.length) return null;
   const bids = [];
@@ -37,6 +38,8 @@ export function buildAdUnit(slot, elementId, prebid, { width, maxHeight = Infini
     if (pmp) bid.ortb2Imp = { pmp };
     bids.push(bid);
   }
+  // G3c: the CPM house campaign bids as `house` when its creative is one of the sizes this slot takes here
+  if (house && sizes.some((s) => s[0] === house.creative.width && s[1] === house.creative.height)) bids.push({ bidder: HOUSE_BIDDER, params: {} });
   if (!bids.length) return null;
   return {
     code: elementId,
@@ -91,11 +94,11 @@ export const serverBidders = (prebid) => prebid.bidders.filter((b) => b.mode ===
  * The object for pbjs.setConfig(). `consent` is consentConfig() from ./consent.js.
  * `deviceType()` → 'mobile' | 'desktop', the floors schema's third field. Prebid's own auction timeout is timeoutMs; the failsafe (later) is ours, in ./auction.js.
  */
-export function buildPbjsConfig(prebid, consent, { deviceType = () => 'desktop', emailHash = null } = {}) {
+export function buildPbjsConfig(prebid, consent, { deviceType = () => 'desktop', emailHash = null, houseBidder = false } = {}) {
   const config = {
     timeout: prebid.timeoutMs,
     enableSendAllBids: true, // hb_pb_<bidder> for every bidder: the line items match per bidder (G2 plan)
-    sendBidsControl: { bidLimit: prebid.bidders.length },
+    sendBidsControl: { bidLimit: prebid.bidders.length + (houseBidder ? 1 : 0) },
     currency: currencyConfig(prebid),
     priceGranularity: { buckets: priceBuckets(prebid.priceGranularity.buckets) },
     userSync: { syncEnabled: true, syncDelay: 3000, filterSettings: { iframe: { bidders: '*', filter: 'include' } } },

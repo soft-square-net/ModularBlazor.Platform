@@ -16,28 +16,14 @@ import { sizesAt } from './core/layout.js';
 import { consentDecision } from './core/consent.js';
 import { auctionAllowed } from './prebid/core/consent.js';
 import { DESKTOP_MIN_WIDTH } from './core/config.js';
+import { safeImage, safeClick, parseCreative, parseHouseBid } from './prebid/house/houseBid.js';
 
 export const HOUSE_TIMEOUT_MS = 400;
 export const HOUSE_MAX_SLOTS = 20;
-const MAX_TEXT = 300;
-const MAX_URL = 2048;
-
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
-const positiveInt = (v) => (Number.isInteger(v) && v > 0 && v <= 100000 ? v : null);
-const text = (v) => (typeof v === 'string' ? v.trim().slice(0, MAX_TEXT) : '');
-const BAD_URL_CHARS = /[\s\u0000-\u001f\u007f]/;
 
-/** A picture address we draw: a path on the site (`/x`, not `//host` or `/\host`) or an https address. Else null. */
-export function safeImage(value) {
-  if (typeof value !== 'string' || value.length > MAX_URL || BAD_URL_CHARS.test(value)) return null;
-  return /^\/(?![/\\])/.test(value) || /^https:\/\/[^/\\]/i.test(value) ? value : null;
-}
-
-/** An address a click goes to: https only. Else null. */
-export function safeClick(value) {
-  if (typeof value !== 'string' || value.length > MAX_URL || BAD_URL_CHARS.test(value)) return null;
-  return /^https:\/\/[^/\\]/i.test(value) ? value : null;
-}
+// The address and creative checks are shared with the Prebid house bidder (it is copied into the Prebid build)
+export { safeImage, safeClick };
 
 /**
  * Whether the visitor's consent already allows an auction, decided from what the page knows right now and never by
@@ -57,22 +43,6 @@ export function peekAuction(win, cfg) {
   return Boolean(decision?.ready) && auctionAllowed(decision);
 }
 
-/** One creative of the reply → plain data, or null when it is not usable (then the slot is left to GPT). */
-function parseCreative(raw) {
-  if (!isObject(raw)) return null;
-  const id = positiveInt(raw.id);
-  if (!id || (raw.kind !== 'image' && raw.kind !== 'native')) return null;
-  const image = safeImage(raw.image);
-  const title = text(raw.title);
-  if (raw.kind === 'image' && !image) return null;
-  if (raw.kind === 'native' && !title) return null;
-  return {
-    id, kind: raw.kind, image, title,
-    width: positiveInt(raw.width), height: positiveInt(raw.height),
-    alt: text(raw.alt), sponsor: text(raw.sponsor), click: safeClick(raw.click),
-  };
-}
-
 /**
  * The decision reply `{ slots: { code: { outcome, creative? } } }` → Map(code → { outcome, creative }) for the slots
  * a house ad fills. A `bid` slot, an unknown outcome, a missing or unusable creative are simply not in the map.
@@ -84,6 +54,21 @@ export function parseHouseReply(json) {
     if (!isObject(entry) || (entry.outcome !== 'sponsor' && entry.outcome !== 'house')) continue;
     const creative = parseCreative(entry.creative);
     if (creative) out.set(code, { outcome: entry.outcome, creative });
+  }
+  return out;
+}
+
+/**
+ * The house bids of the reply: Map(code → { cpm, currency, creative }) for the `bid` slots that carry a usable `bid` (G3c). They
+ * enter the Prebid auction as the `house` bidder; a slot without one is not in the map.
+ */
+export function parseHouseBids(json) {
+  const out = new Map();
+  const slots = isObject(json) && isObject(json.slots) ? json.slots : {};
+  for (const [code, entry] of Object.entries(slots)) {
+    if (!isObject(entry) || entry.outcome !== 'bid') continue;
+    const bid = parseHouseBid(entry.bid);
+    if (bid) out.set(code, bid);
   }
   return out;
 }
@@ -110,6 +95,7 @@ export function createHouseClient({ win = window, timeoutMs = HOUSE_TIMEOUT_MS }
   let batch = null;
   let started = false;
   let failed = false;
+  let bids = new Map(); // slot code → house bid of this page view (G3c)
 
   function meta(cfg, lang) {
     const t = cfg.targeting ?? {};
@@ -143,7 +129,10 @@ export function createHouseClient({ win = window, timeoutMs = HOUSE_TIMEOUT_MS }
           credentials: 'omit', cache: 'no-store', keepalive: false, signal: controller?.signal,
         })
           .then((response) => (response.ok ? response.json() : null))
-          .then((json) => done(json === null ? null : parseHouseReply(json)))
+          .then((json) => {
+            if (json !== null && mine === generation) for (const [code, bid] of parseHouseBids(json)) bids.set(code, bid);
+            done(json === null ? null : parseHouseReply(json));
+          })
           .catch(() => done(null));
       } catch { done(null); }
     });
@@ -177,7 +166,9 @@ export function createHouseClient({ win = window, timeoutMs = HOUSE_TIMEOUT_MS }
         batch.items.push(item);
       });
     },
-    reset() { generation++; batch = null; started = false; failed = false; },
+    /** The CPM house bid the reply carried for this slot (G3c), or null. Read after request() resolved with null. */
+    bidFor: (code) => bids.get(code) ?? null,
+    reset() { generation++; batch = null; started = false; failed = false; bids = new Map(); },
   };
 }
 

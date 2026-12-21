@@ -18,6 +18,10 @@ export function auctionAllowed(decision) {
  * pbjs.setConfig({ consentManagement }): the TCF v2 block. null when there is no CMP on the page and GDPR does not
  * apply: Prebid's TCF module would only log "TCF CMP not found" (an uncaught rejection) on every auction.
  */
+// Our own `house` bidder (G3c) has no vendor on the Global Vendor List: it is first party, makes no request and sends nothing,
+// so TCF vendor enforcement must not drop it (an auction only runs when consent allows one, see auctionAllowed).
+const vendorExceptions = ['house'];
+
 export function consentConfig(decision, { timeoutMs = 1000, hasCmp = true } = {}) {
   if (decision?.gdpr === false && !hasCmp) return null;
   return {
@@ -27,9 +31,9 @@ export function consentConfig(decision, { timeoutMs = 1000, hasCmp = true } = {}
       // No CMP answer in time: assume GDPR applies (enforce) unless the CMP told us it does not
       defaultGdprScope: decision?.gdpr !== false,
       rules: [
-        { purpose: 'storage', enforcePurpose: true, enforceVendor: true },
-        { purpose: 'basicAds', enforcePurpose: true, enforceVendor: true },
-        { purpose: 'measurement', enforcePurpose: true, enforceVendor: true },
+        { purpose: 'storage', enforcePurpose: true, enforceVendor: true, vendorExceptions },
+        { purpose: 'basicAds', enforcePurpose: true, enforceVendor: true, vendorExceptions },
+        { purpose: 'measurement', enforcePurpose: true, enforceVendor: true, vendorExceptions },
       ],
     },
   };

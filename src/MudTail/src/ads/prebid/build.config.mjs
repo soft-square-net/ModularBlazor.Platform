@@ -27,3 +27,16 @@ export const CORE_MODULES = [
  * Also settable per build: PREBID_BIDDERS=rubiconBidAdapter,appnexusBidAdapter npm run build:prebid
  */
 export const BROWSER_BIDDERS = [];
+
+/**
+ * Our own Prebid modules (G3c): files of this repo that the build copies into the cached Prebid tree before gulp runs, and
+ * the module names it adds to the list. `from` is relative to src/ads/prebid, `to` relative to the Prebid.js package.
+ * houseBidAdapter is the `house` bidder: the Ads Server's CPM house campaign competes in the auction with no network call
+ * (see house/houseBidAdapter.js). It imports from Prebid's tree, so it is written for the `to` path and cannot run in node;
+ * houseBid.js (its pure part) is tested in node and shipped next to it under libraries/.
+ */
+export const LOCAL_FILES = [
+  { from: 'house/houseBidAdapter.js', to: 'modules/houseBidAdapter.js' },
+  { from: 'house/houseBid.js', to: 'libraries/mudtailHouse/houseBid.js' },
+];
+export const LOCAL_MODULES = ['houseBidAdapter'];

@@ -784,6 +784,13 @@ adapter. For an `auction` slot or break, it returns the best eligible CPM campai
 its creative (banner HTML or VAST). GAM line items for `hb_bidder=house` let it compete with SSPs and Google above
 the same floors. House bids must be honest: no inflated prices. Capping, pacing and targeting stay in the Ads Server.
 
+**Built for display slots (G3c, MudTail):** the `house` bidder is a Prebid module of our own
+(`src/ads/prebid/house/houseBidAdapter.js`, copied into the Prebid tree by `build:prebid`). It makes **no network call**: the
+plugin has the Ads Server's house reply (`bid: { cpm, currency: "USD", creative }` on a `bid` slot) and hands it over on
+`window.__mudtailHouseBids[adUnitCode]`; the adapter answers from that, with the banner HTML built from one fixed template (escaped
+values, no advertiser HTML, no script). Prebid's price floors, currency and TCF checks apply as for every bidder. Video breaks
+(this section's VAST path) are not part of G3c.
+
 ### 18.6 What goes where
 
 - **MudTail `ads` plugin (new, display):** loads GPT and Prebid.js lazily, defines slots with reserved sizes (no
