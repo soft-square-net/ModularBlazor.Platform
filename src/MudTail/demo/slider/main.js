@@ -5,7 +5,7 @@ import '../../src/styles/mudtail.scss';
 import '../styles/demo.css';
 import { initTheme, use, autoInit, setDirection, getDirection } from 'mudtail';
 import animator from 'mudtail/animator/player';
-import { sceneFromTemplate, serializeScene, createLayer, createClip, addLayer, fallbackHtml } from '../../src/animator/index.js';
+import { sceneFromTemplate, serializeScene, createLayer, createClip, addLayer, fallbackHtml, createSlider, createSlide, validateSlider, resolveSlides, sliderToScene } from '../../src/animator/index.js';
 
 initTheme();
 use(animator);
@@ -13,7 +13,31 @@ use(animator);
 const AR = ['عاجل', 'أخبار', 'الشريحة', 'رياضة', 'ثقافة', 'تفاصيل'];
 const IMG = (hue) => `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="300"><rect width="600" height="300" fill="hsl(${hue} 70% 45%)"/></svg>`)}`;
 
+// The same slider as a mudtail-page-slider document: simple slides, a post slide and a query slide (the host supplies
+// the post data, as the Content Designer would), a designed slide, all merged into one slides scene.
+function buildFromDocument(arabic) {
+  const doc = createSlider({ name: arabic ? 'أهم الأخبار (مستند)' : 'Top stories (document)', hold: 4, direction: arabic ? 'rtl' : 'auto' });
+  doc.slides.push(
+    createSlide('simple', { title: arabic ? 'مجلس المدينة يقر حديقة الواجهة البحرية' : 'Council approves the waterfront park', text: arabic ? 'تفاصيل القرار' : 'What was decided', image: { src: IMG(200), alt: '' } }),
+    createSlide('post', { postId: 'p-sport' }),
+    createSlide('query', { query: 'culture', limit: 2 }),
+  );
+  const problems = validateSlider(doc);
+  const posts = {
+    'p-sport': { title: arabic ? 'نورثبريدج يحسم اللقب' : 'Northbridge seal the title', text: arabic ? 'مباراة مثيرة' : 'A late thriller', image: { src: IMG(20), alt: '' } },
+    __query: () => [
+      { title: arabic ? 'المهرجان يعود' : 'The festival returns', image: { src: IMG(280), alt: '' } },
+      { title: arabic ? 'معرض جديد' : 'A new exhibition', image: { src: IMG(140), alt: '' } },
+    ],
+  };
+  const scene = sliderToScene(resolveSlides(doc, posts));
+  scene.settings.controls = true;
+  say(problems.length ? `document problems: ${problems.join('; ')}` : `document ok: ${doc.slides.length} slides -> ${scene.labels.length} after resolving`);
+  return scene;
+}
+
 function build(arabic) {
+  if (useDoc) return buildFromDocument(arabic);
   const s = sceneFromTemplate('slideshow');
   s.name = arabic ? 'أهم الأخبار' : 'Top stories';
   s.settings.slideHold = 4;
@@ -44,6 +68,7 @@ root.innerHTML = `
     <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-block:1rem">
       <button id="ltr" type="button">English / LTR</button>
       <button id="rtl" type="button">عربي / RTL</button>
+      <button id="doc" type="button" aria-pressed="false">Source: scene</button>
       <button id="nojs" type="button">Show the no-JS markup</button>
     </div>
     <div id="slider-host"></div>
@@ -55,8 +80,11 @@ const slot = document.getElementById('slider-host');
 let host = null;
 const say = (m) => { log.textContent = `${m}\n${log.textContent}`.split('\n').slice(0, 12).join('\n'); };
 let player = null;
+let useDoc = new URLSearchParams(location.search).get('source') === 'document';
+let lastArabic = false;
 
 function mount(arabic) {
+  lastArabic = arabic;
   player?.dispose();
   setDirection(arabic ? 'rtl' : 'ltr');
   document.documentElement.lang = arabic ? 'ar' : 'en';
@@ -78,5 +106,9 @@ function mount(arabic) {
 
 document.getElementById('ltr').onclick = () => mount(false);
 document.getElementById('rtl').onclick = () => mount(true);
+const docBtn = document.getElementById('doc');
+const syncDoc = () => { docBtn.textContent = useDoc ? 'Source: document' : 'Source: scene'; docBtn.setAttribute('aria-pressed', String(useDoc)); };
+docBtn.onclick = () => { useDoc = !useDoc; syncDoc(); mount(lastArabic); };
+syncDoc();
 document.getElementById('nojs').onclick = () => { const b = document.getElementById('nojs-box'); b.hidden = !b.hidden; };
 mount(new URLSearchParams(location.search).get('dir') === 'rtl');
