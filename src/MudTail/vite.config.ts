@@ -27,6 +27,7 @@ const lib = path.resolve(root, 'src');
 //   task-calendar -> dist/mudtail.task-calendar.js  the Task Calendar plugin (tasks and shifts), styles included
 //   ads    -> dist/mudtail.ads.js       the Ads plugin (Google Ad Manager slots)
 //   ads-site -> dist/mudtail.ads.site.js  the Ads site edition: standalone, for server-rendered public pages
+//   slider-site -> dist/mudtail.slider.site.js  the page slider, standalone, for server-rendered public pages
 //   video-site -> dist/mudtail.video.site.js  the video player, standalone, for server-rendered public pages
 //   (none) -> the demo/showcase app in demo/ (dev server, or `build:demo` into dist-demo/)
 
@@ -141,6 +142,26 @@ export default defineConfig(({ mode }) => {
           fileName: () => (playerOnly ? 'mudtail.animator.player.js' : 'mudtail.animator.js'),
         },
         rolldownOptions: { external: [/^gsap$/] },
+      },
+    };
+  }
+
+  if (mode === 'slider-site') {
+    // slider-site -> dist/mudtail.slider.site.js  the standalone page slider for server-rendered pages: GSAP core bundled,
+    //                its plugins as chunks beside it (UI.MudTail serves them from js/plugins/)
+    return {
+      publicDir: false,
+      build: {
+        outDir: 'dist',
+        emptyOutDir: false,
+        sourcemap: true,
+        target: 'es2022',
+        lib: {
+          entry: path.resolve(lib, 'animator/site.js'),
+          formats: ['es'],
+          fileName: () => 'mudtail.slider.site.js',
+        },
+        rolldownOptions: { output: { minify: true, chunkFileNames: 'chunks/slider-site-[name]-[hash].js' } },
       },
     };
   }
