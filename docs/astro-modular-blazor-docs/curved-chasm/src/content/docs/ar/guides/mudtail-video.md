@@ -56,7 +56,7 @@ const player = createComponent('video-player', document.querySelector('#player')
 | `autoplay` | `'none'` (الافتراضي)، أو `'muted'` (يبدأ عند ظهور نصفه ويتوقف عند الابتعاد)، أو `'sound'` |
 | `lazy` | الافتراضي `true`: يربط المصدر عند اقتراب المشغل من الشاشة |
 | `poster` و`title` و`captions` و`loop` و`startAt` و`controls` | الترجمات مسارات WebVTT |
-| `reportUrl` و`videoId` و`consent` و`tracking` | التقارير ومنارات الإعلان. لا يرسل شيء قبل أن تكون `consent.ads` صحيحة، و`tracking: false` تعطل الاثنين |
+| `reportUrl` و`videoId` و`consent` و`tracking` | التقارير ومنارات الإعلان، ولا ترسل إلا إذا كانت `consent.ads` صحيحة (ما عدا [عدّ إعلاناتنا](#عدّ-إعلاناتنا))، و`tracking: false` تعطل الاثنين |
 | `policy` | لا يأخذ المشغل منه إلا `minGap` و`seek`؛ وباقي القواعد تأتي من الخطة |
 
 **التوابع:** `play` و`pause` و`toggle` و`seek` و`mute` و`skipAd` و`playBreak({ ads })` و`setConsent` و`setSource`
@@ -109,6 +109,13 @@ const player = createComponent('video-player', document.querySelector('#player')
   Ad Manager.
 - **الفشل:** عند عدم وجود إعلان، أو وجود مانع إعلانات، أو تأخر الرد أكثر من 8 ثوانٍ، ينتقل المشغّل إلى الإعلان البديل ثم الفيديو.
 - **المعاينة:** تعرض معاينة المحرّر نصاً بديلاً ولا تطلب إعلاناً من Google أبداً.
+
+### عدّ إعلاناتنا
+
+تسمي خطة خادم الإعلانات إعلاناته `{slot type}:{creative}`، مثل `video:12`. ويرسل المشغّل ظهورها (`impression`) والنقر عليها
+(`click`) إلى `reportUrl` حتى دون موافقة، فتتوقف الحملة عند هدفها مهما كان جواب المشاهدين. ولا يحوي هذا السطر إلا
+`{ "event": "impression", "adId": "video:12" }`، ويُرسل دون ملفات تعريف ارتباط ودون عنوان الصفحة المُحيلة. أما باقي الأحداث
+والإعلانات والمنارات في `tracking` فتنتظر `consent.ads`. وعند سحب الموافقة يُختصر ما لم يُرسل بعد إلى هذا العدّ وحده.
 
 ## المحرر
 

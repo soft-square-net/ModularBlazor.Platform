@@ -340,7 +340,7 @@ engagement. Safari plays only muted, inline, on-screen video, and Low Power Mode
 - Third-party beacons, VAST and IMA set cookies and fingerprint. In the EU/UK they need prior consent (GDPR and
   ePrivacy), and Google requires an IAB TCF string (v2.3 for strings made since 1 March 2026).
 - The player has a **consent gate**: `consent: { ads, personalised, tcString }`. With `ads: false`, only first-party
-  aggregate events are sent, and third-party breaks are skipped. With `personalised: false`, IMA requests
+  counts of our own ads are sent (`impression` and `click`, with the ad's id and nothing else), and third-party breaks are skipped. With `personalised: false`, IMA requests
   non-personalised ads (`npa=1`).
 - **Google's rules:** for EEA, UK and Swiss traffic Google requires a **Google-certified** CMP using TCF and listing
   Google (vendor 755). TCF v2.3 has been mandatory for TC strings created since 1 March 2026. A missing or invalid
@@ -438,7 +438,9 @@ The `video` plugin exists in `src/video/`, in two editions built like the Animat
   sandboxed HTML renderers with load timeouts; pods with "Ad 1 of 2 · 0:12", a skip button that counts down
   (`aria-disabled`, focus moves to it only if focus was in the player), "Visit advertiser"; overlays with close (×,
   Esc); `planPod` applies flights, weighted rotation (`slot` + `weight`), the non-skippable limit and the pod
-  length; beacons with VAST macros and batched first-party reporting (`reportUrl`), both behind the consent gate.
+  length; beacons with VAST macros and batched first-party reporting (`reportUrl`), both behind the consent gate,
+  except the impressions and clicks of the Ads Server's own ads (ids like `video:12`), counted without consent and
+  without cookies so that a campaign stops at its goal (2026-12-21).
 - **Editor** (`editor/`): load a video, timeline with draggable breaks (arrow keys too), add pre/mid/overlay/post,
   inspector for every break and ad field, media picker through `pickmedia` / `completePick`, validation that blocks
   saving (alt text, sources, safe URLs, non-skippable limit, pod length, overlay types), undo/redo, preview in the
@@ -451,8 +453,9 @@ The `video` plugin exists in `src/video/`, in two editions built like the Animat
   of the 8 s limit. `fallbackOnly` ads stand in for no fill, a blocker, no consent or a late answer, so an `auction`
   break is an `ima` ad followed by the house ad (§15.2, step 4). Previews show a placeholder, never an ad request.
   Seen in Chromium with Google's public test tags: impression, quartiles, click-pause, resume, skip and no fill.
-  **Still open in G4:** Prebid video (`buildVideoUrl`), the Ads Server's plan endpoint that marks the breaks and
-  builds the tag, GAM video units, and passing the CMP's answer to the player on published pages.
+  The Ads Server's plan endpoint marks the breaks and builds the tag (its README, "Ads in videos (G4)"); Module.Site
+  gives published players the plan's address, the report's address and the CMP's answer.
+  **Still open in G4:** Prebid video (`buildVideoUrl`) and GAM video units.
 - **Not yet:** VMAP, timeline thumbnails (need CORS on the media host), quality menu (the adapters
   expose `levels`), the Blazor Razor wrappers, Prebid video, SIMID/OMID, and anything server-side (the Ads Server's
   plan endpoint and event ingest are in its own repository). Checked in the in-app browser (Chromium) only: Safari,

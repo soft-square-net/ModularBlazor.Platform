@@ -171,7 +171,7 @@ export const VIDEO_PAGE = {
         ['adPlan | adPlanSrc', 'The ad plan, or a URL that returns it (204/404 = no ads).'],
         ['autoplay', '<code>\'none\'</code> (default), <code>\'muted\'</code> (starts muted when half on screen, pauses when scrolled away), <code>\'sound\'</code>.'],
         ['poster, title, captions, loop, startAt, controls', 'Captions are WebVTT tracks <code>{ src, srclang, label, default }</code>, drawn in MudTail\'s caption box.'],
-        ['reportUrl, consent, tracking, videoId', 'Batched first-party reporting and ad beacons, only with <code>consent.ads</code>, which Google ads need too; <code>tracking: false</code> turns them off and shows a placeholder for Google ads (previews).'],
+        ['reportUrl, consent, tracking, videoId', 'Batched first-party reporting and ad beacons, only with <code>consent.ads</code>, which Google ads need too. The impressions and clicks of the Ads Server\'s own ads (ids like <code>video:12</code>) are counted without it, with nothing about the viewer; <code>tracking: false</code> turns them off and shows a placeholder for Google ads (previews).'],
         ['policy', 'Overrides the plan\'s policy: <code>minGap</code> (120 s), <code>skipAfter</code> (5 s), <code>maxNonSkippable</code> (30 s), <code>maxPodLength</code> (90 s), <code>seek</code> (<code>last</code> | <code>all</code> | <code>none</code>).'],
       ] },
       { title: 'Player methods and events', rows: [

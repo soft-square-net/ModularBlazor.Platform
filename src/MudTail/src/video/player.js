@@ -9,8 +9,8 @@
 //   adPlan | adPlanSrc   the ad plan (object) or a URL that serves it (the Ads Server's plan endpoint)
 //   autoplay     'none' (default) | 'muted' (lazy: starts muted once half the player is on screen) | 'sound'
 //   lazy         true (default): the source is attached only when the player nears the viewport
-//   reportUrl, consent: { ads }   first-party reporting and the consent gate (see ads/tracking.js); ad-network ads
-//                (type 'ima') also play only with consent.ads
+//   reportUrl, consent: { ads }   first-party reporting and the consent gate (see ads/tracking.js: only the counts of
+//                our own ads pass it); ad-network ads (type 'ima') also play only with consent.ads
 //   tracking     false in previews: no beacons, no reports, a placeholder instead of ad-network ads
 //   policy       overrides the plan's policy block (the editor's preview uses this)
 //   loop, controls (default true), startAt (seconds)

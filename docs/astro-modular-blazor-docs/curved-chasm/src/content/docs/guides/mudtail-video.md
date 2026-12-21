@@ -61,7 +61,7 @@ Its events bubble from the element as `video:ad`, `video:ended` and so on.
 | `autoplay` | `'none'` (default), `'muted'` (starts when half on screen, pauses when scrolled away), `'sound'` |
 | `lazy` | Default `true`: the source is attached when the player nears the viewport |
 | `poster`, `title`, `captions`, `loop`, `startAt`, `controls` | Captions are WebVTT tracks |
-| `reportUrl`, `videoId`, `consent`, `tracking` | Reporting and ad beacons. Nothing is sent until `consent.ads` is true; `tracking: false` turns both off. Google ads need `consent.ads` too |
+| `reportUrl`, `videoId`, `consent`, `tracking` | Reporting and ad beacons, only with `consent.ads` (except the [counts of our own ads](#counting-our-own-ads)); `tracking: false` turns both off. Google ads need `consent.ads` too |
 | `policy` | In the player only `minGap` and `seek` are taken from here; the other rules come from the plan |
 
 **Methods:** `play`, `pause`, `toggle`, `seek`, `mute`, `skipAd`, `playBreak({ ads })`, `setConsent`, `setSource`,
@@ -117,6 +117,14 @@ Google's IMA SDK. One tag may answer with several ads.
   fallback, then to the video.
 - **Preview:** the editor's preview shows a placeholder and never asks Google for an ad.
 - A tag must return one break. VMAP, which places its own breaks, is not supported.
+
+### Counting our own ads
+
+The Ads Server's plan names its own ads `{slot type}:{creative}`, such as `video:12`. Their `impression` and `click` go to
+`reportUrl` even without consent, so a campaign stops at its goal whatever viewers answer. Such an entry is only
+`{ "event": "impression", "adId": "video:12" }`, sent without cookies or a referrer. Every other event, every other ad and
+the beacons in `tracking` still wait for `consent.ads`. When consent is withdrawn, what was not sent yet is cut down to these
+counts.
 
 ## Editor
 
