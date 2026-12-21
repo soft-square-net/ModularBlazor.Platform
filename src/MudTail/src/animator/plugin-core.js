@@ -3,6 +3,7 @@
 // behaves the same in both.
 
 import { scenePluginNames } from './plugin-needs.js';
+import { sceneFromList } from './slider-dom.js';
 import { createPlayer } from './player.js';
 import { ANIMATOR_ICONS } from './studio/icons.js';
 import { normalizeScene, validateScene, serializeScene, createScene, SCENE_TYPE, SCENE_VERSION } from './scene.js';
@@ -98,6 +99,25 @@ export function sceneBehaviorFactory(playerComponent) {
     const emit = (name, payload) => el.dispatchEvent(new CustomEvent(`animator:${name}`, { detail: payload, bubbles: true }));
     const handle = playerComponent(el, options, emit, ctx);
     el.mudAnimator = handle; // page scripts can drive it: document.querySelector('[data-mud=animator-scene]').mudAnimator.next()
+    const dispose = handle.dispose;
+    handle.dispose = () => { delete el.mudAnimator; dispose(); };
+    return handle;
+  };
+}
+
+/**
+ * The data-mud="page-slider" behaviour: the host holds a server-rendered list (the no-JS markup) and no script; the
+ * list is read into a slider document, turned into a slides scene and played. data-hold (seconds, default 6),
+ * data-direction (auto | ltr | rtl). The list stays in the host: the player restores it if it cannot start.
+ */
+export function pageSliderBehaviorFactory(playerComponent) {
+  return (el, ctx) => {
+    const d = el.dataset;
+    const scene = sceneFromList(el, { hold: Number(d.hold ?? 6) || 0, direction: d.direction || 'auto' });
+    if (!scene) return null; // nothing to slide: leave the list as it is
+    const emit = (name, payload) => el.dispatchEvent(new CustomEvent(`animator:${name}`, { detail: payload, bubbles: true }));
+    const handle = playerComponent(el, { scene, view: 'auto', controls: true, label: d.label || el.getAttribute('aria-label') || undefined }, emit, ctx);
+    el.mudAnimator = handle;
     const dispose = handle.dispose;
     handle.dispose = () => { delete el.mudAnimator; dispose(); };
     return handle;

@@ -32,14 +32,21 @@ export function layerSlideIndex(scene, layer) {
 /** What each slide says and shows, in reading order (largest text first = the heading). */
 export function slideSummaries(scene) {
   const labels = sortedLabels(scene);
-  const slides = (labels.length ? labels : [{ name: scene.name, time: 0 }]).map((l) => ({ name: l.name, texts: [], images: [] }));
+  const slides = (labels.length ? labels : [{ name: scene.name, time: 0 }]).map((l) => ({ name: l.name, texts: [], images: [], links: [] }));
   const view = scene.views[0].id;
   const assetSrc = (props) => (props.assetId ? scene.assets.find((a) => a.id === props.assetId)?.src : '') || props.src || '';
   for (const layer of scene.layers) {
-    if (layer.hidden || (layer.kind !== 'text' && layer.kind !== 'image')) continue;
+    if (layer.hidden || (layer.kind !== 'text' && layer.kind !== 'image' && layer.kind !== 'html')) continue;
     const props = resolveLayerProps(scene, layer, view);
     const slide = slides[Math.min(layerSlideIndex(scene, layer), slides.length - 1)];
-    if (layer.kind === 'text') {
+    if (layer.kind === 'html') {
+      // Only links count: <a href="…">text</a> (what the Animator's button layers and sliderToScene produce).
+      for (const m of String(props.html ?? '').matchAll(/<a\s[^>]*?href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/gi)) {
+        const href = m[1].replace(/&amp;/g, '&');
+        const text = m[2].replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').trim();
+        if (text && href && href !== '#' && isSafeUrl(href) && !/^data:/i.test(href)) slide.links.push({ href, text });
+      }
+    } else if (layer.kind === 'text') {
       const text = String(props.text ?? '').trim();
       if (text) slide.texts.push({ text, size: props.fontSize ?? 0 });
     } else {
@@ -61,6 +68,7 @@ export function fallbackHtml(scene, { label = scene.name, lang = '' } = {}) {
     const body = [
       head ? `<h3>${esc(head.text)}</h3>` : '',
       ...rest.map((t) => `<p>${esc(t.text)}</p>`),
+      ...s.links.map((l) => `<p><a href="${esc(l.href)}">${esc(l.text)}</a></p>`),
       ...s.images.map((im) => `<img src="${esc(im.src)}" alt="${esc(im.alt)}" loading="${i === 0 ? 'eager' : 'lazy'}" decoding="async">`),
     ].join('');
     return `<li>${body}</li>`;

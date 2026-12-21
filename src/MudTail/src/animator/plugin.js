@@ -21,7 +21,7 @@ import { ANIMATOR_AR } from './messages.ar.js';
 import { TEMPLATES, sceneFromTemplate } from './templates.js';
 import { PRESETS } from './presets.js';
 import { EFFECTS } from './effects.js';
-import { ANIMATOR_VERSION, depsFor, playerComponentFactory, sceneBehaviorFactory, playerApi } from './plugin-core.js';
+import { ANIMATOR_VERSION, depsFor, playerComponentFactory, sceneBehaviorFactory, pageSliderBehaviorFactory, playerApi } from './plugin-core.js';
 
 export { ANIMATOR_VERSION };
 
@@ -61,7 +61,7 @@ const animator = {
   icons: ANIMATOR_ICONS,
   messages: { ar: ANIMATOR_AR },
   components: { 'animator-player': playerComponent, 'animator-studio': studioComponent },
-  behaviors: { 'animator-scene': sceneBehaviorFactory(playerComponent) },
+  behaviors: { 'animator-scene': sceneBehaviorFactory(playerComponent), 'page-slider': pageSliderBehaviorFactory(playerComponent) },
 
   setup(ctx) {
     const deps = fullDeps(ctx);

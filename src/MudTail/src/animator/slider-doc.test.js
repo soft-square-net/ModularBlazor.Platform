@@ -49,3 +49,12 @@ test('a designed slide is merged with its clips moved to its place and ids renew
   assert.equal(l.clips[0].start, 0.5); // the source is untouched
   assert.equal(slideSummaries(s)[1].texts[0].text, 'Designed');
 });
+
+test('a simple slide with a link round-trips into the fallback list as a real <a>', async () => {
+  const { fallbackHtml } = await import('./slider.js');
+  const d = createSlider();
+  d.slides.push(createSlide('simple', { title: 'T & co', href: '/ar/news/x?a=1&b=2', linkText: 'اقرأ المزيد' }), createSlide('simple', { title: 'Bad', href: 'javascript:alert(1)', linkText: 'x' }));
+  const html = fallbackHtml(sliderToScene(d));
+  assert.match(html, /<a href="\/ar\/news\/x\?a=1&amp;b=2">اقرأ المزيد<\/a>/);
+  assert.doesNotMatch(html, /javascript:/);
+});

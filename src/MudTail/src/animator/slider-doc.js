@@ -17,6 +17,8 @@ export const SLIDER_TYPE = 'mudtail-page-slider';
 export const SLIDER_VERSION = 1;
 export const SLIDE_KINDS = ['simple', 'designed', 'post', 'query'];
 const SLIDE_SECONDS = 4;
+const escText = (v) => String(v ?? '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+const escAttr = (v) => escText(v).replace(/"/g, '&quot;');
 
 export function createSlider({ name = 'Slider', direction = 'auto', hold = 6, background = '#0f172a' } = {}) {
   return { type: SLIDER_TYPE, version: SLIDER_VERSION, id: uid('slider'), name, direction, hold, background, slides: [] };
@@ -97,6 +99,7 @@ export function sliderToScene(doc, { views = DEFAULT_VIEWS } = {}) {
     if (s.background) addLayer(scene, createLayer('shape', { shape: 'rect', x: 0, y: 0, width: base.width, height: base.height, background: s.background }, { name: 'Background' })).clips.push(createClip('tween', { start: t, duration: 0.01, from: { opacity: 0 }, to: { opacity: 1 } }));
     if (s.image?.src && isSafeUrl(s.image.src)) at('image', { src: s.image.src, alt: s.image.alt ?? '', x: 0, y: 0, width: base.width, height: base.height, fit: 'cover' }, 'Image');
     if (s.title) at('text', { text: s.title, fontSize: 64, fontWeight: 700, x: 80, y: Math.round(base.height * 0.55), width: base.width - 160, height: 90, color: '#ffffff' }, 'Title');
+    if (s.href && isSafeUrl(s.href) && s.linkText) at('html', { x: 80, y: Math.round(base.height * 0.55) + 190, width: 280, height: 56, html: `<a href="${escAttr(s.href)}" style="display:flex;align-items:center;justify-content:center;height:100%;border-radius:999px;background:#fff;color:#111827;font:600 18px/1 system-ui,sans-serif;text-decoration:none">${escText(s.linkText)}</a>` }, 'Link');
     if (s.text) at('text', { text: s.text, fontSize: 28, x: 80, y: Math.round(base.height * 0.55) + 100, width: base.width - 160, height: 80, color: '#e2e8f0' }, 'Text');
     t += SLIDE_SECONDS;
   }

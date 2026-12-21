@@ -37,7 +37,7 @@ function buildFromDocument(arabic) {
 }
 
 function build(arabic) {
-  if (useDoc) return buildFromDocument(arabic);
+  if (useDoc()) return buildFromDocument(arabic);
   const s = sceneFromTemplate('slideshow');
   s.name = arabic ? 'أهم الأخبار' : 'Top stories';
   s.settings.slideHold = 4;
@@ -80,7 +80,8 @@ const slot = document.getElementById('slider-host');
 let host = null;
 const say = (m) => { log.textContent = `${m}\n${log.textContent}`.split('\n').slice(0, 12).join('\n'); };
 let player = null;
-let useDoc = new URLSearchParams(location.search).get('source') === 'document';
+let source = new URLSearchParams(location.search).get('source') || 'scene'; // scene | document | list
+const useDoc = () => source === 'document';
 let lastArabic = false;
 
 function mount(arabic) {
@@ -88,6 +89,7 @@ function mount(arabic) {
   player?.dispose();
   setDirection(arabic ? 'rtl' : 'ltr');
   document.documentElement.lang = arabic ? 'ar' : 'en';
+  if (source === 'list') return mountList(arabic);
   const scene = build(arabic);
   // A fresh host each time: what a server sends is the fallback list plus the scene JSON; the behaviour upgrades it.
   host = document.createElement('div');
@@ -104,11 +106,34 @@ function mount(arabic) {
   say(`${arabic ? 'RTL' : 'LTR'} ready, dir=${getDirection()}`);
 }
 
+// What the Widgets module emits: finished HTML, no script, no inline JSON. The page-slider behaviour does the rest.
+function mountList(arabic) {
+  const items = arabic
+    ? [['مجلس المدينة يقر حديقة الواجهة البحرية', 'تفاصيل القرار', 200, '/ar/news/park', 'اقرأ المزيد'], ['نورثبريدج يحسم اللقب', 'مباراة مثيرة', 20, '/ar/news/title', 'اقرأ المزيد'], ['المهرجان يعود', '', 280, '/ar/news/festival', 'اقرأ المزيد']]
+    : [['Council approves the waterfront park', 'What was decided', 200, '/en/news/park', 'Read more'], ['Northbridge seal the title', 'A late thriller', 20, '/en/news/title', 'Read more'], ['The festival returns', '', 280, '/en/news/festival', 'Read more']];
+  const li = items.map(([t, p, hue, href, more]) => `<li><h3>${t}</h3>${p ? `<p>${p}</p>` : ''}<p><a href="${href}">${more}</a></p><img src="${IMG(hue)}" alt="" loading="lazy"></li>`).join('');
+  host = document.createElement('section');
+  host.className = 'mud-widget mud-widget-slider';
+  host.dataset.widget = 'slider';
+  host.dataset.mud = 'page-slider';
+  host.dataset.hold = '4';
+  host.innerHTML = `<ol class="mud-anim-fallback" aria-label="${arabic ? 'آخر الأخبار' : 'Latest news'}">${li}</ol>`;
+  document.getElementById('nojs-box').innerHTML = host.innerHTML;
+  document.getElementById('title').textContent = arabic ? 'شريط الصفحة' : 'Page slider';
+  slot.replaceChildren(host);
+  autoInit(slot);
+  host.addEventListener('animator:slide', (e) => say(`slide ${e.detail.index + 1}/${e.detail.count} ${e.detail.label}`));
+  player = host.mudAnimator;
+  window.sliderHandle = player;
+  say(`list ready (${arabic ? 'RTL' : 'LTR'}): ${player ? 'player started' : 'NO player'}`);
+}
+
 document.getElementById('ltr').onclick = () => mount(false);
 document.getElementById('rtl').onclick = () => mount(true);
 const docBtn = document.getElementById('doc');
-const syncDoc = () => { docBtn.textContent = useDoc ? 'Source: document' : 'Source: scene'; docBtn.setAttribute('aria-pressed', String(useDoc)); };
-docBtn.onclick = () => { useDoc = !useDoc; syncDoc(); mount(lastArabic); };
+const ORDER = ['scene', 'document', 'list'];
+const syncDoc = () => { docBtn.textContent = `Source: ${source}`; docBtn.setAttribute('aria-pressed', String(source !== 'scene')); };
+docBtn.onclick = () => { source = ORDER[(ORDER.indexOf(source) + 1) % ORDER.length]; syncDoc(); mount(lastArabic); };
 syncDoc();
 document.getElementById('nojs').onclick = () => { const b = document.getElementById('nojs-box'); b.hidden = !b.hidden; };
 mount(new URLSearchParams(location.search).get('dir') === 'rtl');

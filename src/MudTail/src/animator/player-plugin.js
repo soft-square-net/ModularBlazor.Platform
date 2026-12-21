@@ -8,7 +8,7 @@
 
 import { ANIMATOR_PLAYER_CSS } from './styles.js';
 import { ANIMATOR_AR } from './messages.ar.js';
-import { ANIMATOR_VERSION, PLAYER_ICONS, depsFor, playerComponentFactory, sceneBehaviorFactory, playerApi } from './plugin-core.js';
+import { ANIMATOR_VERSION, PLAYER_ICONS, depsFor, playerComponentFactory, sceneBehaviorFactory, pageSliderBehaviorFactory, playerApi } from './plugin-core.js';
 import { lazyPlugins, ensurePlugins } from './gsap-plugins-lazy.js';
 
 export { ANIMATOR_VERSION };
@@ -26,7 +26,7 @@ const animatorPlayer = {
   icons: PLAYER_ICONS,
   messages: { ar: Object.fromEntries(Object.entries(ANIMATOR_AR).filter(([k]) => k.startsWith('animator.player.'))) },
   components: { 'animator-player': playerComponent },
-  behaviors: { 'animator-scene': sceneBehaviorFactory(playerComponent) },
+  behaviors: { 'animator-scene': sceneBehaviorFactory(playerComponent), 'page-slider': pageSliderBehaviorFactory(playerComponent) },
   setup: (ctx) => playerApi(ctx, lazyDeps(ctx), 'player'),
 };
 
