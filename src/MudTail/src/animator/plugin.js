@@ -13,7 +13,7 @@
 // It imports nothing from MudTail: it uses ctx.mudtail and ctx.gsap, so the same file works bundled or loaded at runtime.
 
 import { GSDevTools } from 'gsap/GSDevTools';
-import { PLUGIN_FEATURES } from './gsap-plugins.js';
+import { PLUGIN_FEATURES, registerAnimatorPlugins } from './gsap-plugins.js';
 import { createStudio } from './studio/Studio.js';
 import { ANIMATOR_ICONS } from './studio/icons.js';
 import { ANIMATOR_CSS, ANIMATOR_TOKENS } from './styles.js';
@@ -26,10 +26,11 @@ import { ANIMATOR_VERSION, depsFor, playerComponentFactory, sceneBehaviorFactory
 export { ANIMATOR_VERSION };
 
 const EXTRA = { GSDevTools }; // the Studio's preview (and the player's devtools option) use it
-const playerComponent = playerComponentFactory(EXTRA);
+const fullDeps = (ctx) => depsFor(ctx, registerAnimatorPlugins(ctx.gsap, EXTRA));
+const playerComponent = playerComponentFactory(fullDeps);
 
 function studioComponent(host, options, emit, ctx) {
-  const studio = createStudio(host, options ?? {}, emit, depsFor(ctx, EXTRA));
+  const studio = createStudio(host, options ?? {}, emit, fullDeps(ctx));
   return {
     getScene: () => studio.getScene(),
     getSceneJson: () => studio.getSceneJson(),
@@ -63,7 +64,7 @@ const animator = {
   behaviors: { 'animator-scene': sceneBehaviorFactory(playerComponent) },
 
   setup(ctx) {
-    const deps = depsFor(ctx, EXTRA);
+    const deps = fullDeps(ctx);
     return {
       ...playerApi(ctx, deps, 'full'),
       /** createStudio(host, options, onEvent) → studio handle. */
