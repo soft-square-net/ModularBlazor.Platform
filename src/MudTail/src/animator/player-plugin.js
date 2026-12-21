@@ -8,11 +8,14 @@
 
 import { ANIMATOR_PLAYER_CSS } from './styles.js';
 import { ANIMATOR_AR } from './messages.ar.js';
-import { ANIMATOR_VERSION, PLAYER_ICONS, depsFor, playerComponentFactory, sceneBehaviorFactory, playerApi } from './plugin-core.js';
+import { ANIMATOR_VERSION, PLAYER_ICONS, depsFor, playerComponentFactory, sceneBehaviorFactory, pageSliderBehaviorFactory, playerApi } from './plugin-core.js';
+import { lazyPlugins, ensurePlugins } from './gsap-plugins-lazy.js';
 
 export { ANIMATOR_VERSION };
 
-const playerComponent = playerComponentFactory();
+// GSAP plugins load on demand (each its own chunk next to this file), only those the scene uses.
+const lazyDeps = (ctx) => depsFor(ctx, lazyPlugins(ctx.gsap), (names) => ensurePlugins(ctx.gsap, names));
+const playerComponent = playerComponentFactory(lazyDeps);
 
 const animatorPlayer = {
   name: 'animator',
@@ -23,8 +26,8 @@ const animatorPlayer = {
   icons: PLAYER_ICONS,
   messages: { ar: Object.fromEntries(Object.entries(ANIMATOR_AR).filter(([k]) => k.startsWith('animator.player.'))) },
   components: { 'animator-player': playerComponent },
-  behaviors: { 'animator-scene': sceneBehaviorFactory(playerComponent) },
-  setup: (ctx) => playerApi(ctx, depsFor(ctx), 'player'),
+  behaviors: { 'animator-scene': sceneBehaviorFactory(playerComponent), 'page-slider': pageSliderBehaviorFactory(playerComponent) },
+  setup: (ctx) => playerApi(ctx, lazyDeps(ctx), 'player'),
 };
 
 export default animatorPlayer;
