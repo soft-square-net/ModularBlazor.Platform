@@ -107,6 +107,35 @@ With MudTail Lite, use `journalEntryGrid` from `mudtail/lite/journal-entry-grid`
 The same rules work without a grid: `getPlugin('journal-entry-grid').validate(rows, { accounts })`, or `validateEntry`
 and `totals` exported by `mudtail/journal-entry-grid`.
 
+## Document lines
+
+The same plugin builds the lines of an invoice, a bill, an order or a stock move: `<MudTailLinesGrid>` in Blazor, or
+`createComponent('document-lines-grid', …)`. It has the journal grid's keys (Tab, Enter, F9, Insert, Ctrl+S), checks and
+locked or read-only lines. The columns are the page's: `Text`, `Code` (a list, F9), `Number`, `Amount`, `Percent` and a
+calculated `Total`.
+
+```razor
+<MudTailLinesGrid Columns="_columns" Lists="_lists" Rows="_invoice.Lines" OnSave="SaveAsync" OnPost="PostAsync" />
+
+private static readonly DocumentColumn[] _columns =
+[
+    new() { Key = "item", Type = DocumentColumnType.Code, List = "items", ShowName = true, Required = true,
+            Fill = new Dictionary<string, string> { ["price"] = "price", ["tax"] = "tax" } },
+    new() { Key = "quantity", Role = DocumentColumnRole.Quantity, PostRequired = true },
+    new() { Key = "price", Role = DocumentColumnRole.Price, PostRequired = true },
+    new() { Key = "tax", Role = DocumentColumnRole.Tax, List = "taxes" },
+    new() { Key = "total", Type = DocumentColumnType.Total, Of = DocumentTotalOf.Gross },
+];
+```
+
+- A column with a `Role` takes part in the calculation: net = quantity × price less the discount percent, tax = net × the
+  tax code's `rate` (a field of the tax list's item), each rounded to the currency **per line**, so the lines add up to
+  the document. The sums use whole numbers, never a double.
+- Values are **text** with a decimal point (`"450.00"`); read one with `line.Decimal("price")`. Net, tax and total come on
+  each line the grid gives you, and `Totals` has the document's.
+- Choosing an item (typing its code, or F9) fills the columns named in `Fill` when they are empty.
+- The grid's sums help the person typing. **The server calculates and checks again.**
+
 ## Limits
 
 - Not tested with a real screen reader, and contrast was not measured.

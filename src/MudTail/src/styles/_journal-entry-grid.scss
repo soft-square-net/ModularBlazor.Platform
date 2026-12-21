@@ -172,6 +172,24 @@
 .mud-journal__row--locked:not([aria-current="true"]), .mud-journal--readonly .mud-journal__row:not([aria-current="true"]) { background: var(--journal-locked); }
 .mud-journal__row--locked .mud-journal__input, .mud-journal--readonly .mud-journal__input { color: var(--mud-palette-text-secondary); cursor: default; }
 
+// ───────── the document lines grid (the same block, with the page's columns) ─────────
+
+.mud-journal--lines {
+  .mud-journal__table { min-inline-size: calc(var(--u) * 240); }
+  .mud-journal__col--amount { text-align: right; }
+  .mud-journal__cell:is(.mud-journal__cell--number, .mud-journal__cell--amount, .mud-journal__cell--percent) .mud-journal__input {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .mud-journal__cell--code .mud-journal__input { padding-inline-end: calc(var(--u) * 8); font-variant-numeric: tabular-nums; }
+  .mud-journal__cell--computed { padding-inline: calc(var(--u) * 2); text-align: right; font-variant-numeric: tabular-nums; }
+}
+[dir="rtl"] .mud-journal--lines .mud-journal__cell--code .mud-journal__input { text-align: right; padding-inline: calc(var(--u) * 8) calc(var(--u) * 2); }
+
+.mud-journal__summary { justify-content: flex-end; gap: calc(var(--u) * 6); color: var(--mud-palette-text-primary); }
+.mud-journal__sum { font-variant-numeric: tabular-nums; }
+.mud-journal__sum-value { font-weight: 700; }
+
 // ───────── balance and message line ─────────
 
 .mud-journal__balance, .mud-journal__status {

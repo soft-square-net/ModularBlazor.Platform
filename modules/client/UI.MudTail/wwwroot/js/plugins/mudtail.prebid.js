@@ -1,5 +1,5 @@
 /* prebid.js v11.55.0
-Updated: 2026-12-18
+Updated: 2026-12-20
 Modules: consentManagementTcf, tcfControl, priceFloors, currency, gptPreAuction, prebidServerBidAdapter, userId, sharedIdSystem, id5IdSystem, uid2IdSystem */
 if(window.pbjs&&window.pbjs.libLoaded)try{window.pbjs.getConfig("debug")&&console.warn("Attempted to load a copy of Prebid.js that clashes with the existing 'pbjs' instance. Load aborted.")}catch(e){}else (function(){
 (()=>{var r,e={8928(r,e,t){function n(r,e,t,n,o){for(e=e.split?e.split("."):e,n=0;n<e.length;n++)r=r?r[e[n]]:o;return r===o?t:r}t.d(e,{A:()=>n})},5481(r){

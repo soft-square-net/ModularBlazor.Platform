@@ -838,6 +838,19 @@ const grid = createComponent('journal-entry-grid', host, { accounts: [{ code: '1
 - **Without the grid:** `getPlugin('journal-entry-grid').validate(rows, { accounts })`, or `validateEntry` and `totals`
   from the package entry (no DOM needed).
 - **Lite:** `use(journalEntryGrid)` from `mudtail/lite/journal-entry-grid`, with `mudtail/lite/plugins/journal-entry-grid.css`.
+
+#### Document lines grid (same plugin)
+
+The same plugin also has `document-lines-grid` for the lines of an invoice, bill, order or stock move: the journal
+grid's block, keys, checks and locked or read-only states, with the columns the page defines (`text`, `code` with a list
+and F9, `number`, `amount`, `percent`, and a calculated `total`). A column with a `role` (`quantity`, `price`,
+`discount`, `tax`) takes part in the calculation: net = quantity × price × (1 − discount ÷ 100), tax = net × the tax
+code's `rate` ÷ 100, each rounded half away from zero to the currency per line, in whole numbers (BigInt), so the lines
+add up to the document exactly. Choosing a code can fill empty columns (`fill: { price: 'price', tax: 'tax' }`). Values
+go in and out as text with a decimal point. Blazor: `MudTailLinesGrid` with `DocumentColumn`, `DocumentLine` and
+`DocumentListItem`. Without the grid: `getPlugin('journal-entry-grid').validateLines(rows, { columns, lists })` and
+`totalLines`. The demo has a "Document lines" example. Both grids share `model.js` (numbers, search, keys) and `lov.js`
+(the list dialog); the lines grid is a second DOM engine, not a subclass of the journal grid.
   UI.MudTail does not copy this file into its `wwwroot` (as with the video plugin): a host that loads it at runtime
   serves it itself.
 

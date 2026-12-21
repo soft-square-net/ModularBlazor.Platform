@@ -1,0 +1,308 @@
+@namespace soft.square.net.ModularBlazor.Abstractions.MudTail
+@using System.Text.Json
+@using Microsoft.AspNetCore.Components.Web
+@using Microsoft.JSInterop
+@implements IAsyncDisposable
+@inject MudTailRuntime MudTail
+
+@*
+  MudTail's Document Lines Grid: the lines of an invoice, a bill, an order or a stock move, typed with the keyboard like the
+  journal grid: lists of codes (F9), checks on every line as it is typed, exact net, tax and total. The columns are yours.
+
+  <MudTailLinesGrid @ref="_grid" Columns="_columns" Lists="_lists" Rows="_invoice.Lines" ReadOnly="_invoice.Posted"
+                    OnSave="SaveAsync" OnPost="PostAsync" />
+
+  private static readonly DocumentColumn[] _columns =
+  [
+      new() { Key = "item", Title = "Item", Type = DocumentColumnType.Code, List = "items", ShowName = true, Required = true,
+              Fill = new Dictionary<string, string> { ["description"] = "name", ["price"] = "price", ["tax"] = "tax" } },
+      new() { Key = "description", Title = "Description" },
+      new() { Key = "quantity", Title = "Qty", Role = DocumentColumnRole.Quantity, PostRequired = true },
+      new() { Key = "price", Title = "Price", Role = DocumentColumnRole.Price, PostRequired = true },
+      new() { Key = "tax", Title = "Tax", Role = DocumentColumnRole.Tax, List = "taxes" },
+      new() { Key = "total", Title = "Total", Type = DocumentColumnType.Total, Of = DocumentTotalOf.Gross },
+  ];
+
+  Save takes lines that are not finished (a draft); Post does not. While a handler runs, another save or post from the grid is
+  ignored. The grid's checks and sums help the person typing; they protect nothing: the server calculates and checks again.
+*@
+
+<div @ref="_host" class="mud-tail-journal-grid" @attributes="AdditionalAttributes"></div>
+@if (_unavailable)
+{
+  <p class="mud-typography mud-typography-body2" style="color: var(--mud-palette-error)">
+    The lines grid needs MudTail from the UI.MudTail module, which is not active or too old. Check the module catalog and the browser console.
+  </p>
+}
+
+@code {
+  /// <summary>
+  /// The entry's lines. A list with other content replaces what is in the grid, also what was typed; the same content
+  /// (a new list on every render, or the lines an event just gave) changes nothing.
+  /// </summary>
+  [Parameter] public IReadOnlyList<DocumentLine> Rows { get; set; } = [];
+
+  /// <summary>The columns. Read when the grid is created: give the grid an @key to change them.</summary>
+  [Parameter, EditorRequired] public IReadOnlyList<DocumentColumn> Columns { get; set; } = [];
+
+  /// <summary>The lists the code columns choose from, by name. A code outside its list is an error; a column whose list is missing takes any code.</summary>
+  [Parameter] public IReadOnlyDictionary<string, IReadOnlyList<DocumentListItem>>? Lists { get; set; }
+
+  /// <summary>The currency's decimals (0 to 8). Read when the grid is created: give the grid an @key to change it.</summary>
+  [Parameter] public int Decimals { get; set; } = 2;
+
+  /// <summary>Lines shown before the grid scrolls (1 to 100). Read when the grid is created.</summary>
+  [Parameter] public int PageSize { get; set; } = 8;
+
+  /// <summary>The document can be read, not changed.</summary>
+  [Parameter] public bool ReadOnly { get; set; }
+
+  /// <summary>Shows the Post button. Read when the grid is created.</summary>
+  [Parameter] public bool Posting { get; set; } = true;
+
+  /// <summary>The grid's accessible name. Default "Document lines", in the page's language.</summary>
+  [Parameter] public string? Label { get; set; }
+
+  /// <summary>Save was pressed (or Ctrl+S) and no line has a problem. Answer with MarkSavedAsync or ShowMessageAsync.</summary>
+  [Parameter] public EventCallback<DocumentLines> OnSave { get; set; }
+
+  /// <summary>Post was pressed and no line has a problem. Answer with MarkPostedAsync or ShowMessageAsync.</summary>
+  [Parameter] public EventCallback<DocumentLines> OnPost { get; set; }
+
+  /// <summary>The lines changed: raised on every key typed in a field. Unfinished numbers are empty text.</summary>
+  [Parameter] public EventCallback<DocumentLines> OnChange { get; set; }
+
+  /// <summary>The grid refused to save or post; it has already told the user why.</summary>
+  [Parameter] public EventCallback<DocumentRefusal> OnRefused { get; set; }
+
+  /// <summary>Other attributes for the host element (class, id, data-*).</summary>
+  [Parameter(CaptureUnmatchedValues = true)] public IDictionary<string, object>? AdditionalAttributes { get; set; }
+
+  private const string Plugin = "journal-entry-grid"; // the plugin that has the component
+  private const string Component = "document-lines-grid";
+
+  private ElementReference _host;
+  private IJSObjectReference? _grid;
+  private DotNetObjectReference<MudTailLinesGrid>? _self;
+  private bool _unavailable;
+  private bool _disposed;
+  private bool _busy;   // a save or post handler is running
+  private bool _posted; // MarkPostedAsync was called for the lines in the grid
+  private IReadOnlyList<DocumentLine> _seenRows = []; // the Rows parameter as last applied
+  private IReadOnlyList<DocumentLine>? _gridRows;     // what the grid has: set by the page, or told by its last event
+  private IReadOnlyDictionary<string, IReadOnlyList<DocumentListItem>>? _sentLists;
+  private bool _sentReadOnly;
+
+  // ───────── from the page ─────────
+
+  /// <summary>The lines as they are now, without the blank ones.</summary>
+  public async Task<IReadOnlyList<DocumentLine>> GetRowsAsync() =>
+    _grid is null ? _gridRows ?? Rows : await _grid.InvokeAsync<DocumentLine[]>("getRows");
+
+  /// <summary>Whether something changed since the lines were set or saved.</summary>
+  public async Task<bool> IsDirtyAsync() => _grid is not null && await _grid.InvokeAsync<bool>("isDirty");
+
+  /// <summary>Replaces the lines, also with the same content: to discard what was typed, or [] for a new document.</summary>
+  public async Task SetRowsAsync(IReadOnlyList<DocumentLine> rows)
+  {
+    _gridRows = rows;
+    _posted = false;
+    if (_grid is null) return; // created with these lines
+    await _grid.InvokeVoidAsync("setRows", (object)DocumentJson.Rows(rows));
+    await SendReadOnlyAsync();
+  }
+
+  /// <summary>The document was saved. Without a text the grid says so in the page's language.</summary>
+  public async Task MarkSavedAsync(string? text = null)
+  {
+    if (_grid is not null) await _grid.InvokeVoidAsync("markSaved", text);
+  }
+
+  /// <summary>The document was posted: the grid is read-only until it gets other lines.</summary>
+  public async Task MarkPostedAsync(string? text = null)
+  {
+    if (_grid is null) return;
+    _posted = _sentReadOnly = true;
+    await _grid.InvokeVoidAsync("markPosted", text);
+  }
+
+  /// <summary>Shows a text on the grid's message line, such as the server's refusal. tone: info, success, warning or error.</summary>
+  public async Task ShowMessageAsync(string text, string tone = "error")
+  {
+    if (_grid is not null) await _grid.InvokeVoidAsync("setMessage", text, tone);
+  }
+
+  /// <summary>Puts the cursor in a line (from 0); key: the column's key; the first column by default.</summary>
+  public async Task FocusRowAsync(int index, string? column = null)
+  {
+    if (_grid is not null) await _grid.InvokeVoidAsync("focusRow", index, column ?? Columns[0].Key);
+  }
+
+  // ───────── to the grid ─────────
+
+  protected override async Task OnAfterRenderAsync(bool firstRender)
+  {
+    if (firstRender) await CreateAsync();
+    else await PushChangesAsync();
+  }
+
+  private async Task CreateAsync()
+  {
+    var runtime = await MudTail.GetAsync();
+    if (runtime is null)
+    {
+      ShowUnavailable();
+      return;
+    }
+
+    try
+    {
+      await runtime.InvokeVoidAsync("ensurePlugin", Plugin);
+    }
+    catch (JSException e)
+    {
+      Console.Error.WriteLine($"[MudTailLinesGrid] {e.Message}");
+      ShowUnavailable();
+      return;
+    }
+    if (_disposed) return;
+
+    _self = DotNetObjectReference.Create(this);
+    _seenRows = Rows;
+    var rows = _gridRows ??= Rows;
+    _sentLists = Lists;
+    _sentReadOnly = ReadOnly;
+    var options = new Dictionary<string, object?>
+    {
+      ["rows"] = DocumentJson.Rows(rows),
+      ["columns"] = DocumentJson.Columns(Columns),
+      ["lists"] = DocumentJson.Lists(_sentLists),
+      ["decimals"] = Decimals,
+      ["pageSize"] = PageSize,
+      ["readOnly"] = _sentReadOnly,
+      ["posting"] = Posting,
+    };
+    if (Label is not null) options["label"] = Label;
+    var grid = await runtime.InvokeAsync<IJSObjectReference>("create", Component, _host, options, _self);
+    if (_disposed)
+    {
+      await DisposeGridAsync(grid);
+      return;
+    }
+    _grid = grid;
+    if (!ReferenceEquals(_gridRows, rows)) await SetRowsAsync(_gridRows!); // SetRowsAsync while the grid was being created
+    await PushChangesAsync(); // and parameters changed in that time
+  }
+
+  private void ShowUnavailable()
+  {
+    _unavailable = true;
+    StateHasChanged();
+  }
+
+  /// <summary>What the page changed since the last render goes to the grid, and only that: setting the lines drops what was typed.</summary>
+  private async Task PushChangesAsync()
+  {
+    if (_grid is null) return;
+    try
+    {
+      if (!ReferenceEquals(Lists, _sentLists))
+      {
+        _sentLists = Lists;
+        await _grid.InvokeVoidAsync("setLists", DocumentJson.Lists(Lists));
+      }
+      if (!Same(Rows, _seenRows))
+      {
+        _seenRows = Rows;
+        if (!Same(Rows, _gridRows)) await SetRowsAsync(Rows);
+      }
+      await SendReadOnlyAsync();
+    }
+    catch (JSDisconnectedException) { }
+  }
+
+  private async Task SendReadOnlyAsync()
+  {
+    var readOnly = ReadOnly || _posted;
+    if (readOnly == _sentReadOnly || _grid is null) return;
+    _sentReadOnly = readOnly;
+    await _grid.InvokeVoidAsync("setReadOnly", readOnly);
+  }
+
+  private static bool Same<T>(IReadOnlyList<T>? a, IReadOnlyList<T>? b) =>
+    ReferenceEquals(a, b) || (a is not null && b is not null && a.SequenceEqual(b));
+
+  // ───────── from the grid ─────────
+
+  [JSInvokable]
+  public async Task OnMudEvent(string name, JsonElement payload)
+  {
+    if (_disposed) return;
+    switch (name)
+    {
+      case "change" when DocumentJson.Read<DocumentLines>(payload) is { } entry:
+        _gridRows = entry.Rows;
+        if (OnChange.HasDelegate) await RunAsync(() => OnChange.InvokeAsync(entry));
+        break;
+      case "save" when DocumentJson.Read<DocumentLines>(payload) is { } entry:
+        await AnswerAsync(OnSave, entry);
+        break;
+      case "post" when DocumentJson.Read<DocumentLines>(payload) is { } entry:
+        await AnswerAsync(OnPost, entry);
+        break;
+      case "invalid" when DocumentJson.Read<DocumentRefusal>(payload) is { } refusal:
+        await RunAsync(() => OnRefused.InvokeAsync(refusal));
+        break;
+    }
+  }
+
+  private async Task AnswerAsync(EventCallback<DocumentLines> handler, DocumentLines entry)
+  {
+    if (_busy) return;
+    _busy = true;
+    _gridRows = entry.Rows;
+    try
+    {
+      await RunAsync(() => handler.InvokeAsync(entry));
+    }
+    finally
+    {
+      _busy = false;
+    }
+  }
+
+  /// <summary>MudTail drops what a callback throws, so a failing handler is reported like any other component's.</summary>
+  private async Task RunAsync(Func<Task> handler)
+  {
+    try
+    {
+      await handler();
+    }
+    catch (Exception e)
+    {
+      await DispatchExceptionAsync(e);
+    }
+  }
+
+  public async ValueTask DisposeAsync()
+  {
+    _disposed = true;
+    if (_grid is { } grid)
+    {
+      _grid = null;
+      await DisposeGridAsync(grid);
+    }
+    _self?.Dispose();
+  }
+
+  private static async Task DisposeGridAsync(IJSObjectReference grid)
+  {
+    try
+    {
+      await grid.InvokeVoidAsync("dispose");
+      await grid.DisposeAsync();
+    }
+    catch (JSDisconnectedException) { }
+    catch (JSException) { /* the runtime may already have disposed every handle */ }
+  }
+}

@@ -103,6 +103,44 @@ function mountLong(el) {
   return () => grid.dispose();
 }
 
+
+const ITEMS = [
+  ['SRV-1', 'Consulting hour', 'ساعة استشارات', '450.00', 'VAT14'],
+  ['SRV-2', 'Training day', 'يوم تدريب', '3000.00', 'EXEMPT'],
+  ['GDS-1', 'Printer paper, box', 'ورق طابعة، علبة', '85.50', 'VAT14'],
+];
+const lineLists = () => ({
+  items: ITEMS.map(([code, en, ar, price, tax]) => ({ code, name: pick(en, ar), price, tax })),
+  taxes: [{ code: 'VAT14', name: pick('VAT 14%', 'ضريبة 14%'), rate: 14 }, { code: 'EXEMPT', name: pick('Exempt', 'معفى'), rate: 0 }],
+});
+const lineColumns = () => [
+  { key: 'item', title: pick('Item', 'الصنف'), list: 'items', type: 'code', showName: true, required: true, width: 28, fill: { description: 'name', price: 'price', tax: 'tax' } },
+  { key: 'description', title: pick('Description', 'البيان') },
+  { key: 'quantity', title: pick('Qty', 'الكمية'), role: 'quantity', postRequired: true, width: 20 },
+  { key: 'price', title: pick('Price', 'السعر'), role: 'price', postRequired: true, width: 26 },
+  { key: 'discount', title: pick('Disc %', 'خصم %'), role: 'discount', width: 20 },
+  { key: 'tax', title: pick('Tax', 'الضريبة'), role: 'tax', list: 'taxes', width: 26 },
+  { key: 'total', title: pick('Total', 'الإجمالي'), type: 'total', of: 'gross', width: 30 },
+];
+
+/** Invoice lines: choosing an item fills the description, the price and the tax; the sums are exact. */
+function mountInvoice(el) {
+  ensure();
+  const host = document.createElement('div');
+  const status = log(t('demo.lines.hint', {}, 'Type SRV-1 in the item column, or press F9, then a quantity. Net, tax and total are calculated for you.'));
+  const grid = createComponent('document-lines-grid', host, {
+    columns: lineColumns(),
+    lists: lineLists(),
+    pageSize: 5,
+    rows: [{ values: { item: 'SRV-1', description: pick('Consulting hour', 'ساعة استشارات'), quantity: '2', price: '450.00', tax: 'VAT14' } }],
+  }, {
+    save: ({ rows }) => { status.textContent = t('demo.lines.save', { count: rows.length }, 'save: {count} lines for your server.'); grid.markSaved(); },
+    post: ({ totals }) => { status.textContent = t('demo.lines.post', { amount: money(totals.total) }, 'post: total {amount}.'); grid.markPosted(); },
+  });
+  el.append(host, status);
+  return () => grid.dispose();
+}
+
 /** The rules without the grid. */
 function mountApi(el) {
   ensure();
@@ -162,6 +200,23 @@ export const JOURNAL_ENTRY_GRID_PAGE = {
         code: `
           createComponent('journal-entry-grid', host, { accounts, rows, pageSize: 8 });`,
         mount: mountLong,
+      },
+      {
+        title: 'Document lines',
+        description: 'The same block for invoices, bills, orders and stock moves, with the columns your page defines. A column with a <code>role</code> (quantity, price, discount, tax) takes part in the calculation: net = quantity × price less the discount, tax = net × the tax code\'s rate, each rounded to the currency per line, so the lines add up to the document exactly. Choosing an item fills the description, price and tax if they are empty.',
+        code: `
+          createComponent('document-lines-grid', host, {
+            columns: [
+              { key: 'item', list: 'items', type: 'code', showName: true, required: true, fill: { price: 'price', tax: 'tax' } },
+              { key: 'quantity', role: 'quantity', postRequired: true },
+              { key: 'price', role: 'price', postRequired: true },
+              { key: 'tax', role: 'tax', list: 'taxes' },           // taxes: [{ code, name, rate: 14 }]
+              { key: 'total', type: 'total', of: 'gross' },
+            ],
+            lists: { items, taxes },
+            rows: [{ values: { item: 'SRV-1', quantity: '2', price: '450.00', tax: 'VAT14' } }],
+          }, { post: ({ rows, totals }) => … });   // values are text, so no decimal passes through a double`,
+        mount: mountInvoice,
       },
       {
         title: 'The same checks without the grid',
