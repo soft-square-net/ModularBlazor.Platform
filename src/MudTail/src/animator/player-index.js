@@ -7,3 +7,4 @@ export {
 } from './scene.js';
 export { createPlayer } from './player.js';
 export { registerAnimatorPlugins } from './gsap-plugins.js';
+export { fallbackHtml, slideSummaries, resolveDirection } from './slider.js';

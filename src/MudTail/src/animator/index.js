@@ -15,4 +15,5 @@ export { TEMPLATES, sceneFromTemplate } from './templates.js';
 export { CANVAS_EFFECTS } from './canvas-effects.js';
 export { PLUGIN_FEATURES, registerAnimatorPlugins } from './gsap-plugins.js';
 export { createPlayer } from './player.js';
+export { layerSlideIndex, slideSummaries, fallbackHtml, resolveDirection } from './slider.js';
 export { createStudio } from './studio/Studio.js';
