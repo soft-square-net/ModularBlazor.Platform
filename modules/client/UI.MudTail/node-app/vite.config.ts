@@ -57,6 +57,13 @@ const tidy = {
     cpSync(videoSite, resolve(outDir, 'js/plugins/mudtail.video.site.js'));
     for (const chunk of globSync('chunks/video-site-*.js', { cwd: mudtailDist }))
       cpSync(resolve(mudtailDist, chunk), resolve(outDir, 'js/plugins', chunk));
+    // The page slider's site edition (public pages: /_content/soft.square.net.UI.MudTail/js/plugins/mudtail.slider.site.js)
+    // and the GSAP chunks it fetches on first use.
+    const sliderSite = resolve(mudtailDist, 'mudtail.slider.site.js');
+    if (!existsSync(sliderSite)) throw new Error(`mudtail.slider.site.js is missing (${sliderSite}): build MudTail first (npm run build:mudtail).`);
+    cpSync(sliderSite, resolve(outDir, 'js/plugins/mudtail.slider.site.js'));
+    for (const chunk of globSync('chunks/slider-site-*.js', { cwd: mudtailDist }))
+      cpSync(resolve(mudtailDist, chunk), resolve(outDir, 'js/plugins', chunk));
   },
   generateBundle(_options, bundle) {
     for (const [file, output] of Object.entries(bundle)) {
