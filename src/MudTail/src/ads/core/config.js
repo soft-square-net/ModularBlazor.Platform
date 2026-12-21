@@ -79,6 +79,7 @@ function normalizeSlot(input, index, errors) {
       desktop: reserve.desktop == null ? null : clamp(reserve.desktop, 0, 1200, null),
     },
     closable: input.type === 'mobile-anchor' ? input.closable !== false : false,
+    refresh: input.refresh === true, // G3d: the Ads Server sets it only on slots that may refresh
     after: input.after == null ? null : clamp(input.after, 1, 1000, null),
     targeting: normalizeTargeting(input.targeting, `${at}.targeting`, errors),
   };
@@ -278,6 +279,17 @@ export function parseHouse(raw, errors = []) {
 }
 
 /**
+ * The optional `refresh` block (G3d): `{ seconds, max }`, null (refresh off) when it is missing or invalid. Nothing is
+ * clamped: seconds must be 30..300 and max 1..5 (whole numbers), else off. Which slots refresh is each slot's own `refresh: true`.
+ */
+export function parseRefresh(raw, errors = []) {
+  if (raw == null) return null;
+  const whole = (v, min, max) => typeof v === 'number' && Number.isInteger(v) && v >= min && v <= max;
+  if (!isObject(raw) || !whole(raw.seconds, 30, 300) || !whole(raw.max, 1, 5)) { errors.push('refresh: seconds must be 30-300 and max 1-5, refresh stays off'); return null; }
+  return { seconds: raw.seconds, max: raw.max };
+}
+
+/**
  * Reads the page config (JSON text or object). Never throws for a bad slot: the slot is dropped and the reason is
  * in `errors`, so one broken slot does not take the page's other ads with it. Throws AdsConfigError only when the
  * input is not a config at all.
@@ -327,6 +339,8 @@ export function parseAdsConfig(input) {
     prebid: parsePrebidConfig(raw.prebid, errors),
     // null = no house ads (G3b): { url, eventsUrl }
     house: parseHouse(raw.house, errors),
+    // null = no refresh (G3d): { seconds, max }
+    refresh: parseRefresh(raw.refresh, errors),
   };
   return { config, errors };
 }

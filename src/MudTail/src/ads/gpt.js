@@ -73,6 +73,8 @@ export function createGptService({ win = window, onSlotEvent }) {
         pubads.collapseEmptyDivs();
         pubads.addEventListener('slotRequested', report('requested'));
         pubads.addEventListener('slotRenderEnded', (event) => onSlotEvent(event.slot.getSlotElementId(), event.isEmpty ? 'empty' : 'rendered', event));
+        // G3d: GPT counts an ad viewable (half in view for a second); the refresh controller waits for it
+        pubads.addEventListener('impressionViewable', (event) => onSlotEvent(event.slot.getSlotElementId(), 'viewable', event));
         googletag.enableServices();
       });
     },
@@ -108,6 +110,15 @@ export function createGptService({ win = window, onSlotEvent }) {
     /** Requests the ad for a slot (with Prebid's key-values already set on it). */
     refresh(slot) {
       if (slot) cmd(() => win.googletag.pubads().refresh([slot]));
+    },
+
+    /** G3d: removes the last auction's `hb_*` key-values from the slot (`staleKeys` says which: all of them, the next round starts empty). */
+    clearPrebidTargeting(slot, staleKeys) {
+      if (!slot) return;
+      cmd(() => {
+        const keys = typeof slot.getTargetingKeys === 'function' ? slot.getTargetingKeys().filter((k) => /^hb_/i.test(k)) : [];
+        for (const key of staleKeys(Object.fromEntries(keys.map((k) => [k, true])), {})) slot.clearTargeting?.(key);
+      });
     },
 
     destroy(slot) {

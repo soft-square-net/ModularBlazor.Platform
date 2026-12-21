@@ -798,6 +798,11 @@ plugin has the Ads Server's house reply (`bid: { cpm, currency: "USD", creative 
 values, no advertiser HTML, no script). Prebid's price floors, currency and TCF checks apply as for every bidder. Video breaks
 (this section's VAST path) are not part of G3c.
 
+**Built for display slots (G3d, MudTail):** refresh (decision 12) is `src/ads/refresh.js`, off unless the page config has
+`refresh: { seconds (30-300), max (1-5) }` plus `refresh: true` on each slot the server allows. Waiting time counts only while the slot is half in view, the tab visible and the window
+focused; the previous ad must have been viewable; bid outcomes only (never sponsor, house, direct deal, closed or empty slots); consent is read
+again before each refresh; each refresh is a new Prebid auction without the house bidder. Details in the README, "Ad refresh (G3d)".
+
 ### 18.6 What goes where
 
 - **MudTail `ads` plugin (new, display):** loads GPT and Prebid.js lazily, defines slots with reserved sizes (no
