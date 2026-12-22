@@ -58,7 +58,13 @@
   --mud-dir: 1;
 }
 
+// Tells the browser to draw its own controls (a select's drop-down list, scrollbars, pickers) to match the theme;
+// without it a dark page gets a white drop-down list with the page's white text on it.
+[data-theme="light"] { color-scheme: light; }
+
 [data-theme="dark"] {
+  color-scheme: dark;
+
   --mud-palette-background: #262624;
   --mud-palette-surface: #30302e;
   --mud-palette-surface-rgb: 48, 48, 46;
