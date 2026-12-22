@@ -202,10 +202,17 @@ textarea.mud-input-slot {
     padding-inline-end: 36px;
     cursor: pointer;
     background: transparent;
-    option { color: var(--mud-palette-text-primary); background: var(--mud-palette-surface); }
   }
   select[multiple].mud-input-slot { padding-inline-end: 12px; }
   &:has(select[multiple])::after { display: none; }
+}
+
+// The open list takes its colours from the options, and a see-through select leaves them on the browser's white
+// with the page's light text. Every select, not only the ones in the wrapper above.
+select option,
+select optgroup {
+  color: var(--mud-palette-text-primary);
+  background-color: var(--mud-palette-surface);
 }
 
 // Date, time and colour pickers use the native control, themed
