@@ -224,6 +224,14 @@ public sealed record ClientModuleVersion
     public string? AssemblyName { get; init; }
 
     /// <summary>
+    /// The <see cref="ClientModuleInspector.CurrentVersion"/> that read this version's routes, menu, dialogs, file handlers
+    /// and the other facts taken from its assemblies. 0: installed before it was recorded. A version read by an older
+    /// inspector is read again from its stored files on start, so a platform change to the inspector reaches modules
+    /// that are already installed, without uploading them again.
+    /// </summary>
+    public int InspectorVersion { get; init; }
+
+    /// <summary>
     /// The static files taken out of the package (wwwroot: css, js, fonts...), stored under files/{id}/{version}/assets/
     /// and served from real URLs. Null: installed before assets were extracted (done on the next start).
     /// </summary>

@@ -87,6 +87,16 @@ internal sealed class ClientModuleSeeder(ClientModuleCatalog catalog, ILogger<Cl
 
         try
         {
+            await catalog.ReinspectStaleVersionsAsync(ct);
+        }
+        catch (Exception e) when (e is not OperationCanceledException)
+        {
+            // Those versions keep what the older inspector read.
+            log.LogError(e, "Reading the installed client modules again failed");
+        }
+
+        try
+        {
             await catalog.SeedLocalAsync(ct);
         }
         catch (Exception e) when (e is not OperationCanceledException)

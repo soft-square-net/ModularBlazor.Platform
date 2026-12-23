@@ -127,6 +127,17 @@ internal static partial class ClientModuleInspector
 
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
+    /// <summary>
+    /// What <see cref="Inspect"/> reads from a package, as a number. Raise it whenever the inspector starts to read
+    /// something new or reads something differently (a new attribute, a changed title): every installed version that an
+    /// older inspector read is read again from its stored files on start (<c>ClientModuleCatalog.ReinspectStaleVersionsAsync</c>).
+    /// </summary>
+    public const int CurrentVersion = 1;
+
+    /// <summary>Reads a package again from the files stored for one version (the .dll files, or the one .nupkg).</summary>
+    internal static InspectedPackage Reinspect(ClientModuleKind kind, IReadOnlyList<PackageFile> files) =>
+        kind == ClientModuleKind.NuPkg ? FromNuPkg(files[0].Content) : FromAssemblies([.. files], settingsJson: null);
+
     public static InspectedPackage Inspect(string fileName, byte[] content)
     {
         var extension = Path.GetExtension(fileName).ToLowerInvariant();
