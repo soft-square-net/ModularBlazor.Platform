@@ -247,6 +247,12 @@ public sealed class ClientModuleRecord
     public required string Id { get; init; }
     public ClientModuleSettings Settings { get; set; } = new();
 
+    /// <summary>
+    /// What the module's code declared when <see cref="Settings"/> were last taken from it (install, a new active version, a
+    /// re-read). A setting that still equals this was not edited by an admin and follows the code; null for a record from before this was kept.
+    /// </summary>
+    public ClientModuleSettings? DetectedSettings { get; set; }
+
     /// <summary>Shipped with the WebApi release (CoreClientModules) and seeded on startup: it can be disabled, not deleted.</summary>
     public bool Core { get; set; }
 
