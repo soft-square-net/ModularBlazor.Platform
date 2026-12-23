@@ -68,6 +68,7 @@ public static class DataProtectionHostExtensions
 
         services.TryAddSingleton<ISecretProtector, DataProtectionSecretProtector>();
         services.TryAddSingleton<ISecretVault, DataProtectionSecretVault>();
+        services.TryAddSingleton<ITenantDataKeys, DataProtectionTenantDataKeys>();
         services.AddHostedService<DataProtectionWarningLogger>();
         return services;
     }
@@ -113,6 +114,21 @@ internal sealed class DataProtectionSecretProtector(IDataProtectionProvider prov
             ? provider.CreateProtector(Root, scope.Purpose, scope.TenantId, subject)
             : provider.CreateProtector(Root, scope.Purpose, scope.TenantId);
     }
+}
+
+/// <summary>Data keys wrapped by <see cref="ISecretProtector"/>: purpose, tenant and version are the scope, so a wrapped key cannot be opened for another.</summary>
+internal sealed class DataProtectionTenantDataKeys(ISecretProtector protector) : ITenantDataKeys
+{
+    private const string Root = "soft.square.net.TenantDataKeys.v1";
+
+    public string CreateWrapped(string purpose, string tenantId, int version) =>
+        protector.Protect(Scope(purpose, tenantId, version), Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)));
+
+    public byte[] Unwrap(string purpose, string tenantId, int version, string wrapped) =>
+        Convert.FromBase64String(protector.Unprotect(Scope(purpose, tenantId, version), wrapped));
+
+    private static SecretScope Scope(string purpose, string tenantId, int version) =>
+        new($"{Root}.{purpose}", tenantId, "v" + version);
 }
 
 /// <summary>The default vault: the reference is the protected value itself (<c>dp:</c> + ciphertext), kept by the caller.</summary>
