@@ -5,6 +5,7 @@ using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging.Abstractions;
 using soft.square.net.WebApi.Contracts.Cdn;
+using soft.square.net.WebApi.Contracts.Files;
 using soft.square.net.WebApi.Contracts.Indexing;
 using soft.square.net.WebApi.Contracts.Providers;
 using soft.square.net.WebApi.Contracts.Publishing;
@@ -133,6 +134,78 @@ public sealed class ProviderContractTests
             .Build();
 
         new EnvironmentIndexing(configuration, new Environment(environment)).Indexable.ShouldBe(indexable);
+    }
+
+    [Fact]
+    public async Task Without_an_ingestor_nothing_is_stored()
+    {
+        var (_, ingest) = Files();
+
+        (await ingest.StoreAsync(Picture())).Outcome.ShouldBe(FileIngestOutcome.NoStorage);
+        (await ingest.DeleteAsync("a1")).ShouldBe(FileIngestOutcome.NoStorage);
+    }
+
+    [Fact]
+    public async Task A_loaded_ingestor_stores_and_deletes_and_its_refusal_is_an_outcome()
+    {
+        var (ingestors, ingest) = Files();
+        var storage = new FakeIngestor();
+        ingestors.Loaded("storage", Module(s => s.AddScoped<IFileIngestor>(_ => storage)));
+
+        var stored = await ingest.StoreAsync(Picture());
+        stored.Stored.ShouldBeTrue();
+        stored.File!.AssetId.ShouldBe("asset-1");
+        (await ingest.DeleteAsync("asset-1")).ShouldBe(FileIngestOutcome.Done);
+        storage.Deleted.ShouldBe(["asset-1"]);
+
+        storage.Mode = "reject";
+        var rejected = await ingest.StoreAsync(Picture());
+        rejected.Outcome.ShouldBe(FileIngestOutcome.Rejected);
+        rejected.Problem.ShouldBe("Too big.");
+
+        storage.Mode = "fail";
+        (await ingest.StoreAsync(Picture())).Outcome.ShouldBe(FileIngestOutcome.Failed);
+        (await ingest.DeleteAsync("asset-1")).ShouldBe(FileIngestOutcome.Failed);
+    }
+
+    [Fact]
+    public async Task A_file_request_must_be_valid()
+    {
+        var (_, ingest) = Files();
+
+        await Should.ThrowAsync<ArgumentException>(() => ingest.StoreAsync(new("realestate", "a/b.jpg", "image/jpeg", new MemoryStream())));
+        await Should.ThrowAsync<ArgumentException>(() => ingest.StoreAsync(new("", "a.jpg", "image/jpeg", new MemoryStream())));
+        await Should.ThrowAsync<ArgumentException>(() => ingest.DeleteAsync(" "));
+    }
+
+    private static FileIngestRequest Picture() => new("realestate", "a.jpg", "image/jpeg", new MemoryStream([1, 2, 3])) { Folder = "pictures" };
+
+    private static (FileIngestors, IFileIngest) Files()
+    {
+        var ingestors = new FileIngestors(NullLogger<FileIngestors>.Instance, new ServiceCollection().BuildServiceProvider());
+        var context = new TenantContext();
+        context.Use(Acme, "test");
+        return (ingestors, new FileIngest(ingestors, context));
+    }
+
+    private sealed class FakeIngestor : IFileIngestor
+    {
+        public string Mode { get; set; } = "";
+        public List<string> Deleted { get; } = [];
+
+        public Task<StoredFile> StoreAsync(FileIngestRequest request, CancellationToken ct) => Mode switch
+        {
+            "reject" => throw new FileIngestRejectedException("Too big."),
+            "fail" => throw new HttpRequestException("down"),
+            _ => Task.FromResult(new StoredFile("asset-1", "/files/asset-1", 3, "abc"))
+        };
+
+        public Task DeleteAsync(string assetId, CancellationToken ct)
+        {
+            if (Mode == "fail") throw new HttpRequestException("down");
+            Deleted.Add(assetId);
+            return Task.CompletedTask;
+        }
     }
 
     private static (CdnPurgers, ICdnCache) Cdn()
