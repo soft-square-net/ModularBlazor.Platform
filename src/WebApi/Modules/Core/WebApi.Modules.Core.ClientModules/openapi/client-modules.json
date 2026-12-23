@@ -1539,6 +1539,10 @@
               "string"
             ]
           },
+          "inspectorVersion": {
+            "type": "integer",
+            "format": "int32"
+          },
           "assets": {
             "type": [
               "null",

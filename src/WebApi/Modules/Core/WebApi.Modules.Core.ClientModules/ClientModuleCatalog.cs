@@ -366,6 +366,61 @@ internal sealed class ClientModuleCatalog
         }, ct);
     }
 
+    /// <summary>
+    /// Reads again the versions that an older inspector read (<see cref="ClientModuleVersion.InspectorVersion"/>), from
+    /// the files stored for them, and replaces what the inspector derives: routes, layouts, menu, contributions, dialogs,
+    /// file handlers, layout details, platform version. The admin's settings, the files and the assets are not touched.
+    /// A version whose files are missing, or whose files no longer give the same id and hash, is left as it is. Runs on
+    /// start; idempotent. Returns how many versions were read again.
+    /// </summary>
+    public async Task<int> ReinspectStaleVersionsAsync(CancellationToken ct)
+    {
+        if (!List().Any(r => r.Versions.Any(v => v.InspectorVersion < ClientModuleInspector.CurrentVersion))) return 0;
+        return await ChangeAsync(records =>
+        {
+            var count = 0;
+            foreach (var record in records)
+                for (var i = 0; i < record.Versions.Count; i++)
+                {
+                    var v = record.Versions[i];
+                    if (v.InspectorVersion >= ClientModuleInspector.CurrentVersion) continue;
+                    var folder = Path.Combine(_files, record.Id, v.Version);
+                    var names = new[] { v.Primary }.Concat(v.ExtraAssemblies).Select(f => f.Name).ToList();
+                    if (!names.All(n => File.Exists(Path.Combine(folder, n)))) continue;
+                    try
+                    {
+                        var package = ClientModuleInspector.Reinspect(v.Kind,
+                            [.. names.Select(n => new PackageFile(n, File.ReadAllBytes(Path.Combine(folder, n))))]);
+                        if (!package.Id.Equals(record.Id, StringComparison.OrdinalIgnoreCase) || package.PackageHash != v.PackageHash)
+                        {
+                            _log.LogWarning("Client module {Module} {Version}: not read again, its stored files no longer match the record.", record.Id, v.Version);
+                            continue;
+                        }
+                        record.Versions[i] = v with
+                        {
+                            Routes = package.Routes,
+                            Layouts = package.Layouts,
+                            Menu = package.Menu,
+                            Contributions = package.Contributions,
+                            Dialogs = package.Dialogs,
+                            FileHandlers = package.FileHandlers,
+                            LayoutDetails = package.LayoutDetails,
+                            PlatformVersion = package.PlatformVersion,
+                            AssemblyName = package.AssemblyName ?? v.AssemblyName,
+                            InspectorVersion = ClientModuleInspector.CurrentVersion
+                        };
+                        count++;
+                    }
+                    catch (ClientModuleException e)
+                    {
+                        _log.LogWarning("Client module {Module} {Version}: not read again ({Reason}).", record.Id, v.Version, e.Message);
+                    }
+                }
+            if (count > 0) _log.LogInformation("Read again {Count} client module versions that an older inspector had read.", count);
+            return count;
+        }, ct);
+    }
+
     /// <summary>Writes a version's assets to {folder}/assets (replacing what is there) and describes them.</summary>
     private static List<ClientModuleAsset> WriteAssets(string folder, IReadOnlyList<(string Path, byte[] Content)> assets)
     {
@@ -796,6 +851,7 @@ internal sealed class ClientModuleCatalog
             LayoutDetails = package.LayoutDetails,
             PlatformVersion = package.PlatformVersion,
             AssemblyName = package.AssemblyName,
+            InspectorVersion = ClientModuleInspector.CurrentVersion,
             Assets = assets,
             AssetsHash = assetsHash
         };
