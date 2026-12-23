@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using soft.square.net.WebApi.Contracts.Cdn;
+using soft.square.net.WebApi.Contracts.Files;
 using soft.square.net.WebApi.Contracts.Indexing;
 using soft.square.net.WebApi.Contracts.Keywords;
 using soft.square.net.WebApi.Contracts.Publishing;
@@ -43,6 +44,10 @@ public static class ProviderHostExtensions
         services.AddSingleton<CdnPurgers>();
         services.AddSingleton<IModuleLifecycleObserver>(sp => sp.GetRequiredService<CdnPurgers>());
         services.AddScoped<ICdnCache, CdnCache>();
+
+        services.AddSingleton<FileIngestors>();
+        services.AddSingleton<IModuleLifecycleObserver>(sp => sp.GetRequiredService<FileIngestors>());
+        services.AddScoped<IFileIngest, FileIngest>();
 
         services.AddSingleton<IEnvironmentIndexing, EnvironmentIndexing>();
         return services;

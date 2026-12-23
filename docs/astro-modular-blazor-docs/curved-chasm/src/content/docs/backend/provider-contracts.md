@@ -1,6 +1,6 @@
 ---
 title: Provider contracts
-description: Contracts that modules provide to each other (publish checks, keyword suggesters, trend sources, CDN purgers) and the environment's indexable flag.
+description: Contracts that modules provide to each other (publish checks, keyword suggesters, trend sources, CDN purgers, file ingestors) and the environment's indexable flag.
 sidebar:
   order: 35
 ---
@@ -16,6 +16,7 @@ providers and asks them.
 | `IKeywordSuggester` | Module.Seo (text match, used together, section), Module.Ai | `IKeywordSuggesters` | Declared in the manifest; in process or over HTTP |
 | `ITrendSource` | Module.Seo (Search Console, Wikipedia), later paid tools | `ITrendSources` | Declared in the manifest; in process or over HTTP |
 | `ICdnPurger` | A CDN module (Cloudflare, Fastly, Azure Front Door), or none | `ICdnCache` | Registered in a loaded module, in process only |
+| `IFileIngestor` | The storage module (keeps a file a module fetched, with no browser upload) | `IFileIngest` | Registered in a loaded module, in process only |
 | `IEnvironmentIndexing` | The host (`Indexing:Indexable`) | itself | A host singleton |
 
 ## Declaring a provider
@@ -211,3 +212,15 @@ Not covered yet: the identity service and the Blazor client have their own hosts
 | `Providers:RemoteBaseUrl` | `Lookups:RemoteBaseUrl` | The internal address that reaches every pool |
 | `Providers:Timeout` | `00:00:15` | How long one provider may take |
 | `Indexing:Indexable` | true in Production, else false | Whether sites may be indexed |
+
+## File ingest
+
+`IFileIngest` (scoped host service, current tenant) stores a file a module fetched on its own, such as a picture from an
+import feed, without a browser upload. The storage module registers an `IFileIngestor`; like a CDN purger it is found in
+loaded modules only and never asked over HTTP.
+
+- `StoreAsync(FileIngestRequest)` returns `FileIngestResult`: `Done` with a `StoredFile` (asset id, url, length, SHA-256),
+  `Rejected` (the ingestor refused on purpose: size, type, quota; the problem is for people), `Failed` (try later), or
+  `NoStorage` (no ingestor loaded: keep what you had).
+- `DeleteAsync(assetId)` removes a stored file; an id that is already gone is not an error.
+- The ingestor checks the bytes itself (never trust `ContentType`) and its own limits.
