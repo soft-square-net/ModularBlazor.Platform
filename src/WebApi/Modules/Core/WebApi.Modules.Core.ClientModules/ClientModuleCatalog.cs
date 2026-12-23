@@ -369,7 +369,8 @@ internal sealed class ClientModuleCatalog
     /// <summary>
     /// Reads again the versions that an older inspector read (<see cref="ClientModuleVersion.InspectorVersion"/>), from
     /// the files stored for them, and replaces what the inspector derives: routes, layouts, menu, contributions, dialogs,
-    /// file handlers, layout details, platform version. The admin's settings, the files and the assets are not touched.
+    /// file handlers, layout details, platform version; and, for the active version, merges the settings the code declares into the
+    /// record's settings (an admin's edits stay, see <see cref="ClientModuleSettingsMerge"/>). The files and the assets are not touched.
     /// A version whose files are missing, or whose files no longer give the same id and hash, is left as it is. Runs on
     /// start; idempotent. Returns how many versions were read again.
     /// </summary>
@@ -395,6 +396,11 @@ internal sealed class ClientModuleCatalog
                         {
                             _log.LogWarning("Client module {Module} {Version}: not read again, its stored files no longer match the record.", record.Id, v.Version);
                             continue;
+                        }
+                        if (record.ActiveVersion == v.Version)
+                        {
+                            record.Settings = Validate(ClientModuleSettingsMerge.Merge(record.Settings, record.DetectedSettings, package.Detected), record.Id);
+                            record.DetectedSettings = package.Detected;
                         }
                         record.Versions[i] = v with
                         {
@@ -862,6 +868,7 @@ internal sealed class ClientModuleCatalog
             {
                 Id = package.Id,
                 Settings = Validate(settings ?? package.Detected, package.Id),
+                DetectedSettings = package.Detected,
                 Core = core,
                 ActiveVersion = package.Version,
                 InstalledAt = now
@@ -871,16 +878,17 @@ internal sealed class ClientModuleCatalog
         else
         {
             if (settings is not null) record.Settings = Validate(settings, record.Id);
-            else if (core)
+            else if (activate)
             {
-                // A shipped version's dependencies are what its code needs, not an admin preference: a release that
-                // adds one (Layouts.Default 2.0 needs UI.MudTail) gets it even though the admin's other settings stay.
-                var needed = package.Detected.Dependencies
-                    .Where(d => !record.Settings.Dependencies.Contains(d, StringComparer.OrdinalIgnoreCase)).ToList();
-                if (needed.Count > 0)
-                    record.Settings = record.Settings with { Dependencies = [.. record.Settings.Dependencies, .. needed] };
+                // What the new code declares (a release that needs another module, a new style) reaches the record; what an admin
+                // edited stays (see ClientModuleSettingsMerge).
+                record.Settings = Validate(ClientModuleSettingsMerge.Merge(record.Settings, record.DetectedSettings, package.Detected), record.Id);
             }
-            if (activate) record.ActiveVersion = package.Version;
+            if (activate)
+            {
+                record.ActiveVersion = package.Version;
+                record.DetectedSettings = package.Detected;
+            }
         }
 
         record.Versions.RemoveAll(v => v.Version == package.Version);

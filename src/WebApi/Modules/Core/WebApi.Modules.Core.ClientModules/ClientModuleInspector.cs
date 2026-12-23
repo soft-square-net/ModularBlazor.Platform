@@ -132,7 +132,7 @@ internal static partial class ClientModuleInspector
     /// something new or reads something differently (a new attribute, a changed title): every installed version that an
     /// older inspector read is read again from its stored files on start (<c>ClientModuleCatalog.ReinspectStaleVersionsAsync</c>).
     /// </summary>
-    public const int CurrentVersion = 1;
+    public const int CurrentVersion = 2; // 2: the settings the code declares are merged into installed records (ClientModuleSettingsMerge)
 
     /// <summary>Reads a package again from the files stored for one version (the .dll files, or the one .nupkg).</summary>
     internal static InspectedPackage Reinspect(ClientModuleKind kind, IReadOnlyList<PackageFile> files) =>

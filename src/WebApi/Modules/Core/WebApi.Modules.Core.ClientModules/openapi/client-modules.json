@@ -1210,6 +1210,16 @@
           "settings": {
             "$ref": "#/components/schemas/ClientModuleSettings"
           },
+          "detectedSettings": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ClientModuleSettings"
+              }
+            ]
+          },
           "core": {
             "type": "boolean"
           },

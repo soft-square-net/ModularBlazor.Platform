@@ -73,6 +73,45 @@ public sealed class ReinspectTests : IDisposable
         after.Settings.RoutePrefixes.ShouldBe(["fixture"]);
     }
 
+    /// <summary>Stored record as an older platform kept it: a baseline of what the code declared, and the admin's name.</summary>
+    private void SetNames(string? baseline, string current)
+    {
+        var path = Path.Combine(_root, "client-modules.json");
+        var records = JsonNode.Parse(File.ReadAllText(path))!.AsArray();
+        foreach (var record in records)
+        {
+            record!["settings"]!["name"] = current;
+            var detected = JsonNode.Parse(record["settings"]!.ToJsonString())!;
+            detected["name"] = baseline;
+            record["detectedSettings"] = detected;
+        }
+        File.WriteAllText(path, records.ToJsonString());
+        MakeStale();
+    }
+
+    [Fact]
+    public async Task A_setting_the_admin_did_not_edit_follows_the_code_when_the_module_is_read_again()
+    {
+        await InstallFixture(Catalog());
+        SetNames(baseline: "Old name", current: "Old name"); // never edited
+
+        await Catalog().ReinspectStaleVersionsAsync(CancellationToken.None);
+
+        Catalog().List().Single().Settings.Name.ShouldNotBe("Old name");
+        Catalog().List().Single().DetectedSettings.ShouldNotBeNull();
+    }
+
+    [Fact]
+    public async Task A_setting_the_admin_edited_stays_when_the_module_is_read_again()
+    {
+        await InstallFixture(Catalog());
+        SetNames(baseline: "Old name", current: "Admin's name");
+
+        await Catalog().ReinspectStaleVersionsAsync(CancellationToken.None);
+
+        Catalog().List().Single().Settings.Name.ShouldBe("Admin's name");
+    }
+
     [Fact]
     public async Task Reading_again_is_done_once_and_a_current_version_is_left_alone()
     {
