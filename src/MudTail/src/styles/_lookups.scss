@@ -294,6 +294,8 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 6px;
+
+  > .mud-input-label { margin-bottom: 0; } // the gap above already spaces it
 }
 
 .mud-user-field__chips { width: 100%; }
@@ -311,11 +313,16 @@
 .mud-user-field__add {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
+  align-items: stretch; // "Browse…" is as tall as the name box beside it
   gap: 8px;
   width: 100%;
 }
 
-.mud-user-field__search { flex: 1 1 220px; min-width: 0; }
+.mud-user-field__search {
+  flex: 1 1 220px;
+  min-width: 0;
+
+  .mud-input-control { margin-bottom: 0; } // the field itself carries the space below
+}
 
 .mud-user-field__notice { color: var(--mud-palette-error); }

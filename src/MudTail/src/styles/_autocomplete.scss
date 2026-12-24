@@ -77,6 +77,8 @@
   flex-wrap: wrap;
   gap: 6px;
   margin-block-end: 6px;
+
+  &[hidden] { display: none; } // display: flex would win over the attribute and leave the margin above the box
 }
 
 .mud-autocomplete-chip {
