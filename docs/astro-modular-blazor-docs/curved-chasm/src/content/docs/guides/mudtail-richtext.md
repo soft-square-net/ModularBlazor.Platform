@@ -45,7 +45,7 @@ JavaScript the textarea stays. It needs `autoInit()`.
 ```
 
 Without a textarea, the element's own HTML is the value. Events are `richtext:change`, `richtext:ready` and
-`richtext:pickimage`; the element gets the handle as `el.mudRichText`. The `data-*` options are `level`,
+`richtext:pickimage` and `richtext:pickkeyword`; the element gets the handle as `el.mudRichText`. The `data-*` options are `level`,
 `placeholder`, `aria-label`, `dir`, `min-height`, `max-height`, `readonly`, `images` and `image-picker`.
 
 ## Levels
@@ -75,6 +75,25 @@ const editor = createComponent('rich-text', host, { images: true, imagePicker: t
 
 Content's server sanitizer drops images, so turn this on only for values stored by something that keeps them.
 
+## Keyword links
+
+A button (Ctrl+Shift+K, `full` level) that links the selected words to a keyword's page. The editor only asks: it raises
+`pickkeyword` with the selected words, the host shows its keyword search, and `completePick` makes the link. `null`
+changes nothing. When no words are selected, `text` is written as the link.
+
+```js
+const editor = createComponent('rich-text', host, { keywordPicker: true }, {
+  pickkeyword: ({ requestId, text }) => searchKeywords(text).then((k) =>
+    editor.completePick(requestId, k && { url: k.url, text: k.name })),
+});
+```
+
+In Blazor, `MudTailRichText` does this by itself. It opens the dialog that provides `picker:keyword` (the Keywords
+module's) with the words in its search (`PickerParameters.Search`), and links to `/tags/{id}` (`KeywordLinks.PathOf`).
+The id stays when a keyword is renamed; Module.Site adds the language folder and goes on to the keyword's current
+address. The button is not shown when no module offers the user such a dialog (Keywords is not installed, or the user
+lacks `keywords.read`), below the `full` level, or with `KeywordLinks="false"`.
+
 ## Options, methods and events
 
 | Options | Meaning |
@@ -83,13 +102,14 @@ Content's server sanitizer drops images, so turn this on only for values stored 
 | `ariaLabel`, `placeholder`, `dir` | `dir` is `ltr`, `rtl` or `auto` (default; each block takes its own direction) |
 | `minHeight`, `maxHeight`, `debounce`, `readOnly` | CSS lengths; milliseconds before `change` (default 300) |
 | `images`, `imagePicker` | The image slot |
+| `keywordPicker` | The keyword link button |
 
 - **Methods:** `getValue`, `setValue`, `setLevel`, `setReadOnly`, `insertImage`, `completePick`, `flush` (sends a
   pending change now), `focus`, `dispose`.
-- **Events:** `ready`, `change` (the HTML), `pickimage`.
+- **Events:** `ready`, `change` (the HTML), `pickimage`, `pickkeyword`.
 - **`getPlugin('richtext')`:** `create`, `sanitize(html, { images })` (needs a DOM), `levels`, `normalizeHref`,
   `isSafeHref`, `normalizeSrc`, `isSafeSrc`.
-- **Keyboard:** Alt+F10 moves to the toolbar, Ctrl+Alt+2/3/4 make headings, Ctrl+Shift+8 and 7 make lists. Texts
+- **Keyboard:** Alt+F10 moves to the toolbar, Ctrl+K and Ctrl+Shift+K add a link and a keyword link, Ctrl+Alt+2/3/4 make headings, Ctrl+Shift+8 and 7 make lists. Texts
   follow the page's locale (English and Arabic).
 
 ## Blazor

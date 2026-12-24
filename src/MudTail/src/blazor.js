@@ -775,12 +775,19 @@ const factories = {
    * A rich text editor (ProseMirror), loaded on first use with the 'richtext' pack. It edits HTML limited to Content's
    * tag set: options.level 'basic' (bold, italic, underline, line breaks), 'full' (also links, h2-h4, lists, quotes)
    * or 'none' (read only). options: { value?, level?, readOnly?, ariaLabel?, placeholder?, dir?, minHeight?,
-   * maxHeight?, debounce? }
-   * Events: OnMudEvent("change", html) after typing stops and on leaving the text; OnMudEvent("ready", true).
+   * maxHeight?, debounce?, keywordPicker? }
+   * Events: OnMudEvent("change", html) after typing stops and on leaving the text; OnMudEvent("ready", true);
+   *         OnMudEvent("pickkeyword", { requestId, text }) from the keyword link button (keywordPicker, or setKeywordPicker
+   *         later): show a keyword search for text and answer with completePick(requestId, { url, text } | null).
    */
   async richText(host, options, emit) {
     const { MudRichText } = await load('richtext');
-    const editor = new MudRichText({ ...options, onChange: (html) => emit('change', html) });
+    const editor = new MudRichText({
+      ...options,
+      keywordPicker: !!options?.keywordPicker,
+      onChange: (html) => emit('change', html),
+      onPickKeyword: (request) => emit('pickkeyword', request),
+    });
     mountInto(host, editor.getElement());
     emit('ready', true);
     return {
@@ -788,6 +795,8 @@ const factories = {
       setValue: (html) => editor.setValue(html ?? ''),
       setLevel: (level) => editor.setLevel(level),
       setReadOnly: (readOnly) => editor.setReadOnly(!!readOnly),
+      setKeywordPicker: (on) => editor.setKeywordPicker(!!on),
+      completePick: (requestId, picked) => editor.completePick(requestId, picked),
       focus: () => editor.focus(),
       dispose: () => editor.dispose(),
     };

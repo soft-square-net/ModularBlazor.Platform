@@ -112,6 +112,8 @@ export default {
   'richtext.bold': 'غامق (Ctrl+B)',
   'richtext.italic': 'مائل (Ctrl+I)',
   'richtext.link': 'رابط (Ctrl+K)',
+  'richtext.keyword': 'رابط كلمة مفتاحية (Ctrl+Shift+K)',
+  'richtext.keywordFailed': 'تعذّرت إضافة رابط الكلمة المفتاحية. حدّد الكلمات وحاول مرة أخرى.',
   'richtext.h2': 'عنوان 2',
   'richtext.h3': 'عنوان 3',
   'richtext.h4': 'عنوان 4',

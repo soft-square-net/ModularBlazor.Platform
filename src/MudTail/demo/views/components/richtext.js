@@ -105,6 +105,25 @@ export const RICHTEXT_PAGE = {
           });`,
       },
       {
+        title: 'Keyword links',
+        description: 'With <code>keywordPicker: true</code> the toolbar has a keyword link button (Ctrl+Shift+K). It raises <code>pickkeyword</code> with the selected words, so the host opens its keyword search on them and answers with <code>completePick</code>: the words become a link to the keyword\'s page. An answer of <code>null</code> changes nothing. With no words selected, the keyword\'s name is written as the link.',
+        mount: (el) => whenReady(el, (box) => {
+          const host = document.createElement('div');
+          const out = note();
+          const editor = createComponent('rich-text', host, { value: '<p>The ferry leaves from Alexandria at noon.</p>', ariaLabel: 'Story', keywordPicker: true }, (name, payload) => {
+            if (name === 'change') out.textContent = payload;
+            if (name === 'pickkeyword') editor.completePick(payload.requestId, { url: '/tags/12', text: payload.text || 'Alexandria' });
+          });
+          out.textContent = 'The button stands in for a keyword search: it links the words to a sample keyword.';
+          box.append(host, out);
+          return () => editor.dispose();
+        }),
+        code: `const editor = createComponent('rich-text', host, { keywordPicker: true }, {
+            pickkeyword: ({ requestId, text }) => searchKeywords(text).then((k) =>
+              editor.completePick(requestId, k && { url: k.url, text: k.name })),
+          });`,
+      },
+      {
         title: 'Basic level and read only',
         description: '<code>level: \'basic\'</code> offers bold, italic, underline and line breaks, and refuses a change that would alter headings, lists, quotes or links already in the value. <code>level: \'none\'</code> (or <code>readOnly</code>) shows it without a toolbar.',
         mount: (el) => whenReady(el, (box) => {
@@ -162,12 +181,13 @@ export const RICHTEXT_PAGE = {
         ['ariaLabel, placeholder, dir', 'The text\'s name, its placeholder, <code>ltr</code> | <code>rtl</code> | <code>auto</code> (default).'],
         ['minHeight, maxHeight, debounce, readOnly', 'CSS lengths; milliseconds before <code>change</code> (300).'],
         ['images, imagePicker', 'The image slot (off); <code>pickimage</code> instead of the built-in address form.'],
+        ['keywordPicker', 'The keyword link button (off); it raises <code>pickkeyword</code>.'],
       ] },
       { title: 'Methods and events', rows: [
         ['getValue(), setValue(html), setLevel(level), setReadOnly(bool)', 'The value and what may change.'],
-        ['insertImage(url, alt), completePick(requestId, media)', 'The image slot.'],
+        ['insertImage(url, alt), completePick(requestId, picked)', 'The image slot; <code>completePick</code> also answers <code>pickkeyword</code>.'],
         ['flush(), focus(), dispose()', '<code>flush</code> sends a pending <code>change</code> now.'],
-        ['events', '<code>ready</code>, <code>change</code> (the HTML), <code>pickimage</code> (<code>{ requestId }</code>).'],
+        ['events', '<code>ready</code>, <code>change</code> (the HTML), <code>pickimage</code> (<code>{ requestId }</code>), <code>pickkeyword</code> (<code>{ requestId, text }</code>).'],
       ] },
       { title: "getPlugin('richtext')", rows: [
         ['create(host, options, onEvent)', 'An editor, also from Blazor with a <code>DotNetObjectReference</code>.'],

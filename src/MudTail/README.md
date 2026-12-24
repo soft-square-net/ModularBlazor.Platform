@@ -800,13 +800,16 @@ const editor = createComponent('rich-text', host, { value, images: true }, { cha
 
 - **Component** `rich-text` (Blazor: `create('rich-text', …)`), with the options above and `getValue`, `setValue`,
   `setLevel`, `setReadOnly`, `insertImage`, `completePick`, `flush`, `focus`, `dispose`. Events: `ready`, `change`,
-  `pickimage`.
+  `pickimage`, `pickkeyword`.
 - **Behaviour** `data-mud="richtext"`: wraps a `<textarea>` (the HTML is written back to it, for plain forms) or the
   element's own HTML.
 - **API** `getPlugin('richtext')`: `create`, `sanitize(html, { images })`, `levels`, the address checks.
 - **Images** are off by default. `images: true` adds `<img src alt>` (http(s) or a site path only), asked in a small
   form, or through `pickimage` with `imagePicker: true`. Content's server sanitizer drops images, so turn this on only
   for values stored by something that keeps them.
+- **Keyword links** are off by default. `keywordPicker: true` adds a button (Ctrl+Shift+K, `full` level) that raises
+  `pickkeyword` with `{ requestId, text }` (the selected words); the host shows its keyword search and answers with
+  `completePick(requestId, { url, text })`, or `null` when the user gave up. The editor knows nothing about keywords.
 - A page that uses the built-in `create('richText', …)` needs no plugin; using both downloads ProseMirror twice.
 
 ### Journal Entry Grid (plugin)

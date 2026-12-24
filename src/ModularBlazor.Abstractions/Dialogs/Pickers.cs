@@ -13,7 +13,7 @@ public static class PickerCapabilities
     /// <summary>Files and images (the Storage module). <see cref="PickerParameters.Accept"/> and <see cref="PickerParameters.PublicOnly"/> apply.</summary>
     public const string Asset = "picker:asset";
 
-    /// <summary>Keywords (tags).</summary>
+    /// <summary>Keywords (tags). <see cref="PickerParameters.Search"/> applies.</summary>
     public const string Keyword = "picker:keyword";
 
     /// <summary>Terms of a taxonomy (sections, categories).</summary>
@@ -59,7 +59,7 @@ public static class PickerCapabilities
 }
 
 /// <summary>
-/// What a picker dialog is opened with (web JSON: <c>{ multiple, selected, accept?, publicOnly?, unitId?, values? }</c>).
+/// What a picker dialog is opened with (web JSON: <c>{ multiple, selected, accept?, publicOnly?, unitId?, values?, search? }</c>).
 /// A picker ignores what does not apply to it.
 /// </summary>
 /// <param name="Multiple">True: the user may pick several items.</param>
@@ -77,7 +77,15 @@ public sealed record PickerParameters(
     string? Accept = null,
     bool? PublicOnly = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? UnitId = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<string>? Values = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<string>? Values = null)
+{
+    /// <summary>
+    /// What the picker searches for as it opens (the words selected in a text); the person may change it. Null or empty: no
+    /// search. A property, not a constructor parameter, so modules built against an earlier version keep working.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Search { get; init; }
+}
 
 /// <summary>
 /// What a picker dialog closes with (web JSON: <c>{ ids, items: [{ id, text, thumbnailUrl?, url?, detail? }] }</c>): the ids in
