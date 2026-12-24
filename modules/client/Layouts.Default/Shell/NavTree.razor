@@ -62,14 +62,29 @@
     _ = InvokeAsync(StateHasChanged);
   }
 
+  /// <summary>
+  /// The entry of the current page. Only the closest address is current: on <c>contents/desk</c> that is the desk's own
+  /// entry, not also the one of <c>contents</c>. A page without an entry (<c>contents/posts/5</c>) is under the nearest.
+  /// </summary>
   private bool IsCurrent(MenuItem item) =>
-    !string.IsNullOrEmpty(item.Href) && !item.External && Matches(item.Href);
+    !string.IsNullOrEmpty(item.Href) && !item.External && Matches(item.Href) && Target(item.Href).Length == ClosestLength();
+
+  private static string Target(string href) => "/" + href.Split('?', '#')[0].Trim('/');
 
   private bool Matches(string href)
   {
-    var target = "/" + href.Split('?', '#')[0].Trim('/');
+    var target = Target(href);
     return target == "/" ? _path == "/" : _path.Equals(target, StringComparison.OrdinalIgnoreCase)
       || _path.StartsWith(target + "/", StringComparison.OrdinalIgnoreCase);
+  }
+
+  /// <summary>The length of the longest address that leads to the current page, in the drawer's menus (this one and the other).</summary>
+  private int ClosestLength() => MenuZones.All.SelectMany(zone => Menus.Zone(zone)).Select(Closest).DefaultIfEmpty(0).Max();
+
+  private int Closest(MenuNode node)
+  {
+    var own = node.Item is { External: false, Href: { Length: > 0 } href } && Matches(href) ? Target(href).Length : 0;
+    return node.Children.Select(Closest).Append(own).Max();
   }
 
   private bool HoldsCurrent(MenuNode node) => node.Children.Any(c => IsCurrent(c.Item) || HoldsCurrent(c));
