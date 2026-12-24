@@ -80,7 +80,7 @@
     new { id = "unload", label = L["Unload"].Value, color = "error" },
   ];
 
-  private string Title => HomeSetting.Page is null ? L["Client modules"] : L["Module status"];
+  private string Title => !HomeSetting.IsSet ? L["Client modules"] : L["Module status"];
 
   private MudTailDataTable? _table;
   private List<Row> _rows = [];
@@ -103,12 +103,13 @@
 
   private void OnMenusChanged() => _ = InvokeAsync(OpenHomePage);
 
-  // Only from "/" itself, and only to a page the user's menu has: without it (signed out, or not permitted) the module
-  // list stays.
+  // Only from "/" itself, and only to a page the user's menu has, the first of those set: without one (signed out, or not
+  // permitted) the module list stays.
   private void OpenHomePage()
   {
-    if (HomeSetting.Page is not { } page || Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0].Length > 0) return;
-    if (Has(Menus.Zone(MenuZones.Main), page)) Nav.NavigateTo(page, replace: true);
+    if (!HomeSetting.IsSet || Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0].Length > 0) return;
+    var main = Menus.Zone(MenuZones.Main);
+    if (HomeSetting.PageFor(page => Has(main, page)) is { } home) Nav.NavigateTo(home, replace: true);
   }
 
   private static bool Has(IEnumerable<MenuNode> nodes, string href) =>

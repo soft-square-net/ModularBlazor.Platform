@@ -25,6 +25,7 @@
     <ProjectReference Include="..\..\modules\client\Layouts.Default\Layouts.Default.csproj" />
     <Compile Include="..\..\src\apps\blazor\ModularBlazor.BlzWebClient\Services\Live\LiveChannel.cs" Link="Linked\LiveChannel.cs" />
     <Compile Include="..\..\src\apps\blazor\ModularBlazor.BlzWebClient\Services\MyWorkView.cs" Link="Linked\MyWorkView.cs" />
+    <Compile Include="..\..\src\apps\blazor\ModularBlazor.BlzWebClient\Services\ShellHome.cs" Link="Linked\ShellHome.cs" />
     <Compile Include="..\..\src\apps\blazor\ModularBlazor.BlzWebClient\Services\UserPreferenceService.cs" Link="Linked\UserPreferenceService.cs" />
     <!-- The module cache's hashing (the browser's SubtleCrypto, managed when the browser cannot). -->
     <Compile Include="..\..\src\apps\blazor\ModularBlazor.BlzWebClient\Services\Modules\ModuleCache.cs" Link="Linked\ModuleCache.cs" />

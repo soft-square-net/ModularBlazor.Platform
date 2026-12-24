@@ -123,7 +123,7 @@ public sealed class MenuService : IMenuService, IDisposable
     items.AddRange(_modules.HostNav.Select(n =>
         new MenuItem($"host:{n.Href}", MenuItemKinds.Link, MenuZones.Secondary, n.Title, n.Href, Icon: HostIcon(n.Href), Order: n.Order,
             Titles: n.Titles)));
-    if (_home?.Page is not null)
+    if (_home?.IsSet == true)
     {
       // Another page is the home page, so the module list that was there has a link of its own.
       var page = ModuleManager.HostNavItem("Module status", ShellHome.ModuleStatusPage, 905);
