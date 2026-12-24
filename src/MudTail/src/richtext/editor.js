@@ -7,12 +7,14 @@
 //   none:  read only
 // options.images adds an image slot (full level only): <img src alt> with a safe address. It is off by default, because
 // Content's tag set has no images and its server sanitizer drops them.
+// options.onPickKeyword adds the keyword link button (full level only): the host shows its keyword search, opened with the
+// selected words, and answers with the picked keyword's address. The editor knows nothing about keywords but that.
 // The server's sanitizer stays the security boundary: this only keeps the editor from offering or writing more.
 //
 //   const editor = new MudRichText({ value, level: 'full', ariaLabel: 'Body', onChange: (html) => … });
 //   host.appendChild(editor.getElement());
 //
-// Keyboard: Ctrl+B / I / U, Ctrl+K (link), Ctrl+Alt+2/3/4 (headings), Ctrl+Alt+0 (paragraph), Ctrl+Shift+8 / 7
+// Keyboard: Ctrl+B / I / U, Ctrl+K (link), Ctrl+Shift+K (keyword link), Ctrl+Alt+2/3/4 (headings), Ctrl+Alt+0 (paragraph), Ctrl+Shift+8 / 7
 // (lists), Ctrl+] / Ctrl+[ (indent / outdent a list item), Shift+Enter (line break), Ctrl+Z / Ctrl+Y; Alt+F10 moves to
 // the toolbar, where the arrow keys move between buttons (mirrored right to left) and Escape goes back to the text.
 
@@ -24,6 +26,7 @@ import { keymap } from 'prosemirror-keymap';
 import { history, undo, redo } from 'prosemirror-history';
 import { wrapInList, splitListItem, liftListItem, sinkListItem } from 'prosemirror-schema-list';
 import { schema, imageSchema } from './schema.js';
+import { linkAt, keywordTarget, wordsOf } from './selection.js';
 import { toHtml, formatting, sameFormatting, normalizeLevel, normalizeHref, normalizeSrc } from './html.js';
 
 let uid = 0;
@@ -54,35 +57,6 @@ function innerList(state) {
 }
 
 const headingActive = (state, level) => state.selection.$from.parent.type === state.schema.nodes.heading && state.selection.$from.parent.attrs.level === level;
-
-/** The link at the selection: { from, to, href }, or null. */
-function linkAt(state) {
-  const { from, to, empty, $from } = state.selection;
-  const { link } = state.schema.marks;
-  if (!empty) {
-    let href = null;
-    state.doc.nodesBetween(from, to, (node) => {
-      const mark = link.isInSet(node.marks);
-      if (mark && href === null) href = mark.attrs.href;
-    });
-    return href === null ? null : { from, to, href };
-  }
-  const parent = $from.parent;
-  const start = $from.start();
-  const at = $from.parentOffset;
-  const runs = [];
-  parent.forEach((node, offset) => {
-    runs.push({ from: start + offset, to: start + offset + node.nodeSize, mark: link.isInSet(node.marks) });
-  });
-  const index = runs.findIndex((r) => r.mark && r.from - start <= at && at <= r.to - start);
-  if (index < 0) return null;
-  const href = runs[index].mark.attrs.href;
-  let first = index;
-  let last = index;
-  while (first > 0 && runs[first - 1].mark?.attrs.href === href) first--;
-  while (last < runs.length - 1 && runs[last + 1].mark?.attrs.href === href) last++;
-  return { from: runs[first].from, to: runs[last].to, href };
-}
 
 // ───────────── commands ─────────────
 
@@ -159,6 +133,10 @@ export class RichTextEditor {
    * @param {boolean} [options.images]     adds the image slot: <img src alt>, safe addresses only (full level)
    * @param {(request: {requestId: string}) => void} [options.onPickImage]  the host's media library; answer with
    *   completePick(requestId, { url, alt }). Without it, the editor asks for the address itself.
+   * @param {(request: {requestId: string, text: string}) => void} [options.onPickKeyword]  adds the keyword link button
+   *   (full level): the host's keyword search, opened with the selected words (text; '' when nothing is selected). Answer
+   *   with completePick(requestId, { url, text }), or null when the user gave up. text is the keyword's name, written
+   *   only when no words were selected.
    * @param {{t: Function, icon: (key: string, size: number) => string}} deps  texts and toolbar icons
    */
   constructor(options = {}, deps) {
@@ -257,11 +235,20 @@ export class RichTextEditor {
     return true;
   }
 
-  /** The host's answer to onPickImage: { url, alt }, or null when the user gave up. */
-  completePick(requestId, media) {
-    if (requestId !== this._pick) return false;
+  /** Shows or hides the keyword link button: the host's keyword search came or went (onPickKeyword stays the one given). */
+  setKeywordPicker(on) {
+    if (!!on === this._keywords()) return;
+    this.options.keywordPicker = !!on;
+    this._buildToolbar();
+    this._sync();
+  }
+
+  /** The host's answer to onPickImage ({ url, alt }) or onPickKeyword ({ url, text }); null when the user gave up. */
+  completePick(requestId, picked) {
+    const pick = this._pick;
+    if (!pick || requestId !== pick.id) return false;
     this._pick = null;
-    const done = !!media?.url && this.insertImage(media.url, media.alt);
+    const done = !!picked?.url && (pick.target ? this._linkKeyword(pick, picked) : this.insertImage(picked.url, picked.alt));
     this.view.focus();
     return done;
   }
@@ -292,6 +279,7 @@ export class RichTextEditor {
         Enter: splitListItem(listItem),
         'Mod-[': liftListItem(listItem), 'Mod-]': sinkListItem(listItem),
         'Mod-k': () => { this._openLink(); return true; },
+        'Shift-Mod-k': () => this._pickKeyword(),
         'Mod-Alt-0': setBlockType(paragraph),
         'Mod-Alt-2': toggleHeading(2), 'Mod-Alt-3': toggleHeading(3), 'Mod-Alt-4': toggleHeading(4),
         'Shift-Mod-8': toggleList(bulletList), 'Shift-Mod-7': toggleList(orderedList),
@@ -337,6 +325,9 @@ export class RichTextEditor {
     this.view.updateState(state);
     this._sync();
     if (tr.docChanged) {
+      // The words a keyword is being picked for move with what is written around them.
+      const target = this._pick?.target;
+      if (target) this._pick.target = { from: tr.mapping.map(target.from, 1), to: tr.mapping.map(target.to, -1) };
       clearTimeout(this._timer);
       this._timer = setTimeout(() => this._flush(), this.options.debounce);
     }
@@ -371,8 +362,9 @@ export class RichTextEditor {
       [
         { key: 'bold', icon: 'Bold', label: this.t('richtext.bold', {}, 'Bold (Ctrl+B)'), run: toggleMark(strong), active: (s) => markActive(s, strong) },
         { key: 'italic', icon: 'Italic', label: this.t('richtext.italic', {}, 'Italic (Ctrl+I)'), run: toggleMark(em), active: (s) => markActive(s, em) },
-        full && { key: 'link', icon: 'Link', label: this.t('richtext.link', {}, 'Link (Ctrl+K)'), run: () => { this._openLink(); return true; }, active: (s) => !!linkAt(s) },
-        full && this.options.images && { key: 'image', icon: 'Image', label: this.t('richtext.image', {}, 'Image'), run: () => { this._openImage(); return true; } },
+        full && { key: 'link', icon: 'Link', label: this.t('richtext.link', {}, 'Link (Ctrl+K)'), run: () => { this._openLink(); return true; }, active: (s) => !!linkAt(s), asks: true },
+        full && this._keywords() && { key: 'keyword', icon: 'Keyword', label: this.t('richtext.keyword', {}, 'Keyword link (Ctrl+Shift+K)'), run: () => this._pickKeyword(), asks: true, popup: 'dialog' },
+        full && this.options.images && { key: 'image', icon: 'Image', label: this.t('richtext.image', {}, 'Image'), run: () => { this._openImage(); return true; }, asks: true },
       ],
       full && [
         { key: 'h2', icon: 'H2', label: this.t('richtext.h2', {}, 'Heading 2'), run: toggleHeading(2), active: (s) => headingActive(s, 2) },
@@ -402,12 +394,13 @@ export class RichTextEditor {
         b.title = spec.label;
         b.setAttribute('aria-label', spec.label);
         if (spec.active) b.setAttribute('aria-pressed', 'false');
+        if (spec.popup) b.setAttribute('aria-haspopup', spec.popup);
         b.tabIndex = -1;
         b.innerHTML = this.icon(spec.icon, 16);
         b.addEventListener('click', () => {
           if (b.getAttribute('aria-disabled') === 'true') return;
           spec.run(this.view.state, (tr) => this._dispatch(tr), this.view);
-          if (spec.key !== 'link' && spec.key !== 'image') this.view.focus();
+          if (!spec.asks) this.view.focus(); // the others ask for something first
         });
         wrap.appendChild(b);
         this._buttons.push({ b, spec });
@@ -421,7 +414,7 @@ export class RichTextEditor {
     const state = this.view.state;
     for (const { b, spec } of this._buttons) {
       if (spec.active) b.setAttribute('aria-pressed', String(!!spec.active(state)));
-      const can = spec.key === 'link' || spec.key === 'image' ? true : !!spec.run(state, undefined, this.view);
+      const can = spec.asks ? true : !!spec.run(state, undefined, this.view);
       b.setAttribute('aria-disabled', String(!can));
     }
   }
@@ -529,8 +522,8 @@ export class RichTextEditor {
   _openImage() {
     if (this.readOnly || this.level !== 'full' || !this.options.images) return;
     if (this.options.onPickImage) {
-      this._pick = `${this.id}-pick-${++uid}`;
-      this.options.onPickImage({ requestId: this._pick });
+      this._pick = { id: `${this.id}-pick-${++uid}` };
+      this.options.onPickImage({ requestId: this._pick.id });
       return;
     }
     if (!this.linkForm.hidden) this._closeLink();
@@ -575,7 +568,6 @@ export class RichTextEditor {
   }
 
   _applyLink() {
-    const { link } = this.schema.marks;
     const target = this._linkTarget;
     if (!target) return this._closeLink();
     const href = normalizeHref(this.linkInput.value);
@@ -584,16 +576,21 @@ export class RichTextEditor {
       this.linkInput.focus();
       return;
     }
+    this._setLink(target, href, href); // nothing selected: the address becomes the linked words
+    this._closeLink();
+  }
+
+  /** Links a range, or writes `words` linked where the range is empty. */
+  _setLink({ from, to }, href, words) {
+    const { link } = this.schema.marks;
     let tr = this.view.state.tr;
-    if (target.from === target.to) {
-      // Nothing selected: the address becomes the linked words.
-      tr = tr.insert(target.from, this.schema.text(href, [link.create({ href })]));
-      tr = tr.setSelection(TextSelection.create(tr.doc, target.from + href.length));
+    if (from === to) {
+      tr = tr.insert(from, this.schema.text(words, [link.create({ href })]));
+      tr = tr.setSelection(TextSelection.create(tr.doc, from + words.length));
     } else {
-      tr = tr.removeMark(target.from, target.to, link).addMark(target.from, target.to, link.create({ href }));
+      tr = tr.removeMark(from, to, link).addMark(from, to, link.create({ href }));
     }
     this._dispatch(tr);
-    this._closeLink();
   }
 
   _removeLink() {
@@ -601,5 +598,37 @@ export class RichTextEditor {
     const target = this._linkTarget;
     if (target && target.from !== target.to) this._dispatch(this.view.state.tr.removeMark(target.from, target.to, link));
     this._closeLink();
+  }
+
+  // ───────────── keyword links ─────────────
+
+  /** Whether the keyword link button is offered: the host has a keyword search, and has not turned it off since. */
+  _keywords() { return !!this.options.onPickKeyword && this.options.keywordPicker !== false; }
+
+  /** Asks the host for a keyword for the selected words. The text keeps its selection meanwhile. */
+  _pickKeyword() {
+    if (this.readOnly || this.level !== 'full' || !this._keywords()) return false;
+    this.linkForm.hidden = true;
+    this.imageForm.hidden = true;
+    const target = keywordTarget(this.view.state);
+    const text = wordsOf(this.view.state.doc, target);
+    this._pick = { id: `${this.id}-pick-${++uid}`, target, text };
+    this.options.onPickKeyword({ requestId: this._pick.id, text });
+    return true;
+  }
+
+  /** The picked keyword's link on the words it was picked for. False when they are gone or the address is no link. */
+  _linkKeyword({ target, text }, { url, text: name }) {
+    const href = normalizeHref(url);
+    const words = String(name ?? '').trim();
+    const { doc } = this.view.state;
+    const there = !this.readOnly && this.level === 'full' && target.from <= target.to && target.to <= doc.content.size
+      && wordsOf(doc, target) === text;
+    if (!href || !there || (target.from === target.to && !words)) {
+      this._say(this.t('richtext.keywordFailed', {}, 'The keyword link could not be added. Select the words and try again.'));
+      return false;
+    }
+    this._setLink(target, href, words);
+    return true;
   }
 }

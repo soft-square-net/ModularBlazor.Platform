@@ -75,6 +75,24 @@ const editor = createComponent('rich-text', host, { images: true, imagePicker: t
 
 منقي الخادم في Content يحذف الصور، فلا تفعل هذا إلا لقيم يخزنها ما يبقيها.
 
+## روابط الكلمات المفتاحية
+
+زر (Ctrl+Shift+K، في المستوى `full`) يربط الكلمات المحددة بصفحة كلمة مفتاحية. المحرر يسأل فقط: يطلق `pickkeyword`
+بالكلمات المحددة، ويعرض المضيف بحث الكلمات المفتاحية، ثم يصنع `completePick` الرابط. و`null` لا يغير شيئا. وإن لم تحدد
+كلمات كتب `text` رابطا.
+
+```js
+const editor = createComponent('rich-text', host, { keywordPicker: true }, {
+  pickkeyword: ({ requestId, text }) => searchKeywords(text).then((k) =>
+    editor.completePick(requestId, k && { url: k.url, text: k.name })),
+});
+```
+
+وفي Blazor يفعل `MudTailRichText` ذلك بنفسه. يفتح النافذة التي تقدم `picker:keyword` (نافذة وحدة Keywords) والكلمات في
+بحثها (`PickerParameters.Search`)، ويربط بـ `/tags/{id}` (`KeywordLinks.PathOf`). يبقى المعرف كما هو إذا تغير اسم الكلمة
+المفتاحية، وتضيف Module.Site مجلد اللغة وتنتقل إلى العنوان الحالي للكلمة. ولا يظهر الزر إذا لم تقدم أي وحدة هذه النافذة
+للمستخدم (وحدة Keywords غير مثبتة، أو ليس لديه `keywords.read`)، ولا دون المستوى `full`، ولا مع `KeywordLinks="false"`.
+
 ## الخيارات والتوابع والأحداث
 
 | الخيارات | المعنى |
@@ -83,13 +101,14 @@ const editor = createComponent('rich-text', host, { images: true, imagePicker: t
 | `ariaLabel` و`placeholder` و`dir` | `dir` هي `ltr` أو `rtl` أو `auto` (الافتراضي؛ كل كتلة تأخذ اتجاهها) |
 | `minHeight` و`maxHeight` و`debounce` و`readOnly` | أطوال CSS، والمللي ثانية قبل `change` (الافتراضي 300) |
 | `images` و`imagePicker` | خانة الصور |
+| `keywordPicker` | زر رابط الكلمة المفتاحية |
 
 - **التوابع:** `getValue` و`setValue` و`setLevel` و`setReadOnly` و`insertImage` و`completePick` و`flush` (ترسل
   التغيير المعلق فورا) و`focus` و`dispose`.
-- **الأحداث:** `ready` و`change` (نص HTML) و`pickimage`.
+- **الأحداث:** `ready` و`change` (نص HTML) و`pickimage` و`pickkeyword`.
 - **`getPlugin('richtext')`:** `create` و`sanitize(html, { images })` (تحتاج إلى DOM) و`levels` و`normalizeHref`
   و`isSafeHref` و`normalizeSrc` و`isSafeSrc`.
-- **لوحة المفاتيح:** Alt+F10 ينقل إلى الشريط، وCtrl+Alt+2/3/4 للعناوين، وCtrl+Shift+8 و7 للقوائم. وتتبع النصوص لغة
+- **لوحة المفاتيح:** Alt+F10 ينقل إلى الشريط، وCtrl+K وCtrl+Shift+K للرابط ورابط الكلمة المفتاحية، وCtrl+Alt+2/3/4 للعناوين، وCtrl+Shift+8 و7 للقوائم. وتتبع النصوص لغة
   الصفحة (العربية والإنجليزية).
 
 ## Blazor

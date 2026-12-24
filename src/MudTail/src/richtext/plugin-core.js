@@ -19,13 +19,16 @@ export function sanitizeHtml(html, { images = false } = {}) {
   return toHtml(parseHtml(html, images ? imageSchema : schema).toJSON());
 }
 
-/** An editor in `host` (appended to it). emit(name, payload) gets 'change', 'ready' and 'pickimage'. */
+/** An editor in `host` (appended to it). emit(name, payload) gets 'change', 'ready', 'pickimage' and 'pickkeyword'. */
 export function createEditorIn(host, options, emit, ctx) {
   const editor = new RichTextEditor({
     ...options,
     onChange: (html) => emit('change', html),
     // options.imagePicker: the host opens its media library on 'pickimage' and answers with completePick().
     onPickImage: options.images && options.imagePicker ? (request) => emit('pickimage', request) : undefined,
+    // options.keywordPicker: the keyword link button. The host shows its keyword search on 'pickkeyword' ({ requestId, text })
+    // and answers with completePick(requestId, { url, text }).
+    onPickKeyword: options.keywordPicker ? (request) => emit('pickkeyword', request) : undefined,
   }, depsFor(ctx));
   host?.appendChild(editor.getElement());
   const handle = {
@@ -35,7 +38,7 @@ export function createEditorIn(host, options, emit, ctx) {
     setLevel: (level) => editor.setLevel(level),
     setReadOnly: (readOnly) => editor.setReadOnly(!!readOnly),
     insertImage: (url, alt) => editor.insertImage(url, alt),
-    completePick: (requestId, media) => editor.completePick(requestId, media),
+    completePick: (requestId, picked) => editor.completePick(requestId, picked),
     flush: () => editor.flush(),
     focus: () => editor.focus(),
     dispose: () => editor.dispose(),
@@ -52,7 +55,7 @@ export function richTextComponent(host, options, emit, ctx) {
  * data-mud="richtext": <div data-mud="richtext" data-level="full" data-images="true"><textarea name="body">…</textarea></div>.
  * With a textarea inside, the editor takes its value and writes changes back to it (a plain form posts them; without
  * JavaScript the textarea stays). Without one, the element's own HTML is the value. Events: "richtext:change" (detail:
- * the HTML), "richtext:ready", "richtext:pickimage". The element gets the handle as el.mudRichText.
+ * the HTML), "richtext:ready", "richtext:pickimage", "richtext:pickkeyword". The element gets the handle as el.mudRichText.
  */
 export function richTextBehavior(el, ctx) {
   const d = el.dataset;
@@ -69,6 +72,7 @@ export function richTextBehavior(el, ctx) {
     readOnly: d.readonly === 'true' || !!area?.readOnly || !!area?.disabled,
     images: d.images === 'true',
     imagePicker: d.imagePicker === 'true',
+    keywordPicker: d.keywordPicker === 'true',
   };
   if (!area) el.replaceChildren();
   const emit = (name, payload) => {

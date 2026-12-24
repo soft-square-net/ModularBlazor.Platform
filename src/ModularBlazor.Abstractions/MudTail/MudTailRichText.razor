@@ -4,6 +4,7 @@
 @using Microsoft.JSInterop
 @implements IAsyncDisposable
 @inject MudTailRuntime MudTail
+@inject IServiceProvider Services
 
 @*
   The platform's one rich text editor: MudTail's MudRichText (ProseMirror), loaded on first use with its own chunk and
@@ -18,6 +19,9 @@
   Level is the caller's E1b right (Content's content.richtext.basic / .full, as the API reports it): the editor offers
   and writes only that, but the server's sanitizer stays the security boundary. Arabic and English, right to left
   (each paragraph takes its own direction), light and dark, keyboard: Alt+F10 reaches the toolbar.
+
+  Keyword links: when a module offers the user a keyword picker ("picker:keyword": Keywords, with keywords.read), the full
+  toolbar has a button that opens it on the selected words and links them to the keyword's page (KeywordLinks.PathOf).
 *@
 
 @if (_unavailable)
@@ -59,6 +63,12 @@ else
   /// <summary>The text area's greatest height, a CSS length; longer text scrolls. Default: none.</summary>
   [Parameter] public string? MaxHeight { get; set; }
 
+  /// <summary>
+  /// Whether the "full" toolbar offers keyword links (default true), when a module offers the user a keyword picker. Turn it
+  /// off for texts that are not shown on the tenant's site (a mail).
+  /// </summary>
+  [Parameter] public bool KeywordLinks { get; set; } = true;
+
   /// <summary>Other attributes for the host element (class, id, data-*).</summary>
   [Parameter(CaptureUnmatchedValues = true)] public IDictionary<string, object>? AdditionalAttributes { get; set; }
 
@@ -66,7 +76,12 @@ else
   private IJSObjectReference? _editor;
   private DotNetObjectReference<MudTailRichText>? _self;
   private bool _unavailable;
-  private (string Value, string Level, bool ReadOnly) _sent;
+  private (string Value, string Level, bool ReadOnly, bool Keywords) _sent;
+
+  /// <summary>The dialogs, where the host has them (a page in tests may not).</summary>
+  private IModuleDialogs? Dialogs => Services.GetService(typeof(IModuleDialogs)) as IModuleDialogs;
+
+  private bool OffersKeywords => KeywordLinks && Dialogs?.FindProvider(PickerCapabilities.Keyword) is { Length: > 0 };
 
   /// <summary>The level as the editor takes it: "basic", "full" or "none".</summary>
   public string NormalizedLevel => (Level ?? "").Trim().ToLowerInvariant() is "basic" or "full" ? Level!.Trim().ToLowerInvariant() : "none";
@@ -96,6 +111,7 @@ else
         ["value"] = _sent.Value,
         ["level"] = _sent.Level,
         ["readOnly"] = _sent.ReadOnly,
+        ["keywordPicker"] = _sent.Keywords,
       };
       if (AriaLabel is not null) options["ariaLabel"] = AriaLabel;
       if (Placeholder is not null) options["placeholder"] = Placeholder;
@@ -108,7 +124,7 @@ else
     await PushChangesAsync();
   }
 
-  private (string, string, bool) Current() => (Value ?? "", NormalizedLevel, ReadOnly);
+  private (string, string, bool, bool) Current() => (Value ?? "", NormalizedLevel, ReadOnly, OffersKeywords);
 
   /// <summary>What the parent changed since the last render goes to the editor (only what changed).</summary>
   private async Task PushChangesAsync()
@@ -123,6 +139,7 @@ else
       if (now.Item1 != sent.Value) await _editor.InvokeVoidAsync("setValue", now.Item1);
       if (now.Item2 != sent.Level) await _editor.InvokeVoidAsync("setLevel", now.Item2);
       if (now.Item3 != sent.ReadOnly) await _editor.InvokeVoidAsync("setReadOnly", now.Item3);
+      if (now.Item4 != sent.Keywords) await _editor.InvokeVoidAsync("setKeywordPicker", now.Item4);
     }
     catch (JSDisconnectedException) { }
   }
@@ -134,11 +151,39 @@ else
     {
       var html = payload.GetString() ?? "";
       // The editor has it already: the next render must not send it back.
-      _sent = (html, _sent.Level, _sent.ReadOnly);
+      _sent = _sent with { Value = html };
       Value = html;
       await ValueChanged.InvokeAsync(html);
     }
+    else if (name == "pickkeyword" && payload.ValueKind == JsonValueKind.Object) await PickKeywordAsync(payload);
   }
+
+  /// <summary>The keyword link button: the keyword picker, searching for the selected words; what is picked goes back as a link.</summary>
+  private async Task PickKeywordAsync(JsonElement request)
+  {
+    var requestId = request.GetProperty("requestId").GetString();
+    var words = request.TryGetProperty("text", out var text) ? text.GetString() : null;
+    PickedItem? picked = null;
+    try
+    {
+      if (Dialogs is { } dialogs)
+        picked = (await dialogs.PickAsync(PickerCapabilities.Keyword, new PickerParameters { Search = Search(words) }))?.Items.FirstOrDefault();
+    }
+    catch (ModuleDialogException) { } // the picker's module went away meanwhile: as if nothing was picked
+    if (_editor is null) return;
+    try
+    {
+      await _editor.InvokeVoidAsync("completePick", requestId,
+        picked is null ? null : new { url = picked.Url ?? soft.square.net.ModularBlazor.Abstractions.KeywordLinks.PathOf(picked.Id), text = picked.Text });
+    }
+    catch (JSDisconnectedException) { }
+  }
+
+  /// <summary>The selected words as a search: nobody looks for a keyword by a whole paragraph.</summary>
+  private static string? Search(string? words) =>
+    string.IsNullOrWhiteSpace(words) ? null : words.Length <= MaxSearch ? words : words[..MaxSearch].TrimEnd();
+
+  private const int MaxSearch = 100;
 
   private Task OnFallbackChange(ChangeEventArgs e)
   {
