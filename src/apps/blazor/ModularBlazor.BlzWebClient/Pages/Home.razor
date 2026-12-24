@@ -85,12 +85,17 @@
   private MudTailDataTable? _table;
   private List<Row> _rows = [];
   private UserInfo? _user;
+  private bool _menuIsMine;
 
   protected override async Task OnInitializedAsync()
   {
     Modules.Changed += OnChanged;
     Users.Changed += OnChanged;
     Menus.Changed += OnMenusChanged;
+    // Right after signing in, or starting to act as someone, the menu can still be the previous person's: it would send
+    // this one to a page they may not have.
+    await Modules.EnsureCatalogForCurrentUserAsync();
+    _menuIsMine = true;
     OpenHomePage();
     _user = await Users.GetUserInfoAsync();
     _rows = BuildRows();
@@ -107,7 +112,7 @@
   // permitted) the module list stays.
   private void OpenHomePage()
   {
-    if (!HomeSetting.IsSet || Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0].Length > 0) return;
+    if (!_menuIsMine || !HomeSetting.IsSet || Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0].Length > 0) return;
     var main = Menus.Zone(MenuZones.Main);
     if (HomeSetting.PageFor(page => Has(main, page)) is { } home) Nav.NavigateTo(home, replace: true);
   }

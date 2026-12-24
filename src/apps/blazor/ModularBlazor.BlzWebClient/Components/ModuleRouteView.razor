@@ -5,6 +5,8 @@
 @inject ICurrentUserService CurrentUsers
 @inject NavigationManager Nav
 @inject IStringLocalizer<App> L
+@inject IIdentitySwitch Acting
+@implements IDisposable
 
 @if (_redirecting)
 {
@@ -21,7 +23,9 @@ else if (_forbidden)
 else if (_ready)
 {
     <LayoutView Layout="_layout">
-        <DynamicComponent Type="RouteData.PageType" Parameters="_parameters" />
+        @* Keyed by whom the app works as: starting or ending "act as" makes the page again, so it never keeps showing what
+           it read as the other person. *@
+        <DynamicComponent @key="_actingAs" Type="RouteData.PageType" Parameters="_parameters" />
     </LayoutView>
 }
 
@@ -33,6 +37,24 @@ else if (_ready)
     private bool _redirecting;
     private bool _forbidden;
     private bool _ready;
+    private string _actingAs = "";
+
+    protected override void OnInitialized()
+    {
+        _actingAs = Acting.Current?.UserId ?? "";
+        Acting.Changed += OnActingChanged;
+    }
+
+    private void OnActingChanged() => _ = InvokeAsync(async () =>
+    {
+        var now = Acting.Current?.UserId ?? "";
+        if (now == _actingAs) return;
+        _actingAs = now;
+        await OnParametersSetAsync(); // the other person may not have this page
+        StateHasChanged();
+    });
+
+    public void Dispose() => Acting.Changed -= OnActingChanged;
 
     protected override async Task OnParametersSetAsync()
     {

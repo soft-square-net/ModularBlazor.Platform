@@ -1,4 +1,5 @@
 using Bunit;
+using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using soft.square.net.Layouts.Default.Shell;
 using soft.square.net.ModularBlazor.Abstractions.Menus;
@@ -16,9 +17,15 @@ public sealed class NavTreeTests : BunitContext
     private static readonly MenuNode NoIcon =
         new(new MenuItem("M:readers", MenuItemKinds.Link, MenuZones.Main, "Readers", "readers"), []);
 
+    private static readonly MenuNode Contents =
+        new(new MenuItem("C:contents", MenuItemKinds.Link, MenuZones.Main, "Contents", "contents"), []);
+
+    private static readonly MenuNode Desk =
+        new(new MenuItem("C:desk", MenuItemKinds.Link, MenuZones.Main, "My desk", "contents/desk"), []);
+
     public NavTreeTests()
     {
-        Services.AddSingleton<IMenuService>(new Menus([Group, NoIcon]));
+        Services.AddSingleton<IMenuService>(new Menus([Group, NoIcon, Contents, Desk]));
         Services.AddSingleton<IMenuBadges>(new NoBadges());
     }
 
@@ -58,6 +65,21 @@ public sealed class NavTreeTests : BunitContext
         readers.ClassList.ShouldContain("shell-icon--placeholder");
         readers.QuerySelector("use")!.GetAttribute("href").ShouldBe("#mt-i-circle-dashed");
         tree.Find("button.shell-nav-group .shell-icon use").GetAttribute("href").ShouldBe("#mt-i-shield");
+    }
+
+    [Theory]
+    [InlineData("contents", "contents")]
+    [InlineData("contents/desk", "contents/desk")]
+    [InlineData("contents/desk?new=1", "contents/desk")]
+    [InlineData("contents/posts/5", "contents")]
+    [InlineData("admin/members", "admin/members")]
+    public void Only_the_entry_closest_to_the_page_is_current(string page, string entry)
+    {
+        Services.GetRequiredService<NavigationManager>().NavigateTo(page);
+
+        var tree = RenderTree(mini: false);
+
+        tree.FindAll("[aria-current=page]").Select(a => a.GetAttribute("href")).ShouldBe([entry]);
     }
 
     private sealed class Menus(IReadOnlyList<MenuNode> nodes) : IMenuService

@@ -52,6 +52,8 @@ Rules:
 - **Placement.** A child shows in its parent's zone. If the parent's module is not there, the child goes to the top
   of its own zone. A group with nothing in it and no `Href` is hidden.
 - **Old modules.** A module without menu attributes keeps its `NavTitle` entry, as a link in `main`.
+- **One entry is current.** The entry whose address is closest to the page is marked: on `contents/desk`, "My desk" and
+  not also "Contents" (`contents`), which stays marked on pages below it that have no entry of their own.
 - **Titles** are English in code and translated at upload from the module's `i18n/{culture}.json` (see
   [Languages](/guides/i18n/)).
 
