@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -51,10 +52,26 @@ public static partial class TenantDbServiceCollectionExtensions
 /// that provider's model cache is keyed by the DbContext type: it would keep every module that ever used EF from
 /// unloading. Each provider also selects the engine's migration set (<see cref="ProviderMigrationsAssembly"/>).
 /// </summary>
-public sealed class TenantEfServices(ILoggerFactory loggerFactory) : IDisposable
+public sealed class TenantEfServices : IDisposable
 {
+    private readonly ILoggerFactory _loggerFactory;
+    private readonly IInterceptor[] _interceptors;
     private readonly Dictionary<DatabaseProvider, ServiceProvider> _providers = [];
     private bool _disposed;
+
+    public TenantEfServices(ILoggerFactory loggerFactory) : this(loggerFactory, []) { }
+
+    /// <summary>
+    /// <paramref name="interceptors"/>: the <see cref="IInterceptor"/>s the module registered in its container (<c>services.AddSingleton&lt;IInterceptor&gt;(...)</c>).
+    /// They go into every internal provider, which is the only place EF accepts a singleton interceptor
+    /// (<see cref="IMaterializationInterceptor"/>, <see cref="IQueryExpressionInterceptor"/>) once a module runs on its own provider:
+    /// <c>AddInterceptors</c> on the context options throws then. They apply to every context of the module.
+    /// </summary>
+    public TenantEfServices(ILoggerFactory loggerFactory, IEnumerable<IInterceptor> interceptors)
+    {
+        _loggerFactory = loggerFactory;
+        _interceptors = interceptors.ToArray();
+    }
 
     public IServiceProvider For(DatabaseProvider provider)
     {
@@ -64,7 +81,12 @@ public sealed class TenantEfServices(ILoggerFactory loggerFactory) : IDisposable
             if (_providers.TryGetValue(provider, out var existing)) return existing;
             var services = DatabaseProviderAdapter.For(provider).AddEntityFramework(new ServiceCollection());
             services.Replace(ServiceDescriptor.Scoped<IMigrationsAssembly, ProviderMigrationsAssembly>());
-            services.AddSingleton(loggerFactory); // the host's; an instance is never disposed by this provider
+            services.AddSingleton(_loggerFactory); // the host's; an instance is never disposed by this provider
+            foreach (var interceptor in _interceptors)
+            {
+                services.AddSingleton(typeof(IInterceptor), interceptor);
+                if (interceptor is ISingletonInterceptor) services.AddSingleton(typeof(ISingletonInterceptor), interceptor);
+            }
             return _providers[provider] = services.BuildServiceProvider();
         }
     }
