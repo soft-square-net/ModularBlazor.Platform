@@ -134,9 +134,11 @@ in the client's `wwwroot/appsettings.json`:
 
 - Opening `/` then goes to that page, **only for a user whose `main` menu links to it**. Signed out, or without the
   permission for that entry, the module list stays.
+- Several pages, separated by commas, give people different homes: `"readers/export, contents/desk"` opens the first one
+  the user's `main` menu links to. Put a page only some people may use before the one for everybody else.
 - The module list is also at `/module-status`, under the title "Module status", and a **Module status** link to it is
   added to the `secondary` menu.
-- The setting is empty by default, so nothing changes. The redirect has no automated test.
+- The setting is empty by default, so nothing changes. The choice of the page is tested (`ShellHomeTests`); the redirect itself has no automated test.
 
 ## Badges
 
