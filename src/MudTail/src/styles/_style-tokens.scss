@@ -82,6 +82,8 @@ $max-order: 24;
   [data-mb-width#{$s}="content"] { inline-size: 100%; max-inline-size: var(--mb-measure-content); margin-inline: auto; }
   [data-mb-width#{$s}="wide"] { inline-size: 100%; max-inline-size: var(--mb-measure-wide); margin-inline: auto; }
   [data-mb-width#{$s}="full"] { inline-size: auto; max-inline-size: none; margin-inline: 0; }
+  // A picture keeps its limit: a 100vw one is wider than the line by the scrollbar, and the page would scroll sideways.
+  :where(img, video, audio, iframe)[data-mb-width#{$s}="full"] { max-inline-size: 100%; }
   [data-mb-width#{$s}="half"] { inline-size: calc(50% - var(--mb-gap) / 2); max-inline-size: none; }
   [data-mb-width#{$s}="third"] { inline-size: calc(100% / 3 - var(--mb-gap) * 2 / 3); max-inline-size: none; }
 
