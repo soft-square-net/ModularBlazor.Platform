@@ -86,6 +86,12 @@ test('layout nodes: a row is a wrapping flex line, a stack and a grid are grids,
   assert.doesNotMatch(plain, /justify-content:\s*(left|right)\b/);
 });
 
+test('a value has no margin of its own above or below: the parent\'s gap is the only space between two values', () => {
+  assert.match(plain, /:where\(\[data-df-node="value"\]\)\s*\{\s*margin-block:\s*0;\s*\}/);
+  // Only the value itself: the paragraphs inside a rich text keep their margins.
+  assert.equal(plain.match(/\[data-df-node="value"\]/g).length, 1);
+});
+
 test('in the core and the full stylesheet', () => {
   for (const sheet of ['mudtail.core.scss', 'mudtail.scss']) {
     assert.match(readFileSync(here(`./${sheet}`), 'utf8'), /^@use "df-blocks" as \*;$/m, sheet);

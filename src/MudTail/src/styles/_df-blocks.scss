@@ -84,6 +84,10 @@ $df-radius: var(--mud-default-borderradius, 4px);
 :where([data-df-node="media"] > *) { flex: 1 1 14rem; min-inline-size: 0; }
 :where([data-df-node="media"] > :is(figure, picture, img, video, amp-img, amp-video)) { flex: 0 1 18rem; }
 
+// value: the browser's own margins above and below a heading, paragraph, list or figure would add to the parent's gap, so
+// only the spacing token says how far apart two values are. Rich text's own paragraphs, inside the value, keep theirs.
+:where([data-df-node="value"]) { margin-block: 0; }
+
 // divider: a hairline between parts, in the parent's gap.
 :where([data-df-node="divider"]) {
   block-size: 0;
