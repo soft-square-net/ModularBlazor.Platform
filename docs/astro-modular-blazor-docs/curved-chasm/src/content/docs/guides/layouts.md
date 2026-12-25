@@ -63,8 +63,9 @@ DynamicFields writes a display's layout as `div[data-df-node=stack|row|grid|medi
 `hr[data-df-node=divider]`, with `data-mb-spacing` and `data-mb-align`. MudTail's core stylesheet lays them out (since
 preview.28), so they also work in dialogs and previews that load no style pack: a `row` wraps and aligns on one
 baseline, the gap follows the spacing token (`md` when none), and alignment follows the text direction. The spacing
-scale (`--mb-space-none` to `--mb-space-xl`) is defined on `:root`; a page may override it. A module needs no CSS for
-this.
+scale (`--mb-space-none` to `--mb-space-xl`) is defined on `:root`; a page may override it. A value
+(`data-df-node=value`) has no margin of its own above or below, so the token alone sets the space between two values. A
+module needs no CSS for this.
 
 ### Icons
 
