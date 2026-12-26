@@ -20,6 +20,13 @@ sidebar:
 | `GET /public/floors` | بيانات Prebid Floors (المخطط 2) لشريحة المشاهد، من ترويسة الدولة. `max-age=300` و`Vary` على تلك الترويسة (G2) |
 | `GET /public/currency.json` | ملف `conversionRateFile` لـPrebid: أساسه الدولار، وخريطة `conversions` (G2) |
 | `POST /public/analytics` | نتائج مزاد مشاهدة مختارة في العينة؛ `204` (G2) |
+| `POST /public/house` | أي مواضع الصفحة تملؤها حملة موقع: `sponsor` أو `house` أو `bid` (وقد يحمل `bid` للموقع). `private, no-store`. من 1 إلى 20 موضعا، و8 كيلوبايت (G3) |
+| `GET /public/media/{creativeId}` | صورة مادة مقبولة لحملة جارية (G3) |
+| `POST /public/house-events` | أعداد `shown` و`click` و`won` و`lost` لمواد الموقع؛ 204؛ 20 حدثا و4 كيلوبايت على الأكثر (G3) |
+| `GET /public/plan?section=&lang=&post=&duration=&device=&page=` | خطة إعلانات فيديو؛ 204 دون إعلانات (G4) |
+| `POST /public/video-events` | تقرير مشغل الفيديو؛ لا تعد إلا مرات ظهور إعلاناتنا ونقراتها (G4) |
+
+النداءات المعلمة G3 وG4 موصوفة في [حملات الموقع](/ar/ads-server/house-campaigns/) و[إعلانات الفيديو](/ar/ads-server/video-ads/).
 
 ### بعد تسجيل الدخول
 
@@ -38,6 +45,12 @@ sidebar:
 | `POST /gam/sync?dryRun=true\|false` | `ads.settings` | مزامنة الحدود الدنيا مع قواعد التسعير الموحد في GAM. `dryRun` افتراضيه `true` ويكتفي بالتقرير. و503 دون مفتاح حساب الخدمة |
 | `GET /prebid/line-items` | `ads.settings` | بنود GAM التي تحتاجها شرائح الأسعار (والصفقات)، خطة. لا ينشأ شيء (G2) |
 | `GET /prebid/measurement?days=14` | `ads.reports` | العروض والفوز وانتهاء المهلة لكل شريحة ومزايد، وحد أدنى مقترح لكل شريحة (G2) |
+| `GET /advertisers` و`POST /advertisers` و`PUT /advertisers/{id}` | `ads.campaigns` (القراءة أيضا `ads.approve`) | معلنو الموقع (G3) |
+| `GET /campaigns` و`GET /campaigns/options` و`GET /campaigns/{id}` و`POST /campaigns` و`PUT /campaigns/{id}` | `ads.campaigns` (القراءة أيضا `ads.approve`) | حملات الموقع (G3) |
+| `POST /campaigns/{id}/creatives` و`PUT /creatives/{id}` | `ads.campaigns` | مواد الإعلان. التغيير يعيد المادة المقبولة إلى مسودة |
+| `POST /creatives/{id}/approve` و`POST /creatives/{id}/reject` | `ads.approve` | مراجعة مادة إعلان |
+| `GET /campaigns/{id}/report?from=&to=&format=csv` | `ads.campaigns` أو `ads.approve` | لكل يوم ومادة: الظهور والنقرات والفوز والخسارة والقيمة المسلمة (G3c) |
+| `GET /changes?kind=&entityId=` | `ads.campaigns` أو `ads.approve` | سجل المعلنين والحملات ومواد الإعلان |
 
 ### الداخلية
 

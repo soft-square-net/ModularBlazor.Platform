@@ -66,6 +66,24 @@ a date is a separate display setting (see [Displays](/modules/dynamic-fields/dis
   short values sit side by side. The editor goes by its own width: under 640 px thirds and quarters take half, under
   400 px everything stacks. Widths affect the editor only, never published pages.
 
+Pictures and videos in the editor keep working past Storage's link lifetime (`Storage:DownloadLinkLifetime`, 10 minutes
+by default): the editor asks for a new link about a minute before the old one expires and swaps only the `src`, so unsaved
+edits stay. A failed load asks again (at most every 5 s). A video that is playing is never interrupted: its link is
+renewed once it is paused, at the time it stopped at. A public address never renews. Hosts need a DynamicFields version
+bump to get this. Shown in the Arabic demo with a one-minute lifetime; the poster path in the file preview was only
+covered by unit tests.
+
+## Value groups as tabs
+
+When the form shown has two or more value groups with something to show, each group is a tab (the starters' "Story" and
+"Search and sharing" groups become two tabs); with one group or none, the form looks as before. No setting is needed.
+A tab counts its values to fix (an image and its texts count as one value), and after a refused save the tab of the first
+problem opens and that value takes the focus. A group whose values are all hidden by conditions has no tab, panels are
+only hidden so typed values are kept, and a read-only form can still be browsed. Arrow keys follow the text direction.
+Checked in Arabic in the builder preview, Content's edit dialog and ContentDesigner's inline editor. Not checked: a
+successful Apply in the inline editor, canvas double-click opening a tab, English, and rich text or video on a tab that
+starts hidden.
+
 ## Recipe starter
 
 The starter library has **`post.recipe`**, a root post kind of schema.org type `Recipe` with URL prefix `recipes`. It has

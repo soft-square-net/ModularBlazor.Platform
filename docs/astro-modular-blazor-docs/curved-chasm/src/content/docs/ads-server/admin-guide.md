@@ -50,7 +50,7 @@ Problems (a duplicate code, a bad size) are listed and nothing is saved until th
 | Consent tool | **Google Privacy & messaging** or **None (the site loads its own)** |
 | Ad label (Arabic) / (English) | The label above every ad |
 | Lazy load: fetch margin / render margin (% of the screen) | How early GPT fetches and renders a slot before it scrolls into view |
-| Countries where house campaigns always win | Two-letter codes, separated by spaces or commas. Stored now, used from phase G3 |
+| Countries where house campaigns always win | Two-letter codes, separated by spaces or commas. Used by [house campaigns](/ads-server/house-campaigns/) (G3) |
 | Extra ads.txt lines | One per line (SSPs, Amazon). The Google line is made from the AdSense publisher id |
 
 **Start from the starter settings** loads the starter document into the form (ads off, three slot types plus the

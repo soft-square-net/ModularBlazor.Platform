@@ -84,6 +84,11 @@ body, `Cache-Control` and `Vary`:
 | `GET /_ads/floors` | `GET /api/ads/public/floors` |
 | `GET /_ads/currency.json` | `GET /api/ads/public/currency.json` |
 | `POST /_ads/analytics` | `POST /api/ads/public/analytics` (at most 8 KB, else 413) |
+| `POST /_ads/house` | `POST /api/ads/public/house` (at most 8 KB, else 413) ([House campaigns](/ads-server/house-campaigns/)) |
+| `GET /_ads/media/{id}` | `GET /api/ads/public/media/{id}` (a house creative's picture) |
+| `POST /_ads/house-events` | `POST /api/ads/public/house-events` |
+| `GET /_ads/plan` | `GET /api/ads/public/plan` (a video's ad plan; 204 passes through) ([Video ads](/ads-server/video-ads/)) |
+| `POST /_ads/video-events` | `POST /api/ads/public/video-events` (at most 32 KB, else 413) |
 
 Only these paths are forwarded. The reader's cookies and other headers are not sent, only the country headers above.
 Without an Ads Server, or with `Site:Ads:Enabled` off: 404. An Ads Server that fails: 503.
@@ -144,6 +149,9 @@ GPT slot, and `configure()` with the new page's config sets the new key-values.
 - waits for the reader's TCF consent; the page is never blocked;
 - collapses when no ad comes;
 - `mobile-anchor`: fixed to the bottom on phones only, never taller than 30 % of the screen, with a close button.
+- when the page config has a `house` block, asks the Ads Server once per page view which slots a house campaign fills.
+  `sponsor` and `house` slots are drawn by the plugin with no GPT, Prebid or wait for consent ([House campaigns](/ads-server/house-campaigns/));
+- refreshes while in view, when the config says so ([Ad refresh](/ads-server/ad-refresh/)).
 
 Slots raise DOM events and carry `data-state`:
 

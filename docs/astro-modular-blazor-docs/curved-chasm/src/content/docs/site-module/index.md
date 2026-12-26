@@ -18,9 +18,11 @@ HTTP APIs, with the tenant in the `X-Tenant` header, then assembles the answer:
 | Posts, addresses, moved and taken-down addresses, lists of posts | Content, `/api/content/public` | Yes |
 | The designed page of a post | ContentDesigner, `/api/contentdesigner/render` | No. Without a design, Site uses its own default template |
 | Site settings, manual redirects, head values, crawl files and feeds | Module.Seo, `/api/seo/site` | No. Site has plain fallbacks |
-| Display ads and `ads.txt` | Ads Server, `/api/ads/public` | No. Pages are served without ads |
-| Sidebar and after-body boxes | [Widgets module](/modules/widgets/), `/api/widgets/public` | No. Pages are served without widgets |
-| Layout of the home, section and tag pages | [SiteTemplates module](/modules/site-templates/), `/api/sitetemplates/public/page` | No. Pages keep the built-in layout |
+| Display ads, house ads, video ad plans and `ads.txt` | Ads Server, `/api/ads/public` | No. Pages are served without ads |
+| Sidebar and after-body boxes, and the slider | [Widgets module](/modules/widgets/), `/api/widgets/public` | No. Pages are served without widgets |
+| Layout of the home, section, tag, author, post-kind and undesigned post pages | [SiteTemplates module](/modules/site-templates/), `/api/sitetemplates/public/page` | No. Pages keep the built-in layout |
+| Tournament pages and the match card on match reports | Tournament module, `/api/tournament/public` | No. Off by default (`Site:Tournaments:Enabled`) |
+| Pages of any other module (for example property listings) | That module's pages endpoint, set in `Site:ModulePages` | No. Off until configured |
 | Newsletter sign-up pages | Audience service, `/api/audience/public` | No. Off by default |
 | Which reader formats a tenant allows | Module.Readers, by integration event | No. `Site:Formats:*` settings apply |
 | App-link files for Android and Apple | The Readers service, `Site:ReadersApiUrl` | No. They answer 404 |
@@ -37,6 +39,7 @@ taken down, and the reader-format settings Module.Readers sent.
 | Install it, configure it, point a domain at it, or fix a site that does not answer | [Using the module](/site-module/using/) |
 | Design the pages of posts so they work well on this site | [Design guide](/site-module/design-guide/) |
 | Choose which posts appear on the home, section and tag pages, or query them | [Querying posts](/site-module/querying-posts/) |
+| See the tournament pages, module pages and the other features added since 20 December | [How it works](/site-module/how-it-works/#tournaments) |
 
 For a one-page summary of the module next to the other modules of the platform, see [Modules: Site](/modules/site/).
 
@@ -50,6 +53,7 @@ The code is in four projects, in Clean Architecture order:
 - `WebApi.Modules.Site.Web`: the manifest, service registration and the anonymous endpoints. This is the assembly the platform loads.
 
 :::note[Source]
-These pages were written from `ModularBlazor.Module.Site` `main` at commit `29f3b4f` (pull request 29, 2026-12-20), by reading the code.
-The module was not run while writing them.
+These pages were written from `ModularBlazor.Module.Site` `main` at commit `4b9833e` (pull request 50, 2026-12-26), by reading the code.
+The module was not run while writing them. The tournament, module-page, house-ad, video-ad and slider features were not
+tried in a browser or against the other modules' running services.
 :::

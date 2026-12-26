@@ -69,6 +69,12 @@ Also never sent: **user ids and email addresses** (authors are the names the pos
 Limits: a taxonomy or keyword rename sends no usable event (use **Export again** or **Resync**), and export warnings show
 in English on the Arabic page.
 
+### Author pages
+
+On `content.author-changed.v1`, and with each resync, the exporter reads the author's public record from Content's anonymous `GET /public/authors/{language}/{slug}` (an answer that is a list of one record) and sends `readers.author-changed.v1`, or a withdrawal. If Content does not answer, the event is retried and never taken as a withdrawal; a resync goes on without the authors. Existing records reach the service with the next resync. Deploy the Readers service first.
+
+The service keeps the records in a table `authors` (migration `AuthorProfiles`; the newest event wins and a withdrawal leaves a tombstone) and answers `GET /v1/authors/{id}`: the name, biography, photo and links, or, without a record, the name live posts show; an unknown author is 404. `GET /v1/authors/{id}/posts` lists the posts of all of a record's names (Arabic and English, for example). In the mobile app (`Readers.Mobile`) each name in a byline opens the author's screen: photo, name, biography and links, then their posts newest first, page by page. The path from Content to the service was run end to end in the Arabic demo (a biography added, withdrawn and republished showed in the Readers API within 3 seconds); the app screen was tested in Arabic and English but **not on a device**.
+
 ## The cloud service (`Readers.Api`)
 
 - **Ingest:** a `readers.#` consumer with inbox dedupe, version checks, removal tombstones, per-post locks across

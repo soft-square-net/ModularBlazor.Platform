@@ -106,7 +106,20 @@ invalidation event yet.
 | `post.reportage` | ReportageNewsArticle | `reportage` |
 | `post.photo-story` | Article | `photo-stories` |
 | `post.recipe` | Recipe | `recipes` |
+| `post.match-report` | NewsArticle | `match-reports` |
 | `post.other` | Article | `posts` |
+
+`post.match-report` is a NewsArticle with a dateline and one body (the values of a news post without the free-to-read
+switch), with displays and Arabic texts. Module.Tournament links a match to such a post, and Content offers a new-post form
+prefilled with it. Like the recipe it is newer than the one body, so `BodyUpgrade` leaves it alone. A tenant gets it by
+installing the starters or through the starter upgrade after a release. Not run in a live app.
+
+**`block.listing`** is a starter block that shows one Real Estate listing as a card inside a post. It has a required
+`listing` (a Lookup on `realestate.listings`, picker mode, stored as `{ key, text }`) and a `hidePrice` switch, plus
+spacing and width styles, and no schema.org property, so JSON-LD leaves it out. Installing the starters changes no body:
+a tenant adds it to its body's child rules, as with `block.posts`. The picker needs the Real Estate module; a listing that
+has left the market stays resolvable and is marked "(not on the market)". ContentDesigner's own renderer and Studio tile
+for it are not built, and the picker was not run in a real Studio.
 
 A tenant installs the starter fields before these kinds exist. A starter whose prefix is already taken is installed as
 a draft. Read prefixes from the catalog route rather than hard-coding them: fields published before the migration
@@ -147,6 +160,12 @@ A **User** value (module 1.x on Platform `1.0.0-preview.15`) holds members of th
   and a `skipReason` naming the conflicts, and nothing is published. It is checked for every child the re-pin moves,
   because publishing pins all children to their newest version. Custom kinds are offered too. A second run offers
   nothing. `repin-unsafe` is a new value of the existing `skipCode`; there is no contract change.
+- **Asset pickers prefer a public folder.** The pickers and uploads pass `preferPublic`, so a picture meant for readers is
+  not left in a private folder. An older Storage ignores the option.
+- **A term the host cannot name no longer takes a keyword's name.** When a host gives `RenderSources.Terms`, terms are named
+  from that map alone: a deleted term, or Taxonomies not answering, is no longer shown under the keyword with the same
+  number. A host that gives no `Terms` (an older one) is named from `Concepts` as before. Content takes this after a
+  release and version bump.
 - **Arabic** (PR #71): the Note label reads **ملاحظة** everywhere (the dialog used to say الملاحظة).
 
 Every starter post has **`staffAuthors`** ("Staff authors"): a User value, multiple and optional, beside the `author`

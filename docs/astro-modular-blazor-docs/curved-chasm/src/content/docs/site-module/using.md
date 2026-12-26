@@ -16,7 +16,8 @@ sidebar:
 
 Optional, each on its own: ContentDesigner (designed post pages), Module.Storage (public images of designs), Module.Seo,
 the Ads Server, the [Widgets](/modules/widgets/) module, the [SiteTemplates](/modules/site-templates/) module, the Audience
-service, Module.Readers and the Readers service. Author pages and post-kind pages need a Module.Content that serves author
+service, Module.Readers and the Readers service, the Tournament module (tournament pages), and any module that serves
+[public pages](#module-pages) (for example Real Estate). Author pages and post-kind pages need a Module.Content that serves author
 lists and `/api/content/public/kinds`.
 
 ## Permissions
@@ -79,8 +80,8 @@ declared as default settings in `SiteModule`; the others have their default in t
 
 | Key | Default | Manifest | Meaning |
 | --- | --- | --- | --- |
-| `Site:ApiBaseUrl` | empty | yes | **Required.** Absolute `http(s)` address of the gateway, used to call Content, ContentDesigner, Seo, the Ads Server, Widgets, SiteTemplates and Audience. Must not be a site host name |
-| `Site:PublicBaseUrl` | empty | yes | The site's absolute address for the plain sitemap and `robots.txt`, and for absolute links when Seo names no host. `{tenant}` is replaced by the tenant id. Empty: the request's host if it is one of the tenant's hosts, else the tenant's first host |
+| `Site:ApiBaseUrl` | empty | yes | **Required.** Absolute `http(s)` address of the gateway, used to call Content, ContentDesigner, Seo, the Ads Server, Widgets, SiteTemplates, Audience, the Tournament module and any module with [pages](#module-pages). It is also the one origin a redirect from the Ads Server may be followed to (a house creative's picture). Must not be a site host name |
+| `Site:PublicBaseUrl` | empty | yes | The site's absolute address for the plain sitemap and `robots.txt`, and for absolute links when Seo names no host. `{tenant}` is replaced by the tenant id. Empty: the request's host if it is one of the tenant's hosts, else the tenant's first host. **Its port is kept** in the links on Seo's primary host when that is the same host, so set it with the port on a site that runs on a non-standard one |
 | `Site:DefaultCulture` | `en` | yes | Default language without Seo (moved to the front of `Site:Languages` when it is one of them), language of error pages when nothing else says, and a hint for the language of a post that names none |
 | `Site:Languages` | `en,ar` | yes | Language folders, comma separated, for a tenant without Module.Seo or whose Seo profile names no language |
 | `Site:ListDisplay` | `card` | yes | The display Content renders list items in, for example `card`, `teaser`, `list-item` |
@@ -124,6 +125,35 @@ one anonymous beacon per view, only with consent.
 | --- | --- | --- | --- |
 | `Site:Templates:Enabled` | `true` | yes | `false`: every page keeps the built-in layout, whatever the SiteTemplates module says |
 
+### Tournaments
+
+| Key | Default | Manifest | Meaning |
+| --- | --- | --- | --- |
+| `Site:Tournaments:Enabled` | `false` | no | Serve the [tournament pages](/site-module/how-it-works/#tournaments). Needs the Tournament module |
+| `Site:Tournaments:Prefix` | `tournaments` | no | The folder after the language |
+| `Site:Tournaments:ReportPrefix` | `match-reports` | no | The URL prefix of the match-report post kind. A post under it shows a card with its match. Empty: no card |
+| `Site:Tournaments:ArabicDigits` | `false` | no | Arabic-Indic digits on Arabic pages |
+
+### Module pages
+
+One entry per module under `Site:ModulePages:{key}`, empty by default:
+
+```json
+"Site": { "ModulePages": { "realestate": { "Enabled": true, "Prefix": "properties", "Api": "api/realestate/public/pages",
+  "Titles": { "ar": "العقارات", "en": "Properties" } } } }
+```
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `Enabled` | `false` | `false`: no pages, the addresses are ordinary ones |
+| `Prefix` | empty | The folder after the language: one word, lower case. Required |
+| `Api` | empty | The module's pages endpoint, relative to the gateway. Required |
+| `AcceptForms` | `false` | Allow `<form method="post">` inside the module's own folder, and forward the posted fields |
+| `Titles` | empty | The section's name in the navigation, by language, when the module sends none |
+
+How a module answers, and what Site refuses, is in [How it works](/site-module/how-it-works/#module-pages). Real Estate's
+enquiry form uses `AcceptForms`.
+
 ### Ads
 
 | Key | Default | Manifest | Meaning |
@@ -162,8 +192,12 @@ As a reader sees them on the site's host name. All are `GET` and `HEAD` unless s
 | `/{language}/feed.xml`, `/{language}/atom.xml`, and the same under a section or tag page | Seo's feeds, 404 without Seo |
 | `/.well-known/assetlinks.json`, `/.well-known/apple-app-site-association` | From `Site:ReadersApiUrl`, else 404 |
 | `/ads.txt`, `/app-ads.txt` | From the Ads Server, else 404 |
-| `/_ads/floors`, `/_ads/currency.json` | Forwarded to the Ads Server |
-| `POST /_ads/analytics` | Forwarded to the Ads Server, body at most 8 KB |
+| `/_ads/floors`, `/_ads/currency.json`, `/_ads/plan?section=&lang=&post=&duration=&device=&page=` | Forwarded to the Ads Server (the plan's answer is `private, no-store`) |
+| `POST /_ads/analytics`, `POST /_ads/house`, `POST /_ads/house-events` | Forwarded to the Ads Server, body at most 8 KB |
+| `POST /_ads/video-events` | Forwarded to the Ads Server, body at most 32 KB |
+| `/_ads/media/{id}` | A house creative's picture from the Ads Server. `id` is a whole number from 1 up; the Ads Server's redirect to the gateway is followed on the server |
+| `/{language}/tournaments`, `/{language}/tournaments/{id}`, `.../teams/{teamId}`, `.../matches/{number}` | [Tournament pages](/site-module/how-it-works/#tournaments), with `Site:Tournaments:Enabled` |
+| `/{language}/{prefix}[/...]`, and `POST` of a form to it | [A module's pages](/site-module/how-it-works/#module-pages), per `Site:ModulePages` entry |
 | `/newsletter`, `/newsletter/confirm?token=`, `/newsletter/unsubscribe?token=`, `/newsletter/ad-id?token=` | Newsletter pages, also under a language folder. 404 while Audience is off |
 | `POST /_audience/subscribe` | Forwarded to the Audience service, body at most 2 KB |
 | `GET /_audience/confirm?token=`, `POST /_audience/unsubscribe?token=`, `POST /_audience/withdraw-ad-id?token=` | Forwarded to the Audience service |

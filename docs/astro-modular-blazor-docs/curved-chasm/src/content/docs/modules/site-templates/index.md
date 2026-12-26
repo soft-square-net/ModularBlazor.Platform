@@ -5,16 +5,17 @@ description: "The SiteTemplates runtime module: lay out the public site's home, 
 
 **SiteTemplates** (repository
 [`ModularBlazor.Module.SiteTemplates`](https://github.com/soft-square-net/ModularBlazor.Module.SiteTemplates), module id
-`sitetemplates`, schema `sitetemplates`) decides how the [public site](/modules/site/) lays out its home, section and tag
-pages. It holds no HTML, CSS or script: a template says which lists to show and where. Site draws it. It is built on
-Platform `1.0.0-preview.26`. These pages were written from the source; the module was not run while writing them.
+`sitetemplates`, schema `sitetemplates`) decides how the [public site](/modules/site/) lays out its home, section, tag, author and post-kind pages, and the
+posts that have no design of their own. It holds no HTML, CSS or script: a template says which lists to show and where. Site draws it. It is built on
+Platform `1.0.0-preview.26`. These pages were written from the source at commit `f5c98d5` (pull request 2, 2026-12-20); the
+module was not run while writing them.
 
-Author pages, post-kind pages and posts without a design do not have templates. Designed posts stay with
-[Content Designer](/modules/content-designer/).
+Designed posts stay with [Content Designer](/modules/content-designer/): a template for the `post` kind applies only to a
+post that has no design.
 
 ## A template
 
-One per page kind (`home`, `section`, `tag`), at most 12 rows and 12 regions. A row has 1 to 3 regions whose widths, in
+One per page kind (`home`, `section`, `tag`, `author`, `kind` and `post`), at most 12 rows and 12 regions. A row has 1 to 3 regions whose widths, in
 twelfths, add up to at most 12. Every template has exactly one `main` region.
 
 | Region | Takes | Shows |
@@ -24,10 +25,21 @@ twelfths, add up to at most 12. Every template has exactly one `main` region.
 | `widgets` | `area` | One area of the [Widgets](/modules/widgets/) module that belongs to the page kind |
 | `text` | `title`, `text` per language | A heading and plain text, without `<` or `>` |
 
-The widget areas are `home.after-list` and `home.sidebar` for `home`, `section.sidebar` for `section` and `tag.sidebar`
-for `tag`. Each can be placed once. A text region with no words in the asked language is left out.
+The page kinds:
 
-How Site draws the rows (repeated posts, page 2, missing sources) is in
+| Kind | Page | `main` region | Widget areas |
+| --- | --- | --- | --- |
+| `home` | The home page | The latest posts | `home.after-list`, `home.sidebar` |
+| `section` | A section page | The section's posts | `section.sidebar` |
+| `tag` | A tag page | The concept's posts | `tag.sidebar` |
+| `author` | An author's page | The author's posts (the photo, biography and links stay above the rows) | none |
+| `kind` | The list page of a post kind (a content type) | The kind's posts | none |
+| `post` | A post that has no design of its own | **The article** | `post.sidebar`, `post.after-body` |
+
+Each widget area can be placed once. A text region with no words in the asked language is left out.
+
+On a `post` template, other lists never repeat the post itself, its AMP page keeps one column, and a designed post keeps its
+design. How Site draws the rows (repeated posts, page 2, missing sources) is in
 [How it works](/site-module/how-it-works/#page-templates). Without the module, or without a template for a page kind, the
 page keeps the built-in layout.
 
@@ -50,7 +62,7 @@ Under `/api/sitetemplates`. See [permissions](/modules/site-templates/permission
 | `GET /templates`, `PUT /templates` | The current templates (version 0: none saved), or save the next version |
 | `GET /templates/history`, `GET /templates/history/{version}` | The history and one version |
 | `POST /templates/restore/{version}` | Save an earlier version again |
-| `GET /public/page?kind=&lang=` | Anonymous: one page kind's template in one language; 404 problem `No template: ...` when it has none; `no-store` |
+| `GET /public/page?kind=&lang=` | Anonymous (`kind` is one of the six above): one page kind's template in one language; 404 problem `No template: ...` when it has none; `no-store` |
 
 ## Settings and install
 

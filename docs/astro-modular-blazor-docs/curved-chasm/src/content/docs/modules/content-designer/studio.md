@@ -84,6 +84,19 @@ the chosen tab. A tab shows only when your rights and the tenant's Layout manage
 | **AI**, **SEO** | The panels of those modules, when installed |
 | **Notes** | Activity, history and workflow |
 
+**Opening it for a post.** The address takes `?workspace=writer` (or another workspace the user has), which opens in that
+workspace for this visit without changing the one they keep, and `returnTo` (an address inside the app), where the back
+arrow goes. The person who made a post may arrange it while Content lets them edit it and it is in no unit; they still
+need `contentdesigner.arrange` in its press and do not get the publish right.
+
+**Writing a new story.** A new post's body is empty, so the Write and Add tabs offer **Add to the story**: paragraph,
+heading, picture and quote, each written in Dynamic Fields' editor and created in the post through Content only when
+saved there, after the selected block or at the end. **Story details** opens the post's own values (summary, main
+picture, author, date) in the same editor. Content decides who may; a refused save opens the editor again with what was
+typed, and the headline step counts a list of authors as written. The selected block's panel grows with its content, and
+the floating format bar's icons are light on its dark background. Checked in the Arabic demo (write a post, add a picture
+and summary, check, send); a refused save and the panel fixes were not all tried.
+
 A format bar appears over selected text (bold, italic, link, heading, list, as the value's rich-text right allows).
 Without `contentdesigner.structure` the layout and ad slots are read only.
 

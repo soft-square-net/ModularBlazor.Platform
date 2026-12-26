@@ -53,7 +53,8 @@ carry style `tokens` and an `if` condition.
 | Kind | What it does |
 | --- | --- |
 | `stack`, `row`, `grid`, `media`, `divider` | Layout: one under another; side by side; in columns; media beside text; a line |
-| `link` | Wraps its children in a link to the content's page, or to a URL value |
+| `tabs`, `tab` | A strip of titles with the chosen page under it; `tabs` holds only `tab` nodes, each with a per-language `label` (see [Tabs and column span](#tabs-and-column-span)) |
+| `link` | Wraps its children in a link to the content's page, or to a URL value. Terms, authors, files and addresses inside it are shown as text, and a `link` inside a `link` becomes a `span`, because HTML has no link in a link |
 | `value` | Shows one property **as** something (below) |
 | `children` | The content's child contents: `only`, `except`, `first`, a display per child field, `limit`. Stops at a depth of 8 and never renders a content inside itself |
 | `text` | Static text in the user's languages ("Read more") |
@@ -77,11 +78,51 @@ page's language like `short` and `long`. An empty or broken pattern gives `MM/dd
 date). It is newer than the released `DynamicFields.Rendering` 1.0.0-preview.17: Content, ContentDesigner and SEO show
 it only after a new release of the package and a version bump.
 
+A page drawn from a display (`RenderMode.Page`) now has `data-mb-page` on its `<article>`, as designed pages do. MudTail's
+picture limit, container-query breakpoints and scales depend on it, so the width, spacing and per-breakpoint tokens of
+those pages now take effect and the pages can look different. Lists and AMP are unchanged.
+
 A value hidden by a [field rule](/modules/dynamic-fields/field-rules/) is not shown by any display, and a calculated one
 is computed again.
 
 Conditions: `has-value`, `equals`, `not`, `all`, `any`. There is no device condition, because devices have their own
 trees. A device without its own tree uses the nearest one: AMP → Mobile → Default, Tablet → Desktop → Default.
+
+## Tabs and column span
+
+**Tabs.** A `tabs` node draws a strip of titles and the open page under it. No script is needed (the public pages'
+security policy allows none): a hidden radio button per page does the switching with CSS, and the arrow keys work. The
+first page is open, every page is in the markup (search engines read them all, and print shows them all). A page whose
+`if` fails loses its tab as well, so put a condition on a page whose values may be empty. AMP pages, and tabs inside a
+`link`, show the pages one under another, each under its title. The server check refuses a `tabs` that holds anything
+but `tab` nodes, a `tab` outside `tabs`, and a page without a title, and warns about tabs inside a link.
+
+```json
+{ "kind": "tabs", "children": [
+  { "kind": "tab", "label": { "en": "Story", "ar": "القصة" }, "children": [ { "kind": "value", "property": "body", "as": "rich" } ] },
+  { "kind": "tab", "label": { "en": "Photos", "ar": "الصور" }, "if": { "has-value": "image" }, "children": [ { "kind": "value", "property": "image", "as": "image" } ] }
+] }
+```
+
+**Column span.** A node directly inside a `grid` may carry the token `span`: `1` to `12` columns, or `full` for the whole
+row, as one value or one per screen size like `columns`. A span never adds columns: when the grid has fewer on some
+screen size, the item takes the whole row there (so a title on 3 of 4 columns stands under the image on a phone). Outside
+a grid the token does nothing and the check warns, as it does for a span wider than its grid. AMP pages ignore it: their
+grid fits as many equal columns as there is room for.
+
+**In the designer.** The Toolbox has **Tabs** (it comes with two pages) and **Tab page** (joins the tabs around the
+selected node, or makes new tabs). Click a title to open its page, drop a block on a title to put it in that page, and
+edit titles per language in Properties. A page cannot leave its tabs, and changing a layout to Tabs or back keeps what it
+holds. For anything directly inside a grid, Properties has **Column span**, offering only the counts the grid has ("3 of
+4") and "Whole row". A **By page width** tick box under Columns and under Column span opens one row per width: the
+narrowest pages, then from 640, 768, 1024 and 1280 px of page content. Ticking it on a grid of 4 starts with 1 column on
+narrow pages and 4 from 768 px, and unticking keeps the widest value. A value in brackets, such as "(4)", is taken from
+the narrower width.
+
+Checked in an Arabic demo with a trial display: adding, opening and dropping on tabs, saving, publishing, and the span
+mirrored right to left and stacked on narrow previews. Not checked: the public markup on a live site, and AMP.
+**To reach the public site**, Content, ContentDesigner and SEO need a `DynamicFields.Rendering` release with these
+kinds (preview.20 draws Tabs, preview.21 the column span); an older renderer does not know them.
 
 ## Revisions and publishing
 
@@ -180,6 +221,16 @@ A display's **origin** is derived: `starter` (installed by the starter library),
 
 ## Editing
 
+- **Built-in displays.** On a field nobody has customized, the Displays list and the preview show the built-in displays
+  its pages use, each with a short description and **Customize**, which opens the tenant's own copy under the same key
+  (nothing is saved until you save). A field the starter library does not know, such as a tenant's own post kind, is
+  offered the starter posts' displays that fit it, and told its pages use the plain layout today. The formats
+  (`full-skim`, `full-visual`, …) preview as a page. Not looked at in Arabic.
+- **Save buttons and unsaved changes.** The display's bar (save, publish, revisions, devices) stays in view while you
+  scroll (not pinned in windows lower than 560 px). The page header scrolls away on this tab, and the field's own save and
+  publish buttons show only when the field itself has something to save, saying "Save the field's draft". Leaving with
+  unsaved changes (to Builder, JSON, another page, or a reload) asks first, "Leave card without saving its changes?"; a
+  new copy nobody edited asks nothing.
 - **The field builder's Displays tab** is a docked designer: **Displays** and **Outline** at the start, the live
   **Preview** above **Problems** in the middle, **Properties**, **Details** and a one-click **Toolbox** at the end, and
   Save, Publish, revisions and the device choice in a bar above. A host without dock panels stacks the same parts.

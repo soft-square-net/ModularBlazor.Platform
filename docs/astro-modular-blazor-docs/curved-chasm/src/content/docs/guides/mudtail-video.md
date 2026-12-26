@@ -172,4 +172,4 @@ test ads; `?tab=editor`), or
 - Google ads were tried with Google's public test tags only, not with a real Ad Manager network.
 - Neither the loading through `UI.MudTail` nor the site build has been tried inside a running host.
 - The Arabic ad labels still need review by an Arabic editor.
-- The [Ads Server](/ads-server/) does not serve video ad plans yet.
+- The [Ads Server](/ads-server/video-ads/) serves video ad plans; not tried with a real Ad Manager network.

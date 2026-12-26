@@ -80,6 +80,11 @@ GET /api/ads/public/page?post=abc123&section=sports&lang=ar&placed=top-banner@ad
 | `GET /_ads/floors` | `GET /api/ads/public/floors` |
 | `GET /_ads/currency.json` | `GET /api/ads/public/currency.json` |
 | `POST /_ads/analytics` | `POST /api/ads/public/analytics` (8 كيلوبايت على الأكثر، وإلا 413) |
+| `POST /_ads/house` | `POST /api/ads/public/house` (8 كيلوبايت على الأكثر، وإلا 413) ([حملات الموقع](/ar/ads-server/house-campaigns/)) |
+| `GET /_ads/media/{id}` | `GET /api/ads/public/media/{id}` (صورة مادة موقع) |
+| `POST /_ads/house-events` | `POST /api/ads/public/house-events` |
+| `GET /_ads/plan` | `GET /api/ads/public/plan` (خطة إعلانات فيديو؛ ويمر 204) ([إعلانات الفيديو](/ar/ads-server/video-ads/)) |
+| `POST /_ads/video-events` | `POST /api/ads/public/video-events` (32 كيلوبايت على الأكثر، وإلا 413) |
 
 لا يمرر غير هذه المسارات. ولا ترسل كوكيز القارئ ولا ترويساته الأخرى، إلا ترويسات الدولة أعلاه. ومن دون خادم إعلانات،
 أو مع `Site:Ads:Enabled` مغلقا: 404. وخادم إعلانات فاشل: 503.
@@ -140,6 +145,9 @@ await mud.InvokeAsync<object>("loadPlugin", "./_content/MudTail/mudtail.ads.js")
 - ينتظر موافقة القارئ عبر TCF؛ ولا تحجب الصفحة أبدا؛
 - ينطوي حين لا يأتي إعلان؛
 - `mobile-anchor`: ثابت أسفل الشاشة على الجوال فقط، لا يتجاوز 30% من الشاشة، مع زر إغلاق.
+- حين تحمل إعدادات الصفحة كتلة `house` يسأل خادم الإعلانات مرة لكل مشاهدة أي المواضع تملؤها حملة موقع. وترسم مواضع `sponsor`
+  و`house` بالإضافة دون GPT أو Prebid أو انتظار الموافقة ([حملات الموقع](/ar/ads-server/house-campaigns/))؛
+- يتحدث وهو في مجال الرؤية حين تقول الإعدادات ذلك ([تحديث الإعلان](/ar/ads-server/ad-refresh/)).
 
 تطلق المواضع أحداث DOM وتحمل `data-state`:
 

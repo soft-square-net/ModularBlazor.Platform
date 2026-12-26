@@ -33,7 +33,7 @@ The scripts are in the **Module.NewsRoom** repository, in `script/demo`.
 | `install.ps1` | Uploads, configures and activates the modules, then installs their client parts |
 | `seed.ps1` | Creates the organisation, presses, people, categories, content types, rights, shift, stories and workflow runs |
 | `service-grants.ps1` | Gives each service client its rights in tenant `acme` |
-| `shift.ps1` | Plans a new shift and checks the team in, when the current one is about to end |
+| `shift.ps1` | Plans a new shift and checks the team in, when the current one is about to end. The new shift ends where the desk's next planned one starts, and its own older shift is checked out just before. When someone else's shift or draft holds the desk's time, or starts in under 15 minutes, it says which one and stops without an error. It never changes shifts it did not make |
 | `stories.json` | The text of the public stories (English and Arabic), the newsroom items and the proposals |
 | `images.ps1` | Draws the story pictures on your machine |
 | `lib.ps1`, `common.ps1` | Shared sign-in, API and module helpers |
@@ -81,6 +81,7 @@ address you need.
 | --- | --- |
 | First time, and every later start | `demo.ps1 start` |
 | On the day you test or present (the platform must be running). It also takes the demo lock again | `demo.ps1 shift` |
+| To see handover and overlap scenarios: `demo.ps1 shift-scenarios`. The first shift is checked out before the second is planned, and the closing shift is on the Sport desk | `demo.ps1 shift-scenarios` |
 | To release the seeded lock: the tenant admin force-unlocks it, with a reason | `demo.ps1 unlock` |
 | To turn Content's workflow switch of tenant `acme` off or on | `demo.ps1 switch-off`, `demo.ps1 switch-on` |
 | When you finish (the data is kept) | `demo.ps1 stop` |
@@ -356,3 +357,7 @@ The site address says `acme`, the platform's built-in test tenant. The newsroom 
 
 See also [Troubleshooting](/reference/troubleshooting/) and
 [Roles and permissions](/reference/roles-and-permissions/).
+
+:::note
+Since Shifts refuses overlapping shifts of one unit (409), a script that plans a shift over another of the same desk stops with that error. The demo's `shift.ps1` and `shift-scenarios` were changed for it (NewsRoom PR 27, Samples PR 36); a copy of an older script still fails. See [Shifts](/modules/shifts/#overlaps-parent-units-and-templates).
+:::

@@ -64,6 +64,32 @@ feeds, `llms.txt`, Site and Content reading these answers) come next.
   `/sitemap-news.xml`. They stay indexable and in the other sitemaps and feeds. Set it per kind on **Site and crawlers**.
 - Screens: **Site and crawlers**, **Redirects**, and the profile changes, in Arabic and English.
 
+## Sitemaps and feeds, as added since 20 December
+
+Read from the repository's `docs/site.md` and `docs/search-engines.md`. None of this was run against a live search engine; the module's own tests and the Arabic demo cover it.
+
+- **Content type pages.** `sitemap-pages.xml` also lists the list page of each post kind that Content's `GET /public/kinds` returns (for example `/en/recipes`), in the languages that have a post of that kind, with `hreflang` alternates and the newest such post as `lastmod`. With an older Content that has no such route, none are listed; when the kinds cannot be read the sitemap answers 503.
+- **Tournaments and listings.** `sitemap-tournaments.xml` (tournaments, matches and teams of Module.Tournament) and `sitemap-properties.xml` (the listings on the market of Module.RealEstate) are listed in `sitemap.xml` when those modules answer. Settings `Seo:Tournaments:*` and `Seo:RealEstate:*` (`Enabled`, `PathPrefix`, and a maximum). Each `PathPrefix` must match the Site's own prefix for the same pages.
+- **Scheme and port.** `Seo:PublicBaseUrl` (for example `http://{tenant}.localhost:5280`, like Module.Site's `Site:PublicBaseUrl`) gives the scheme and port used with the primary host in the RSS and Atom feeds, the sitemaps, `llms.txt` and the `Sitemap:` line of `robots.txt`. A language with a host of its own keeps `https`. Empty by default, and then nothing changes. The notices to search engines use their own "site address" setting instead.
+
+## Telling search engines when a post changes
+
+When Content publishes, updates, moves or takes down a post, the module:
+
+1. always has the sitemaps and the news sitemap read again at once, so the next crawl sees the new `lastmod`;
+2. if the tenant switched it on, queues a notification per engine. The first change starts a wait (60 seconds by default), and later changes join it, so a burst of edits is one call. A background job sends them, tries again after 1, 5, 15 and 60 minutes (five tries) on a 429, a 5xx or a network failure, and does not retry a refusal.
+
+The engines are **IndexNow** (Bing, Yandex, Naver, Seznam, Yep; the module makes the key and the Site serves it as `/{key}.txt`), the **Google Search Console API** (resubmits the sitemap and news sitemap; a service account key) and the **Google Indexing API** (off by default, with a warning: Google allows it only for job posting and livestream pages). Google's old sitemap ping address is retired and is not used.
+
+The **Search engines** page (`/seo/search-engines`, permission `seo.notify`) holds the settings, a log of what was sent and what each engine answered, **Send now** (everything waiting, or one failed notification again) and **Submit the sitemaps now**. Keys go through the platform's secret vault; nothing returns a key. When a language has its own host in the publication profile, its addresses are sent as full addresses on that host (unless the tenant set a site address on this page, which wins), and each host gets its own IndexNow key location.
+
+The module cannot make Google index a page at a set time, and the page says so. Not run against a real Google or IndexNow endpoint.
+
+## Checks that changed
+
+- **The post's language.** The check and the Studio's SEO panel use the `language` Content says the post is written in (`GET /api/content/posts/{id}`), so an Arabic post in a tenant whose default language is Arabic is checked in Arabic. Against a Content that does not send it, both work as before. See [Contents](/modules/contents/#the-posts-language).
+- **Video posters.** `image-alt` and `image-alt-quality` skip the `thumbnailUrl` of a `VideoObject` or `AudioObject`, which the player draws only as its poster. Images in image blocks and galleries still need alternative text.
+
 ## JSON-LD in the page's head
 
 Every published page carries its structured data as **one** `<script type="application/ld+json">` in its `<head>`, on the

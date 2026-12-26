@@ -24,9 +24,22 @@ Each widget has an `id` (unique in the settings), a `type`, `enabled`, a `title`
 | `latest` | `limit` 1 to 20 (default 5), `termId` (optional) | The newest posts, of all or of one section term. On a post page, never that post |
 | `section` | `termId` (required), `limit` | The newest posts of a section term |
 | `related` | `limit` | Posts related to the post, from Module.Seo's `/api/seo/related`. When Seo gives none: the newest of the post's section, and when that gives none, the newest of all. Only in `post.*` areas |
+| `slider` | `limit`, `termId` (optional), `hold` 0 to 60 seconds (default 6; 0: the reader moves it), `direction` (`auto`, `ltr`, `rtl`) | The newest posts as a slideshow: headline, summary, lead image and link each. In any area. Without script it stays a plain list |
+| `standings` | `tournamentId` (required), `teamId`, `limit` | The top rows of each table of a published tournament, as the Tournament module's own finished HTML. `teamId` keeps only the table that team is in |
+| `next-matches` | `tournamentId` (required), `teamId`, `limit` | The next matches not yet played, of the tournament or of one team. Same source |
+| `featured-properties` | `purpose` (`sale` or `rent`), `city`, `propertyType`, `base`, `limit` (at most 12 shown) | Cards of the featured listings on the market of the Real Estate module. `base` is where the site shows listings (default `/{language}/properties`) |
+| `latest-properties` | the same | The newest listings on the market. Same source |
 | `text` | `text` per language, at most 1000 characters, no `<` or `>` | One paragraph per line |
 
-A widget whose source fails or has nothing is left out; the others stay.
+A widget whose source fails or has nothing is left out; the others stay. The tournament and property types are also left
+out when their module is not installed.
+
+### The slider
+
+The `slider` widget writes a list marked `data-mud="page-slider"`. The [public site](/site-module/how-it-works/#widgets) adds
+MudTail's slider script to a page that holds one, which turns the list into a slideshow (`hold` and `direction` become
+`data-hold` and `data-direction`); without the script, or without JavaScript, the page keeps the plain list. Not tried in a
+browser.
 
 ## Settings are versioned
 

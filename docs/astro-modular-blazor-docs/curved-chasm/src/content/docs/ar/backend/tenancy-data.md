@@ -157,6 +157,24 @@ group.MapPost("/deposits", Deposit).CrossTenant("archive.deposit");
 `IModuleLifecycleObserver` (`Loaded` / `ReleasingAsync`)؛ فيلغي المهيئ عمله وينتظره قبل التخلص من حاوية الوحدة. المزيد في
 [تفريغ وحدات التشغيل](/ar/backend/runtime-module-unloading/).
 
+وكانت وحدة تضيف معترضا مفردا (singleton) لـEF بـ`services.AddSingleton<IInterceptor>(...)` تفشل برسالة «AddInterceptors ... not
+building its own internal service provider»، لأن المعترضات المفردة (التجسيد وتعبير الاستعلام) يجب أن تعيش في المزود الداخلي.
+والآن لـ`TenantEfServices` مشيد يأخذ `IInterceptor` المسجلة ويضعها في مزود كل محرك (وبوصفها `ISingletonInterceptor` إن كانت
+كذلك)، وتختاره حقن التبعية. والمشيد القديم باق. وما يمرر في خيارات السياق من معترض مفرد يبقى مرفوضا. وجدت المشكلة بتشغيل
+وحدة Chat على خوادم SQL Server وPostgreSQL وMySQL وOracle حقيقية.
+
+### التشفير في حالة السكون لكل مستأجر
+
+يتيح `ITenantDataKeys` و`TenantDataCipher` (في Contracts، `Security/TenantDataKeys.cs`) أن تختم الوحدة النص لكل مستأجر، باختيار.
+تصنع `CreateWrapped(purpose, tenantId, version)` مفتاح بيانات عشوائيا 256 بت ملفوفا بـ`ISecretProtector`، وتفتحه `Unwrap(...)`؛
+والغرض والمستأجر والإصدار هي النطاق، فلا يفتح المفتاح الملفوف لغيرها. ويختم المشفر النص بصيغة `v{version}.{nonce}.{ciphertext}`
+(AES-256-GCM مع بيانات مصاحبة موثقة). ويعيد `Open` النص كما هو إن لم يكن مختوما، فتستطيع الوحدة تفعيل التشفير لصفوف موجودة.
+والتنفيذ الافتراضي مسجل بجوار `ISecretProtector`.
+
+لا تحتفظ المنصة بجدول مفاتيح: **الوحدة** تخزن المفتاح الملفوف في قاعدة مستأجرها. وهذا يحمي من سرقة نسخة أو تفريغ قاعدة البيانات،
+لا من مشغل المضيف، وضياع حلقة مفاتيح المضيف يضيع كل المفاتيح الملفوفة. وعند التغيير لم تكن وحدة تستعمله بعد (كانت Chat ستتبع).
+اختبر في `WebApi.Tests`؛ ولم تشغل المجموعة كاملة.
+
 ## أربعة محركات قواعد بيانات
 
 يمكن أن تعيش قواعد بيانات المستأجرين، ومخزن المستأجرين، على أي من أربعة محركات، ولكل منها مزود EF Core 10 يشحنه المضيف:

@@ -20,6 +20,13 @@ generated from it, and a running host shows it in Scalar.
 | `GET /public/floors` | Prebid Floors data (schema v2) for the viewer's tier, from the country header. `max-age=300`, `Vary` on that header (G2) |
 | `GET /public/currency.json` | Prebid's `conversionRateFile`: USD base, the `conversions` map (G2) |
 | `POST /public/analytics` | A sampled page view's auction results; `204` (G2) |
+| `POST /public/house` | Which slots of the page a house campaign fills: `sponsor`, `house` or `bid` (with an optional house `bid`). `private, no-store`. 1 to 20 slots, 8 KB (G3) |
+| `GET /public/media/{creativeId}` | The picture of an approved creative of a running campaign (G3) |
+| `POST /public/house-events` | `shown`, `click`, `won`, `lost` counts of house creatives; 204; at most 20 events, 4 KB (G3) |
+| `GET /public/plan?section=&lang=&post=&duration=&device=&page=` | A video's ad plan; 204 without ads (G4) |
+| `POST /public/video-events` | The video player's report; only our own impressions and clicks are counted (G4) |
+
+The calls marked G3 and G4 are described in [House campaigns](/ads-server/house-campaigns/) and [Video ads](/ads-server/video-ads/).
 
 ### Signed in
 
@@ -38,6 +45,12 @@ generated from it, and a running host shows it in Scalar.
 | `POST /gam/sync?dryRun=true\|false` | `ads.settings` | Sync the floors to GAM's unified pricing rules. `dryRun` defaults to `true` and only reports. 503 without the service account key |
 | `GET /prebid/line-items` | `ads.settings` | The GAM line items the price buckets (and deals) need, as a plan. Nothing is created (G2) |
 | `GET /prebid/measurement?days=14` | `ads.reports` | Bids, wins and timeouts per tier and bidder, and a suggested floor per tier (G2) |
+| `GET /advertisers`, `POST /advertisers`, `PUT /advertisers/{id}` | `ads.campaigns` (reads also `ads.approve`) | House advertisers (G3) |
+| `GET /campaigns`, `GET /campaigns/options`, `GET /campaigns/{id}`, `POST /campaigns`, `PUT /campaigns/{id}` | `ads.campaigns` (reads also `ads.approve`) | House campaigns (G3) |
+| `POST /campaigns/{id}/creatives`, `PUT /creatives/{id}` | `ads.campaigns` | Creatives. A change returns an approved creative to draft |
+| `POST /creatives/{id}/approve`, `POST /creatives/{id}/reject` | `ads.approve` | Review a creative |
+| `GET /campaigns/{id}/report?from=&to=&format=csv` | `ads.campaigns` or `ads.approve` | Per day and creative: shown, clicks, won, lost, delivered value (G3c) |
+| `GET /changes?kind=&entityId=` | `ads.campaigns` or `ads.approve` | The history of advertisers, campaigns and creatives |
 
 ### Internal
 

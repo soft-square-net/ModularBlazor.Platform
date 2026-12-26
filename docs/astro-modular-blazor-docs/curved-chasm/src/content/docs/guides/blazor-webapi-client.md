@@ -245,6 +245,22 @@ a `.dll`, `.nupkg` or `.zip`, or a folder whose assemblies form one module. Set 
 changed and activates it, dependencies first. The source is `local`, and the same version is replaced. Module
 playgrounds use it, so their UI loads without an upload. Outside Development the setting is ignored.
 
+**After a release changes what the catalog reads.** The catalog reads a package only when its hash changes, so an
+installed module used to keep old derived data (file handlers, dialog titles, menu, routes) until it was uploaded again.
+Now each stored version records an `InspectorVersion` (`ClientModuleInspector.CurrentVersion`, raised whenever the
+inspector starts reading something new). On start the WebApi reads again every version with an older value, from its
+stored files, and replaces the derived facts: routes, layouts, menu, contributions, dialogs, file handlers, layout
+details and platform version. Files and assets are not touched. A version whose files are missing is skipped.
+
+Settings a module's code declares (styles, scripts, route prefixes, dependencies, layout, name) are merged in the same
+way, three ways: `ClientModuleRecord.DetectedSettings` keeps what the code declared last time. A single setting that
+still equals it was never edited and follows the code, and an edited one stays. A list setting merges as a set: what the
+code added is added, what it dropped is dropped, what an admin added stays, and what an admin removed stays removed. It
+runs when a new version becomes the active one and when the active version is read again. Records from before this have
+no baseline, so their lists only gain what the code declares (an entry an admin removed earlier may come back once).
+The OpenAPI document gained `inspectorVersion` and `detectedSettings`. Tested in `ClientModules.Tests`; not tried on a
+real host with installed modules.
+
 ## MudTail pages
 
 `UI.MudTail` bundles MudTail's Blazor interop into its `js/module.js`, and `moduleHost.get('UI.MudTail')` hands it

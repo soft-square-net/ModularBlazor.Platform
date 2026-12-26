@@ -40,6 +40,8 @@ leading `ال` (so `قاهره` finds `القاهرة`). An equal name scores 1 
 contained whole word 0.7, part of a word 0.5. A person still picks the concepts: Module.Ai uses it to suggest, never to
 tag.
 
+**Keyword link button.** The text editor's keyword link button opens `pick-concepts` with the selected words in its search (the `search` parameter). Results work by keyboard (Down from the search box, arrows, Enter or Space). The dialog asks for `keywords.read`, so people without it are not offered the button. A keyword added from Arabic words gets Arabic as its language. The link is stored as `/tags/{concept id}`; see [Contents](/modules/contents/#keyword-links-made-in-the-editor).
+
 Other client modules choose concepts with the `Module.Keywords/pick-concepts` dialog, through
 [module dialogs](/guides/module-dialogs/):
 

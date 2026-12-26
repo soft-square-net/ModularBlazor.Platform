@@ -34,6 +34,7 @@ Ads use the IAB **TCF v2** framework. A tenant picks its consent tool (CMP) on *
 | Page config | Reader's browser | Page facts only: section, language, post id, slots. Nothing about the reader |
 | Contextual signals (G2.5) | Bidders | The page's language, its tags and IAB categories. Nothing about the reader |
 | Analytics report | Ads Server (`bid_stats`) | Counts per day, tier, bidder, slot type, size, outcome, CPM bucket, loss reason and deal. **No reader id, no IP, no cookie.** The tier comes from the CDN's country header |
+| House campaign counts (G3) | Ads Server (`house_stats`) | Counts per day, campaign, creative, tier and slot type: `shown`, `click`, `won`, `lost`. **No address, no id, no cookie, nothing stored in the browser.** House ads and counts of our own ads in videos need no consent ([House campaigns](/ads-server/house-campaigns/), [Video ads](/ads-server/video-ads/)) |
 | Forwarded calls | Module.Site → Ads Server | Only the country headers in `Site:Ads:ForwardHeaders`. The reader's cookies and other headers are not forwarded |
 | Settings history | Ads Server (`policy_versions`) | Who changed the settings and when (staff accounts) |
 | User IDs (G2.5) | Reader's browser (cookie or local storage, at most 30 days) | The provider's id or token |

@@ -449,14 +449,14 @@ the id does not. Pending or infected files cannot be chosen.
 
 | Dialog | Parameters | Result |
 | --- | --- | --- |
-| `Module.Storage/pick-files` | `{ multiple?, accept?, folderId?, publicOnly? }` | `{ ids, files: [{ id, name, size, contentType, version, folderId, publicUrl }] }` |
+| `Module.Storage/pick-files` | `{ multiple?, accept?, folderId?, publicOnly?, preferPublic? }` | `{ ids, files: [{ id, name, size, contentType, version, folderId, publicUrl }] }` |
 | `Module.Storage/pick-folder` | `{ folderId?, rights?: "create" \| "read" }` | `{ id, name, path: [{ id, name }], publicFolder }` |
 
 `pick-files` (also **Browse folders…** in Media's picker) holds the Files page itself, so it has the same navigation,
 views, upload and commands, as the user's rights allow. The selection is the choice (**Choose**, or opening a file that
 can be chosen). Files the caller does not accept, unscanned or withdrawn files and, with `publicOnly`, files outside
 public folders are faded and say why. In multiple mode, choices made in one folder stay while you browse others.
-Parameters and result did not change. Windows and dialogs opened from inside the picker show above it, which relies on
+`preferPublic` (also on `save-file`) starts the dialog in a public folder the user may add to, and warns when a private file is picked; the folders lookup answers one tree level at a time, so the dialog walks down at most four levels and 20 folders a level. Client tests pass and the picker opened in a public folder in the Arabic demo; the server side was not run locally. The result did not change. Windows and dialogs opened from inside the picker show above it, which relies on
 the host's `.module-windows` and `.module-dialog` class names; windows already open do not cover it.
 
 ## Install and activation
@@ -594,6 +594,10 @@ three):
 | File command | A dialog with `Provides = ["storage:file-action"]` | A menu command on files the user can read, opened with `{ ids, folderId }`; a result refreshes the folder |
 | After upload | A dialog with `Provides = ["storage:after-upload"]` | After an upload, a banner offers it for the uploaded files; never opened by itself. A File Browser that reads file handlers offers another module's **Describe** handler instead, never Storage's own **Withdraw…** |
 | Details rows | A lookup named `file-details` (key = file id) | Rows `[{ label, value }]` in the details pane, in the user's language |
+
+## Files handed over by other modules (`IFileIngestor`)
+
+`StorageFileIngestor` implements the platform's `IFileIngestor`, so a module can hand Storage a picture it fetched (the Real Estate portal copies agencies' photos this way). A picture is checked from its bytes (JPEG, PNG, WebP or AVIF), at most `Storage:IngestMaxBytes` (default 25 MiB), and refused over the tenant's quota (`FileIngestRejectedException`). It is written like an upload: the tenant's placement, the virus scan and the thumbnail run as usual. The answer is the asset id, its public path, size and SHA-256. Files land in `Files / Imported files / {owner} / {folder}`, made by `ingest:{owner}`. The owner's folder is **public**, so these pictures are served anonymously through `/api/storage/public/...`; that default is a decision still to confirm. `DeleteAsync` permanently removes only a file made by an `ingest:` author and ignores any other id. Needs a Platform release that has `IFileIngestor`. Unit-tested only: not against a real S3 or MinIO store, the virus scanner or a real tenant.
 
 ## Known issues
 

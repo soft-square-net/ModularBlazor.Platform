@@ -54,6 +54,10 @@ Rules:
 - **Old modules.** A module without menu attributes keeps its `NavTitle` entry, as a link in `main`.
 - **One entry is current.** The entry whose address is closest to the page is marked: on `contents/desk`, "My desk" and
   not also "Contents" (`contents`), which stays marked on pages below it that have no entry of their own.
+- **A fresh page after Act as.** When [Act as](/backend/impersonation/) starts or ends, the current page is made again
+  (not on a token renewal), so it no longer shows what it read as the other person, and its access is checked again.
+  Opening `/` waits for the new menu, so starting to act cannot open the previous person's home page. The last two have
+  no automated test; they were seen working in the Arabic demo.
 - **Titles** are English in code and translated at upload from the module's `i18n/{culture}.json` (see
   [Languages](/guides/i18n/)).
 
