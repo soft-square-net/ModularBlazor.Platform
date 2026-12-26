@@ -60,11 +60,11 @@ background embeddings.
 | Phase | Scope | Status |
 | --- | --- | --- |
 | A0 | Keywords batch match (`POST /concepts/match`); the studio's command and event contract for panels (`IStudioCommands`) | Planned |
-| S1 | Module.Search scaffold, OpenSearch in the playground, per-tenant indices, Content indexer and backfill, BM25 query | Planned |
+| S1 | Module.Search scaffold, OpenSearch in the playground, per-tenant indices, Content indexer and backfill, BM25 query | **Built** (`ModularBlazor.Module.Search`, `main`) |
 | A1 | Module.Ai scaffold, tenant router, Ollama adapter, local-only lock; one slice end to end: SEO optimize | **Built** (`ModularBlazor.Module.Ai`, `main`) |
 | 8b | "Suggest with AI": an `IKeywordSuggester` (see [provider contracts](/backend/provider-contracts/)) that runs through the job, the GPU gate and the usage records; Module.Seo's panel offers it | **Built** |
 | F2 | Page formats: "Create a format" for a post kind, saved as a DynamicFields display draft. See [Page formats](/modules/content-designer/formats/#create-a-format-with-ai-moduleai-f2) | **Built** |
-| S2 | Embeddings, hybrid query, related posts, the studio "Related" panel | Planned |
+| S2 | Embeddings, hybrid query, related posts, the studio "Related" panel | **Built** (`ModularBlazor.Module.Search`, `main`) |
 | A2 | Streaming compose, grounded on Search | Planned |
 | A3 | Keyword suggestion (Ai, Keywords match and Search) | Planned |
 | A4–A6 | Feedback and escalation to external providers, behavior signals, offline distillation | Planned |
@@ -72,6 +72,18 @@ background embeddings.
 Settled in A1: tenants **bring their own keys** (write-only, encrypted), and nothing goes to an external provider while
 the tenant's local-only lock is on. Still open: which external providers, and whether training on tenant data is in
 scope at all.
+
+## What Module.Search indexes besides posts
+
+Read from the pull requests (Search #5, #6, #7); not tried against a real OpenSearch or a running Tournament or RealEstate module.
+
+| Kind | Source | Document | Settings |
+| --- | --- | --- | --- |
+| `tournament` | Module.Tournament's anonymous `GET /api/tournament/public/tournaments` | one per language (`ar`, and `en` when the name differs): title the name, summary the sport and dates, body the teams, tables, fixtures and bracket; address `/{lang}/{prefix}/{id}` | `Search:Tournaments:Enabled` (true), `PathPrefix` (`tournaments`, as `Site:Tournaments:Prefix`) |
+| `team` | The tournament's public team page | one per language: the team name, the tournament name, the squad's names; address `/{language}/{prefix}/{id}/teams/{teamId}` | `Search:Tournaments:IncludeTeams` (true), `MaxTeams` (200) |
+| `property` | Module.RealEstate's `GET /api/realestate/public/listings/{id}` | one per language; a listing that left the market is removed; address `/{lang}/{prefix}/{id}` | `Search:RealEstate:Enabled` (true), `PathPrefix` (`properties`) |
+
+Documents are rewritten when `tournament.tournament-published/unpublished/changed.v1` or `realestate.listing-*.v1` arrive: only the id comes from the event, and the item is read again. Only the other module's own "not found" removes documents; a gateway 404 counts as unavailable and is retried. A rebuild has a step for each (after the posts), and these documents never count as posts. A result or table change in a tournament refreshes the index only on the next change event or rebuild.
 
 ## Module.Ai A1, as built
 

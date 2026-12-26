@@ -155,3 +155,32 @@ const isAr = Astro.currentLocale === 'ar';
 ---
 <html lang={isAr ? 'ar' : 'en'} dir={isAr ? 'rtl' : 'ltr'}>
 ```
+
+## Recent MudTail changes
+
+Since 20 December, in `UI.MudTail` and the packages (hosts that installed the `UI.MudTail` client module keep the old
+scripts until the module is uploaded again):
+
+- **Calendars and lines grid.** `MudTailCalendar` and `MudTailTaskCalendar` ship ([Calendar](/guides/mudtail-calendar/),
+  [Task calendar](/guides/mudtail-task-calendar/)), and the Journal Entry Grid plugin gained `document-lines-grid`
+  (Blazor `MudTailLinesGrid`) for invoice and order lines: [Document lines](/guides/mudtail-journal-grid/#document-lines).
+- **Video.** Google's ads through the IMA SDK, and our own ads counted without consent
+  ([Video player](/guides/mudtail-video/)). The Ads Server serves the plans ([Video ads](/ads-server/video-ads/)).
+- **Ads.** House ads, the house bidder in the Prebid auction and refresh in the ads plugin
+  ([House campaigns](/ads-server/house-campaigns/), [Ad refresh](/ads-server/ad-refresh/)). The Prebid file grew from
+  about 302 KB to 307 KB with the house bidder.
+- **Animator page slider.** Slides follow the reading direction (arrow keys, swipe and arrows mirror in RTL), announce the
+  current slide, have a pause button and a no-JavaScript fallback list, and load images lazily. The player edition
+  (`mudtail/animator/player`) now loads each GSAP plugin as its own chunk, only when the scene uses it (about 34 KB gzipped,
+  down from about 108 KB). **Breaking, player edition only:** `registerAnimatorPlugins` is no longer exported there, and
+  code that calls `createPlayer()` directly must `await api.prepare(scene)` first. Anything that copies the player by file
+  name must copy its chunks too. There is a `mudtail-page-slider` document (slides of kind simple, designed, post or query)
+  and a `data-mud="page-slider"` behaviour that reads a server-rendered list; Module.Site loads the standalone
+  `mudtail.slider.site.js`, which `UI.MudTail` keeps in `js/plugins` with its chunks. Touch swipe, a screen reader,
+  reduced motion and a page with JavaScript off were not tried; no Blazor wrapper or server renderer yet.
+- **Dark theme.** The dark theme sets `color-scheme`, and every `select` option and `optgroup` uses the palette's
+  surface and text colours, so native controls and open lists are readable. The open native list itself could not be
+  captured in a screenshot.
+- **Style tokens.** A picture, video, audio or iframe at `data-mb-width="full"` keeps `max-inline-size: 100%`, so it is
+  never wider than the page. A display value has no margin above or below, so **Spacing** alone sets the gap: pages that
+  load `mudtail.min.css` and show a display get tighter (a headline to summary gap went from 52 to 16 px on the demo).

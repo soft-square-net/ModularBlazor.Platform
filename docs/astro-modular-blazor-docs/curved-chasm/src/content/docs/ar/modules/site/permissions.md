@@ -6,7 +6,7 @@ sidebar:
 ---
 
 :::note[المصدر]
-قرئت من `ModularBlazor.Module.Site` فرع `main` (`29f3b4f`): `SiteModule.cs` و`PublicPage.cs` وREADME.
+قرئت من `ModularBlazor.Module.Site` فرع `main` (`4b9833e`): `SiteModule.cs` و`PublicPage.cs` وREADME.
 :::
 
 ## الصلاحيات
@@ -25,6 +25,15 @@ sidebar:
 | ContentDesigner | `/api/contentdesigner/render/{publicId}` (و`/amp`) | مجهول، ويحتاج JSON-LD ان يملك **عميل الخدمة** في ContentDesigner الصلاحية `dynamicfields.read` في المستاجر |
 | [Widgets](/ar/modules/widgets/) | `/api/widgets/public/page` | مجهول |
 | [SiteTemplates](/ar/modules/site-templates/) | `/api/sitetemplates/public/page` | مجهول |
+| Ads Server | `/api/ads/public/page` و`ads.txt` والمسارات المارة `floors` و`currency.json` و`analytics` و`house` و`house-events` و`media/{id}` و`plan` و`video-events` | مجهول |
+| وحدة Tournament | `/api/tournament/public/tournaments...` و`/reports/{id}/match` حين يفعل `Site:Tournaments:Enabled` | مجهول |
+| اي وحدة لها صفحات | `Api` في كل مدخل `Site:ModulePages` (`GET`، و`POST` مع `AcceptForms`) | مجهول |
+
+## ما يقبله الموقع العام
+
+مسارات `POST` الوحيدة هي الممررة: `/_ads/analytics` و`/_ads/house` و`/_ads/house-events` و`/_ads/video-events` ومسارات `/_audience/` الاربعة
+ونموذج يرسل الى صفحة وحدة (`AcceptForms`). و`POST` صفحة الوحدة نموذج عادي من صفحات الموقع نفسها (`Origin` او `Sec-Fetch-Site` من متصفح يسمي
+موقعا اخر يرفض بـ 403)، حتى 16 كيلوبايت، ولا يمرر كوكي ولا ترويسة ولا عنوان القارئ.
 
 ## الادوار
 

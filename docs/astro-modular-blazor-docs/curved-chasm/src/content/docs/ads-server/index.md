@@ -24,7 +24,10 @@ admin pages, under `/ads`, are in English and Arabic.
 | **G2** Header bidding | Prebid settings, bidders, the floors and currency endpoints, analytics, Prebid Server stored requests, the GAM line-item plan, measurement | Merged |
 | **G2.5** Signals, deals, user IDs | Contextual signals (H1), loss reasons (H1), deals (H2), user IDs (H3) | Merged ([User IDs](/ads-server/user-ids/)). Pages mark these parts "added in G2.5" |
 | **Slots in designs** | A design can place Ad slot blocks: `placed=` on the page config, `GET /placement/slot-types`, permission `ads.place` | Merged (Ads Server and Site) |
-| G3 and later | House bidder, refresh, video, AMP, reports | Not built. See the design note `src/MudTail/docs/video-ads-design.md` (§18) in the Platform repository |
+| **G3** House campaigns | Advertisers, campaigns, creatives, serving house ads, the house bid in the auction, the campaign report | Merged ([House campaigns](/ads-server/house-campaigns/)) |
+| **G3d** Refresh | Reload an ad while it is in view, off by default | Merged ([Ad refresh](/ads-server/ad-refresh/)) |
+| **G4** Video ads | Ad plans for the video player, Google IMA, our ads counted without consent | Merged ([Video ads](/ads-server/video-ads/)) |
+| Later | AMP, MP4 ad creatives, caps per viewer, header bidding for video | Not built. See the design note `src/MudTail/docs/video-ads-design.md` (§18) in the Platform repository |
 
 :::caution[Not verified with real accounts]
 Everything here was tested against fakes: a fake Google API in the tests, Google's public GPT test network in the

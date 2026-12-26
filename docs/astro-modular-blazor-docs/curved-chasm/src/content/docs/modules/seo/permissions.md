@@ -1,6 +1,6 @@
 ---
 title: SEO permissions, roles and scopes
-description: The SEO module's three permissions (policy, cornerstones, reports), the routes any signed-in member may use, how its publish check ties to Content's content.publish-override held by the desk, and the permissions planned for later phases.
+description: The SEO module's four permissions (policy, cornerstones, reports, notify), the routes any signed-in member may use, how its publish check ties to Content's content.publish-override held by the desk, and the permissions planned for later phases.
 sidebar:
   label: Permissions, roles and scopes
 ---
@@ -17,6 +17,7 @@ endpoint classes, the client `ModuleInfo.cs`; Content's `PublishGate.cs` and Shi
 | `seo.policy` | Change the SEO policy (which rules warn or block publishing, their limits) and the publication profile | **SEO lead / managing editor**, tenant-wide | `PUT /policy`; the **SEO policy** (`/seo/policy`) and **Publication profile** (`/seo/profile`) pages |
 | `seo.cornerstones` | Mark and unmark cornerstone posts (the main post about its concepts) | **SEO editors** | `PUT /cornerstones/{postId}`, `DELETE /cornerstones/{postId}` |
 | `seo.reports` | Read the SEO reports: posts nothing links to (orphans); later the dashboard, broken links, 404s | **SEO editors, managing editor** | `GET /reports/orphans` |
+| `seo.notify` | Switch on and configure notices to search engines, read their log, send now | **SEO lead** | The **Search engines** page (`/seo/search-engines`) and its routes |
 
 **Any signed-in member** of the tenant may read the policy and use the checks, because editors must see why a post is
 held: `GET /policy`, `/policy/versions`, `/policy/versions/{v}`, `/policy/resolve`, `/policy/starter`, `GET /rules`,

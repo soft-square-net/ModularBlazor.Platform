@@ -83,4 +83,4 @@ or archived.
 NewsRoom's [workload](/modules/newsroom/workflows-and-assignment/#assignment-in-the-shift) also reads the declared closed
 states, to count only open work. A work item that needs no work, such as `impersonation:notice`, is left out by its
 `NewsRoom:NotWorkItemTypes` setting; the contract itself has no "not work" flag. Content's post reviews are work items
-too (`content:post-review:{postId}`, closed states `done`, `returned`, `handed-back`).
+too (`content:post-review:{postId}`, closed states `done`, `returned`, `handed-back`). A correction asked for on a published post is a decision task (`content:decision:correction-{postId}`); see [My desk and corrections](/modules/contents/my-desk/). Content gives the `content` type and its six built-in stages English and Arabic names in its manifest, so task lists show them translated.

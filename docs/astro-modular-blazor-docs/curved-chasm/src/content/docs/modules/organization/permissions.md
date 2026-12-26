@@ -27,6 +27,8 @@ Organization works in two places, with two kinds of authorization:
 | `org.members.manage` | Add, change and end memberships of a subtree; persons | **Unit admins** | Central persons and memberships routes |
 | `org.seeds.manage` | Edit the tenant seeds owned by the units of a subtree | **Unit admins** | Central seed routes |
 | `org.links.manage` | Request, accept, decline, change and revoke the tenant links of the units of a subtree | **Unit admins** (org admins always may) | Central tenant link routes |
+| `org.legal-entity.read` | Read a tenant seed's [legal entity](/modules/organization/legal-entity/) record and its history | Unit admins (the Unit admin position of **new** orgs; add it by hand to existing positions) | `GET .../legal-entity`, `.../audit` on the tenant's root unit |
+| `org.legal-entity.manage` | Save the legal entity record | Unit admins, as above | `PUT .../legal-entity` on the tenant's root unit |
 
 The local unit routes (`GET /units`, `/units/{id}`, `/ancestors`, `/categories`) need only a signed-in caller of the
 tenant.

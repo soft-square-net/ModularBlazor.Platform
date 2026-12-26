@@ -15,7 +15,8 @@ sidebar:
 | قاعدة بيانات للمستاجر (PostgreSQL او SQL Server او MySQL او Oracle) | لجداول الوحدة الثلاثة. ملاحظات المستودع تقول ان PostgreSQL وحدها جربت حية |
 
 اختياري، كل منها وحده: ContentDesigner (صفحات منشورات مصممة) وModule.Storage (الصور العامة في التصاميم) وModule.Seo وAds Server
-ووحدة [Widgets](/ar/modules/widgets/) ووحدة [SiteTemplates](/ar/modules/site-templates/) وخدمة Audience وModule.Readers وخدمة Readers. وتحتاج صفحات
+ووحدة [Widgets](/ar/modules/widgets/) ووحدة [SiteTemplates](/ar/modules/site-templates/) وخدمة Audience وModule.Readers وخدمة Readers ووحدة Tournament (صفحات البطولات)
+واي وحدة تقدم [صفحات عامة](#صفحات-الوحدات) (مثل Real Estate). وتحتاج صفحات
 المؤلفين وانواع المنشورات الى Module.Content تقدم قوائم المؤلفين و`/api/content/public/kinds`.
 
 ## الصلاحيات
@@ -77,8 +78,8 @@ foreach (var path in new[] { "/api/storage/public/{**catch-all}", "/api/storage/
 
 | المفتاح | الافتراضي | في البيان | المعنى |
 | --- | --- | --- | --- |
-| `Site:ApiBaseUrl` | فارغ | نعم | **مطلوب.** عنوان `http(s)` مطلق للبوابة، يستخدم لاستدعاء Content وContentDesigner وSeo وAds Server وWidgets وSiteTemplates وAudience. لا يجوز ان يكون اسم مضيف موقع |
-| `Site:PublicBaseUrl` | فارغ | نعم | العنوان المطلق للموقع ل sitemap البسيط و`robots.txt`، وللروابط المطلقة حين لا يسمي Seo مضيفا. يستبدل `{tenant}` بمعرف المستاجر. فارغ: مضيف الطلب ان كان من مضيفي المستاجر، والا اول مضيف للمستاجر |
+| `Site:ApiBaseUrl` | فارغ | نعم | **مطلوب.** عنوان `http(s)` مطلق للبوابة، يستخدم لاستدعاء Content وContentDesigner وSeo وAds Server وWidgets وSiteTemplates وAudience ووحدة Tournament واي وحدة لها [صفحات](#صفحات-الوحدات). وهو ايضا الاصل الوحيد الذي يجوز ان يتبع اليه تحويل من Ads Server (صورة اعلان ذاتي). لا يجوز ان يكون اسم مضيف موقع |
+| `Site:PublicBaseUrl` | فارغ | نعم | العنوان المطلق للموقع ل sitemap البسيط و`robots.txt`، وللروابط المطلقة حين لا يسمي Seo مضيفا. يستبدل `{tenant}` بمعرف المستاجر. فارغ: مضيف الطلب ان كان من مضيفي المستاجر، والا اول مضيف للمستاجر. **يبقى منفذه** في الروابط على المضيف الرئيسي في Seo حين يكون المضيف نفسه، فاضبطه مع المنفذ في موقع يعمل على منفذ غير قياسي |
 | `Site:DefaultCulture` | `en` | نعم | اللغة الافتراضية دون Seo (تقدم الى اول `Site:Languages` ان كانت منها)، ولغة صفحات الخطا حين لا يقول غيرها، وتلميح للغة منشور لا يسمي لغته |
 | `Site:Languages` | `en,ar` | نعم | مجلدات اللغات، مفصولة بفواصل، لمستاجر بلا Module.Seo او لا يسمي ملف Seo له اي لغة |
 | `Site:ListDisplay` | `card` | نعم | العرض الذي يرسم به Content عناصر القوائم، مثل `card` و`teaser` و`list-item` |
@@ -121,6 +122,35 @@ foreach (var path in new[] { "/api/storage/public/{**catch-all}", "/api/storage/
 | --- | --- | --- | --- |
 | `Site:Templates:Enabled` | `true` | نعم | `false`: تبقى كل صفحة على التخطيط المدمج، مهما قالت وحدة SiteTemplates |
 
+### البطولات
+
+| المفتاح | الافتراضي | في البيان | المعنى |
+| --- | --- | --- | --- |
+| `Site:Tournaments:Enabled` | `false` | لا | تقديم [صفحات البطولات](/ar/site-module/how-it-works/#البطولات). تحتاج وحدة Tournament |
+| `Site:Tournaments:Prefix` | `tournaments` | لا | المجلد بعد اللغة |
+| `Site:Tournaments:ReportPrefix` | `match-reports` | لا | بادئة عنوان نوع منشور تقرير المباراة. المنشور تحتها يعرض بطاقة بمباراته. فارغ: لا بطاقة |
+| `Site:Tournaments:ArabicDigits` | `false` | لا | ارقام هندية عربية في الصفحات العربية |
+
+### صفحات الوحدات
+
+مدخل لكل وحدة تحت `Site:ModulePages:{key}`، وهي فارغة افتراضيا:
+
+```json
+"Site": { "ModulePages": { "realestate": { "Enabled": true, "Prefix": "properties", "Api": "api/realestate/public/pages",
+  "Titles": { "ar": "العقارات", "en": "Properties" } } } }
+```
+
+| المفتاح | الافتراضي | المعنى |
+| --- | --- | --- |
+| `Enabled` | `false` | `false`: لا صفحات، والعناوين عادية |
+| `Prefix` | فارغ | المجلد بعد اللغة: كلمة واحدة بحروف صغيرة. مطلوب |
+| `Api` | فارغ | نقطة صفحات الوحدة، نسبة الى البوابة. مطلوب |
+| `AcceptForms` | `false` | يسمح بـ `<form method="post">` داخل مجلد الوحدة نفسها، ويمرر الحقول المرسلة |
+| `Titles` | فارغ | اسم القسم في التنقل حسب اللغة حين لا ترسل الوحدة اسما |
+
+كيف تجيب الوحدة وما ترفضه Site في [كيف تعمل](/ar/site-module/how-it-works/#صفحات-الوحدات). نموذج الاستفسار في Real Estate
+يستخدم `AcceptForms`.
+
 ### الاعلانات
 
 | المفتاح | الافتراضي | في البيان | المعنى |
@@ -159,8 +189,12 @@ foreach (var path in new[] { "/api/storage/public/{**catch-all}", "/api/storage/
 | `/{language}/feed.xml` و`/{language}/atom.xml` ومثلهما تحت صفحة قسم او وسم | خلاصات Seo، و404 دون Seo |
 | `/.well-known/assetlinks.json` و`/.well-known/apple-app-site-association` | من `Site:ReadersApiUrl`، والا 404 |
 | `/ads.txt` و`/app-ads.txt` | من Ads Server، والا 404 |
-| `/_ads/floors` و`/_ads/currency.json` | تمرر الى Ads Server |
-| `POST /_ads/analytics` | يمرر الى Ads Server، والجسم 8 كيلوبايت على الاكثر |
+| `/_ads/floors` و`/_ads/currency.json` و`/_ads/plan?section=&lang=&post=&duration=&device=&page=` | تمرر الى Ads Server (جواب الخطة `private, no-store`) |
+| `POST /_ads/analytics` و`POST /_ads/house` و`POST /_ads/house-events` | تمرر الى Ads Server، والجسم 8 كيلوبايت على الاكثر |
+| `POST /_ads/video-events` | يمرر الى Ads Server، والجسم 32 كيلوبايت على الاكثر |
+| `/_ads/media/{id}` | صورة اعلان ذاتي من Ads Server. المعرف عدد صحيح من 1 فاكثر، ويتبع تحويل Ads Server الى البوابة على الخادم |
+| `/{language}/tournaments` و`/{language}/tournaments/{id}` و`.../teams/{teamId}` و`.../matches/{number}` | [صفحات البطولات](/ar/site-module/how-it-works/#البطولات) مع `Site:Tournaments:Enabled` |
+| `/{language}/{prefix}[/...]` و`POST` نموذج اليه | [صفحات وحدة](/ar/site-module/how-it-works/#صفحات-الوحدات) لكل مدخل `Site:ModulePages` |
 | `/newsletter` و`/newsletter/confirm?token=` و`/newsletter/unsubscribe?token=` و`/newsletter/ad-id?token=` | صفحات النشرة، وايضا تحت مجلد لغة. 404 ما دام Audience مغلقا |
 | `POST /_audience/subscribe` | يمرر الى خدمة Audience، والجسم 2 كيلوبايت على الاكثر |
 | `GET /_audience/confirm?token=` و`POST /_audience/unsubscribe?token=` و`POST /_audience/withdraw-ad-id?token=` | تمرر الى خدمة Audience |

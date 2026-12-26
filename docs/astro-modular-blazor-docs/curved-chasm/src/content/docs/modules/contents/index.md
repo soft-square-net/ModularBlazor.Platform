@@ -186,11 +186,32 @@ address, links, the address (`slug`, made from the name) and whether it is publi
 | --- | --- |
 | `GET`, `POST /authors`, `PUT /authors/{id}` | Manage the records (`content.manage`) |
 | `GET /public/authors/{language}[/{slug}]` | Anonymous; published records only |
-| `GET /public/lists/{language}/authors/{slug}` | The published author's posts, newest first, with their name, biography, photo and links; 404 for an unknown or unpublished author |
+| `GET /public/lists/{language}/authors/{slug}` | The author's posts, newest first, a page at a time. With a published record: their name, biography, photo and links. 404 for an unknown or unpublished author whose name no live post has |
 
 A post belongs to an author by its bylines (values whose schema.org property is `author`): a text byline matches any of
 the record's names or its slug, a member byline the record's linked user (`userId`, set through the API only). The photo
 is an address, not a Storage picker.
+
+**Every byline has a page.** A name in a live post's byline has a page with its posts even without a published record (just the name as posts write it, no photo, biography or links; translated bylines count too). A member (a user named by a `User` value) links only through their published author record, and a member without one is left out of the public answer: neither their id nor their name is public. `GET /public/{publicId}` and `resolve` carry `authors` (`name`, `slug`). Bylines in a rendered page link to `Content:Render:AuthorUrlTemplate` (default `/{language}/authors/{slug}`; a host that saved the setting empty keeps it empty). Saving a record that is or was public publishes `content.author-changed.v1`, which [Module.Readers](/modules/readers/) forwards to the Readers service. Run end to end in a demo; not tried on a device.
+
+### The post's language
+
+`GET /api/content/posts/{id}` returns `language`, the language the post is written in as its pages are made: the root's `inLanguage`, else the language of a slug it was written with, else the tenant's default language, else `en`. The default is a setting, `Content:DefaultLanguage` (for example `ar`) for every tenant and `Content:TenantLanguages` (`alfajr=ar, acme=en-GB`) for single tenants, which wins; both are empty by default. A post never live follows the setting; when it first goes live the language is kept with it (`Post.Language`), so changing the setting later moves no address. A post that went live before the setting stays in `en`; to move it, give it an `inLanguage` or a slug in its language, and its old `/en/...` address then answers 404. [SEO](/modules/seo/) checks a post in this language.
+
+### Keyword links made in the editor
+
+Links made with the text editor's keyword link button are kept as `/tags/{concept id}`. A post is listed on the page of every keyword its texts link to (in the original or a published translation; links in values the reader does not see do not count), so such a link never leads to an empty keyword page, and publishing a translation has the keywords read again. A keyword linked by hand gets no automatic keyword link in the same post. The picker is Keywords' pick-concepts dialog (it needs `keywords.read`).
+
+### Preview and work item names
+
+- The content page and the post page each have a **Preview** button that opens the post as readers will see it in a dialog (`Module.Content/preview-post`, `{ postId }`). The post page previews the post as last saved.
+- The `content` work-item type and its six built-in stages have English and Arabic names in the manifest (a tenant's own stage keys still show as keys), so lists of tasks and the Shifts reports show them translated.
+- A new-post form can be opened prefilled with a way back to the post (by its public id), and a public post's `title` is the translated headline when the language has one. In Arabic the content pages say المحتوى, and a version is نسخة.
+- The post page's Body card lists content and image names (Arabic "المتن" for the body), preview pictures and links to the post's category.
+
+### My desk, corrections and one-step approval
+
+The simple editor's start page `/contents/desk`, asking for a correction of a published post, and **Approve and publish** have their own page: [My desk and corrections](/modules/contents/my-desk/).
 
 ### Rendering a post's page
 

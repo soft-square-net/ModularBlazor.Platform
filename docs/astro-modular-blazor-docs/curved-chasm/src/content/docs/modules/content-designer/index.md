@@ -120,6 +120,10 @@ The studio (`/contentdesigner/studio/{postId}`) is built on MudDock from UI.MudT
   colour or warning colour (an error wins). A problem in a node inside a content marks that content block; a problem of
   another view does not mark the current one. Selecting a part with problems brings the Problems pane forward and
   narrows it to that part ("Only …" chip, **Show all**). Not checked in a browser yet.
+- Studio titles name a selected rich text by its words (no tags, entities decoded, one line). Pictures drawn through a
+  display on the canvas get Storage's short-lived links, renewed before they expire; nothing is saved or sent. The
+  classic Studio mounts one dock at a time, so its panes are no longer drawn twice (seen once in five loads; not yet
+  tried in a running app).
 - The style tokens are the same table as DynamicFields' `StyleVocabulary` and MudTail's `_style-tokens.scss`; a test
   in each repository pins it.
 - **Hot reload**: the studio joins Content's post [live topic](/backend/live-updates/) and reads the feed again until it
@@ -202,6 +206,15 @@ Every route that takes `views` answers **400** when they are missing or incomple
   so set `AssetUrlTemplate` to `/api/storage/public/{tenant}/{id}` for the check to mean anything. If Storage does not
   answer, Studio shows one warning and the publish check reports "not answered", so publishing waits. Images placed
   only inside rich text are not checked.
+- **Author links.** A byline written as text links to the author's page, in the body (`<a rel="author">`) and as `url` on
+  the JSON-LD author. `ContentDesigner:AuthorUrlTemplate` defaults to `/{language}/authors/{slug}` (placeholders
+  `{slug}`, `{language}`, `{tenant}`; a path goes after `SiteBaseUrl`), the Site module's author page. Without
+  `SiteBaseUrl`, or with an empty setting, the byline stays text. Only root text values whose schema.org property is
+  `author` are linked, not User-value bylines or values inside blocks. A name with no author record leads to a 404, so
+  deploy Content's author pages first.
+- **Block display.** Blocks can be drawn through Dynamic Fields displays: see
+  [Published pages drawn through displays](/modules/content-designer/views/#published-pages-drawn-through-displays)
+  (setting `drawDisplays`, off by default).
 - **Event.** `contentdesigner.design-published.v1` `{ postId, publicId, change: "published" | "withdrawn", cultures,
   version, designId, at }` goes through the outbox on publish, unpublish and deleting a published design. It says
   nothing about the post: a consumer asks Content whether the post is published and reads the render routes again.

@@ -68,6 +68,8 @@ without a picture (document, video, sound, other) shows an icon for its kind and
 by `Module.Media/pick-asset`, which provides `picker:asset` and takes the same parameters as Storage's `pick-files`;
 its **Browse folders…** opens [Storage's picker](/modules/storage/#pickers-for-other-modules).
 
+On the Media page the file sheet and its scrim sit under MudTail's windows and dialogs, so Rights, Withdraw and the keyword picker are no longer covered. **Describe** opens there as a movable window (drag, resize, minimise, maximise; Escape closes it), while the Files explorer and the post editor still get the modal dialog. A second click does not open the same file twice. Checked in the Arabic demo in Arabic and English and the dark theme; not checked: the light theme, Withdraw, the second-click guard.
+
 ## Events
 
 - **Published:** `media.item-described.v1` (file id, version, changed fields), after each change.

@@ -62,7 +62,25 @@ deployment id is `arabicdemo2`.
 - **New Content Designer Studio**, turned on for the tenant, with the public stories' layouts saved as templates with
   Arabic names.
 - **Publishing dashboard as the home page:** the script sets [`Shell:HomePage`](/guides/menus/#the-home-page) to
-  `readers/export`. The module list is under **Module status**.
+  `readers/export, contents/desk`: the first page the user's menu links to. The publishing dashboard opens for people
+  who have it, and the simple editor (below) lands on *My desk*. The module list is under **Module status**.
+- **A simple editor:** `demo.ps1 simple-editor` adds a writer, Salma Fouad, with four posts (a draft, one sent back, one
+  in review, one published) and two tasks with a deadline, gives the kinds *Match report* and *Recipe* Arabic names
+  (a name the tenant set is kept), and ships a one-page Arabic guide (`simple-editor-guide.md`). Safe to run again. It
+  needs the *My desk* page of Content. Seen working on the running demo; a full start from nothing was not run.
+- **Tournament data:** `seed-tournament.ps1`, run by `seed-extras.ps1`, makes the invented Palms Cup: four teams with
+  13 players each, a one-leg league, line-ups for the first match, a 2-1 result with goals, an assist, a yellow card and a
+  substitution. It skips what exists. The Tournament module is not installed by `install.ps1` on `main`, so on a fresh
+  demo this part only warns until the module is installed. See [Tournament](/modules/tournament/).
+- **Links in published pages:** `install.ps1` sets the address of a keyword's page (`/{language}/tags/{slug}`), the
+  author page (`AuthorUrlTemplate`, `/{language}/authors/{slug}`), `Content:Render:SiteBaseUrl` (so list cards link to
+  their posts) and `Seo:PublicBaseUrl` (so feed links keep the demo's port; this needs a Module.Seo that reads it). The
+  script now also keeps a module's existing settings when it installs again; before, it looked in the wrong place and
+  lost settings changed by hand. The install script was checked for syntax, not run from nothing.
+- **Shifts:** `demo.ps1 shift` plans the demo shift to end where the desk's next planned shift starts (drafts count),
+  checks out its own older shift first, and stops with a message, not an error, when another shift holds the desk's
+  time or the next one starts in under 15 minutes. Needed because Shifts no longer lets two shifts of one unit overlap.
+  Checked on a running demo with Windows PowerShell 5.1; PowerShell 7 not tried.
 - **MinIO as secondary storage:** the Storage connection `minio`, bucket `arabicdemo2`. New files still go to the local
   disk until a platform admin places the tenant, or a tier, on it (Storage connections page). The bucket allows anonymous
   downloads and this MinIO release lacks security fixes. A machine without the image cached may fail to pull it (not

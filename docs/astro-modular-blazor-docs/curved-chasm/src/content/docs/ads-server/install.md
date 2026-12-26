@@ -99,6 +99,9 @@ key and the access tokens are never logged or returned. How to create the servic
 | `ads.settings` | Read and save the settings (GAM, AdSense, consent, slots, sections, tiers, floors, ads.txt, header bidding, bidders, deals), see their history, see the line-item plan, and run the GAM sync |
 | `ads.posts` | Manage the list of posts shown without ads |
 | `ads.reports` | See the header-bidding measurement |
+| `ads.place` | Place ad slots in post designs |
+| `ads.campaigns` | Manage house advertisers, campaigns and creatives, and read their reports ([House campaigns](/ads-server/house-campaigns/)) |
+| `ads.approve` | Approve or reject creatives |
 
 The admin pages are open to every signed-in user; the API decides, and the pages show its answer. Grant the
 permissions to roles in the tenant (for example ads managers get `ads.settings` and `ads.reports`, editors get
@@ -113,7 +116,7 @@ Until the first save, a tenant reads the **starter settings** (version 0):
 - one section rule, `*`, showing all three, with an in-article slot every 4 paragraphs, at most 3;
 - the eight country tiers, with **Rest of world** as the default tier;
 - one low protective floor per tier: 0.05 USD, display, any size and device ("measure first");
-- house campaigns always win in Egypt (used from G3).
+- house campaigns always win in Egypt ([house campaigns](/ads-server/house-campaigns/)).
 
 A tenant shows ads only when all of these are true:
 

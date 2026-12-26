@@ -5,7 +5,7 @@ sidebar:
   order: 3
 ---
 
-This page lists every type declared under `src/` at commit `29f3b4f`, except EF Core migrations, model snapshots and
+This page lists every type declared under `src/` at commit `4b9833e`, except EF Core migrations, model snapshots and
 source-generated code (the other halves of `partial` regex classes). Paths are relative to the repository root. All
 namespaces start with `soft.square.net.WebApi.Modules.Site`.
 
@@ -50,7 +50,7 @@ Project `src/WebApi.Modules.Site.UseCases`.
 `src/WebApi.Modules.Site.UseCases/SiteOptions.cs` · sealed class
 
 The module's settings, bound from section `Site`. Holds the top-level keys and the nested `Formats`, `Ads`, `Widgets`,
-`Templates` and `Audience` option objects. Read through `IOptionsMonitor<SiteOptions>` almost everywhere. See
+`Templates`, `Tournaments` and `Audience` option objects, and `ModulePages`, a dictionary of `ModulePagesOptions` by key. Read through `IOptionsMonitor<SiteOptions>` almost everywhere. See
 [Using the module](/site-module/using/#configuration) for every key.
 
 ### Ads
@@ -64,13 +64,17 @@ is not active for the tenant. Implemented by `AdsSiteSource`; called by `SiteAds
 #### `AdsForward`
 Same file · sealed record
 
-One header-bidding call to forward: `Method`, `Path`, `Headers`, `Body`. Constants `Floors`, `Currency`, `Analytics`, the
-closed set `Paths`, and `MaxBodyBytes` (8 KB). Built by `AdsProxy`.
+One call to forward: `Method`, `Path`, `Headers`, `Body`, and `Query` (encoded, with its `?`; only the video plan has one).
+Constants `Floors`, `Currency`, `Analytics`, `House`, `HouseEvents`, `Plan`, `VideoEvents`, the closed set `Paths`, the
+`PlanParameters` (`section`, `lang`, `post`, `duration`, `device`, `page`), `MaxBodyBytes` (8 KB) and `MaxVideoEventsBytes`
+(32 KB). `Media(id)` writes a house creative's path (`media/{id}`, a positive number only) and `IsAllowed(path)` is the
+test of what may be forwarded: a fixed path, or `media/` and one to nine digits. Built by `AdsProxy`.
 
 #### `AdsReply`
 Same file · sealed record
 
-The Ads Server's answer to a forwarded call: status, content type, body, `CacheControl`, `Vary`. Written back by `AdsProxy.ForwardedResult`.
+The Ads Server's answer to a forwarded call: status, content type, body (raw bytes, so a picture is as good as JSON), `CacheControl`, `Vary`.
+A redirect is never an answer. Written back by `AdsProxy.ForwardedResult`.
 
 #### `AdsPageQuery`
 Same file · sealed record
@@ -191,7 +195,8 @@ no event drops them.
 `src/WebApi.Modules.Site.UseCases/Events/PublicationEvents.cs` · static class
 
 The integration event patterns. `All` goes into the module manifest, `Publication` is what `PublicationChangedHandler`
-handles, plus the constants `Designs`, `ReadersSite`, `WidgetsChanged`, `TemplatesChanged`. Used by `SiteModule` and `ServiceConfigs`.
+handles, plus the constants `Designs`, `Displays` (`dynamicfields.display-published.v1`: Content draws lists and formats with
+displays, so a display change renews the stamp), `ReadersSite`, `WidgetsChanged`, `TemplatesChanged`. Used by `SiteModule` and `ServiceConfigs`.
 
 #### `ISiteState`
 Same file · interface, extends `ICacheStamps`
@@ -267,12 +272,46 @@ Not a .NET type. It reads the JSON block `#site-formats` and:
   preferences" button (`footer`). Until the reader answers, nothing is swapped.
 - **keeps a profile** in `localStorage` under the key `site-formats`, only after a "Yes": views and completions per
   format and average scroll depth. With consent it also shows another allowed format for `exploration` percent of views.
-- **swaps the page** (`swap`): fetches `?format={key}` without credentials, replaces the stylesheets and the body. If the
-  fetch fails or is not OK, the post's own page stays.
+- **swaps the post** (`swap`, then `place`): fetches `?format={key}` without credentials. On a designed page the `<article>`
+  that is a direct child of the body is replaced where it is, and the trail, the ads and the related posts stay. On the
+  site's own page the body is replaced and the staging note, the trail and the related posts are put back. The variant's
+  stylesheets are added, and the page's own are removed only on the site's own page. If the fetch fails or is not OK, the
+  post's own page stays.
 - **sends a beacon** on `pagehide` (`leave`) only in mode `measure`, with a beacon URL and with consent to the counts:
   `publicId`, `format`, `device`, `depthBucket`, `completed`.
 
 In mode `contextual` it reads and writes nothing in the browser and sends nothing.
+
+### ModulePages
+
+#### `ModulePagesOptions`
+`src/WebApi.Modules.Site.UseCases/ModulePages/ModulePagesSource.cs` · sealed class
+
+One entry of `Site:ModulePages:{key}`: `Enabled`, `Prefix`, `Api`, `AcceptForms`, `Titles` (the section's name by language).
+
+#### `IModulePagesSource`
+Same file · interface
+
+A module's pages endpoint: `GetAsync(options, language, folder, path, query, page)` and `PostAsync(options, language, folder, path, fields)`.
+Null when the module is not active or has no such page; throws `SiteSourceException` when it cannot answer. Implemented by `ModulePagesSiteSource`.
+
+#### `ModuleLink`
+Same file · sealed record
+
+An address inside the module's folder: `Name` and `Path` (`""`, `/12`, `?page=2`). Used for breadcrumbs.
+
+#### `ModulePage`
+Same file · sealed partial record
+
+One page of a module: `Title`, `Description`, `Section`, `Html`, `Canonical`, `Previous`, `Next`, `NoIndex`, `Breadcrumbs`, `JsonLd`, and `Status`
+(200, or 400, 429 or 503 for a refused post). `Parse(json, folder)` checks it and throws `JsonException` for a page Site must refuse.
+`IsRelativeAddress` and `IsSafeHtml` are the two checks. Limits: `MaxQuery` 512, `MaxHtml` 150,000, `MaxFields` 30, `MaxFieldName` 64, `MaxFieldValue` 2000.
+
+#### `ModulePageHtml`
+`src/WebApi.Modules.Site.UseCases/ModulePages/ModulePageHtml.cs` · static class
+
+Draws a module's page as a whole HTML document: `Render(culture, page, section, homeHref, folder, requestPath, baseUrl)`, with the
+policy `Csp` (the site's own and https images, a form to the site). Called by `SitePages`.
 
 ### Pages
 
@@ -296,11 +335,12 @@ One answer: `Status`, `ContentType`, `Body`, `Caching`, `Location`, `ContentSecu
 #### `SitePages`
 Same file · sealed class, scoped
 
-The heart of the module: decides what each address answers, including author and post-kind pages, and arranges a page's
-template rows (each fixed list asked together, no post shown twice). Public members: `GetAsync(request)`, `SectionTerm(categoryId)`,
+The heart of the module: decides what each address answers, including author, post-kind, tournament and module pages, the
+match card of a report post, and arranges a page's template rows (each fixed list asked together, no post shown twice).
+Public members: `GetAsync(request)`, `PostAsync(request, fields)` (a form posted to a module's page), `SectionTerm(categoryId)`,
 `AdsTxtPaths`, `AppLinkPaths`, `MaxPage` (10,000). Its private methods cover host redirects, crawl files, list pages, posts,
 format variants, AMP, post rendering, breadcrumbs, app-link files, `ads.txt`, newsletter pages and the 404, 410 and 503 pages.
-Called only by `PublicPage`.
+`AuthorPath(author, language)` (internal) gives an author's page address. Called by `PublicPage` and `ModulePagePost`.
 
 #### `AdsInjection`
 `src/WebApi.Modules.Site.UseCases/Pages/AdsInjection.cs` · static partial class
@@ -368,6 +408,21 @@ One region of a template row with the posts it shows: `Region`, `Items`.
 MudTail's video player on a post page: `Needed(html)` looks for `data-mud="video"`, `Inject(html)` adds the module script
 named by `Url` to the head. Called by `SitePages`, not for AMP.
 
+#### `VideoAds`
+`src/WebApi.Modules.Site.UseCases/Pages/VideoAds.cs` · static partial class
+
+Ads in videos on a page that has ads. `Apply(html, section, language, publicId, page)` gives each `data-mud~="video"` player
+`data-ad-plan-src` (`PlanUrl`, `/_ads/plan?...`, with the length from the page's JSON-LD `VideoObject` when one has the same
+`contentUrl`) and `data-report-url` (`ReportUrl`, `/_ads/video-events`), unless the video has its own plan. `ConsentScript` is the
+small script that passes the viewer's IAB TCF answer to the players with `setConsent`. Called by `SitePages`, not for AMP.
+
+#### `SliderScript`
+`src/WebApi.Modules.Site.UseCases/Pages/SliderScript.cs` · static class
+
+MudTail's page slider on a page that holds a Widgets `slider`: `Needed(html)` looks for `data-mud="page-slider"`, `Inject(html)` adds
+the module script named by `Url` (`/_content/soft.square.net.UI.MudTail/js/plugins/mudtail.slider.site.js`) to the head. `ListCsp` is a
+list page's policy with its own script allowed. Called by `SitePages`, not for AMP.
+
 #### `DeviceViews`
 `src/WebApi.Modules.Site.UseCases/Pages/DeviceViews.cs` · static class
 
@@ -387,20 +442,25 @@ The publisher as written in JSON-LD: `Id`, `Url`, `Name`, `AlternateName`, logo 
 Same file · static partial class
 
 `Apply(html, page)` merges the head's JSON-LD blocks and Site's additions into one `@graph` script, filling only missing
-values. `Article(...)` writes the article of a page without a design; `Logo`, `SameAs`. Called by `SitePages`.
+values. `Article(post, headline, url, language, absolute)` writes the article of a page without a design, with its authors as `Person`
+objects linked to their pages; `Logo`, `SameAs`. Called by `SitePages`.
 
 #### `PageInjection`
 `src/WebApi.Modules.Site.UseCases/Pages/PageInjection.cs` · static partial class
 
 String-level additions to any served page: `InHead`, `AtBodyStart`, `AtBodyEnd`, `Breadcrumbs`, `Ribbon`, `NoIndexMeta`,
 `WithAmpLink`, `WithoutAmpLink`, `WithArticleSection`, `LocalizeKeywordLinks`, `KeywordTags`, `HasRelatedList`,
-`WithLeadImageSpace` (reserves the lead image's space). Called by `SitePages` and `AdsInjection`.
+`WithLeadImageSpace` (reserves the lead image's space), `EditorKeywordLinks` (private: an editor's keyword link `/tags/{id}`, constant
+`EditorKeywordPath`, becomes `/{language}{tagPrefix}/{id}`, or only its words on a site without tag pages) and `MatchCard(...)`
+(the card of the match a report post is about). Called by `SitePages` and `AdsInjection`.
 
 #### `SiteUrls`
 Same file · sealed class
 
 Absolute addresses for one request, on the language's host, the primary host or the request's own address: `Origin(language)`,
-`Absolute(language, encodedPath)`, and the static `Home(language)`. Created by `SitePages`.
+`Absolute(language, encodedPath)`, and the static `Home(language)` and `OnHost(request, host)`, which keeps the port of the site's
+own address (`SiteRequest.BaseUrl`) when it is the same host and the port is not the standard one, because Module.Seo's hosts
+carry none. Created by `SitePages`.
 
 #### `RichTextSanitizer`
 `src/WebApi.Modules.Site.UseCases/Pages/RichTextSanitizer.cs` · sealed class, singleton
@@ -433,7 +493,7 @@ Builders of schema.org objects: `BreadcrumbList`, `ItemList`, `CollectionPage`, 
 #### `SiteText`
 `src/WebApi.Modules.Site.UseCases/Pages/SiteText.cs` · sealed record
 
-The words Site itself writes (error pages, breadcrumbs, pager, ribbon), in Arabic for Arabic and in English for every other
+The words Site itself writes (error pages, breadcrumbs, pager, ribbon, `By` before a post's authors, `Comma` between names), in Arabic for Arabic and in English for every other
 language. `For(culture)`, `DirectionOf(culture)`, `NameOf(language)`, `CultureOf(servedLanguage, sample, defaultCulture)`, `PageOf(n)`.
 
 #### `Sitemaps`
@@ -545,7 +605,13 @@ The answer for an address: `Status`, `PublicId`, `Location`, `Culture`, and opti
 Same file · sealed record
 
 A published post in one language: `PublicId`, `Title`, `PublishedAt`, `Document` (JSON), `Language`, `UrlPrefix`, `CanonicalPath`,
-`Languages`, `Body`, `Summary`, `OriginalLanguage`, `Addresses`, `CategoryId`.
+`Languages`, `Body`, `Summary`, `OriginalLanguage`, `Addresses`, `CategoryId`, and `Authors` (a list of `SiteAuthor`, empty when the source says none).
+
+#### `SiteAuthor`
+Same file · sealed record
+
+An author of a post: `Name` and `Slug` (null without a page). The slug makes `/{language}/authors/{Slug}`. Read by `ContentSiteSource`
+from Content's `authors`; used by `DefaultTemplate`, `JsonLdPage.Article` and `SitePages.AuthorPath`.
 
 #### `SiteView`
 Same file · enum
@@ -623,7 +689,8 @@ the module is not active. Implemented by `SiteTemplatesSiteSource`.
 #### `TemplateKinds`
 Same file · static class
 
-The page kinds with templates: `home`, `section`, `tag`.
+The page kinds with templates: `home`, `section`, `tag`, `author`, `kind` (a post kind's page) and `post` (a post without a design,
+whose `main` region is the article).
 
 #### `RegionTypes`
 Same file · static class
@@ -702,6 +769,63 @@ The Widgets module behind the stamped cache, failing open. `PageAsync(query)` re
 The empty `mud-widget-area` blocks of a designed post. `Has(html)`, `Has(html, area)`, `Apply(html, widgets, amp)` fills or
 removes them. Called by `SitePages`.
 
+### Tournaments
+
+#### `ITournamentsSource`
+`src/WebApi.Modules.Site.UseCases/Tournaments/TournamentsSource.cs` · interface
+
+The Tournament module's anonymous API: `ListAsync`, `GetAsync`, `GetTeamAsync`, `GetMatchAsync` and `GetReportMatchAsync`. Null when
+the module is not active or the tournament is not published; throws `SiteSourceException` when it cannot answer. Implemented by `TournamentsSiteSource`.
+
+#### `TournamentReportMatch`
+Same file · sealed record
+
+The match a report post is about: `TournamentId`, `TournamentName`, `Home`, `Away`, `HomeScore`, `AwayScore`. `Parse(json)`.
+
+#### `TournamentListItem`, `TournamentList`
+Same file · sealed records
+
+One tournament in the list (`Id`, `Name`, `Sport`, `StartsOn`, `EndsOn`, `TeamCount`), and a page of them (`Items`, `Page`, `PageSize`, `Total`).
+
+#### `TournamentMatchView`
+Same file · sealed record
+
+A scheduled match as data for structured data: `Id`, `Home`, `Away`, `KickoffAt`, scores, `Number`.
+
+#### `TournamentView`
+Same file · sealed record
+
+A published tournament: `Id`, `Name`, dates, `Sections` (the module's finished HTML by name, kept only when `WidgetsPage.IsSafe`), `Sport`,
+`Matches` (at most `MaxMatches` 200). `Order` is `standings`, `bracket`, `fixtures`, `teams`. `Parse(json)`.
+
+#### `TournamentTeamView`
+Same file · sealed record
+
+One team's page: ids, `Name`, `Html`, `Squad` (names only, at most 60). `Parse(json)`.
+
+#### `TournamentMatchPage`
+Same file · sealed record
+
+One match's own page: tournament, `Number`, teams, scores, `KickoffAt` and `Html` (the match line, goals and cards). `Parse(json)` returns
+null when a required part is missing.
+
+#### `TournamentListJson`
+Same file · static class
+
+`Parse(json)` for the list answer.
+
+#### `TournamentsOptions`
+Same file · sealed class
+
+`Site:Tournaments:*`: `Enabled`, `Prefix`, `ReportPrefix`, `ArabicDigits`.
+
+#### `TournamentPages`
+`src/WebApi.Modules.Site.UseCases/Tournaments/TournamentPages.cs` · static class
+
+The four pages as whole HTML documents: `List`, `Tournament`, `Team` and `Match`, plus `JsonLd` (the tournament's `SportsEvent`, its
+matches and the breadcrumb trail), `LinkTeams` and `LinkMatches` (team names and scores become links) and `IsArabic`. `Csp` is the default page's policy.
+Called by `SitePages`.
+
 ## Infrastructure
 
 Project `src/WebApi.Modules.Site.Infrastructure`.
@@ -712,7 +836,7 @@ Project `src/WebApi.Modules.Site.Infrastructure`.
 `src/WebApi.Modules.Site.Infrastructure/InfrastructureServiceExtensions.cs` · static class
 
 `AddInfrastructureServices()` registers the tenant DbContext, integration events with source `site`, the state, the HTTP
-client, every upstream source, their memories and readers. Called by `ServiceConfigs`.
+client, every upstream source (including `TournamentsSiteSource` and `ModulePagesSiteSource`), their memories and readers. Called by `ServiceConfigs`.
 
 ### Data
 
@@ -766,12 +890,14 @@ models in `SiteModels.cs` and decides what is "not found" and what is a failure.
 
 It contains the private wire records that deserialize Content's JSON, each with only the fields Site reads: `PostWire` (a
 post), `ResolvedWire` (the answer of `resolve`), `AddressWire` (culture and path), `SubjectWire` (a term, concept or author), `LinkWire` (an author's link), `KindWire` (a post kind),
-`ListItemWire` and `ListWire` (a page of a public list), `ItemWire` and `PageWire` (a page of all published posts).
+`ListItemWire` and `ListWire` (a page of a public list), `ItemWire` and `PageWire` (a page of all published posts), and `AuthorWire`
+(a post's author: name and slug).
 
 #### `AdsSiteSource`
 `src/WebApi.Modules.Site.Infrastructure/Http/AdsSiteSource.cs` · sealed class, scoped
 
-Implements `IAdsSource` over `/api/ads/public/...`. Refuses to forward a path outside `AdsForward.Paths`.
+Implements `IAdsSource` over `/api/ads/public/...`. Refuses to forward a path `AdsForward.IsAllowed` does not accept. It follows a
+redirect only for a `GET`, only to the gateway's own origin and at most `MaxRedirects` (3) times; any other redirect answers 502.
 
 #### `AudienceSiteSource`
 `src/WebApi.Modules.Site.Infrastructure/Http/AudienceSiteSource.cs` · sealed class, scoped
@@ -799,6 +925,18 @@ Implements `ISiteTemplatesSource` over `/api/sitetemplates/public/page`.
 
 Implements `IWidgetsSource` over `/api/widgets/public/page`.
 
+#### `TournamentsSiteSource`
+`src/WebApi.Modules.Site.Infrastructure/Http/TournamentsSiteSource.cs` · sealed class, scoped
+
+Implements `ITournamentsSource` over `/api/tournament/public/tournaments...` and `/api/tournament/public/reports/{id}/match`, with `lang`
+and, for Arabic digits, `digits=arabic`. A 404 or 401 is "nothing here"; any other status but 200 is a `SiteSourceException`.
+
+#### `ModulePagesSiteSource`
+`src/WebApi.Modules.Site.Infrastructure/Http/ModulePagesSiteSource.cs` · sealed class, scoped
+
+Implements `IModulePagesSource` over a module's own endpoint (`GET` with `lang`, `base`, `path`, `page`, `query`; `POST` with the JSON
+body `{ "fields": { ... } }`). A 404 or 401 is "nothing here". It parses the answer with `ModulePage.Parse`, passing the folder only when forms are accepted.
+
 ## Web
 
 Project `src/WebApi.Modules.Site.Web`, the entry assembly.
@@ -814,7 +952,7 @@ subscriptions, and no permissions. `ConfigureServices` calls `ServiceConfigs.Add
 #### `SiteRoutes`
 `src/WebApi.Modules.Site.Web/SiteRoutes.cs` · sealed class, `ICarterModule`
 
-The module's only Carter module. Maps `PublicPage`, `AudienceProxy` and `AdsProxy` under `/api/site`.
+The module's only Carter module. Maps `PublicPage`, `ModulePagePost`, `AudienceProxy` and `AdsProxy` under `/api/site`.
 
 #### `PublicPage`
 `src/WebApi.Modules.Site.Web/PublicPage.cs` · static class
@@ -841,8 +979,16 @@ Works out addresses of the request: `Of(setting, tenant, request)` for the site'
 #### `AdsProxy`
 `src/WebApi.Modules.Site.Web/AdsProxy.cs` · static class
 
-Maps `GET /web/_ads/floors`, `GET /web/_ads/currency.json` and `POST /web/_ads/analytics` and forwards them through
+Maps `GET /web/_ads/floors`, `GET /web/_ads/currency.json`, `POST /web/_ads/analytics`, `POST /web/_ads/house`, `POST /web/_ads/house-events`,
+`GET /web/_ads/plan`, `POST /web/_ads/video-events` and `GET /web/_ads/media/{id:int}` and forwards them through
 `IAdsSource`, with the headers in `Site:Ads:ForwardHeaders`. Contains the private class `ForwardedResult` (`IResult`), which writes the `AdsReply`.
+
+#### `ModulePagePost`
+`src/WebApi.Modules.Site.Web/ModulePagePost.cs` · static class
+
+Maps `POST /web/{**path}`: a form posted to a module's page. `IsSameSite(origin, secFetchSite, requestHost)` refuses a post from another
+site (403), the body must be `application/x-www-form-urlencoded` (415) of at most `MaxBodyBytes` 16 KB (413), and `Fields(...)` returns null
+(400) for too many fields or one too long. It builds the `SiteRequest` and calls `SitePages.PostAsync`; nothing of the reader's request but the fields is forwarded.
 
 #### `AudienceProxy`
 `src/WebApi.Modules.Site.Web/AudienceProxy.cs` · static class

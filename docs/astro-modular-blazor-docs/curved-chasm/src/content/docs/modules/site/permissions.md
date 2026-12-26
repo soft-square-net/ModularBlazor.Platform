@@ -6,7 +6,7 @@ sidebar:
 ---
 
 :::note[Source]
-Read from `ModularBlazor.Module.Site` `main` (`29f3b4f`): `SiteModule.cs`, `PublicPage.cs` and the README.
+Read from `ModularBlazor.Module.Site` `main` (`4b9833e`): `SiteModule.cs`, `PublicPage.cs`, `ModulePagePost.cs` and the README.
 :::
 
 ## Permissions
@@ -26,6 +26,16 @@ Site reads only published data, through anonymous routes, sending the tenant in 
 | ContentDesigner | `/api/contentdesigner/render/{publicId}` (and `/amp`) | anonymous; JSON-LD needs ContentDesigner's **service client** to hold `dynamicfields.read` in the tenant |
 | [Widgets](/modules/widgets/) | `/api/widgets/public/page` | anonymous |
 | [SiteTemplates](/modules/site-templates/) | `/api/sitetemplates/public/page` | anonymous |
+| Ads Server | `/api/ads/public/page`, `ads.txt`, and the forwarded `floors`, `currency.json`, `analytics`, `house`, `house-events`, `media/{id}`, `plan`, `video-events` | anonymous |
+| Tournament module | `/api/tournament/public/tournaments...` and `/reports/{id}/match`, when `Site:Tournaments:Enabled` | anonymous |
+| Any module with pages | The `Api` of each `Site:ModulePages` entry (`GET`, and `POST` with `AcceptForms`) | anonymous |
+
+## What the public site accepts
+
+The only `POST` routes are the forwarded ones: `/_ads/analytics`, `/_ads/house`, `/_ads/house-events`, `/_ads/video-events`,
+the four `/_audience/` calls, and a form posted to a module's page (`AcceptForms`). A module-page post is a plain
+form from the site's own pages (a browser's `Origin` or `Sec-Fetch-Site` naming another site is refused with 403), at most
+16 KB, and forwards no cookie, header or address of the reader.
 
 ## Roles
 

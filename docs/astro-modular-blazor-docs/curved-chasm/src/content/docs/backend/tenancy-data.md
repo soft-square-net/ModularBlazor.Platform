@@ -173,6 +173,26 @@ so EF's model and query caches, which are keyed by the module's types, never ent
 runtime calls `IModuleLifecycleObserver` (`Loaded` / `ReleasingAsync`); the initializer cancels and awaits its work
 before the module's container is disposed. More in [Unloading runtime modules](/backend/runtime-module-unloading/).
 
+A module that adds a singleton EF interceptor (`services.AddSingleton<IInterceptor>(...)`) used to fail with "AddInterceptors
+... not building its own internal service provider", because singleton interceptors (materialization, query expression)
+must live in the internal provider. `TenantEfServices` now has a constructor that takes the registered `IInterceptor`s
+and puts them in every engine's provider (also as `ISingletonInterceptor` when they are one); DI picks it. The old
+constructor stays. A singleton interceptor passed in the context options is still refused. Found with the Chat module on
+real SQL Server, PostgreSQL, MySQL and Oracle servers.
+
+### Encryption at rest per tenant
+
+`ITenantDataKeys` and `TenantDataCipher` (Contracts, `Security/TenantDataKeys.cs`) let a module seal text per tenant,
+opt-in. `CreateWrapped(purpose, tenantId, version)` makes a random 256-bit data key wrapped by `ISecretProtector`, and
+`Unwrap(...)` opens it; purpose, tenant and version are the scope, so a wrapped key does not open for another. The
+cipher seals text as `v{version}.{nonce}.{ciphertext}` (AES-256-GCM, with authenticated associated data). `Open` returns
+text unchanged when it is not sealed, so a module can switch encryption on for existing rows. The default
+implementation is registered next to `ISecretProtector`.
+
+The platform keeps no key table: the **module** stores the wrapped key in its own tenant database. This protects a
+stolen dump or backup, not the host operator, and losing the host's key ring loses every wrapped key. At the time of the
+change no module used it yet (Chat was to follow). Tested in `WebApi.Tests`; the full suite was not run.
+
 ## Four database engines
 
 Tenant databases, and the tenant store, can live on any of four engines, each with an EF Core 10 provider shipped by

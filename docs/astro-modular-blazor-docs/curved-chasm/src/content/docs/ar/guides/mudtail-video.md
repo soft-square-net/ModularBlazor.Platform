@@ -165,4 +165,4 @@ player = await mud.InvokeAsync<IJSObjectReference>("create", "video-player", hos
 - جُربت إعلانات Google بوسوم Google التجريبية العامة فقط، لا بشبكة Ad Manager حقيقية.
 - لم يجرب التحميل عبر `UI.MudTail` ولا بناء الموقع داخل مضيف يعمل.
 - نصوص الإعلانات العربية ما زالت بحاجة إلى مراجعة محرر عربي.
-- لا يقدم [خادم الإعلانات](/ar/ads-server/) خطط إعلانات الفيديو بعد.
+- يقدم [خادم الإعلانات](/ar/ads-server/video-ads/) خطط إعلانات الفيديو؛ ولم يجرب مع شبكة Ad Manager حقيقية.

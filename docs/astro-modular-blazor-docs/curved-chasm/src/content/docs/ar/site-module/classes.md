@@ -5,7 +5,7 @@ sidebar:
   order: 3
 ---
 
-تسرد هذه الصفحة كل نوع معرف تحت `src/` عند الالتزام `29f3b4f`، عدا ترحيلات EF Core ولقطات النموذج والشيفرة المولدة (الانصاف
+تسرد هذه الصفحة كل نوع معرف تحت `src/` عند الالتزام `4b9833e`، عدا ترحيلات EF Core ولقطات النموذج والشيفرة المولدة (الانصاف
 الاخرى من اصناف regex ذات `partial`). المسارات نسبة الى جذر المستودع. كل فضاءات الاسماء تبدا ب
 `soft.square.net.WebApi.Modules.Site`.
 
@@ -49,7 +49,7 @@ sidebar:
 `src/WebApi.Modules.Site.UseCases/SiteOptions.cs` · صنف مختوم
 
 اعدادات الوحدة، تربط من القسم `Site`. فيه مفاتيح المستوى الاول وكائنات الخيارات المتداخلة `Formats` و`Ads` و`Widgets` و
-`Audience`. يقرا عبر `IOptionsMonitor<SiteOptions>` في كل مكان تقريبا. انظر
+`Templates` و`Tournaments` و`Audience`، و`ModulePages` قاموس من `ModulePagesOptions` بالمفتاح. يقرا عبر `IOptionsMonitor<SiteOptions>` في كل مكان تقريبا. انظر
 [استخدام الوحدة](/ar/site-module/using/#الاعدادات) لكل مفتاح.
 ومنها ايضا `Templates`.
 
@@ -64,13 +64,15 @@ Ads Server كما يراه الموقع: `GetPageAsync` و`GetAdsTxtAsync` و`Fo
 #### `AdsForward`
 الملف نفسه · سجل مختوم
 
-طلب مزايدة في الراس يراد تمريره: `Method` و`Path` و`Headers` و`Body`. الثوابت `Floors` و`Currency` و`Analytics`، والمجموعة
-المغلقة `Paths`، و`MaxBodyBytes` (8 كيلوبايت). يبنيه `AdsProxy`.
+طلب يراد تمريره: `Method` و`Path` و`Headers` و`Body` و`Query` (مشفر مع `?`؛ لخطة الفيديو فقط). الثوابت `Floors` و`Currency`
+و`Analytics` و`House` و`HouseEvents` و`Plan` و`VideoEvents`، والمجموعة المغلقة `Paths`، و`PlanParameters` (`section` و`lang` و`post` و
+`duration` و`device` و`page`)، و`MaxBodyBytes` (8 كيلوبايت) و`MaxVideoEventsBytes` (32 كيلوبايت). و`Media(id)` يكتب مسار صورة اعلان ذاتي
+(`media/{id}`، عدد موجب فقط) و`IsAllowed(path)` اختبار ما يجوز تمريره: مسار ثابت، او `media/` ثم رقم الى تسعة ارقام. يبنيه `AdsProxy`.
 
 #### `AdsReply`
 الملف نفسه · سجل مختوم
 
-جواب Ads Server على طلب ممرر: الحالة ونوع المحتوى والجسم و`CacheControl` و`Vary`. يكتبه `AdsProxy.ForwardedResult`.
+جواب Ads Server على طلب ممرر: الحالة ونوع المحتوى والجسم (بايتات خام فالصورة كـ JSON) و`CacheControl` و`Vary`. التحويل لا يكون جوابا ابدا. يكتبه `AdsProxy.ForwardedResult`.
 
 #### `AdsPageQuery`
 الملف نفسه · سجل مختوم
@@ -190,8 +192,8 @@ Ads Server خلف التخزين المؤقت، ويفشل مفتوحا. `PageAs
 #### `SiteSubscriptions`
 `src/WebApi.Modules.Site.UseCases/Events/PublicationEvents.cs` · صنف ساكن
 
-انماط احداث التكامل. `All` تدخل في بيان الوحدة، و`Publication` ما يعالجه `PublicationChangedHandler`، مع الثوابت `Designs` و
-`ReadersSite` و`WidgetsChanged`. يستخدمه `SiteModule` و`ServiceConfigs`.
+انماط احداث التكامل. `All` تدخل في بيان الوحدة، و`Publication` ما يعالجه `PublicationChangedHandler`، مع الثوابت `Designs` و`Displays` (`dynamicfields.display-published.v1`: Content ترسم القوائم والاشكال بالعروض فتجدد تغيير عرض ختم
+المستاجر) و`ReadersSite` و`WidgetsChanged`. يستخدمه `SiteModule` و`ServiceConfigs`.
 ومن ثوابتها ايضا `TemplatesChanged`.
 
 #### `ISiteState`
@@ -267,12 +269,45 @@ Ads Server خلف التخزين المؤقت، ويفشل مفتوحا. `PageAs
   (`footer`). حتى يجيب القارئ لا يستبدل شيء.
 - **يحفظ ملفا** في `localStorage` تحت المفتاح `site-formats`، فقط بعد "موافق": المشاهدات والاتمامات لكل شكل ومتوسط عمق التمرير.
   مع الموافقة يعرض ايضا شكلا اخر مسموحا في نسبة `exploration` من المشاهدات.
-- **يستبدل الصفحة** (`swap`): يجلب `?format={key}` دون بيانات اعتماد، ويستبدل اوراق الانماط والجسم. ان فشل الجلب او لم يكن OK
+- **يستبدل المنشور** (`swap` ثم `place`): يجلب `?format={key}` دون بيانات اعتماد. في صفحة مصممة يستبدل `<article>` الابن المباشر للجسم في
+  مكانه ويبقى مسار التنقل والاعلانات والمنشورات ذات الصلة. وفي صفحة Site نفسها يستبدل الجسم وتعاد ملاحظة staging ومسار التنقل
+  والمنشورات ذات الصلة. تضاف اوراق انماط النسخة ولا تزال اوراق الصفحة الا في صفحة Site نفسها. ان فشل الجلب او لم يكن OK
   تبقى صفحة المنشور.
 - **يرسل منارة (beacon)** عند `pagehide` (`leave`) فقط في النمط `measure`، مع عنوان منارة ومع موافقة على الاعداد:
   `publicId` و`format` و`device` و`depthBucket` و`completed`.
 
 في النمط `contextual` لا يقرا ولا يكتب شيئا في المتصفح ولا يرسل شيئا.
+
+### ModulePages
+
+#### `ModulePagesOptions`
+`src/WebApi.Modules.Site.UseCases/ModulePages/ModulePagesSource.cs` · صنف مختوم
+
+مدخل واحد من `Site:ModulePages:{key}`: `Enabled` و`Prefix` و`Api` و`AcceptForms` و`Titles` (اسم القسم حسب اللغة).
+
+#### `IModulePagesSource`
+الملف نفسه · واجهة
+
+نقطة صفحات وحدة: `GetAsync(options, language, folder, path, query, page)` و`PostAsync(options, language, folder, path, fields)`. null حين لا تكون
+الوحدة مفعلة او لا صفحة لها، وترمي `SiteSourceException` حين لا تستطيع الجواب. ينفذها `ModulePagesSiteSource`.
+
+#### `ModuleLink`
+الملف نفسه · سجل مختوم
+
+عنوان داخل مجلد الوحدة: `Name` و`Path` (`""` و`/12` و`?page=2`). للمسار التنقلي.
+
+#### `ModulePage`
+الملف نفسه · سجل جزئي مختوم
+
+صفحة من وحدة: `Title` و`Description` و`Section` و`Html` و`Canonical` و`Previous` و`Next` و`NoIndex` و`Breadcrumbs` و`JsonLd` و`Status` (200 او 400
+او 429 او 503 لارسال مرفوض). `Parse(json, folder)` يفحصها ويرمي `JsonException` لصفحة يجب ان ترفضها Site. `IsRelativeAddress` و`IsSafeHtml`
+هما الفحصان. الحدود: `MaxQuery` 512 و`MaxHtml` 150,000 و`MaxFields` 30 و`MaxFieldName` 64 و`MaxFieldValue` 2000.
+
+#### `ModulePageHtml`
+`src/WebApi.Modules.Site.UseCases/ModulePages/ModulePageHtml.cs` · صنف ساكن
+
+يرسم صفحة الوحدة وثيقة HTML كاملة: `Render(culture, page, section, homeHref, folder, requestPath, baseUrl)`، مع السياسة `Csp` (صور الموقع وصور
+https ونموذج الى الموقع). يستدعيه `SitePages`.
 
 ### Pages
 
@@ -296,10 +331,10 @@ Ads Server خلف التخزين المؤقت، ويفشل مفتوحا. `PageAs
 #### `SitePages`
 الملف نفسه · صنف مختوم، scoped
 
-قلب الوحدة: يقرر ما يجيب به كل عنوان. الاعضاء العامة: `GetAsync(request)` و`SectionTerm(categoryId)` و`AdsTxtPaths` و
+قلب الوحدة: يقرر ما يجيب به كل عنوان. الاعضاء العامة: `GetAsync(request)` و`PostAsync(request, fields)` (نموذج يرسل الى صفحة وحدة) و`SectionTerm(categoryId)` و`AdsTxtPaths` و
 `AppLinkPaths` و`MaxPage` (10,000). دواله الخاصة تغطي تحويلات المضيف وملفات الزحف وصفحات القوائم والمنشورات ونسخ الاشكال وAMP
-ورسم المنشور ومسار التنقل وملفات ربط التطبيقات و`ads.txt` وصفحات النشرة وصفحات 404 و410 و503. يستدعيه `PublicPage` وحده.
-ويجيب ايضا صفحات المؤلفين وانواع المنشورات، ويرتب صفوف القالب (تطلب القوائم الثابتة معا، ولا يظهر منشور مرتين).
+ورسم المنشور ومسار التنقل وملفات ربط التطبيقات و`ads.txt` وصفحات النشرة وصفحات 404 و410 و503. و`AuthorPath(author, language)` (internal) يعطي عنوان صفحة مؤلف. يستدعيه `PublicPage` و`ModulePagePost`.
+ويجيب ايضا صفحات المؤلفين وانواع المنشورات والبطولات والوحدات وبطاقة المباراة في منشور تقرير، ويرتب صفوف القالب (تطلب القوائم الثابتة معا، ولا يظهر منشور مرتين).
 
 #### `AdsInjection`
 `src/WebApi.Modules.Site.UseCases/Pages/AdsInjection.cs` · صنف جزئي ساكن
@@ -370,6 +405,21 @@ Ads Server خلف التخزين المؤقت، ويفشل مفتوحا. `PageAs
 مشغل الفيديو من MudTail في صفحة المنشور: `Needed(html)` يبحث عن `data-mud="video"`، و`Inject(html)` يضيف سكربت الوحدة المسمى
 في `Url` الى الراس. يستدعيه `SitePages`، ليس في AMP.
 
+#### `VideoAds`
+`src/WebApi.Modules.Site.UseCases/Pages/VideoAds.cs` · صنف جزئي ساكن
+
+اعلانات الفيديو في صفحة فيها اعلانات. `Apply(html, section, language, publicId, page)` يعطي كل مشغل `data-mud~="video"` الخاصية
+`data-ad-plan-src` (`PlanUrl`، `/_ads/plan?...`، مع الطول من `VideoObject` في JSON-LD للصفحة اذا كان له `contentUrl` نفسه) و`data-report-url`
+(`ReportUrl`، `/_ads/video-events`)، الا اذا كان للفيديو خطته. و`ConsentScript` السكربت الصغير الذي يمرر جواب IAB TCF للمشاهد الى المشغلات بـ
+`setConsent`. يستدعيه `SitePages`، ليس في AMP.
+
+#### `SliderScript`
+`src/WebApi.Modules.Site.UseCases/Pages/SliderScript.cs` · صنف ساكن
+
+شريط MudTail المتحرك في صفحة فيها ودجة `slider` من Widgets: `Needed(html)` يبحث عن `data-mud="page-slider"` و`Inject(html)` يضيف سكربت الوحدة
+المسمى `Url` (`/_content/soft.square.net.UI.MudTail/js/plugins/mudtail.slider.site.js`) الى الراس. و`ListCsp` سياسة صفحة قائمة مع سكربتها.
+يستدعيه `SitePages`، ليس في AMP.
+
 #### `DeviceViews`
 `src/WebApi.Modules.Site.UseCases/Pages/DeviceViews.cs` · صنف ساكن
 
@@ -389,20 +439,22 @@ Ads Server خلف التخزين المؤقت، ويفشل مفتوحا. `PageAs
 الملف نفسه · صنف جزئي ساكن
 
 `Apply(html, page)` يدمج كتل JSON-LD في الراس واضافات Site في سكربت `@graph` واحد، ويملا القيم الناقصة فقط. `Article(...)` يكتب
-مقال صفحة بلا تصميم، و`Logo` و`SameAs`. يستدعيه `SitePages`.
+مقال صفحة بلا تصميم، بمؤلفيه كائنات `Person` مرتبطة بصفحاتهم: `Article(post, headline, url, language, absolute)`، و`Logo` و`SameAs`. يستدعيه `SitePages`.
 
 #### `PageInjection`
 `src/WebApi.Modules.Site.UseCases/Pages/PageInjection.cs` · صنف جزئي ساكن
 
 اضافات على مستوى النص لاي صفحة تقدم: `InHead` و`AtBodyStart` و`AtBodyEnd` و`Breadcrumbs` و`Ribbon` و`NoIndexMeta` و`WithAmpLink` و
 `WithoutAmpLink` و`WithArticleSection` و`LocalizeKeywordLinks` و`KeywordTags` و`HasRelatedList` و`WithLeadImageSpace` (يحجز مساحة
-الصورة الرئيسية). يستدعيه `SitePages` و`AdsInjection`.
+الصورة الرئيسية) و`EditorKeywordLinks` (خاص: رابط كلمة مفتاحية من محرر `/tags/{id}`، الثابت `EditorKeywordPath`، يصير `/{language}{tagPrefix}/{id}`
+او كلماته فقط في موقع بلا صفحات وسوم) و`MatchCard(...)` (بطاقة المباراة التي يقدم منشور التقرير خبرها). يستدعيه `SitePages` و`AdsInjection`.
 
 #### `SiteUrls`
 الملف نفسه · صنف مختوم
 
 العناوين المطلقة لطلب واحد، على مضيف اللغة او المضيف الاساسي او عنوان الطلب نفسه: `Origin(language)` و
-`Absolute(language, encodedPath)`، والساكنة `Home(language)`. ينشئه `SitePages`.
+`Absolute(language, encodedPath)`، والساكنتان `Home(language)` و`OnHost(request, host)` اللتان تحفظان منفذ عنوان الموقع نفسه
+(`SiteRequest.BaseUrl`) حين يكون المضيف نفسه والمنفذ غير قياسي، لان مضيفات Module.Seo بلا منفذ. ينشئه `SitePages`.
 
 #### `RichTextSanitizer`
 `src/WebApi.Modules.Site.UseCases/Pages/RichTextSanitizer.cs` · صنف مختوم، singleton
@@ -435,7 +487,7 @@ Ads Server خلف التخزين المؤقت، ويفشل مفتوحا. `PageAs
 #### `SiteText`
 `src/WebApi.Modules.Site.UseCases/Pages/SiteText.cs` · سجل مختوم
 
-الكلمات التي تكتبها Site نفسها (صفحات الخطا ومسار التنقل والترقيم وشريط staging)، بالعربية للعربية وبالانجليزية لكل لغة اخرى.
+الكلمات التي تكتبها Site نفسها (صفحات الخطا ومسار التنقل والترقيم وشريط staging، و`By` قبل مؤلفي المنشور و`Comma` بين الاسماء)، بالعربية للعربية وبالانجليزية لكل لغة اخرى.
 `For(culture)` و`DirectionOf(culture)` و`NameOf(language)` و`CultureOf(servedLanguage, sample, defaultCulture)` و`PageOf(n)`.
 
 #### `Sitemaps`
@@ -548,7 +600,13 @@ Module.Seo خلف التخزين المؤقت، مع بدائل: `SettingsAsync`
 الملف نفسه · سجل مختوم
 
 منشور منشور بلغة واحدة: `PublicId` و`Title` و`PublishedAt` و`Document` (JSON) و`Language` و`UrlPrefix` و`CanonicalPath` و`Languages` و
-`Body` و`Summary` و`OriginalLanguage` و`Addresses` و`CategoryId`.
+`Body` و`Summary` و`OriginalLanguage` و`Addresses` و`CategoryId` و`Authors` (قائمة `SiteAuthor`، فارغة حين لا يقول المصدر شيئا).
+
+#### `SiteAuthor`
+الملف نفسه · سجل مختوم
+
+مؤلف منشور: `Name` و`Slug` (null بلا صفحة). يصنع المعرف `/{language}/authors/{Slug}`. يقراه `ContentSiteSource` من `authors` في Content، ويستخدمه
+`DefaultTemplate` و`JsonLdPage.Article` و`SitePages.AuthorPath`.
 
 #### `SiteView`
 الملف نفسه · تعداد
@@ -628,7 +686,7 @@ Module.Seo خلف التخزين المؤقت، مع بدائل: `SettingsAsync`
 #### `TemplateKinds`
 الملف نفسه · صنف ساكن
 
-انواع الصفحات ذات القوالب: `home` و`section` و`tag`.
+انواع الصفحات ذات القوالب: `home` و`section` و`tag` و`author` و`kind` (صفحة نوع منشور) و`post` (منشور بلا تصميم منطقته `main` هي المقال).
 
 #### `RegionTypes`
 الملف نفسه · صنف ساكن
@@ -707,6 +765,62 @@ Module.Seo خلف التخزين المؤقت، مع بدائل: `SettingsAsync`
 كتل `mud-widget-area` الفارغة في منشور مصمم. `Has(html)` و`Has(html, area)` و`Apply(html, widgets, amp)` الذي يملاها او يزيلها.
 يستدعيه `SitePages`.
 
+### Tournaments
+
+#### `ITournamentsSource`
+`src/WebApi.Modules.Site.UseCases/Tournaments/TournamentsSource.cs` · واجهة
+
+واجهة وحدة Tournament المجهولة: `ListAsync` و`GetAsync` و`GetTeamAsync` و`GetMatchAsync` و`GetReportMatchAsync`. null حين لا تكون الوحدة مفعلة او
+البطولة غير منشورة، وترمي `SiteSourceException` حين لا تستطيع الجواب. ينفذها `TournamentsSiteSource`.
+
+#### `TournamentReportMatch`
+الملف نفسه · سجل مختوم
+
+المباراة التي يتناولها منشور تقرير: `TournamentId` و`TournamentName` و`Home` و`Away` و`HomeScore` و`AwayScore`. `Parse(json)`.
+
+#### `TournamentListItem` و`TournamentList`
+الملف نفسه · سجلان مختومان
+
+بطولة في القائمة (`Id` و`Name` و`Sport` و`StartsOn` و`EndsOn` و`TeamCount`)، وصفحة منها (`Items` و`Page` و`PageSize` و`Total`).
+
+#### `TournamentMatchView`
+الملف نفسه · سجل مختوم
+
+مباراة مجدولة بيانات للبيانات المنظمة: `Id` و`Home` و`Away` و`KickoffAt` والنتيجتان و`Number`.
+
+#### `TournamentView`
+الملف نفسه · سجل مختوم
+
+بطولة منشورة: `Id` و`Name` والتاريخان و`Sections` (HTML الجاهز من الوحدة بالاسم، ولا يبقى الا ما يمر `WidgetsPage.IsSafe`) و`Sport` و`Matches`
+(حتى `MaxMatches` 200). و`Order` هي `standings` و`bracket` و`fixtures` و`teams`. `Parse(json)`.
+
+#### `TournamentTeamView`
+الملف نفسه · سجل مختوم
+
+صفحة فريق: المعرفان و`Name` و`Html` و`Squad` (اسماء فقط، حتى 60). `Parse(json)`.
+
+#### `TournamentMatchPage`
+الملف نفسه · سجل مختوم
+
+صفحة مباراة بذاتها: البطولة و`Number` والفريقان والنتيجتان و`KickoffAt` و`Html` (سطر المباراة والاهداف والبطاقات). `Parse(json)` ترجع null حين
+يغيب جزء مطلوب.
+
+#### `TournamentListJson`
+الملف نفسه · صنف ساكن
+
+`Parse(json)` لجواب القائمة.
+
+#### `TournamentsOptions`
+الملف نفسه · صنف مختوم
+
+`Site:Tournaments:*`: `Enabled` و`Prefix` و`ReportPrefix` و`ArabicDigits`.
+
+#### `TournamentPages`
+`src/WebApi.Modules.Site.UseCases/Tournaments/TournamentPages.cs` · صنف ساكن
+
+الصفحات الاربع وثائق HTML كاملة: `List` و`Tournament` و`Team` و`Match`، مع `JsonLd` (`SportsEvent` للبطولة ومبارياتها ومسار التنقل) و`LinkTeams` و
+`LinkMatches` (اسماء الفرق والنتائج تصير روابط) و`IsArabic`. و`Csp` سياسة الصفحة الافتراضية. يستدعيه `SitePages`.
+
 ## Infrastructure
 
 المشروع `src/WebApi.Modules.Site.Infrastructure`.
@@ -716,7 +830,7 @@ Module.Seo خلف التخزين المؤقت، مع بدائل: `SettingsAsync`
 #### `InfrastructureServiceExtensions`
 `src/WebApi.Modules.Site.Infrastructure/InfrastructureServiceExtensions.cs` · صنف ساكن
 
-`AddInfrastructureServices()` تسجل DbContext المستاجر، واحداث التكامل بالمصدر `site`، والحالة، وعميل HTTP، وكل مصدر، وذاكراتها
+`AddInfrastructureServices()` تسجل DbContext المستاجر، واحداث التكامل بالمصدر `site`، والحالة، وعميل HTTP، وكل مصدر (ومنها `TournamentsSiteSource` و`ModulePagesSiteSource`)، وذاكراتها
 وقراءها. يستدعيه `ServiceConfigs`.
 
 ### Data
@@ -772,12 +886,13 @@ Module.Seo خلف التخزين المؤقت، مع بدائل: `SettingsAsync`
 فيه السجلات الخاصة التي تفك تسلسل JSON من Content، وكل منها بالحقول التي تقراها Site فقط: `PostWire` (منشور) و`ResolvedWire`
 (جواب `resolve`) و`AddressWire` (اللغة والمسار) و`SubjectWire` (مصطلح او مفهوم) و`ListItemWire` و`ListWire` (صفحة من قائمة عامة) و
 `ItemWire` و`PageWire` (صفحة من كل المنشورات).
-ومن سجلاته ايضا `LinkWire` (رابط مؤلف) و`KindWire` (نوع منشور).
+ومن سجلاته ايضا `LinkWire` (رابط مؤلف) و`KindWire` (نوع منشور) و`AuthorWire` (مؤلف المنشور: الاسم والمعرف).
 
 #### `AdsSiteSource`
 `src/WebApi.Modules.Site.Infrastructure/Http/AdsSiteSource.cs` · صنف مختوم، scoped
 
-ينفذ `IAdsSource` فوق `/api/ads/public/...`. يرفض تمرير مسار خارج `AdsForward.Paths`.
+ينفذ `IAdsSource` فوق `/api/ads/public/...`. يرفض تمرير مسار لا يقبله `AdsForward.IsAllowed`. ولا يتبع تحويلا الا لطلب `GET`، والى اصل البوابة
+نفسها فقط، وحتى `MaxRedirects` (3) مرات؛ وكل تحويل اخر يجيب 502.
 
 #### `AudienceSiteSource`
 `src/WebApi.Modules.Site.Infrastructure/Http/AudienceSiteSource.cs` · صنف مختوم، scoped
@@ -805,6 +920,18 @@ Module.Seo خلف التخزين المؤقت، مع بدائل: `SettingsAsync`
 
 ينفذ `IWidgetsSource` فوق `/api/widgets/public/page`.
 
+#### `TournamentsSiteSource`
+`src/WebApi.Modules.Site.Infrastructure/Http/TournamentsSiteSource.cs` · صنف مختوم، scoped
+
+ينفذ `ITournamentsSource` فوق `/api/tournament/public/tournaments...` و`/api/tournament/public/reports/{id}/match`، مع `lang` و`digits=arabic`
+للارقام العربية. 404 او 401 يعني "لا شيء هنا"، واي حالة غير 200 ترمي `SiteSourceException`.
+
+#### `ModulePagesSiteSource`
+`src/WebApi.Modules.Site.Infrastructure/Http/ModulePagesSiteSource.cs` · صنف مختوم، scoped
+
+ينفذ `IModulePagesSource` فوق نقطة الوحدة نفسها (`GET` مع `lang` و`base` و`path` و`page` و`query`؛ و`POST` بجسم JSON `{ "fields": { ... } }`).
+404 او 401 يعني "لا شيء هنا". يحلل الجواب بـ `ModulePage.Parse` ويمرر المجلد فقط حين تقبل النماذج.
+
 ## Web
 
 المشروع `src/WebApi.Modules.Site.Web`، تجميع الدخول.
@@ -820,7 +947,7 @@ Module.Seo خلف التخزين المؤقت، مع بدائل: `SettingsAsync`
 #### `SiteRoutes`
 `src/WebApi.Modules.Site.Web/SiteRoutes.cs` · صنف مختوم، `ICarterModule`
 
-وحدة Carter الوحيدة. تسجل `PublicPage` و`AudienceProxy` و`AdsProxy` تحت `/api/site`.
+وحدة Carter الوحيدة. تسجل `PublicPage` و`ModulePagePost` و`AudienceProxy` و`AdsProxy` تحت `/api/site`.
 
 #### `PublicPage`
 `src/WebApi.Modules.Site.Web/PublicPage.cs` · صنف ساكن
@@ -846,8 +973,16 @@ Module.Seo خلف التخزين المؤقت، مع بدائل: `SettingsAsync`
 #### `AdsProxy`
 `src/WebApi.Modules.Site.Web/AdsProxy.cs` · صنف ساكن
 
-يسجل `GET /web/_ads/floors` و`GET /web/_ads/currency.json` و`POST /web/_ads/analytics` ويمررها عبر `IAdsSource`، مع الترويسات في
+يسجل `GET /web/_ads/floors` و`GET /web/_ads/currency.json` و`POST /web/_ads/analytics` و`POST /web/_ads/house` و`POST /web/_ads/house-events` و
+`GET /web/_ads/plan` و`POST /web/_ads/video-events` و`GET /web/_ads/media/{id:int}` ويمررها عبر `IAdsSource`، مع الترويسات في
 `Site:Ads:ForwardHeaders`. فيه الصنف الخاص `ForwardedResult` (`IResult`) الذي يكتب `AdsReply`.
+
+#### `ModulePagePost`
+`src/WebApi.Modules.Site.Web/ModulePagePost.cs` · صنف ساكن
+
+يسجل `POST /web/{**path}`: نموذج يرسل الى صفحة وحدة. `IsSameSite(origin, secFetchSite, requestHost)` يرفض ارسالا من موقع اخر (403)، والجسم يجب ان يكون
+`application/x-www-form-urlencoded` (415) حتى `MaxBodyBytes` 16 كيلوبايت (413)، و`Fields(...)` ترجع null (400) لحقول كثيرة او طويلة. يبني `SiteRequest`
+ويستدعي `SitePages.PostAsync`؛ ولا يمرر من طلب القارئ غير الحقول.
 
 #### `AudienceProxy`
 `src/WebApi.Modules.Site.Web/AudienceProxy.cs` · صنف ساكن

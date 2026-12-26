@@ -5,7 +5,7 @@ description: The Site runtime module, a tenant's public website. Server-rendered
 
 > **Status: implemented** in the repository
 > [`ModularBlazor.Module.Site`](https://github.com/soft-square-net/ModularBlazor.Module.Site) (wave 6 B2, PR #1, with
-> the gateway rules corrected in PR #2), extended up to PR #29; it needs Platform 1.0.0-preview.20 or later. Not checked: AMP validity, and the migrations on
+> the gateway rules corrected in PR #2), extended up to PR #50 (2026-12-26); it needs Platform 1.0.0-preview.20 or later. Not checked: AMP validity, and the migrations on
 > SQL Server, MySQL and Oracle (PostgreSQL ran live).
 
 **Site** is the public website of a tenant, as a runtime module. Its pages are plain HTML rendered on the server: no
@@ -35,14 +35,19 @@ Paths as a reader sees them on the site's host name:
 | `/amp/{language}/{prefix}/{slug}` | The AMP page when Seo's `amp` is on, else 301 to the post. The old `/amp/{publicId}/{slug}` gets a 301 |
 | `/robots.txt`, `/sitemap*.xml`, `/.well-known/tdmrep.json`, `/llms.txt`, feeds (`feed.xml`, `atom.xml`) | Forwarded to Module.Seo; without it, a plain sitemap and robots.txt, and 404 for the rest |
 | `/{path}?format={key}`, `/site-formats.js` | A [reader format](/modules/content-designer/formats/) variant (`noindex`) and its chooser. A format the site allows but the post lacks answers 204; an unknown or disallowed one, 404 |
+| `/{language}/tournaments`, `/{language}/tournaments/{id}`, `.../teams/{teamId}`, `.../matches/{number}` | The [tournament pages](#tournaments) of the Tournament module (off by default) |
+| `/{language}/{prefix}[/...]` | [Pages of another module](#module-pages), for each `Site:ModulePages` entry |
 | `/ads.txt`, `/app-ads.txt` | The tenant's ads.txt, from the [Ads Server](/ads-server/google-ad-manager/#7-adstxt) |
-| `/_ads/floors`, `/_ads/currency.json`, `POST /_ads/analytics` | Forwarded to the Ads Server; see [Site and MudTail](/ads-server/site-integration/#the-paths-site-forwards) |
+| `/_ads/floors`, `/_ads/currency.json`, `/_ads/plan`, `/_ads/media/{id}`, `POST /_ads/analytics`, `/_ads/house`, `/_ads/house-events`, `/_ads/video-events` | Forwarded to the Ads Server; see [Site and MudTail](/ads-server/site-integration/#the-paths-site-forwards) |
 | `/newsletter`, `/newsletter/confirm`, `/newsletter/unsubscribe`, `/newsletter/ad-id` | The newsletter pages, with `Site:Audience:Enabled`; see [below](#newsletter-sign-up) |
 
 The language folder is lower case, the home page ends with a slash and other pages do not; other spellings get a 301.
 `?lang=` on a page redirects to that language. List pages take `?page=2`.
 
-Every post and list page has breadcrumbs; post pages carry one JSON-LD script. With Module.Seo, its head values,
+Every post and list page has breadcrumbs; post pages carry one JSON-LD script. A post without a design shows its
+authors under the title, each linked to their [author page](/site-module/how-it-works/#author-and-post-kind-pages).
+Keyword links an editor made in the text go to the keyword's tag page and outlive a renamed keyword. When the site runs on
+a non-standard port, absolute links on Seo's primary host keep it (set `Site:PublicBaseUrl` with the port). With Module.Seo, its head values,
 manual redirects, primary host, AMP switch and indexing switch apply.
 
 ## The page of a post
@@ -82,11 +87,31 @@ by the accepted slots and removed otherwise. Details: [Site and MudTail](/ads-se
 
 - With the [Widgets](/modules/widgets/) module, the home, section, tag and post pages show boxes (a sidebar and lists).
   Designed posts fill their `widget-area` blocks. `Site:Widgets:Enabled=false` turns them off.
-- With the [SiteTemplates](/modules/site-templates/) module, the home, section and tag pages are laid out as rows of regions.
+- With the [Widgets](/modules/widgets/) module a **slider** widget also loads MudTail's page slider on the page.
+- With the [SiteTemplates](/modules/site-templates/) module, the home, section, tag, author, post-kind and undesigned post pages are laid out as rows of regions.
   `Site:Templates:Enabled=false` turns that off.
 - A post page whose display shows a video "as video-player" loads MudTail's [video player](/guides/mudtail-video/).
 
 Without either module the pages are built in, as before. Details: [How it works](/site-module/how-it-works/).
+
+## Tournaments
+
+With the Tournament module and `Site:Tournaments:Enabled=true` (off by default), Site serves the published tournaments at
+`/{language}/tournaments` (`Site:Tournaments:Prefix`): the list, a tournament with its tables, bracket, fixtures and teams, a
+team's page, and **a page for each match** (`.../matches/{number}`) with its goals, cards and line-ups. The finished HTML
+comes from the module; Site draws the frame, in Arabic right to left, without script, with `SportsEvent`, `SportsTeam` and
+breadcrumb structured data. A post under `Site:Tournaments:ReportPrefix` (default `match-reports`) shows a card with the
+match it reports. Social drafts for recorded results link these match pages (see
+[Social](/modules/social/approval/#tournament-results-as-a-source)). Not tried against a running Tournament module. Details:
+[How it works](/site-module/how-it-works/#tournaments).
+
+## Module pages
+
+Any module with an anonymous public API that answers Site's page format (`{ title, html, ... }`) can have pages at
+`/{language}/{prefix}` by one entry in `Site:ModulePages:{key}`, with no change to Site. Real Estate's property pages and
+enquiry form use it. A module's HTML is checked and drawn in Site's frame; forms that post are accepted only when the entry
+sets `AcceptForms`, from the site's own pages, with no cookies or headers forwarded. Details and settings:
+[How it works](/site-module/how-it-works/#module-pages) and [Using the module](/site-module/using/#module-pages).
 
 ## Newsletter sign-up
 

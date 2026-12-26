@@ -68,3 +68,39 @@ canonical, `hreflang`, Open Graph, JSON-LD). [Module.Site](/modules/site/#pages-
 reader's device.
 
 A check warns (`mobile-missing`) when Mobile lacks a block that Desktop shows.
+
+## Published pages drawn through displays
+
+Published pages normally draw each block with ContentDesigner's own block renderers, so a layout or date format set in a
+[Dynamic Fields display](/modules/dynamic-fields/displays/) can differ on the live page from what the Studio's canvas
+shows. Two parts close that gap.
+
+**Displays kept with a publication.** Publishing a design also keeps the displays its web pages can use, as they are at
+that moment: the display each placement names (AMP keeps its own renderers, so displays only the AMP view names are left
+out), the `default` display of every content in the post, and the displays those use for the contents inside them, for
+every screen size. Drafts are never kept, and a display changed later does not change what was published. If a display a
+block names cannot be read, publishing stops with a 503 in English and Arabic. If only `default` displays cannot be read
+(for example the publisher lacks `dynamicfields.read`), the design is published without kept displays. A design published
+before this keeps none until it is published again.
+
+**The setting `drawDisplays` (off by default).** Per tenant, set through the API only (there is no screen for it):
+`PUT /api/contentdesigner/studio-settings` with `{ "drawDisplays": true }`, which needs `contentdesigner.layouts.manage`.
+Switching it off brings the block renderers back at the next render, and nothing has to be published again either way.
+
+With it on:
+
+- A block shows through the display its placement names, then its block template, then the field's `default`, then (for
+  a body or section) Dynamic Fields' starter, then the block renderer.
+- The head, JSON-LD, the page's `h1`, heading levels, image checks and the withdrawn-image box are the same as before.
+  Headings, sections and factboxes keep their level (a heading's `level` token, else `h2`). The title of any other block
+  (a video, a gallery, a tenant's own block) is an `h3`, as on the canvas.
+- A post whose blocks show differently by device gets [a page per view](#pages-per-device).
+- Check and Publish read the page as it will be drawn, and refuse a display with a node kind the server cannot draw.
+- AMP pages, and a post list (`block.posts`) with the body around it, keep their renderers.
+- Pictures are the stored file, as today: no smaller sizes yet. Spacing can differ a little, and videos show at their own
+  size.
+
+Tabs and column span in a display draw on published pages only after the module is on a `DynamicFields.Rendering`
+release that knows them (see [Displays](/modules/dynamic-fields/displays/#tabs-and-column-span)). Verified with a sample
+post drawn both ways in English and Arabic and a real published post in a local site. Not done: a real published post on
+a live site.

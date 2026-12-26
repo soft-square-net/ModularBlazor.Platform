@@ -104,6 +104,7 @@ in `acme` and `globex`. Two checks run against it:
 - `playground/check.ps1`: a tenant's workflow (write, wait for an event, write) runs and suspends; the other tenant cannot
   list, read, run, delete or resume it, and a token of one tenant with the other's tenant header gets 403; after every
   process and container restarts on the same volume, the event finishes the instance.
+- Since Shifts refuses overlapping shifts of one unit, `check-newsroom.ps1` checks the first shift out once Content has returned the review, before it plans the next one (the administrator checks in to the next, so the same people are on duty). Its clean-up also checks out every open shift the administrator leads as `lead-editor`. Only these shift calls were run against a demo; the whole check was **not** run again.
 - `playground/check-newsroom.ps1`: with `Module.NewsRoom` built, it approves a proposal with no binding (no workflow
   starts, NewsRoom reports the setup error, the dry run says why), binds the kind to `newsroom-post`, and follows the
   post through filing, its content's sub-workflow, a return by the desk and publication. A reviewer's approval publishes
@@ -254,6 +255,7 @@ All three new settings are off by default. Step by step: [Workflow changes](/bac
 | A safe first start | The engine starts in the background; until it has started, Elsa's routes answer **503** and other work waits. A failed start shows as a fault of `ElsaEngineService`. In a shared database the definition index includes the tenant (see [Open issues](#open-issues)) | #21 |
 | The real person in Ask user | An answer given while [acting as another member](/backend/impersonation/) records who really answered: `decision_tasks.AnsweredByActor` (migration `DecisionAnsweredByActor`), the output **Answered on behalf by**, the journal key `AnsweredByActor` and the log line. The answer stays the member's | #22 |
 | Shared workflows are read-only | In a shared database (`Elsa:PerTenantDatabases=false`) no tenant can save, publish, retract, import over or delete a workflow written in code, or reuse its definition or row id: **403**, with the press filter on or off. Copy it under a new id instead. With an engine per tenant nothing changes | #23 |
+| Answered Ask user fields fill a provider action | A provider action takes each input its schema declares, and the step does not write itself, from the field of the same name that the person answered in the Ask user step it carries out (a typed reason reaches the module as `input.reason`). A value written in the step wins; a required input may stay empty at publish when the named Ask step asks for that field; a required field the person left out refuses the command before sending. No contract change | #42 |
 | Own service clients in the playground | The Organization connector, Shifts and ContentDesigner sign in as their own clients, not as `elsa-workflows` (Platform #90) | #24 |
 
 **The API needs the workflow permission tenant-wide** (#12). A `workflow.view`, `workflow.design` or `workflow.run`
