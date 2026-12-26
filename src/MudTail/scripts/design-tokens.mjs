@@ -52,6 +52,9 @@ export function load(text = readFileSync(paths.source, 'utf8')) {
   same('headings', Object.keys(t.headings), values('level'));
   same('weights', Object.keys(t.weights), values('weight'));
   for (const [k, w] of Object.entries(t.weights)) if (!Number.isInteger(w)) fail(`weights.${k}: a number (400, 700)`);
+  same('radii', Object.keys(t.radii), values('radius'));
+  same('shadows', Object.keys(t.shadows), values('shadow'));
+  same('textShadows', Object.keys(t.textShadows), values('textShadow'));
   same('aspects', Object.keys(t.aspects), values('aspect').filter((v) => v !== 'auto'));
   same('tones', Object.keys(t.tones), values('tone').filter((v) => v !== 'default'));
   for (const k of Object.keys(t.measures)) if (!values('width').includes(k)) fail(`measures.${k} is not a width`);
@@ -99,6 +102,11 @@ $mb-heading-sizes: ${scssMap(Object.entries(t.headings).map(([k, v]) => [k, q(v.
 $mb-level-weights: ${scssMap(Object.entries(t.headings).map(([k, v]) => [k, v.weight]))};
 
 $mb-weights: ${scssMap(Object.entries(t.weights).map(([k, v]) => [k, v]))};
+
+// Tailwind's rounded-*, shadow-* and text-shadow-*.
+$mb-radii: ${scssMap(Object.entries(t.radii).map(([k, v]) => [k, q(v)]))};
+$mb-shadows: ${scssMap(Object.entries(t.shadows).map(([k, v]) => [k, q(v)]))};
+$mb-text-shadows: ${scssMap(Object.entries(t.textShadows).map(([k, v]) => [k, q(v)]))};
 
 $mb-aspects: ${scssMap(Object.entries(t.aspects).map(([k, v]) => [k, q(v)]))};
 
@@ -252,6 +260,15 @@ internal static class ThemeScale
     /// <summary><c>weight</c>: a block's font weight.</summary>
     public static IReadOnlyDictionary<string, int> Weight { get; } = ${csDict('int', Object.entries(t.weights).map(([k, v]) => [k, String(v)]))};
 
+    /// <summary><c>radius</c>: a block's rounded corners, Tailwind's <c>rounded-*</c>.</summary>
+    public static IReadOnlyDictionary<string, string> Radius { get; } = ${csDict('string', Object.entries(t.radii).map(([k, v]) => [k, cs(compact(v))]))};
+
+    /// <summary><c>shadow</c>: a block's shadow, Tailwind's <c>shadow-*</c>.</summary>
+    public static IReadOnlyDictionary<string, string> Shadow { get; } = ${csDict('string', Object.entries(t.shadows).map(([k, v]) => [k, cs(compact(v))]))};
+
+    /// <summary><c>textShadow</c>: the text's shadow, Tailwind's <c>text-shadow-*</c>.</summary>
+    public static IReadOnlyDictionary<string, string> TextShadow { get; } = ${csDict('string', Object.entries(t.textShadows).map(([k, v]) => [k, cs(compact(v))]))};
+
     /// <summary><c>aspect</c>: the ratio of each box (not <c>auto</c>).</summary>
     public static IReadOnlyDictionary<string, string> Aspect { get; } = ${csDict('string', Object.entries(t.aspects).map(([k, v]) => [k, cs(compact(v))]))};
 
@@ -323,6 +340,9 @@ export function docs(t, lang) {
     ['size', Object.entries(t.textSize).map(([k, v]) => `${k} ${code(v)}`).join(', ')],
     ['level', Object.entries(t.headings).map(([k, v]) => `${k} ${code(v.size)} (${v.weight})`).join(', ')],
     ['weight', Object.entries(t.weights).map(([k, v]) => `${k} ${code(String(v))}`).join(', ')],
+    ['radius', Object.entries(t.radii).map(([k, v]) => `${k} ${code(v)}`).join(', ')],
+    ['shadow', Object.entries(t.shadows).map(([k, v]) => `${k} ${code(v)}`).join(', ')],
+    ['textShadow', Object.entries(t.textShadows).map(([k, v]) => `${k} ${code(v)}`).join(', ')],
     ['aspect', Object.entries(t.aspects).map(([k, v]) => `${k} ${code(v)}`).join(', ')],
     ['width', Object.entries(t.measures).map(([k, v]) => `${k} ${code(v)}`).join(', ')],
     ['layout', Object.entries(t.layouts).map(([k, v]) => `${k} ${code(v)}`).join(', ')]

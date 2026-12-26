@@ -29,6 +29,16 @@ $mb-font-scale: dt.$mb-font-scale;
   @each $name, $size in $mb-font-scale {
     --mb-font-size-#{$name}: #{$size};
   }
+  // Corners and shadows: Tailwind's rounded-*, shadow-* and text-shadow-* scales.
+  @each $name, $value in dt.$mb-radii {
+    --mb-radius-#{$name}: #{$value};
+  }
+  @each $name, $value in dt.$mb-shadows {
+    --mb-shadow-#{$name}: #{$value};
+  }
+  @each $name, $value in dt.$mb-text-shadows {
+    --mb-text-shadow-#{$name}: #{$value};
+  }
 }
 
 // The platform's color and font pickers (platform/pick-color, platform/pick-font): native radio buttons, so arrow keys

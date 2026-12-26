@@ -118,6 +118,18 @@ $max-order: 24;
     [data-mb-weight#{$s}="#{$k}"] { font-weight: #{$v}; }
   }
 
+  // radius, shadow, text-shadow: Tailwind's rounded-*, shadow-* and text-shadow-* utilities by the same names
+  // (data-mb-radius="lg" is rounded-lg). The picture inside a rounded figure is rounded with it (below).
+  @each $k, $v in dt.$mb-radii {
+    [data-mb-radius#{$s}="#{$k}"] { border-radius: var(--mb-radius-#{$k}); }
+  }
+  @each $k, $v in dt.$mb-shadows {
+    [data-mb-shadow#{$s}="#{$k}"] { box-shadow: var(--mb-shadow-#{$k}); }
+  }
+  @each $k, $v in dt.$mb-text-shadows {
+    [data-mb-text-shadow#{$s}="#{$k}"] { text-shadow: var(--mb-text-shadow-#{$k}); }
+  }
+
   // aspect: media boxes; the image or video inside fills it.
   [data-mb-aspect#{$s}="auto"] { aspect-ratio: auto; }
   @each $k, $v in $aspects {
@@ -171,6 +183,14 @@ $max-order: 24;
     [data-mb-order#{$s}="#{$n}"] { order: #{$n}; }
   }
 }
+
+// Media directly inside a rounded block takes its corners: a figure's own radius would not clip its picture.
+$rounded-boxes: '[data-mb-radius]';
+@each $bp, $w in $mb-breakpoints {
+  $rounded-boxes: '#{$rounded-boxes}, [data-mb-radius-#{$bp}]';
+}
+:is(#{$rounded-boxes}) > :is(img, video, iframe, picture, amp-img, amp-video, amp-iframe),
+:is(#{$rounded-boxes}) > picture > img { border-radius: inherit; }
 
 // Media inside an aspect box fills it.
 $aspect-boxes: '[data-mb-aspect]:not([data-mb-aspect="auto"])';

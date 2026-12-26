@@ -28,6 +28,9 @@ The one source is `src/MudTail/design-tokens.json` in the platform repo. Its bui
 | `fontSize` | `data-mb-font-size` | scale | `xs` `sm` `md` `lg` `xl` `2xl` `3xl` `4xl` |
 | `rows` | `data-mb-rows` | count | `1` `2` `3` `4` `5` `6` `7` `8` `9` `10` `11` `12` |
 | `weight` | `data-mb-weight` | token | `normal` `bold` |
+| `radius` | `data-mb-radius` | token | `none` `xs` `sm` `md` `lg` `xl` `2xl` `3xl` `4xl` `full` |
+| `shadow` | `data-mb-shadow` | token | `none` `2xs` `xs` `sm` `md` `lg` `xl` `2xl` |
+| `textShadow` | `data-mb-text-shadow` | token | `none` `2xs` `xs` `sm` `md` `lg` |
 
 ## Theme colors
 
@@ -62,6 +65,9 @@ The one source is `src/MudTail/design-tokens.json` in the platform repo. Its bui
 | `size` | sm `0.875rem`, md `1rem`, lg `1.25rem`, xl `1.5rem` |
 | `level` | h1 `2.5rem` (800), h2 `2rem` (700), h3 `1.5rem` (700), h4 `1.25rem` (600), h5 `1.125rem` (600), h6 `1rem` (600) |
 | `weight` | normal `400`, bold `700` |
+| `radius` | none `0`, xs `0.125rem`, sm `0.25rem`, md `0.375rem`, lg `0.5rem`, xl `0.75rem`, 2xl `1rem`, 3xl `1.5rem`, 4xl `2rem`, full `9999px` |
+| `shadow` | none `none`, 2xs `0 1px rgb(0 0 0 / 0.05)`, xs `0 1px 2px 0 rgb(0 0 0 / 0.05)`, sm `0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)`, md `0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)`, lg `0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)`, xl `0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)`, 2xl `0 25px 50px -12px rgb(0 0 0 / 0.25)` |
+| `textShadow` | none `none`, 2xs `0 1px 0 rgb(0 0 0 / 0.15)`, xs `0 1px 1px rgb(0 0 0 / 0.2)`, sm `0 1px 0 rgb(0 0 0 / 0.075), 0 1px 1px rgb(0 0 0 / 0.075), 0 2px 2px rgb(0 0 0 / 0.075)`, md `0 1px 1px rgb(0 0 0 / 0.1), 0 1px 2px rgb(0 0 0 / 0.1), 0 2px 4px rgb(0 0 0 / 0.1)`, lg `0 1px 2px rgb(0 0 0 / 0.1), 0 3px 2px rgb(0 0 0 / 0.1), 0 4px 8px rgb(0 0 0 / 0.1)` |
 | `aspect` | 1-1 `1 / 1`, 4-3 `4 / 3`, 3-2 `3 / 2`, 16-9 `16 / 9`, 21-9 `21 / 9`, 3-4 `3 / 4`, 9-16 `9 / 16` |
 | `width` | content `42rem`, wide `64rem` |
 | `layout` | standard `72rem`, wide `90rem` |

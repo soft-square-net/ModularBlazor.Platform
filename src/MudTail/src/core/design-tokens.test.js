@@ -20,8 +20,20 @@ test('the generated C# carries the whole table and the AMP palette', () => {
 test('the generated SCSS has every scale the stylesheet reads', () => {
   const scss = readFileSync(new URL('../styles/_design-tokens.scss', import.meta.url), 'utf8');
   for (const name of ['$mb-spacing', '$mb-space', '$mb-sizes', '$mb-text', '$mb-levels', '$mb-heading-sizes', '$mb-level-weights', '$mb-weights',
+    '$mb-radii', '$mb-shadows', '$mb-text-shadows',
     '$mb-aspects', '$mb-columns', '$mb-rows', '$mb-measures', '$mb-layouts', '$mb-tones', '$mb-theme-colors', '$mb-theme-fonts', '$mb-font-scale'])
     assert.ok(scss.includes(`${name}: `), name);
+});
+
+test('radius, shadow and textShadow are Tailwind\'s rounded-*, shadow-* and text-shadow-*', () => {
+  const t = load();
+  assert.equal(attributeOf(t, 'textShadow'), 'text-shadow');
+  assert.equal(t.radii.lg, '0.5rem');
+  assert.equal(t.shadows.md, '0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)');
+  assert.equal(compact(t.shadows.xs), '0 1px 2px 0 rgb(0 0 0/.05)');
+  const u = JSON.parse(readFileSync(new URL('../../design-tokens.json', import.meta.url), 'utf8'));
+  u.tokens.radius.values.push('5xl');
+  assert.throws(() => load(JSON.stringify(u)), /radii must be/);
 });
 
 test('typed tokens take their type\'s set, attributes are fg, bg and kebab case', () => {
