@@ -1,60 +1,275 @@
-// The viewer component (J0: the shell). It owns a root element, takes the data (a value or JSON text), and reports
-// what it holds. The tree (J1) and the graph (J2) are drawn into this root.
+// The viewer component: a toolbar (search, expand and collapse), the tree, a status line and the details of the
+// selected node (its path, copy buttons). It takes the data as a value or as JSON text; invalid or too large JSON is
+// reported (event "error" / "limit" and a message) and the last good document stays on screen.
+//
+//   const viewer = createComponent('json-diagram', host, { text, expandDepth: 2 }, (name, payload) => {});
+//   viewer.setData(textOrValue);   viewer.search('احمد');   viewer.select('$.items[3].name');   viewer.copyPath();
+
+import { parseJson, buildModel, statsOf, pathOf, resolvePath, idsToDepth, expandableIds, searchModel, serializeNode, truncateText, JsonSyntaxError, JsonLimitError } from './model.js';
+import { createTree } from './tree.js';
+import { JSON_EN } from './messages.js';
 
 let instances = 0;
 
+const el = (tag, className, text) => {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+};
+
+async function writeClipboard(text) {
+  try {
+    if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(text); return true; }
+  } catch { /* fall through to the old way */ }
+  const area = el('textarea');
+  area.value = text;
+  area.setAttribute('readonly', '');
+  area.style.cssText = 'position:fixed;inset-block-start:0;opacity:0';
+  document.body.append(area);
+  area.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch { ok = false; }
+  area.remove();
+  return ok;
+}
+
 export function createJsonViewer(host, options, emit, ctx) {
   const uid = `mud-json-${++instances}`;
-  const tr = (key, params = {}, fallback) => ctx.t(`json.${key}`, params, fallback);
-  const root = document.createElement('div');
-  root.className = 'mud-json';
+  const tr = (key, params = {}, fallback) => ctx.t(`json.${key}`, params, fallback ?? JSON_EN[`json.${key}`]);
+  const limits = { maxBytes: options.maxBytes, maxDepth: options.maxDepth, maxNodes: options.maxNodes };
+  const expandDepth = Number.isFinite(options.expandDepth) ? options.expandDepth : 2;
+  const detailMax = 400;
+
+  const root = el('div', 'mud-json');
   root.id = uid;
   root.setAttribute('role', 'region');
-  root.setAttribute('aria-label', tr('label', {}, 'JSON viewer'));
+  root.setAttribute('aria-label', options.label ?? tr('label'));
   if (options.direction === 'rtl' || options.direction === 'ltr') root.dir = options.direction;
-  host.appendChild(root);
+  if (options.height) root.style.setProperty('--json-height', typeof options.height === 'number' ? `${options.height}px` : String(options.height));
 
-  let stats = { nodes: 0, depth: 0 };
+  // toolbar
+  const toolbar = el('div', 'mud-json__toolbar');
+  const search = el('input', 'mud-json__search');
+  search.type = 'search';
+  search.placeholder = tr('searchPlaceholder');
+  search.setAttribute('aria-label', tr('search'));
+  search.autocomplete = 'off';
+  search.spellcheck = false;
+  search.dir = 'auto';
+  const count = el('span', 'mud-json__count');
+  count.setAttribute('aria-live', 'polite');
+  const button = (label, glyph) => {
+    const b = el('button', 'mud-json__btn', glyph ?? label);
+    b.type = 'button';
+    if (glyph) b.setAttribute('aria-label', label);
+    b.title = label;
+    return b;
+  };
+  const prev = button(tr('previous'), '▲');
+  const next = button(tr('next'), '▼');
+  const expandAll = button(tr('expandAll'));
+  const collapseAll = button(tr('collapseAll'));
+  toolbar.append(search, count, prev, next, expandAll, collapseAll);
+
+  // status + details
+  const status = el('div', 'mud-json__status');
+  status.setAttribute('role', 'status');
+  const alert = el('div', 'mud-json__alert');
+  alert.setAttribute('role', 'alert');
+  alert.hidden = true;
+  const detail = el('div', 'mud-json__detail');
+  const pathLabel = el('span', 'mud-json__detail-label', tr('path'));
+  const pathText = el('bdi', 'mud-json__path');
+  pathText.dir = 'ltr'; // a path is code: $.items[3].name reads left to right even beside Arabic text
+  const valueText = el('bdi', 'mud-json__detail-value');
+  const copyPath = button(tr('copyPath'));
+  const copySubtree = button(tr('copySubtree'));
+  const detailLine = el('div', 'mud-json__detail-line');
+  detailLine.append(pathLabel, pathText);
+  const detailActions = el('div', 'mud-json__detail-actions');
+  detailActions.append(copyPath, copySubtree);
+  detail.append(detailLine, valueText, detailActions);
+
+  const tree = createTree(root, {
+    tr,
+    emit: (name, payload) => (name === 'select' ? onSelect(payload.id) : emit(name, payload)),
+    maxStringLength: options.maxStringLength,
+    showArrayLengths: options.showArrayLengths,
+  });
+  root.insertBefore(toolbar, tree.element);
+  root.append(alert, detail, status);
+  host.append(root);
+
+  let model = null;
+  let matches = [];
+  let at = -1; // index into matches
   let disposed = false;
+  let timer = 0;
 
-  function measure(value, depth = 0, seen = new WeakSet()) {
-    let nodes = 1;
-    let deepest = depth;
-    if (value && typeof value === 'object') {
-      if (seen.has(value) || depth > 200) return { nodes, depth: deepest };
-      seen.add(value);
-      for (const child of Array.isArray(value) ? value : Object.values(value)) {
-        const m = measure(child, depth + 1, seen);
-        nodes += m.nodes;
-        deepest = Math.max(deepest, m.depth);
-      }
+  const flash = (message) => { status.textContent = message; };
+  const nodeInfo = (id) => {
+    const node = model.nodes[id];
+    return { id, path: pathOf(model, id), kind: node.kind, value: node.children ? undefined : node.value, count: node.children?.length };
+  };
+
+  function onSelect(id) {
+    if (!model) return;
+    const info = nodeInfo(id);
+    pathText.textContent = info.path;
+    const node = model.nodes[id];
+    if (node.children) valueText.textContent = tr(node.kind, { count: node.children.length });
+    else {
+      const raw = node.kind === 'string' ? node.value : node.value;
+      const { text, truncated } = truncateText(raw, detailMax);
+      valueText.textContent = (node.kind === 'string' ? `"${text}"` : text) + (truncated ? tr('moreChars', { count: raw.length - text.length }) : '');
     }
-    return { nodes, depth: deepest };
+    detail.classList.add('mud-json__detail--has');
+    copyPath.disabled = false;
+    copySubtree.disabled = false;
+    emit('select', info);
+  }
+
+  function clearDetail() {
+    pathText.textContent = '';
+    valueText.textContent = tr('nothingSelected');
+    detail.classList.remove('mud-json__detail--has');
+    copyPath.disabled = true;
+    copySubtree.disabled = true;
+  }
+
+  function showAlert(message) {
+    alert.textContent = message ?? '';
+    alert.hidden = !message;
   }
 
   function setData(input) {
-    let value = input;
-    if (typeof input === 'string') {
-      try { value = JSON.parse(input); } catch (error) { emit('error', { message: String(error.message) }); return false; }
+    let next;
+    try {
+      next = typeof input === 'string' ? parseJson(input, limits) : buildModel(input, limits);
+    } catch (error) {
+      if (error instanceof JsonSyntaxError) {
+        showAlert(tr('error', { reason: `${error.reason} (${error.line}:${error.column})` }));
+        emit('error', { message: error.message, reason: error.reason, line: error.line, column: error.column, offset: error.offset });
+      } else if (error instanceof JsonLimitError) {
+        showAlert(tr(`limit.${error.limit}`, { max: error.max.toLocaleString(root.lang || undefined) }));
+        emit('limit', { limit: error.limit, max: error.max });
+      } else throw error;
+      return false;
     }
-    stats = measure(value);
-    root.textContent = value === undefined ? tr('empty', {}, 'No JSON to show.') : tr('stats', stats, '{nodes} nodes, depth {depth}');
-    emit('ready', { ...stats });
+    showAlert(null);
+    model = next;
+    matches = [];
+    at = -1;
+    search.value = '';
+    count.textContent = '';
+    tree.setModel(model, { expand: idsToDepth(model, expandDepth) });
+    clearDetail();
+    const stats = statsOf(model);
+    flash(tr('stats', stats));
+    emit('ready', stats);
     return true;
   }
 
-  if (options.data !== undefined) setData(options.data);
-  else if (options.text !== undefined) setData(options.text);
-  else root.textContent = tr('empty', {}, 'No JSON to show.');
+  // ───────── search ─────────
 
-  return {
+  function runSearch(query) {
+    if (!model) return 0;
+    matches = searchModel(model, query);
+    if (!matches.length) {
+      at = -1;
+      tree.setMatches([], -1);
+      count.textContent = query.trim() ? tr('noMatches') : '';
+    } else {
+      // Open the way to the first matches so they are on screen; the rest open as the user steps to them.
+      const open = tree.expandedIds();
+      for (const id of matches.slice(0, 500)) for (let p = model.nodes[id].parent; p !== -1; p = model.nodes[p].parent) open.add(p);
+      tree.setExpanded(open);
+      at = 0;
+      tree.setMatches(matches, matches[0]);
+      tree.revealNode(matches[0]);
+      count.textContent = tr('matches', { current: 1, count: matches.length });
+    }
+    emit('search', { query, count: matches.length });
+    return matches.length;
+  }
+
+  function step(delta) {
+    if (!matches.length) return;
+    at = (at + delta + matches.length) % matches.length;
+    const id = matches[at];
+    tree.revealNode(id);
+    tree.setCurrentMatch(id);
+    tree.select(id);
+    count.textContent = tr('matches', { current: at + 1, count: matches.length });
+  }
+
+  search.addEventListener('input', () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => runSearch(search.value), 150);
+  });
+  search.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') { event.preventDefault(); clearTimeout(timer); if (search.value && !matches.length) runSearch(search.value); else step(event.shiftKey ? -1 : 1); }
+    if (event.key === 'Escape' && search.value) { search.value = ''; runSearch(''); event.stopPropagation(); }
+  });
+  prev.addEventListener('click', () => step(-1));
+  next.addEventListener('click', () => step(1));
+  expandAll.addEventListener('click', () => api.expandAll());
+  collapseAll.addEventListener('click', () => api.collapseAll());
+  copyPath.addEventListener('click', () => api.copyPath());
+  copySubtree.addEventListener('click', () => api.copySubtree());
+
+  // ───────── copy ─────────
+
+  async function copy(what, text) {
+    const ok = await writeClipboard(text);
+    flash(ok ? tr('copied', { what: what === 'path' ? tr('path') : tr('copySubtree') }) : tr('copyFailed'));
+    emit('copy', { what, ok, length: text.length });
+    return ok;
+  }
+
+  const idFor = (path) => {
+    if (!model) return -1;
+    if (path === undefined || path === null) return tree.selectedId();
+    return resolvePath(model, path);
+  };
+
+  const api = {
     element: root,
     setData,
-    getStats: () => ({ ...stats }),
+    getStats: () => (model ? statsOf(model) : { nodes: 0, depth: 0 }),
+    setView(view) { return view === 'tree'; }, // the graph view comes in a later phase
+    expandAll() { if (model) { tree.setExpanded(expandableIds(model)); } },
+    collapseAll() { if (model) tree.setExpanded([]); },
+    expandToDepth(depth) { if (model) tree.setExpanded(idsToDepth(model, depth)); },
+    expandTo(path) { const id = idFor(path); if (id < 0) return false; tree.revealNode(id); return true; },
+    select(path) {
+      const id = resolvePath(model ?? { nodes: [], root: 0 }, path);
+      if (id < 0) return false;
+      tree.revealNode(id);
+      tree.select(id);
+      return true;
+    },
+    search: runSearch,
+    nextMatch: () => step(1),
+    previousMatch: () => step(-1),
+    getPath() { const id = idFor(); return id < 0 ? null : pathOf(model, id); },
+    copyPath(path) { const id = idFor(path); return id < 0 ? Promise.resolve(false) : copy('path', pathOf(model, id)); },
+    copySubtree(path) { const id = idFor(path); return id < 0 ? Promise.resolve(false) : copy('subtree', serializeNode(model, id, 2)); },
+    getSubtree(path, indent = 2) { const id = idFor(path); return id < 0 ? null : serializeNode(model, id, indent); },
+    focus: () => tree.focus(),
     dispose() {
       if (disposed) return;
       disposed = true;
+      clearTimeout(timer);
+      tree.dispose();
       root.remove();
     },
   };
+
+  clearDetail();
+  if (options.data !== undefined) setData(options.data);
+  else if (options.text !== undefined) setData(options.text);
+  else flash(tr('empty'));
+  return api;
 }

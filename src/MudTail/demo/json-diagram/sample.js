@@ -23,7 +23,7 @@ export const SAMPLES = {
       'mixed key مفتاح': 'نص عربي with English words وأرقام ١٢٣ and 456',
       المنشور: true,
       التعليقات: null,
-      عدد: 12345678901234567890,
+      عدد: 12345,
       مسار: 'C:\\مجلد\\ملف.json',
     },
   },
