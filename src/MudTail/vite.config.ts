@@ -22,6 +22,7 @@ const lib = path.resolve(root, 'src');
 //   xr-player -> dist/mudtail.xr.player.js  the same plugin without the Designer
 //   xr-embed -> dist/mudtail.xr.embed.js   the standalone player the Designer puts into exported pages
 //   richtext -> dist/mudtail.richtext.js  the RichText plugin: the WYSIWYG editor (ProseMirror inside)
+//   json-diagram -> dist/mudtail.json-diagram.js  the JSON Diagram Viewer plugin, styles included
 //   journal-entry-grid -> dist/mudtail.journal-entry-grid.js  the Journal Entry Grid plugin, styles included
 //   calendar -> dist/mudtail.calendar.js            the Calendar plugin (a date or a date range), styles included
 //   task-calendar -> dist/mudtail.task-calendar.js  the Task Calendar plugin (tasks and shifts), styles included
@@ -267,6 +268,21 @@ export default defineConfig(({ mode }) => {
     };
   }
 
+  if (mode === 'json-diagram') {
+    // A plugin module: loadPlugin('./mudtail.json-diagram.js'), or import 'mudtail/json-diagram' in a bundler.
+    // Its stylesheet is inside it, and it imports nothing from MudTail.
+    return {
+      publicDir: false,
+      build: {
+        outDir: 'dist',
+        emptyOutDir: false,
+        sourcemap: true,
+        target: 'es2022',
+        lib: { entry: path.resolve(lib, 'json-diagram/index.js'), formats: ['es'], fileName: () => 'mudtail.json-diagram.js' },
+      },
+    };
+  }
+
   if (mode === 'journal-entry-grid') {
     // A plugin module: loadPlugin('./mudtail.journal-entry-grid.js'), or import 'mudtail/journal-entry-grid' in a bundler.
     // Its stylesheet is inside it, and it imports nothing from MudTail.
@@ -359,6 +375,7 @@ export default defineConfig(({ mode }) => {
         { find: /^mudtail\/xr\/player$/, replacement: path.resolve(lib, 'xr/player-index.js') },
         { find: /^mudtail\/xr$/, replacement: path.resolve(lib, 'xr/index.js') },
         { find: /^mudtail\/richtext$/, replacement: path.resolve(lib, 'richtext/index.js') },
+        { find: /^mudtail\/json-diagram$/, replacement: path.resolve(lib, 'json-diagram/index.js') },
         { find: /^mudtail\/journal-entry-grid$/, replacement: path.resolve(lib, 'journal-entry-grid/index.js') },
         { find: /^mudtail\/calendar$/, replacement: path.resolve(lib, 'calendar/index.js') },
         { find: /^mudtail\/task-calendar$/, replacement: path.resolve(lib, 'task-calendar/index.js') },
@@ -382,6 +399,7 @@ export default defineConfig(({ mode }) => {
           slider: path.resolve(root, 'demo/slider.html'), // Page slider: RTL, accessibility and no-JS check page
           video: path.resolve(root, 'demo/video.html'), // video player with ads + the ad-break editor
           xr: path.resolve(root, 'demo/xr.html'), // XR scene player and Designer
+          'json-diagram': path.resolve(root, 'demo/json-diagram.html'), // JSON Diagram Viewer
           'lite-frame': path.resolve(root, 'demo/lite-frame.html'), // one live example of the MudTail Lite tutorial
         },
       },

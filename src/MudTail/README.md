@@ -59,6 +59,7 @@ dist/                 build output (git-ignored)
 | `dist/mudtail.xr.player.js` | The XR player-only edition (`mudtail/xr/player`) |
 | `dist/mudtail.xr.embed.js` | The standalone player that "Export player" puts inside its one HTML file |
 | `dist/mudtail.richtext.js` | The RichText plugin (`mudtail/richtext`, or `loadPlugin`): the WYSIWYG editor with ProseMirror inside; see [Rich text](#rich-text-mudrichtext-area-and-pack-richtext) |
+| `dist/mudtail.json-diagram.js` | The JSON Diagram Viewer plugin (`mudtail/json-diagram`, or `loadPlugin`), styles included; see [JSON Diagram Viewer](#json-diagram-viewer-plugin) |
 | `dist/mudtail.journal-entry-grid.js` | The Journal Entry Grid plugin (`mudtail/journal-entry-grid`, or `loadPlugin`), styles included; see [Journal Entry Grid](#journal-entry-grid-plugin) |
 | `dist/mudtail.calendar.js`, `dist/mudtail.task-calendar.js` | The calendar plugins (`mudtail/calendar`, `mudtail/task-calendar`, or `loadPlugin`), styles included; see [Calendars](#calendars-plugins) |
 | `dist/mudtail.ads.js` | The Ads plugin (`mudtail/ads`, or `loadPlugin`): Google Ad Manager slots; see [Ads](#ads-google-ad-manager) |
@@ -811,6 +812,21 @@ const editor = createComponent('rich-text', host, { value, images: true }, { cha
   `pickkeyword` with `{ requestId, text }` (the selected words); the host shows its keyword search and answers with
   `completePick(requestId, { url, text })`, or `null` when the user gave up. The editor knows nothing about keywords.
 - A page that uses the built-in `create('richText', …)` needs no plugin; using both downloads ProseMirror twice.
+
+### JSON Diagram Viewer (plugin)
+
+Shows JSON as an interactive tree (and, from a later phase, a graph diagram): collapse, search, copy a path or a
+subtree, Arabic and right-to-left ready (`src/json-diagram/`, demo: `demo/json-diagram.html`, design note: the
+Platform's MudTail JSON diagram design). Styles are inside the plugin file; it imports nothing from MudTail.
+
+```js
+import { use, createComponent } from 'mudtail';
+import jsonDiagram from 'mudtail/json-diagram';   // or loadPlugin('./mudtail.json-diagram.js')
+
+use(jsonDiagram);
+const viewer = createComponent('json-diagram', host, { data: { name: 'x', items: [1, 2] } }, (name, payload) => {});
+viewer.setData('{"a": 1}');   // a value or JSON text
+```
 
 ### Journal Entry Grid (plugin)
 

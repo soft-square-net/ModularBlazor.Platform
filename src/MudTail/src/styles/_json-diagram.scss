@@ -1,0 +1,10 @@
+// JSON Diagram Viewer (src/json-diagram): colours from the palette and the plugin's own tokens, logical properties
+// only, so it mirrors in right-to-left.
+
+.mud-json {
+  display: block;
+  min-inline-size: 0;
+  color: var(--mud-palette-text-primary);
+  background: var(--mud-palette-surface);
+  font-size: var(--mb-font-size-sm);
+}
