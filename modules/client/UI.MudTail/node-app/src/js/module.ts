@@ -143,10 +143,11 @@ const PLUGINS: Record<string, () => Promise<{ default: { name: string } }>> = {
   'task-calendar': () => import('mudtail/task-calendar'),
   'journal-entry-grid': () => import('mudtail/journal-entry-grid'),
   video: () => import('mudtail/video'),
+  'json-diagram': () => import('mudtail/json-diagram'),
 };
 
 /** Plugins that bring their styles themselves. */
-const NO_PACK = new Set(['video']);
+const NO_PACK = new Set(['video', 'json-diagram']);
 
 /**
  * Installs one of MudTail's plugins unless it is there already; then create(name, …) builds its component. Safe to call
@@ -178,7 +179,7 @@ export default function init(ctx: ModuleContext) {
     mode: currentMode,
     setMode,
     watchMedia,
-    /** Installs a plugin this module ships ('calendar', 'task-calendar', 'journal-entry-grid', 'video') before the first create() of its component. */
+    /** Installs a plugin this module ships ('calendar', 'task-calendar', 'journal-entry-grid', 'video', 'json-diagram') before the first create() of its component. */
     ensurePlugin,
     dispose() {
       watchers.forEach((w) => w.dispose());

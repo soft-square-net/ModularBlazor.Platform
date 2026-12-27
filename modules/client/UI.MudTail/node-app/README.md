@@ -65,7 +65,7 @@ Besides MudTail's own interop, the API has what a layout needs without a script 
 | `addIcons({ name: lucideNode \| '<path …/>' })` | adds icons to the sprite, for a module's own |
 | `mode()`, `setMode('light' \| 'dark' \| 'system')` | the colour mode; `system` follows the operating system and is saved as `mode` in MudTail's theme |
 | `watchMedia(queries, dotNetRef)` | calls `OnMedia(bool[])` now and whenever a media query changes; returns a handle with `dispose()` |
-| `ensurePlugin(name)` | installs a plugin this module ships (`calendar`, `task-calendar`, `journal-entry-grid`, `video`) unless it is there already |
+| `ensurePlugin(name)` | installs a plugin this module ships (`calendar`, `task-calendar`, `journal-entry-grid`, `video`, `json-diagram`) unless it is there already |
 
 The sprite is an inline `<svg>` at the top of `<body>`; draw an icon with `<svg><use href="#mt-i-users"/></svg>`.
 
