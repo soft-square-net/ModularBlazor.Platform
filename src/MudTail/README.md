@@ -741,7 +741,7 @@ await editor.ready;   // true: Monaco runs; false: the textarea stayed
 - **Stylesheet.** The stylesheets Monaco's modules import are dropped from the Blazor build. The `monaco` pack carries
   Monaco's `editor.main.css` instead.
 - **Blazor.** `create('monaco', host, options, dotNetRef)` raises `OnMudEvent("change" | "language" | "ready", …)`.
-  The handle has `getValue`, `setValue`, `setLanguage`, `setReadOnly`, `setSchema`, `getProblems`, `format`, `focus`
+  The handle has `getValue`, `setValue`, `setLanguage`, `setReadOnly`, `setSchema`, `getProblems`, `format`, `focus`, `select(start, end)` (selects a character range and scrolls to it)
   and `dispose`.
 
 ### Diff editor (MudMonacoDiff, pack `monaco`)
