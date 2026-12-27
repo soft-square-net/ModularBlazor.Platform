@@ -59,6 +59,7 @@ dist/                 build output (git-ignored)
 | `dist/mudtail.xr.player.js` | The XR player-only edition (`mudtail/xr/player`) |
 | `dist/mudtail.xr.embed.js` | The standalone player that "Export player" puts inside its one HTML file |
 | `dist/mudtail.richtext.js` | The RichText plugin (`mudtail/richtext`, or `loadPlugin`): the WYSIWYG editor with ProseMirror inside; see [Rich text](#rich-text-mudrichtext-area-and-pack-richtext) |
+| `dist/mudtail.json-diagram.js` | The JSON Diagram Viewer plugin (`mudtail/json-diagram`, or `loadPlugin`), styles included; see [JSON Diagram Viewer](#json-diagram-viewer-plugin) |
 | `dist/mudtail.journal-entry-grid.js` | The Journal Entry Grid plugin (`mudtail/journal-entry-grid`, or `loadPlugin`), styles included; see [Journal Entry Grid](#journal-entry-grid-plugin) |
 | `dist/mudtail.calendar.js`, `dist/mudtail.task-calendar.js` | The calendar plugins (`mudtail/calendar`, `mudtail/task-calendar`, or `loadPlugin`), styles included; see [Calendars](#calendars-plugins) |
 | `dist/mudtail.ads.js` | The Ads plugin (`mudtail/ads`, or `loadPlugin`): Google Ad Manager slots; see [Ads](#ads-google-ad-manager) |
@@ -811,6 +812,35 @@ const editor = createComponent('rich-text', host, { value, images: true }, { cha
   `pickkeyword` with `{ requestId, text }` (the selected words); the host shows its keyword search and answers with
   `completePick(requestId, { url, text })`, or `null` when the user gave up. The editor knows nothing about keywords.
 - A page that uses the built-in `create('richText', …)` needs no plugin; using both downloads ProseMirror twice.
+
+### JSON Diagram Viewer (plugin)
+
+Shows JSON as an interactive tree (a graph diagram comes in a later phase): collapse and expand, search with Arabic
+folding, the path of the selected node (`$.items[3].name`), copy a path or a subtree. Arabic and right-to-left ready
+(`src/json-diagram/`, demo: `demo/json-diagram.html`). Styles are inside the plugin file; it imports nothing from MudTail.
+
+```js
+import { use, createComponent } from 'mudtail';
+import jsonDiagram from 'mudtail/json-diagram';   // or loadPlugin('./mudtail.json-diagram.js')
+
+use(jsonDiagram);
+const viewer = createComponent('json-diagram', host, { text: '{"a": [1, 2]}', expandDepth: 2 }, (name, payload) => {});
+viewer.setData(valueOrText);  viewer.search('احمد');  viewer.select('$.a[1]');  await viewer.copyPath();
+```
+
+- **Options:** `data` (a value) or `text` (JSON text), `expandDepth` (2), `maxStringLength` (80), `showArrayLengths`,
+  `direction` ('ltr' | 'rtl', default: the page's), `height`, `label`, and the parse limits `maxBytes` (5 MB),
+  `maxDepth` (200), `maxNodes` (200 000).
+- **Methods:** `setData`, `getStats`, `expandAll`, `collapseAll`, `expandToDepth(n)`, `expandTo(path)`, `select(path)`,
+  `search(text)` (returns the count), `nextMatch`, `previousMatch`, `getPath`, `copyPath`, `copySubtree`, `getSubtree`,
+  `focus`, `dispose`.
+- **Events:** `ready { nodes, depth }`, `select { id, path, kind, value, count }`, `toggle`, `search { query, count }`,
+  `copy { what, ok, length }`, `error { reason, line, column }`, `limit { limit, max }`.
+- Invalid or too large JSON is reported and the last good document stays. Text is always set with `textContent`;
+  `__proto__` is an ordinary key; numbers keep their digits. The tree is a WAI-ARIA tree (arrow keys, Home/End,
+  Enter, `*`; Left and Right swap in RTL) that only draws the rows on screen.
+- **Without the viewer:** `parseJson`, `buildModel`, `pathOf`, `resolvePath`, `searchModel` live in
+  `src/json-diagram/model.js` (no DOM).
 
 ### Journal Entry Grid (plugin)
 

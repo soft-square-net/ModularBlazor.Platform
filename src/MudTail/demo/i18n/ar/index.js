@@ -16,8 +16,9 @@ import windows from './windows.js';
 import lite from './lite.js';
 import xr from './xr.js';
 import journalEntryGrid from './journalEntryGrid.js';
+import jsonDiagram from './jsonDiagram.js';
 
-const parts = [shell, ide, components, forms, site, feedback, tree, statHero, imageEditor, plugins, countdown, designer, windows, lite, xr, journalEntryGrid];
+const parts = [shell, ide, components, forms, site, feedback, tree, statHero, imageEditor, plugins, countdown, designer, windows, lite, xr, journalEntryGrid, jsonDiagram];
 
 export const messages = Object.assign({}, ...parts.map((p) => p.messages));
 export const patterns = parts.flatMap((p) => p.patterns ?? []);
