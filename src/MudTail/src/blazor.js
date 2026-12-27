@@ -766,6 +766,31 @@ const factories = {
       getProblems: () => editor.getProblems(),
       format: () => editor.format(),
       focus: () => editor.focus(),
+      /**
+       * Selects the text from character offset start to end (offsets into getValue(), like viewer.locate's) and scrolls
+       * it into view; false when the offsets are not numbers. Monaco: the range is clamped to the text; the plain text
+       * box (Monaco did not load) gets setSelectionRange.
+       */
+      select: (start, end) => {
+        const a = Number(start), b = Number(end ?? start);
+        if (!Number.isFinite(a) || !Number.isFinite(b)) return false;
+        const len = editor.getValue().length;
+        const from = Math.max(0, Math.min(len, Math.min(a, b)));
+        const to = Math.max(0, Math.min(len, Math.max(a, b)));
+        const ed = editor.editor;
+        if (ed) {
+          const model = ed.getModel();
+          const p1 = model.getPositionAt(from), p2 = model.getPositionAt(to);
+          const range = { startLineNumber: p1.lineNumber, startColumn: p1.column, endLineNumber: p2.lineNumber, endColumn: p2.column };
+          ed.setSelection(range);
+          ed.revealRangeInCenterIfOutsideViewport(range);
+          ed.focus();
+        } else if (editor.textarea) {
+          editor.textarea.focus();
+          editor.textarea.setSelectionRange(from, to);
+        } else return false;
+        return true;
+      },
       isMonaco: () => !!editor.editor,
       dispose: () => editor.dispose(),
     };
