@@ -223,6 +223,14 @@
 
 .shell-nav { padding: 0.25rem 0.5rem; }
 .shell-nav--secondary { border-block-start: 1px solid var(--mud-palette-lines-default); padding-block: 0.5rem; }
+/* The bottom group keeps its full height when the drawer is short or collapsed: its icons were being squeezed on top of
+   each other, because the flex column could shrink its rows below their content. */
+.shell-drawer > .shell-nav--secondary,
+.shell-nav--secondary .shell-nav-list,
+.shell-nav--secondary .shell-nav-item,
+.shell-nav--secondary .shell-nav-row,
+.shell-nav--secondary .shell-nav-link { flex: none; flex-shrink: 0; }
+.shell-nav--secondary .shell-nav-link { min-block-size: var(--shell-row-h); block-size: auto; }
 
 .shell-nav-list {
   list-style: none;
@@ -285,7 +293,8 @@
 
 /* Mini mode: an icon rail. Titles become tooltips; an open group shows its entries as a flyout beside the rail. */
 .shell[data-nav="mini"] .shell-drawer { inline-size: var(--shell-rail-w); }
-.shell[data-nav="mini"] .shell-drawer-scroll { overflow: visible; }
+/* The icon rail scrolls when the window is short, so the menu never runs over the bottom group. */
+.shell[data-nav="mini"] .shell-drawer-scroll { overflow-y: auto; overflow-x: hidden; }
 .shell[data-nav="mini"] .shell-brand { justify-content: center; padding-inline: 0; }
 .shell[data-nav="mini"] .shell-brand-name { display: none; }
 .shell[data-nav="mini"] .shell-logo { max-inline-size: 40px; object-fit: contain; object-position: center; }
@@ -357,6 +366,27 @@
 .shell[data-nav="mini"] .shell-nav--secondary .shell-nav-item--group > .shell-nav-children {
   inset-block-start: auto;
   inset-block-end: 0;
+}
+
+/* A group's flyout is positioned against its own link with CSS anchor positioning. A fixed box is not clipped by the
+   scrolling rail, so the flyout stays visible when the rail scrolls. The flyout sits on the inline-start side of the
+   rail (the left in Arabic, where the rail is on the right) and lines up with the top of its group; in the bottom group
+   it lines up with the bottom. */
+.shell[data-nav="mini"] .shell-nav-item--group { anchor-scope: --rail-grp; }
+.shell[data-nav="mini"] .shell-nav-item--group > .shell-nav-link,
+.shell[data-nav="mini"] .shell-nav-item--group > .shell-nav-row > .shell-nav-link { anchor-name: --rail-grp; }
+.shell[data-nav="mini"] .shell-nav-item--group > .shell-nav-children {
+  position: fixed;
+  position-anchor: --rail-grp;
+  inset-block-start: anchor(top);
+  inset-block-end: auto;
+  inset-inline-end: auto;
+  inset-inline-start: anchor(end);
+  margin-inline-start: 6px;
+}
+.shell[data-nav="mini"] .shell-nav--secondary .shell-nav-item--group > .shell-nav-children {
+  inset-block-start: auto;
+  inset-block-end: anchor(bottom);
 }
 
 /* Below 1024px: an overlay drawer from the inline start. */
@@ -839,3 +869,57 @@
 .shell-drawer-scroll::-webkit-scrollbar-corner { background: transparent; }
 .shell-drawer-scroll::-webkit-scrollbar-thumb { background-color: var(--shell-thumb); border-radius: 999px; }
 .shell-drawer-scroll::-webkit-scrollbar-thumb:hover { background-color: rgba(var(--mud-palette-primary-rgb), 0.55); }
+
+/* ───────── the default primary: a blue gradient (#1770FF, #0059FF, #004EE0, #0238AD) with white text ─────────
+   Only while the theme's primary is the default (#594ae2), so the other swatches of the theme drawer keep working.
+   !important because the theme runtime writes the palette as inline styles on <html>. Where primary is used as text
+   it has to read on the surface, so it is the 700 blue in the light theme and the 500 blue in the dark one. */
+
+html[style*="--mud-palette-primary: #594ae2"] {
+  --mud-palette-primary: #004ee0 !important;
+  --mud-palette-primary-rgb: 0, 78, 224 !important;
+  --mud-palette-primary-hover: #0238ad !important;
+  --mud-palette-primary-contrast: #ffffff !important;
+  --shell-primary-gradient: linear-gradient(135deg, #1770ff 0%, #0059ff 35%, #004ee0 68%, #0238ad 100%);
+  --shell-primary-gradient-hover: linear-gradient(135deg, #0059ff 0%, #004ee0 40%, #0238ad 75%, #0238ad 100%);
+  --shell-on-gradient: #ffffff;
+}
+html[data-theme="dark"][style*="--mud-palette-primary: #594ae2"] {
+  --mud-palette-primary: #1770ff !important;
+  --mud-palette-primary-rgb: 23, 112, 255 !important;
+  --mud-palette-primary-hover: #0059ff !important;
+  --mud-palette-primary-contrast: #ffffff !important;
+}
+
+html[style*="--mud-palette-primary: #594ae2"] :is(.mud-button-root.mud-button-filled.mud-button-primary, .shell-logo--letter, .shell-avatar) {
+  background-color: #0059ff;
+  background-image: var(--shell-primary-gradient);
+  color: var(--shell-on-gradient);
+  text-shadow: none;
+}
+html[style*="--mud-palette-primary: #594ae2"] .mud-button-root.mud-button-filled.mud-button-primary:hover:not(:disabled) {
+  background-image: var(--shell-primary-gradient-hover);
+  color: var(--shell-on-gradient);
+}
+
+/* The gradient also covers the other solid primary surfaces: filled chips, floating buttons, the active menu item
+   and the progress bars. Text on them is the contrast colour. */
+html[style*="--mud-palette-primary: #594ae2"] :is(.mud-chip.mud-chip-color-primary.mud-chip-filled, .mud-fab.mud-fab-primary, .mud-progress-linear-bar-primary, .mud-progress-circular-primary, .shell-drawer .shell-nav-link.active) {
+  background-color: #0059ff;
+  background-image: var(--shell-primary-gradient);
+  color: var(--shell-on-gradient);
+}
+html[style*="--mud-palette-primary: #594ae2"] .shell-drawer .shell-nav-link.active .shell-icon,
+html[style*="--mud-palette-primary: #594ae2"] .shell-drawer .shell-nav-link.active .shell-nav-title {
+  color: var(--shell-on-gradient);
+}
+
+/* ───────── dark theme: a warm charcoal background, with the menu and cards a step lighter ───────── */
+
+html[data-theme="dark"] {
+  --mud-palette-background: #1a1a19;
+  --mud-palette-background-gray: #1f1e1d;
+  --mud-palette-surface: #262624;
+  --mud-palette-drawer-background: #1f1e1d;
+  --mud-palette-appbar-background: #1f1e1d;
+}
