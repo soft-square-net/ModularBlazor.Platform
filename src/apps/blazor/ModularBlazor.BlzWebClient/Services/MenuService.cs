@@ -29,6 +29,9 @@ public sealed class MenuService : IMenuService, IDisposable
   /// <summary>The configuration packs page (Pages/Packs.razor), for the tenant's admins.</summary>
   public const string PacksPage = "packs";
 
+  /// <summary>The API payloads page (Pages/ApiPayloads.razor): request and response examples of the OpenAPI documents, drawn as JSON diagrams.</summary>
+  public const string ApiPayloadsPage = "api-payloads";
+
   /// <summary>The permission of the tenant's admins, which the packs page needs.</summary>
   public const string TenantAdminPermission = "access.grants.manage";
 
@@ -146,6 +149,12 @@ public sealed class MenuService : IMenuService, IDisposable
     {
       var page = ModuleManager.HostNavItem("Configuration packs", PacksPage, 913);
       items.Add(new MenuItem($"host:{PacksPage}", MenuItemKinds.Link, MenuZones.Secondary, page.Title, page.Href, Icon: "package", Order: page.Order,
+          Titles: page.Titles));
+    }
+    if (_permissions?.Has(TenantAdminPermission) == true)
+    {
+      var page = ModuleManager.HostNavItem("API payloads", ApiPayloadsPage, 915);
+      items.Add(new MenuItem($"host:{ApiPayloadsPage}", MenuItemKinds.Link, MenuZones.Secondary, page.Title, page.Href, Icon: "code", Order: page.Order,
           Titles: page.Titles));
     }
     if (_permissions?.HasAny(MailApi.AnyPermission) == true)

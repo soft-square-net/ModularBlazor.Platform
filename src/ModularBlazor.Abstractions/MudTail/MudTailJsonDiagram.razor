@@ -1,0 +1,74 @@
+@namespace soft.square.net.ModularBlazor.Abstractions.MudTail
+@using System.Text.Json
+@using Microsoft.JSInterop
+@inherits MudTailPluginComponent
+
+@*
+  MudTail's JSON Diagram Viewer: JSON as a collapsible tree and as a diagram of cards joined by Bezier edges (zoom, pan,
+  search, copy a path, save as SVG or PNG). Read-only; Arabic and right-to-left ready. The plugin's code and styles load
+  with the first viewer on a page.
+
+  <MudTailJsonDiagram Json="@_json" View="JsonDiagramView.Graph" Label="Response 200" FileName="orders-get" />
+
+  Invalid or too large text is reported by the viewer itself and the last good document stays on screen.
+*@
+
+<div @ref="Host" class="mud-tail-json-diagram" @attributes="AdditionalAttributes"></div>
+@if (Unavailable)
+{
+  <p class="mud-typography mud-typography-body2" style="color: var(--mud-palette-error)">
+    The JSON viewer needs MudTail from the UI.MudTail module, which is not active or too old. Check the module catalog and the browser console.
+  </p>
+}
+
+@code {
+  /// <summary>The JSON text to show. A new text replaces the document.</summary>
+  [Parameter] public string? Json { get; set; }
+
+  /// <summary>The view to open in; the person can switch. Read when the viewer is created.</summary>
+  [Parameter] public JsonDiagramView View { get; set; } = JsonDiagramView.Tree;
+
+  /// <summary>How many levels are open at first. Read when created.</summary>
+  [Parameter] public int ExpandDepth { get; set; } = 2;
+
+  /// <summary>The accessible name of the viewer. Read when created.</summary>
+  [Parameter] public string? Label { get; set; }
+
+  /// <summary>The name of saved pictures. Read when created.</summary>
+  [Parameter] public string? FileName { get; set; }
+
+  /// <summary>CSS height of the viewer, such as "420px". Read when created.</summary>
+  [Parameter] public string? Height { get; set; }
+
+  /// <summary>"ltr" or "rtl"; default the page's direction. Read when created.</summary>
+  [Parameter] public string? Dir { get; set; }
+
+  private string? _seen; // the text last sent
+
+  private protected override string Plugin => "json-diagram";
+
+  private protected override Dictionary<string, object?> Options()
+  {
+    _seen = Json;
+    var options = new Dictionary<string, object?>
+    {
+      ["text"] = Json ?? "",
+      ["view"] = View == JsonDiagramView.Graph ? "graph" : "tree",
+      ["expandDepth"] = ExpandDepth,
+    };
+    if (Label is not null) options["label"] = Label;
+    if (FileName is not null) options["fileName"] = FileName;
+    if (Height is not null) options["height"] = Height;
+    if (Dir is not null) options["direction"] = Dir;
+    return options;
+  }
+
+  private protected override async Task PushChangesAsync()
+  {
+    if (Json == _seen) return;
+    _seen = Json;
+    await Handle!.InvokeVoidAsync("setData", Json ?? "");
+  }
+
+  private protected override Task OnEventAsync(string name, JsonElement payload) => Task.CompletedTask;
+}

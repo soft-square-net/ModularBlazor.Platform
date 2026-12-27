@@ -1,0 +1,210 @@
+@page "/api-payloads"
+@using System.Net
+@using System.Text.Json
+@inject OpenApiDocsApi Api
+@inject IStringLocalizer<App> L
+
+@*
+  The request and response examples of the WebApi's OpenAPI documents (the same documents Scalar shows), drawn as a
+  tree or a diagram with MudTail's JSON viewer. Read only: pick a document (the host or one module), an operation, and
+  one of its payloads. An example the document gives is used as it is; otherwise one is built from the schema.
+  Nothing here calls the API being described.
+*@
+
+<PageTitle>@L["API payloads"]</PageTitle>
+
+<div class="mud-container blz-page">
+  <header class="blz-page-header">
+    <div>
+      <h1 class="mud-typography mud-typography-h4">@L["API payloads"]</h1>
+      <p class="mud-typography mud-typography-body1">
+        @L["The JSON that each endpoint of the API takes and returns, drawn from its OpenAPI document. Examples the document has are shown as they are; the others are built from the schema."]
+      </p>
+    </div>
+  </header>
+
+  @if (_error is not null)
+  {
+    <p class="mud-typography mud-typography-body2 blz-error" role="alert">@_error</p>
+  }
+
+  @if (_documents is null && _error is null)
+  {
+    <p class="mud-typography mud-typography-body2" role="status">@L["Loading…"]</p>
+  }
+  else if (_documents is { Count: 0 })
+  {
+    <p class="mud-typography mud-typography-body1" role="status">@L["The API serves no OpenAPI documents here. They are on in development, or where OpenApi:Enabled is set."]</p>
+  }
+  else if (_documents is not null)
+  {
+    <div class="blz-page-actions">
+      @if (Api.Pools.Count > 0)
+      {
+        <label class="blz-field">@L["Pool"]
+          <select class="mud-input-root" @onchange="e => PoolChangedAsync(e.Value?.ToString())">
+            <option value="">@L["Core"]</option>
+            @foreach (var pool in Api.Pools)
+            {
+              <option value="@pool" selected="@(pool == _pool)">@pool</option>
+            }
+          </select>
+        </label>
+      }
+      <label class="blz-field">@L["Document"]
+        <select class="mud-input-root" @onchange="e => DocumentChangedAsync(e.Value?.ToString())">
+          @foreach (var document in _documents)
+          {
+            <option value="@document.Name" selected="@(document.Name == _document?.Name)">@document.Title</option>
+          }
+        </select>
+      </label>
+      <label class="blz-field">@L["Search endpoints"]
+        <input type="search" class="mud-input-root" @bind="_filter" @bind:event="oninput" />
+      </label>
+    </div>
+
+    <div class="blz-payloads">
+      <nav class="mud-paper mud-elevation-1 blz-card blz-payload-list" aria-label="@L["Endpoints"]">
+        @if (_loading)
+        {
+          <p class="mud-typography mud-typography-body2" role="status">@L["Loading…"]</p>
+        }
+        else if (Visible.Count == 0)
+        {
+          <p class="mud-typography mud-typography-body2 blz-muted">@L["No endpoint has a JSON payload."]</p>
+        }
+        <ul>
+          @foreach (var operation in Visible)
+          {
+            <li @key="operation.Id">
+              <button type="button" class="blz-payload-op" aria-pressed="@(operation == _operation)" @onclick="() => Select(operation)">
+                <span class="blz-chip" dir="ltr">@operation.Method</span>
+                <code dir="ltr">@operation.Path</code>
+                @if (!string.IsNullOrWhiteSpace(operation.Summary)) { <span class="blz-muted">@operation.Summary</span> }
+              </button>
+            </li>
+          }
+        </ul>
+      </nav>
+
+      <section class="mud-paper mud-elevation-1 blz-card blz-payload-view" aria-labelledby="payload-title">
+        @if (_operation is null)
+        {
+          <p class="mud-typography mud-typography-body1 blz-muted">@L["Choose an endpoint to see its payloads."]</p>
+        }
+        else
+        {
+          <h2 class="mud-typography mud-typography-h6" id="payload-title"><bdi dir="ltr">@_operation.Id</bdi></h2>
+          <div class="blz-row-actions" role="group" aria-label="@L["Payload"]">
+            @foreach (var payload in Payloads(_operation))
+            {
+              <button type="button" class="mud-button-root @(payload.Key == _payload ? "mud-button-filled" : "mud-button-outlined") mud-button-primary mud-button-small"
+                      aria-pressed="@(payload.Key == _payload)" @onclick="() => _payload = payload.Key">
+                @payload.Title
+              </button>
+            }
+          </div>
+          @if (Current is { } json)
+          {
+            @* The key makes a new viewer per payload, so each one opens in the tree. *@
+            <MudTailJsonDiagram @key="@($"{_operation.Id}|{_payload}")" Json="@json" ExpandDepth="3" Height="460px"
+                                Label="@($"{_operation.Id} {_payload}")" FileName="@FileName(_operation, _payload)" />
+          }
+        }
+      </section>
+    </div>
+  }
+</div>
+
+@code {
+  private IReadOnlyList<OpenApiDocsApi.Document>? _documents;
+  private OpenApiDocsApi.Document? _document;
+  private IReadOnlyList<OpenApiExamples.Operation> _operations = [];
+  private OpenApiExamples.Operation? _operation;
+  private string? _pool;
+  private string _filter = "";
+  private string _payload = "";
+  private string? _error;
+  private bool _loading;
+
+  private const string RequestKey = "request";
+
+  private IReadOnlyList<OpenApiExamples.Operation> Visible => _operations
+      .Where(o => o.HasPayload)
+      .Where(o => _filter.Length == 0 || o.Id.Contains(_filter, StringComparison.OrdinalIgnoreCase)
+                  || (o.Summary?.Contains(_filter, StringComparison.OrdinalIgnoreCase) ?? false))
+      .ToList();
+
+  /// <summary>The JSON of the chosen payload.</summary>
+  private string? Current => _operation is null ? null
+      : _payload == RequestKey ? _operation.RequestJson
+      : _operation.Responses.FirstOrDefault(r => r.Status == _payload)?.Json;
+
+  protected override async Task OnInitializedAsync() => await LoadDocumentsAsync();
+
+  private async Task LoadDocumentsAsync()
+  {
+    _error = null;
+    _documents = null;
+    _operations = [];
+    _operation = null;
+    try
+    {
+      _documents = await Api.DocumentsAsync(_pool) ?? [];
+      if (_documents.Count > 0) await OpenAsync(_documents.FirstOrDefault(d => d.IsDefault) ?? _documents[0]);
+    }
+    catch (HttpRequestException)
+    {
+      _error = L["The server could not be reached. Try again."];
+    }
+  }
+
+  private async Task PoolChangedAsync(string? pool)
+  {
+    _pool = string.IsNullOrEmpty(pool) ? null : pool;
+    await LoadDocumentsAsync();
+  }
+
+  private async Task DocumentChangedAsync(string? name)
+  {
+    if (_documents?.FirstOrDefault(d => d.Name == name) is { } document) await OpenAsync(document);
+  }
+
+  private async Task OpenAsync(OpenApiDocsApi.Document document)
+  {
+    _document = document;
+    _operation = null;
+    _loading = true;
+    _error = null;
+    try
+    {
+      _operations = OpenApiExamples.Read(await Api.ReadAsync(document));
+    }
+    catch (Exception e) when (e is HttpRequestException or JsonException)
+    {
+      _operations = [];
+      _error = L["This document could not be read."];
+    }
+    finally
+    {
+      _loading = false;
+    }
+  }
+
+  private void Select(OpenApiExamples.Operation operation)
+  {
+    _operation = operation;
+    _payload = operation.RequestJson is not null ? RequestKey : operation.Responses.First(r => r.Json is not null).Status;
+  }
+
+  private IEnumerable<(string Key, string Title)> Payloads(OpenApiExamples.Operation operation)
+  {
+    if (operation.RequestJson is not null) yield return (RequestKey, L["Request"]);
+    foreach (var response in operation.Responses.Where(r => r.Json is not null))
+      yield return (response.Status, $"{L["Response"]} {response.Status}");
+  }
+
+  private static string FileName(OpenApiExamples.Operation operation, string payload) =>
+      $"{operation.Method}-{operation.Path}-{payload}".ToLowerInvariant().Replace('/', '-').Replace("{", "").Replace("}", "").Trim('-');
+}
