@@ -42,6 +42,7 @@ npm install ../../src/MudTail      # from the Astro project; adjust the relative
 | `mudtail/richtext` | إضافة محرر النصوص المنسقة: انظر [محرر النصوص](/ar/guides/mudtail-richtext/) |
 | `mudtail/xr` و`mudtail/xr/player` | مشاهد ثلاثية الأبعاد وواقع افتراضي ومعزز: انظر [XR](/ar/guides/mudtail-xr/) |
 | `mudtail/journal-entry-grid` | شبكة مدين ودائن: انظر [شبكة قيود اليومية](/ar/guides/mudtail-journal-grid/) |
+| `mudtail/json-diagram` | JSON كشجرة ومخطط، وتصدير إلى SVG وPNG: انظر [عارض مخططات JSON](/ar/guides/mudtail-json-diagram/) |
 
 إضافتا [التقويم](/ar/guides/mudtail-calendar/) و[تقويم المهام](/ar/guides/mudtail-task-calendar/) ليس لهما تصدير في
 الحزمة بعد.

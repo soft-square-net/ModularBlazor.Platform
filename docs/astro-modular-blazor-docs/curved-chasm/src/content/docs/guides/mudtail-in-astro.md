@@ -42,6 +42,7 @@ The package exports:
 | `mudtail/richtext` | Rich text editor plugin: see [Rich text editor](/guides/mudtail-richtext/) |
 | `mudtail/xr`, `mudtail/xr/player` | 3D, VR and AR scenes: see [XR](/guides/mudtail-xr/) |
 | `mudtail/journal-entry-grid` | Debit and credit grid: see [Journal Entry Grid](/guides/mudtail-journal-grid/) |
+| `mudtail/json-diagram` | JSON as a tree and a diagram, export to SVG and PNG: see [JSON Diagram Viewer](/guides/mudtail-json-diagram/) |
 
 The [Calendar](/guides/mudtail-calendar/) and [Task calendar](/guides/mudtail-task-calendar/) plugins have no package
 export yet.
