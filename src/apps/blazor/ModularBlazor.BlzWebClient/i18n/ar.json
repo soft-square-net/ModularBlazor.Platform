@@ -477,5 +477,18 @@
   "JPEG, PNG or WebP, at most 2 MB. Members of your organisations can see it.": "JPEG أو PNG أو WebP، بحد أقصى 2 ميغابايت. يمكن لأعضاء مؤسساتك رؤيتها.",
   "That picture can't be used: choose a JPEG, PNG or WebP of at most 2 MB.": "لا يمكن استخدام هذه الصورة: اختر صورة JPEG أو PNG أو WebP بحد أقصى 2 ميغابايت.",
   "Two-step sign-in": "تسجيل الدخول بخطوتين",
-  "Signed-in devices": "الأجهزة المسجّلة الدخول"
+  "Signed-in devices": "الأجهزة المسجّلة الدخول",
+  "API payloads": "حمولات الواجهة",
+  "The JSON that each endpoint of the API takes and returns, drawn from its OpenAPI document. Examples the document has are shown as they are; the others are built from the schema.": "ملفات JSON التي تستقبلها كل نقطة نهاية في الواجهة وتُرجعها، مرسومة من وثيقة OpenAPI الخاصة بها. تُعرض الأمثلة الموجودة في الوثيقة كما هي، وتُبنى البقية من المخطط.",
+  "The API serves no OpenAPI documents here. They are on in development, or where OpenApi:Enabled is set.": "لا تقدّم الواجهة وثائق OpenAPI هنا. وهي مفعّلة في بيئة التطوير أو حيث يكون OpenApi:Enabled مفعّلًا.",
+  "Document": "الوثيقة",
+  "Search endpoints": "ابحث في نقاط النهاية",
+  "Endpoints": "نقاط النهاية",
+  "No endpoint has a JSON payload.": "لا تحمل أي نقطة نهاية بيانات JSON.",
+  "Choose an endpoint to see its payloads.": "اختر نقطة نهاية لعرض حمولاتها.",
+  "Payload": "الحمولة",
+  "Request": "الطلب",
+  "Response": "الاستجابة",
+  "This document could not be read.": "تعذّرت قراءة هذه الوثيقة.",
+  "The server could not be reached. Try again.": "تعذّر الوصول إلى الخادم. حاول مرة أخرى."
 }

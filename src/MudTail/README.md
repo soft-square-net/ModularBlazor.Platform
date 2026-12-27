@@ -845,6 +845,7 @@ viewer.setData(valueOrText);  viewer.search('احمد');  viewer.select('$.a[1]'
   Enter, `*`; Left and Right swap in RTL) that only draws the rows on screen. The diagram is layered left to right
   (mirrored in RTL), draws only the cards in view, measures Arabic text with the real font, and shares the selection and
   the search with the tree; the tree is its text outline. Wheel zooms, drag pans, `0` fits, arrows pan, `+`/`-` zoom.
+- **Blazor:** `MudTailJsonDiagram` (ModularBlazor.Abstractions) wraps it read-only: `Json` (text), `View` (`JsonDiagramView.Tree` or `Graph`), `ExpandDepth`, `Label`, `FileName`, `Height`, `Dir`; a new `Json` replaces the document. UI.MudTail ships the plugin and loads it with the first viewer. The host's API payloads page (`/api-payloads`) uses it.
 - **Without the viewer:** `parseJson`, `buildModel`, `pathOf`, `resolvePath`, `searchModel` live in
   `src/json-diagram/model.js`, and `layoutGraph` in `layout.js`, `locate` and `repairJson` in `source.js`, `buildSvg` in `export.js` (no DOM).
   The demo (`demo/json-diagram.html`) is the split view: a MudMonaco editor beside the viewer (editing feeds the diagram after

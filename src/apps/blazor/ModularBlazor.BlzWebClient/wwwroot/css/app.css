@@ -292,3 +292,12 @@ body:has(.blz-acting) #mud-toast-container { bottom: calc(var(--blz-acting-inset
 .blz-file { position: relative; overflow: hidden; }
 .blz-file input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 .blz-file:focus-within { outline: 2px solid var(--mud-palette-primary, var(--primary)); outline-offset: 2px; }
+
+/* API payloads page (Pages/ApiPayloads.razor): the endpoint list beside the JSON viewer. */
+.blz-field { display: grid; gap: 4px; font-size: 0.875rem; }
+.blz-payloads { display: grid; grid-template-columns: minmax(240px, 1fr) minmax(0, 2fr); gap: 16px; align-items: start; }
+.blz-payload-list ul { list-style: none; margin: 0; padding: 0; max-block-size: 520px; overflow-y: auto; }
+.blz-payload-op { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; inline-size: 100%; text-align: start; padding: 6px 8px; background: none; border: 0; border-radius: 6px; cursor: pointer; color: inherit; font: inherit; }
+.blz-payload-op[aria-pressed="true"] { background: var(--mud-palette-action-default-hover, rgba(127, 127, 127, 0.16)); }
+.blz-payload-op:focus-visible { outline: 2px solid var(--mud-palette-primary, #1976d2); }
+@media (max-width: 800px) { .blz-payloads { grid-template-columns: minmax(0, 1fr); } }

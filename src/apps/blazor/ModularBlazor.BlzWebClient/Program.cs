@@ -36,6 +36,7 @@ if (string.IsNullOrWhiteSpace(gateway)) gateway = "http://localhost:5080/";
 builder.Services.AddWebApiClient(gateway);
 builder.Services.AddScoped<HostModulesApi>();
 builder.Services.AddScoped<PacksApi>();
+builder.Services.AddScoped<OpenApiDocsApi>();
 builder.Services.AddScoped<MailApi>();
 // The signed-in user's own account (identity service), and the language kept on it.
 builder.Services.AddScoped<AccountApi>();
