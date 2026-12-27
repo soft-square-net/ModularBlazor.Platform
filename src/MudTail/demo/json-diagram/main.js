@@ -27,7 +27,7 @@ root.innerHTML = `
       <span data-problem class="text-sm" role="status" data-no-i18n></span>
     </div>
     <div class="json-split">
-      <div data-editor class="json-split__editor" data-no-i18n></div>
+      <div data-editor class="json-split__editor" dir="ltr" lang="en" data-no-i18n></div>
       <div data-host class="json-split__viewer" data-no-i18n></div>
     </div>
     <ol data-log class="text-xs font-mono" style="max-height:120px;overflow:auto;color:var(--mud-palette-text-secondary)"></ol>
