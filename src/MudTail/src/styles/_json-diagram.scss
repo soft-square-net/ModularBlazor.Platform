@@ -124,6 +124,8 @@
   &:last-child { border-start-end-radius: var(--mud-default-borderradius); border-end-end-radius: var(--mud-default-borderradius); margin-inline-start: -1px; }
   &[aria-pressed="true"] { background: var(--mud-palette-primary); border-color: var(--mud-palette-primary); color: var(--mud-palette-primary-contrast); }
 }
+.mud-json__exports { display: inline-flex; gap: 0.25rem; margin-inline-start: auto; }
+.mud-json__exports[hidden] { display: none; }
 .mud-json__btn--icon { inline-size: 2rem; padding-inline: 0; text-align: center; font-size: 1.1rem; line-height: 1.2; }
 
 // ───────── the graph ─────────

@@ -8,3 +8,5 @@ export {
   truncateText, JsonSyntaxError, JsonLimitError, DEFAULT_LIMITS,
 } from './model.js';
 export { layoutGraph, GRAPH_DEFAULTS } from './layout.js';
+export { locate, indicesOf, repairJson } from './source.js';
+export { buildSvg, pngSize, ExportLimitError } from './export.js';

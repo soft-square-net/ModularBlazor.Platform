@@ -389,6 +389,8 @@ export function createGraph(host, options) {
       fit();
     },
     openIds: () => open,
+    getLayout: () => layout,
+    isRtl: () => rtl(),
     setOpen(ids) { open = new Set(ids); relayout(); },
     toggle,
     setSelected(id, { center: doCenter = false } = {}) {
