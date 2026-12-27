@@ -2,8 +2,9 @@
 import '../i18n/index.js'; // first: sets the language (and direction) before anything renders
 import '../../src/styles/mudtail.scss';
 import '../styles/demo.css';
-import { initTheme, use, createComponent } from 'mudtail';
-import jsonDiagram from 'mudtail/json-diagram';
+import './split.css';
+import { initTheme, use, createComponent, MudMonaco } from 'mudtail';
+import jsonDiagram, { repairJson } from 'mudtail/json-diagram';
 import { languageButton } from '../i18n/index.js';
 import { SAMPLES, bigSample } from './sample.js';
 
@@ -19,9 +20,16 @@ root.innerHTML = `
   </header>
   <main class="mx-auto p-4" style="max-width:1200px">
     <div class="flex flex-wrap items-center gap-2 mb-3" data-samples></div>
-    <textarea data-text rows="6" spellcheck="false" dir="auto" class="w-full font-mono text-sm p-2" style="border:1px solid var(--mud-palette-lines-inputs);border-radius:var(--mud-default-borderradius);background:var(--mud-palette-surface);color:var(--mud-palette-text-primary)" aria-label="JSON text"></textarea>
-    <div class="flex gap-2 my-2"><button type="button" data-apply class="mud-btn" data-i18n>Show</button><label class="mud-btn" style="cursor:pointer"><span data-i18n>Open file</span><input type="file" accept=".json,application/json" data-file hidden></label></div>
-    <div data-host data-no-i18n></div>
+    <div class="flex flex-wrap items-center gap-2 mb-2">
+      <button type="button" data-format class="mud-btn" data-i18n>Format</button>
+      <button type="button" data-repair class="mud-btn" data-i18n>Repair</button>
+      <label class="mud-btn" style="cursor:pointer"><span data-i18n>Open file</span><input type="file" accept=".json,application/json" data-file hidden></label>
+      <span data-problem class="text-sm" role="status" data-no-i18n></span>
+    </div>
+    <div class="json-split">
+      <div data-editor class="json-split__editor" data-no-i18n></div>
+      <div data-host class="json-split__viewer" data-no-i18n></div>
+    </div>
     <ol data-log class="text-xs font-mono" style="max-height:120px;overflow:auto;color:var(--mud-palette-text-secondary)"></ol>
   </main>`;
 root.querySelector('[data-lang]').append(languageButton('mud-btn'));
@@ -34,10 +42,50 @@ const write = (name, payload) => {
   while (log.children.length > 30) log.lastChild.remove();
 };
 
-const viewer = createComponent('json-diagram', root.querySelector('[data-host]'), {}, write);
-const textarea = root.querySelector('[data-text]');
-const show = (text) => viewer.setData(text);
+const viewer = createComponent('json-diagram', root.querySelector('[data-host]'), { fileName: 'json-diagram' }, (name, payload) => {
+  write(name, payload);
+  if (name === 'error' && payload.line) problem.textContent = `${payload.reason} (${payload.line}:${payload.column})`;
+  else if (name === 'ready') problem.textContent = '';
+  else if (name === 'select') jumpToSource(payload.path);
+});
+const problem = root.querySelector('[data-problem]');
 
+// The editor is Monaco (a plain text box when Monaco cannot load). It feeds the viewer after a short pause; a mistake
+// keeps the last good diagram and shows the line and column. The diagram feeds back: selecting a node selects its text.
+const BIG = 200_000; // above this the demo leaves the editor empty (the 50 000-node sample is 2 MB of text)
+let editorText = '';
+const editor = new MudMonaco({
+  value: '',
+  language: 'json',
+  languages: false,
+  ariaLabel: 'JSON text',
+  minimap: false,
+  debounce: 250,
+  onChange: (text) => { editorText = text; viewer.setData(text); },
+});
+root.querySelector('[data-editor]').append(editor.el);
+editor.ready.then((monaco) => write('editor', { monaco }));
+
+function jumpToSource(path) {
+  const range = viewer.locate(path);
+  if (!range || viewer.getText() !== editor.getValue()) return;
+  const ed = editor.editor;
+  if (ed) {
+    const model = ed.getModel();
+    const from = model.getPositionAt(range.start);
+    const to = model.getPositionAt(range.end);
+    const selection = { startLineNumber: from.lineNumber, startColumn: from.column, endLineNumber: to.lineNumber, endColumn: to.column };
+    ed.setSelection(selection);
+    ed.revealRangeInCenterIfOutsideViewport(selection);
+  } else if (editor.textarea) editor.textarea.setSelectionRange(range.start, range.end);
+}
+
+const show = (text) => {
+  editorText = text;
+  editor.setValue(text.length > BIG ? '' : text);
+  problem.textContent = text.length > BIG ? 'The text is too large to show in the editor.' : '';
+  viewer.setData(text);
+};
 const bar = root.querySelector('[data-samples]');
 const addSample = (label, build) => {
   const b = document.createElement('button');
@@ -46,9 +94,7 @@ const addSample = (label, build) => {
   b.textContent = label;
   b.dataset.noI18n = '';
   b.addEventListener('click', () => {
-    const text = build();
-    textarea.value = text.length > 200_000 ? '' : text;
-    show(text);
+    show(build());
   });
   bar.append(b);
   return b;
@@ -58,13 +104,20 @@ for (const [key, sample] of Object.entries(SAMPLES)) {
 }
 addSample('50 000 nodes', () => JSON.stringify(bigSample())).dataset.sample = 'big';
 
-root.querySelector('[data-apply]').addEventListener('click', () => show(textarea.value));
+root.querySelector('[data-format]').addEventListener('click', () => {
+  const text = viewer.getSubtree('$');
+  if (text !== null) { editor.setValue(text); editorText = text; viewer.setData(text); } // the viewer's own text: big numbers keep their digits
+});
+root.querySelector('[data-repair]').addEventListener('click', () => {
+  const fixed = repairJson(editor.getValue());
+  if (!fixed.changed) { problem.textContent = 'Nothing to repair.'; return; }
+  editor.setValue(fixed.text);
+  editorText = fixed.text;
+  problem.textContent = viewer.setData(fixed.text) ? `Repaired: ${fixed.fixes.join(', ')}` : 'The text could not be repaired.';
+});
 root.querySelector('[data-file]').addEventListener('change', async (e) => {
   const file = e.target.files?.[0];
-  if (!file) return;
-  const text = await file.text();
-  textarea.value = text.length > 200_000 ? '' : text;
-  show(text);
+  if (file) show(await file.text());
 });
 
 bar.querySelector('[data-sample="fruits"]').click();

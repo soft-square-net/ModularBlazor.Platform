@@ -7,6 +7,9 @@
 
 import { parseJson, buildModel, statsOf, pathOf, resolvePath, idsToDepth, expandableIds, searchModel, serializeNode, truncateText, JsonSyntaxError, JsonLimitError } from './model.js';
 import { createTree } from './tree.js';
+import { createGraph } from './graph.js';
+import { locate, indicesOf, repairJson } from './source.js';
+import { buildSvg, svgToPng, readColors, ExportLimitError } from './export.js';
 import { JSON_EN } from './messages.js';
 
 let instances = 0;
@@ -70,7 +73,20 @@ export function createJsonViewer(host, options, emit, ctx) {
   const next = button(tr('next'), '▼');
   const expandAll = button(tr('expandAll'));
   const collapseAll = button(tr('collapseAll'));
-  toolbar.append(search, count, prev, next, expandAll, collapseAll);
+  const viewTree = button(tr('viewTree'));
+  const viewGraph = button(tr('viewGraph'));
+  viewTree.classList.add('mud-json__btn--tab');
+  viewGraph.classList.add('mud-json__btn--tab');
+  const views = el('div', 'mud-json__views');
+  views.setAttribute('role', 'group');
+  views.setAttribute('aria-label', tr('views'));
+  views.append(viewTree, viewGraph);
+  const exportSvgBtn = button(tr('exportSvg'));
+  const exportPngBtn = button(tr('exportPng'));
+  const exportBar = el('div', 'mud-json__exports');
+  exportBar.hidden = true; // only the diagram has something to export
+  exportBar.append(exportSvgBtn, exportPngBtn);
+  toolbar.append(views, search, count, prev, next, expandAll, collapseAll, exportBar);
 
   // status + details
   const status = el('div', 'mud-json__status');
@@ -102,6 +118,10 @@ export function createJsonViewer(host, options, emit, ctx) {
   host.append(root);
 
   let model = null;
+  let source = null; // the text of the document when it came as text (for locate)
+  let graph = null; // made the first time the diagram is shown
+  let graphStale = true; // the graph has not got the current document yet
+  let view = 'tree';
   let matches = [];
   let at = -1; // index into matches
   let disposed = false;
@@ -127,6 +147,7 @@ export function createJsonViewer(host, options, emit, ctx) {
     detail.classList.add('mud-json__detail--has');
     copyPath.disabled = false;
     copySubtree.disabled = false;
+    graph?.setSelected(id);
     emit('select', info);
   }
 
@@ -145,8 +166,22 @@ export function createJsonViewer(host, options, emit, ctx) {
 
   function setData(input) {
     let next;
+    let repairedNow = false;
+    let text = typeof input === 'string' ? input : null;
     try {
-      next = typeof input === 'string' ? parseJson(input, limits) : buildModel(input, limits);
+      try {
+        next = text !== null ? parseJson(text, limits) : buildModel(input, limits);
+      } catch (error) {
+        // repair: try again with the usual mistakes fixed; the original error is the one shown if that fails too
+        if (!(error instanceof JsonSyntaxError) || !options.repair) throw error;
+        const fixed = repairJson(text);
+        if (!fixed.changed) throw error;
+        try { next = parseJson(fixed.text, limits); } catch { throw error; }
+        text = fixed.text;
+        repairedNow = true;
+        flash(tr('repaired', { fixes: fixed.fixes.join(', ') }));
+        emit('repair', { fixes: fixed.fixes, text: fixed.text });
+      }
     } catch (error) {
       if (error instanceof JsonSyntaxError) {
         showAlert(tr('error', { reason: `${error.reason} (${error.line}:${error.column})` }));
@@ -159,14 +194,18 @@ export function createJsonViewer(host, options, emit, ctx) {
     }
     showAlert(null);
     model = next;
+    source = text;
     matches = [];
     at = -1;
     search.value = '';
     count.textContent = '';
     tree.setModel(model, { expand: idsToDepth(model, expandDepth) });
+    graphStale = true;
+    if (view === 'graph') showGraph();
     clearDetail();
+    syncExports();
     const stats = statsOf(model);
-    flash(tr('stats', stats));
+    if (!repairedNow) flash(tr('stats', stats));
     emit('ready', stats);
     return true;
   }
@@ -179,6 +218,7 @@ export function createJsonViewer(host, options, emit, ctx) {
     if (!matches.length) {
       at = -1;
       tree.setMatches([], -1);
+      graph?.setMatches([], -1);
       count.textContent = query.trim() ? tr('noMatches') : '';
     } else {
       // Open the way to the first matches so they are on screen; the rest open as the user steps to them.
@@ -188,6 +228,7 @@ export function createJsonViewer(host, options, emit, ctx) {
       at = 0;
       tree.setMatches(matches, matches[0]);
       tree.revealNode(matches[0]);
+      if (graph && !graphStale) { graph.setMatches(matches, matches[0]); if (view === 'graph') graph.setCurrentMatch(matches[0]); }
       count.textContent = tr('matches', { current: 1, count: matches.length });
     }
     emit('search', { query, count: matches.length });
@@ -201,6 +242,7 @@ export function createJsonViewer(host, options, emit, ctx) {
     tree.revealNode(id);
     tree.setCurrentMatch(id);
     tree.select(id);
+    if (graph && !graphStale) graph.setCurrentMatch(id, { center: view === 'graph' });
     count.textContent = tr('matches', { current: at + 1, count: matches.length });
   }
 
@@ -218,6 +260,110 @@ export function createJsonViewer(host, options, emit, ctx) {
   collapseAll.addEventListener('click', () => api.collapseAll());
   copyPath.addEventListener('click', () => api.copyPath());
   copySubtree.addEventListener('click', () => api.copySubtree());
+
+  // ───────── views ─────────
+
+  function showGraph() {
+    if (!model) return;
+    if (!graph) {
+      graph = createGraph(root, {
+        tr,
+        emit: (name, payload) => {
+          if (name === 'select') { tree.revealNode(payload.id); tree.select(payload.id); } // the tree reports it on, as for a click there
+          else if (name === 'limit') { flash(tr('limit.graph', { max: payload.max.toLocaleString(root.lang || undefined) })); emit(name, payload); } else emit(name, payload);
+        },
+        maxCards: options.maxGraphNodes,
+        maxRows: options.maxRows,
+      });
+      root.insertBefore(graph.element, alert);
+    }
+    if (graphStale) {
+      graph.setModel(model, { open: idsToDepth(model, expandDepth + 1) });
+      graphStale = false;
+      if (matches.length) graph.setMatches(matches, at >= 0 ? matches[at] : -1);
+      if (tree.selectedId() !== -1) graph.setSelected(tree.selectedId(), { center: true });
+    } else {
+      graph.refresh();
+      if (tree.selectedId() !== -1) graph.setSelected(tree.selectedId(), { center: true }); else graph.fit();
+    }
+  }
+
+  function setView(next) {
+    if (next !== 'tree' && next !== 'graph') return false;
+    view = next;
+    tree.element.hidden = next !== 'tree';
+    if (graph) graph.element.hidden = next !== 'graph';
+    if (next === 'graph') showGraph();
+    syncExports();
+    viewTree.setAttribute('aria-pressed', String(next === 'tree'));
+    viewGraph.setAttribute('aria-pressed', String(next === 'graph'));
+    emit('view', { view: next });
+    return true;
+  }
+  viewTree.addEventListener('click', () => setView('tree'));
+  viewGraph.addEventListener('click', () => setView('graph'));
+
+  // ───────── export and source ─────────
+
+  function syncExports() { exportBar.hidden = view !== 'graph' || !model; }
+
+  const fileName = (ext) => `${options.fileName ?? 'diagram'}.${ext}`;
+
+  function pictureOf() {
+    if (!model) return null;
+    const wasHidden = !graph || graph.element.hidden;
+    showGraph();
+    if (wasHidden && view !== 'graph') graph.element.hidden = true; // made for the picture only
+    const layout = graph.getLayout();
+    if (!layout || !layout.cards.length) return null;
+    return buildSvg(layout, {
+      rtl: graph.isRtl(),
+      colors: readColors(root),
+      fontFamily: getComputedStyle(root).fontFamily,
+      title: options.label ?? tr('label'),
+      background: options.exportBackground !== false,
+      labels: { more: (count) => tr('more', { count }) },
+    });
+  }
+
+  function download(blob, name) {
+    const url = URL.createObjectURL(blob);
+    const a = el('a');
+    a.href = url;
+    a.download = name;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  }
+
+  async function exportPicture(format, { scale = 2, save = false } = {}) {
+    const picture = pictureOf();
+    if (!picture) return null;
+    try {
+      const blob = format === 'png'
+        ? await svgToPng(picture.svg, picture.width, picture.height, scale)
+        : new Blob([picture.svg], { type: 'image/svg+xml;charset=utf-8' });
+      if (save) download(blob, fileName(format));
+      flash(tr(save ? 'exportSaved' : 'exportMade', { name: fileName(format), size: Math.max(1, Math.round(blob.size / 1024)).toLocaleString(root.lang || undefined) }));
+      emit('export', { format, bytes: blob.size, width: picture.width, height: picture.height, saved: save });
+      return blob;
+    } catch (error) {
+      if (error instanceof ExportLimitError) { flash(tr('exportTooLarge')); emit('limit', { limit: 'export', width: error.width, height: error.height }); return null; }
+      flash(tr('exportFailed'));
+      emit('error', { message: error.message, reason: 'export' });
+      return null;
+    }
+  }
+  exportSvgBtn.addEventListener('click', () => exportPicture('svg', { save: true }));
+  exportPngBtn.addEventListener('click', () => exportPicture('png', { save: true }));
+
+  /** Where a node is in the source text: { start, end, line, column, endLine, endColumn } or null (no text, or a value). */
+  function locateNode(path) {
+    const id = idFor(path);
+    if (id < 0 || source === null) return null;
+    return locate(source, indicesOf(model, id));
+  }
 
   // ───────── copy ─────────
 
@@ -238,10 +384,13 @@ export function createJsonViewer(host, options, emit, ctx) {
     element: root,
     setData,
     getStats: () => (model ? statsOf(model) : { nodes: 0, depth: 0 }),
-    setView(view) { return view === 'tree'; }, // the graph view comes in a later phase
-    expandAll() { if (model) { tree.setExpanded(expandableIds(model)); } },
-    collapseAll() { if (model) tree.setExpanded([]); },
-    expandToDepth(depth) { if (model) tree.setExpanded(idsToDepth(model, depth)); },
+    setView,
+    getView: () => view,
+    fit() { if (view === 'graph') graph?.fit(); },
+    zoom(factor) { if (view === 'graph') graph?.zoomBy(factor); },
+    expandAll() { if (!model) return; if (view === 'graph') graph.setOpen(expandableIds(model)); else tree.setExpanded(expandableIds(model)); },
+    collapseAll() { if (!model) return; if (view === 'graph') graph.setOpen([]); else tree.setExpanded([]); },
+    expandToDepth(depth) { if (!model) return; if (view === 'graph') graph.setOpen(idsToDepth(model, depth + 1)); else tree.setExpanded(idsToDepth(model, depth)); },
     expandTo(path) { const id = idFor(path); if (id < 0) return false; tree.revealNode(id); return true; },
     select(path) {
       const id = resolvePath(model ?? { nodes: [], root: 0 }, path);
@@ -256,6 +405,12 @@ export function createJsonViewer(host, options, emit, ctx) {
     getPath() { const id = idFor(); return id < 0 ? null : pathOf(model, id); },
     copyPath(path) { const id = idFor(path); return id < 0 ? Promise.resolve(false) : copy('path', pathOf(model, id)); },
     copySubtree(path) { const id = idFor(path); return id < 0 ? Promise.resolve(false) : copy('subtree', serializeNode(model, id, 2)); },
+    exportSvg() { return pictureOf()?.svg ?? null; },
+    exportPng: (scale = 2) => exportPicture('png', { scale }),
+    exportBlob: (format = 'svg', scale = 2) => exportPicture(format === 'png' ? 'png' : 'svg', { scale }),
+    saveAs: (format = 'svg', scale = 2) => exportPicture(format === 'png' ? 'png' : 'svg', { scale, save: true }),
+    locate: locateNode,
+    getText: () => source,
     getSubtree(path, indent = 2) { const id = idFor(path); return id < 0 ? null : serializeNode(model, id, indent); },
     focus: () => tree.focus(),
     dispose() {
@@ -263,13 +418,17 @@ export function createJsonViewer(host, options, emit, ctx) {
       disposed = true;
       clearTimeout(timer);
       tree.dispose();
+      graph?.dispose();
       root.remove();
     },
   };
 
   clearDetail();
+  viewTree.setAttribute('aria-pressed', 'true');
+  viewGraph.setAttribute('aria-pressed', 'false');
   if (options.data !== undefined) setData(options.data);
   else if (options.text !== undefined) setData(options.text);
   else flash(tr('empty'));
+  if (options.view === 'graph') setView('graph');
   return api;
 }
