@@ -830,20 +830,26 @@ viewer.setData(valueOrText);  viewer.search('احمد');  viewer.select('$.a[1]'
 
 - **Options:** `data` (a value) or `text` (JSON text), `expandDepth` (2), `maxStringLength` (80), `showArrayLengths`,
   `direction` ('ltr' | 'rtl', default: the page's), `height`, `label`, and the parse limits `maxBytes` (5 MB),
-  `maxDepth` (200), `maxNodes` (200 000); `view` ('tree' | 'graph'), and for the diagram `maxRows` (members a card
+  `maxDepth` (200), `maxNodes` (200 000); `view` ('tree' | 'graph'), `repair` (true: invalid text is retried with comments, trailing commas, 'single quotes', bare
+  keys, True/None and a missing closing bracket fixed; event `repair`), `fileName` (for saved pictures), and for the diagram `maxRows` (members a card
   lists before "N more", 40) and `maxGraphNodes` (cards, 20 000).
-- **Methods:** `setView('tree' | 'graph')`, `getView`, `fit`, `zoom(factor)`, `setData`, `getStats`, `expandAll`, `collapseAll`, `expandToDepth(n)`, `expandTo(path)`, `select(path)`,
+- **Methods:** `exportSvg()` (the whole open diagram as stand-alone SVG text), `exportPng(scale)` (a Blob), `saveAs('svg' | 'png')` (downloads),
+  `locate(path)` (`{ start, end, line, column, endLine, endColumn }` of a node in the source text, when the data came as
+  text), `getText()`, `setView('tree' | 'graph')`, `getView`, `fit`, `zoom(factor)`, `setData`, `getStats`, `expandAll`, `collapseAll`, `expandToDepth(n)`, `expandTo(path)`, `select(path)`,
   `search(text)` (returns the count), `nextMatch`, `previousMatch`, `getPath`, `copyPath`, `copySubtree`, `getSubtree`,
   `focus`, `dispose`.
 - **Events:** `ready { nodes, depth }`, `select { id, path, kind, value, count }`, `toggle`, `search { query, count }`,
-  `view { view }`, `copy { what, ok, length }`, `error { reason, line, column }`, `limit { limit: 'bytes' | 'depth' | 'nodes' | 'graph', max }`.
+  `view { view }`, `export { format, bytes, width, height, saved }`, `repair { fixes, text }`, `copy { what, ok, length }`, `error { reason, line, column }`, `limit { limit: 'bytes' | 'depth' | 'nodes' | 'graph' | 'export', max }`.
 - Invalid or too large JSON is reported and the last good document stays. Text is always set with `textContent`;
   `__proto__` is an ordinary key; numbers keep their digits. The tree is a WAI-ARIA tree (arrow keys, Home/End,
   Enter, `*`; Left and Right swap in RTL) that only draws the rows on screen. The diagram is layered left to right
   (mirrored in RTL), draws only the cards in view, measures Arabic text with the real font, and shares the selection and
   the search with the tree; the tree is its text outline. Wheel zooms, drag pans, `0` fits, arrows pan, `+`/`-` zoom.
 - **Without the viewer:** `parseJson`, `buildModel`, `pathOf`, `resolvePath`, `searchModel` live in
-  `src/json-diagram/model.js`, and `layoutGraph` in `layout.js` (no DOM).
+  `src/json-diagram/model.js`, and `layoutGraph` in `layout.js`, `locate` and `repairJson` in `source.js`, `buildSvg` in `export.js` (no DOM).
+  The demo (`demo/json-diagram.html`) is the split view: a MudMonaco editor beside the viewer (editing feeds the diagram after
+  250 ms and a mistake keeps the last good one; selecting a node selects its text), with Format and Repair buttons. The
+  plugin itself does not import Monaco.
 
 ### Journal Entry Grid (plugin)
 

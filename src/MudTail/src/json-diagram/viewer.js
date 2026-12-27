@@ -8,6 +8,8 @@
 import { parseJson, buildModel, statsOf, pathOf, resolvePath, idsToDepth, expandableIds, searchModel, serializeNode, truncateText, JsonSyntaxError, JsonLimitError } from './model.js';
 import { createTree } from './tree.js';
 import { createGraph } from './graph.js';
+import { locate, indicesOf, repairJson } from './source.js';
+import { buildSvg, svgToPng, readColors, ExportLimitError } from './export.js';
 import { JSON_EN } from './messages.js';
 
 let instances = 0;
@@ -79,7 +81,12 @@ export function createJsonViewer(host, options, emit, ctx) {
   views.setAttribute('role', 'group');
   views.setAttribute('aria-label', tr('views'));
   views.append(viewTree, viewGraph);
-  toolbar.append(views, search, count, prev, next, expandAll, collapseAll);
+  const exportSvgBtn = button(tr('exportSvg'));
+  const exportPngBtn = button(tr('exportPng'));
+  const exportBar = el('div', 'mud-json__exports');
+  exportBar.hidden = true; // only the diagram has something to export
+  exportBar.append(exportSvgBtn, exportPngBtn);
+  toolbar.append(views, search, count, prev, next, expandAll, collapseAll, exportBar);
 
   // status + details
   const status = el('div', 'mud-json__status');
@@ -111,6 +118,7 @@ export function createJsonViewer(host, options, emit, ctx) {
   host.append(root);
 
   let model = null;
+  let source = null; // the text of the document when it came as text (for locate)
   let graph = null; // made the first time the diagram is shown
   let graphStale = true; // the graph has not got the current document yet
   let view = 'tree';
@@ -158,8 +166,22 @@ export function createJsonViewer(host, options, emit, ctx) {
 
   function setData(input) {
     let next;
+    let repairedNow = false;
+    let text = typeof input === 'string' ? input : null;
     try {
-      next = typeof input === 'string' ? parseJson(input, limits) : buildModel(input, limits);
+      try {
+        next = text !== null ? parseJson(text, limits) : buildModel(input, limits);
+      } catch (error) {
+        // repair: try again with the usual mistakes fixed; the original error is the one shown if that fails too
+        if (!(error instanceof JsonSyntaxError) || !options.repair) throw error;
+        const fixed = repairJson(text);
+        if (!fixed.changed) throw error;
+        try { next = parseJson(fixed.text, limits); } catch { throw error; }
+        text = fixed.text;
+        repairedNow = true;
+        flash(tr('repaired', { fixes: fixed.fixes.join(', ') }));
+        emit('repair', { fixes: fixed.fixes, text: fixed.text });
+      }
     } catch (error) {
       if (error instanceof JsonSyntaxError) {
         showAlert(tr('error', { reason: `${error.reason} (${error.line}:${error.column})` }));
@@ -172,6 +194,7 @@ export function createJsonViewer(host, options, emit, ctx) {
     }
     showAlert(null);
     model = next;
+    source = text;
     matches = [];
     at = -1;
     search.value = '';
@@ -180,8 +203,9 @@ export function createJsonViewer(host, options, emit, ctx) {
     graphStale = true;
     if (view === 'graph') showGraph();
     clearDetail();
+    syncExports();
     const stats = statsOf(model);
-    flash(tr('stats', stats));
+    if (!repairedNow) flash(tr('stats', stats));
     emit('ready', stats);
     return true;
   }
@@ -270,6 +294,7 @@ export function createJsonViewer(host, options, emit, ctx) {
     tree.element.hidden = next !== 'tree';
     if (graph) graph.element.hidden = next !== 'graph';
     if (next === 'graph') showGraph();
+    syncExports();
     viewTree.setAttribute('aria-pressed', String(next === 'tree'));
     viewGraph.setAttribute('aria-pressed', String(next === 'graph'));
     emit('view', { view: next });
@@ -277,6 +302,68 @@ export function createJsonViewer(host, options, emit, ctx) {
   }
   viewTree.addEventListener('click', () => setView('tree'));
   viewGraph.addEventListener('click', () => setView('graph'));
+
+  // ───────── export and source ─────────
+
+  function syncExports() { exportBar.hidden = view !== 'graph' || !model; }
+
+  const fileName = (ext) => `${options.fileName ?? 'diagram'}.${ext}`;
+
+  function pictureOf() {
+    if (!model) return null;
+    const wasHidden = !graph || graph.element.hidden;
+    showGraph();
+    if (wasHidden && view !== 'graph') graph.element.hidden = true; // made for the picture only
+    const layout = graph.getLayout();
+    if (!layout || !layout.cards.length) return null;
+    return buildSvg(layout, {
+      rtl: graph.isRtl(),
+      colors: readColors(root),
+      fontFamily: getComputedStyle(root).fontFamily,
+      title: options.label ?? tr('label'),
+      background: options.exportBackground !== false,
+      labels: { more: (count) => tr('more', { count }) },
+    });
+  }
+
+  function download(blob, name) {
+    const url = URL.createObjectURL(blob);
+    const a = el('a');
+    a.href = url;
+    a.download = name;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  }
+
+  async function exportPicture(format, { scale = 2, save = false } = {}) {
+    const picture = pictureOf();
+    if (!picture) return null;
+    try {
+      const blob = format === 'png'
+        ? await svgToPng(picture.svg, picture.width, picture.height, scale)
+        : new Blob([picture.svg], { type: 'image/svg+xml;charset=utf-8' });
+      if (save) download(blob, fileName(format));
+      flash(tr(save ? 'exportSaved' : 'exportMade', { name: fileName(format), size: Math.max(1, Math.round(blob.size / 1024)).toLocaleString(root.lang || undefined) }));
+      emit('export', { format, bytes: blob.size, width: picture.width, height: picture.height, saved: save });
+      return blob;
+    } catch (error) {
+      if (error instanceof ExportLimitError) { flash(tr('exportTooLarge')); emit('limit', { limit: 'export', width: error.width, height: error.height }); return null; }
+      flash(tr('exportFailed'));
+      emit('error', { message: error.message, reason: 'export' });
+      return null;
+    }
+  }
+  exportSvgBtn.addEventListener('click', () => exportPicture('svg', { save: true }));
+  exportPngBtn.addEventListener('click', () => exportPicture('png', { save: true }));
+
+  /** Where a node is in the source text: { start, end, line, column, endLine, endColumn } or null (no text, or a value). */
+  function locateNode(path) {
+    const id = idFor(path);
+    if (id < 0 || source === null) return null;
+    return locate(source, indicesOf(model, id));
+  }
 
   // ───────── copy ─────────
 
@@ -318,6 +405,12 @@ export function createJsonViewer(host, options, emit, ctx) {
     getPath() { const id = idFor(); return id < 0 ? null : pathOf(model, id); },
     copyPath(path) { const id = idFor(path); return id < 0 ? Promise.resolve(false) : copy('path', pathOf(model, id)); },
     copySubtree(path) { const id = idFor(path); return id < 0 ? Promise.resolve(false) : copy('subtree', serializeNode(model, id, 2)); },
+    exportSvg() { return pictureOf()?.svg ?? null; },
+    exportPng: (scale = 2) => exportPicture('png', { scale }),
+    exportBlob: (format = 'svg', scale = 2) => exportPicture(format === 'png' ? 'png' : 'svg', { scale }),
+    saveAs: (format = 'svg', scale = 2) => exportPicture(format === 'png' ? 'png' : 'svg', { scale, save: true }),
+    locate: locateNode,
+    getText: () => source,
     getSubtree(path, indent = 2) { const id = idFor(path); return id < 0 ? null : serializeNode(model, id, indent); },
     focus: () => tree.focus(),
     dispose() {
