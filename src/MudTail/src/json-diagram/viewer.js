@@ -7,6 +7,7 @@
 
 import { parseJson, buildModel, statsOf, pathOf, resolvePath, idsToDepth, expandableIds, searchModel, serializeNode, truncateText, JsonSyntaxError, JsonLimitError } from './model.js';
 import { createTree } from './tree.js';
+import { createGraph } from './graph.js';
 import { JSON_EN } from './messages.js';
 
 let instances = 0;
@@ -70,7 +71,15 @@ export function createJsonViewer(host, options, emit, ctx) {
   const next = button(tr('next'), '▼');
   const expandAll = button(tr('expandAll'));
   const collapseAll = button(tr('collapseAll'));
-  toolbar.append(search, count, prev, next, expandAll, collapseAll);
+  const viewTree = button(tr('viewTree'));
+  const viewGraph = button(tr('viewGraph'));
+  viewTree.classList.add('mud-json__btn--tab');
+  viewGraph.classList.add('mud-json__btn--tab');
+  const views = el('div', 'mud-json__views');
+  views.setAttribute('role', 'group');
+  views.setAttribute('aria-label', tr('views'));
+  views.append(viewTree, viewGraph);
+  toolbar.append(views, search, count, prev, next, expandAll, collapseAll);
 
   // status + details
   const status = el('div', 'mud-json__status');
@@ -102,6 +111,9 @@ export function createJsonViewer(host, options, emit, ctx) {
   host.append(root);
 
   let model = null;
+  let graph = null; // made the first time the diagram is shown
+  let graphStale = true; // the graph has not got the current document yet
+  let view = 'tree';
   let matches = [];
   let at = -1; // index into matches
   let disposed = false;
@@ -127,6 +139,7 @@ export function createJsonViewer(host, options, emit, ctx) {
     detail.classList.add('mud-json__detail--has');
     copyPath.disabled = false;
     copySubtree.disabled = false;
+    graph?.setSelected(id);
     emit('select', info);
   }
 
@@ -164,6 +177,8 @@ export function createJsonViewer(host, options, emit, ctx) {
     search.value = '';
     count.textContent = '';
     tree.setModel(model, { expand: idsToDepth(model, expandDepth) });
+    graphStale = true;
+    if (view === 'graph') showGraph();
     clearDetail();
     const stats = statsOf(model);
     flash(tr('stats', stats));
@@ -179,6 +194,7 @@ export function createJsonViewer(host, options, emit, ctx) {
     if (!matches.length) {
       at = -1;
       tree.setMatches([], -1);
+      graph?.setMatches([], -1);
       count.textContent = query.trim() ? tr('noMatches') : '';
     } else {
       // Open the way to the first matches so they are on screen; the rest open as the user steps to them.
@@ -188,6 +204,7 @@ export function createJsonViewer(host, options, emit, ctx) {
       at = 0;
       tree.setMatches(matches, matches[0]);
       tree.revealNode(matches[0]);
+      if (graph && !graphStale) { graph.setMatches(matches, matches[0]); if (view === 'graph') graph.setCurrentMatch(matches[0]); }
       count.textContent = tr('matches', { current: 1, count: matches.length });
     }
     emit('search', { query, count: matches.length });
@@ -201,6 +218,7 @@ export function createJsonViewer(host, options, emit, ctx) {
     tree.revealNode(id);
     tree.setCurrentMatch(id);
     tree.select(id);
+    if (graph && !graphStale) graph.setCurrentMatch(id, { center: view === 'graph' });
     count.textContent = tr('matches', { current: at + 1, count: matches.length });
   }
 
@@ -218,6 +236,47 @@ export function createJsonViewer(host, options, emit, ctx) {
   collapseAll.addEventListener('click', () => api.collapseAll());
   copyPath.addEventListener('click', () => api.copyPath());
   copySubtree.addEventListener('click', () => api.copySubtree());
+
+  // ───────── views ─────────
+
+  function showGraph() {
+    if (!model) return;
+    if (!graph) {
+      graph = createGraph(root, {
+        tr,
+        emit: (name, payload) => {
+          if (name === 'select') { tree.revealNode(payload.id); tree.select(payload.id); } // the tree reports it on, as for a click there
+          else if (name === 'limit') { flash(tr('limit.graph', { max: payload.max.toLocaleString(root.lang || undefined) })); emit(name, payload); } else emit(name, payload);
+        },
+        maxCards: options.maxGraphNodes,
+        maxRows: options.maxRows,
+      });
+      root.insertBefore(graph.element, alert);
+    }
+    if (graphStale) {
+      graph.setModel(model, { open: idsToDepth(model, expandDepth + 1) });
+      graphStale = false;
+      if (matches.length) graph.setMatches(matches, at >= 0 ? matches[at] : -1);
+      if (tree.selectedId() !== -1) graph.setSelected(tree.selectedId(), { center: true });
+    } else {
+      graph.refresh();
+      if (tree.selectedId() !== -1) graph.setSelected(tree.selectedId(), { center: true }); else graph.fit();
+    }
+  }
+
+  function setView(next) {
+    if (next !== 'tree' && next !== 'graph') return false;
+    view = next;
+    tree.element.hidden = next !== 'tree';
+    if (graph) graph.element.hidden = next !== 'graph';
+    if (next === 'graph') showGraph();
+    viewTree.setAttribute('aria-pressed', String(next === 'tree'));
+    viewGraph.setAttribute('aria-pressed', String(next === 'graph'));
+    emit('view', { view: next });
+    return true;
+  }
+  viewTree.addEventListener('click', () => setView('tree'));
+  viewGraph.addEventListener('click', () => setView('graph'));
 
   // ───────── copy ─────────
 
@@ -238,10 +297,13 @@ export function createJsonViewer(host, options, emit, ctx) {
     element: root,
     setData,
     getStats: () => (model ? statsOf(model) : { nodes: 0, depth: 0 }),
-    setView(view) { return view === 'tree'; }, // the graph view comes in a later phase
-    expandAll() { if (model) { tree.setExpanded(expandableIds(model)); } },
-    collapseAll() { if (model) tree.setExpanded([]); },
-    expandToDepth(depth) { if (model) tree.setExpanded(idsToDepth(model, depth)); },
+    setView,
+    getView: () => view,
+    fit() { if (view === 'graph') graph?.fit(); },
+    zoom(factor) { if (view === 'graph') graph?.zoomBy(factor); },
+    expandAll() { if (!model) return; if (view === 'graph') graph.setOpen(expandableIds(model)); else tree.setExpanded(expandableIds(model)); },
+    collapseAll() { if (!model) return; if (view === 'graph') graph.setOpen([]); else tree.setExpanded([]); },
+    expandToDepth(depth) { if (!model) return; if (view === 'graph') graph.setOpen(idsToDepth(model, depth + 1)); else tree.setExpanded(idsToDepth(model, depth)); },
     expandTo(path) { const id = idFor(path); if (id < 0) return false; tree.revealNode(id); return true; },
     select(path) {
       const id = resolvePath(model ?? { nodes: [], root: 0 }, path);
@@ -263,13 +325,17 @@ export function createJsonViewer(host, options, emit, ctx) {
       disposed = true;
       clearTimeout(timer);
       tree.dispose();
+      graph?.dispose();
       root.remove();
     },
   };
 
   clearDetail();
+  viewTree.setAttribute('aria-pressed', 'true');
+  viewGraph.setAttribute('aria-pressed', 'false');
   if (options.data !== undefined) setData(options.data);
   else if (options.text !== undefined) setData(options.text);
   else flash(tr('empty'));
+  if (options.view === 'graph') setView('graph');
   return api;
 }

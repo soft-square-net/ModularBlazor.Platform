@@ -7,3 +7,4 @@ export {
   parseJson, buildModel, statsOf, pathOf, resolvePath, formatSegment, visibleRows, searchModel, fold, serializeNode,
   truncateText, JsonSyntaxError, JsonLimitError, DEFAULT_LIMITS,
 } from './model.js';
+export { layoutGraph, GRAPH_DEFAULTS } from './layout.js';

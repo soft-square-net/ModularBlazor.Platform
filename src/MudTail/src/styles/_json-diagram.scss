@@ -10,6 +10,8 @@
   --json-current: color-mix(in srgb, var(--mud-palette-warning) 48%, var(--mud-palette-surface));
   --json-indent: 1.25rem;
   --json-row: var(--mud-json-row-height, 1.75rem);
+  --json-mini-card: color-mix(in srgb, var(--mud-palette-text-primary) 45%, transparent);
+  --json-mini-view: var(--mud-palette-primary);
 
   display: flex;
   flex-direction: column;
@@ -110,6 +112,75 @@
 .mud-json__v--number { color: var(--mud-json-number, #b45309); }
 .mud-json__v--boolean { color: var(--mud-json-boolean, #7b1fa2); }
 .mud-json__v--null { color: var(--mud-json-null, #546e7a); font-style: italic; }
+
+.mud-json__tree[hidden], .mud-json__graph[hidden] { display: none; }
+
+// ───────── view switch ─────────
+
+.mud-json__views { display: inline-flex; }
+.mud-json__btn--tab {
+  border-radius: 0;
+  &:first-child { border-start-start-radius: var(--mud-default-borderradius); border-end-start-radius: var(--mud-default-borderradius); }
+  &:last-child { border-start-end-radius: var(--mud-default-borderradius); border-end-end-radius: var(--mud-default-borderradius); margin-inline-start: -1px; }
+  &[aria-pressed="true"] { background: var(--mud-palette-primary); border-color: var(--mud-palette-primary); color: var(--mud-palette-primary-contrast); }
+}
+.mud-json__btn--icon { inline-size: 2rem; padding-inline: 0; text-align: center; font-size: 1.1rem; line-height: 1.2; }
+
+// ───────── the graph ─────────
+
+.mud-json__graph {
+  position: relative;
+  flex: 1 1 auto;
+  min-block-size: 8rem;
+  overflow: hidden;
+  border: 1px solid var(--json-line);
+  border-radius: var(--mud-default-borderradius);
+  background-color: var(--mud-palette-surface);
+  background-image: radial-gradient(color-mix(in srgb, var(--mud-palette-text-primary) 18%, transparent) 1px, transparent 1px);
+  background-size: 18px 18px;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  &.mud-json__graph--grab { cursor: grabbing; }
+  &:focus-visible { outline: 2px solid var(--mud-palette-primary); outline-offset: -1px; }
+}
+.mud-json__svg { display: block; inline-size: 100%; block-size: 100%; }
+
+.mud-json__edge { fill: none; stroke: color-mix(in srgb, var(--mud-palette-text-primary) 38%, transparent); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+
+.mud-json__card-bg { fill: var(--mud-palette-surface); stroke: var(--json-line); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.mud-json__card-head { fill: color-mix(in srgb, var(--mud-palette-primary) 16%, var(--mud-palette-surface)); }
+.mud-json__card--root .mud-json__card-head { fill: color-mix(in srgb, var(--mud-palette-primary) 32%, var(--mud-palette-surface)); }
+.mud-json__card text { font-size: 13px; fill: var(--mud-palette-text-primary); unicode-bidi: plaintext; }
+.mud-json__card-title { font-weight: 600; }
+.mud-json__card text.mud-json__code { unicode-bidi: isolate; direction: ltr; }
+.mud-json__card-sum, .mud-json__grow-more { fill: var(--json-muted) !important; }
+.mud-json__grow-bg { fill: transparent; cursor: pointer; }
+.mud-json__grow:hover .mud-json__grow-bg { fill: color-mix(in srgb, var(--mud-palette-text-primary) 8%, transparent); }
+.mud-json__grow--match .mud-json__grow-bg { fill: var(--json-match); }
+.mud-json__grow--selected .mud-json__grow-bg { fill: var(--json-selected); }
+.mud-json__grow--current .mud-json__grow-bg { fill: var(--json-current); }
+.mud-json__grow-key { font-weight: 600; }
+.mud-json__card .mud-json__grow-val--string { fill: var(--mud-json-string, #2e7d32); }
+.mud-json__card .mud-json__grow-val--number { fill: var(--mud-json-number, #b45309); }
+.mud-json__card .mud-json__grow-val--boolean { fill: var(--mud-json-boolean, #7b1fa2); }
+.mud-json__card .mud-json__grow-val--null { fill: var(--mud-json-null, #546e7a); font-style: italic; }
+.mud-json__card .mud-json__grow-val--object, .mud-json__card .mud-json__grow-val--array { fill: var(--json-muted); }
+.mud-json__port { fill: var(--mud-palette-surface); stroke: var(--mud-palette-primary); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.mud-json__port--open { fill: var(--mud-palette-primary); }
+
+.mud-json__zoom { position: absolute; inset-block-end: 0.5rem; inset-inline-start: 0.5rem; display: flex; gap: 0.25rem; }
+.mud-json__minimap {
+  position: absolute;
+  inset-block-end: 0.5rem;
+  inset-inline-end: 0.5rem;
+  inline-size: 10.5rem;
+  block-size: 7rem;
+  border: 1px solid var(--json-line);
+  border-radius: var(--mud-default-borderradius);
+  background: color-mix(in srgb, var(--mud-palette-surface) 88%, transparent);
+  cursor: pointer;
+}
 
 // ───────── details and messages ─────────
 
