@@ -815,18 +815,32 @@ const editor = createComponent('rich-text', host, { value, images: true }, { cha
 
 ### JSON Diagram Viewer (plugin)
 
-Shows JSON as an interactive tree (and, from a later phase, a graph diagram): collapse, search, copy a path or a
-subtree, Arabic and right-to-left ready (`src/json-diagram/`, demo: `demo/json-diagram.html`, design note: the
-Platform's MudTail JSON diagram design). Styles are inside the plugin file; it imports nothing from MudTail.
+Shows JSON as an interactive tree (a graph diagram comes in a later phase): collapse and expand, search with Arabic
+folding, the path of the selected node (`$.items[3].name`), copy a path or a subtree. Arabic and right-to-left ready
+(`src/json-diagram/`, demo: `demo/json-diagram.html`). Styles are inside the plugin file; it imports nothing from MudTail.
 
 ```js
 import { use, createComponent } from 'mudtail';
 import jsonDiagram from 'mudtail/json-diagram';   // or loadPlugin('./mudtail.json-diagram.js')
 
 use(jsonDiagram);
-const viewer = createComponent('json-diagram', host, { data: { name: 'x', items: [1, 2] } }, (name, payload) => {});
-viewer.setData('{"a": 1}');   // a value or JSON text
+const viewer = createComponent('json-diagram', host, { text: '{"a": [1, 2]}', expandDepth: 2 }, (name, payload) => {});
+viewer.setData(valueOrText);  viewer.search('احمد');  viewer.select('$.a[1]');  await viewer.copyPath();
 ```
+
+- **Options:** `data` (a value) or `text` (JSON text), `expandDepth` (2), `maxStringLength` (80), `showArrayLengths`,
+  `direction` ('ltr' | 'rtl', default: the page's), `height`, `label`, and the parse limits `maxBytes` (5 MB),
+  `maxDepth` (200), `maxNodes` (200 000).
+- **Methods:** `setData`, `getStats`, `expandAll`, `collapseAll`, `expandToDepth(n)`, `expandTo(path)`, `select(path)`,
+  `search(text)` (returns the count), `nextMatch`, `previousMatch`, `getPath`, `copyPath`, `copySubtree`, `getSubtree`,
+  `focus`, `dispose`.
+- **Events:** `ready { nodes, depth }`, `select { id, path, kind, value, count }`, `toggle`, `search { query, count }`,
+  `copy { what, ok, length }`, `error { reason, line, column }`, `limit { limit, max }`.
+- Invalid or too large JSON is reported and the last good document stays. Text is always set with `textContent`;
+  `__proto__` is an ordinary key; numbers keep their digits. The tree is a WAI-ARIA tree (arrow keys, Home/End,
+  Enter, `*`; Left and Right swap in RTL) that only draws the rows on screen.
+- **Without the viewer:** `parseJson`, `buildModel`, `pathOf`, `resolvePath`, `searchModel` live in
+  `src/json-diagram/model.js` (no DOM).
 
 ### Journal Entry Grid (plugin)
 

@@ -1,10 +1,139 @@
-// JSON Diagram Viewer (src/json-diagram): colours from the palette and the plugin's own tokens, logical properties
-// only, so it mirrors in right-to-left.
+// JSON Diagram Viewer (src/json-diagram): toolbar, the virtualised tree, details. Colours from the palette and the
+// plugin's own tokens (--mud-json-*), sizes from the theme's scale, logical properties only, so it mirrors in RTL.
+// Keys, strings and paths are isolated (<bdi>) in the markup, so mixed Arabic and English text keeps its order.
 
 .mud-json {
-  display: block;
+  --json-line: var(--mud-palette-lines-default);
+  --json-muted: var(--mud-palette-text-secondary);
+  --json-selected: color-mix(in srgb, var(--mud-palette-primary) 16%, var(--mud-palette-surface));
+  --json-match: color-mix(in srgb, var(--mud-palette-warning) 22%, var(--mud-palette-surface));
+  --json-current: color-mix(in srgb, var(--mud-palette-warning) 48%, var(--mud-palette-surface));
+  --json-indent: 1.25rem;
+  --json-row: var(--mud-json-row-height, 1.75rem);
+
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  block-size: var(--json-height, 32rem);
   min-inline-size: 0;
   color: var(--mud-palette-text-primary);
-  background: var(--mud-palette-surface);
   font-size: var(--mb-font-size-sm);
 }
+
+.mud-json__toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+
+.mud-json__search {
+  flex: 1 1 12rem;
+  min-inline-size: 0;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--mud-palette-lines-inputs);
+  border-radius: var(--mud-default-borderradius);
+  background: var(--mud-palette-surface);
+  color: inherit;
+  font: inherit;
+}
+
+.mud-json__count { min-inline-size: 4.5rem; color: var(--json-muted); font-variant-numeric: tabular-nums; }
+
+.mud-json__btn {
+  padding: 0.3rem 0.65rem;
+  border: 1px solid var(--mud-palette-lines-inputs);
+  border-radius: var(--mud-default-borderradius);
+  background: var(--mud-palette-surface);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  &:hover:not(:disabled) { background: color-mix(in srgb, var(--mud-palette-primary) 10%, var(--mud-palette-surface)); }
+  &:disabled { opacity: 0.5; cursor: default; }
+  &:focus-visible { outline: 2px solid var(--mud-palette-primary); outline-offset: 1px; }
+}
+
+// ───────── the tree ─────────
+
+.mud-json__tree {
+  position: relative;
+  flex: 1 1 auto;
+  min-block-size: 8rem;
+  overflow: auto;
+  border: 1px solid var(--json-line);
+  border-radius: var(--mud-default-borderradius);
+  background: var(--mud-palette-surface);
+  font-family: var(--mud-typography-code-family, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+  &:focus-visible { outline: 2px solid var(--mud-palette-primary); outline-offset: -1px; }
+}
+
+.mud-json__spacer { position: relative; inline-size: 100%; min-inline-size: max-content; }
+
+.mud-json__row {
+  position: absolute;
+  inset-inline: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-inline-size: max-content;
+  padding-inline-end: 0.75rem;
+  padding-inline-start: calc(var(--depth, 0) * var(--json-indent) + 0.25rem);
+  box-sizing: border-box;
+  white-space: nowrap;
+  cursor: default;
+  &:hover { background: color-mix(in srgb, var(--mud-palette-text-primary) 6%, var(--mud-palette-surface)); }
+}
+.mud-json__row--match { background: var(--json-match); }
+.mud-json__row--selected { background: var(--json-selected); }
+.mud-json__row--current { background: var(--json-current); }
+.mud-json__row--active { outline: 2px solid var(--mud-palette-primary); outline-offset: -2px; }
+
+// The twist is a triangle drawn with borders: it points to the inline end when closed and down when open, and flips in RTL.
+.mud-json__twist {
+  flex: none;
+  inline-size: 1rem;
+  block-size: 1rem;
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  &::before {
+    content: "";
+    border-block: 0.3rem solid transparent;
+    border-inline-start: 0.45rem solid var(--json-muted);
+    transition: transform 0.12s;
+  }
+  &:dir(rtl)::before { transform: scaleX(-1); }
+}
+.mud-json__twist--leaf { cursor: default; &::before { display: none; } }
+.mud-json__row[aria-expanded="true"] .mud-json__twist::before { transform: rotate(90deg); }
+
+.mud-json__key { color: var(--mud-palette-text-primary); font-weight: 600; }
+.mud-json__key--index { color: var(--json-muted); font-weight: 400; }
+.mud-json__colon { color: var(--json-muted); }
+.mud-json__sum { color: var(--json-muted); }
+.mud-json__v--string { color: var(--mud-json-string, #2e7d32); }
+.mud-json__v--number { color: var(--mud-json-number, #b45309); }
+.mud-json__v--boolean { color: var(--mud-json-boolean, #7b1fa2); }
+.mud-json__v--null { color: var(--mud-json-null, #546e7a); font-style: italic; }
+
+// ───────── details and messages ─────────
+
+.mud-json__alert {
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--mud-default-borderradius);
+  background: color-mix(in srgb, var(--mud-palette-error) 14%, var(--mud-palette-surface));
+  color: color-mix(in srgb, var(--mud-palette-error) 65%, var(--mud-palette-text-primary));
+}
+
+.mud-json__detail {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--json-line);
+  border-radius: var(--mud-default-borderradius);
+  background: var(--mud-palette-surface);
+}
+.mud-json__detail-line { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: baseline; }
+.mud-json__detail-label { color: var(--json-muted); }
+.mud-json__path { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 600; overflow-wrap: anywhere; }
+.mud-json__detail-value { color: var(--json-muted); overflow-wrap: anywhere; max-block-size: 5rem; overflow: auto; }
+.mud-json__detail-actions { display: flex; gap: 0.5rem; }
+.mud-json__status { color: var(--json-muted); min-block-size: 1.2em; }
+
+@media (prefers-reduced-motion: reduce) { .mud-json__twist::before { transition: none; } }
