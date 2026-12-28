@@ -100,11 +100,11 @@
   private Task OnMessageAsync(LiveMessage message)
   {
     if (WorkflowAlerts.Handles(message.Type))
-        return InvokeAsync(() =>
-        {
-            _alerts.Add(message.Type, message.At);
-            StateHasChanged();
-        });
+      return InvokeAsync(() =>
+      {
+        _alerts.Add(message.Type, message.At);
+        StateHasChanged();
+      });
     if (message.Type == ChangedMessage) return RecheckSoon(message.Read<MyWorkChangedDto>()?.Item);
     if (message.Type != "decision.requested" || message.Read<DecisionRequestedDto>() is not { } payload ||
         DecisionRef.From(payload.Item, payload.Page) is not { } task)
