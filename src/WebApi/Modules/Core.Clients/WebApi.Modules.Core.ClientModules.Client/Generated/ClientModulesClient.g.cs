@@ -1983,6 +1983,9 @@ namespace soft.square.net.WebApi.Modules.Core.ClientModules.Client
         [System.Text.Json.Serialization.JsonPropertyName("settings")]
         public ClientModuleSettings? Settings { get; set; } = default!;
 
+        [System.Text.Json.Serialization.JsonPropertyName("detectedSettings")]
+        public ClientModuleSettings? DetectedSettings { get; set; } = default!;
+
         [System.Text.Json.Serialization.JsonPropertyName("core")]
         public bool? Core { get; set; } = default!;
 
@@ -2225,6 +2228,9 @@ namespace soft.square.net.WebApi.Modules.Core.ClientModules.Client
 
         [System.Text.Json.Serialization.JsonPropertyName("assemblyName")]
         public string? AssemblyName { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("inspectorVersion")]
+        public int? InspectorVersion { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("assets")]
         public System.Collections.Generic.IReadOnlyList<ClientModuleAsset>? Assets { get; set; } = default!;

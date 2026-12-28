@@ -34,12 +34,25 @@
       </div>
     </div>
   }
+  @foreach (var alert in _alerts.Shown)
+  {
+    <div class="mud-paper mud-elevation-8 blz-notice" role="alert" data-workflow-alert="@alert.Kind" @key="alert.Kind">
+      <p class="mud-typography mud-typography-body2">
+        <strong>@L[WorkflowAlerts.Texts[alert.Kind]]</strong>
+        <span>@alert.At.ToLocalTime().ToString("HH:mm", CultureInfo.InvariantCulture)</span>
+      </p>
+      <div class="blz-notice-actions">
+        <button type="button" class="module-dialog-close" aria-label="@L["Dismiss"]" title="@L["Dismiss"]" @onclick="() => { _alerts.Remove(alert); }">✕</button>
+      </div>
+    </div>
+  }
 </div>
 
 @code {
   private const string ChangedMessage = "my-work.changed";
 
   private DecisionNoticeList _notices = default!;
+  private readonly WorkflowAlerts _alerts = new();
   private readonly SemaphoreSlim _gate = new(1, 1);
   private IAsyncDisposable? _subscription;
   private string? _userId;
@@ -68,6 +81,7 @@
       _subscription = null;
       _userId = id;
       _notices.Clear();
+      _alerts.Clear();
       StateHasChanged();
       if (id is null) return;
       _subscription = await Live.SubscribeAsync($"user:{id}", OnMessageAsync,
@@ -85,6 +99,12 @@
 
   private Task OnMessageAsync(LiveMessage message)
   {
+    if (WorkflowAlerts.Handles(message.Type))
+        return InvokeAsync(() =>
+        {
+            _alerts.Add(message.Type, message.At);
+            StateHasChanged();
+        });
     if (message.Type == ChangedMessage) return RecheckSoon(message.Read<MyWorkChangedDto>()?.Item);
     if (message.Type != "decision.requested" || message.Read<DecisionRequestedDto>() is not { } payload ||
         DecisionRef.From(payload.Item, payload.Page) is not { } task)
