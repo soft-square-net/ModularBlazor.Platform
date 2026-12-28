@@ -69,8 +69,7 @@ else if (_ready)
         _redirecting = owner is { RequiresAuth: true } && user is null;
         if (_redirecting)
         {
-            var returnUrl = Uri.EscapeDataString(ModuleManager.NormalizePath(Nav.ToBaseRelativePath(Nav.Uri)));
-            Nav.NavigateTo($"login?returnUrl={returnUrl}", replace: true);
+            Nav.NavigateTo(Auth.ReturnAddress.LoginFor(Nav.ToBaseRelativePath(Nav.Uri)), replace: true);
             return;
         }
 
