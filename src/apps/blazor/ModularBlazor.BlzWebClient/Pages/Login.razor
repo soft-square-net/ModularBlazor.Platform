@@ -85,8 +85,7 @@
   private bool _redirecting;
 
   /// <summary>Only paths inside this app: an absolute or protocol-relative returnUrl is ignored.</summary>
-  private string Target =>
-      string.IsNullOrWhiteSpace(ReturnUrl) || ReturnUrl.Contains("//") || ReturnUrl.Contains(':') ? "" : ReturnUrl.TrimStart('/');
+  private string Target => ReturnAddress.Safe(ReturnUrl);
 
   protected override async Task OnParametersSetAsync() => _user = await Users.GetUserInfoAsync();
 

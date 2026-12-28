@@ -86,7 +86,7 @@ public static class AuthServiceExtensions
         services.AddSingleton<IIdentitySwitch>(sp => sp.GetRequiredService<IdentitySwitch>());
 
         services.AddScoped(sp => new ActingAuthenticationStateProvider((AuthenticationStateProvider)sp.GetRequiredService(own),
-            sp.GetRequiredService<IdentitySwitch>()));
+            (IAccessTokenProvider)sp.GetRequiredService(own), sp.GetRequiredService<IdentitySwitch>()));
         services.AddScoped<AuthenticationStateProvider>(sp => sp.GetRequiredService<ActingAuthenticationStateProvider>());
         services.AddScoped<IAccessTokenProvider>(sp => new ActingAccessTokenProvider((IAccessTokenProvider)sp.GetRequiredService(own),
             sp.GetRequiredService<IdentitySwitch>()));

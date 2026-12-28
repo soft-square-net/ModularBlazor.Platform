@@ -238,7 +238,7 @@ public sealed class IdentitySwitchTests
     {
         var identitySwitch = NewSwitch();
         var own = new OwnState();
-        using var state = new ActingAuthenticationStateProvider(own, identitySwitch);
+        using var state = new ActingAuthenticationStateProvider(own, new OwnTokens(), identitySwitch);
         var notified = 0;
         state.AuthenticationStateChanged += _ => notified++;
 

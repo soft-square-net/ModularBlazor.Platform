@@ -1,5 +1,6 @@
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using System.Security.Claims;
 using System.Text.Json;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Components.WebAssembly.Authentication;
@@ -37,15 +38,27 @@ public sealed class ActingAccessTokenProvider(IAccessTokenProvider own, Identity
 /// The app's <see cref="AuthenticationStateProvider"/>: the impersonated user while acting (claims of the exchanged token,
 /// with <c>act</c>), else the signed-in person. Raises a change on every switch, so permissions, menus, the current user
 /// and the live channel follow. Signing out stops acting.
+/// <para>
+/// The OIDC library answers with the user it kept in the browser even when their token has expired and cannot be renewed.
+/// Such a sign-in is over: every call would fail, so the app would show the old user with none of their modules. It counts
+/// as signed out here. That is found out when the app starts and when the user moves to another page
+/// (<see cref="EndExpiredSignInAsync"/>), never in the middle of a page, whose module would be unloaded with the user's
+/// unsaved work in it.
+/// </para>
 /// </summary>
 public sealed class ActingAuthenticationStateProvider : AuthenticationStateProvider, IDisposable
 {
-    private readonly AuthenticationStateProvider _own;
-    private readonly IdentitySwitch _switch;
+    private static readonly AuthenticationState SignedOut = new(new ClaimsPrincipal(new ClaimsIdentity()));
 
-    public ActingAuthenticationStateProvider(AuthenticationStateProvider own, IdentitySwitch identitySwitch)
+    private readonly AuthenticationStateProvider _own;
+    private readonly IAccessTokenProvider _ownTokens;
+    private readonly IdentitySwitch _switch;
+    private Task<bool>? _hasToken; // the person's own sign-in still gives a token; null: not asked since it last changed
+
+    public ActingAuthenticationStateProvider(AuthenticationStateProvider own, IAccessTokenProvider ownTokens, IdentitySwitch identitySwitch)
     {
         _own = own;
+        _ownTokens = ownTokens;
         _switch = identitySwitch;
         _own.AuthenticationStateChanged += OnOwnChanged;
         _switch.Changed += OnSwitched;
@@ -56,10 +69,33 @@ public sealed class ActingAuthenticationStateProvider : AuthenticationStateProvi
         var own = await _own.GetAuthenticationStateAsync();
         if (own.User.Identity?.IsAuthenticated != true) return own;
         await _switch.EnsureResumedAsync();
-        return _switch.Principal is { } acting ? new AuthenticationState(acting) : own;
+        if (_switch.Principal is { } acting) return new AuthenticationState(acting);
+        return await (_hasToken ??= HasTokenAsync()) ? own : SignedOut;
     }
 
-    private void OnOwnChanged(Task<AuthenticationState> state) => _ = FollowOwnAsync(state);
+    /// <summary>
+    /// Signs the person out of the app (not of the identity service) when their token has expired and the silent renewal is
+    /// refused. True when that just happened; everyone listening has then been told.
+    /// </summary>
+    public async Task<bool> EndExpiredSignInAsync()
+    {
+        var state = await GetAuthenticationStateAsync();
+        if (state.User.Identity?.IsAuthenticated != true || _switch.Principal is not null) return false;
+        var asked = _hasToken;
+        if (await HasTokenAsync() || _hasToken != asked) return false; // still good, or signed in or out meanwhile
+        _hasToken = Task.FromResult(false);
+        NotifyAuthenticationStateChanged(GetAuthenticationStateAsync());
+        return true;
+    }
+
+    /// <summary>The library renews an expired token silently here; no token means the user has to sign in again.</summary>
+    private async Task<bool> HasTokenAsync() => (await _ownTokens.RequestAccessToken()).TryGetToken(out _);
+
+    private void OnOwnChanged(Task<AuthenticationState> state)
+    {
+        _hasToken = null;
+        _ = FollowOwnAsync(state);
+    }
 
     private async Task FollowOwnAsync(Task<AuthenticationState> state)
     {

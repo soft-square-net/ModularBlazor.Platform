@@ -1,7 +1,7 @@
-@using Microsoft.AspNetCore.Components.Authorization
+@using soft.square.net.ModularBlazor.BlzWebClient.Auth
 @inject ModuleManager Modules
 @inject ActiveModuleService Active
-@inject AuthenticationStateProvider AuthProvider
+@inject soft.square.net.ModularBlazor.BlzWebClient.Auth.Acting.ActingAuthenticationStateProvider AuthProvider
 @inject NavigationManager Nav
 @inject ILocaleService Locale
 @inject PageContextService PageContext
@@ -42,6 +42,8 @@
 
   protected override void OnInitialized() => Locale.Changed += OnLocaleChanged;
 
+  private string? _path; // the page being shown, without its query
+
   private void OnLocaleChanged() => _ = InvokeAsync(StateHasChanged);
 
   public void Dispose() => Locale.Changed -= OnLocaleChanged;
@@ -65,37 +67,43 @@
 
     // authentication/{action}: the OpenID Connect round trips (login, login-callback, logout, ...) must never be
     // sent to the login page themselves.
-    if (PublicPaths.Contains(path) || path.StartsWith("authentication/", StringComparison.OrdinalIgnoreCase))
+    var signingIn = path.StartsWith("authentication/", StringComparison.OrdinalIgnoreCase);
+
+    // Moving to another page after the sign-in expired: the user counts as signed out from here on, with the anonymous
+    // catalog. Not when only the query changed: that is still the same page, with whatever the user is typing in it.
+    var samePage = string.Equals(path, _path, StringComparison.OrdinalIgnoreCase);
+    _path = path;
+    if (!signingIn && !samePage && await AuthProvider.EndExpiredSignInAsync())
+      await Modules.EnsureCatalogForCurrentUserAsync();
+
+    if (signingIn || PublicPaths.Contains(path))
     {
       await Active.NavigateAsync(null); // leaving a module: its styles and scripts go
       return;
     }
 
     // App is the root component, so it cannot receive the cascading state: ask the provider directly.
-    var usr = (await AuthProvider.GetAuthenticationStateAsync()).User.Identity;
+    var signedIn = (await AuthProvider.GetAuthenticationStateAsync()).User.Identity?.IsAuthenticated ?? false;
 
     var module = Modules.FindByPath(path);
 
     // Right after sign-in the catalog may still be the anonymous one (its refresh runs in the background while the
     // login callback navigates to the return URL): wait for this user's catalog before calling the address unknown.
-    if (module is null && (usr?.IsAuthenticated ?? false))
+    if (module is null && signedIn)
     {
       await Modules.EnsureCatalogForCurrentUserAsync();
       module = Modules.FindByPath(path);
     }
 
-    if (module is null)
+    if (ReturnAddress.NeedsSignIn(signedIn, module is not null, module?.RequiresAuth ?? false))
     {
-      // Signed out and the address is unknown: it may be a deep link into a module the
-      // user will be given after login, so sign in first and come back.
-      if (!(usr?.IsAuthenticated ?? false)) RedirectToLogin(path);
-      else await Active.NavigateAsync(null);
+      Nav.NavigateTo(ReturnAddress.LoginFor(context.Path), replace: true); // sign in first and come back
       return;
     }
 
-    if (module.RequiresAuth && !(usr?.IsAuthenticated ?? false))
+    if (module is null)
     {
-      RedirectToLogin(path);
+      await Active.NavigateAsync(null);
       return;
     }
 
@@ -119,7 +127,4 @@
           replace: true);
     }
   }
-
-  private void RedirectToLogin(string returnPath)
-      => Nav.NavigateTo($"login?returnUrl={Uri.EscapeDataString(returnPath)}", replace: true);
 }
